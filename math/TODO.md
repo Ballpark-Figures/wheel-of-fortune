@@ -370,6 +370,28 @@ applies to both. Verify corpus-wide before adopting; it would recover rounds tha
 currently unusable for want of an answer.
 
 
+### REJECTED (for now): "the previous round's solver spins first" as a fourth gate
+
+An agent proposed this as a cheap corpus-wide check for a MISSING OPENING TURN --
+and a missing turn takes a miss with it, so it would have been valuable. Tested
+before adopting, over 4,956 round transitions:
+
+**It holds 34% of the time.** That is essentially chance for three players, and it is
+flat at 28-38% across every season from S12 to S43.
+
+A uniform one-in-three usually means the TEST is broken rather than the rule. There
+is an obvious confound: from S18 the toss-up winner starts the following round, so
+the previous wheel round's solver is not who spins first. But the rate is the same in
+the pre-toss-up seasons, where the rule should hold, so the confound does not explain
+it and something in the measurement is probably also wrong.
+
+NOT adopted either way. A gate that fires on two thirds of all rounds would flood the
+real signal, and adopting an unverified invariant is how a wrong assumption gets
+baked in. Revisit only with a corrected test; do not implement on the strength of the
+original argument, which was plausible and still did not survive contact with the
+data.
+
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
