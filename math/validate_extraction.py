@@ -167,10 +167,22 @@ def validate_round(rnd, extracted):
                 notes.append("G1 (gapped) hits %s not within revealed %s"
                              % (sorted(claimed & A), sorted(revealed)))
             return g1, _g2(rnd, calls, notes), notes
-        g1 = (claimed & A) == revealed
-        if not g1:
-            notes.append("G1 hits %s != revealed %s"
-                         % (sorted(claimed & A), sorted(revealed)))
+        # The two directions mean DIFFERENT things and must not be conflated:
+        #   revealed - claimed  => a letter got revealed that NO call explains.
+        #                          That is a dropped call. A real defect.
+        #   claimed - revealed  => we have a hit the board does not show. Usually
+        #                          legitimate: the recap's board is a SNAPSHOT and a
+        #                          final call can come after it, which is exactly what
+        #                          happened in the one speed-up flagged this way.
+        missing = revealed - (claimed & A)
+        extra = (claimed & A) - revealed
+        g1 = not missing
+        if missing:
+            notes.append("G1 DROPPED CALL: board reveals %s that no call explains"
+                         % sorted(missing))
+        elif extra:
+            notes.append("G1 note: hits %s not on the board snapshot (likely called "
+                         "after it)" % sorted(extra))
 
     # G6: a hit's `count` is the letter's true occurrence count in the answer, which
     # is DETERMINISTIC. A mismatch therefore does not mean a miscount -- it means the

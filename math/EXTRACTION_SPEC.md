@@ -363,8 +363,20 @@ Agents have repeatedly had to guess at these. Verified against the corpus:
 Before writing each file, check:
 - every `hit` / `buy_vowel_hit` letter appears in that round's `known_answer`
 - every `miss` letter is absent from `known_answer`
+- **every letter REVEALED on the final board is accounted for by one of your hits**
 - every player run except the last in a WHEEL round ends on a terminating outcome,
   unless `penalty_waived` is true on that call
+
+**The board-coverage check is the one that catches a DROPPED CALL, and it was missing
+from earlier versions of this spec.** The first two checks both pass happily when a
+call is absent: the hits you did record are all still in the answer, and the misses
+are all still absent. Only the board notices that a letter got revealed by nobody.
+Two contradicted rounds were traced to exactly this — a board showing `E` and `R`
+that no recorded call explained.
+
+If a revealed letter is unaccounted for, re-read the prose for the call you missed.
+If the prose genuinely does not contain it, that is a recapper omission: mark the
+round `gapped` and say so, rather than shipping a silently incomplete sequence.
 
 If a round cannot satisfy these, emit
 `{"label": ..., "calls": [], "unclear": true, "why": "<short reason>"}`.
