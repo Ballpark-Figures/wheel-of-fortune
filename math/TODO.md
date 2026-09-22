@@ -207,6 +207,64 @@ The penalty box would supply the missing miss ledger, but:
 
 ---
 
+---
+
+## PHASE 3 PILOT RESULTS (2026-09-22)
+
+24 episodes, all carrying a penalty box so every gate applies. 7 subagents, with one
+shard deliberately given to TWO agents.
+
+| Gate | pilot 1 | pilot 2 | |
+|---|---|---|---|
+| G1 hits reproduce the board | 88% | **93%** | |
+| G2 every turn transition explained | 89% | **98%** | the turn-structure gate |
+| G3 misses match the penalty box | 26% | **69%** | miss completeness |
+
+**Inter-agent agreement (alpha vs delta, 17 rounds, independent reads of the same
+prose): 100% on call ORDER, hit set AND miss set** — 127 hits and 15 misses each,
+identical. Small sample, but no divergence at all, including on the inferred misses
+where two readers were most likely to differ.
+
+### What the pilot was actually worth
+Not the pass rates. Agents reading real prose found TWO pipeline bugs that no amount
+of gate-tuning would have surfaced, because a merged round is perfectly
+self-consistent while being wrong:
+
+1. **Unmatched round labels** (fixed) — sponsor-prefixed Mystery rounds, Jackpot,
+   Crossword, XL variants. 1,975 unmatched headers per 2,010 recaps sampled. Rounds
+   +24%. This alone took G3 from 26% to ~69-77%.
+2. **The Speed-Up round hides under "Round 4"** (fixed) — 1,360 rounds, 5% of all
+   wheel-typed rounds. Play ROTATES after every call there, so the turn-accounting
+   rule does not hold and G2 was failing correct extractions. Now retyped from
+   content. speed_up 4,405 -> 5,763, which also grows Tier B.
+
+### Open, surfaced by agents, not yet fixed
+- [ ] **Crossword rounds have no single answer string**, so `known_answer` is null and
+      the membership self-checks cannot run. Two agents independently hit the same
+      episode and both correctly refused rather than guess. The prose is fully
+      readable; it needs an answer SET per crossword round, or a relaxed check.
+- [ ] **A "PUZZLER" bonus puzzle shares a round's prose** with the main puzzle
+      (ep 112587: calls belong to THE FAR EAST, `known_answer` is PAGODAS). Same
+      class as the merged-round bug, different cause.
+- [ ] Several rounds have `known_answer: null` but a puzzle recoverable from the
+      prose or the carried-over board. Worth a second answer-extraction pass.
+- [ ] **Recap counts are sometimes wrong** ("seven E's" where the answer has six;
+      "$1,600 R pair" where the answer has four R's). The ANSWER gives the true count
+      deterministically, so counts should be recomputed rather than trusted.
+- [ ] Settle two schema conventions the agents split on, then re-state them in the
+      prompt: whether Express-round vowels are `buy_vowel_hit` or `hit`, and whether
+      speed-up `value` is the stated per-consonant amount times count, or null.
+
+### Operational notes for scaling
+- 3 episodes per agent works; 7-8 hit the 600s watchdog and stalled.
+- Write each episode immediately. Three agents died mid-run in pilot 2 and every
+  finished file survived, because nothing was batched to the end.
+- One failure wave was a transient TLS error, NOT a local misconfiguration: checked
+  and `NODE_EXTRA_CA_CERTS` is unset, no proxy is configured, and a direct HTTPS call
+  to the API verifies cleanly. Retry rather than reconfigure.
+
+---
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with

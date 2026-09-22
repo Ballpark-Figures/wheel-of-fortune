@@ -18,16 +18,16 @@
       "ambiguous": 228
     },
     "wheel": {
-      "puzzles": 23372,
-      "answer": 21982,
-      "unrecoverable": 1242,
-      "ambiguous": 148
+      "puzzles": 21932,
+      "answer": 20631,
+      "unrecoverable": 1179,
+      "ambiguous": 122
     },
     "speed_up": {
-      "puzzles": 4600,
-      "answer": 4313,
-      "unrecoverable": 150,
-      "ambiguous": 137
+      "puzzles": 6040,
+      "answer": 5664,
+      "unrecoverable": 213,
+      "ambiguous": 163
     },
     "bonus": {
       "puzzles": 6190,

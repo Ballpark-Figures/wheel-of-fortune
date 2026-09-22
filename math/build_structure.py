@@ -88,6 +88,7 @@ def structure(post):
             "boards": boards,
             "body": r["body"],
         })
+    rp.retype_speed_up(rounds)
     return rounds, penalty
 
 

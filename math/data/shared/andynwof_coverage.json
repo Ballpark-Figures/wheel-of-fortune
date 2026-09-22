@@ -14,10 +14,10 @@
   "recaps_with_penalty_box": 1982,
   "rounds_total": 48474,
   "rounds_by_type": {
-    "wheel": 23062,
+    "wheel": 21704,
     "toss_up": 14863,
     "bonus": 6144,
-    "speed_up": 4405
+    "speed_up": 5763
   },
   "board_states_total": 64182,
   "by_season": {

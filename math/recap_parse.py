@@ -341,3 +341,42 @@ def answer_candidates(body, boards, max_join=3):
         for i in range(len(runs) - n + 1):
             out.append(" ".join(runs[i:i + n]))
     return out
+
+
+# --- the Speed-Up round hides under a plain "Round N" label ----------------------
+# The final round is played differently: the wheel gets one last spin and then play
+# ROTATES after every call, hit or miss. So the turn-accounting rule that defines a
+# normal wheel round ("you keep calling until something ends your turn") does NOT
+# hold there, and applying it flags correct extractions as broken.
+#
+# Recaps usually label it "Speed-Up", but 1,360 rounds -- about 5% -- just call it
+# "Round 4" or "Round 5". Those must be retyped from CONTENT, or they poison both the
+# turn-accounting gate and the count of rounds that carry reliable miss data.
+_SPEEDY = re.compile(r"final spin|speed[- ]?up", re.I)
+_SU_CALL_LINE = re.compile(
+    r"^\s*([A-Z][A-Za-z.'\- ]{1,20}):\s*(?:\d\s+)?([A-Z])(?:'s)?\s*(\(DUD\))?\s*$", re.M)
+
+
+def looks_like_speed_up(body):
+    """Content signature of a Speed-Up: a final-spin mention, or a rotation list."""
+    return bool(_SPEEDY.search(body or "")) or len(_SU_CALL_LINE.findall(body or "")) >= 3
+
+
+def retype_speed_up(rounds):
+    """Retype the LAST wheel round as speed_up when the episode labels none.
+
+    Deliberately conservative: only the last wheel round, and only when no round is
+    already labelled a Speed-Up, so an ordinary round that merely mentions the phrase
+    is left alone.
+    """
+    if any(r.get("type") == "speed_up" for r in rounds):
+        return 0
+    wheels = [r for r in rounds if r.get("type") == "wheel"]
+    if not wheels:
+        return 0
+    last = wheels[-1]
+    if looks_like_speed_up(last.get("body") or last.get("prose") or ""):
+        last["type"] = "speed_up"
+        last["retyped_from"] = "wheel"
+        return 1
+    return 0
