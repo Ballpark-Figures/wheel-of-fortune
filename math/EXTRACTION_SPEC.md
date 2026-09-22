@@ -346,6 +346,18 @@ the next round. A failed attempt is a `wrong_solve` call the same way, including
 speed-up rounds. Record both; they are among the most valuable things this pass
 produces.
 
+### Recapper shorthand that is NOT a wedge and NOT a value
+
+Agents have repeatedly had to guess at these. Verified against the corpus:
+
+- **`(NMV)` = no more vowels**, `(NMC)` = no more consonants. An annotation that the
+  puzzle holds no more of that letter type. Measured over 1,787 and 734 occurrences:
+  the letter immediately before the tag is of the matching type **99%** of the time.
+  Record the call normally; put nothing in `wedge` or `value`.
+- **`(complete board)`** — the call finished the puzzle. Not a wedge.
+- **`(DUD)`** — a miss, which `outcome` already carries.
+
+
 ## RULE 5 — never invent, and say so when you stop
 
 Before writing each file, check:

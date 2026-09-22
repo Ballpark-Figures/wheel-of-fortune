@@ -37,7 +37,8 @@ import validate_extraction as V  # noqa: E402
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "seq", "player", "letter", "value",
         "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
-        "spun", "landed_on", "penalty_waived", "inferred", "answer", "url"]
+        "spun", "landed_on", "speed_up_rate", "penalty_waived", "inferred",
+        "answer", "url"]
 
 # Calls that involve NO spin of the wheel.
 #   a vowel is bought out of money already won
@@ -183,6 +184,8 @@ def main():
                         "token_used": (c.get("token_used") or "").upper(),
                         "spun": spun,
                         "landed_on": landed,
+                        # round-level: the per-consonant rate a speed-up states once
+                        "speed_up_rate": er.get("speed_up_rate") or "",
                         "penalty_waived": bool(c.get("penalty_waived")),
                         "inferred": "|".join(inf),
                         "answer": answer,
