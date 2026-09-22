@@ -60,6 +60,24 @@ Omit it when the call is read straight from the prose.
 Derived is fine and often certain — a Bankrupt read from "MDW's right side" is sound.
 But the consumer must be able to separate it, so mark it every time.
 
+**What counts as derived (settle this the same way every time).** A field is
+`inferred` when this call's own prose does not carry it and you got it from somewhere
+else — the rotation, the board state, arithmetic, the wheel's layout, a neighbouring
+round. It is NOT inferred merely because you checked it against the answer:
+**membership-checking is VALIDATION, not derivation.**
+
+So, concretely:
+- `$700 N`, `three A's`, `(DUD)`, `R for rats`, `S for sorry`, an explicit solve — the
+  prose signals the outcome. **Not inferred.**
+- a bare letter in a speed-up rotation with no signal at all; a Bankrupt read from
+  "MDW's right side" or "flipped...oops"; a player assigned from rotation because the
+  prose said "respectively"; a letter reconstructed from the board because the prose
+  dropped it — **inferred**, naming the field you derived.
+
+RULE 1 says the ANSWER decides hit vs miss. That is about correctness, not about
+provenance: a call whose outcome the prose already signalled stays un-inferred even
+though you verified it against the answer.
+
 `unclear` is now ONLY for a round that cannot be extracted at all. A round with a
 known hole is `gapped`, not unclear.
 
