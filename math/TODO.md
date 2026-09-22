@@ -16,15 +16,21 @@ Two separate deliverables, two different data problems:
 |---|---|---|---|
 | **andynwof.wordpress.com** | Both. ~7,000 episode recaps, S12 (1994) to S44 (now), with ordered letter calls, wheel values, hit counts, board state at solve, penalty box, bonus-round letter picks | **Public WordPress.com REST API** — no wall | PRIMARY |
 | **WoF Puzzle Compendium** (buyavowel / Google Sites) | Answers only, S1 forward + daytime + international, 52k+ puzzles | buyavowel is behind a **proof-of-work + headless-detection** challenge; Google Sites mirror **requires sign-in** | BLOCKED — see decision D1 |
-| **Bonus Puzzle Compendium** (Angelfire) | Bonus answers + contestant letter picks, complete 2007+, index to 1983 | Plain HTML tables | UNVERIFIED — DNS failed from here, check in a browser |
+| **Bonus Puzzle Compendium** (Angelfire) | Bonus answers **+ the letters the contestant picked**. Schema: `DATE / CATEGORY / PUZZLE / LETTERS / PRIZE / WIN / COMMENTS` | **Site is DEAD** — Lycos shut Angelfire down April 2026 and purged user content. Recovered from the **Wayback Machine**: 183 month pages, 24 years, all ten broadcast months (Sept–June) for 2002–2015 | RECOVERED |
 | **Internet Archive** | ~907 WoF video items, full episodes 1988+ | Open | Fallback / spot-check only |
 
 ### Why andynwof carries most of the weight
 
-Per-season post counts from the site's own category index: S12-S29 run 182-197 posts
-each against a 195-episode season, i.e. essentially complete. S30-S43 run 220-252.
-S10/S11 partial. Plus 202 Daytime and separate Celebrity / UK / Aussie / Wheel 2000
-categories. 8,944 posts total on the blog.
+**Measured** over the full 8,944-post corpus (`math/data/shared/andynwof_coverage.json`):
+
+- **6,394 syndicated episode recaps**, and **every season S12 through S44 has 182–199
+  of them** against a 195-episode season — i.e. essentially every episode, 33 seasons
+  running. S10/S11 partial.
+- **99%** of those recaps split cleanly into rounds.
+- **39,158 rounds**: 18,476 wheel, 10,726 rapid-fire, 6,132 bonus, 3,824 speed-up.
+- **105,333 board states** captured verbatim.
+- Separate corpora alongside: 1,012 Daytime, 150 Celebrity, 94 UK, 61 Aussie,
+  17 Wheel 2000 (see decision D2 — do not mix these in without tagging).
 
 Format is stable across the whole range — a 1995 Retro Recap and a 2026 live recap
 use the same schema.
@@ -63,16 +69,21 @@ Precision is what the gate buys; recall is just corpus size.
 - [x] Confirm the WP.com REST API serves full post content with pagination
 - [x] Map season coverage from the category index
 - [x] Verify format stability on a 1995 retro recap vs a 2026 live recap
-- [ ] Fetch all posts to `math/data/local/andynwof/` (regenerable, gitignored)
-- [ ] Classify posts: syndicated recap / daytime / celebrity / UK / stats / news
-- [ ] Record per-season recap counts vs. known episode counts (coverage table)
+- [x] Fetch all posts to `math/data/local/andynwof/` — 8,944 posts, 90 pages, 193s
+- [x] Classify posts: syndicated / daytime / celebrity / UK / aussie / wheel2000 / non-recap
+- [x] Record per-season recap counts (coverage table, committed)
 
 ### Phase 2 — structural parse (deterministic, cheap)
-- [ ] Split each recap into rounds by label; tag round type
-- [ ] Extract board-state blocks and solved answers
-- [ ] Extract the penalty-box table
+- [x] Split each recap into rounds by label; tag round type
+- [x] Extract board-state blocks (both text form and the newer one-glyph-per-cell
+      HTML table form). **Answers** still to do — for a partially-revealed board the
+      answer is in the prose, which is Phase 3 territory
+- [x] Extract the penalty-box table (HTML form)
+- [ ] Parse the **text form** of the penalty box — only 30% of recaps render it as a
+      table (100% for S40–S44, 0% for S26–S38), and the rest put it in prose. Not a
+      blocker: this is the gate's *second* check, not the primary one
 - [ ] Extract bonus-round letter picks (`RSTLNE` + chosen + any Wild Card letters)
-- [ ] Coverage report: what fraction of recaps yield a clean structural parse
+- [x] Coverage report -> `math/data/shared/andynwof_coverage.json`
 
 ### Phase 3 — call sequences (needs an LLM; costs money — get sign-off first)
 - [ ] Prompt + schema for extracting ordered calls per contestant per round
@@ -81,7 +92,9 @@ Precision is what the gate buys; recall is just corpus size.
 
 ### Phase 4 — answer corpus depth
 - [ ] Decide the Compendium route (D1)
-- [ ] Verify the Angelfire bonus compendium is still live
+- [x] ~~Verify the Angelfire bonus compendium is still live~~ — it is DEAD; recovered
+      183 month pages from the Wayback Machine instead
+- [ ] Parse the recovered bonus pages into rows (schema is already tabular)
 - [ ] Reconcile andynwof answers against whichever external source we get
   (an independent cross-check on both)
 
