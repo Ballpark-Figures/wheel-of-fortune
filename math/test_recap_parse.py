@@ -11,6 +11,7 @@ import sys
 
 from recap_parse import (
     board_from_text,
+    board_matches,
     find_board_blocks,
     gate,
     parse_penalty_box,
@@ -92,6 +93,22 @@ text = "Round 1: PHRASE\n\n" + "\n".join(BOARD95) + "\n\nAdam solved it for $1,6
 blocks = find_board_blocks(text)
 check("one block found", len(blocks) == 1, str(blocks))
 check("prose excluded", all("solved" not in b for b in blocks))
+
+print("\nboard_matches() - the board constrains the answer")
+for _b, _c, _want in [
+    ("___E _AT_", "BIKE PATH", True),
+    ("___E _AT_", "BIKE LANE", False),      # revealed letters must line up
+    ("___E _AT_", "BIKEPATHS", False),      # length must line up
+    # The board carries 16 letters, so the answer is the SINGULAR "STAR". The
+    # recap prose wrote "THE STAR(s) OF THE SHOW"; the board is what settles it.
+    ("T__ __A_ OF __E S___", "THE STAR OF THE SHOW", True),
+    ("T__ __A_ OF __E S___", "THE STARS OF THE SHOW", False),
+    (" ".join(BOARD95), A95, True),
+    (" ".join(BOARD26), A26, True),
+]:
+    _got = board_matches(_b, _c)
+    check(f"{_b[:22]!r} vs {_c[:24]!r}", _got == _want,
+          "" if _got == _want else f"got {_got}")
 
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 sys.exit(1 if FAILURES else 0)

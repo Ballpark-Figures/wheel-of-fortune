@@ -128,11 +128,20 @@ def is_board_grid(grid):
 
 
 def find_board_blocks(text):
-    """Consecutive board-ish lines, collapsed into one canonical board each."""
+    """Board-ish lines, collapsed into one canonical board each.
+
+    A puzzle occupies several board LINES and the recaps often put a blank line
+    between them, so a blank does NOT end a board -- only a line of prose does.
+    Splitting on blanks was wrong: it chopped "FRUIT CUP" into "_R__T" and "___" as
+    if they were two separate puzzles, which breaks both answer extraction and the
+    equal-length invariant that pairs a before-board with its after-board.
+    """
     blocks, cur = [], []
     for line in text.split("\n"):
         if looks_like_board_line(line):
             cur.append(line)
+        elif not line.strip():
+            continue                      # a blank line does not end a board
         else:
             if cur:
                 blocks.append(board_from_text(cur))
@@ -140,6 +149,16 @@ def find_board_blocks(text):
     if cur:
         blocks.append(board_from_text(cur))
     return [b for b in blocks if "_" in b or len(b.replace(" ", "")) >= 6]
+
+
+def board_len(board):
+    """Character length of a board ignoring word gaps, for comparing reveal states."""
+    return len(re.sub(r"\s+", "", board))
+
+
+def is_complete(board):
+    """A board with nothing hidden IS the answer."""
+    return "_" not in board and bool(re.search(r"[A-Z]", board))
 
 
 # --- penalty box -----------------------------------------------------------------
@@ -266,3 +285,47 @@ def episode_date(title):
     if not (1 <= day <= 31 and 1980 <= year <= 2100):
         return None
     return f"{year:04d}-{mon:02d}-{day:02d}"
+
+
+# --- matching a prose answer against a board -------------------------------------
+# Recaps usually do NOT print a finished board; they print a partially revealed one
+# and write the answer out in the prose. The board is then a CONSTRAINT the answer
+# must satisfy -- same letter count, and every revealed letter in the right place --
+# which turns "which caps run is the answer" from a guess into a check.
+
+_CAPS_RUN = re.compile(r"[A-Z][A-Z0-9'’&.\- ]{2,}[A-Z0-9]")
+
+
+def letters_only(s):
+    return re.sub(r"[^A-Z]", "", (s or "").upper())
+
+
+def board_matches(board, candidate):
+    """Could `candidate` be the answer to this partially revealed `board`?"""
+    b = re.sub(r"[^A-Z0]", "", board.upper().replace("_", "0"))
+    c = letters_only(candidate)
+    if len(b) != len(c) or not c:
+        return False
+    return all(x == "0" or x == y for x, y in zip(b, c))
+
+
+def answer_candidates(body, boards, max_join=3):
+    """Caps runs in the prose, plus short joins of adjacent runs.
+
+    The join exists because a recap can break the answer across a parenthetical --
+    "THE STAR(s) OF THE SHOW" arrives as two runs that must be rejoined.
+    """
+    prose = body
+    for b in boards:
+        prose = prose.replace(b, " ")
+    prose = "\n".join(
+        ln for ln in prose.split("\n")
+        if not (ln.strip() and
+                sum(len(t) == 1 for t in ln.split()) / max(len(ln.split()), 1) >= 0.8)
+    )
+    runs = [m.group(0).strip() for m in _CAPS_RUN.finditer(prose)]
+    out = list(runs)
+    for n in range(2, max_join + 1):
+        for i in range(len(runs) - n + 1):
+            out.append(" ".join(runs[i:i + n]))
+    return out

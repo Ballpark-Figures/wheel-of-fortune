@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Extract puzzle ANSWERS from recaps, deterministically, with no LLM.
+
+Two strategies, both verified rather than guessed:
+
+1. The recap prints a board with nothing hidden. That board IS the answer.
+2. The recap prints a PARTIALLY revealed board and writes the answer out in the
+   prose. The board is then a hard constraint -- same letter count, every revealed
+   letter in the right place -- so the right caps run can be identified by CHECK
+   rather than by guess. Where several distinct caps runs satisfy the board, or
+   none does, the puzzle is reported and skipped.
+
+Boards within a round are GROUPED BY LETTER COUNT, because a round can legitimately
+hold several different puzzles -- a Triple Toss-Up holds three, a Fortune Frenzy up
+to five -- while the several boards of ONE puzzle are just reveal states of the same
+string and share a length. The most-revealed board in each group represents it.
+
+Outputs:
+    math/data/shared/answers.csv
+    math/data/shared/answers_coverage.json
+
+Usage:
+    python3 math/extract_answers.py
+"""
+
+import collections
+import csv
+import json
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import recap_parse as rp  # noqa: E402
+
+# The physical board is four rows of 12/13/14 squares, so an answer longer than 52
+# letters cannot be one puzzle -- it means two puzzles were merged into one board.
+BOARD_CAPACITY = 52
+MIN_PLAUSIBLE = 4
+
+BASE = pathlib.Path(__file__).resolve().parent
+SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
+OUT = BASE / "data" / "shared" / "answers.csv"
+REPORT = BASE / "data" / "shared" / "answers_coverage.json"
+
+
+def group_boards(boards):
+    """Group reveal-states of the same puzzle; return the most-revealed of each."""
+    groups = collections.OrderedDict()
+    for b in boards:
+        groups.setdefault(rp.board_len(b), []).append(b)
+    out = []
+    for _, bs in groups.items():
+        out.append(min(bs, key=lambda x: x.count("_")))
+    return out
+
+
+def main():
+    if not SRC.exists():
+        sys.exit(f"missing {SRC} - run build_structure.py first")
+
+    rows, stats = [], collections.Counter()
+    by_type = collections.defaultdict(collections.Counter)
+
+    for line in SRC.open(encoding="utf-8"):
+        d = json.loads(line)
+        for r in d["rounds"]:
+            if not r["boards"]:
+                stats["round_without_board"] += 1
+                continue
+            puzzles = group_boards(r["boards"])
+            cands = None
+            for board in puzzles:
+                by_type[r["type"]]["puzzles"] += 1
+                how = None
+                answer = None
+
+                if rp.is_complete(board):
+                    answer, how = board, "complete_board"
+                else:
+                    if cands is None:
+                        cands = rp.answer_candidates(r["body"], r["boards"])
+                    hits = {rp.letters_only(c): c for c in cands
+                            if rp.board_matches(board, c)}
+                    if len(hits) == 1:
+                        answer, how = next(iter(hits.values())), "prose_matched_board"
+                    elif len(hits) > 1:
+                        stats["ambiguous_prose"] += 1
+                        by_type[r["type"]]["ambiguous"] += 1
+                    else:
+                        stats["answer_not_recoverable"] += 1
+                        by_type[r["type"]]["unrecoverable"] += 1
+
+                if answer is None:
+                    continue
+                stats[how] += 1
+                by_type[r["type"]]["answer"] += 1
+                rows.append({
+                    "air_date": d.get("air_date") or "",
+                    "season": d["season"],
+                    "round_label": r["label"],
+                    "round_type": r["type"],
+                    "category": r["category"] or "",
+                    "answer": re.sub(r"\s+", " ", answer).strip(),
+                    "n_letters": len(rp.letters_only(answer)),
+                    "method": how,
+                    "flag": ("over_board_capacity"
+                             if len(rp.letters_only(answer)) > BOARD_CAPACITY
+                             else "implausibly_short"
+                             if len(rp.letters_only(answer)) < MIN_PLAUSIBLE
+                             else ""),
+                    "board_at_solve": board,
+                    "url": d["url"],
+                })
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["air_date", "season", "round_label", "round_type", "category",
+            "answer", "n_letters", "method", "flag", "board_at_solve", "url"]
+    with OUT.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+
+    uniq = {rp.letters_only(r["answer"]) for r in rows}
+    total_puzzles = sum(c["puzzles"] for c in by_type.values())
+    report = {
+        "puzzles_seen": total_puzzles,
+        "answers_recovered": len(rows),
+        "unique_answers": len(uniq),
+        "recovery_pct": round(100 * len(rows) / max(total_puzzles, 1), 1),
+        "stats": dict(stats.most_common()),
+        "by_round_type": {k: dict(v) for k, v in by_type.items()},
+    }
+    REPORT.write_text(json.dumps(report, indent=2))
+
+    print(f"puzzles seen        {total_puzzles}")
+    print(f"answers recovered   {len(rows)}  ({report['recovery_pct']}%)  "
+          f"{len(uniq)} unique")
+    for k, v in stats.most_common():
+        print(f"  {k:<26} {v}")
+    flagged = collections.Counter(r["flag"] for r in rows if r["flag"])
+    print(f"  implausible (flagged, kept) {sum(flagged.values())} {dict(flagged)}")
+    print("\nby round type:")
+    for t, c in sorted(by_type.items(), key=lambda kv: -kv[1]["answer"]):
+        print(f"  {t:<10} {c['answer']:>6} / {c['puzzles']:<6} "
+              f"({100*c['answer']//max(c['puzzles'],1)}%)   "
+              f"ambiguous={c['ambiguous']:<5} unrecoverable={c['unrecoverable']}")
+    print(f"\n-> {OUT}\n-> {REPORT}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
