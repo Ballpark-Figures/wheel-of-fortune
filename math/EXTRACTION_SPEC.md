@@ -1,18 +1,20 @@
 # Letter-call extraction spec (Phase 3)
 
-The single source of truth for the extraction pass. Agents are pointed at this file
-rather than given an inline prompt, so a rule change is one edit here instead of N
-drifting copies. Every rule below exists because something went wrong without it.
+Single source of truth for the extraction pass. Agents are pointed at this file rather
+than given an inline prompt, so a rule change is one edit instead of N drifting copies.
+
+**The game's actual rules are in `math/RULES.md`, researched from Wikipedia and the
+Wheel of Fortune History Wiki.** This spec encodes them. Earlier versions encoded
+guesses inferred from recap prose, and several were wrong.
 
 ## The job
 
-For each task file, read every round whose `type` is `wheel` or `speed_up` and
-extract the ORDERED sequence of letter calls. Skip `toss_up`, `bonus` and `puzzler`
-rounds entirely — they carry no wheel play.
+For each task file, read every round whose `type` is `wheel` or `speed_up` and extract
+the ORDERED sequence of letter calls. Skip `toss_up`, `bonus` and `puzzler` rounds.
 
 Write one result file per episode, immediately after extracting it, to
-`<WORKDIR>/results/<agent>_task_<episode_id>.json`. Do not batch writes to the end:
-agents do get killed mid-run, and a written file survives.
+`<WORKDIR>/results/<agent>_task_<episode_id>.json`. Do not batch writes to the end;
+agents do get killed mid-run and a written file survives.
 
 ## Output schema
 
@@ -20,11 +22,11 @@ agents do get killed mid-run, and a written file survives.
 {"episode_id": 100441, "agent": "alpha",
  "rounds": [{"label": "Round 1", "calls": [
    {"player": "Liz", "letter": "S", "value": 1800, "value_form": "leading",
-    "count": 3, "outcome": "hit"},
+    "count": 3, "outcome": "hit", "penalty_waived": false},
    {"player": "Lee", "letter": "T", "value": 900, "value_form": "trailing",
-    "count": 0, "outcome": "miss"},
+    "count": 0, "outcome": "miss", "penalty_waived": false},
    {"player": "Kim", "letter": null, "value": null, "value_form": null,
-    "count": 0, "outcome": "bankrupt"}]}]}
+    "count": 0, "outcome": "bankrupt", "penalty_waived": false}]}]}
 ```
 
 `outcome` is EXACTLY one of:
@@ -33,74 +35,90 @@ agents do get killed mid-run, and a written file survives.
 
 ## RULE 1 — a dollar figure does NOT tell you whether the letter hit
 
-This is the rule most likely to be got wrong, and it was wrong in an earlier version
-of this spec. There are two notations and they mean different things:
+Three notations, measured across the corpus:
 
-| Notation | example | miss rate, measured | meaning |
-|---|---|---|---|
-| **leading** | `$900 T`, `$1,800 S trio` | 2.2-3.7% | reliably a HIT |
-| **trailing** | `T ($900)` | **23.9-34.1%** | the wheel SPACE landed on. Says NOTHING about hit or miss. |
+| Notation | example | instances | miss rate | `value_form` |
+|---|---|---|---|---|
+| figure BEFORE the letter | `$900 T`, `$1,800 S trio` | ~70,000 | 2.2-3.7% | `"leading"` |
+| `for $N` AFTER the letter | `two R's for $1,200` | 12,325 | 2.0% | `"earned"` |
+| parenthetical AFTER | `T ($900)` | ~2,200 | **23.9-34.1%** | `"trailing"` |
 
-Roughly one in four letters in the trailing form is a MISS. The trailing form appears
-in every era, so do not treat it as an old-recap quirk.
+`leading` is the wheel space landed on. `earned` is money won for that call. **Both are
+reliable hits.** `trailing` is the wheel space landed on regardless of outcome — about
+one in four is a MISS.
 
-**Decide hit vs miss ONLY by membership in `known_answer`.** The letter is in the
-answer, so it hit; it is absent, so it missed. The money is never the evidence.
-
-Record `value_form` as `"leading"` or `"trailing"` to match how the figure was
-written, or `null` when no figure is given.
+**Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
 ## RULE 2 — `value` is transcription, not arithmetic
 
-Record the figure the recap states for that call, verbatim. If the recap gives no
-figure for a call, `value` is `null`.
+Record the figure the recap states for that call; `null` if none. Never compute one:
+do not multiply a speed-up rate by a count, do not split a group total, do not infer a
+wedge value. `near $X` locates a wedge on the wheel and is not that call's value.
 
-Never compute one. Do not multiply a speed-up's per-consonant rate by a count, do not
-divide a group total across letters, do not infer a wedge value. The recaps are
-inconsistent about whether a stated figure is per-letter or a run total, so the only
-defensible record is what was written, tagged with which notation it used.
+A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
+value: `solve` calls always get `value: null`.
 
 Prize wedges, gift tags, Free Spin, Wild Card, Jackpot and Express letters get
 `value: null` with a real `count`.
 
-## RULE 3 — the turn-structure rule, and where it does NOT apply
+## RULE 3 — turn structure, and its three exceptions
 
 In a WHEEL round a contestant keeps calling as long as they keep HITTING. Their turn
-ends only on a miss, BANKRUPT, LOSE A TURN, or a solve attempt. So when the prose
-moves to the next player, the previous run MUST end with one of those. **A run that
-ends on a bare letter with no other explanation means that letter was a MISS.** This
-is how you recover misses the prose never labels, and it is the single most important
-thing this pass produces.
+ends on exactly one of: a **miss**, **BANKRUPT**, **LOSE A TURN**, a **repeat** (a
+repeated letter costs the turn just like a miss), or a **solve attempt** right or
+wrong. So when the prose moves to the next player, the previous run MUST end on one of
+those. **A run ending on a bare letter with no other explanation means that letter was
+a MISS.** This is how misses the prose never labels are recovered, and it is the single
+most important thing this pass produces.
 
-Misses are written whimsically. All of these are misses: "R for rats", "P for
-phooey", "instant dud of T", "baffling K call", "D trap", "craps out w/ C", "whiffed
-w/ P", "struck out w/ M", "L for loss of turn" (that is a MISS on L, not a LOSE A
-TURN — a real one is written bare as "LaT" with no letter).
+Misses are written whimsically: "R for rats", "P for phooey", "instant dud of T",
+"baffling K call", "D trap", "craps out w/ C", "whiffed w/ P", "struck out w/ M".
+**"L for loss of turn" is a MISS on L**, not a Lose a Turn — a real one is written bare
+as "LaT" with no letter.
 
-**This rule does NOT apply to `speed_up` rounds.** There the wheel gets one final
-spin and play ROTATES after every call, hit or miss, so a run ending on a hit is
-correct. Extract speed-ups normally; do not mark them unclear for this.
+### Exception 1 — Speed-Up rounds
+Play ROTATES after every call, hit or miss. The rule above does not apply; a run
+ending on a hit is correct. Do not mark speed-ups unclear for this.
 
-A BANKRUPT that the player survives with a Free Spin does NOT end the run — record
-the `bankrupt` and continue the run.
+### Exception 2 — Free Play (seasons 27-38 only)
+The Free Play wedge lets a contestant call a letter with **no penalty if it is wrong or
+already called**, so the run CONTINUES past that miss. Record the true outcome
+(`miss` / `repeat`) and set **`penalty_waived: true`**. Affects ~1,555 wheel rounds.
 
-## RULE 4 — vowels
+### Exception 3 — Free Spin (seasons up to 26)
+A held token played AFTER losing a turn to take another spin. When the prose says "used
+FS", the run continues past whatever ended it: record the terminating call normally and
+set **`penalty_waived: true`** on it.
 
-- In a WHEEL round (including Express), a vowel that hit is `buy_vowel_hit`; vowels
-  are purchased there. A bought vowel NOT in the answer is `miss`.
-- In a `speed_up` round vowels are free, so a vowel that hit is a plain `hit`.
-- Y is a consonant whenever the recap gives it a value or a tag.
+Era matters — recaps abbreviate both as "FS". Free Spin runs to S26, Free Play is
+S27-S38, neither exists from S39.
+
+## RULE 4 — vowels and wedges
+
+- A vowel costs a flat **$250** in wheel rounds, **including during an Express run**.
+  A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
+- **Speed-Up vowels are FREE** — a vowel there is a plain `hit`.
+- **Y is always a consonant**, valued or not.
+- **Express**: consonants $1,000 each, vowels still $250, and a WRONG letter is a
+  **BANKRUPT**, not merely a lost turn. Record `bankrupt` after the miss.
+- **Mystery Wedge**: $1,000 face, or a flip giving **$10,000 or BANKRUPT**. A flip that
+  "went bust" / "oops" / "sorry" is a `bankrupt`.
+- **Million Dollar Wedge** is flanked by one-peg BANKRUPTs on BOTH sides, so
+  "MDW's left side" / "right side" is a `bankrupt`.
+- **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
+  same turn.
 
 ## RULE 5 — never invent, and say so when you stop
 
 Before writing each file, check:
 - every `hit` / `buy_vowel_hit` letter appears in that round's `known_answer`
 - every `miss` letter is absent from `known_answer`
-- every player run except the last in a WHEEL round ends on a terminating outcome
+- every player run except the last in a WHEEL round ends on a terminating outcome,
+  unless `penalty_waived` is true on that call
 
 If a round cannot satisfy these, emit
 `{"label": ..., "calls": [], "unclear": true, "why": "<short reason>"}`.
-Accuracy beats coverage every time. Never invent a call to make a check pass.
+Accuracy beats coverage. Never invent a call to make a check pass.
 
 Mark a round unclear, with the reason, when:
 - its prose plainly contains TWO different puzzles, or `known_answer` does not match
@@ -111,8 +129,14 @@ Mark a round unclear, with the reason, when:
 If `known_answer` is null but the prose states the answer outright and every call
 checks against it, extract the round and note that you did so.
 
+**Crossword rounds have no single answer string** — the board holds 3-5 interlocking
+words and solving means saying them all. `known_answer` is legitimately null and the
+membership checks cannot run. Mark them unclear; this needs a word-set field upstream,
+not a better prompt.
+
 ## Reporting back
 
-State how many files you wrote, every round you marked unclear with its reason, and
-any judgement call a reviewer should second-guess. Those reports have caught real
-pipeline bugs; they are not a formality.
+State how many files you wrote, every round marked unclear with its reason, and any
+judgement call a reviewer should second-guess. Those reports have caught real pipeline
+bugs — a merged round, a mistyped Speed-Up, an unmatched Express header, a wrong rule
+in this very file. They are not a formality.

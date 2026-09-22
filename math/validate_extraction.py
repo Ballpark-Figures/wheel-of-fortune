@@ -82,10 +82,15 @@ def validate_round(rnd, extracted):
         g2 = True
         rs = runs(calls)
         for player, group in rs[:-1]:
-            if group[-1].get("outcome") not in TERMINAL:
+            last = group[-1]
+            # Free Play (S27-S38) and a Free Spin token (to S26) waive the penalty, so
+            # the run legitimately continues past a miss. See math/RULES.md.
+            if last.get("penalty_waived"):
+                continue
+            if last.get("outcome") not in TERMINAL:
                 g2 = False
                 notes.append("G2 %s turn ends on %r but control passed"
-                             % (player, group[-1].get("outcome")))
+                             % (player, last.get("outcome")))
     return g1, g2, notes
 
 
