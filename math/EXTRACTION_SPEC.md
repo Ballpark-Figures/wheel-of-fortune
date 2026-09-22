@@ -159,8 +159,22 @@ fixed amount and several genuinely do not (Top Dollar varies by round AND era, t
 Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;
 analysis joins it later. Your job is to say what was landed on.
 
-`near $X` remains a LOCATOR, not a value and not a wedge: `MW near $900` is
-`wedge: "MW"`, `value: null`.
+### Locators are not what was landed on
+
+A recap often describes WHERE a space sits rather than naming it. Those references
+locate; they are never the value and never the wedge.
+
+- `MW near $900` -> `wedge: "MW"`, `value: null`. The $900 locates the Mystery Wedge.
+- `MDW's right side`, `$10K's right side`, `the other side of $10K` -> the spin landed
+  on a **BANKRUPT** (one-peg wedges are flanked by them, see RULES.md). Record
+  `outcome: "bankrupt"` and leave **`wedge` EMPTY** — the MDW or the $10K is only the
+  landmark being pointed at, not the thing landed on.
+- `BANKRUPT near $600` -> `outcome: "bankrupt"`, no wedge, no value.
+
+A testing agent populated `wedge: "MDW"` for one such reference and left it empty for
+another in the same shard, then flagged its own inconsistency. The rule above is the
+resolution: **if the prose is pointing AT a landmark to say where the spin stopped,
+the landmark does not go in `wedge`.**
 
 **Vowel purchases get `value: null`, NOT 250.** Every calibration agent raised this,
 so it is stated outright: the $250 is a rule constant, not something the recap wrote,
