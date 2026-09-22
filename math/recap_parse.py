@@ -19,20 +19,32 @@ ROUND_PATTERNS = [
     ("toss_up",   r"\$[\d,K]+ Toss[- ]?Up"),
     ("bonus",     r"(?:\$[\d,K]+ )?Bonus Round"),
     ("speed_up",  r"Speed[- ]?Up(?: Round)?"),
-    ("wheel",     r"Mystery Round"),
-    ("wheel",     r"(?:PP/)?Express Round"),
+    # Mystery rounds carry a SPONSOR prefix that changes every few seasons
+    # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
+    # round is sometimes combined with another format. Missing these merged two
+    # puzzles into one round record and silently dropped the second puzzle's calls.
+    ("wheel",     r"(?:[A-Za-z0-9'\u2019&.\-]+\s+){0,2}Mystery(?:\s*/\s*(?:Big Money|Crossword))?\s*Round"),
+    ("wheel",     r"Jackpot Round"),
+    ("wheel",     r"(?:Mystery\s*/\s*)?Crossword Round"),
+    ("wheel",     r"Big Money Round"),
+    ("wheel",     r"Cashpot Puzzle"),
+    ("wheel",     r"(?:XL\s+)?PP\s*/?\s*Express Round"),
+    ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
-    ("wheel",     r"Round \d+"),
+    ("wheel",     r"(?:XL\s+)?Round \d+"),
 ]
 _ROUND_RE = re.compile(
     r"^\s*(" + "|".join(p for _, p in ROUND_PATTERNS) + r")\s*(?::\s*(.+?))?\s*$",
-    re.M,
+    re.M | re.I,
 )
 
 
 def round_type(label):
     for kind, pat in ROUND_PATTERNS:
-        if re.match(pat + r"\b", label, re.I):
+        if re.fullmatch(pat, label.strip(), re.I):
+            return kind
+    for kind, pat in ROUND_PATTERNS:
+        if re.match(pat + r"\b", label.strip(), re.I):
             return kind
     return "unknown"
 
