@@ -172,8 +172,14 @@ gift tag (worth no per-letter cash) after the fact.
 
 So when a call names a wedge, put it in `wedge`, verbatim and uppercased:
 `"TD"`, `"WC"`, `"MW"`, `"MDW"`, `"JACKPOT"`, `"FS"`, `"FREE PLAY"`, `"EXPRESS"`,
-`"SL"`, `"DOUBLE PLAY"`, or a prize name such as `"HAWAII"` / `"GIFT TAG"`.
+`"DOUBLE PLAY"`, `"BM"`, or a prize name such as `"HAWAII"` / `"GIFT TAG"`.
 Omit `wedge` when the spin landed on an ordinary cash space.
+
+**`SL` is NOT a wedge — my earlier list was wrong.** It is the SAME LETTER *category*
+bonus, awarded for the puzzle's gimmick, not a space on the wheel. A call reading
+`SL Bonus of three R's for DICK's gift tag` landed on the GIFT TAG; the SL bonus is a
+separate payout. Record `wedge: "GIFT TAG"` and put the bonus in a `note`. This will
+recur in every SAME LETTER round.
 
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
