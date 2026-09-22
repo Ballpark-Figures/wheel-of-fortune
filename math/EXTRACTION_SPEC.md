@@ -108,6 +108,21 @@ S27-S38, neither exists from S39.
 - **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
   same turn.
 
+## RULE 4b — ALWAYS record who solved **(required, not optional)**
+
+Every round that was solved MUST end with a `solve` call naming the player:
+`{"player": "Liz", "letter": null, "value": null, "value_form": null, "count": 0,
+"outcome": "solve", "penalty_waived": false}`.
+
+Pilot agents split on whether to emit these at all, which makes the field unusable.
+It is required.
+
+**Who solved a round is primary data, not bookkeeping.** It carries who won each
+round, whether a player solved early or kept spinning, and who therefore controlled
+the next round. A failed attempt is a `wrong_solve` call the same way, including in
+speed-up rounds. Record both; they are among the most valuable things this pass
+produces.
+
 ## RULE 5 — never invent, and say so when you stop
 
 Before writing each file, check:
