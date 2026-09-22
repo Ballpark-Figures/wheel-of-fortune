@@ -28,6 +28,29 @@ SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 ANSWERS = BASE / "data" / "shared" / "answers.csv"
 
 
+NULLC = re.compile(r"NULL\s*CYCLE|NULL\s*CUT", re.I)
+CROSS = re.compile(r"crossword", re.I)
+PUZ = re.compile(r"puzzler", re.I)
+
+
+def has_complication(d):
+    """The four structural cases that need special handling. 30% of episodes."""
+    rounds = d["rounds"]
+    for i, r in enumerate(rounds):
+        if r["type"] not in ("wheel", "speed_up"):
+            continue
+        if NULLC.search(r["body"] or ""):
+            return True
+        if CROSS.search((r["label"] or "") + (r["category"] or "")):
+            return True
+        if PUZ.search(r["category"] or ""):
+            return True
+        if (r["type"] == "wheel" and not r["boards"] and i + 1 < len(rounds)
+                and rounds[i + 1]["type"] == "speed_up"):
+            return True
+    return False
+
+
 def rounds_for(d, answers):
     """Round records, with multi-puzzle answers and speed-up carry-over resolved."""
     out = []
@@ -64,6 +87,9 @@ def main():
     ap.add_argument("--require-penalty-box", action="store_true",
                     help="only episodes with the independent miss ledger")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--regular", action="store_true",
+                    help="only episodes with NO known complication -- no null cycle, "
+                         "crossword, torn round or Puzzler. 69%% of the corpus.")
     ap.add_argument("--prose-matches", default=None,
                     help="only episodes whose wheel/speed-up prose matches this regex "
                          "(e.g. 'NULL CYCLE' to target the gapped-ordering case)")
@@ -86,6 +112,8 @@ def main():
         if args.require_penalty_box and not d["penalty_box"]:
             continue
         if not any(r["type"] == "wheel" for r in d["rounds"]):
+            continue
+        if args.regular and has_complication(d):
             continue
         if args.prose_matches:
             rx = re.compile(args.prose_matches, re.I)

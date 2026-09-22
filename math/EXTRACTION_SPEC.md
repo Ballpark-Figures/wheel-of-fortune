@@ -65,26 +65,33 @@ field is unparseable. Omit `inferred` entirely when the call is read from the pr
 Derived is fine and often certain — a Bankrupt read from "MDW's right side" is sound.
 But the consumer must be able to separate it, so mark it every time.
 
-**What counts as derived (settle this the same way every time).** A field is
-`inferred` when this call's own prose does not carry it and you got it from somewhere
-else — the rotation, the board state, arithmetic, the wheel's layout, a neighbouring
-round. It is NOT inferred merely because you checked it against the answer:
-**membership-checking is VALIDATION, not derivation.**
+**What counts as derived.** `inferred` exists to tell a consumer WHERE TO BE LESS
+CONFIDENT. So it marks only values that came from something other than **the prose or
+the answer**. Those two are first-class sources:
 
-So, concretely:
-- `$700 N`, `three A's`, `(DUD)`, `R for rats`, `S for sorry`, an explicit solve — the
-  prose signals the outcome. **Not inferred.**
-- a bare letter in a speed-up rotation with no signal at all; a Bankrupt read from
-  "MDW's right side" or "flipped...oops"; a player assigned from rotation because the
-  prose said "respectively"; a letter reconstructed from the board because the prose
-  dropped it — **inferred**, naming the field you derived.
+- the prose states it — a figure, a count, `(DUD)`, `R for rats`, `BANKRUPT`, a solve
+- **the ANSWER determines it** — membership is deterministic, so a bare letter whose
+  hit/miss follows from whether it occurs in the answer is CERTAIN, not inferred
 
-RULE 1 says the ANSWER decides hit vs miss. That is about correctness, not about
-provenance: a call whose outcome the prose already signalled stays un-inferred even
-though you verified it against the answer.
+Everything else is derived, and gets the flag naming the field:
 
-`unclear` is now ONLY for a round that cannot be extracted at all. A round with a
-known hole is `gapped`, not unclear.
+| situation | inferred |
+|---|---|
+| `$700 N`, `three A's`, `T (DUD)`, `S for sorry` | no — prose states it |
+| a bare letter in a speed-up; a letter with only a trailing figure | **no** — the answer settles it |
+| `MDW's right side`, `flipped...oops` read as a Bankrupt | `["outcome"]` — from wheel layout/idiom |
+| a player assigned from rotation because the prose said "respectively" | `["player"]` |
+| a letter reconstructed from the board because the prose dropped or mistyped it | `["letter"]` |
+| a count taken from the answer because the prose shares one figure across two letters | `["count"]` |
+
+**Two testing agents both read the old wording as "a bare or trailing-only call is
+inferred" and flagged 41% and 43% of all calls.** That makes the field useless — it
+stops discriminating. Under the rule above those calls are NOT inferred, because the
+answer decides them with certainty, and the flag returns to marking the genuinely
+shakier values.
+
+RULE 1 says the ANSWER decides hit versus miss. That is what makes such a call
+CERTAIN. It is not what makes it derived.
 
 ## RULE 1 — a dollar figure does NOT tell you whether the letter hit
 
@@ -170,6 +177,18 @@ already called**, so the run CONTINUES past that miss. Record the true outcome
 A held token played AFTER losing a turn to take another spin. When the prose says "used
 FS", the run continues past whatever ended it: record the terminating call normally and
 set **`penalty_waived: true`** on it.
+
+**SPENDING the token and LANDING on the wedge are different events and the prose says
+which.** Only spending waives anything.
+
+- `used FS`, `used her Free SPIN` — the token is SPENT. `penalty_waived: true`.
+- `B (FS)`, `two H's for Free SPIN`, `one M on Free SPIN` — the contestant merely LANDED
+  on the wedge and collected the token. **No waiver.** A miss on that call ends the turn
+  as normal.
+
+Measured across the corpus: 798 rounds spend a token, **1,158 merely land on the wedge**.
+Treating the second as a waiver would wrongly excuse turn-ending misses in over a
+thousand rounds, and the turn-accounting gate would pass them.
 
 Era matters — recaps abbreviate both as "FS". Free Spin runs to S26, Free Play is
 S27-S38, neither exists from S39.

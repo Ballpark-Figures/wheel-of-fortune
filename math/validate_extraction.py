@@ -57,6 +57,21 @@ def runs(calls):
     return out
 
 
+def board_len(b):
+    return len(re.sub(r"[^A-Z0-9_]", "", (b or "").upper()))
+
+
+def pick_board(answer, boards):
+    """The board that belongs to THIS answer: same letter count, most revealed."""
+    if not answer or not boards:
+        return None
+    want = len(re.sub(r"[^A-Z0-9]", "", answer.upper()))
+    cands = [b for b in boards if board_len(b) == want]
+    if not cands:
+        return None
+    return min(cands, key=lambda b: b.count("_"))
+
+
 def validate_round(rnd, extracted):
     notes = []
     calls = extracted.get("calls") or []
@@ -75,10 +90,18 @@ def validate_round(rnd, extracted):
             notes.append("bad letter " + repr(L))
 
     g1 = None
-    answer, boards = rnd.get("known_answer"), rnd.get("board_states") or []
-    if answer and boards:
+    answer = rnd.get("known_answer") or rnd.get("carried_answer")
+    boards = rnd.get("board_states") or []
+    # A round can hold SEVERAL puzzles, so boards[-1] is not necessarily the board for
+    # THIS answer -- it may be a later puzzle entirely, or a gag re-display. Pick the
+    # board whose letter count matches the answer, most-revealed first; if none
+    # matches, there is nothing to check against and G1 does not apply. Comparing
+    # against a mismatched board produced false failures that looked like extraction
+    # errors.
+    board = pick_board(answer, boards)
+    if answer and board is not None:
         A = letters(answer)
-        revealed = letters(boards[-1])
+        revealed = letters(board)
         claimed = {str(c["letter"]).upper() for c in calls
                    if c.get("outcome") in HIT_LIKE and c.get("letter")}
         if any(c.get("outcome") == "gap" for c in calls):
