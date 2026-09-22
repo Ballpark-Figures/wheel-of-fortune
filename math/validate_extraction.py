@@ -135,6 +135,25 @@ def validate_round(rnd, extracted):
     # against a mismatched board produced false failures that looked like extraction
     # errors.
     board = pick_board(answer, boards)
+    if not answer and boards:
+        # NO ANSWER STRING, but a board. This is the Crossword case: the puzzle is a
+        # GRID of interlocking words, so there is no single answer to check
+        # membership against -- which is why those rounds were being abandoned.
+        # They do not need one. Every letter revealed on the final board is exactly a
+        # letter that was called and hit, since a wheel round reveals nothing for
+        # free. So compare the claimed hits DIRECTLY to the board.
+        revealed = letters(boards[-1])
+        claimed = {str(c["letter"]).upper() for c in calls
+                   if c.get("outcome") in HIT_LIKE and c.get("letter")}
+        missed = {str(c["letter"]).upper() for c in calls
+                  if c.get("outcome") == "miss" and c.get("letter")}
+        g1 = (claimed == revealed) and not (missed & revealed)
+        if not g1:
+            notes.append("G1 (no answer, board-only) hits %s vs revealed %s%s"
+                         % (sorted(claimed), sorted(revealed),
+                            "; misses on board: %s" % sorted(missed & revealed)
+                            if (missed & revealed) else ""))
+        return g1, _g2(rnd, calls, notes), notes
     if answer and board is not None:
         A = letters(answer)
         revealed = letters(board)

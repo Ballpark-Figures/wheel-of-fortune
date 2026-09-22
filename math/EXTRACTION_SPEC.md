@@ -48,8 +48,11 @@ from one with a hole in it, so **every round carries `ordering`**:
   its position is known. Emit a marker in the sequence where the hole is:
   `{"player": null, "letter": null, "value": null, "value_form": null, "count": 0,
   "outcome": "gap", "penalty_waived": false, "note": "NULL CYCLE, ~3 calls"}`.
-  **This is what a `NULL CYCLE` is** — the recapper saying one rotation went
-  unrecorded. It affects 653 rounds, which average 7.1 player runs, so discarding the
+  **A `NULL CYCLE` is the commonest wording**, but the trigger is ANY note that a
+  stretch went unrecorded, however the recapper phrases it: `NULL CUT`,
+  `NON-NULL CUT?`, `possible unknown edit`, `there was an audio cut between the R and
+  N calls`, `possible null cycle`. If the prose says something is missing and says
+  roughly where, that is a gap. It affects 653 rounds, which average 7.1 player runs, so discarding the
   whole round throws away roughly seven good runs to avoid three missing calls.
   **Do NOT mark a null-cycle round unclear. Extract it, and mark the hole.**
 - **`"uncertain"`** — the calls are right but their ORDER is not fully determined,
@@ -303,10 +306,18 @@ answer. Extract against it. Such a fragment correctly has NO solve call (the sol
 happens in the Speed-Up half) and its last run correctly ends on a hit, because the
 round was cut short rather than a call being missing.
 
-**Crossword rounds have no single answer string** — the board holds 3-5 interlocking
-words and solving means saying them all. `known_answer` is legitimately null and the
-membership checks cannot run. Mark them unclear; this needs a word-set field upstream,
-not a better prompt.
+**Crossword rounds ARE extractable — do not mark them unclear.** The board holds 3-5
+interlocking words, so there is no single answer string. You do not need one.
+
+Every letter revealed on the final board is exactly a letter that was called and hit,
+because a wheel round reveals nothing for free. So when a round has NO answer but DOES
+have a board, validate against the board instead:
+
+- every letter you mark `hit` / `buy_vowel_hit` must appear on the final board
+- every letter you mark `miss` must NOT appear on it
+- together, your hits should account for the whole revealed board
+
+Mark such a round unclear only if it has no usable board either.
 
 ## Reporting back
 

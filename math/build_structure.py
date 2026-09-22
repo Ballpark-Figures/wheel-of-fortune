@@ -89,6 +89,18 @@ def structure(post):
             "body": r["body"],
         })
     rp.retype_speed_up(rounds)
+    # A recap can label two rounds identically (5 episodes do). Everything downstream
+    # keys on (url, label), so the second round silently inherits the first's answer
+    # -- an agent caught exactly that, with GOOD MORNING AMERICA attached to a
+    # FILL IN THE BLANK puzzle. Disambiguate the repeats.
+    seen = {}
+    for r in rounds:
+        lab = r["label"]
+        if lab in seen:
+            seen[lab] += 1
+            r["label"] = "%s #%d" % (lab, seen[lab])
+        else:
+            seen[lab] = 1
     return rounds, penalty
 
 
