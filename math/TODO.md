@@ -79,10 +79,31 @@ Precision is what the gate buys; recall is just corpus size.
       HTML table form). **Answers** still to do — for a partially-revealed board the
       answer is in the prose, which is Phase 3 territory
 - [x] Extract the penalty-box table (HTML form)
-- [ ] Parse the **text form** of the penalty box — only 30% of recaps render it as a
-      table (100% for S40–S44, 0% for S26–S38), and the rest put it in prose. Not a
-      blocker: this is the gate's *second* check, not the primary one
-- [ ] Extract bonus-round letter picks (`RSTLNE` + chosen + any Wild Card letters)
+- [x] ~~Parse the **text form** of the penalty box~~ — **VOID, the premise was wrong.**
+      Measured across all 6,394 recaps: 1,982 have it as a table, **1 has it as text**,
+      4,411 have none at all. The penalty box is an ERA FEATURE (always in S40–S44,
+      scattered in S12–S25 and S39), not a rendering variation. So the gate's second
+      check has a hard ceiling of **31% of recaps**. The primary check (board
+      reconstruction) is unaffected.
+- [x] Extract bonus-round letter picks — **4,664 accepted and validated** (72% of
+      recaps), S10–S44, air dates 1992–2026 (`extract_bonus_picks.py`). The prose
+      token is never trusted on its own; it must satisfy the invariant *every letter
+      revealed on a bonus board comes from RSTLNE plus the pick*. 13% ambiguous and
+      7% no-candidate-explains-board are rejected, not guessed.
+- [x] **Fix: `date` was the POST date, not the episode AIR date.** A Retro Recap of a
+      1995 episode written in 2023 was labelled 2023, which silently mislabels the era
+      of every retro recap and breaks any join. Air date now parsed from the title
+      (`recap_parse.episode_date`); records carry both `posted` and `air_date`.
+- [x] **Cross-check the two independent bonus sources** (`crosscheck_bonus.py`) —
+      1,377 overlapping bonus rounds, **90.7% exact agreement on the pick**. This is
+      external validation by two different transcribers, decades apart, and is far
+      stronger evidence than either source's internal consistency.
+- [ ] Work the 128 cross-check disagreements: 11 are consecutive-date SWAPS (one
+      source's rows shifted by one against the dates), 3 are the known Angelfire
+      LETTERS-column residue, **114 unexplained**. Spread evenly across years, so it
+      is not an era-quality problem. Each one localises a real defect somewhere.
+- [ ] Recover some of the 20% rejected picks by using the pre/post board DIFF to
+      disambiguate, instead of rejecting when several candidates fit
 - [x] Coverage report -> `math/data/shared/andynwof_coverage.json`
 
 ### Phase 3 — call sequences (needs an LLM; costs money — get sign-off first)
@@ -102,14 +123,15 @@ Precision is what the gate buys; recall is just corpus size.
       collapsing everything left by one. Anchoring on the letter-pick cell (spaced
       single letters, the one unmistakable column) and padding the category slot
       repairs **244 rows** and drops flagged rows from **172 to 7**.
-- [ ] Residual, low priority: 4 rows where the LETTERS cell is missing entirely so a
+- [ ] Residual: 8 flagged rows of 2,265 — the LETTERS cell is missing entirely so a
       prize name lands in it (1990, 1994, 1996, 2014). Flagged, not dropped.
 - [ ] Residual: `prize` / `win` / `comments` still drift by one on rows lacking a
       comments cell. Same anchoring trick should work; no anchor identified yet.
-- [ ] **Establish the date the free RSTLNE was introduced.** 3 Sept-1988 rows show
-      picks like `R S T L N E`, which is legal *before* the freebie existed. Until
-      that date is pinned down, the "a pick may not contain RSTLNE" rule must not be
-      applied to early rows. Do not guess this — it changes what counts as clean.
+- [x] **Established the free-RSTLNE date from the data: 1988-10-03.** Web sources gave
+      only "1988". The data pins it: last six-letter pick 1988-09-30, first four-letter
+      pick 1988-10-03 (the Season 6 premiere Monday). `parse_bonus.RSTLNE_FREE_FROM`
+      now gates the rule by date, so pre-freebie picks are no longer flagged.
+      Flagged rows: **172 originally, now 8** of 2,265.
 - [x] Note: the data already captures **Wild Card extra letters** — a 5th letter
       trailing the pick (`H C D O   P`). Do not discard it as noise.
 

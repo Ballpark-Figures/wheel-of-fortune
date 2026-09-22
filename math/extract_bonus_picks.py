@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Extract the bonus-round letter pick from every andynwof recap, and validate it.
+
+Andy writes the pick as a bare uppercase token -- CDMO, HCMO, DPCA -- inside the
+prose. That is ambiguous on its own, because an all-caps puzzle word in the same
+sentence ("GIFT OF GAB") can have the same shape. So the token is not trusted; it is
+CHECKED against an invariant that needs no answer text and no board pairing:
+
+    every letter revealed on any bonus board must come from RSTLNE plus the pick
+
+A candidate that satisfies it is accepted. Where several candidates satisfy it, or
+none does, the recap is reported and dropped rather than guessed at.
+
+This extends the recovered Angelfire bonus data (which stops in 2016) across the
+whole S12-S44 range, and overlaps it for cross-validation.
+
+Outputs:
+    math/data/shared/bonus_picks_andynwof.csv
+
+Usage:
+    python3 math/extract_bonus_picks.py
+"""
+
+import collections
+import csv
+import json
+import pathlib
+import re
+import sys
+
+BASE = pathlib.Path(__file__).resolve().parent
+SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
+OUT = BASE / "data" / "shared" / "bonus_picks_andynwof.csv"
+
+FREE = set("RSTLNE")
+VOWELS = set("AEIOU")
+
+# A pick token: 4 letters (modern: 3 consonants + 1 vowel) or 6 (pre-freebie era).
+CAND_RE = re.compile(r"(?<![A-Z])([A-Z]{4}|[A-Z]{6})(?![A-Z])")
+BOARD_CHARS = re.compile(r"[A-Z]")
+
+
+def candidates(body, boards):
+    """Pick tokens in the prose, with board lines removed so puzzles don't match."""
+    prose = body
+    for b in boards:
+        for word in b.split():
+            prose = prose.replace(" ".join(word), " ")
+    # drop spaced-out board lines outright
+    prose = "\n".join(
+        ln for ln in prose.split("\n")
+        if not (ln.strip() and sum(len(t) == 1 for t in ln.split()) / max(len(ln.split()), 1) >= 0.8)
+    )
+    out = []
+    for m in CAND_RE.finditer(prose):
+        tok = m.group(1)
+        vows = [c for c in tok if c in VOWELS]
+        if len(tok) == 4 and len(vows) != 1:
+            continue
+        if len(tok) == 6 and len(vows) != 1:
+            continue
+        if len(set(tok)) != len(tok):
+            continue
+        out.append(tok)
+    return out
+
+
+def board_letters(boards):
+    s = set()
+    for b in boards:
+        s |= set(BOARD_CHARS.findall(b))
+    return s
+
+
+def main():
+    if not SRC.exists():
+        sys.exit(f"missing {SRC} — run build_structure.py first")
+
+    rows, stats = [], collections.Counter()
+    per_season = collections.defaultdict(collections.Counter)
+
+    for line in SRC.open(encoding="utf-8"):
+        d = json.loads(line)
+        bonus = [r for r in d["rounds"] if r["type"] == "bonus"]
+        if not bonus:
+            stats["no_bonus_round"] += 1
+            continue
+        r = bonus[0]
+        season = d["season"]
+        per_season[season]["episodes"] += 1
+
+        boards = r["boards"]
+        shown = board_letters(boards)
+        if not shown:
+            stats["no_board_letters"] += 1
+            per_season[season]["no_boards"] += 1
+            continue
+
+        cands = candidates(r["body"], boards)
+        if not cands:
+            stats["no_candidate_token"] += 1
+            per_season[season]["no_candidate"] += 1
+            continue
+
+        # the invariant: revealed letters must be explained by RSTLNE + the pick
+        ok = [c for c in cands if shown <= (FREE | set(c))]
+        uniq = sorted(set(ok))
+        if len(uniq) != 1:
+            stats["ambiguous" if uniq else "no_candidate_explains_board"] += 1
+            per_season[season]["rejected"] += 1
+            continue
+
+        pick = uniq[0]
+        extras = sorted(shown - FREE - set(pick))   # should be empty by construction
+        rows.append({
+            "air_date": d.get("air_date") or "",
+            "posted": d.get("posted") or "",
+            "season": season,
+            "category": r["category"] or "",
+            "pick": pick,
+            "pick_len": len(pick),
+            "board_final": boards[-1] if boards else "",
+            "extra_letters": "".join(extras),
+            "url": d["url"],
+        })
+        stats["accepted"] += 1
+        per_season[season]["accepted"] += 1
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()) if rows else
+                           ["air_date", "posted", "season", "category", "pick", "pick_len",
+                            "board_final", "extra_letters", "url"])
+        w.writeheader()
+        w.writerows(rows)
+
+    total = sum(stats.values())
+    print(f"recaps examined     {total}")
+    for k, v in stats.most_common():
+        print(f"  {k:<28} {v:>6}  ({100*v//max(total,1)}%)")
+    print(f"\naccepted picks      {len(rows)}")
+    if rows:
+        lens = collections.Counter(r["pick_len"] for r in rows)
+        print(f"  pick lengths      {dict(sorted(lens.items()))}")
+        yrs = collections.Counter(r["air_date"][:4] for r in rows if r["air_date"])
+        print(f"  year range        {min(yrs)}-{max(yrs)}")
+    print("\nby season (accepted / episodes with a bonus round):")
+    for s in sorted(per_season, key=lambda x: (x is None, x)):
+        c = per_season[s]
+        if c["episodes"] < 5:
+            continue
+        print(f"  S{str(s):<4} {c['accepted']:>4} / {c['episodes']:<4}"
+              f"  rejected={c['rejected']:<4} no_cand={c['no_candidate']:<4}")
+    print(f"\n-> {OUT}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

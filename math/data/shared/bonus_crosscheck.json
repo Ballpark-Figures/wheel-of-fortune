@@ -1,0 +1,911 @@
+{
+  "angelfire_picks": 2083,
+  "andynwof_picks": 4533,
+  "overlap": 1377,
+  "exact_agreement": 1249,
+  "agreement_pct": 90.7,
+  "disagreements": 128,
+  "disagreement_kinds": {
+    "unexplained": 114,
+    "consecutive_date_swap": 11,
+    "angelfire_letters_column_holds_non_pick": 3
+  },
+  "detail": [
+    {
+      "date": "1992-11-10",
+      "angelfire": "CDMA",
+      "andynwof": "CKBA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "FACTORY"
+    },
+    {
+      "date": "1992-11-20",
+      "angelfire": "HKMA",
+      "andynwof": "DCFO",
+      "kind": "unexplained",
+      "puzzle": "NEIGHBORHOOD"
+    },
+    {
+      "date": "1992-11-24",
+      "angelfire": "CBKA",
+      "andynwof": "MKGA",
+      "kind": "unexplained",
+      "puzzle": "CARNIVAL"
+    },
+    {
+      "date": "1992-11-25",
+      "angelfire": "CPMO",
+      "andynwof": "CMHI",
+      "kind": "unexplained",
+      "puzzle": "FOG HORN"
+    },
+    {
+      "date": "1992-11-26",
+      "angelfire": "CDMA",
+      "andynwof": "HCDI",
+      "kind": "unexplained",
+      "puzzle": "POLITICIAN"
+    },
+    {
+      "date": "1994-11-18",
+      "angelfire": "CDMA",
+      "andynwof": "CBMA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "SHOEHORN"
+    },
+    {
+      "date": "1994-12-20",
+      "angelfire": "ANNUITY",
+      "andynwof": "CDMA",
+      "kind": "angelfire_letters_column_holds_non_pick",
+      "puzzle": "BEDTIME"
+    },
+    {
+      "date": "1995-02-14",
+      "angelfire": "MHDO",
+      "andynwof": "CMPA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "CRY LIKE A BABY"
+    },
+    {
+      "date": "1995-02-15",
+      "angelfire": "CMPA",
+      "andynwof": "MHDO",
+      "kind": "consecutive_date_swap",
+      "puzzle": "IVORY SOAP"
+    },
+    {
+      "date": "1995-02-16",
+      "angelfire": "CDMO",
+      "andynwof": "TOWN",
+      "kind": "unexplained",
+      "puzzle": "OUT OF TOWN"
+    },
+    {
+      "date": "1996-04-04",
+      "angelfire": "BUICKRIVIERA",
+      "andynwof": "CDMA",
+      "kind": "angelfire_letters_column_holds_non_pick",
+      "puzzle": "OPTIMIST"
+    },
+    {
+      "date": "1996-09-24",
+      "angelfire": "CMBO",
+      "andynwof": "CDMO",
+      "kind": "unexplained",
+      "puzzle": "SICILY"
+    },
+    {
+      "date": "1996-09-27",
+      "angelfire": "HPCO",
+      "andynwof": "DPCO",
+      "kind": "unexplained",
+      "puzzle": "AWARD"
+    },
+    {
+      "date": "2002-02-04",
+      "angelfire": "PI",
+      "andynwof": "MIPD",
+      "kind": "unexplained",
+      "puzzle": "TRIPOLI"
+    },
+    {
+      "date": "2002-09-09",
+      "angelfire": "A",
+      "andynwof": "MCHA",
+      "kind": "unexplained",
+      "puzzle": "SAFARI GUIDE"
+    },
+    {
+      "date": "2002-11-05",
+      "angelfire": "BDPA",
+      "andynwof": "BDFA",
+      "kind": "unexplained",
+      "puzzle": "BOLIVIA"
+    },
+    {
+      "date": "2002-11-25",
+      "angelfire": "KI",
+      "andynwof": "GKCI",
+      "kind": "unexplained",
+      "puzzle": "A BIKINI"
+    },
+    {
+      "date": "2002-11-26",
+      "angelfire": "KMFO",
+      "andynwof": "FJMO",
+      "kind": "unexplained",
+      "puzzle": "BAG OF FLOUR"
+    },
+    {
+      "date": "2002-12-10",
+      "angelfire": "CGMA",
+      "andynwof": "DMCA",
+      "kind": "unexplained",
+      "puzzle": "CHEWING GUM"
+    },
+    {
+      "date": "2002-12-31",
+      "angelfire": "CA",
+      "andynwof": "CDMA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "THICK FOG"
+    },
+    {
+      "date": "2003-01-09",
+      "angelfire": "ADMP",
+      "andynwof": "DPMI",
+      "kind": "unexplained",
+      "puzzle": "LUBBOCK"
+    },
+    {
+      "date": "2003-01-14",
+      "angelfire": "MPYA",
+      "andynwof": "CYMA",
+      "kind": "unexplained",
+      "puzzle": "DRAGONFLY"
+    },
+    {
+      "date": "2003-01-15",
+      "angelfire": "CDGI",
+      "andynwof": "MGDI",
+      "kind": "unexplained",
+      "puzzle": "I'M NOT BUDGING"
+    },
+    {
+      "date": "2003-01-28",
+      "angelfire": "YKMA",
+      "andynwof": "CHIM",
+      "kind": "unexplained",
+      "puzzle": "HOMEWORK"
+    },
+    {
+      "date": "2003-01-29",
+      "angelfire": "DA",
+      "andynwof": "DCMA",
+      "kind": "unexplained",
+      "puzzle": "ABOVE AND BEYOND"
+    },
+    {
+      "date": "2003-02-05",
+      "angelfire": "HMA",
+      "andynwof": "MDHA",
+      "kind": "unexplained",
+      "puzzle": "HOLD THE MAYO"
+    },
+    {
+      "date": "2003-03-03",
+      "angelfire": "O",
+      "andynwof": "DBPI",
+      "kind": "unexplained",
+      "puzzle": "BROKER"
+    },
+    {
+      "date": "2003-03-05",
+      "angelfire": "DB",
+      "andynwof": "DCBA",
+      "kind": "unexplained",
+      "puzzle": "DOORKNOB"
+    },
+    {
+      "date": "2003-03-21",
+      "angelfire": "PGI",
+      "andynwof": "GPCI",
+      "kind": "unexplained",
+      "puzzle": "PIPING HOT"
+    },
+    {
+      "date": "2003-04-07",
+      "angelfire": "A",
+      "andynwof": "PDCA",
+      "kind": "unexplained",
+      "puzzle": "BANGKOK"
+    },
+    {
+      "date": "2003-04-10",
+      "angelfire": "PO",
+      "andynwof": "GDPO",
+      "kind": "unexplained",
+      "puzzle": "VICTORY LAP"
+    },
+    {
+      "date": "2003-05-02",
+      "angelfire": "HCDO",
+      "andynwof": "HGPO",
+      "kind": "unexplained",
+      "puzzle": "GOLDEN POPPIES"
+    },
+    {
+      "date": "2003-05-09",
+      "angelfire": "A",
+      "andynwof": "PDMI",
+      "kind": "unexplained",
+      "puzzle": "RAINBOW"
+    },
+    {
+      "date": "2003-09-30",
+      "angelfire": "GHI",
+      "andynwof": "GHMI",
+      "kind": "unexplained",
+      "puzzle": "BARGAIN SHOPPING"
+    },
+    {
+      "date": "2003-10-01",
+      "angelfire": "A",
+      "andynwof": "HDMA",
+      "kind": "unexplained",
+      "puzzle": "BREAK THE BANK"
+    },
+    {
+      "date": "2003-10-23",
+      "angelfire": "CPDO",
+      "andynwof": "MCDO",
+      "kind": "unexplained",
+      "puzzle": "BICYCLIST"
+    },
+    {
+      "date": "2003-11-14",
+      "angelfire": "PMDI",
+      "andynwof": "DCHO",
+      "kind": "unexplained",
+      "puzzle": "PIECE OF MIND"
+    },
+    {
+      "date": "2003-11-17",
+      "angelfire": "PCBA",
+      "andynwof": "PFCA",
+      "kind": "unexplained",
+      "puzzle": "SCOREBOARD"
+    },
+    {
+      "date": "2003-12-03",
+      "angelfire": "HPCO",
+      "andynwof": "BCHO",
+      "kind": "unexplained",
+      "puzzle": "THE FAMILY DOG"
+    },
+    {
+      "date": "2003-12-15",
+      "angelfire": "CDHO",
+      "andynwof": "CPOH",
+      "kind": "unexplained",
+      "puzzle": "FOREIGN DIGNITARY"
+    },
+    {
+      "date": "2004-02-10",
+      "angelfire": "CDMA",
+      "andynwof": "CDMI",
+      "kind": "unexplained",
+      "puzzle": "MAYBE SOMEDAY"
+    },
+    {
+      "date": "2004-03-02",
+      "angelfire": "PMCO",
+      "andynwof": "PMWO",
+      "kind": "unexplained",
+      "puzzle": "HIKER"
+    },
+    {
+      "date": "2004-03-18",
+      "angelfire": "A",
+      "andynwof": "CPHA",
+      "kind": "unexplained",
+      "puzzle": "BANJO PLAYER"
+    },
+    {
+      "date": "2004-03-19",
+      "angelfire": "G",
+      "andynwof": "GCMO",
+      "kind": "unexplained",
+      "puzzle": "JAGUAR"
+    },
+    {
+      "date": "2004-03-25",
+      "angelfire": "CDGA",
+      "andynwof": "GDBI",
+      "kind": "unexplained",
+      "puzzle": "SHAKE IT OFF"
+    },
+    {
+      "date": "2004-04-21",
+      "angelfire": "BO",
+      "andynwof": "BFMO",
+      "kind": "unexplained",
+      "puzzle": "BRONZE BUST"
+    },
+    {
+      "date": "2004-04-22",
+      "angelfire": "CMGA",
+      "andynwof": "MBAC",
+      "kind": "unexplained",
+      "puzzle": "PRY IT OPEN"
+    },
+    {
+      "date": "2004-04-29",
+      "angelfire": "PCDA",
+      "andynwof": "CASH",
+      "kind": "unexplained",
+      "puzzle": "BULGARIA"
+    },
+    {
+      "date": "2004-05-19",
+      "angelfire": "DCPO",
+      "andynwof": "PDMO",
+      "kind": "unexplained",
+      "puzzle": "DIALOGUE"
+    },
+    {
+      "date": "2004-06-02",
+      "angelfire": "I",
+      "andynwof": "DPMI",
+      "kind": "unexplained",
+      "puzzle": "IN A FOG"
+    },
+    {
+      "date": "2004-11-02",
+      "angelfire": "CDHA",
+      "andynwof": "HCMA",
+      "kind": "unexplained",
+      "puzzle": "UPSY-DAISY"
+    },
+    {
+      "date": "2004-11-05",
+      "angelfire": "CDPA",
+      "andynwof": "CGPA",
+      "kind": "unexplained",
+      "puzzle": "WHOPPER"
+    },
+    {
+      "date": "2004-12-13",
+      "angelfire": "PDMA",
+      "andynwof": "HMPA",
+      "kind": "unexplained",
+      "puzzle": "TOBEY MAGUIRE"
+    },
+    {
+      "date": "2004-12-29",
+      "angelfire": "CMPA",
+      "andynwof": "DMWA",
+      "kind": "unexplained",
+      "puzzle": "SHANGHAI"
+    },
+    {
+      "date": "2005-03-18",
+      "angelfire": "I",
+      "andynwof": "CPHI",
+      "kind": "unexplained",
+      "puzzle": "VIM AND VIGOR"
+    },
+    {
+      "date": "2005-05-03",
+      "angelfire": "CMPO",
+      "andynwof": "CMDO",
+      "kind": "unexplained",
+      "puzzle": "GRIZZLY CUB"
+    },
+    {
+      "date": "2005-09-22",
+      "angelfire": "HMPA",
+      "andynwof": "HMDA",
+      "kind": "unexplained",
+      "puzzle": "BALE OF HAY"
+    },
+    {
+      "date": "2006-02-28",
+      "angelfire": "DMPO",
+      "andynwof": "KNOW",
+      "kind": "unexplained",
+      "puzzle": "KNOW-HOW"
+    },
+    {
+      "date": "2006-11-15",
+      "angelfire": "MKBID",
+      "andynwof": "MKBI",
+      "kind": "unexplained",
+      "puzzle": "GIVE ME A HUG"
+    },
+    {
+      "date": "2006-11-16",
+      "angelfire": "CDMAB",
+      "andynwof": "CDMA",
+      "kind": "unexplained",
+      "puzzle": "JEALOUSY"
+    },
+    {
+      "date": "2006-12-28",
+      "angelfire": "PCMO",
+      "andynwof": "CASH",
+      "kind": "unexplained",
+      "puzzle": "DUNE BUGGY"
+    },
+    {
+      "date": "2007-01-04",
+      "angelfire": "GPHOB",
+      "andynwof": "CDGA",
+      "kind": "unexplained",
+      "puzzle": "HAYLOFT"
+    },
+    {
+      "date": "2007-01-08",
+      "angelfire": "CMWA",
+      "andynwof": "DMCA",
+      "kind": "unexplained",
+      "puzzle": "PEAK HOURS"
+    },
+    {
+      "date": "2007-02-07",
+      "angelfire": "GPBIH",
+      "andynwof": "GPBI",
+      "kind": "unexplained",
+      "puzzle": "FLAGPOLE"
+    },
+    {
+      "date": "2007-02-08",
+      "angelfire": "FMPIG",
+      "andynwof": "FMPI",
+      "kind": "unexplained",
+      "puzzle": "PIANO KEYS"
+    },
+    {
+      "date": "2007-02-14",
+      "angelfire": "CKHOD",
+      "andynwof": "CKHO",
+      "kind": "unexplained",
+      "puzzle": "TOUGH IT OUT"
+    },
+    {
+      "date": "2007-02-28",
+      "angelfire": "MHDAC",
+      "andynwof": "MHDA",
+      "kind": "unexplained",
+      "puzzle": "BINGO HALL"
+    },
+    {
+      "date": "2007-03-06",
+      "angelfire": "MPDI",
+      "andynwof": "TMLPDI",
+      "kind": "unexplained",
+      "puzzle": "IN VOGUE"
+    },
+    {
+      "date": "2007-03-12",
+      "angelfire": "GBHIY",
+      "andynwof": "GBHI",
+      "kind": "unexplained",
+      "puzzle": "REVVING UP"
+    },
+    {
+      "date": "2007-03-15",
+      "angelfire": "DMHOG",
+      "andynwof": "DMHO",
+      "kind": "unexplained",
+      "puzzle": "I'M OVERJOYED"
+    },
+    {
+      "date": "2007-03-26",
+      "angelfire": "CDGIM",
+      "andynwof": "CDGI",
+      "kind": "unexplained",
+      "puzzle": "PLAYWRIGHT"
+    },
+    {
+      "date": "2007-04-09",
+      "angelfire": "CHMAP",
+      "andynwof": "CHMA",
+      "kind": "unexplained",
+      "puzzle": "HEAVY TRAFFIC"
+    },
+    {
+      "date": "2007-05-01",
+      "angelfire": "CHMOD",
+      "andynwof": "CHMO",
+      "kind": "unexplained",
+      "puzzle": "VIEWPOINT"
+    },
+    {
+      "date": "2007-05-30",
+      "angelfire": "DMCAB",
+      "andynwof": "CDMA",
+      "kind": "unexplained",
+      "puzzle": "HUGH JACKMAN"
+    },
+    {
+      "date": "2007-09-24",
+      "angelfire": "CDPO",
+      "andynwof": "KNOW",
+      "kind": "unexplained",
+      "puzzle": "NOW I KNOW"
+    },
+    {
+      "date": "2007-10-05",
+      "angelfire": "CDGOM",
+      "andynwof": "CDGO",
+      "kind": "unexplained",
+      "puzzle": "COURT BAILIFF"
+    },
+    {
+      "date": "2008-03-04",
+      "angelfire": "CDPIF",
+      "andynwof": "CDPI",
+      "kind": "unexplained",
+      "puzzle": "MY JAW DROPPED"
+    },
+    {
+      "date": "2008-06-03",
+      "angelfire": "CAMP",
+      "andynwof": "HDMI",
+      "kind": "consecutive_date_swap",
+      "puzzle": "OFFICIAL FAN CLUB"
+    },
+    {
+      "date": "2008-06-04",
+      "angelfire": "MHCA",
+      "andynwof": "CAMP",
+      "kind": "consecutive_date_swap",
+      "puzzle": "IOWANS"
+    },
+    {
+      "date": "2008-06-05",
+      "angelfire": "MDCIB",
+      "andynwof": "MHCA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "I MADE A VOW"
+    },
+    {
+      "date": "2008-09-23",
+      "angelfire": "PMCAH",
+      "andynwof": "PMCA",
+      "kind": "unexplained",
+      "puzzle": "KNOCK-KNOCK JOKE"
+    },
+    {
+      "date": "2008-10-06",
+      "angelfire": "BHCI",
+      "andynwof": "PLUG",
+      "kind": "unexplained",
+      "puzzle": "SPARK PLUG"
+    },
+    {
+      "date": "2008-10-15",
+      "angelfire": "DMPAC",
+      "andynwof": "DMPA",
+      "kind": "unexplained",
+      "puzzle": "LIVING ABROAD"
+    },
+    {
+      "date": "2008-11-04",
+      "angelfire": "DZCI",
+      "andynwof": "DVCI",
+      "kind": "unexplained",
+      "puzzle": "PARTIAL ECLIPSE"
+    },
+    {
+      "date": "2008-11-17",
+      "angelfire": "HMDIC",
+      "andynwof": "HMDI",
+      "kind": "unexplained",
+      "puzzle": "TOUGH EXAM"
+    },
+    {
+      "date": "2008-11-19",
+      "angelfire": "CHPIY",
+      "andynwof": "CHPI",
+      "kind": "unexplained",
+      "puzzle": "WORKAHOLIC"
+    },
+    {
+      "date": "2008-11-28",
+      "angelfire": "BWFAC",
+      "andynwof": "BWFA",
+      "kind": "unexplained",
+      "puzzle": "FULL OF INTRIGUE"
+    },
+    {
+      "date": "2009-04-06",
+      "angelfire": "CMPAH",
+      "andynwof": "CMPA",
+      "kind": "unexplained",
+      "puzzle": "MUFFIN TOPS"
+    },
+    {
+      "date": "2009-04-07",
+      "angelfire": "CDMAG",
+      "andynwof": "CDMA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "CLIPBOARD"
+    },
+    {
+      "date": "2009-05-05",
+      "angelfire": "CPHOG",
+      "andynwof": "CPHO",
+      "kind": "unexplained",
+      "puzzle": "KEYHOLE"
+    },
+    {
+      "date": "2009-05-14",
+      "angelfire": "DPMAC",
+      "andynwof": "DPMA",
+      "kind": "unexplained",
+      "puzzle": "GOOSE BUMPS"
+    },
+    {
+      "date": "2009-07-17",
+      "angelfire": "FCKIP",
+      "andynwof": "FCKI",
+      "kind": "unexplained",
+      "puzzle": "UNDERDOG"
+    },
+    {
+      "date": "2009-09-15",
+      "angelfire": "CYMOG",
+      "andynwof": "CYMO",
+      "kind": "unexplained",
+      "puzzle": "TV ANCHOR"
+    },
+    {
+      "date": "2009-11-17",
+      "angelfire": "PCHAG",
+      "andynwof": "PCHA",
+      "kind": "unexplained",
+      "puzzle": "MAYBE SOMEDAY"
+    },
+    {
+      "date": "2009-11-27",
+      "angelfire": "BGHAM",
+      "andynwof": "BGHA",
+      "kind": "unexplained",
+      "puzzle": "OFFICIAL DUTIES"
+    },
+    {
+      "date": "2010-05-06",
+      "angelfire": "PMHIG",
+      "andynwof": "PMHI",
+      "kind": "unexplained",
+      "puzzle": "PATIO COVER"
+    },
+    {
+      "date": "2011-01-11",
+      "angelfire": "HFDAC",
+      "andynwof": "HFDA",
+      "kind": "unexplained",
+      "puzzle": "YOUTH OF TODAY"
+    },
+    {
+      "date": "2011-06-01",
+      "angelfire": "DHMOC",
+      "andynwof": "DHMO",
+      "kind": "unexplained",
+      "puzzle": "LOOKS YUMMY"
+    },
+    {
+      "date": "2011-10-07",
+      "angelfire": "CDPOM",
+      "andynwof": "CDPO",
+      "kind": "unexplained",
+      "puzzle": "I WON'T BUDGE"
+    },
+    {
+      "date": "2012-01-03",
+      "angelfire": "MDBAC",
+      "andynwof": "MDBA",
+      "kind": "unexplained",
+      "puzzle": "BABY PEAS"
+    },
+    {
+      "date": "2012-01-26",
+      "angelfire": "PGKIC",
+      "andynwof": "PGKI",
+      "kind": "unexplained",
+      "puzzle": "KEEP PLUGGING AWAY"
+    },
+    {
+      "date": "2012-02-06",
+      "angelfire": "GDPAF",
+      "andynwof": "GDPA",
+      "kind": "unexplained",
+      "puzzle": "LOW IMPACT"
+    },
+    {
+      "date": "2012-02-15",
+      "angelfire": "DHPAF",
+      "andynwof": "DHPA",
+      "kind": "unexplained",
+      "puzzle": "HOMEBUYER"
+    },
+    {
+      "date": "2012-04-17",
+      "angelfire": "YCPAD",
+      "andynwof": "YCPA",
+      "kind": "unexplained",
+      "puzzle": "WITTY REMARK"
+    },
+    {
+      "date": "2012-05-10",
+      "angelfire": "CDMAP",
+      "andynwof": "CDMA",
+      "kind": "unexplained",
+      "puzzle": "BOOKMARK"
+    },
+    {
+      "date": "2012-11-02",
+      "angelfire": "GCDIM",
+      "andynwof": "GCDI",
+      "kind": "unexplained",
+      "puzzle": "LONG OVERDUE"
+    },
+    {
+      "date": "2013-01-03",
+      "angelfire": "FGCOM",
+      "andynwof": "FGCO",
+      "kind": "unexplained",
+      "puzzle": "THROWN FOR A LOOP"
+    },
+    {
+      "date": "2013-04-04",
+      "angelfire": "DHCI",
+      "andynwof": "SPIN",
+      "kind": "unexplained",
+      "puzzle": "VEGGIE PIZZA"
+    },
+    {
+      "date": "2013-10-16",
+      "angelfire": "CDHUM",
+      "andynwof": "CDHU",
+      "kind": "unexplained",
+      "puzzle": "CHURCH PEW"
+    },
+    {
+      "date": "2014-01-10",
+      "angelfire": "MHBIP",
+      "andynwof": "MHBI",
+      "kind": "unexplained",
+      "puzzle": "I'M ON THE LOOKOUT"
+    },
+    {
+      "date": "2014-01-27",
+      "angelfire": "GMHOD",
+      "andynwof": "GMHO",
+      "kind": "unexplained",
+      "puzzle": "A CAPPELLA GROUP"
+    },
+    {
+      "date": "2014-03-18",
+      "angelfire": "MPGAC",
+      "andynwof": "MPGA",
+      "kind": "unexplained",
+      "puzzle": "EVOLVING"
+    },
+    {
+      "date": "2014-03-26",
+      "angelfire": "HCDAM",
+      "andynwof": "HCDA",
+      "kind": "unexplained",
+      "puzzle": "TAKING FLIGHT"
+    },
+    {
+      "date": "2014-03-28",
+      "angelfire": "GBCAM",
+      "andynwof": "GBCA",
+      "kind": "unexplained",
+      "puzzle": "BUSINESS SAVVY"
+    },
+    {
+      "date": "2014-04-08",
+      "angelfire": "FORDESCAPE",
+      "andynwof": "CDMA",
+      "kind": "angelfire_letters_column_holds_non_pick",
+      "puzzle": "PUBLIC APOLOGY"
+    },
+    {
+      "date": "2014-09-24",
+      "angelfire": "CDHAM",
+      "andynwof": "CDHA",
+      "kind": "unexplained",
+      "puzzle": "VALUABLE CARGO"
+    },
+    {
+      "date": "2014-09-25",
+      "angelfire": "DPMOH",
+      "andynwof": "DPMO",
+      "kind": "unexplained",
+      "puzzle": "GOOFING AROUND"
+    },
+    {
+      "date": "2014-11-04",
+      "angelfire": "KMPOB",
+      "andynwof": "KMPO",
+      "kind": "unexplained",
+      "puzzle": "FAMOUS DUO"
+    },
+    {
+      "date": "2014-11-10",
+      "angelfire": "DHCAM",
+      "andynwof": "DHCA",
+      "kind": "unexplained",
+      "puzzle": "AUTHORITY FIGURE"
+    },
+    {
+      "date": "2014-11-24",
+      "angelfire": "DCFOM",
+      "andynwof": "DCFO",
+      "kind": "unexplained",
+      "puzzle": "THE WHOLE BALL OF WAX"
+    },
+    {
+      "date": "2015-01-19",
+      "angelfire": "CHMAD",
+      "andynwof": "CHMA",
+      "kind": "unexplained",
+      "puzzle": "JUICER"
+    },
+    {
+      "date": "2015-04-16",
+      "angelfire": "PHGOD",
+      "andynwof": "PHGO",
+      "kind": "consecutive_date_swap",
+      "puzzle": "FIGURE OUT HOW"
+    },
+    {
+      "date": "2015-05-13",
+      "angelfire": "PMDAC",
+      "andynwof": "PMDA",
+      "kind": "consecutive_date_swap",
+      "puzzle": "PHASED OUT"
+    },
+    {
+      "date": "2015-09-29",
+      "angelfire": "CHGAY",
+      "andynwof": "CHGA",
+      "kind": "unexplained",
+      "puzzle": "OVERSIZED WATCH"
+    },
+    {
+      "date": "2015-10-12",
+      "angelfire": "MGPOH",
+      "andynwof": "MGPO",
+      "kind": "unexplained",
+      "puzzle": "OAK BOOKCASE"
+    },
+    {
+      "date": "2015-11-17",
+      "angelfire": "DHCAF",
+      "andynwof": "DHCA",
+      "kind": "unexplained",
+      "puzzle": "VACUUMING THE HOUSE"
+    },
+    {
+      "date": "2015-11-24",
+      "angelfire": "CDMOP",
+      "andynwof": "CDMO",
+      "kind": "unexplained",
+      "puzzle": "HAVE SOME FUN"
+    },
+    {
+      "date": "2016-02-25",
+      "angelfire": "HCMOD",
+      "andynwof": "HCMO",
+      "kind": "unexplained",
+      "puzzle": "QUITE CURIOUS"
+    }
+  ]
+}

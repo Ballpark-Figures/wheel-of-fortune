@@ -140,7 +140,8 @@ def main():
 
                 fh.write(json.dumps({
                     "id": pid,
-                    "date": post["date"][:10],
+                    "posted": post["date"][:10],
+                    "air_date": rp.episode_date(post["title"]),
                     "season": season,
                     "title": post["title"],
                     "url": post["URL"],

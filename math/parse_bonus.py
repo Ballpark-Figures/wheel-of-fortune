@@ -33,6 +33,28 @@ OUT = BASE / "data" / "shared" / "bonus_rounds.csv"
 
 FREE = set("RSTLNE")
 VOWELS = set("AEIOU")
+
+# The free RSTLNE did not always exist. Before it, contestants picked five consonants
+# and a vowel from the WHOLE alphabet, so a pick containing R/S/T/L/N/E is perfectly
+# legal in that era and must not be flagged.
+#
+# DERIVED FROM THIS DATA, not from a source that gave only the year: the last
+# six-letter pick is 1988-09-30 and the first four-letter pick is 1988-10-03, the
+# Season 6 premiere Monday. The boundary is therefore pinned to that weekend, as
+# tightly as the surviving coverage allows.
+RSTLNE_FREE_FROM = "1988-10-03"
+
+MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july",
+     "august", "september", "october", "november", "december"], 1)}
+
+
+def iso_date(d):
+    m = re.match(r"\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", d or "")
+    if not m:
+        return None
+    mon = MONTHS.get(m.group(2).lower())
+    return f"{int(m.group(3)):04d}-{mon:02d}-{int(m.group(1)):02d}" if mon else None
 HEADERS = ["date", "category", "puzzle", "letters", "prize", "win", "comments"]
 
 
@@ -98,7 +120,9 @@ def validate(rec):
 
     picked = [ch for ch in rec["letters"].upper() if ch.isalpha()]
     if picked:
-        if set(picked) & FREE:
+        date = iso_date(rec.get("date", ""))
+        freebie_era = date is None or date >= RSTLNE_FREE_FROM
+        if freebie_era and set(picked) & FREE:
             problems.append("pick includes a free RSTLNE letter")
         if len(set(picked)) != len(picked):
             problems.append("duplicate letter in pick")
@@ -106,6 +130,8 @@ def validate(rec):
         vows = [c for c in picked if c in VOWELS]
         if len(picked) == 4 and not (len(cons) == 3 and len(vows) == 1):
             problems.append("4-letter pick is not 3 consonants + 1 vowel")
+        if not freebie_era and len(picked) == 6 and len(vows) != 1:
+            problems.append("pre-freebie pick is not 5 consonants + 1 vowel")
     return problems
 
 

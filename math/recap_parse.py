@@ -241,3 +241,28 @@ def split_rounds(text):
             "body": text[m.end():end].strip(),
         })
     return out
+
+
+# --- episode air date ------------------------------------------------------------
+# The post date is when Andy WROTE the recap, which for a Retro Recap can be decades
+# after the episode aired. The air date is in the title. Getting these two confused
+# silently mislabels the era of every retro recap, and breaks any join to another
+# source, so the air date is parsed explicitly and never inferred from the post date.
+_MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july",
+     "august", "september", "october", "november", "december"], 1)}
+
+_TITLE_DATE = re.compile(
+    r"(" + "|".join(_MONTHS) + r")\s+(\d{1,2}),?\s+(\d{4})", re.I)
+
+
+def episode_date(title):
+    """'WoF Retro Recap: June 20, 1995' -> '1995-06-20'. None if absent."""
+    m = _TITLE_DATE.search(title or "")
+    if not m:
+        return None
+    mon = _MONTHS[m.group(1).lower()]
+    day, year = int(m.group(2)), int(m.group(3))
+    if not (1 <= day <= 31 and 1980 <= year <= 2100):
+        return None
+    return f"{year:04d}-{mon:02d}-{day:02d}"
