@@ -171,6 +171,42 @@ Known evidence limits, recorded rather than papered over:
 
 ---
 
+---
+
+## MISS BIAS — the gate does not catch it (measured 2026-09-22)
+
+**The board-reconstruction gate validates that recorded HITS are complete. It does
+NOT validate that MISSES are complete.** A called letter absent from the puzzle
+leaves no mark on the board, so a puzzle whose misses were only partly written down
+passes the gate looking perfect. Any strategy analysis over gate-passed puzzles would
+therefore under-count misses, and under-count them *non-randomly* — recaps note a
+miss when it was dramatic (a BANKRUPT, a blown solve) and skip routine ones.
+
+So the corpus must be TIERED by how misses are recorded, not treated as one dataset.
+
+| Tier | Source | Size | Why misses are trustworthy |
+|---|---|---|---|
+| **A** | Bonus rounds | 5,059 with answers (+2,055 independent from Angelfire) | **Complete by construction.** The pick is exactly 4 letters (3 consonants + 1 vowel); hits and misses follow from intersecting with the answer. A miss cannot hide, because the pick SIZE is fixed and known. |
+| **B** | Speed-up rounds | **1,498 rounds / 10,557 ordered calls, 25% misses** | **Verified complete.** Strictly interleaved per player, and validated by: calls ∩ answer must EXACTLY equal the revealed board. 54% of speed-up rounds pass; the rest are rejected. |
+| **C** | Main wheel rounds | 23,279 answers | **Miss data is NOT reliable.** Prose records hits richly (with wheel values) but misses only incidentally and inconsistently ("instant dud of T", "R for rats", "baffling K call"). |
+
+### Why Tier C cannot currently be rescued by the penalty box
+The penalty box would supply the missing miss ledger, but:
+- it exists in only **31%** of recaps (100% S40-S43, 0% S26-S38), and
+- its `Round N` rows do not map reliably onto the parsed rounds. Measured over 1,982
+  episodes: positional mapping holds the "a dud is not in the answer" invariant only
+  **61%** of the time; under best-fit assignment **803** penalty rows fit NO round's
+  answer and **2,208** fit several.
+
+### Consequence for the analysis
+- Letter/word analysis over ANSWERS: unaffected, use all 43,287.
+- Strategy analysis involving misses: use Tier A and B, which are unbiased.
+- Tier C is usable for *what letters get called and in what order when they hit*, but
+  a miss-rate computed from it would be biased low. Do not mix tiers without a tier
+  column.
+
+---
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
