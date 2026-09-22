@@ -181,6 +181,21 @@ bonus, awarded for the puzzle's gimmick, not a space on the wheel. A call readin
 separate payout. Record `wedge: "GIFT TAG"` and put the bonus in a `note`. This will
 recur in every SAME LETTER round.
 
+### `token_used` — a held token being SPENT is not a spin
+
+`wedge` says what a spin LANDED on. Playing a token already held is a different
+event with no spin at all, and two agents independently reported having nowhere to
+put it. So when a call is made by spending a token, set
+`token_used` to `"WC"`, `"FS"` or `"DOUBLE PLAY"`.
+
+- `2 H's for WC` -> the spin LANDED on the Wild Card: `wedge: "WC"`.
+- `uses her WC to get a $700 F` -> the token is SPENT: `token_used: "WC"`, no `wedge`,
+  because no spin happened.
+- `used FS` after a miss -> `token_used: "FS"` **and** `penalty_waived: true`.
+
+A call with `token_used` and no `wedge` is correctly reported as not having involved
+a spin, which keeps spin statistics honest.
+
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
 Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;

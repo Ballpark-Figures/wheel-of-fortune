@@ -36,8 +36,8 @@ import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "seq", "player", "letter", "value",
-        "value_form", "count", "outcome", "wedge", "wedge_type", "spun",
-        "landed_on", "penalty_waived", "inferred", "answer", "url"]
+        "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
+        "spun", "landed_on", "penalty_waived", "inferred", "answer", "url"]
 
 # Calls that involve NO spin of the wheel.
 #   a vowel is bought out of money already won
@@ -91,6 +91,8 @@ def spin_info(call, round_type):
     out = call.get("outcome")
     if out in NO_SPIN_OUTCOMES:
         return False, ""
+    if (call.get("token_used") or "").strip():
+        return False, ""          # a token spend uses no spin
     if round_type == "speed_up":
         return False, ""          # one final spin for the round, not per call
     if out == "bankrupt":
@@ -178,6 +180,7 @@ def main():
                         "outcome": c.get("outcome"),
                         "wedge": (c.get("wedge") or "").upper(),
                         "wedge_type": wedge_type(c.get("wedge")),
+                        "token_used": (c.get("token_used") or "").upper(),
                         "spun": spun,
                         "landed_on": landed,
                         "penalty_waived": bool(c.get("penalty_waived")),
