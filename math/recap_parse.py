@@ -18,6 +18,11 @@ ROUND_PATTERNS = [
     ("toss_up",   r"(?:Triple )?Toss[- ]?Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
     ("toss_up",   r"\$[\d,K]+ Toss[- ]?Up"),
     ("bonus",     r"(?:\$[\d,K]+ )?Bonus Round"),
+    # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
+    # (mostly S15-S17). It has its own board and answer but NO letter calls, so
+    # leaving it unsplit attached ITS answer to the preceding round and made the
+    # round look like it held two puzzles.
+    ("puzzler",   r"Puzzler(?:\s+Round)?"),
     ("speed_up",  r"Speed[- ]?Up(?: Round)?"),
     # Mystery rounds carry a SPONSOR prefix that changes every few seasons
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
