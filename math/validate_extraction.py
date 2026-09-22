@@ -81,6 +81,46 @@ def pick_board(answer, boards):
     return min(cands, key=lambda b: b.count("_"))
 
 
+def board_inconsistent(answer, board):
+    """Why the PRINTED BOARD cannot be believed, or None if it can.
+
+    A board is a rendering of the answer, so it is checkable on its own terms,
+    independently of anything an agent claimed. Two ways a recap's board is
+    self-contradicting:
+
+      * the cell count does not match the answer's letter count -- the recapper
+        added or dropped a cell;
+      * a letter stands revealed at one occurrence and blank at another. The real
+        game reveals EVERY occurrence of a called letter at once, so this cannot
+        happen on the physical board.
+
+    This matters because G1's failure message otherwise reads as "the extraction
+    dropped a call" when the truth is "the source's board is wrong", and those two
+    want opposite responses: one is an agent defect to fix, the other is a source
+    defect to record and route around. Measured on the first clean trial: the one
+    remaining G1 failure was SUN-DRENCHED BEACHES printed as `D R _ E N C H _ D`,
+    nine cells for an eight-letter word, with E lit there and blank in both of
+    BEACHES' E's.
+    """
+    if not answer or not board:
+        return None
+    cells = re.findall(r"[A-Z0-9_]", (board or "").upper())
+    want = re.findall(r"[A-Z0-9]", (answer or "").upper())
+    if len(cells) != len(want):
+        return ("board has %d cells for a %d-letter answer"
+                % (len(cells), len(want)))
+    seen = {}
+    for cell, real in zip(cells, want):
+        if cell != "_" and cell != real:
+            return "board shows %r where the answer has %r" % (cell, real)
+        seen.setdefault(real, set()).add(cell != "_")
+    split = sorted(k for k, v in seen.items() if len(v) > 1)
+    if split:
+        return ("%s revealed at one occurrence and blank at another"
+                % ", ".join(split))
+    return None
+
+
 def rotation_ok(calls):
     """Control passes CLOCKWISE, so the run-owner sequence must be a fixed cycle.
 
@@ -126,7 +166,13 @@ def validate_round(rnd, extracted):
             notes.append("bad letter " + repr(L))
 
     g1 = None
-    answer = rnd.get("known_answer") or rnd.get("carried_answer")
+    # `prose_answer` is the agent's LAST resort and the validator's too: a round whose
+    # known_answer is null but whose recap states the puzzle in the prose. Recording it
+    # is what lets G1 run against an answer instead of falling back to the strictly
+    # weaker board-only comparison, which cannot tell a dropped call from a board the
+    # recapper mistyped.
+    answer = (rnd.get("known_answer") or rnd.get("carried_answer")
+              or extracted.get("prose_answer"))
     boards = rnd.get("board_states") or []
     # A round can hold SEVERAL puzzles, so boards[-1] is not necessarily the board for
     # THIS answer -- it may be a later puzzle entirely, or a gag re-display. Pick the
@@ -153,6 +199,9 @@ def validate_round(rnd, extracted):
                          % (sorted(claimed), sorted(revealed),
                             "; misses on board: %s" % sorted(missed & revealed)
                             if (missed & revealed) else ""))
+            notes.append("G1 note: no answer to check against -- board-only is the "
+                         "WEAKEST form of this gate. If the recap states the puzzle "
+                         "in prose, the extraction should carry it as `prose_answer`.")
         return g1, _g2(rnd, calls, notes), notes
     if answer and board is not None:
         A = letters(answer)
@@ -178,8 +227,20 @@ def validate_round(rnd, extracted):
         extra = (claimed & A) - revealed
         g1 = not missing
         if missing:
-            notes.append("G1 DROPPED CALL: board reveals %s that no call explains"
-                         % sorted(missing))
+            # Before charging this to the extraction, ask whether the BOARD is
+            # believable at all. A board that contradicts itself cannot convict
+            # anyone, and the two defects want opposite responses: a dropped call is
+            # fixed by re-reading the prose, a mistyped board is fixed nowhere and
+            # must simply not be counted against the round.
+            why = board_inconsistent(answer, board)
+            if why:
+                g1 = None
+                notes.append("G1 n/a SOURCE BOARD INCONSISTENT (%s); "
+                             "unexplained %s is not evidence of a dropped call"
+                             % (why, sorted(missing)))
+            else:
+                notes.append("G1 DROPPED CALL: board reveals %s that no call explains"
+                             % sorted(missing))
         elif extra:
             notes.append("G1 note: hits %s not on the board snapshot (likely called "
                          "after it)" % sorted(extra))

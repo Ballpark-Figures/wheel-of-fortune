@@ -36,11 +36,11 @@ agents do get killed mid-run and a written file survives.
 `timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
 the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
-Each ROUND carries `"ordering"` (RULE 0) and, for a speed-up that states one,
-`"speed_up_rate"` — the per-consonant figure as written. Each CALL may carry
-`"inferred"`, `"wedge"` and `"token_used"`.
-
-Each round also carries `"ordering"` (see RULE 0); each call may carry `"inferred"`.
+Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"`
+(the per-consonant figure as written, for a speed-up that states one), `"note"`, and
+`"prose_answer"` — the answer as the prose states it, required whenever the task file
+gives no `known_answer` (see RULE 5). Each CALL may carry `"inferred"`, `"wedge"`,
+`"token_used"` and `"note"`.
 
 ## RULE 0 — say how certain the ORDER is
 
@@ -209,36 +209,6 @@ put it. So when a call is made by spending a token, set
 A call with `token_used` and no `wedge` is correctly reported as not having involved
 a spin, which keeps spin statistics honest.
 
-### `token_used` — a held token being SPENT is not a spin
-
-`wedge` says what a spin LANDED on. Playing a token already held is a different
-event with no spin at all, and two agents independently reported having nowhere to
-put it. So when a call is made by spending a token, set
-`token_used` to `"WC"`, `"FS"` or `"DOUBLE PLAY"`.
-
-- `2 H's for WC` -> the spin LANDED on the Wild Card: `wedge: "WC"`.
-- `uses her WC to get a $700 F` -> the token is SPENT: `token_used: "WC"`, no `wedge`,
-  because no spin happened.
-- `used FS` after a miss -> `token_used: "FS"` **and** `penalty_waived: true`.
-
-A call with `token_used` and no `wedge` is correctly reported as not having involved
-a spin, which keeps spin statistics honest.
-
-### `token_used` — a held token being SPENT is not a spin
-
-`wedge` says what a spin LANDED on. Playing a token already held is a different
-event with no spin at all, and two agents independently reported having nowhere to
-put it. So when a call is made by spending a token, set
-`token_used` to `"WC"`, `"FS"` or `"DOUBLE PLAY"`.
-
-- `2 H's for WC` -> the spin LANDED on the Wild Card: `wedge: "WC"`.
-- `uses her WC to get a $700 F` -> the token is SPENT: `token_used: "WC"`, no `wedge`,
-  because no spin happened.
-- `used FS` after a miss -> `token_used: "FS"` **and** `penalty_waived: true`.
-
-A call with `token_used` and no `wedge` is correctly reported as not having involved
-a spin, which keeps spin statistics honest.
-
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
 Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;
@@ -378,6 +348,19 @@ If a revealed letter is unaccounted for, re-read the prose for the call you miss
 If the prose genuinely does not contain it, that is a recapper omission: mark the
 round `gapped` and say so, rather than shipping a silently incomplete sequence.
 
+**The check's own failure mode: it can be satisfied by CHANGING a letter instead of
+by finding the one you missed. Do not let it be.** A frequent and legitimate case is a
+recapper typo — the prose names a letter that was *already called*, which would end
+the turn, while the player visibly keeps going, and the board reveals exactly one
+unaccounted letter of matching occurrence count. Record the corrected letter with
+`inferred: ["letter"]`. But the board alone must never be your whole argument, because
+"it makes coverage pass" is equally true of a letter you made up. **Put the
+corroboration that is INDEPENDENT of the board into the call's `note`** — the repeat
+that would have ended the turn, the occurrence count matching a stated "pair", the
+solve total that reconciles. A note that says only "the board reveals X" is the one
+shape of this call a reviewer cannot check, and `math/audit_inferred.py` exists to
+pull every one of them out for exactly that reading.
+
 If a round cannot satisfy these, emit
 `{"label": ..., "calls": [], "unclear": true, "why": "<short reason>"}`.
 Accuracy beats coverage. Never invent a call to make a check pass.
@@ -391,7 +374,24 @@ A null cycle is NOT an unclear trigger any more — it is `ordering: "gapped"` w
 `gap` marker at the hole. Extract everything either side of it.
 
 If `known_answer` is null but the prose states the answer outright and every call
-checks against it, extract the round and note that you did so.
+checks against it, extract the round and **record that answer as `prose_answer` on
+the round** — a note is not enough. The validator falls back to comparing your hits
+directly against the board when it has no answer string, and that comparison is the
+weakest form of the gate: it cannot tell a dropped call from a board the recapper
+mistyped, so a correct round gets charged with a defect it does not have. With
+`prose_answer` present the validator can check the board against the answer and name
+the real culprit. (Measured: episode 156856's Mystery Round was extracted correctly
+against a prose-stated `SUN-DRENCHED BEACHES`, and was the one remaining G1 failure
+in the first clean trial purely because the answer lived in a note.)
+
+**A board that contradicts ITSELF is a source defect, not your problem — but say so.**
+The physical board reveals EVERY occurrence of a called letter at once, so a letter
+shown lit at one occurrence and blank at another is impossible, as is a word whose
+cell count differs from the answer's letter count. When the unexplained letter traces
+to one of those, keep the round `exact`, record `prose_answer` (or the known answer),
+and put the inconsistency in the round `note` — do NOT mark it `gapped`, and do NOT
+invent a call to light the cell. 156856 printed `D R _ E N C H _ D`, nine cells for
+the eight of `DRENCHED`, with `E` lit there and blank in both of `BEACHES`' E's.
 
 **`known_answers` and `carried_answer`.** A round may legitimately hold SEVERAL
 puzzles, so the task file carries `known_answers` as a list — match the calls to
