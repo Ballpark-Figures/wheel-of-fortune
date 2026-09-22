@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+# Validate an LLM extraction of letter-call sequences. Three independent gates.
+#
+# G1 HITS -- board reconstruction.
+#     The letters the extraction marks as hits, intersected with the answer, must
+#     exactly equal the letters standing revealed on the final board. Catches an
+#     invented call, a dropped call, and a hit/miss mislabel.
+#
+# G2 TURN ACCOUNTING -- the structural gate, and the one that catches MISSING MISSES.
+#     On Wheel of Fortune a contestant keeps calling until something ends their turn:
+#     a miss, BANKRUPT, LOSE A TURN, or a solve attempt. So control passing from one
+#     player to the next is itself evidence. Every run except the last must END on a
+#     terminating outcome. An omitted miss leaves a transition unexplained and fails
+#     here. Crucially this works on EVERY episode, not just the 31% carrying a
+#     penalty box, which is what makes miss-completeness checkable corpus-wide.
+#
+# G3 PENALTY BOX -- independent miss ledger, where the recap carries one.
+#     The set of miss letters must match the recap's own dud table, compared at
+#     EPISODE level because the table's "Round N" rows do not map reliably onto
+#     parsed rounds (measured: 803 rows fit no round, 2,208 fit several).
+#
+# A round passes only if every applicable gate passes. Failures are reported per gate
+# and per agent, so a systematically confused agent is visible as a pattern.
+#
+# Usage:
+#     python3 math/validate_extraction.py --tasks <dir> --results <dir>
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import sys
+
+TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve"}
+OUTCOMES = TERMINAL | {"hit", "repeat", "buy_vowel_hit"}
+HIT_LIKE = {"hit", "buy_vowel_hit"}
+
+
+def letters(s):
+    return set(re.findall(r"[A-Z]", (s or "").upper()))
+
+
+def runs(calls):
+    # Group consecutive calls by player into turn runs.
+    out = []
+    for c in calls:
+        p = c.get("player")
+        if out and out[-1][0] == p:
+            out[-1][1].append(c)
+        else:
+            out.append((p, [c]))
+    return out
+
+
+def validate_round(rnd, extracted):
+    notes = []
+    calls = extracted.get("calls") or []
+
+    for c in calls:
+        if c.get("outcome") not in OUTCOMES:
+            notes.append("bad outcome " + repr(c.get("outcome")))
+        L = c.get("letter")
+        if L is not None and not re.fullmatch(r"[A-Z]", str(L)):
+            notes.append("bad letter " + repr(L))
+
+    g1 = None
+    answer, boards = rnd.get("known_answer"), rnd.get("board_states") or []
+    if answer and boards:
+        A = letters(answer)
+        revealed = letters(boards[-1])
+        claimed = {str(c["letter"]).upper() for c in calls
+                   if c.get("outcome") in HIT_LIKE and c.get("letter")}
+        g1 = (claimed & A) == revealed
+        if not g1:
+            notes.append("G1 hits %s != revealed %s"
+                         % (sorted(claimed & A), sorted(revealed)))
+
+    g2 = None
+    if rnd.get("type") == "wheel" and calls:
+        g2 = True
+        rs = runs(calls)
+        for player, group in rs[:-1]:
+            if group[-1].get("outcome") not in TERMINAL:
+                g2 = False
+                notes.append("G2 %s turn ends on %r but control passed"
+                             % (player, group[-1].get("outcome")))
+    return g1, g2, notes
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tasks", required=True)
+    ap.add_argument("--results", required=True)
+    ap.add_argument("--structure",
+                    default=str(pathlib.Path(__file__).resolve().parent /
+                                "data" / "local" / "andynwof" / "structure.ndjson"))
+    args = ap.parse_args()
+
+    tasks = {}
+    for p in pathlib.Path(args.tasks).glob("task_*.json"):
+        t = json.loads(p.read_text(encoding="utf-8"))
+        tasks[t["episode_id"]] = t
+
+    pb = {}
+    for line in pathlib.Path(args.structure).open(encoding="utf-8"):
+        d = json.loads(line)
+        if d["penalty_box"]:
+            pb[d["id"]] = {l for rec in d["penalty_box"].values()
+                           for l, _ in rec.get("duds", [])}
+
+    res = [p for p in pathlib.Path(args.results).glob("*.json")
+           if not p.name.startswith("_")]
+    counts = collections.Counter()
+    per_agent = collections.defaultdict(collections.Counter)
+    failures = []
+
+    for p in res:
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            counts["unparseable_output"] += 1
+            failures.append({"file": p.name, "error": "invalid JSON: %s" % e})
+            continue
+        eid = r.get("episode_id")
+        agent = r.get("agent") or p.stem.split("_")[0]
+        task = tasks.get(eid)
+        if not task:
+            counts["unknown_episode"] += 1
+            continue
+        counts["episodes"] += 1
+
+        by_label = {x["label"]: x for x in task["rounds"]}
+        all_misses = set()
+        for er in r.get("rounds", []):
+            rnd = by_label.get(er.get("label"))
+            if not rnd:
+                counts["round_label_not_found"] += 1
+                continue
+            counts["rounds"] += 1
+            g1, g2, notes = validate_round(rnd, er)
+            all_misses |= {str(c["letter"]).upper()
+                           for c in (er.get("calls") or [])
+                           if c.get("outcome") == "miss" and c.get("letter")}
+            for gate, ok in (("G1", g1), ("G2", g2)):
+                if ok is None:
+                    counts[gate + "_na"] += 1
+                elif ok:
+                    counts[gate + "_pass"] += 1
+                    per_agent[agent][gate + "_pass"] += 1
+                else:
+                    counts[gate + "_FAIL"] += 1
+                    per_agent[agent][gate + "_FAIL"] += 1
+            if notes:
+                failures.append({"file": p.name, "episode": eid,
+                                 "round": er.get("label"), "notes": notes[:4]})
+
+        if eid in pb:
+            truth = pb[eid]
+            if all_misses == truth:
+                counts["G3_pass"] += 1
+                per_agent[agent]["G3_pass"] += 1
+            else:
+                counts["G3_FAIL"] += 1
+                per_agent[agent]["G3_FAIL"] += 1
+                failures.append({"file": p.name, "episode": eid,
+                                 "notes": ["G3 misses %s != penalty box %s"
+                                           % (sorted(all_misses), sorted(truth))]})
+
+    print("results files      %d" % len(res))
+    for k in ("episodes", "rounds", "unparseable_output", "round_label_not_found"):
+        if counts[k]:
+            print("  %-22s %d" % (k, counts[k]))
+    print("\ngates:")
+    for g, label in (("G1", "hits reproduce the board"),
+                     ("G2", "every turn transition explained"),
+                     ("G3", "misses match the penalty box")):
+        p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
+        tot = p_ + f_
+        print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
+              % (g, label, p_, tot, 100 * p_ // max(tot, 1), n_))
+    if per_agent:
+        print("\nper agent (a systematically confused agent shows up here):")
+        for a, c in sorted(per_agent.items()):
+            print("  %-18s %s" % (a, "  ".join("%s=%d" % kv for kv in sorted(c.items()))))
+    out = pathlib.Path(args.results) / "_validation.json"
+    out.write_text(json.dumps({"counts": dict(counts),
+                               "per_agent": {k: dict(v) for k, v in per_agent.items()},
+                               "failures": failures[:80]}, indent=2))
+    print("\n-> %s" % out)
+    if failures:
+        print("\nfirst few failures:")
+        for f in failures[:5]:
+            print("  %s %s: %s" % (f.get("episode"), f.get("round", ""),
+                                   f.get("notes", f.get("error"))))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
