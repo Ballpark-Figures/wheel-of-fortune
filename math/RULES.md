@@ -75,6 +75,30 @@ is an explicit `solve` outcome and the check becomes trivial.
 | **Wild Card** | | After a correct letter, call an extra consonant at the same value; or keep it for a 4th bonus-round consonant |
 | **Jackpot** | 1996-09-16 to 2013-06-14 | Starts at $5,000, each spin's value added. To win: land on it, call a correct letter, **and solve, all in the same turn** |
 
+## Wedge cash values — what is knowable, and what is NOT **[SPEC]**
+
+A letter called on a named wedge usually has NO dollar figure in the recap, because
+the recapper writes the wedge instead. The spin still landed on something, so the
+`wedge` field records WHICH. Mapping that to money is only sometimes possible:
+
+| Wedge | Cash value | Fixed? |
+|---|---|---|
+| **Mystery Wedge** | **$1,000** face if taken; a flip gives **$10,000 or BANKRUPT** | YES |
+| **Free Play** | acts as **$500** (S27-S38 only) | YES |
+| **Express** | **$1,000 per consonant** during the run | YES |
+| **Million Dollar Wedge** | sits on the **$500** pink space (S31+), the **$800** orange one before | YES, by era |
+| **Top Dollar** | **VARIES BY ROUND AND ERA** — currently $2,500 R1, $3,500 R2-3, $5,000 R4+ | **NO** |
+| **Jackpot** | starts at $5,000 and **accumulates each spin** | **NO** |
+| **Wild Card** | no cash of its own; the extra consonant pays the same spin value | n/a |
+| **Free Spin** | none — a token | n/a |
+| **Prize / gift tag / trip** | the prize's own worth; **no per-letter cash** | **NO** |
+
+**Do not fill a value for the NO rows.** Top Dollar needs the round number and the
+era, the Jackpot needs the running total at that moment, and a prize pays nothing per
+letter at all. Recording a guess there would be inventing a number, which is exactly
+what the transcription rule exists to prevent. Record the `wedge`; let analysis join
+the fixed ones and leave the rest explicitly unknown.
+
 ## Toss-ups / rapid-fire
 
 - Introduced **2000** (so no toss-ups exist before S18).

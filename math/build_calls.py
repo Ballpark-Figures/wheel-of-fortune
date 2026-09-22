@@ -35,7 +35,7 @@ import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "seq", "player", "letter", "value",
-        "value_form", "count", "outcome", "penalty_waived", "inferred",
+        "value_form", "count", "outcome", "wedge", "penalty_waived", "inferred",
         "answer", "url"]
 
 
@@ -105,6 +105,7 @@ def main():
                         "value_form": c.get("value_form") or "",
                         "count": c.get("count", ""),
                         "outcome": c.get("outcome"),
+                        "wedge": (c.get("wedge") or "").upper(),
                         "penalty_waived": bool(c.get("penalty_waived")),
                         "inferred": "|".join(inf),
                         "answer": answer,

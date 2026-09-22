@@ -140,7 +140,27 @@ A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a cal
 value: `solve` calls always get `value: null`.
 
 Prize wedges, gift tags, Free Spin, Wild Card, Jackpot and Express letters get
-`value: null` with a real `count`.
+`value: null` with a real `count` — **and a `wedge` naming what was landed on.**
+
+### `wedge` — record WHAT the spin landed on when no figure is given
+
+Measured over wheel-round consonant hits that carry no value, 108 of 109 have no
+dollar figure anywhere in the prose. The recapper names the WEDGE instead, and we were
+discarding it. Without it you cannot tell a Top Dollar spin (worth real money) from a
+gift tag (worth no per-letter cash) after the fact.
+
+So when a call names a wedge, put it in `wedge`, verbatim and uppercased:
+`"TD"`, `"WC"`, `"MW"`, `"MDW"`, `"JACKPOT"`, `"FS"`, `"FREE PLAY"`, `"EXPRESS"`,
+`"SL"`, `"DOUBLE PLAY"`, or a prize name such as `"HAWAII"` / `"GIFT TAG"`.
+Omit `wedge` when the spin landed on an ordinary cash space.
+
+**Transcribe only — still never infer a value from the wedge.** Several wedges have a
+fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
+Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;
+analysis joins it later. Your job is to say what was landed on.
+
+`near $X` remains a LOCATOR, not a value and not a wedge: `MW near $900` is
+`wedge: "MW"`, `value: null`.
 
 **Vowel purchases get `value: null`, NOT 250.** Every calibration agent raised this,
 so it is stated outright: the $250 is a rule constant, not something the recap wrote,
