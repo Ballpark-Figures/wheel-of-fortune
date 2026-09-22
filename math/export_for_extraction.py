@@ -45,7 +45,10 @@ def has_complication(d):
             return True
         if PUZ.search(r["category"] or ""):
             return True
-        if (r["type"] == "wheel" and not r["boards"] and i + 1 < len(rounds)
+        # The test is "this round has NO answer of its own", not "it has no board".
+        # A timed-out fragment often DOES carry a partial board, and requiring an
+        # empty one missed 45 of the 593 genuine fragments. An agent hit one of them.
+        if (r["type"] == "wheel" and not got and i + 1 < len(rounds)
                 and rounds[i + 1]["type"] == "speed_up"):
             return True
     return False
