@@ -36,6 +36,10 @@ agents do get killed mid-run and a written file survives.
 `timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
 the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
+Each ROUND carries `"ordering"` (RULE 0) and, for a speed-up that states one,
+`"speed_up_rate"` — the per-consonant figure as written. Each CALL may carry
+`"inferred"`, `"wedge"` and `"token_used"`.
+
 Each round also carries `"ordering"` (see RULE 0); each call may carry `"inferred"`.
 
 ## RULE 0 — say how certain the ORDER is
@@ -156,6 +160,15 @@ about an individual call — only the answer decides.
 Record the figure the recap states for that call; `null` if none. Never compute one:
 do not multiply a speed-up rate by a count, do not split a group total, do not infer a
 wedge value. `near $X` locates a wedge on the wheel and is not that call's value.
+
+**A speed-up's per-consonant rate does NOT go on individual calls.** "Consonants were
+worth $1,900 apiece" is a ROUND-level statement: put it in the round's
+`speed_up_rate` field and leave each call's `value` null. One agent instead stamped
+the rate onto every call as `trailing`, reasoning it is per-letter and transcribed
+rather than computed — defensible, but it added ~18 guaranteed hits to the `trailing`
+bucket, which is exactly the population RULE 1's miss-rate statistics are drawn from.
+Round-level facts belong in round-level fields, and four agents have now asked for
+somewhere to put this one.
 
 A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
 value: `solve` calls always get `value: null`.
