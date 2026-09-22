@@ -392,6 +392,61 @@ original argument, which was plausible and still did not survive contact with th
 data.
 
 
+## CALIBRATION RESULT (2026-09-22) — the miss question, answered
+
+**Miss recall is 100%: all 281 penalty-box misses were recovered, across 59 episodes
+pooled over three runs.** Precision is 82% (342 misses recorded, 281 confirmed).
+
+That is the direct answer to the selection-bias worry that started Tier C. We are not
+LOSING misses. If anything we record more than the penalty box does, and over-reporting
+is the far less dangerous direction for strategy analysis than under-reporting.
+
+**The 63 extras are NOT explained.** The obvious hypothesis -- that they are bought
+vowels, which miss but are not "duds" and so never appear in the penalty box -- was
+tested and FAILED: the extras are 11% vowels against 12% for the confirmed ones, i.e.
+no enrichment at all. They are either misses the penalty box omits for some other
+reason, or extraction false positives. Open.
+
+### G3 was a misleading metric
+Episode-level exact match is all-or-nothing over ~5.6 misses per episode, so ~90%
+per-miss accuracy reads as ~55% per-episode. G3's movement between runs (78%, 64%,
+60%) was mostly that harshness plus sample composition, not quality drift. **Report
+per-miss recall and precision, not G3.**
+
+### Gate behaviour is era-dependent for G1 only
+Pooled over all three runs:
+
+| | G1 | G2 | G3 (episode-level) |
+|---|---|---|---|
+| S25 and older | 80% | 100% | 51% |
+| S26 and newer | 93% | 100% | 55% |
+
+So G1 varies by era -- older recaps are genuinely harder -- while G2 holds at 100%
+everywhere and G3 is flat, confirming it is the metric rather than the era.
+
+### A/B on the SAME 30 episodes, before and after the export fixes
+`compare_runs.py`, holding episodes fixed so a gate change cannot be confounded by a
+different draw:
+
+- unclear rounds **13 to 5**
+- **8 rounds recovered, 0 regressed**
+- **+63 calls**
+
+Gate percentages did NOT rise, and that is expected rather than disappointing: the
+recovered rounds are the hard ones, and they moved from being excluded to being in the
+denominator. Recall improved at constant precision.
+
+One recovered round was checked adversarially because the earlier run had called it
+"genuinely unrecoverable": ep 139494 Round 4. Its hits are all in the carried answer
+and the letters the earlier agent thought were hits are recorded as misses. The
+recovery is sound and the earlier verdict was the mistake.
+
+### Throughput, measured
+30 episodes across 6 agents at 5 each, 30 of 30 complete, no stalls. About 225
+episodes/hour at 6-way parallelism, so the full 6,394 is roughly 28 hours, halving
+with double the parallelism.
+
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
