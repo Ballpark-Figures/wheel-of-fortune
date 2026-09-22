@@ -35,8 +35,43 @@ import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "seq", "player", "letter", "value",
-        "value_form", "count", "outcome", "wedge", "penalty_waived", "inferred",
-        "answer", "url"]
+        "value_form", "count", "outcome", "wedge", "spun", "landed_on",
+        "penalty_waived", "inferred", "answer", "url"]
+
+# Calls that involve NO spin of the wheel.
+#   a vowel is bought out of money already won
+#   a solve attempt is not a spin
+#   a speed-up round has ONE final spin for the whole round, not one per call
+#   an Express run continues without spinning after the first landing
+NO_SPIN_OUTCOMES = {"buy_vowel_hit", "solve", "wrong_solve", "gap"}
+
+
+def spin_info(call, round_type):
+    """(spun, landed_on) -- what the wheel showed for this call.
+
+    `landed_on` is the single uniform answer to "what was on that spin": a cash
+    amount, a wedge name, or a penalty. It is DERIVED from the transcribed fields
+    rather than separately recorded, so it needs no re-extraction; `value` and
+    `wedge` remain the raw transcription underneath it.
+    """
+    out = call.get("outcome")
+    if out in NO_SPIN_OUTCOMES:
+        return False, ""
+    if round_type == "speed_up":
+        return False, ""          # one final spin for the round, not per call
+    if out == "bankrupt":
+        return True, "BANKRUPT"
+    if out == "lose_a_turn":
+        return True, "LOSE A TURN"
+    wedge = (call.get("wedge") or "").strip().upper()
+    if wedge:
+        return True, wedge
+    v = call.get("value")
+    if v is not None:
+        # A trailing figure is the space landed on; a leading/earned figure is money
+        # for the call, which on an ordinary cash space is the same space.
+        return True, "$%s" % v
+    return True, "UNKNOWN"
 
 
 def classify(rnd, er):
@@ -86,7 +121,9 @@ def main():
                 status, _, _ = classify(rnd, er)
                 stat[status] += 1
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
+                rtype = rnd.get("type")
                 for i, c in enumerate(er.get("calls") or []):
+                    spun, landed = spin_info(c, rtype)
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]
@@ -106,6 +143,8 @@ def main():
                         "count": c.get("count", ""),
                         "outcome": c.get("outcome"),
                         "wedge": (c.get("wedge") or "").upper(),
+                        "spun": spun,
+                        "landed_on": landed,
                         "penalty_waived": bool(c.get("penalty_waived")),
                         "inferred": "|".join(inf),
                         "answer": answer,
@@ -119,6 +158,12 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
+    spun_rows = [r for r in rows if r["spun"]]
+    known = [r for r in spun_rows if r["landed_on"] != "UNKNOWN"]
+    print("spin coverage: %d calls involved a spin, %d of them have a known"
+          " landed_on (%.1f%%)\n"
+          % (len(spun_rows), len(known),
+             100 * len(known) / max(len(spun_rows), 1)))
     n = sum(stat.values())
     print("rounds consolidated  %d" % n)
     for k in ("verified_exact", "unverified_exact", "verified_gapped",
