@@ -43,6 +43,26 @@ def cells(row_html):
     ]
 
 
+# A bonus-round pick renders as spaced single letters: "C D M O", "B F C I".
+PICK_RE = re.compile(r"^(?:[A-Z]\s+){2,6}[A-Z]$")
+
+
+def realign(c):
+    """Repair rows where the CATEGORY cell is omitted, collapsing the row left.
+
+    Some rows carry no category, so they arrive with 5 or 6 cells instead of 7 and
+    every field after DATE is shifted one to the left. The LETTERS cell is the one
+    unmistakable anchor -- spaced single letters -- so find it and pad the category
+    slot until it sits in its proper column.
+
+    Returns (cells, was_realigned).
+    """
+    idx = next((i for i, x in enumerate(c) if PICK_RE.match(x.strip().upper())), None)
+    if idx is None or idx == 3 or idx > 3:
+        return c, False
+    return c[:1] + [""] * (3 - idx) + c[1:], True
+
+
 def parse_page(path):
     s = path.read_text(encoding="utf-8", errors="replace")
     rows = re.findall(r"<tr[^>]*>(.*?)</tr>", s, re.S | re.I)
@@ -55,12 +75,14 @@ def parse_page(path):
         joined = " ".join(c).upper()
         if "PUZZLE" in joined and "CATEGORY" in joined:   # header row
             continue
-        # some pages carry a leading empty cell; drop it to realign
+        # some pages carry a leading empty cell; drop it before anchoring
         if c and not c[0].strip() and len(c) > len(HEADERS):
             c = c[1:]
         if len(c) < 4:
             continue
+        c, fixed = realign(c)
         rec = dict(zip(HEADERS, (c + [""] * len(HEADERS))[: len(HEADERS)]))
+        rec["realigned"] = "yes" if fixed else ""
         if not rec["puzzle"].strip():        # dateline with no episode data
             continue
         out.append(rec)
@@ -98,6 +120,7 @@ def main():
         sys.exit(f"no pages at {SRC} — run fetch_bonus_compendium.py first")
 
     all_rows, problems = [], collections.Counter()
+    realigned = 0
     per_year = collections.Counter()
     with_letters = 0
 
@@ -111,6 +134,8 @@ def main():
                 problems[p] += 1
             if rec["letters"].strip():
                 with_letters += 1
+            if rec["realigned"]:
+                realigned += 1
             per_year[year] += 1
             if probs and args.strict:
                 continue
@@ -118,13 +143,14 @@ def main():
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=HEADERS + ["source_page", "problems"])
+        w = csv.DictWriter(fh, fieldnames=HEADERS + ["source_page", "realigned", "problems"])
         w.writeheader()
         w.writerows(all_rows)
 
     print(f"pages parsed        {len(pages)}")
     print(f"rows written        {len(all_rows)}")
     print(f"  with a letter pick {with_letters}")
+    print(f"  realigned (no category cell) {realigned}")
     if problems:
         print("validation problems:")
         for p, n in problems.most_common():
