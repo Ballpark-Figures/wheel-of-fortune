@@ -172,6 +172,25 @@ def validate_round(rnd, extracted):
             notes.append("G1 hits %s != revealed %s"
                          % (sorted(claimed & A), sorted(revealed)))
 
+    # G6: a hit's `count` is the letter's true occurrence count in the answer, which
+    # is DETERMINISTIC. A mismatch therefore does not mean a miscount -- it means the
+    # ANSWER attached to this round is probably wrong. Measured at 99% agreement, and
+    # every single disagreement traced to one round carrying a duplicate-label answer
+    # (GOOD MORNING AMERICA attached to a FILL IN THE BLANK puzzle). This gate catches
+    # that class of upstream bug for free.
+    if answer:
+        A_up = answer.upper()
+        for c in calls:
+            if c.get("outcome") not in HIT_LIKE:
+                continue
+            L, n = c.get("letter"), c.get("count")
+            if not L or not isinstance(n, int) or n <= 0:
+                continue
+            true_n = A_up.count(str(L).upper())
+            if n != true_n:
+                notes.append("G6 %s recorded x%d but the answer holds %d"
+                             % (L, n, true_n))
+
     g5 = rotation_ok(calls)
     if g5 is False:
         notes.append("G5 player rotation is not a consistent cycle")
@@ -266,6 +285,19 @@ def main():
                 if c.get("outcome") == "gap":
                     counts["gap_markers"] += 1
             g1, g2, notes = validate_round(rnd, er)
+            ans_g6 = rnd.get("known_answer") or rnd.get("carried_answer")
+            if ans_g6:
+                up = ans_g6.upper()
+                for c in (er.get("calls") or []):
+                    if c.get("outcome") not in HIT_LIKE:
+                        continue
+                    L, cnt = c.get("letter"), c.get("count")
+                    if not L or not isinstance(cnt, int) or cnt <= 0:
+                        continue
+                    if cnt == up.count(str(L).upper()):
+                        counts["G6_pass"] += 1
+                    else:
+                        counts["G6_FAIL"] += 1
             g5 = rotation_ok(er.get("calls") or [])
             if g5 is None:
                 counts["G5_na"] += 1
@@ -338,7 +370,8 @@ def main():
                      ("G3", "misses match penalty box (no abstention)"),
                      ("G3abs", "...episodes where agent abstained"),
                      ("G4", "WHO missed matches the penalty box"),
-                     ("G5", "player rotation is a consistent cycle")):
+                     ("G5", "player rotation is a consistent cycle"),
+                     ("G6", "hit counts match the answer")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

@@ -85,7 +85,15 @@ Everything else is derived, and gets the flag naming the field:
 | `MDW's right side`, `flipped...oops` read as a Bankrupt | `["outcome"]` — from wheel layout/idiom |
 | a player assigned from rotation because the prose said "respectively" | `["player"]` |
 | a letter reconstructed from the board because the prose dropped or mistyped it | `["letter"]` |
-| a count taken from the answer because the prose shares one figure across two letters | `["count"]` |
+| a count taken from the answer because the prose miscounts or shares one figure across two letters | `["count"]` |
+
+**`count` is the letter's TRUE occurrence count in the answer, not the prose's
+number.** The answer is deterministic, so where a recap says "three E's" and the
+answer holds four, record **4** and flag `["count"]`. Two agents resolved this in
+opposite directions, which is why it is stated outright. Measured agreement between
+recorded counts and the answer is 99%, and every disagreement found traced to a WRONG
+ANSWER attached upstream rather than to a miscount -- which is why the validator now
+treats a count mismatch as a signal that the round's answer is suspect.
 
 **Two testing agents both read the old wording as "a bare or trailing-only call is
 inferred" and flagged 41% and 43% of all calls.** That makes the field useless — it
