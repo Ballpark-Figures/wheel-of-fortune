@@ -447,6 +447,95 @@ episodes/hour at 6-way parallelism, so the full 6,394 is roughly 28 hours, halvi
 with double the parallelism.
 
 
+
+## TRIAL 2 (2026-09-22) — the board-coverage check, A/B'd on the SAME 30 episodes
+
+Seed 77, same 30 episodes as the previous batch, so the only variable is RULE 5's new
+board-coverage self-check. Both runs stamped with the same `build_calls.py`.
+
+| | before | after |
+|---|---|---|
+| verified_exact | 129 (97.0%) | 129 (97.0%) |
+| verified_gapped | 2 | 3 |
+| contradicted | **2** | **1** |
+
+**The headline did not move, and that is the honest result** — but the composition did,
+and in the direction that matters. Both runs surfaced exactly the same two G1 problems.
+The check did not find new defects; it correctly DIAGNOSED one that previously shipped
+as a contradiction:
+
+- **103186 PP/Express** — `contradicted` before, `gapped` after. `R` is revealed in
+  `BETTER` and no call in the prose explains it. The recap genuinely omits the call, so
+  the round is a gap, not an error. The agent caught this itself and placed the marker.
+- **156856 Mystery** — identical in both runs, and NOT an extraction error at all. See
+  the source-board section below.
+
+### The remaining 3% decomposes, and only half of it is reachable
+
+Of the 4 non-exact rounds:
+
+| round | cause | reachable? |
+|---|---|---|
+| 156856 Mystery | source board contradicts itself | yes — `prose_answer` + the new G1 guard |
+| 137336 Round 4 | recapper hedged a possible cut; nothing demonstrably missing | judgement, see below |
+| 103186 PP/Express | recap omits an `R` call outright | **no** |
+| 143667 Speed-Up | recap omits an `N` call outright | **no** |
+
+So roughly **1.5% is a hard floor set by the source** — two rounds where the recapper
+simply did not write the call down. No amount of spec or gate work recovers those; the
+only fix is a second source. That is the real answer to "how much of the 6% can go."
+
+### A self-contradicting board cannot convict anyone (fixed)
+
+156856's Mystery Round printed `SUN-DRENCHED BEACHES` as
+`S _ N - D R _ E N C H _ D` / `_ _ A C H _ S`. `DRENCHED` is eight letters and the
+board has nine cells; the spurious `E` is lit there while both of `BEACHES`' E's are
+blank. The physical board reveals every occurrence of a letter at once, so this board
+is impossible and the extraction against it was correct.
+
+`validate_extraction.board_inconsistent()` now tests a board on its own terms — cell
+count against the answer's letter count, and uniform reveal per letter — and G1 reports
+`n/a SOURCE BOARD INCONSISTENT` with the reason instead of `DROPPED CALL`. It needs an
+answer to align against, which that round lacked because the agent left the
+prose-stated answer in a note, so **the spec now requires `prose_answer`**. Board-only
+comparison is the weakest form of G1 and cannot tell a dropped call from a mistyped
+board.
+
+### The new check's own failure mode, and why it did not fire
+
+A coverage check can be satisfied by CHANGING a letter rather than by finding the
+missed one. Five calls carry `inferred: ["letter"]` in this batch and all five share
+one signature: the prose names a letter that was **already called** — a repeat, which
+ends the turn — while the player visibly keeps going, and the board reveals exactly one
+unaccounted letter of matching occurrence count.
+
+| episode | prose | recorded | contradiction in the prose |
+|---|---|---|---|
+| 136720 | `$1,200 N pair` | S | N already called by David |
+| 167255 | `$700 P` | B | P just called by Desmond |
+| 157786 | `$1K T pair` | P | T already called by Terri |
+| 169418 | `$7K T pair` | S | T absent from the answer, just called as a dud |
+| 137201 | "the remaining P" | P | letter not written out at all |
+
+The turn-structure rule is doing the work here, not the board — which is what makes
+these credible rather than convenient. Three also reconcile against the recap's stated
+solve total. Two recorded only the board in the `note`, though the agent's report shows
+it had checked the money; the spec now requires the board-INDEPENDENT corroboration on
+the call, since a note saying only "the board reveals X" is equally true of an invented
+letter. `math/audit_inferred.py` pulls every inferred call out for review.
+
+### Open question for the user: does a hedged cut make a round `gapped`?
+
+137336 Round 4 was marked `gapped` on the strength of the recapper's parenthetical
+"there may have been a cut", with complete board coverage, clean turn accounting and
+exact money reconciliation. The agent itself argued it should be `exact`.
+
+**Recommendation: leave it `gapped`.** A dropped stretch of pure MISSES is invisible to
+board coverage (nothing revealed) and to money (a miss earns nothing) — so "nothing is
+demonstrably missing" is weak evidence precisely when misses are the quantity being
+measured, which they are here. G2 catches a miss dropped at a run boundary and G5 may
+catch a whole run vanishing, but neither is complete. Conservative is right for Tier C.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
