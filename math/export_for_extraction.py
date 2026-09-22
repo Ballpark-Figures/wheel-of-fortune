@@ -15,6 +15,7 @@ Usage:
 """
 
 import argparse
+import collections
 import csv
 import json
 import pathlib
@@ -24,6 +25,35 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent
 SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 ANSWERS = BASE / "data" / "shared" / "answers.csv"
+
+
+def rounds_for(d, answers):
+    """Round records, with multi-puzzle answers and speed-up carry-over resolved."""
+    out = []
+    rounds = d["rounds"]
+    for i, r in enumerate(rounds):
+        got = answers.get((d["url"], r["label"]), [])
+        rec = {
+            "label": r["label"],
+            "type": r["type"],
+            "category": r["category"],
+            "known_answer": got[0] if got else None,
+            "known_answers": got,
+            "board_states": r["boards"],
+            "prose": r["body"],
+        }
+        # A final spin called MID-ROUND splits one puzzle across two records: a wheel
+        # fragment with no answer and no board, then a speed_up whose OPENING board is
+        # already lit with exactly that fragment's hits. 545 rounds corpus-wide. Hand
+        # the continuation answer over rather than losing the calls.
+        if (r["type"] == "wheel" and not r["boards"] and i + 1 < len(rounds)
+                and rounds[i + 1]["type"] == "speed_up"):
+            nxt = answers.get((d["url"], rounds[i + 1]["label"]), [])
+            if nxt:
+                rec["carried_answer"] = nxt[0]
+                rec["carried_from"] = rounds[i + 1]["label"]
+        out.append(rec)
+    return out
 
 
 def main():
@@ -36,10 +66,15 @@ def main():
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
 
-    answers = {}
+    # A round can legitimately hold SEVERAL puzzles -- a Puzzler bonus after the main
+    # solve (306 rounds in S16-S17), a Triple Toss-Up, a Fortune Frenzy. Keying one
+    # answer per (url, label) silently let the LAST one overwrite the first, so a
+    # Puzzler's answer replaced the wheel puzzle's and the round looked mismatched.
+    # Carry them all and let the extractor match calls to the right one.
+    answers = collections.defaultdict(list)
     for r in csv.DictReader(ANSWERS.open(encoding="utf-8")):
         if not r["flag"]:
-            answers[(r["url"], r["round_label"])] = r["answer"]
+            answers[(r["url"], r["round_label"])].append(r["answer"])
 
     pool = []
     for line in SRC.open(encoding="utf-8"):
@@ -63,17 +98,7 @@ def main():
             "air_date": d.get("air_date"),
             "season": d["season"],
             "url": d["url"],
-            "rounds": [
-                {
-                    "label": r["label"],
-                    "type": r["type"],
-                    "category": r["category"],
-                    "known_answer": answers.get((d["url"], r["label"])),
-                    "board_states": r["boards"],
-                    "prose": r["body"],
-                }
-                for r in d["rounds"]
-            ],
+            "rounds": rounds_for(d, answers),
         }
         p = out / f"task_{d['id']}.json"
         p.write_text(json.dumps(task, indent=2, ensure_ascii=False))

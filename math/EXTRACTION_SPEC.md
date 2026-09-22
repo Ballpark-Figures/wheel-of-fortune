@@ -49,6 +49,19 @@ one in four is a MISS.
 
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
+### Two more forms, and what `leading` actually means
+
+- **`on $N` after the letter** (`no L on $3,500`, `D for dud on $10K`) is the wheel
+  space landed on, same meaning as the parenthetical: `value_form: "trailing"`.
+- **A parenthetical in a SPEED-UP is usually a RUNNING TOTAL**, not that call's value
+  (`Olga: Two N's ($3K)` then `Olga: Two T's ($6K)`). Tag it
+  `value_form: "running_total"`. Do not put it in the `trailing` bucket — it would
+  pollute the miss-rate statistics RULE 1 depends on.
+- **A `leading` figure is the TOTAL for that call, not a per-letter rate.**
+  `$1,100 T pair` means $1,100 for the pair. Two calibration agents confirmed this
+  independently against the recaps' own stated round totals. Transcribe it as written;
+  downstream must not multiply it by `count`.
+
 ## RULE 2 — `value` is transcription, not arithmetic
 
 Record the figure the recap states for that call; `null` if none. Never compute one:
@@ -60,6 +73,13 @@ value: `solve` calls always get `value: null`.
 
 Prize wedges, gift tags, Free Spin, Wild Card, Jackpot and Express letters get
 `value: null` with a real `count`.
+
+**Vowel purchases get `value: null`, NOT 250.** Every calibration agent raised this,
+so it is stated outright: the $250 is a rule constant, not something the recap wrote,
+and RULE 2 records only what was written. `outcome: "buy_vowel_hit"` already carries
+the fact of a purchase, and downstream can apply the $250 itself. Note the charge is
+per PURCHASE, not per occurrence — buying E when the puzzle holds three E's costs
+$250 once.
 
 ## RULE 3 — turn structure, and its three exceptions
 
@@ -99,12 +119,16 @@ S27-S38, neither exists from S39.
   A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
 - **Speed-Up vowels are FREE** — a vowel there is a plain `hit`.
 - **Y is always a consonant**, valued or not.
-- **Express**: consonants $1,000 each, vowels still $250, and a WRONG letter is a
-  **BANKRUPT**, not merely a lost turn. Record `bankrupt` after the miss.
+- **Express**: consonants $1,000 each, vowels still $250. A wrong letter is a
+  **BANKRUPT** — but only once the contestant has chosen to PLAY. A wrong letter on
+  the landing call itself is an ordinary miss. Record `bankrupt` after the miss only
+  when the run was already underway.
 - **Mystery Wedge**: $1,000 face, or a flip giving **$10,000 or BANKRUPT**. A flip that
   "went bust" / "oops" / "sorry" is a `bankrupt`.
-- **Million Dollar Wedge** is flanked by one-peg BANKRUPTs on BOTH sides, so
-  "MDW's left side" / "right side" is a `bankrupt`.
+- **Any one-peg wedge flanked by BANKRUPTs** — the Million Dollar Wedge, and the
+  1990s $10,000 wedge — means a reference to its "left side" / "right side" is a
+  `bankrupt`. Three calibration agents confirmed the $10,000 case arithmetically
+  against the recaps' own BANKRUPT TRASH totals.
 - **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
   same turn.
 
@@ -143,6 +167,15 @@ Mark a round unclear, with the reason, when:
 
 If `known_answer` is null but the prose states the answer outright and every call
 checks against it, extract the round and note that you did so.
+
+**`known_answers` and `carried_answer`.** A round may legitimately hold SEVERAL
+puzzles, so the task file carries `known_answers` as a list — match the calls to
+whichever one they check against, rather than assuming the first. And when a final
+spin is called MID-ROUND, one puzzle is split across a wheel fragment and the
+following Speed-Up; the fragment then carries `carried_answer`, the continuation's
+answer. Extract against it. Such a fragment correctly has NO solve call (the solve
+happens in the Speed-Up half) and its last run correctly ends on a hit, because the
+round was cut short rather than a call being missing.
 
 **Crossword rounds have no single answer string** — the board holds 3-5 interlocking
 words and solving means saying them all. `known_answer` is legitimately null and the
