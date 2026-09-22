@@ -85,6 +85,46 @@ def realign(c):
     return c[:1] + [""] * (3 - idx) + c[1:], True
 
 
+WIN_TOKENS = {"YES", "NO", "Y", "N"}
+
+# A pick is spaced single letters ("C D M O"). Anything else in that column -- a
+# prize name, a dollar amount -- means the row lost its LETTERS cell and the prize
+# slid left into it.
+PICK_CELL = re.compile(r"^(?:[A-Z]\s+){1,6}[A-Z]$")
+
+
+def rescue_letters_cell(rec):
+    """Move a non-pick value out of LETTERS, rather than validating it as a pick."""
+    val = rec["letters"].strip()
+    if not val or PICK_CELL.match(val.upper()):
+        return False
+    if not rec["prize"].strip():
+        rec["prize"] = val
+    else:
+        rec["comments"] = (val + " " + rec["comments"]).strip()
+    rec["letters"] = ""
+    return True
+
+
+def realign_tail(rec):
+    """Repair the PRIZE / WIN / COMMENTS drift.
+
+    Where a row carries no PRIZE cell, WIN slides left into the prize slot and the
+    comment slides into WIN -- e.g. prize="Yes", win="Finally.". The WIN column is
+    the anchor here: it only ever holds Yes or No, so a Yes/No sitting in PRIZE says
+    the row is short by one and everything after it needs pushing right.
+
+    Returns True if the row was changed.
+    """
+    if rec["prize"].strip().upper() in WIN_TOKENS and \
+            rec["win"].strip().upper() not in WIN_TOKENS:
+        rec["comments"] = (rec["win"] + " " + rec["comments"]).strip()
+        rec["win"] = rec["prize"]
+        rec["prize"] = ""
+        return True
+    return False
+
+
 def parse_page(path):
     s = path.read_text(encoding="utf-8", errors="replace")
     rows = re.findall(r"<tr[^>]*>(.*?)</tr>", s, re.S | re.I)
@@ -104,7 +144,11 @@ def parse_page(path):
             continue
         c, fixed = realign(c)
         rec = dict(zip(HEADERS, (c + [""] * len(HEADERS))[: len(HEADERS)]))
-        rec["realigned"] = "yes" if fixed else ""
+        tail_fixed = realign_tail(rec)
+        rescued = rescue_letters_cell(rec)
+        rec["realigned"] = ",".join(
+            x for x in ("category" if fixed else "", "tail" if tail_fixed else "",
+                        "letters_cell" if rescued else "") if x)
         if not rec["puzzle"].strip():        # dateline with no episode data
             continue
         out.append(rec)
@@ -147,6 +191,7 @@ def main():
 
     all_rows, problems = [], collections.Counter()
     realigned = 0
+    tail_realigned = 0
     per_year = collections.Counter()
     with_letters = 0
 
@@ -162,6 +207,8 @@ def main():
                 with_letters += 1
             if rec["realigned"]:
                 realigned += 1
+            if "tail" in rec["realigned"]:
+                tail_realigned += 1
             per_year[year] += 1
             if probs and args.strict:
                 continue
@@ -176,7 +223,7 @@ def main():
     print(f"pages parsed        {len(pages)}")
     print(f"rows written        {len(all_rows)}")
     print(f"  with a letter pick {with_letters}")
-    print(f"  realigned (no category cell) {realigned}")
+    print(f"  realigned rows    {realigned}  (of which tail prize/win/comments: {tail_realigned})")
     if problems:
         print("validation problems:")
         for p, n in problems.most_common():

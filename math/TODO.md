@@ -75,9 +75,17 @@ Precision is what the gate buys; recall is just corpus size.
 
 ### Phase 2 — structural parse (deterministic, cheap)
 - [x] Split each recap into rounds by label; tag round type
-- [x] Extract board-state blocks (both text form and the newer one-glyph-per-cell
-      HTML table form). **Answers** still to do — for a partially-revealed board the
-      answer is in the prose, which is Phase 3 territory
+- [x] Extract board-state blocks (text form and the one-glyph-per-cell table form)
+- [x] **Extract ANSWERS — 43,287 recovered (90.2%), 33,892 unique, NO LLM.** I had
+      filed this as Phase 3 territory, wrongly. The recap prints a partially revealed
+      board *and* writes the answer in the prose, so the board is a hard CONSTRAINT
+      (same letter count, every revealed letter in position) and the right caps run is
+      found by check, not guess. All 43,287 re-verify against their own board, zero
+      failures. By type: 23,279 wheel, 11,190 rapid-fire, 5,059 bonus, 3,759 speed-up.
+- [x] Fix board grouping: a blank line between board lines was ending the board
+      (chopping `FRUIT CUP` into two puzzles), and a round legitimately holds SEVERAL
+      puzzles (Triple Toss-Up three, Fortune Frenzy five) so boards are grouped by
+      letter count instead of rejected as a length mismatch — 6,865 rounds rescued.
 - [x] Extract the penalty-box table (HTML form)
 - [x] ~~Parse the **text form** of the penalty box~~ — **VOID, the premise was wrong.**
       Measured across all 6,394 recaps: 1,982 have it as a table, **1 has it as text**,
@@ -98,12 +106,19 @@ Precision is what the gate buys; recall is just corpus size.
       1,377 overlapping bonus rounds, **90.7% exact agreement on the pick**. This is
       external validation by two different transcribers, decades apart, and is far
       stronger evidence than either source's internal consistency.
-- [ ] Work the 128 cross-check disagreements: 11 are consecutive-date SWAPS (one
-      source's rows shifted by one against the dates), 3 are the known Angelfire
-      LETTERS-column residue, **114 unexplained**. Spread evenly across years, so it
-      is not an era-quality problem. Each one localises a real defect somewhere.
-- [ ] Recover some of the 20% rejected picks by using the pre/post board DIFF to
-      disambiguate, instead of rejecting when several candidates fit
+- [x] Work the cross-check disagreements — **agreement now 92.8%** (was 90.7%),
+      111 disagreements on 1,538 overlapping rounds. Added board ADJUDICATION: where
+      the sources agree on the puzzle, the exact test *pick letters occurring in the
+      answer == non-free letters revealed* decides which source is right. Verdicts:
+      9 andynwof correct, 5 angelfire correct, 10 date-misaligned, 11 consecutive-date
+      swaps, and **61 where both picks are consistent with the board**.
+- [x] **EVIDENCE LIMIT reached on those 61.** Two picks that differ only in a letter
+      that is NOT in the puzzle leave identical boards — a missed letter leaves no
+      trace. Nothing in either text source can separate them; it would take the video.
+      Recorded rather than resolved, and they are flagged, not dropped.
+- [x] Recover rejected picks by disambiguating with the recovered ANSWER — the exact
+      equality test breaks ties the board invariant alone cannot. **73% -> 81%**
+      (4,695 -> 5,196 picks); ambiguous cases fell 843 -> 342.
 - [x] Coverage report -> `math/data/shared/andynwof_coverage.json`
 
 ### Phase 3 — call sequences (needs an LLM; costs money — get sign-off first)
@@ -123,10 +138,12 @@ Precision is what the gate buys; recall is just corpus size.
       collapsing everything left by one. Anchoring on the letter-pick cell (spaced
       single letters, the one unmistakable column) and padding the category slot
       repairs **244 rows** and drops flagged rows from **172 to 7**.
-- [ ] Residual: 8 flagged rows of 2,265 — the LETTERS cell is missing entirely so a
-      prize name lands in it (1990, 1994, 1996, 2014). Flagged, not dropped.
-- [ ] Residual: `prize` / `win` / `comments` still drift by one on rows lacking a
-      comments cell. Same anchoring trick should work; no anchor identified yet.
+- [x] Residual rows fixed — **validation problems now ZERO of 2,265** (was 172). A
+      non-pick value in the LETTERS column means the row lost that cell, so the value
+      is moved to PRIZE rather than validated as if it were a pick.
+- [x] Residual tail drift fixed — the anchor is the WIN column, which only ever
+      holds Yes or No, so a Yes/No sitting in PRIZE means the row is short by one.
+      126 rows repaired; WIN is now Yes/No or empty in all but 5 rows.
 - [x] **Established the free-RSTLNE date from the data: 1988-10-03.** Web sources gave
       only "1988". The data pins it: last six-letter pick 1988-09-30, first four-letter
       pick 1988-10-03 (the Season 6 premiere Monday). `parse_bonus.RSTLNE_FREE_FROM`
@@ -134,6 +151,23 @@ Precision is what the gate buys; recall is just corpus size.
       Flagged rows: **172 originally, now 8** of 2,265.
 - [x] Note: the data already captures **Wild Card extra letters** — a 5th letter
       trailing the pick (`H C D O   P`). Do not discard it as noise.
+
+---
+
+## Status (2026-09-22)
+
+**Everything not blocked on a decision is done.** What remains needs D1, D2 or D3.
+
+| Deliverable | State |
+|---|---|
+| Answer corpus | **43,287 answers**, 33,892 unique, split wheel / rapid-fire / bonus / speed-up. All board-verified. |
+| Bonus picks | **5,196** from recaps + **2,055** from the recovered Angelfire set; **92.8% agreement** where they overlap. |
+| Guess sequences | Structure + gate built and tested. Extraction itself is Phase 3 (**D3**). |
+
+Known evidence limits, recorded rather than papered over:
+- The penalty box exists in only 31% of recaps, so the gate's second check is capped there.
+- 61 pick disagreements are unresolvable from text (a missed letter leaves no trace).
+- 3,306 answers are not recoverable deterministically and 1,385 are ambiguous; those need the LLM pass.
 
 ---
 

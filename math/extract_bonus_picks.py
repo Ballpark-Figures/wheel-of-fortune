@@ -30,6 +30,7 @@ import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
 SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
+ANSWERS = BASE / "data" / "shared" / "answers.csv"
 OUT = BASE / "data" / "shared" / "bonus_picks_andynwof.csv"
 
 FREE = set("RSTLNE")
@@ -72,10 +73,34 @@ def board_letters(boards):
     return s
 
 
+def load_answers():
+    """(url, round_label) -> answer, for bonus rounds we already recovered."""
+    out = {}
+    if not ANSWERS.exists():
+        return out
+    for r in csv.DictReader(ANSWERS.open(encoding="utf-8")):
+        if r["round_type"] == "bonus" and not r["flag"]:
+            out[(r["url"], r["round_label"])] = r["answer"]
+    return out
+
+
+def pick_explains_answer(pick, answer, final_board):
+    """Exact test: the pick letters that occur in the answer are exactly the
+    non-free letters standing revealed on the final board.
+
+    Subset-style checks accept several candidates; this equality does not, which is
+    what makes it usable to break a tie rather than merely to confirm one.
+    """
+    ans = set(re.sub(r"[^A-Z]", "", answer.upper()))
+    revealed = set(re.findall(r"[A-Z]", final_board.upper()))
+    return (set(pick) & ans) == (revealed - FREE)
+
+
 def main():
     if not SRC.exists():
         sys.exit(f"missing {SRC} — run build_structure.py first")
 
+    answers = load_answers()
     rows, stats = [], collections.Counter()
     per_season = collections.defaultdict(collections.Counter)
 
@@ -105,6 +130,16 @@ def main():
         # the invariant: revealed letters must be explained by RSTLNE + the pick
         ok = [c for c in cands if shown <= (FREE | set(c))]
         uniq = sorted(set(ok))
+        how = "board_invariant"
+        if len(uniq) > 1:
+            # Several picks satisfy the board. If we know the answer, the exact
+            # equality test above usually singles one out.
+            ans = answers.get((d["url"], r["label"]))
+            if ans and boards:
+                narrowed = sorted({c for c in uniq
+                                   if pick_explains_answer(c, ans, boards[-1])})
+                if len(narrowed) == 1:
+                    uniq, how = narrowed, "answer_disambiguated"
         if len(uniq) != 1:
             stats["ambiguous" if uniq else "no_candidate_explains_board"] += 1
             per_season[season]["rejected"] += 1
@@ -119,6 +154,7 @@ def main():
             "category": r["category"] or "",
             "pick": pick,
             "pick_len": len(pick),
+            "method": how,
             "board_final": boards[-1] if boards else "",
             "extra_letters": "".join(extras),
             "url": d["url"],
@@ -129,7 +165,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()) if rows else
-                           ["air_date", "posted", "season", "category", "pick", "pick_len",
+                           ["air_date", "posted", "season", "category", "pick", "pick_len", "method",
                             "board_final", "extra_letters", "url"])
         w.writeheader()
         w.writerows(rows)
@@ -139,6 +175,9 @@ def main():
     for k, v in stats.most_common():
         print(f"  {k:<28} {v:>6}  ({100*v//max(total,1)}%)")
     print(f"\naccepted picks      {len(rows)}")
+    if rows:
+        ms = collections.Counter(r["method"] for r in rows)
+        print(f"  by method         {dict(ms)}")
     if rows:
         lens = collections.Counter(r["pick_len"] for r in rows)
         print(f"  pick lengths      {dict(sorted(lens.items()))}")
