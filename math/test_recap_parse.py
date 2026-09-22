@@ -1,0 +1,97 @@
+"""Correctness tests for the completeness gate and the structural parser.
+
+The two positive cases are real puzzles, 31 years apart, hand-verified against the
+recaps before any code was written. The negative cases exist because a gate that
+cannot fail is not a gate.
+
+Run: python3 math/test_recap_parse.py
+"""
+
+import sys
+
+from recap_parse import (
+    board_from_text,
+    find_board_blocks,
+    gate,
+    parse_penalty_box,
+    reveal,
+    round_type,
+)
+
+FAILURES = []
+
+
+def check(name, cond, detail=""):
+    print(f"  {'PASS' if cond else 'FAIL'}  {name}{'  ' + detail if detail else ''}")
+    if not cond:
+        FAILURES.append(name)
+
+
+# --- 1995-06-20, Round 1 (PHRASE) ------------------------------------------------
+A95 = "PLEASE DO NOT FEED THE ANIMALS"
+CALLED95 = list("RSTEHNAMOD")          # R was Angela's dud; rest are Adam's run
+BOARD95 = ["_ _ E A S E", "D O / N O T / _ E E D", "T H E / A N _ M A _ S"]
+
+# --- 2026-09-18, Mystery Round (MOVIE TITLE) -------------------------------------
+A26 = "SPIDER-MAN: BRAND NEW DAY"
+CALLED26 = list("TSERANMID")            # T dud (Lee); Kim's run; D (Liz) then solve
+BOARD26 = ["S _ I D E R – M A N :", "_ R A N D", "N E _", "D A _"]
+
+print("\nboard_from_text")
+b95 = board_from_text(BOARD95)
+check("1995 board joins", b95 == "__EASE DO NOT _EED THE AN_MA_S", repr(b95))
+
+print("\nreveal()")
+check("reveal is total", reveal("AB-C", "A") == "A_-_")
+
+print("\ngate() — positive cases (hand-verified)")
+ok, d = gate(A95, CALLED95, " ".join(BOARD95))
+check("1995 PLEASE DO NOT FEED THE ANIMALS", ok, "" if ok else str(d))
+ok, d = gate(A26, CALLED26, " ".join(BOARD26))
+check("2026 SPIDER-MAN: BRAND NEW DAY", ok, "" if ok else str(d))
+
+print("\ngate() — negative cases (must fail)")
+ok, d = gate(A95, [c for c in CALLED95 if c != "M"], " ".join(BOARD95))
+check("dropping a called letter fails", not ok,
+      f"missed_calls={d.get('missed_calls')}")
+check("  ...and names M as the missed call", d.get("missed_calls") == ["M"])
+
+ok, d = gate(A95, CALLED95 + ["L"], " ".join(BOARD95))
+check("inventing a call fails", not ok,
+      f"phantom_calls={d.get('phantom_calls')}")
+check("  ...and names L as the phantom", d.get("phantom_calls") == ["L"])
+
+ok, _ = gate("A DIFFERENT ANSWER ENTIRELY", CALLED95, " ".join(BOARD95))
+check("wrong answer fails", not ok)
+
+print("\nround_type()")
+for label, want in [
+    ("Round 1", "wheel"), ("Mystery Round", "wheel"), ("PP/Express Round", "wheel"),
+    ("Speed-Up", "speed_up"), ("Fortune Frenzy", "toss_up"),
+    ("Triple Toss-Up", "toss_up"), ("$1,000 Toss-Up", "toss_up"),
+    ("Bonus Round", "bonus"), ("$100K Bonus Round", "bonus"),
+]:
+    got = round_type(label)
+    check(f"{label!r} -> {want}", got == want, "" if got == want else f"got {got}")
+
+print("\nparse_penalty_box()")
+grid = [
+    ["PENALTY BOX", "DUDS", "LaTs", "BANKRUPTS", "DQs"],
+    ["Round 1", "A (Ariel), R (Johnny)", "", "3 (Johnny, Tammy 2x)", ""],
+    ["Round 2", "N (Ariel), C (Johnny)", "Tammy", "Tammy", ""],
+]
+pb = parse_penalty_box(grid)
+check("rounds found", sorted(pb) == ["Round 1", "Round 2"])
+check("duds parsed", pb["Round 1"]["duds"] == [("A", "Ariel"), ("R", "Johnny")],
+      str(pb["Round 1"]["duds"]))
+check("non-dud column kept", pb["Round 2"]["lats"] == ["Tammy"])
+check("non-penalty table rejected", parse_penalty_box([["Round 1", "x"]]) is None)
+
+print("\nfind_board_blocks()")
+text = "Round 1: PHRASE\n\n" + "\n".join(BOARD95) + "\n\nAdam solved it for $1,650."
+blocks = find_board_blocks(text)
+check("one block found", len(blocks) == 1, str(blocks))
+check("prose excluded", all("solved" not in b for b in blocks))
+
+print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
+sys.exit(1 if FAILURES else 0)

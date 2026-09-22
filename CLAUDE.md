@@ -42,6 +42,23 @@ cross-machine history.
   `math/data/local/<solver>/` is **gitignored** (resume checkpoints / memo
   pickles — regenerable, can be GBs). `math/data/local/` is in `.gitignore`.
 
+## Data sources (see `math/TODO.md` for the full plan + open decisions)
+- **`andynwof.wordpress.com` is the PRIMARY source** — ~7,000 syndicated episode
+  recaps, S12 (1994) through S44 (now), with ordered letter calls, wheel values,
+  hit counts, the board state at the solve, a penalty-box ledger, and bonus-round
+  letter picks. Pulled via the **public WordPress.com REST API** (`fetch_recaps.py`);
+  no scraping, no wall. Credit the source in anything published.
+- **The WoF Puzzle Compendium is BLOCKED and was NOT worked around**: buyavowel
+  serves a proof-of-work challenge with headless-browser detection, and the Google
+  Sites mirror requires a sign-in. Do not defeat either without the user's say-so —
+  it's their call, not the agent's. Preferred route is asking the maintainers.
+- **Every puzzle passes a completeness GATE before it counts** (`recap_parse.gate`):
+  the parsed letter calls, applied to the answer, must exactly reproduce the board
+  state the recap printed, and must agree with the penalty box. A puzzle that fails
+  is DROPPED, never patched. Parse recall is negotiable; precision is not.
+- Raw corpus -> `math/data/local/` (regenerable, gitignored). Derived results and
+  coverage reports -> `math/data/shared/` (committed).
+
 ## Gameplay layout
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 

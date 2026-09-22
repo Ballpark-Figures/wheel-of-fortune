@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Phase 2: deterministic structural parse of the andynwof corpus.
+
+Reads the raw pages pulled by fetch_recaps.py, classifies each post, and for every
+syndicated episode recap emits the round scaffolding — labels, round types,
+categories, board states, and the penalty-box ledger.
+
+No interpretation of letter calls happens here; that is Phase 3 and needs an LLM.
+What this produces is the frame Phase 3 fills in, plus an honest coverage report
+saying how much of the corpus is cleanly structured in the first place.
+
+Outputs:
+    math/data/local/andynwof/structure.ndjson   one record per recap (regenerable)
+    math/data/shared/andynwof_coverage.json     the coverage report (committed)
+
+Usage:
+    python3 math/build_structure.py
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import recap_parse as rp  # noqa: E402
+
+BASE = pathlib.Path(__file__).resolve().parent
+PAGES = BASE / "data" / "local" / "andynwof" / "pages"
+OUT_NDJSON = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
+OUT_REPORT = BASE / "data" / "shared" / "andynwof_coverage.json"
+
+SEASON_RE = re.compile(r"^Season (\d+)$")
+DAYTIME_SEASON_RE = re.compile(r"^Season #(\d+)$")
+
+
+def classify(post):
+    """Which corpus does this post belong to? Categories first, title as backup."""
+    cats = set(post.get("categories") or {})
+    title = post.get("title", "")
+
+    for c in cats:
+        if c.startswith("Celebrity WoF"):
+            return "celebrity", None
+        if c.startswith("UK WoF") or c.startswith("UK Wheel"):
+            return "uk", None
+        if c.startswith("Aussie"):
+            return "aussie", None
+        if c == "Wheel 2000":
+            return "wheel2000", None
+        if c == "Daytime":
+            return "daytime", None
+        m = DAYTIME_SEASON_RE.match(c)
+        if m:
+            return "daytime", int(m.group(1))
+
+    season = None
+    for c in cats:
+        m = SEASON_RE.match(c)
+        if m:
+            season = int(m.group(1))
+            break
+
+    if not re.search(r"\bRecap\b", title):
+        return "non_recap", season
+    return "syndicated", season
+
+
+def structure(post):
+    text = rp.plain_text(post["content"])
+    grids = rp.tables(post["content"])
+
+    penalty = None
+    for g in grids:
+        penalty = rp.parse_penalty_box(g)
+        if penalty:
+            break
+
+    rounds = []
+    for r in rp.split_rounds(text):
+        boards = rp.find_board_blocks(r["body"])
+        rounds.append({
+            "label": r["label"],
+            "type": r["type"],
+            "category": r["category"],
+            "boards": boards,
+            "body": r["body"],
+        })
+    return rounds, penalty
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0)
+    args = ap.parse_args()
+
+    if not PAGES.exists():
+        sys.exit(f"no corpus at {PAGES} — run fetch_recaps.py first")
+
+    OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)
+
+    seen = set()
+    kinds = collections.Counter()
+    per_season = collections.defaultdict(lambda: collections.Counter())
+    round_types = collections.Counter()
+    n_recaps = n_with_penalty = n_with_rounds = 0
+    boards_total = rounds_total = 0
+
+    with OUT_NDJSON.open("w", encoding="utf-8") as fh:
+        for page in sorted(PAGES.glob("page_*.json")):
+            for post in json.loads(page.read_text(encoding="utf-8")).get("posts", []):
+                pid = post["ID"]
+                if pid in seen:          # pages can overlap on a resumed run
+                    continue
+                seen.add(pid)
+
+                kind, season = classify(post)
+                kinds[kind] += 1
+                if kind != "syndicated":
+                    continue
+
+                n_recaps += 1
+                rounds, penalty = structure(post)
+                bucket = per_season[season]
+                bucket["recaps"] += 1
+                if penalty:
+                    n_with_penalty += 1
+                    bucket["with_penalty_box"] += 1
+                if rounds:
+                    n_with_rounds += 1
+                    bucket["with_rounds"] += 1
+                rounds_total += len(rounds)
+                for r in rounds:
+                    round_types[r["type"]] += 1
+                    boards_total += len(r["boards"])
+                    if r["boards"]:
+                        bucket["rounds_with_boards"] += 1
+
+                fh.write(json.dumps({
+                    "id": pid,
+                    "date": post["date"][:10],
+                    "season": season,
+                    "title": post["title"],
+                    "url": post["URL"],
+                    "rounds": rounds,
+                    "penalty_box": penalty,
+                }, ensure_ascii=False) + "\n")
+
+                if args.limit and n_recaps >= args.limit:
+                    break
+            if args.limit and n_recaps >= args.limit:
+                break
+
+    report = {
+        "posts_total": len(seen),
+        "post_kinds": dict(kinds.most_common()),
+        "syndicated_recaps": n_recaps,
+        "recaps_with_rounds": n_with_rounds,
+        "recaps_with_penalty_box": n_with_penalty,
+        "rounds_total": rounds_total,
+        "rounds_by_type": dict(round_types.most_common()),
+        "board_states_total": boards_total,
+        "by_season": {
+            str(s): dict(c) for s, c in sorted(
+                per_season.items(), key=lambda kv: (kv[0] is None, kv[0])
+            )
+        },
+    }
+    OUT_REPORT.write_text(json.dumps(report, indent=2))
+
+    print(f"posts scanned        {len(seen)}")
+    for k, v in kinds.most_common():
+        print(f"  {k:<14} {v}")
+    print(f"\nsyndicated recaps    {n_recaps}")
+    print(f"  with rounds        {n_with_rounds} ({100*n_with_rounds//max(n_recaps,1)}%)")
+    print(f"  with penalty box   {n_with_penalty} ({100*n_with_penalty//max(n_recaps,1)}%)")
+    print(f"rounds               {rounds_total}  (avg {rounds_total/max(n_recaps,1):.1f}/recap)")
+    for k, v in round_types.most_common():
+        print(f"  {k:<14} {v}")
+    print(f"board states         {boards_total}")
+    print(f"\n-> {OUT_NDJSON}\n-> {OUT_REPORT}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
