@@ -20,6 +20,7 @@ import csv
 import json
 import pathlib
 import random
+import re
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -63,6 +64,9 @@ def main():
     ap.add_argument("--require-penalty-box", action="store_true",
                     help="only episodes with the independent miss ledger")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--prose-matches", default=None,
+                    help="only episodes whose wheel/speed-up prose matches this regex "
+                         "(e.g. 'NULL CYCLE' to target the gapped-ordering case)")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
 
@@ -83,6 +87,11 @@ def main():
             continue
         if not any(r["type"] == "wheel" for r in d["rounds"]):
             continue
+        if args.prose_matches:
+            rx = re.compile(args.prose_matches, re.I)
+            if not any(rx.search(r["body"] or "") for r in d["rounds"]
+                       if r["type"] in ("wheel", "speed_up")):
+                continue
         pool.append(d)
 
     random.seed(args.seed)

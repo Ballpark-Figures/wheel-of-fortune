@@ -31,7 +31,37 @@ agents do get killed mid-run and a written file survives.
 
 `outcome` is EXACTLY one of:
 `hit`, `miss`, `bankrupt`, `lose_a_turn`, `solve`, `wrong_solve`, `repeat`,
-`buy_vowel_hit`.
+`buy_vowel_hit`, `gap`.
+
+Each round also carries `"ordering"` (see RULE 0); each call may carry `"inferred"`.
+
+## RULE 0 — say how certain the ORDER is
+
+The sequence is the product. A consumer must be able to tell an exactly-ordered round
+from one with a hole in it, so **every round carries `ordering`**:
+
+- **`"exact"`** — every call is present and in the order it happened. The default.
+- **`"gapped"`** — the calls given are correctly ordered, but a stretch is MISSING and
+  its position is known. Emit a marker in the sequence where the hole is:
+  `{"player": null, "letter": null, "value": null, "value_form": null, "count": 0,
+  "outcome": "gap", "penalty_waived": false, "note": "NULL CYCLE, ~3 calls"}`.
+  **This is what a `NULL CYCLE` is** — the recapper saying one rotation went
+  unrecorded. It affects 653 rounds, which average 7.1 player runs, so discarding the
+  whole round throws away roughly seven good runs to avoid three missing calls.
+  **Do NOT mark a null-cycle round unclear. Extract it, and mark the hole.**
+- **`"uncertain"`** — the calls are right but their ORDER is not fully determined,
+  e.g. `"All ladies: struck out w/ S, L, and N, respectively"` names three misses
+  whose assignment to players comes from rotation rather than from the prose.
+
+And **any call whose player, outcome or position you DERIVED rather than read** gets
+`"inferred"` naming what was derived: `"player"`, `"outcome"`, `"letter"` or `"order"`.
+Omit it when the call is read straight from the prose.
+
+Derived is fine and often certain — a Bankrupt read from "MDW's right side" is sound.
+But the consumer must be able to separate it, so mark it every time.
+
+`unclear` is now ONLY for a round that cannot be extracted at all. A round with a
+known hole is `gapped`, not unclear.
 
 ## RULE 1 — a dollar figure does NOT tell you whether the letter hit
 
@@ -159,11 +189,13 @@ If a round cannot satisfy these, emit
 `{"label": ..., "calls": [], "unclear": true, "why": "<short reason>"}`.
 Accuracy beats coverage. Never invent a call to make a check pass.
 
-Mark a round unclear, with the reason, when:
-- its prose plainly contains TWO different puzzles, or `known_answer` does not match
-  the puzzle the letters were called on
-- `known_answer` is null and the answer is not stated outright in the prose
-- a "null cycle" (an unrecorded rotation) means calls are missing
+Mark a round unclear, with the reason, ONLY when it cannot be extracted at all:
+- its prose plainly contains TWO different puzzles and `known_answers` offers no match
+  for the letters actually called
+- no answer is available from `known_answers`, `carried_answer`, or the prose
+
+A null cycle is NOT an unclear trigger any more — it is `ordering: "gapped"` with a
+`gap` marker at the hole. Extract everything either side of it.
 
 If `known_answer` is null but the prose states the answer outright and every call
 checks against it, extract the round and note that you did so.

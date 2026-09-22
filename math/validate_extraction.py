@@ -34,7 +34,9 @@ import sys
 
 # A repeat forfeits the turn in the real game, so it genuinely ENDS a run.
 TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve", "repeat"}
-OUTCOMES = TERMINAL | {"hit", "repeat", "buy_vowel_hit"}
+OUTCOMES = TERMINAL | {"hit", "repeat", "buy_vowel_hit", "gap"}
+ORDERINGS = {"exact", "gapped", "uncertain"}
+INFERRED_KINDS = {"player", "outcome", "letter", "order"}
 HIT_LIKE = {"hit", "buy_vowel_hit"}
 
 
@@ -72,26 +74,42 @@ def validate_round(rnd, extracted):
         revealed = letters(boards[-1])
         claimed = {str(c["letter"]).upper() for c in calls
                    if c.get("outcome") in HIT_LIKE and c.get("letter")}
+        if any(c.get("outcome") == "gap" for c in calls):
+            # A gap hides calls, so the board legitimately shows letters we do not
+            # have. Require only that what we DO have is a subset, not an equality.
+            g1 = (claimed & A) <= revealed
+            if not g1:
+                notes.append("G1 (gapped) hits %s not within revealed %s"
+                             % (sorted(claimed & A), sorted(revealed)))
+            return g1, _g2(rnd, calls, notes), notes
         g1 = (claimed & A) == revealed
         if not g1:
             notes.append("G1 hits %s != revealed %s"
                          % (sorted(claimed & A), sorted(revealed)))
 
-    g2 = None
-    if rnd.get("type") == "wheel" and calls:
-        g2 = True
-        rs = runs(calls)
-        for player, group in rs[:-1]:
-            last = group[-1]
-            # Free Play (S27-S38) and a Free Spin token (to S26) waive the penalty, so
-            # the run legitimately continues past a miss. See math/RULES.md.
-            if last.get("penalty_waived"):
-                continue
-            if last.get("outcome") not in TERMINAL:
-                g2 = False
-                notes.append("G2 %s turn ends on %r but control passed"
-                             % (player, last.get("outcome")))
-    return g1, g2, notes
+    return g1, _g2(rnd, calls, notes), notes
+
+
+def _g2(rnd, calls, notes):
+    if rnd.get("type") != "wheel" or not calls:
+        return None
+    ok = True
+    rs = runs(calls)
+    for idx, (player, group) in enumerate(rs[:-1]):
+        last = group[-1]
+        # Free Play (S27-S38) and a Free Spin token (to S26) waive the penalty, so the
+        # run legitimately continues past a miss. See math/RULES.md.
+        if last.get("penalty_waived") or last.get("outcome") == "gap":
+            continue
+        # A run that ends where a GAP begins is cut off by missing calls, not broken.
+        nxt = rs[idx + 1][1][0] if idx + 1 < len(rs) else None
+        if nxt is not None and nxt.get("outcome") == "gap":
+            continue
+        if last.get("outcome") not in TERMINAL:
+            ok = False
+            notes.append("G2 %s turn ends on %r but control passed"
+                         % (player, last.get("outcome")))
+    return ok
 
 
 def main():
@@ -144,6 +162,12 @@ def main():
                 counts["round_label_not_found"] += 1
                 continue
             counts["rounds"] += 1
+            counts["ord_" + str(er.get("ordering") or "unset")] += 1
+            for c in (er.get("calls") or []):
+                if c.get("inferred"):
+                    counts["inferred_" + str(c["inferred"])] += 1
+                if c.get("outcome") == "gap":
+                    counts["gap_markers"] += 1
             g1, g2, notes = validate_round(rnd, er)
             all_misses |= {str(c["letter"]).upper()
                            for c in (er.get("calls") or [])
@@ -196,6 +220,15 @@ def main():
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
               % (g, label, p_, tot, 100 * p_ // max(tot, 1), n_))
+    ords = {k[4:]: v for k, v in counts.items() if k.startswith("ord_")}
+    if ords:
+        print("\nordering certainty (rounds):")
+        for k, v in sorted(ords.items(), key=lambda kv: -kv[1]):
+            print("  %-12s %d" % (k, v))
+    infs = {k[9:]: v for k, v in counts.items() if k.startswith("inferred_")}
+    if infs or counts["gap_markers"]:
+        print("\nderived calls: %s   gap markers: %d"
+              % (dict(sorted(infs.items())) or "none", counts["gap_markers"]))
     if per_agent:
         print("\nper agent (a systematically confused agent shows up here):")
         for a, c in sorted(per_agent.items()):
