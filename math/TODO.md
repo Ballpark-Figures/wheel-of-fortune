@@ -238,6 +238,35 @@ self-consistent while being wrong:
    rule does not hold and G2 was failing correct extractions. Now retyped from
    content. speed_up 4,405 -> 5,763, which also grows Tier B.
 
+
+### BLOCKER before scaling: a dollar figure does NOT imply a hit
+
+The extraction prompt told agents "hits are normally announced with a value or
+count". That is only true of ONE of the two notations, and the other is common.
+
+| Notation | letters carrying it | miss rate | meaning |
+|---|---|---|---|
+| **leading**, `$900 T` | ~70,000 | **2.2-3.7%** | reliably a HIT |
+| **trailing**, `T ($900)` | ~2,200 | **23.9-34.1%** | the wheel SPACE landed on; says nothing about hit or miss |
+
+A pilot agent spotted this and attributed it to older 2000-era posts. Measured across
+the corpus, that framing is wrong and would have under-applied the fix: the trailing
+form appears in EVERY era (1,217 instances in 2015+, miss rate 23.9%) and carries the
+same ~1-in-4 miss rate throughout. It is a NOTATION distinction, not a date one.
+
+So the prompt must say: a LEADING dollar figure implies a hit; a TRAILING
+parenthetical figure is the wheel space and implies nothing. Only membership in the
+answer settles hit vs miss. Fix this BEFORE scaling -- re-running 6,400 episodes to
+correct a prompt rule is the expensive mistake.
+
+### Money semantics: `value` means two different things (reported, NOT yet verified)
+A pilot agent reconciled stated round totals and concluded the leading form
+`$1,200 R pair` is a GROUP TOTAL while the trailing form `R ($900)` is PER LETTER,
+with vowels costing $250 in both eras. Its arithmetic checks were internally
+consistent across several rounds, but I have NOT independently verified this over the
+corpus. Treat `value` as "the figure the recap stated" and verify before any
+money-based analysis.
+
 ### Open, surfaced by agents, not yet fixed
 - [ ] **Crossword rounds have no single answer string**, so `known_answer` is null and
       the membership self-checks cannot run. Two agents independently hit the same
@@ -251,6 +280,7 @@ self-consistent while being wrong:
 - [ ] **Recap counts are sometimes wrong** ("seven E's" where the answer has six;
       "$1,600 R pair" where the answer has four R's). The ANSWER gives the true count
       deterministically, so counts should be recomputed rather than trusted.
+- [ ] Fix the prompt's value rule (see BLOCKER above) before any scaled run
 - [ ] Settle two schema conventions the agents split on, then re-state them in the
       prompt: whether Express-round vowels are `buy_vowel_hit` or `hit`, and whether
       speed-up `value` is the stated per-consonant amount times count, or null.
