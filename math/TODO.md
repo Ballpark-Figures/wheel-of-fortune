@@ -267,6 +267,33 @@ consistent across several rounds, but I have NOT independently verified this ove
 corpus. Treat `value` as "the figure the recap stated" and verify before any
 money-based analysis.
 
+
+### A THIRD value notation, to fold into the spec AFTER pilot 3 finishes
+
+A pilot-3 agent hit a form the spec does not define — `9 S's for $6,850` — and had to
+guess which of the two documented notations it belonged to. It guessed `leading`, and
+measurement says that was right:
+
+| notation | instances | miss rate | meaning |
+|---|---|---|---|
+| leading `$900 T` | ~70,000 | 2.2-3.7% | HIT; the wheel space landed on |
+| **`T for $900`** | **12,325** | **2.0%** | HIT; money EARNED for that call |
+| trailing `T ($900)` | ~2,200 | 23.9-34.1% | says NOTHING about hit or miss |
+
+So the undocumented form is SIX TIMES more common than the one I did document. It
+behaves like `leading` for hit/miss, but it means something different -- money earned
+rather than the space landed on -- so it deserves its own `value_form: "earned"`
+rather than being folded into `leading`. That distinction only matters for money
+analysis, which is exactly the analysis the value field exists to support.
+
+Also: `solves for $N` appears 2,182 times and is a ROUND TOTAL, not a call value.
+It must stay `null` on the solve call, which is what the spec already implies but
+does not say outright.
+
+**Deliberately NOT applied mid-pilot.** Editing the spec while agents are reading it
+would mean different agents working to different rules, which destroys the pilot-2 vs
+pilot-3 comparison the run exists to produce. Apply after pilot 3 is scored.
+
 ### Open, surfaced by agents, not yet fixed
 - [ ] **Crossword rounds have no single answer string**, so `known_answer` is null and
       the membership self-checks cannot run. Two agents independently hit the same
