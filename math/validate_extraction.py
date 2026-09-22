@@ -32,7 +32,8 @@ import pathlib
 import re
 import sys
 
-TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve"}
+# A repeat forfeits the turn in the real game, so it genuinely ENDS a run.
+TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve", "repeat"}
 OUTCOMES = TERMINAL | {"hit", "repeat", "buy_vowel_hit"}
 HIT_LIKE = {"hit", "buy_vowel_hit"}
 
@@ -157,9 +158,19 @@ def main():
 
         if eid in pb:
             truth = pb[eid]
+            # An ABSTAINED round contributes no misses, so the episode's miss set is
+            # short BY DESIGN. Scoring that as failure punishes an agent for correctly
+            # declining to guess, and makes a more careful extractor look worse than a
+            # reckless one. Report the two populations separately.
+            abstained = any(x.get("unclear") for x in r.get("rounds", []))
+            bucket = "G3abs" if abstained else "G3"
             if all_misses == truth:
-                counts["G3_pass"] += 1
+                counts[bucket + "_pass"] += 1
+                counts["G3_pass"] += 1 if not abstained else 0
                 per_agent[agent]["G3_pass"] += 1
+            elif abstained:
+                counts["G3abs_FAIL"] += 1
+                per_agent[agent]["G3_abstained"] += 1
             else:
                 counts["G3_FAIL"] += 1
                 per_agent[agent]["G3_FAIL"] += 1
@@ -174,7 +185,8 @@ def main():
     print("\ngates:")
     for g, label in (("G1", "hits reproduce the board"),
                      ("G2", "every turn transition explained"),
-                     ("G3", "misses match the penalty box")):
+                     ("G3", "misses match penalty box (no abstention)"),
+                     ("G3abs", "...episodes where agent abstained")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

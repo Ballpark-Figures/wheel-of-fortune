@@ -33,7 +33,7 @@ ROUND_PATTERNS = [
     ("wheel",     r"(?:Mystery\s*/\s*)?Crossword Round"),
     ("wheel",     r"Big Money Round"),
     ("wheel",     r"Cashpot Puzzle"),
-    ("wheel",     r"(?:XL\s+)?PP\s*/?\s*Express Round"),
+    ("wheel",     r"(?:XL\s+)?(?:PP\s*/?\s*)?Express Round"),
     ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
     ("wheel",     r"(?:XL\s+)?Round \d+"),

@@ -322,6 +322,54 @@ pilot-3 comparison the run exists to produce. Apply after pilot 3 is scored.
 
 ---
 
+## PILOT 3 (2026-09-22) — same 24 episodes as pilot 2, so directly comparable
+
+| Gate | pilot 2 | pilot 3 |
+|---|---|---|
+| G1 hits reproduce the board | 91% | 90% |
+| G2 every turn transition explained | 97% | **100%** |
+| G3 misses match the penalty box | 61% | **81%** |
+
+Inter-agent agreement, 17 rounds read independently by two agents: **100% on the hit
+set AND the miss set**, 94% on exact call order (one round differs in ordering only).
+127 hits and 15 misses each, identical.
+
+### My metric was wrong, and it hid the result
+G3 first read **48%**, which looked like a regression. It was not. The spec made
+agents properly conservative, so they now mark a round `unclear` instead of guessing
+— and an abstained round contributes NO misses, so the episode's miss set is short BY
+DESIGN and G3 failed it. Split by abstention: **81% where the agent extracted
+everything, 27% where it abstained.** The gate was scoring a careful extractor as
+worse than a reckless one. Now reported as two separate populations.
+
+### Two more fixes the agents surfaced
+- `repeat` is now a TERMINATING outcome. A repeat forfeits the turn in the real game,
+  so a run legitimately ends on one. An agent predicted this would trip the validator
+  before it did; it accounted for the last G2 failures, and G2 is now 100%.
+- **Bare `Express Round` was unmatched** by the splitter (only `PP/Express Round` and
+  `XL PP/Express Round` were), so an Express round merged into its predecessor. Same
+  class of bug as the sponsor-prefixed Mystery rounds. Fixed.
+
+### Proposed rule, evidenced but NOT yet implemented: SPEED-UP puzzle carry-over
+When a final wheel round times out, its puzzle carries into the Speed-Up, so that
+round has `known_answer: null` and an empty board while the Speed-Up's OPENING board
+is pre-filled with exactly the letters the timed-out round hit. An agent found two
+clean cases and, importantly, one clean NEGATIVE case where the test correctly does
+not fire — so it discriminates rather than rationalises:
+
+- ep 133562 R4 `$500 T, $500 L` -> Speed-Up opens `________L _T____`, T=1 L=1 in
+  REHEARSAL STUDIO, M absent. Reconciles.
+- ep 112587 R4 `S pair, T trio, three I's, H` -> Speed-Up opens
+  `IT ___ __I_S ____ T_ THIS`, all four counts exact.
+- ep 160701 R4 -> Speed-Up opens with NOTHING pre-filled and counts contradict. Does
+  not fire, correctly.
+
+Rule: when a timed-out round's calls exactly account for the letters pre-filled on
+the following Speed-Up's opening board, the puzzle carried over and that answer
+applies to both. Verify corpus-wide before adopting; it would recover rounds that are
+currently unusable for want of an answer.
+
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
