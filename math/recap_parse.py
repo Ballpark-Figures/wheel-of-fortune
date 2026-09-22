@@ -310,7 +310,26 @@ def episode_date(title):
 # must satisfy -- same letter count, and every revealed letter in the right place --
 # which turns "which caps run is the answer" from a guess into a check.
 
-_CAPS_RUN = re.compile(r"[A-Z][A-Z0-9'’&.\- ]{2,}[A-Z0-9]")
+# Puzzle answers carry punctuation, and every character MISSING from this class
+# silently truncates the candidate so it can never match the board's length:
+#   "? PASTRY ? KISS ? ACCENT ? GUIANA"  (FILL IN THE BLANK) fragmented at each ?
+#   "BOATS, BEACHES, BARS, & BALLADS"    (SAME LETTER) fragmented at each comma
+#   "SPIDER-MAN: BRAND NEW DAY"          truncated at the colon
+# Over-capturing is harmless -- a wrong candidate simply fails board_matches -- while
+# under-capturing loses the answer outright. So keep this class generous.
+# TWO patterns, and both are needed -- using only one loses answers either way.
+#
+# NARROW stops at , . ? : ; so it recovers the answer cleanly when the recap runs
+# straight on into more prose. WIDE spans that punctuation, which is the only way to
+# catch answers that CONTAIN it: "BOATS, BEACHES, BARS, & BALLADS",
+# "SPIDER-MAN: BRAND NEW DAY", "? PASTRY ? KISS ? ACCENT ? GUIANA".
+#
+# Widening alone was tried and made things WORSE -- 973 fewer answers -- because a
+# greedy run swallows the answer plus trailing prose and the exact string stops being
+# a candidate. So emit both and let board_matches choose; extra candidates are free,
+# a missing one is not.
+_CAPS_RUN_NARROW = re.compile(r"[A-Z][A-Z0-9'’&\- ]{2,}[A-Z0-9]")
+_CAPS_RUN_WIDE = re.compile(r"[A-Z?][A-Z0-9'’&.,?!:;/\-\u2013\u2014 ]{2,}[A-Z0-9!?.]")
 
 
 def letters_only(s):
@@ -320,7 +339,10 @@ def letters_only(s):
 def board_matches(board, candidate):
     """Could `candidate` be the answer to this partially revealed `board`?"""
     b = re.sub(r"[^A-Z0]", "", board.upper().replace("_", "0"))
-    c = letters_only(candidate)
+    # A FILL IN THE BLANK answer writes its blank as "?", and that blank still
+    # OCCUPIES a board position (rendered "_"). Dropping it made the candidate
+    # shorter than the board and no such answer could ever match.
+    c = re.sub(r"[^A-Z0]", "", candidate.upper().replace("?", "0"))
     if len(b) != len(c) or not c:
         return False
     return all(x == "0" or x == y for x, y in zip(b, c))
@@ -340,7 +362,12 @@ def answer_candidates(body, boards, max_join=3):
         if not (ln.strip() and
                 sum(len(t) == 1 for t in ln.split()) / max(len(ln.split()), 1) >= 0.8)
     )
-    runs = [m.group(0).strip() for m in _CAPS_RUN.finditer(prose)]
+    runs = []
+    for rx in (_CAPS_RUN_NARROW, _CAPS_RUN_WIDE):
+        for m in rx.finditer(prose):
+            t = m.group(0).strip().strip(",;:")
+            if t and t not in runs:
+                runs.append(t)
     out = list(runs)
     for n in range(2, max_join + 1):
         for i in range(len(runs) - n + 1):

@@ -10,6 +10,7 @@ Run: python3 math/test_recap_parse.py
 import sys
 
 from recap_parse import (
+    answer_candidates,
     board_from_text,
     board_matches,
     find_board_blocks,
@@ -109,6 +110,27 @@ for _b, _c, _want in [
     _got = board_matches(_b, _c)
     check(f"{_b[:22]!r} vs {_c[:24]!r}", _got == _want,
           "" if _got == _want else f"got {_got}")
+
+print("\nanswer_candidates + board_matches - punctuation that used to truncate")
+for _name, _prose, _board, _want in [
+    # each of these was reported by extraction agents as an answer the matcher
+    # could not find, though the prose stated it outright
+    ("fill-in-the-blank", "He solves ? PASTRY ? KISS ? ACCENT ? GUIANA for $3,000",
+     "_ _ASTR_ _ _ISS _ A__ENT _ __IANA", True),
+    ("same-letter commas", "He solves BOATS, BEACHES, BARS, & BALLADS for $10,700",
+     "B_ATS, BEA__ES, BARS, & BA__ADS", True),
+    ("colon", "She IDs SPIDER-MAN: BRAND NEW DAY here",
+     "S_IDER-MAN: _RAND NE_ DA_", True),
+    ("apostrophe", "solved DISNEY'S CLASSIC ANIMATED FILMS",
+     "DISNEY'S C_ASSIC ANIMA_ED _I_MS", True),
+    # the matcher must still REJECT a wrong answer, or widening it bought nothing
+    ("negative control", "She solves SOMETHING ELSE ENTIRELY now",
+     "TOM H_N_S __NS SECON_ OSC_R", False),
+]:
+    _hits = [c for c in answer_candidates(_prose, [_board])
+             if board_matches(_board, c)]
+    check("%s -> %s" % (_name, "found" if _want else "rejected"),
+          bool(_hits) == _want, repr(_hits[0][:38]) if _hits else "")
 
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 sys.exit(1 if FAILURES else 0)
