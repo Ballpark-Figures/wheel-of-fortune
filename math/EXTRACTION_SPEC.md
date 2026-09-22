@@ -125,10 +125,20 @@ about an individual call — only the answer decides.
   (`Olga: Two N's ($3K)` then `Olga: Two T's ($6K)`). Tag it
   `value_form: "running_total"`. Do not put it in the `trailing` bucket — it would
   pollute the miss-rate statistics RULE 1 depends on.
-- **A `leading` figure is the TOTAL for that call, not a per-letter rate.**
-  `$1,100 T pair` means $1,100 for the pair. Two calibration agents confirmed this
-  independently against the recaps' own stated round totals. Transcribe it as written;
-  downstream must not multiply it by `count`.
+- **`leading` is a TOTAL; `trailing` is PER LETTER. They are opposite.**
+  `$1,100 T pair` (leading) means $1,100 for the pair. `3 S's ($600)` (trailing) means
+  $600 EACH, i.e. $1,800.
+
+  Four agents confirmed this independently by reconciling against the recaps' own
+  stated round totals, in both directions. One worked example: a Mystery Round summing
+  `S 650x2 + N 500 + T 800x2 + H 900x2 + R 550x4 - 750 in vowels` gives exactly the
+  stated **$6,650** under the per-letter reading, against $2,650 under the totals
+  reading. Another confirmed the leading direction: a round's leading figures sum
+  exactly to the stated $5,800 solve without multiplying.
+
+  **Transcribe the stated figure either way — never multiply at extraction.** But
+  downstream MUST apply the right convention per `value_form`, or money is wrong by a
+  factor of `count`. This is why `value_form` is recorded at all.
 
 ## RULE 2 — `value` is transcription, not arithmetic
 

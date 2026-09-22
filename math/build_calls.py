@@ -28,6 +28,7 @@ import csv
 import glob
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -35,8 +36,8 @@ import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "seq", "player", "letter", "value",
-        "value_form", "count", "outcome", "wedge", "spun", "landed_on",
-        "penalty_waived", "inferred", "answer", "url"]
+        "value_form", "count", "outcome", "wedge", "wedge_type", "spun",
+        "landed_on", "penalty_waived", "inferred", "answer", "url"]
 
 # Calls that involve NO spin of the wheel.
 #   a vowel is bought out of money already won
@@ -44,6 +45,39 @@ COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
 #   a speed-up round has ONE final spin for the whole round, not one per call
 #   an Express run continues without spinning after the first landing
 NO_SPIN_OUTCOMES = {"buy_vowel_hit", "solve", "wrong_solve", "gap"}
+
+# Agents transcribe the wedge verbatim, which is right -- it keeps WHICH trip was on
+# the wheel, and you cannot value a prize you did not record. But verbatim does not
+# GROUP: "DICK'S GIFT TAG" and "GIFT TAG" are the same kind of thing, and one agent
+# normalised gift tags while keeping trips verbatim, then flagged its own
+# inconsistency. So canonicalise into a TYPE here and keep the verbatim alongside.
+WEDGE_TYPES = [
+    ("TOP_DOLLAR",           (r"^TD\b", r"TOP DOLLAR")),
+    ("MILLION_DOLLAR_WEDGE", (r"^MDW\b", r"MILLION",)),
+    ("MYSTERY_WEDGE",        (r"^MW\b", r"MYSTERY")),
+    ("WILD_CARD",            (r"^WC\b", r"WILD CARD")),
+    ("FREE_PLAY",            (r"FREE PLAY",)),
+    ("FREE_SPIN",            (r"^FS\b", r"FREE SPIN")),
+    ("JACKPOT",              (r"JACKPOT",)),
+    ("EXPRESS",              (r"EXPRESS",)),
+    ("DOUBLE_PLAY",          (r"DOUBLE PLAY", r"^DP\b")),
+    ("SAME_LETTER_BONUS",    (r"^SL\b",)),
+    ("XL",                   (r"^XL\b",)),
+    ("GIFT_TAG",             (r"GIFT TAG",)),
+    ("SURPRISE",             (r"SURPRISE",)),
+]
+
+
+def wedge_type(w):
+    """Canonical category for a transcribed wedge; anything unmatched is a PRIZE."""
+    w = (w or "").strip().upper()
+    if not w:
+        return ""
+    for name, pats in WEDGE_TYPES:
+        for pat in pats:
+            if re.search(pat, w):
+                return name
+    return "PRIZE"
 
 
 def spin_info(call, round_type):
@@ -65,7 +99,7 @@ def spin_info(call, round_type):
         return True, "LOSE A TURN"
     wedge = (call.get("wedge") or "").strip().upper()
     if wedge:
-        return True, wedge
+        return True, wedge_type(wedge)   # group by TYPE; verbatim kept in `wedge`
     v = call.get("value")
     if v is not None:
         # A trailing figure is the space landed on; a leading/earned figure is money
@@ -143,6 +177,7 @@ def main():
                         "count": c.get("count", ""),
                         "outcome": c.get("outcome"),
                         "wedge": (c.get("wedge") or "").upper(),
+                        "wedge_type": wedge_type(c.get("wedge")),
                         "spun": spun,
                         "landed_on": landed,
                         "penalty_waived": bool(c.get("penalty_waived")),
