@@ -41,6 +41,15 @@ INFERRED_KINDS = {"player", "outcome", "letter", "count", "order"}
 HIT_LIKE = {"hit", "buy_vowel_hit"}
 
 
+def first_name(n):
+    """Compare players by first name; recaps vary between forms."""
+    n = (n or "").strip().lower()
+    if not n:
+        return ""
+    # a penalty-box cell can read "both by doreen" -- take the last word then
+    return re.sub(r"[^a-z]", "", n.split()[-1] if n.startswith("both") else n.split()[0])
+
+
 def letters(s):
     return set(re.findall(r"[A-Z]", (s or "").upper()))
 
@@ -156,12 +165,18 @@ def main():
         t = json.loads(p.read_text(encoding="utf-8"))
         tasks[t["episode_id"]] = t
 
-    pb = {}
+    pb, pb_pairs = {}, {}
     for line in pathlib.Path(args.structure).open(encoding="utf-8"):
         d = json.loads(line)
         if d["penalty_box"]:
             pb[d["id"]] = {l for rec in d["penalty_box"].values()
                            for l, _ in rec.get("duds", [])}
+            # The penalty box stores (letter, PLAYER). Keeping the player lets G4
+            # verify WHO missed what, which plain letter-set comparison throws away
+            # and which is exactly what per-player strategy analysis rests on.
+            pb_pairs[d["id"]] = {(l.upper(), first_name(pl))
+                                 for rec in d["penalty_box"].values()
+                                 for l, pl in rec.get("duds", [])}
 
     res = [p for p in pathlib.Path(args.results).glob("*.json")
            if not p.name.startswith("_")]
@@ -186,6 +201,7 @@ def main():
 
         by_label = {x["label"]: x for x in task["rounds"]}
         all_misses = set()
+        all_miss_pairs = set()
         for er in r.get("rounds", []):
             rnd = by_label.get(er.get("label"))
             if not rnd:
@@ -204,6 +220,9 @@ def main():
             all_misses |= {str(c["letter"]).upper()
                            for c in (er.get("calls") or [])
                            if c.get("outcome") == "miss" and c.get("letter")}
+            all_miss_pairs |= {(str(c["letter"]).upper(), first_name(c.get("player")))
+                               for c in (er.get("calls") or [])
+                               if c.get("outcome") == "miss" and c.get("letter")}
             for gate, ok in (("G1", g1), ("G2", g2)):
                 if ok is None:
                     counts[gate + "_na"] += 1
@@ -217,6 +236,18 @@ def main():
                 failures.append({"file": p.name, "episode": eid,
                                  "round": er.get("label"), "notes": notes[:4]})
 
+        if eid in pb_pairs and not any(x.get("unclear") for x in r.get("rounds", [])):
+            # G4: every penalty-box (letter, player) record must be reproduced.
+            for pair in pb_pairs[eid]:
+                if pair in all_miss_pairs:
+                    counts["G4_pass"] += 1
+                    per_agent[agent]["G4_pass"] += 1
+                else:
+                    counts["G4_FAIL"] += 1
+                    per_agent[agent]["G4_FAIL"] += 1
+                    failures.append({"file": p.name, "episode": eid,
+                                     "notes": ["G4 miss %s by %r not attributed that way"
+                                               % (pair[0], pair[1])]})
         if eid in pb:
             truth = pb[eid]
             # An ABSTAINED round contributes no misses, so the episode's miss set is
@@ -247,7 +278,8 @@ def main():
     for g, label in (("G1", "hits reproduce the board"),
                      ("G2", "every turn transition explained"),
                      ("G3", "misses match penalty box (no abstention)"),
-                     ("G3abs", "...episodes where agent abstained")):
+                     ("G3abs", "...episodes where agent abstained"),
+                     ("G4", "WHO missed matches the penalty box")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
