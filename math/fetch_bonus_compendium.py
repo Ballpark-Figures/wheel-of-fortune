@@ -31,7 +31,7 @@ CDX = ("https://web.archive.org/cdx/search/cdx"
        "&output=text&fl=timestamp,original,statuscode"
        "&filter=statuscode:200&collapse=urlkey")
 SNAPSHOT = "https://web.archive.org/web/{ts}id_/{url}"   # id_ = raw, no toolbar
-DELAY_S = 1.0          # the Wayback Machine throttles; do not crowd it
+DELAY_S = 2.0          # the Wayback Machine throttles hard; do not crowd it
 RETRIES = 3
 
 OUT = pathlib.Path(__file__).resolve().parent / "data" / "local" / "bonus_compendium"
@@ -56,6 +56,8 @@ def get(url, timeout=90):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--delay", type=float, default=DELAY_S,
+                    help="seconds between snapshot fetches (raise if throttled)")
     args = ap.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -107,7 +109,7 @@ def main():
             manifest[key] = {"timestamp": ts, "original": url, "bytes": len(body)}
             print(f"[{i:>3}/{len(wanted)}] {key}  {len(body):>7} bytes  (snapshot {ts[:8]})",
                   flush=True)
-            time.sleep(DELAY_S)
+            time.sleep(args.delay)
 
         if args.limit and got >= args.limit:
             print(f"stopping at --limit {args.limit}")

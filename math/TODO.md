@@ -94,7 +94,20 @@ Precision is what the gate buys; recall is just corpus size.
 - [ ] Decide the Compendium route (D1)
 - [x] ~~Verify the Angelfire bonus compendium is still live~~ — it is DEAD; recovered
       183 month pages from the Wayback Machine instead
-- [ ] Parse the recovered bonus pages into rows (schema is already tabular)
+- [~] Parse the recovered bonus pages into rows (`parse_bonus.py`) — works, but only
+      **15 of 183 pages are recovered**; the Wayback Machine started refusing
+      connections. Re-run to resume (it skips pages already on disk; use `--delay 4`).
+- [ ] **Bonus parser: two known issues, deliberately NOT tuned against a 15-page sample**
+      1. *Column misalignment on some rows.* Where a row has a missing/extra leading
+         cell, PUZZLE and LETTERS shift by one — e.g. `category=BLANK CHECK,
+         puzzle="M C D A", letters=""` should be `puzzle=BLANK CHECK,
+         letters="M C D A"`. The validator caught this, which is the validator
+         working. Fix once the full set is down, not against 8% of it.
+      2. *The RSTLNE rule is era-dependent and my check is era-blind.* Rows from
+         Sept 1988 show picks like `R S T L N E`, which is legal in the era before
+         the freebie existed (contestants picked 5 consonants + 1 vowel from the whole
+         alphabet). **Establish the exact date the freebie was introduced** before
+         applying "a pick may not contain RSTLNE" to anything.
 - [ ] Reconcile andynwof answers against whichever external source we get
   (an independent cross-check on both)
 
