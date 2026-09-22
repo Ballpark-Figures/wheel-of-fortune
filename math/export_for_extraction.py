@@ -45,10 +45,10 @@ def has_complication(d):
             return True
         if PUZ.search(r["category"] or ""):
             return True
-        # The test is "this round has NO answer of its own", not "it has no board".
-        # A timed-out fragment often DOES carry a partial board, and requiring an
-        # empty one missed 45 of the 593 genuine fragments. An agent hit one of them.
-        if (r["type"] == "wheel" and not got and i + 1 < len(rounds)
+        # Board heuristic is adequate HERE: this function only decides whether an
+        # episode counts as "regular", and has no answers in scope. The precise test
+        # lives in rounds_for(), which does.
+        if (r["type"] == "wheel" and not r["boards"] and i + 1 < len(rounds)
                 and rounds[i + 1]["type"] == "speed_up"):
             return True
     return False
@@ -73,7 +73,10 @@ def rounds_for(d, answers):
         # fragment with no answer and no board, then a speed_up whose OPENING board is
         # already lit with exactly that fragment's hits. 545 rounds corpus-wide. Hand
         # the continuation answer over rather than losing the calls.
-        if (r["type"] == "wheel" and not r["boards"] and i + 1 < len(rounds)
+        # The test is "this round has NO answer of its own", not "it has no board":
+        # a timed-out fragment often DOES keep a partial board, and requiring an empty
+        # one missed 45 of the 593 genuine fragments.
+        if (r["type"] == "wheel" and not got and i + 1 < len(rounds)
                 and rounds[i + 1]["type"] == "speed_up"):
             nxt = answers.get((d["url"], rounds[i + 1]["label"]), [])
             if nxt:
