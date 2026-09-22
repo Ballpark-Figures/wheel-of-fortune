@@ -33,10 +33,11 @@ import re
 import sys
 
 # A repeat forfeits the turn in the real game, so it genuinely ENDS a run.
-TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve", "repeat"}
+TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve", "repeat",
+            "timeout"}
 OUTCOMES = TERMINAL | {"hit", "repeat", "buy_vowel_hit", "gap"}
 ORDERINGS = {"exact", "gapped", "uncertain"}
-INFERRED_KINDS = {"player", "outcome", "letter", "order"}
+INFERRED_KINDS = {"player", "outcome", "letter", "count", "order"}
 HIT_LIKE = {"hit", "buy_vowel_hit"}
 
 
@@ -63,6 +64,12 @@ def validate_round(rnd, extracted):
     for c in calls:
         if c.get("outcome") not in OUTCOMES:
             notes.append("bad outcome " + repr(c.get("outcome")))
+        inf = c.get("inferred")
+        if inf is not None:
+            if not isinstance(inf, list):
+                notes.append("inferred must be a LIST, got " + repr(inf))
+            elif any(x not in INFERRED_KINDS for x in inf):
+                notes.append("unknown inferred kind " + repr(inf))
         L = c.get("letter")
         if L is not None and not re.fullmatch(r"[A-Z]", str(L)):
             notes.append("bad letter " + repr(L))
@@ -164,8 +171,10 @@ def main():
             counts["rounds"] += 1
             counts["ord_" + str(er.get("ordering") or "unset")] += 1
             for c in (er.get("calls") or []):
-                if c.get("inferred"):
-                    counts["inferred_" + str(c["inferred"])] += 1
+                inf = c.get("inferred")
+                if inf:
+                    for kind in (inf if isinstance(inf, list) else [inf]):
+                        counts["inferred_" + str(kind)] += 1
                 if c.get("outcome") == "gap":
                     counts["gap_markers"] += 1
             g1, g2, notes = validate_round(rnd, er)

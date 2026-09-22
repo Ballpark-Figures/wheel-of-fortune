@@ -31,7 +31,10 @@ agents do get killed mid-run and a written file survives.
 
 `outcome` is EXACTLY one of:
 `hit`, `miss`, `bankrupt`, `lose_a_turn`, `solve`, `wrong_solve`, `repeat`,
-`buy_vowel_hit`, `gap`.
+`buy_vowel_hit`, `timeout`, `gap`.
+
+`timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
+the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
 Each round also carries `"ordering"` (see RULE 0); each call may carry `"inferred"`.
 
@@ -54,8 +57,10 @@ from one with a hole in it, so **every round carries `ordering`**:
   whose assignment to players comes from rotation rather than from the prose.
 
 And **any call whose player, outcome or position you DERIVED rather than read** gets
-`"inferred"` naming what was derived: `"player"`, `"outcome"`, `"letter"` or `"order"`.
-Omit it when the call is read straight from the prose.
+`"inferred"`, **always a LIST of strings** (one call can derive more than one field),
+drawn from `"player"`, `"outcome"`, `"letter"`, `"count"`, `"order"`. Write
+`["outcome"]`, never `"outcome"` — agents split on this in testing and a mixed-type
+field is unparseable. Omit `inferred` entirely when the call is read from the prose.
 
 Derived is fine and often certain — a Bankrupt read from "MDW's right side" is sound.
 But the consumer must be able to separate it, so mark it every time.
@@ -94,6 +99,14 @@ Three notations, measured across the corpus:
 `leading` is the wheel space landed on. `earned` is money won for that call. **Both are
 reliable hits.** `trailing` is the wheel space landed on regardless of outcome — about
 one in four is a MISS.
+
+The distinction is POSITION RELATIVE TO THE LETTER, not "has parentheses": `$550 (2 N's)`
+is figure-first, so `leading`; `T ($900)` is letter-first, so `trailing`.
+
+**Caveat on those miss rates, and it is not resolved:** at least one recapper writes a
+parenthetical after EVERY call as house style, hit or miss. Tag as written, but the
+pooled rates above are probably author-confounded. Never treat `trailing` as evidence
+about an individual call — only the answer decides.
 
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
