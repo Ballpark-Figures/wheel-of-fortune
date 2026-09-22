@@ -81,6 +81,33 @@ def pick_board(answer, boards):
     return min(cands, key=lambda b: b.count("_"))
 
 
+def rotation_ok(calls):
+    """Control passes CLOCKWISE, so the run-owner sequence must be a fixed cycle.
+
+    This is the only check that touches attribution on EVERY call rather than just
+    the misses the penalty box happens to tabulate. A call assigned to the wrong
+    player either merges two runs or breaks the cycle, and both show up here.
+
+    Returns True/False, or None when the round is too short to constrain anything.
+    """
+    seq = []
+    for c in calls:
+        if c.get("outcome") == "gap":
+            continue
+        p = first_name(c.get("player"))
+        if not seq or seq[-1] != p:
+            seq.append(p)
+    players = list(dict.fromkeys(seq))
+    if len(players) < 3 or len(seq) < 4:
+        return None
+    nxt = {}
+    for a_, b_ in zip(seq, seq[1:]):
+        if a_ in nxt and nxt[a_] != b_:
+            return False
+        nxt[a_] = b_
+    return True
+
+
 def validate_round(rnd, extracted):
     notes = []
     calls = extracted.get("calls") or []
@@ -126,6 +153,9 @@ def validate_round(rnd, extracted):
             notes.append("G1 hits %s != revealed %s"
                          % (sorted(claimed & A), sorted(revealed)))
 
+    g5 = rotation_ok(calls)
+    if g5 is False:
+        notes.append("G5 player rotation is not a consistent cycle")
     return g1, _g2(rnd, calls, notes), notes
 
 
@@ -217,6 +247,15 @@ def main():
                 if c.get("outcome") == "gap":
                     counts["gap_markers"] += 1
             g1, g2, notes = validate_round(rnd, er)
+            g5 = rotation_ok(er.get("calls") or [])
+            if g5 is None:
+                counts["G5_na"] += 1
+            elif g5:
+                counts["G5_pass"] += 1
+                per_agent[agent]["G5_pass"] += 1
+            else:
+                counts["G5_FAIL"] += 1
+                per_agent[agent]["G5_FAIL"] += 1
             all_misses |= {str(c["letter"]).upper()
                            for c in (er.get("calls") or [])
                            if c.get("outcome") == "miss" and c.get("letter")}
@@ -279,7 +318,8 @@ def main():
                      ("G2", "every turn transition explained"),
                      ("G3", "misses match penalty box (no abstention)"),
                      ("G3abs", "...episodes where agent abstained"),
-                     ("G4", "WHO missed matches the penalty box")):
+                     ("G4", "WHO missed matches the penalty box"),
+                     ("G5", "player rotation is a consistent cycle")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
