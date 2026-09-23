@@ -243,7 +243,7 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
         if stray_miss:
             notes.append("G1 (crossword word set) miss(es) %s DO occur in %s"
                          % (sorted(stray_miss), words))
-        return g1, _g2(rnd, calls, notes), notes
+        return g1, _g2(rnd, calls, notes, extracted), notes
 
     # `prose_answer` is the agent's LAST resort and the validator's too: a round whose
     # known_answer is null but whose recap states the puzzle in the prose. Recording it
@@ -280,16 +280,25 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
                    if c.get("outcome") in HIT_LIKE and c.get("letter")} | carried_hits
         missed = {str(c["letter"]).upper() for c in calls
                   if c.get("outcome") == "miss" and c.get("letter")}
-        g1 = (claimed == revealed) and not (missed & revealed)
-        if not g1:
-            notes.append("G1 (no answer, board-only) hits %s vs revealed %s%s"
-                         % (sorted(claimed), sorted(revealed),
-                            "; misses on board: %s" % sorted(missed & revealed)
-                            if (missed & revealed) else ""))
+        # The two directions mean different things here too, exactly as in the answer
+        # branch: a letter REVEALED that no call explains is a dropped call, while a
+        # hit the board does not show is usually a call made AFTER the snapshot the
+        # recap printed. Treating the second as a failure convicted a correct round.
+        unexplained = revealed - claimed
+        after_snapshot = claimed - revealed
+        g1 = not unexplained and not (missed & revealed)
+        if unexplained or (missed & revealed):
+            notes.append("G1 (no answer, board-only) board reveals %s that no call "
+                         "explains%s" % (sorted(unexplained),
+                                         "; misses on board: %s" % sorted(missed & revealed)
+                                         if (missed & revealed) else ""))
+        elif after_snapshot:
+            notes.append("G1 note: hits %s not on the board snapshot (likely called "
+                         "after it)" % sorted(after_snapshot))
             notes.append("G1 note: no answer to check against -- board-only is the "
                          "WEAKEST form of this gate. If the recap states the puzzle "
                          "in prose, the extraction should carry it as `prose_answer`.")
-        return g1, _g2(rnd, calls, notes), notes
+        return g1, _g2(rnd, calls, notes, extracted), notes
     if answer and board is not None:
         A = letters(answer)
         revealed = letters(board)
@@ -302,7 +311,7 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
             if not g1:
                 notes.append("G1 (gapped) hits %s not within revealed %s"
                              % (sorted(claimed & A), sorted(revealed)))
-            return g1, _g2(rnd, calls, notes), notes
+            return g1, _g2(rnd, calls, notes, extracted), notes
         # The two directions mean DIFFERENT things and must not be conflated:
         #   revealed - claimed  => a letter got revealed that NO call explains.
         #                          That is a dropped call. A real defect.
@@ -354,11 +363,21 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     g5 = rotation_ok(calls)
     if g5 is False:
         notes.append("G5 player rotation is not a consistent cycle")
-    return g1, _g2(rnd, calls, notes), notes
+    return g1, _g2(rnd, calls, notes, extracted), notes
 
 
-def _g2(rnd, calls, notes):
+def _g2(rnd, calls, notes, extracted=None):
     if rnd.get("type") != "wheel" or not calls:
+        return None
+    # A round whose FINAL SPIN is called mid-way plays its tail under Speed-Up
+    # rotation, where control passes after EVERY call, hits included. Applying the
+    # wheel rule ("you keep calling until something ends your turn") to that tail
+    # convicts a correct extraction: the last wheel run legitimately ends on a HIT,
+    # because the bell cut it short rather than the contestant losing the turn.
+    # `speed_up_rate` on the round is the agent's marker that the transition happened.
+    if (extracted or {}).get("speed_up_rate") is not None:
+        notes.append("G2 n/a: this round converts to a Speed-Up mid-way, so its tail "
+                     "rotates after every call and the wheel rule does not apply")
         return None
     ok = True
     rs = runs(calls)
