@@ -17,6 +17,7 @@ from recap_parse import (
     gate,
     parse_penalty_box,
     reveal,
+    revealed_count,
     round_type,
 )
 
@@ -148,6 +149,20 @@ check("the bare run is still offered too",
 check("no prefix invented",
       not any(c.startswith("I ") for c in
               answer_candidates("she will NEED MORE BANDWIDTH today", [])))
+
+
+# --- how STRONG a board match is ---------------------------------------------------
+# A prose candidate is checkable against a board only because the revealed letters pin
+# it down. A board revealing nothing constrains LENGTH alone, and on a three-cell bonus
+# board that let "K UK" and "W-EE-." into the corpus as answers. Measured against the
+# independent Angelfire transcription: 2 of 2 zero-reveal answers wrong, vs 1-3% for
+# boards showing anything.
+check("blank board reveals nothing", revealed_count("___") == 0)
+check("blank board still 'matches' on length alone",
+      board_matches("___", "ZOO") and board_matches("___", "GUY"))
+check("revealed counted, separators not", revealed_count("_E_R __G") == 3)
+check("digits count as revealed", revealed_count("_5_") == 1)
+check("empty board", revealed_count("") == 0 and revealed_count(None) == 0)
 
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 

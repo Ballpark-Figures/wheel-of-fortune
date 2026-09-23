@@ -37,11 +37,49 @@ import recap_parse as rp  # noqa: E402
 # letters cannot be one puzzle -- it means two puzzles were merged into one board.
 BOARD_CAPACITY = 52
 MIN_PLAUSIBLE = 4
+# Fewest revealed cells for a prose match to count as verified. See
+# recap_parse.revealed_count for the measurement behind it.
+REVEAL_MIN = 1
 
 BASE = pathlib.Path(__file__).resolve().parent
 SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 OUT = BASE / "data" / "shared" / "answers.csv"
 REPORT = BASE / "data" / "shared" / "answers_coverage.json"
+
+
+MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july",
+     "august", "september", "october", "november", "december"], 1)}
+
+
+def second_source_bonus():
+    """air_date -> the Angelfire compendium's puzzle, where it gives exactly one.
+
+    A bonus board is short and mostly blank, so `board_matches` is a much weaker check
+    there than on a wheel puzzle -- and the recap prints the contestant's FAILED
+    GUESSES in caps right beside the answer, so a wrong guess of the right shape
+    passes cleanly. Nothing internal to the source can catch that. The Angelfire
+    compendium is an independent transcription by a different person, so where it
+    disagrees AND its puzzle also fits our board, the evidence does not pick between
+    them and we must not assert ours as settled. Measured over 1,631 overlapping
+    rounds: 98.3% agree, and of the disagreements both sources are wrong in some
+    cases -- so this FLAGS, it does not overwrite. `audit_bonus_answers.py` reports
+    them with the prose for adjudication.
+    """
+    path = BASE / "data" / "shared" / "bonus_rounds.csv"
+    if not path.exists():
+        return {}
+    seen = collections.defaultdict(list)
+    with path.open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            m = re.match(r"\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", r["date"] or "")
+            puz = (r.get("puzzle") or "").strip()
+            if not m or not puz:
+                continue
+            mon = MONTHS.get(m.group(2).lower())
+            if mon:
+                seen["%s-%02d-%02d" % (m.group(3), mon, int(m.group(1)))].append(puz)
+    return {k: v[0] for k, v in seen.items() if len(v) == 1}
 
 
 def group_boards(boards):
@@ -55,12 +93,23 @@ def group_boards(boards):
     return out
 
 
+def disputed(round_type, air_date, answer, board, second):
+    """Does an independent source give a DIFFERENT answer that also fits this board?"""
+    if round_type != "bonus" or not air_date:
+        return False
+    theirs = second.get(air_date)
+    if not theirs or rp.letters_only(theirs) == rp.letters_only(answer):
+        return False
+    return rp.board_matches(board, theirs)
+
+
 def main():
     if not SRC.exists():
         sys.exit(f"missing {SRC} - run build_structure.py first")
 
     rows, stats = [], collections.Counter()
     by_type = collections.defaultdict(collections.Counter)
+    second = second_source_bonus()
 
     for line in SRC.open(encoding="utf-8"):
         d = json.loads(line)
@@ -80,8 +129,11 @@ def main():
                 else:
                     if cands is None:
                         cands = rp.answer_candidates(r["body"], r["boards"])
-                    hits = {rp.letters_only(c): c for c in cands
-                            if rp.board_matches(board, c)}
+                    # A board revealing NOTHING checks only the candidate's length,
+                    # so a prose match against one is an assertion, not a check.
+                    hits = ({} if rp.revealed_count(board) < REVEAL_MIN else
+                            {rp.letters_only(c): c for c in cands
+                             if rp.board_matches(board, c)})
                     if len(hits) == 1:
                         answer, how = next(iter(hits.values())), "prose_matched_board"
                     elif len(hits) > 1:
@@ -108,6 +160,9 @@ def main():
                              if len(rp.letters_only(answer)) > BOARD_CAPACITY
                              else "implausibly_short"
                              if len(rp.letters_only(answer)) < MIN_PLAUSIBLE
+                             else "disputed_second_source"
+                             if disputed(r["type"], d.get("air_date"), answer,
+                                         board, second)
                              else ""),
                     "board_at_solve": board,
                     "url": d["url"],

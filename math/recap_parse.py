@@ -336,6 +336,19 @@ def letters_only(s):
     return re.sub(r"[^A-Z]", "", (s or "").upper())
 
 
+def revealed_count(board):
+    """How many cells the board actually shows. The STRENGTH of `board_matches`.
+
+    Matching a prose candidate against a board is a CHECK rather than a guess only
+    because the revealed letters pin it down. With nothing revealed the board
+    constrains the candidate's LENGTH and nothing else, which on a short puzzle is no
+    constraint at all -- measured against the independent Angelfire transcription,
+    every bonus answer resting on a zero-reveal board was wrong (2 of 2), against
+    1-3% for boards showing anything.
+    """
+    return len(re.findall(r"[A-Z0-9]", (board or "").upper()))
+
+
 def board_matches(board, candidate):
     """Could `candidate` be the answer to this partially revealed `board`?"""
     b = re.sub(r"[^A-Z0]", "", board.upper().replace("_", "0"))
