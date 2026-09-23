@@ -39,8 +39,9 @@ the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge stat
 Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"`
 (the per-consonant figure as written, for a speed-up that states one), `"note"`, and
 `"prose_answer"` — the answer as the prose states it, required whenever the task file
-gives no `known_answer` (see RULE 5). Each CALL may carry `"inferred"`, `"wedge"`,
-`"token_used"` and `"note"`.
+gives no `known_answer` (see RULE 5) — and `"crossword_words"`, the word SET of a
+Crossword round when the prose names it (RULE 5). Each CALL may carry `"inferred"`,
+`"wedge"`, `"token_used"` and `"note"`.
 
 ## RULE 0 — say how certain the ORDER is
 
@@ -301,6 +302,15 @@ S27-S38, neither exists from S39.
 - **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
   same turn.
 
+### A round LABEL is not a rule signal — read the prose
+
+A round called `PP/Express Round` often has no Express landing and no Express run
+anywhere in it; four rounds in one batch were labelled that way with only the Prize
+Puzzle firing. The label names the round's SLOT in the show, not what happened on the
+wheel. So never apply Express pricing, or any other rule, because of what a round is
+called — apply it because the prose says the spin landed there. (Nothing downstream
+currently keys behaviour off these labels, and it should stay that way.)
+
 ## RULE 4b — ALWAYS record who solved **(required, not optional)**
 
 Every round that was solved MUST end with a `solve` call naming the player:
@@ -383,6 +393,32 @@ mistyped, so a correct round gets charged with a defect it does not have. With
 the real culprit. (Measured: episode 156856's Mystery Round was extracted correctly
 against a prose-stated `SUN-DRENCHED BEACHES`, and was the one remaining G1 failure
 in the first clean trial purely because the answer lived in a note.)
+
+### A CROSSWORD has a word SET, not an answer — record `crossword_words`
+
+A Crossword round puts several interlocking words on a grid, so there is no single
+answer string and `known_answers` is empty by construction. **266 of the 673 crossword
+rounds print no grid either**, which leaves them with neither an answer nor a board and
+so ungateable — three rounds in one batch were abandoned for exactly this, each with
+complete, self-reconciling prose.
+
+When the prose names the words (`She solves DIPLOMA, GOWN, CAP, PARTY for $2,550`;
+`WAGON and CENTER are the across words`), record them on the round as
+`"crossword_words": ["DIPLOMA", "GOWN", "CAP", "PARTY"]` and extract normally. The
+validator then checks MEMBERSHIP against the union of those words: every hit must occur
+in some word, and no miss may. Do not put a word set in `prose_answer` — that field is
+a single answer string and a set there will be scored as one.
+
+**Counts on a crossword are BOARD-CELL counts, not occurrences across the word set.**
+The words INTERLOCK and share cells: `GUM` and `MAIL` share one `M`, so `M` is a pair
+on the board while the word list holds three. Read `count` off the board or the
+recapper's own "pair"/"trio", never by summing across the words — and expect the two to
+disagree. That is grid geometry, not a dropped call, and the validator does not check
+counts on these rounds.
+
+If the prose does NOT name the words and there is no grid, the round is genuinely
+ungateable: mark it `unclear`, and put the sequence you can read in the round `note` so
+it is recoverable later.
 
 **A board that contradicts ITSELF is a source defect, not your problem — but say so.**
 The physical board reveals EVERY occurrence of a called letter at once, so a letter

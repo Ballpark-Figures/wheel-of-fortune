@@ -212,6 +212,32 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
             notes.append("bad letter " + repr(L))
 
     g1 = None
+    # A CROSSWORD is a GRID of interlocking words, not a single answer string, so
+    # `known_answers` has nowhere to put it and 266 of the 673 crossword rounds print
+    # no grid either -- leaving them with neither an answer nor a board, and so
+    # ungateable. `crossword_words` is the round's word SET, which the agent records
+    # when the prose names it. It supports MEMBERSHIP only: the words share cells, so
+    # a letter's occurrence count across the set is NOT its count on the board, and
+    # equality against a board does not hold either.
+    words = extracted.get("crossword_words")
+    if words and not (rnd.get("known_answer") or rnd.get("carried_answer")):
+        A = set()
+        for w in words:
+            A |= letters(w)
+        claimed = {str(c["letter"]).upper() for c in calls
+                   if c.get("outcome") in HIT_LIKE and c.get("letter")}
+        missed = {str(c["letter"]).upper() for c in calls
+                  if c.get("outcome") == "miss" and c.get("letter")}
+        stray_hit, stray_miss = claimed - A, missed & A
+        g1 = not stray_hit and not stray_miss
+        if stray_hit:
+            notes.append("G1 (crossword word set) hit(s) %s in no word of %s"
+                         % (sorted(stray_hit), words))
+        if stray_miss:
+            notes.append("G1 (crossword word set) miss(es) %s DO occur in %s"
+                         % (sorted(stray_miss), words))
+        return g1, _g2(rnd, calls, notes), notes
+
     # `prose_answer` is the agent's LAST resort and the validator's too: a round whose
     # known_answer is null but whose recap states the puzzle in the prose. Recording it
     # is what lets G1 run against an answer instead of falling back to the strictly
@@ -234,7 +260,15 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
         # They do not need one. Every letter revealed on the final board is exactly a
         # letter that was called and hit, since a wheel round reveals nothing for
         # free. So compare the claimed hits DIRECTLY to the board.
-        revealed = letters(boards[-1])
+        # NOT boards[-1]. A round's last board is not always a reveal state: episode
+        # 50522's Speed-Up ends with `____-L__E_ D_________S`, the RED LETTER display
+        # for a bonus, which HIDES cells the real final board shows. Taking the
+        # most-revealed board instead is the same rule pick_board already uses when
+        # an answer is available, and a display that hides cells can never win it.
+        # (A monotonicity test was tried as a general detector and abandoned: it flags
+        # 444 puzzles, mostly Triple Toss-Ups and Fortune Frenzies whose SEVERAL
+        # DIFFERENT puzzles share a letter count, so it does not separate the classes.)
+        revealed = letters(min(boards, key=lambda b: b.count("_")))
         claimed = {str(c["letter"]).upper() for c in calls
                    if c.get("outcome") in HIT_LIKE and c.get("letter")} | carried_hits
         missed = {str(c["letter"]).upper() for c in calls
