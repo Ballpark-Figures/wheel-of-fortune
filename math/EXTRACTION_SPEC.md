@@ -288,6 +288,14 @@ S27-S38, neither exists from S39.
 - A vowel costs a flat **$250** in wheel rounds, **including during an Express run**.
   A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
 - **Speed-Up vowels are FREE** — a vowel there is a plain `hit`.
+- **A FREE PLAY vowel is also FREE, so it is a plain `hit` too** — never
+  `buy_vowel_hit` — with `wedge: "FREE PLAY"` recording why. `buy_vowel_hit` means a
+  vowel was BOUGHT, and downstream deducts $250 for one; a Free Play vowel cost
+  nothing, so tagging it that way invents a charge that never happened, silently,
+  across the whole S27-S38 Free Play era. Four agents split 12-to-3 on this before the
+  rule was written, which is exactly the kind of disagreement that corrupts the money
+  columns. (A Free Play vowel that MISSES is an ordinary `miss` with
+  `penalty_waived: true` — see RULE 3 Exception 2 — since the turn does not end.)
 - **Y is always a consonant**, valued or not.
 - **Express**: consonants $1,000 each, vowels still $250. A wrong letter is a
   **BANKRUPT** — but only once the contestant has chosen to PLAY. A wrong letter on
