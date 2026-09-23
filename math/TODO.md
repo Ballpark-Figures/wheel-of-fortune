@@ -802,6 +802,100 @@ G1 already uses, is the right check.
    Express landing or run anywhere in the prose. Anything keying Express behaviour off
    the label will be wrong.
 
+
+## PRE-RUN FIXES (2026-09-23) — all five defects, and the corpus re-exported
+
+The user asked for every fix before the full run. Four of the five are fixed; the
+fifth is a single unresolvable source contradiction.
+
+### 1. A board truncated at a single-cell line — FIXED
+FILL IN THE BLANK prints its blank word as a lone `?` between spaced-out lines, and
+`looks_like_board_line` rejected it (too short, too few tokens), truncating the board
+there. `H A R R I E T / ? / S T O W E` came through as `HARRIET`, so the S, O and W
+hits read as calls on letters not in the answer — the whole of the remaining G6
+failure. A lone cell may also OPEN a board (lookahead for a real board line), which
+recovered `A BIRDHOUSE` and `A PHOTOGRAPHIC MEMORY`.
+
+**Only `?` and `_`, never a letter.** The first attempt accepted any single-cell line
+and cost **66 answers** by merging boards that were correctly separate — a strictly
+worse trade, caught only by measuring. Final net is −14 answers and quality UP: what
+left was crossword GRIDS flattened into fake answers (`CANDLESTICK AL BREADM`,
+`LIBERTY UU CGAGA`, `DOZER ON FROG`) and individual crossword WORDS recorded as a
+round's answer.
+
+### 2. A RED LETTER display read as a board — FIXED
+The board-only branch took `boards[-1]`, and a round's last board is not always a
+reveal state: 50522's Speed-Up ends with `____-L__E_ D_________S`, the RED LETTER
+bonus display, which HIDES cells the real final board shows. Now takes the
+most-revealed board, the rule `pick_board` already used.
+
+*A general monotonicity detector was tried and ABANDONED* — reveals are monotonic
+within a puzzle, but the test flags 444 puzzles, overwhelmingly Triple Toss-Ups and
+Fortune Frenzies whose SEVERAL DISTINCT puzzles share a letter count and are grouped
+together. It does not separate the classes. Recorded so it is not re-chased.
+
+### 3. Crossword word sets — FIXED (schema + gate)
+Bigger than the 3 abandoned rounds suggested: **266 of 673 crossword rounds print no
+grid at all**, leaving neither an answer nor a board and nothing to gate against.
+`crossword_words` now carries the set when the prose names it, and G1 checks
+MEMBERSHIP against the union — every hit in some word, no miss in any. **Counts are
+deliberately not checked**: the words interlock and share cells, so `GUM` and `MAIL`
+share one `M` and the board shows a pair where the list holds three.
+
+*Automatic extraction of the word set from prose was tried and REJECTED.* Two sampled
+recaps state it outright (`She solves DIPLOMA, GOWN, CAP, PARTY for $2,550`), but
+across the population most solve sentences say only "solve". The first two samples
+were unrepresentative; the agent records the set when stated and marks `unclear` when
+not.
+
+### 4. "PP/Express Round" as a rule signal — CONFIRMED HARMLESS, documented
+The only use of the label anywhere is round TYPING (`recap_parse` maps it to `wheel`);
+nothing keys Express pricing off it. Four rounds in one batch carried the label with no
+Express play at all. The spec now states that a round LABEL is never a rule signal.
+
+### 5. A recap that contradicts itself on an answer — NOT FIXABLE
+63925 R4 prints `WILL SMITH AS HUTCH` both for a solve it calls "painfully off by a
+letter" and for the correct one; the board fits HUTCH and HITCH equally. No call
+depends on it. Recorded, no mechanical resolution.
+
+### `landed_on` is now the SPACE (user's decision, 2026-09-23)
+
+"Landed_on should have the number that was landed on." The conversion depends on
+`value_form` — which is the entire reason that field is recorded:
+
+| notation | example | means |
+|---|---|---|
+| `leading` | `$1,100 T pair` | TOTAL for the call |
+| `earned` | `T for $900` | TOTAL for the call |
+| `trailing` | `3 S's ($600)` | PER LETTER — already the space |
+
+`build_calls.spin_info` copied `value` straight in regardless, which hit **28% of
+spins**:
+
+| | mean "space" | max | spins over $5,000 |
+|---|---|---|---|
+| before | $1,250 | **$14,000** | 12 |
+| after | **$789** | $10,000 | 2, both real |
+
+A $14,000 wheel space exists on no wheel. Worse, the error scaled with how many letters
+a call revealed, so it skewed NON-uniformly — good calls looked like they landed on
+bigger money, which is exactly backwards for strategy analysis.
+
+**Corroboration for dividing**, against spins the recaps state DIRECTLY in trailing
+notation (no division involved): every derived value is a multiple of 50, and 97.1% are
+values that independently occur as a stated space; the two vocabularies match.
+
+**A total that does not divide by its own letter count gives `UNKNOWN`**, never a
+fractional space — 3 of ~483 derived calls, and **2 of the 3 are self-identified SAME
+LETTER bonus calls**, where the total carries bonus money on top of letter money. So
+the divisibility test doubles as a detector for a contaminated total.
+
+### Corpus re-exported
+`math/data/local/extraction/full/tasks` — **6,377 episodes, 48,492 rounds, 24 shards**,
+syndicated only per D2. 7.5% of rounds carry no answer; 571 carry a `carried_answer`.
+Verified the fixes reached the task files (`50522 Round 1 -> ['HARRIET ? STOWE']`).
+Ready for the full run pending D3.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access. ROUTE CHOSEN 2026-09-23: the user signs in to the Google
