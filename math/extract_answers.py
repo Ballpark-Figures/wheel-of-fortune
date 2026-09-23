@@ -128,7 +128,10 @@ def main():
                     answer, how = board, "complete_board"
                 else:
                     if cands is None:
-                        cands = rp.answer_candidates(r["body"], r["boards"])
+                        # Strip an appended nostalgia puzzle first: it belongs to no
+                        # round, and harvesting it gave 105 rounds a second answer.
+                        cands = rp.answer_candidates(
+                            rp.strip_trailing_filler(r["body"]), r["boards"])
                     # A board revealing NOTHING checks only the candidate's length,
                     # so a prose match against one is an assertion, not a check.
                     hits = ({} if rp.revealed_count(board) < REVEAL_MIN else

@@ -18,6 +18,7 @@ from recap_parse import (
     parse_penalty_box,
     reveal,
     revealed_count,
+    strip_trailing_filler,
     round_type,
 )
 
@@ -189,6 +190,30 @@ check("a trailing ? with no board opens nothing",
 check("a lone letter does not join two boards",
       find_board_blocks("F R U I T\n\nX\n\nC U P\n") != ["FRUIT X CUP"],
       repr(find_board_blocks("F R U I T\n\nX\n\nC U P\n")))
+
+
+# --- appended nostalgia puzzles, which belong to no round -------------------------
+# Andy tacks a "Puzzle of the Week" or a dated "Classic Bonus Puzzle" onto the end of a
+# round's write-up. The harvester read them as the round's own answer: 105 rounds got a
+# spurious SECOND answer, and 34 more had the filler as their ONLY answer, which is
+# simply wrong data. An agent handed two answers can match calls against the wrong one.
+_filler = ("Ryan: $15,850 Classic Bonus Puzzle (2000): THING MDHA gave this woman... "
+           "_ A N D L E _ _ _ _ She didn't get CANDLEWICK.")
+check("classic bonus puzzle is stripped",
+      "CANDLEWICK" not in strip_trailing_filler(_filler),
+      repr(strip_trailing_filler(_filler)[-40:]))
+check("...and the round's own text survives",
+      "Ryan: $15,850" in strip_trailing_filler(_filler))
+check("puzzle of the week is stripped",
+      strip_trailing_filler("Round text. Puzzle of the Week: STREAM YOUR SHOWS")
+      == "Round text. ")
+# A bare "BLAST FROM THE PAST for $4,900" is a segment actually PLAYED in some eras,
+# so it must NOT be stripped -- only the trailing, unplayed forms are.
+check("a played Blast From The Past segment is kept",
+      "BLAST FROM THE PAST for $4,900" in
+      strip_trailing_filler("Jean solves BLAST FROM THE PAST for $4,900 tonight"))
+check("nothing to strip leaves the body alone",
+      strip_trailing_filler("ordinary round prose") == "ordinary round prose")
 
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 

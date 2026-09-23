@@ -402,6 +402,25 @@ def board_matches(board, candidate):
 _LEADING_WORD = re.compile(r"(?<![A-Za-z])([IA])\s+(?:\([^)]{0,20}\)\s+)?(?=[A-Z])")
 
 
+# Andy appends a nostalgia puzzle to the END of a round's write-up -- "Puzzle of the
+# Week", a "Classic Bonus Puzzle", a dated "Blast From The Past (1990)". It belongs to
+# no round, but the answer harvester reads it as the round's own, giving 105 rounds a
+# SECOND answer that nothing played for. An agent handed two answers may then match
+# calls against the wrong one, which is what produced a contradicted round.
+#
+# Deliberately NOT matched: a bare "BLAST FROM THE PAST for $4,900", which in some eras
+# is a real segment actually played. The forms below are the trailing, unplayed ones.
+_TRAILING_FILLER = re.compile(
+    r"(Puzzle of the Week|Classic Bonus Puzzle|BR Blast From The Past"
+    r"|Blast From The Past \(\d{4}\))", re.I)
+
+
+def strip_trailing_filler(body):
+    """A round's prose with any appended nostalgia puzzle removed."""
+    m = _TRAILING_FILLER.search(body or "")
+    return body[:m.start()] if m else body
+
+
 def answer_candidates(body, boards, max_join=3):
     """Caps runs in the prose, plus short joins of adjacent runs.
 
