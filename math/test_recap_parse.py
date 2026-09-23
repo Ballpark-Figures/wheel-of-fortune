@@ -164,6 +164,32 @@ check("revealed counted, separators not", revealed_count("_E_R __G") == 3)
 check("digits count as revealed", revealed_count("_5_") == 1)
 check("empty board", revealed_count("") == 0 and revealed_count(None) == 0)
 
+
+# --- a board line holding ONE cell -------------------------------------------------
+# FILL IN THE BLANK prints its blank word as a lone "?" between two spaced-out lines.
+# looks_like_board_line rejects that (too short, too few tokens), so the board was
+# TRUNCATED at it: episode 50522 printed `H A R R I E T / ? / S T O W E` and the
+# corpus carried the answer as "HARRIET", which then falsely convicted the S, O and W
+# hits as calls on letters not in the answer.
+check("FILL IN THE BLANK board keeps its ? cell",
+      find_board_blocks("H A R R I E T\n\n?\n\nS T O W E\n") == ["HARRIET ? STOWE"],
+      repr(find_board_blocks("H A R R I E T\n\n?\n\nS T O W E\n")))
+# A lone cell must also be able to OPEN a board, or a one-letter first word is lost
+# and the board comes out a cell short -- the off-by-one class all over again.
+check("a leading one-cell word opens the board",
+      find_board_blocks("_\n\nG O O D\n\nV _ B E\n") == ["_ GOOD V_BE"],
+      repr(find_board_blocks("_\n\nG O O D\n\nV _ B E\n")))
+# ...but only with a real board line following it.
+check("a stray ? in prose opens nothing",
+      find_board_blocks("Some prose here.\n\n?\n\nMore prose.\n") == [])
+check("a trailing ? with no board opens nothing",
+      find_board_blocks("?\n\nprose follows\n") == [])
+# Only ? and _ count. A lone LETTER line merged boards that were correctly separate
+# and cost 66 answers corpus-wide, so it is deliberately not accepted.
+check("a lone letter does not join two boards",
+      find_board_blocks("F R U I T\n\nX\n\nC U P\n") != ["FRUIT X CUP"],
+      repr(find_board_blocks("F R U I T\n\nX\n\nC U P\n")))
+
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 
 sys.exit(1 if FAILURES else 0)

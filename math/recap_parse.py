@@ -102,6 +102,26 @@ def looks_like_board_line(line):
     return sum(len(t) == 1 for t in toks) / len(toks) >= 0.8
 
 
+# A board line holding ONE cell -- the `?` of a FILL IN THE BLANK, or a one-letter
+# word. `looks_like_board_line` rejects both (too short, too few tokens), which
+# TRUNCATES the board at that line: `HARRIET / ? / STOWE` came through as `HARRIET`,
+# and the S, O and W hits then looked like calls on letters not in the answer.
+# Deliberately ONLY `?` and `_`, never a letter or digit. Accepting a lone LETTER
+# line merged boards that were correctly separate and cost 66 answers corpus-wide
+# (48,072 to 48,006) while fixing a handful -- a strictly worse trade. `?` and `_`
+# are board glyphs that do not occur as a standalone line of prose.
+_BOARD_CELL = re.compile(r"^[?_]$")
+
+
+def looks_like_board_continuation(line):
+    """A single-cell line, accepted ONLY when already inside a board block.
+
+    Requiring that we are mid-board is what keeps a stray `?` or initial in the prose
+    from opening one.
+    """
+    return bool(_BOARD_CELL.match(line.strip()))
+
+
 def board_from_text(lines):
     """Join spaced-out board lines into canonical 'WORD WORD' form."""
     words, cur = [], []
@@ -153,9 +173,21 @@ def find_board_blocks(text):
     if they were two separate puzzles, which breaks both answer extraction and the
     equal-length invariant that pairs a before-board with its after-board.
     """
+    lines = text.split("\n")
+
+    def next_is_board(i):
+        """Does a real board line follow, ignoring blanks? Decides whether a lone
+        cell OPENS a block -- `A / GOOD / V_BE` must not lose its first word."""
+        for nxt in lines[i + 1:]:
+            if not nxt.strip():
+                continue
+            return looks_like_board_line(nxt)
+        return False
+
     blocks, cur = [], []
-    for line in text.split("\n"):
-        if looks_like_board_line(line):
+    for i, line in enumerate(lines):
+        cell = looks_like_board_continuation(line)
+        if looks_like_board_line(line) or (cell and (cur or next_is_board(i))):
             cur.append(line)
         elif not line.strip():
             continue                      # a blank line does not end a board
