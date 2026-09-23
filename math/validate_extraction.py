@@ -148,7 +148,53 @@ def rotation_ok(calls):
     return True
 
 
-def validate_round(rnd, extracted):
+def torn_continuation(prev_task, rnd):
+    """Is `rnd` the Speed-Up half of a puzzle that STARTED in the previous round?
+
+    When the final spin is called mid-round, ONE puzzle is played first on the wheel
+    and then under Speed-Up rules. The recap prints the Speed-Up's board already
+    showing everything the wheel fragment revealed -- so checking that board against
+    only the Speed-Up's own calls reports every one of the fragment's hits as a
+    dropped call. Measured on the complication batch: 9 of the 10 G1 failures were
+    this, and in all 9 the "unexplained" letters were EXACTLY the fragment's hit set,
+    not merely a superset. The two halves are one puzzle and must be pooled.
+    """
+    if not prev_task or rnd.get("type") != "speed_up":
+        return False
+    if prev_task.get("type") != "wheel":
+        return False
+    # A fragment is a wheel round that has no answer of its own -- either the export
+    # handed it the continuation's answer explicitly, or it has none at all.
+    return bool(prev_task.get("carried_answer")) or not prev_task.get("known_answers")
+
+
+def walk_rounds(task, result):
+    """Yield (task_round, extracted_round, carried_hits) in the task's own order.
+
+    ONE place decides what a torn round's seam carries, because two callers need it
+    -- the validator and build_calls -- and a second copy is how they drift apart.
+    """
+    by_label = {x["label"]: x for x in task["rounds"]}
+    order = [x["label"] for x in task["rounds"]]
+    prev_label, prev_hits = None, frozenset()
+    for er in result.get("rounds", []):
+        rnd = by_label.get(er.get("label"))
+        if not rnd:
+            yield None, er, frozenset()
+            continue
+        prev_task = None
+        if prev_label in order and er.get("label") in order:
+            if order.index(er["label"]) == order.index(prev_label) + 1:
+                prev_task = by_label.get(prev_label)
+        carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
+        yield rnd, er, carried
+        prev_label = er.get("label")
+        prev_hits = frozenset(
+            str(c["letter"]).upper() for c in (er.get("calls") or [])
+            if c.get("outcome") in HIT_LIKE and c.get("letter"))
+
+
+def validate_round(rnd, extracted, carried_hits=frozenset()):
     notes = []
     calls = extracted.get("calls") or []
 
@@ -190,7 +236,7 @@ def validate_round(rnd, extracted):
         # free. So compare the claimed hits DIRECTLY to the board.
         revealed = letters(boards[-1])
         claimed = {str(c["letter"]).upper() for c in calls
-                   if c.get("outcome") in HIT_LIKE and c.get("letter")}
+                   if c.get("outcome") in HIT_LIKE and c.get("letter")} | carried_hits
         missed = {str(c["letter"]).upper() for c in calls
                   if c.get("outcome") == "miss" and c.get("letter")}
         g1 = (claimed == revealed) and not (missed & revealed)
@@ -207,7 +253,7 @@ def validate_round(rnd, extracted):
         A = letters(answer)
         revealed = letters(board)
         claimed = {str(c["letter"]).upper() for c in calls
-                   if c.get("outcome") in HIT_LIKE and c.get("letter")}
+                   if c.get("outcome") in HIT_LIKE and c.get("letter")} | carried_hits
         if any(c.get("outcome") == "gap" for c in calls):
             # A gap hides calls, so the board legitimately shows letters we do not
             # have. Require only that what we DO have is a subset, not an equality.
@@ -340,11 +386,9 @@ def main():
             continue
         counts["episodes"] += 1
 
-        by_label = {x["label"]: x for x in task["rounds"]}
         all_misses = set()
         all_miss_pairs = set()
-        for er in r.get("rounds", []):
-            rnd = by_label.get(er.get("label"))
+        for rnd, er, carried in walk_rounds(task, r):
             if not rnd:
                 counts["round_label_not_found"] += 1
                 continue
@@ -357,8 +401,19 @@ def main():
                         counts["inferred_" + str(kind)] += 1
                 if c.get("outcome") == "gap":
                     counts["gap_markers"] += 1
-            g1, g2, notes = validate_round(rnd, er)
+            g1, g2, notes = validate_round(rnd, er, carried)
+            if carried:
+                notes.append("G1 note: pooled %d hit(s) from the wheel fragment this "
+                             "Speed-Up continues" % len(carried))
+            # A CROSSWORD is a GRID of interlocking words that SHARE cells, so a
+            # letter's board-cell count is not its count across the word set -- GUM
+            # and MAIL share one M. Comparing a recorded count against a concatenated
+            # word set therefore fails on correct extractions; three rounds failed
+            # exactly this way. The board, which G1 already uses, is the right check.
             ans_g6 = rnd.get("known_answer") or rnd.get("carried_answer")
+            if "crossword" in (er.get("label") or "").lower():
+                ans_g6 = None
+                counts["G6_na_crossword"] += 1
             if ans_g6:
                 up = ans_g6.upper()
                 for c in (er.get("calls") or []):

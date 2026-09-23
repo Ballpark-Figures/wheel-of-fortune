@@ -111,10 +111,10 @@ def spin_info(call, round_type):
     return True, "UNKNOWN"
 
 
-def classify(rnd, er):
+def classify(rnd, er, carried=frozenset()):
     if er.get("unclear"):
         return "abandoned", None, None
-    g1, g2, _ = V.validate_round(rnd, er)
+    g1, g2, _ = V.validate_round(rnd, er, carried)
     if (g1 is False) or (g2 is False):
         return "contradicted", g1, g2
     if (er.get("ordering") or "exact") == "gapped":
@@ -146,16 +146,14 @@ def main():
             t = tasks.get(eid)
             if not t:
                 continue
-            by_label = {x["label"]: x for x in t["rounds"]}
-            for er in r.get("rounds", []):
-                rnd = by_label.get(er.get("label"))
+            for rnd, er, carried in V.walk_rounds(t, r):
                 if not rnd:
                     continue
                 key = (eid, er.get("label"))
                 if key in seen:          # a duplicated shard; keep the first
                     continue
                 seen.add(key)
-                status, _, _ = classify(rnd, er)
+                status, _, _ = classify(rnd, er, carried)
                 stat[status] += 1
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
