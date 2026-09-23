@@ -804,15 +804,18 @@ G1 already uses, is the right check.
 
 ## Open decisions (mine to raise, the user's to make)
 
-- **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
-  headless-browser detection; the Google Sites mirror requires a Google sign-in.
-  Neither was worked around. Options: (a) ask Wayoshi / Guint Brown for an export —
-  they built a Discord search bot, so structured data exists; (b) sign in to Google
-  Sites manually; (c) skip it and rely on andynwof, accepting S12 as the floor.
-  **Recommendation: (a).** A fan project asking a fan project.
-- **D2 — scope.** Syndicated only, or also Daytime / Celebrity / UK / Aussie?
-  Different formats and rule sets; mixing them would contaminate strategy analysis
-  unless tagged and segmented.
+- **D1 — Compendium access. ROUTE CHOSEN 2026-09-23: the user signs in to the Google
+  Sites mirror themselves.** The agent cannot and must not attempt the sign-in.
+  What is needed back is a CSV / Sheets export of the puzzle table, or a share link
+  that needs no auth, dropped anywhere in the repo; it then gets wired in as a second
+  source exactly as the Angelfire compendium is. **Why it matters:** ~3,400 bonus
+  answers currently have NO second source at all — the 98.3% cross-source agreement
+  covers only the 1,631 rounds that overlap Angelfire.
+- **D2 — scope. DECIDED 2026-09-23: SYNDICATED ONLY.** The other post kinds stay
+  parsed and counted but out of scope for extraction: daytime 1,012, celebrity 150,
+  UK 94, Aussie 61, Wheel 2000 17. Noted for a possible later pass — they are
+  different formats and rule sets, so they would need tagging and segmenting before
+  they could join a strategy analysis rather than contaminate it.
 - **D3 — LLM spend** for Phase 3.
 
 ## Caveats to carry forward
