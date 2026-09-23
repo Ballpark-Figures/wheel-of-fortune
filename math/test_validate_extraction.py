@@ -16,6 +16,14 @@ from validate_extraction import board_inconsistent  # noqa: E402
 FAILS = 0
 
 
+def check_is(label, got, want):
+    """Exact comparison. `check` below is substring-based, for reason strings."""
+    global FAILS
+    if got != want:
+        FAILS += 1
+        print("FAIL %s\n  got  %r\n  want %r" % (label, got, want))
+
+
 def check(label, got, want):
     global FAILS
     ok = (got == want) if want is None else (want in (got or ""))
@@ -54,6 +62,61 @@ check("apostrophe and digits",
 # Nothing to check against is not a failure.
 check("no answer", board_inconsistent(None, "_ E A C H _ S"), None)
 check("no board", board_inconsistent("BEACHES", None), None)
+
+
+# --- G7, the money gate ------------------------------------------------------------
+# Nothing checked money before, and two convention errors reached the spec because of
+# it. The cases below are exactly the ones that were got wrong in the wild.
+from validate_extraction import _g7, _call_money  # noqa: E402
+
+
+def money(**kw):
+    base = {"outcome": "hit", "value": None, "value_form": None, "count": 1,
+            "player": "A"}
+    base.update(kw)
+    return base
+
+
+def g7(calls, stated, **extra):
+    notes = []
+    er = {"calls": calls, "stated_totals": stated}
+    er.update(extra)
+    return _g7({}, er, notes), notes
+
+
+# `leading` is the call's TOTAL; `trailing` is PER LETTER. Reading the second as the
+# first is the 4,180-call error, and G7 is what would have caught it.
+check_is("leading counts once",
+      g7([money(letter="T", value=1100, value_form="leading", count=2)],
+         [{"player": "A", "amount": 1100}])[0], True)
+check_is("trailing multiplies by the count",
+      g7([money(letter="S", value=600, value_form="trailing", count=3)],
+         [{"player": "A", "amount": 1800}])[0], True)
+check_is("...and catches it when the form is wrong",
+      g7([money(letter="C", value=5000, value_form="leading", count=3)],
+         [{"player": "A", "amount": 15000}])[0], False)
+
+# A bought vowel costs $250; a FREE PLAY one costs nothing. That was the 12-to-3 split.
+check_is("a bought vowel costs 250",
+      g7([money(letter="E", outcome="buy_vowel_hit"),
+          money(letter="T", value=900, value_form="leading")],
+         [{"player": "A", "amount": 650}])[0], True)
+check_is("a FREE PLAY vowel costs nothing",
+      g7([money(letter="E", outcome="buy_vowel_hit", wedge="FREE PLAY"),
+          money(letter="T", value=900, value_form="leading")],
+         [{"player": "A", "amount": 900}])[0], True)
+check_is("a bankrupt banks nothing on its own",
+      g7([money(letter=None, outcome="bankrupt")],
+         [{"player": "A", "amount": 0}])[0], True)
+
+# A wedge whose cash the recap never writes makes the round unreconcilable. Agents
+# flagged several of exactly this shape; it must be n/a, never a failure.
+check_is("an unvalued prize wedge makes the round n/a",
+      g7([money(letter="N", wedge="GIFT TAG")],
+         [{"player": "A", "amount": 1000}])[0], None)
+# And with no stated total there is nothing to check against.
+check_is("no stated total, nothing to check",
+      g7([money(letter="T", value=900, value_form="leading")], None)[0], None)
 
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

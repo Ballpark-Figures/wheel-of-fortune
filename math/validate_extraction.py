@@ -19,6 +19,15 @@
 #     EPISODE level because the table's "Round N" rows do not map reliably onto
 #     parsed rounds (measured: 803 rows fit no round, 2,208 fit several).
 #
+# G7 MONEY -- the recap's own arithmetic as an independent check.
+#     G1-G6 check letters, boards and turn structure and say nothing about money. Two
+#     money-convention errors reached the spec anyway, each caught only because an
+#     agent reconciled a round by hand: the count-first form `three $5K C's` read as a
+#     total when it is PER LETTER (4,180 calls corpus-wide), and a FREE PLAY vowel
+#     charged the $250 it never cost. The agent transcribes the figure the recap
+#     states; the arithmetic happens here. Rounds carrying a wedge whose cash the
+#     recap never writes are n/a, not failures.
+#
 # A round passes only if every applicable gate passes. Failures are reported per gate
 # and per agent, so a systematically confused agent is visible as a pattern.
 #
@@ -366,6 +375,88 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     return g1, _g2(rnd, calls, notes, extracted), notes
 
 
+# Money a call is worth, by `value_form`. The forms mean different things and this is
+# the ONLY place the difference is applied inside the validator.
+def _call_money(c):
+    """(amount, computable). `computable` is False when the prose leaves it unknown."""
+    out = c.get("outcome")
+    if out in ("bankrupt", "lose_a_turn", "repeat", "timeout", "gap", "wrong_solve"):
+        return 0, True                       # these bank nothing on their own
+    wedge = (c.get("wedge") or "").strip().upper()
+    # A vowel. Bought ones cost $250; a Speed-Up or FREE PLAY vowel is free (RULE 4).
+    if out == "buy_vowel_hit":
+        return (0 if "FREE PLAY" in wedge else -250), True
+    if out == "miss":
+        L = str(c.get("letter") or "").upper()
+        if L in "AEIOU" and not c.get("value"):
+            return (0 if "FREE PLAY" in wedge else -250), True
+        return 0, True                       # a consonant miss costs nothing
+    if out not in HIT_LIKE and out != "solve":
+        return 0, True
+    v, n = c.get("value"), c.get("count")
+    if v is None:
+        # A PRIZE, gift tag, Jackpot, Wild Card or Top Dollar pays an amount the recap
+        # does not write, so the round stops being reconcilable. RULES.md says which
+        # wedges are knowable; none of them may be filled in here.
+        return 0, not wedge and out != "solve"
+    if c.get("value_form") == "trailing":
+        return v * (n if isinstance(n, int) and n > 0 else 1), True
+    return v, True                           # leading / earned are the call's TOTAL
+
+
+def _g7(rnd, extracted, notes):
+    """Do the transcribed values add up to the total the RECAP ITSELF states?
+
+    G1-G6 check letters, boards and turn structure. NOTHING checked the money -- and
+    two money-convention errors reached the spec anyway, each found only because an
+    agent reconciled a round by hand: the count-first form `three $5K C's` was being
+    read as a total when it is per letter (4,180 calls corpus-wide), and a FREE PLAY
+    vowel was being charged $250 it never cost. Both are invisible to every other gate.
+
+    The agent TRANSCRIBES what the recap states (RULE 2); the arithmetic is done here,
+    so the check is deterministic and nothing is computed at extraction time.
+
+    It applies only where the round is fully priced. A prize wedge, Jackpot, Wild Card
+    or Top Dollar pays a figure the recap does not write, so such a round is reported
+    n/a rather than failed -- agents flagged several of exactly that shape.
+    """
+    stated = extracted.get("stated_totals")
+    if not stated:
+        return None
+    by_player = collections.defaultdict(int)
+    computable = True
+    for c in extracted.get("calls") or []:
+        amt, ok = _call_money(c)
+        computable &= ok
+        if c.get("player"):
+            by_player[str(c["player"])] += amt
+    if not computable:
+        notes.append("G7 n/a: a call carries a wedge whose cash value the recap "
+                     "never states, so the round is not reconcilable")
+        return None
+    rate = extracted.get("speed_up_rate")
+    ok = True
+    for entry in stated:
+        who, amount = entry.get("player"), entry.get("amount")
+        if who is None or not isinstance(amount, (int, float)):
+            continue
+        got = by_player.get(str(who))
+        if got is None:
+            continue
+        if rate:
+            # In a Speed-Up the calls carry no value; the round rate prices them.
+            got = sum((c.get("count") or 0) * rate
+                      for c in extracted.get("calls") or []
+                      if str(c.get("player")) == str(who)
+                      and c.get("outcome") in HIT_LIKE
+                      and str(c.get("letter") or "").upper() not in "AEIOU")
+        if got != amount:
+            ok = False
+            notes.append("G7 %s: calls total %d but the recap states %d (off by %d)"
+                         % (who, got, amount, got - amount))
+    return ok
+
+
 def _g2(rnd, calls, notes, extracted=None):
     if rnd.get("type") != "wheel" or not calls:
         return None
@@ -559,7 +650,8 @@ def main():
                      ("G3abs", "...episodes where agent abstained"),
                      ("G4", "WHO missed matches the penalty box"),
                      ("G5", "player rotation is a consistent cycle"),
-                     ("G6", "hit counts match the answer")):
+                     ("G6", "hit counts match the answer"),
+                     ("G7", "money adds up to the recap's own total")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

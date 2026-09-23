@@ -40,8 +40,9 @@ Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"
 (the per-consonant figure as written, for a speed-up that states one), `"note"`, and
 `"prose_answer"` — the answer as the prose states it, required whenever the task file
 gives no `known_answer` (see RULE 5) — and `"crossword_words"`, the word SET of a
-Crossword round when the prose names it (RULE 5). Each CALL may carry `"inferred"`,
-`"wedge"`, `"token_used"` and `"note"`.
+Crossword round when the prose names it (RULE 5), and `"stated_totals"`, the
+round-money figures the recap itself states (RULE 1). Each CALL may carry
+`"inferred"`, `"wedge"`, `"token_used"` and `"note"`.
 
 ## RULE 0 — say how certain the ORDER is
 
@@ -180,6 +181,33 @@ about an individual call — only the answer decides.
   **Transcribe the stated figure either way — never multiply at extraction.** But
   downstream MUST apply the right convention per `value_form`, or money is wrong by a
   factor of `count`. This is why `value_form` is recorded at all.
+
+### `stated_totals` — transcribe the recap's own arithmetic so it can check yours
+
+The recaps constantly state what a round was worth: `solve for $14,450`, `lost
+$3,800`, `she banks $4,700`. **Record those figures**, on the round:
+
+```json
+"stated_totals": [{"player": "Kiesha", "amount": 14450, "kind": "solve"}]
+```
+
+`kind` is `"solve"` (what the solver banked), `"lost"` (what a Bankrupt took) or
+`"round"`. Transcribe the number AS WRITTEN — this is RULE 2, not arithmetic. You are
+not being asked to reconcile anything; the validator does that, and it is the only
+check on the money at all.
+
+**Why this is worth the extra field.** G1 through G6 check letters, boards, turn
+structure and counts. NONE of them looks at money, and two convention errors got into
+the spec anyway — the count-first form read as a total when it is per letter (4,180
+calls), and a Free Play vowel charged $250 it never cost. Both were found only because
+an agent reconciled a round by hand and mentioned it in a note. Recording the figure
+turns that lucky catch into a gate.
+
+**When the round cannot be reconciled, that is fine and expected.** A prize, gift tag,
+Jackpot, Wild Card or Top Dollar pays an amount the recap never writes, so a round
+containing one is reported n/a rather than failed. Record `stated_totals` anyway —
+knowing a round is unreconcilable is itself worth having — and never fill in a wedge's
+cash to make the sum work. That would be inventing a number, which RULE 2 forbids.
 
 ## RULE 2 — `value` is transcription, not arithmetic
 
