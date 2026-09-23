@@ -145,6 +145,31 @@ about an individual call — only the answer decides.
   `$1,100 T pair` (leading) means $1,100 for the pair. `3 S's ($600)` (trailing) means
   $600 EACH, i.e. $1,800.
 
+- **THE NAMES ARE SEMANTIC, NOT POSITIONAL, and the COUNT-FIRST form is the trap.**
+  `three $5K C's` puts the figure before the letter, so it LOOKS leading — and agents
+  tagged it that way 22 times out of 23. It is **PER LETTER**: `trailing`.
+
+  The proof is the wheel itself. Under the total reading those 23 calls imply spaces of
+  $233, $267, $167, $833, $1,667 and the like; under the per-letter reading every one
+  is a value that era's wheel documentedly carried. **23 of 23 for per-letter against
+  1 of 23 for total**, checked against `math/data/shared/wheel_spaces.json`. Two agents
+  independently reached the same answer by reconciling against the recaps' own stated
+  round totals.
+
+  So sort by MEANING, and when the form is ambiguous, ask which reading gives a real
+  wheel value:
+
+  | prose | means | `value_form` |
+  |---|---|---|
+  | `$1,100 T pair` | $1,100 for the pair | `leading` |
+  | `T for $900` | $900 for the call | `earned` |
+  | `3 S's ($600)` | $600 each | `trailing` |
+  | **`three $5K C's`** | **$5,000 EACH** | **`trailing`** |
+
+  The count-first form runs to **4,180 occurrences corpus-wide**, about one in seven
+  value-bearing calls and concentrated in S21-S44, so mis-sorting it would put the
+  money wrong by a factor of `count` on every one of them.
+
   Four agents confirmed this independently by reconciling against the recaps' own
   stated round totals, in both directions. One worked example: a Mystery Round summing
   `S 650x2 + N 500 + T 800x2 + H 900x2 + R 550x4 - 750 in vowels` gives exactly the
