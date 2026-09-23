@@ -729,6 +729,79 @@ test is whether the cycle's calls are listed, and the agents can tell. Leave the
 judgement with them, and keep the annotation itself as the reason for the gap when
 they are not.
 
+
+## THE COMPLICATION BATCH (2026-09-23) — the other 30% of the corpus, measured at last
+
+30 episodes carrying a null cycle, crossword, torn round or Puzzler, exported with the
+new `--complicated` flag. **140 rounds, against the regular batch's 133.** Every Tier C
+figure before this described only the easy 69.8%.
+
+| | regular | complicated | corpus-weighted |
+|---|---|---|---|
+| verified_exact | 97.0% | **82.1%** | **92.5%** |
+| unverified_exact | 0.8% | 7.9% | |
+| exact ordering | 97.7% | **90.0%** | **95.4%** |
+| verified_gapped | 2.3% | 7.1% | |
+| contradicted | 0.0% | 0.7% | |
+| abandoned | 0.0% | 2.1% | |
+| usable incl. gapped | 100.0% | **97.1%** | **99.1%** |
+
+Complicated episodes are meaningfully harder — but not by the margin the raw first run
+suggested, because the GATES were wrong about them before they were.
+
+### The gates were mis-measuring the very thing the batch existed to test
+
+**A torn round's two halves are ONE puzzle, and G1 did not know.** When the final spin
+comes mid-round, the puzzle is played first on the wheel and then under Speed-Up rules,
+and the recap prints the Speed-Up's board already showing everything the fragment
+revealed. G1 checked that board against only the Speed-Up's own calls, so every one of
+the fragment's hits read as a dropped call.
+
+Not a rare edge: **9 of the 10 G1 failures were this**, and in all 9 the "unexplained"
+letters were EXACTLY the fragment's hit set — set equality, not a superset. Four agents
+had already noted they were satisfying coverage "across the tear". Fixed via
+`walk_rounds()`, which holds the seam rule in ONE place because `build_calls` needs it
+too — it reused `validate_round` but passed no carry, so it went on reporting the old
+number after the validator was fixed.
+
+**Contradicted: 10 to 1.** The survivor (63925 Round 1) is a board the recapper
+mistyped, argued through by the agent on money grounds.
+
+**G6 now skips crosswords.** A crossword is a grid of INTERLOCKING words that SHARE
+cells, so a letter's board-cell count is not its count across the word set — GUM and
+MAIL share one M. Three correct extractions failed on that arithmetic. The board, which
+G1 already uses, is the right check.
+
+### What is genuinely harder about these episodes
+
+- **Gaps are 3x more common** (7.1% vs 2.3%), almost all of them null cycles — and per
+  the section above those are irrecoverable by construction.
+- **`unverified_exact` is 10x more common** (7.9% vs 0.8%): rounds that are correct and
+  self-consistent but have no board to confirm them.
+- **3 rounds abandoned**, all the same shape: a CROSSWORD with `known_answers` empty
+  AND `board_states` empty, because that recapper printed no grid. Every one had
+  complete, self-reconciling prose; two agents put the full sequence in a note rather
+  than lose it. **A word-set field would recover all three** — see below.
+
+### Pipeline defects the agents surfaced (NOT extraction errors, NOT yet fixed)
+
+1. **A truncated answer in a task file.** 50522 R1 carries `HARRIET` where the puzzle is
+   the FILL IN THE BLANK `HARRIET ? STOWE`. The S, O and W hits live in STOWE, so a
+   membership check falsely convicts three correct hits — this is the whole of the
+   remaining G6 failure. Worth measuring how many FILL IN THE BLANK answers lost their
+   `?` cell.
+2. **A non-board parsed as a board state.** 50522 `board_states[2]` is
+   `"____-L__E_ D_________S"`, the RED LETTER display, not a reveal state.
+3. **Crossword word-sets have nowhere to live.** `known_answers` holds strings; a
+   crossword needs a SET. Costs 3 rounds outright and forces `prose_answer` abuse in
+   several more.
+4. **A contradictory answer.** 63925 R4's recap prints `WILL SMITH AS HUTCH` both for a
+   solve it calls "painfully off by a letter" and for the correct one; the board fits
+   HUTCH and HITCH equally. No call depends on it, but the upstream answer is suspect.
+5. **"PP/Express Round" is used as a LABEL, not a signal.** Four rounds carry it with no
+   Express landing or run anywhere in the prose. Anything keying Express behaviour off
+   the label will be wrong.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
