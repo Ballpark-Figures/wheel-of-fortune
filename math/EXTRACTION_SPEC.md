@@ -409,6 +409,19 @@ validator then checks MEMBERSHIP against the union of those words: every hit mus
 in some word, and no miss may. Do not put a word set in `prose_answer` — that field is
 a single answer string and a set there will be scored as one.
 
+**`crossword_words` is for the round with NO GRID. Where a grid IS printed, the grid
+governs** — it pins every revealed cell, which is stronger than membership — and the
+validator ignores the word set there. Recording one anyway is harmless and useful
+documentation, so do it when you can, but the grid is what the round is checked against.
+
+**A PARTIAL word set is worse than none.** The recaps very often name only the ONE word
+the solve sentence happens to quote while the grid carries the rest, so `["TOFFEE"]` for
+a four-word grid would fail membership on every letter living in the other three — a
+correct round convicted by its own incomplete evidence. So: record the set only when you
+have ALL of it, whether from the prose or from words the grid shows complete. If you can
+only name some of the words and there is no grid, record NO word set and mark the round
+`unclear`, with what you can read in the `note`.
+
 **Counts on a crossword are BOARD-CELL counts, not occurrences across the word set.**
 The words INTERLOCK and share cells: `GUM` and `MAIL` share one `M`, so `M` is a pair
 on the board while the word list holds three. Read `count` off the board or the

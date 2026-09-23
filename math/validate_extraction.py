@@ -219,8 +219,15 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     # when the prose names it. It supports MEMBERSHIP only: the words share cells, so
     # a letter's occurrence count across the set is NOT its count on the board, and
     # equality against a board does not hold either.
+    # ONLY when there is no grid. A printed grid is the stronger evidence -- it pins
+    # every revealed cell, where a word set can only test membership -- so letting the
+    # word set win would DOWNGRADE every crossword round that has a board. Two agents
+    # recorded `crossword_words` on rounds that also had a grid (reasonably: the grid
+    # showed the unnamed words in full), and under the first version of this check
+    # those rounds quietly lost their coverage check.
     words = extracted.get("crossword_words")
-    if words and not (rnd.get("known_answer") or rnd.get("carried_answer")):
+    if (words and not (rnd.get("known_answer") or rnd.get("carried_answer"))
+            and not (rnd.get("board_states") or [])):
         A = set()
         for w in words:
             A |= letters(w)
