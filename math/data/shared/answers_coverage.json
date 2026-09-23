@@ -1,39 +1,39 @@
 {
   "puzzles_seen": 51283,
-  "answers_recovered": 48061,
-  "unique_answers": 36023,
+  "answers_recovered": 48074,
+  "unique_answers": 36035,
   "recovery_pct": 93.7,
   "stats": {
-    "prose_matched_board": 46997,
-    "ambiguous_prose": 1678,
-    "answer_not_recoverable": 1544,
+    "prose_matched_board": 47010,
+    "ambiguous_prose": 1680,
+    "answer_not_recoverable": 1529,
     "complete_board": 1064,
     "round_without_board": 829
   },
   "by_round_type": {
     "toss_up": {
       "puzzles": 17118,
-      "answer": 16499,
-      "unrecoverable": 317,
+      "answer": 16501,
+      "unrecoverable": 315,
       "ambiguous": 302
     },
     "wheel": {
       "puzzles": 21924,
-      "answer": 20840,
+      "answer": 20842,
       "ambiguous": 159,
-      "unrecoverable": 925
+      "unrecoverable": 923
     },
     "speed_up": {
       "puzzles": 6040,
-      "answer": 5681,
-      "unrecoverable": 176,
+      "answer": 5685,
+      "unrecoverable": 172,
       "ambiguous": 183
     },
     "bonus": {
       "puzzles": 6190,
-      "answer": 5030,
-      "unrecoverable": 126,
-      "ambiguous": 1034
+      "answer": 5035,
+      "unrecoverable": 119,
+      "ambiguous": 1036
     },
     "puzzler": {
       "puzzles": 11,

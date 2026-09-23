@@ -348,6 +348,15 @@ def board_matches(board, candidate):
     return all(x == "0" or x == y for x, y in zip(b, c))
 
 
+# A single-letter capital WORD ("I", "A") immediately before a caps run, optionally
+# with one of Andy's lowercase parentheticals wedged between. He habitually weaves the
+# answer into his own sentence -- "I (may) NEED MORE BANDWIDTH", "I (already) FOUND A
+# NEW JOB" -- and both caps-run patterns need four characters, so the leading word is
+# never captured as a run at all and the join below has nothing to join it to. The
+# whole answer is then one letter short of its board and gets rejected.
+_LEADING_WORD = re.compile(r"(?<![A-Za-z])([IA])\s+(?:\([^)]{0,20}\)\s+)?(?=[A-Z])")
+
+
 def answer_candidates(body, boards, max_join=3):
     """Caps runs in the prose, plus short joins of adjacent runs.
 
@@ -372,6 +381,15 @@ def answer_candidates(body, boards, max_join=3):
     for n in range(2, max_join + 1):
         for i in range(len(runs) - n + 1):
             out.append(" ".join(runs[i:i + n]))
+    # Re-attach a leading "I"/"A" where the prose actually shows one before a
+    # candidate. Anchored on the candidate rather than generated blindly, so this
+    # cannot invent a prefix: measured +13 answers, +2 ambiguous, and NOT ONE
+    # previously-found answer lost. The board still has to accept the result.
+    for m in _LEADING_WORD.finditer(prose):
+        rest = prose[m.end():]
+        for c in list(out):
+            if rest.startswith(c):
+                out.append(m.group(1) + " " + c)
     return out
 
 

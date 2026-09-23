@@ -132,5 +132,23 @@ for _name, _prose, _board, _want in [
     check("%s -> %s" % (_name, "found" if _want else "rejected"),
           bool(_hits) == _want, repr(_hits[0][:38]) if _hits else "")
 
+# --- a leading single-letter word, which Andy wedges a parenthetical into ----------
+# "I (may) NEED MORE BANDWIDTH" is the answer I NEED MORE BANDWIDTH. Both caps-run
+# patterns need four characters, so the bare "I" was never a run and the answer came
+# out one letter short of its 21-cell board. Measured on two real recaps.
+_lead_body = ("Depending on how the rest of this season goes, I (may) NEED MORE "
+              "BANDWIDTH; for now, Frank's spinning first.")
+check("leading I rejoined across a parenthetical",
+      "I NEED MORE BANDWIDTH" in answer_candidates(_lead_body, []))
+check("leading I actually matches its board",
+      board_matches("I _EED __RE _AND__DT_", "I NEED MORE BANDWIDTH"))
+check("the bare run is still offered too",
+      "NEED MORE BANDWIDTH" in answer_candidates(_lead_body, []))
+# It must not manufacture a prefix where the prose shows none.
+check("no prefix invented",
+      not any(c.startswith("I ") for c in
+              answer_candidates("she will NEED MORE BANDWIDTH today", [])))
+
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
+
 sys.exit(1 if FAILURES else 0)
