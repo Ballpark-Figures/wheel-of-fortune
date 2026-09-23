@@ -669,6 +669,66 @@ wrong ones is a bad trade. Not implemented.
 - `angelfire_off_board` 12 and `date_misalignment` 6 are defects on THEIR side; they
   do not affect our corpus but they cap how much oracle is usable.
 
+
+## A NULL CYCLE IS INVISIBLE TO BOTH GATES, BY CONSTRUCTION (2026-09-23)
+
+Measured while running the complication batch, and it changes what `gapped` means on
+654 rounds.
+
+A "null cycle" is a rotation in which nobody put a letter on the board. Two properties
+follow, and together they defeat every structural check we have:
+
+1. **Board coverage cannot see it.** A scoreless cycle is all MISSES, and a miss
+   reveals nothing. Coverage closes identically whether the cycle's calls are recorded
+   or not. Verified on every null-cycle round in the batch: coverage passed in all of
+   them, gapped and exact alike.
+2. **Turn accounting cannot see it either.** A null cycle is ONE FULL ROTATION, so
+   dropping it returns play to the very player who would have been next anyway. The
+   players either side of the hole stay ADJACENT in the cycle. Measured on the 8
+   gapped null-cycle rounds: 4 show perfect adjacency, 3 have the gap at the round's
+   head (nothing before it), and only ONE (57342, Debbie to Debbie) shows a skip —
+   and that one is a PARTIAL cut, not a whole cycle.
+
+So the turn-structure rule — which is what makes miss-completeness checkable
+corpus-wide on ordinary rounds — has exactly one blind spot, and a null cycle sits
+squarely in it. **The recapper's own annotation is the only evidence the cycle
+happened.** That makes `gapped` the correct conservative marking and makes the misses
+inside a null cycle UNRECOVERABLE. Since misses are the point of Tier C, this is a
+real bound, not a formality.
+
+### But the PHRASE is ambiguous, and two agents caught it independently
+
+`NULL CYCLE` does not always mean "unrecorded". In the 1990s retro recaps it often
+annotates a cycle whose calls ARE all listed:
+
+    "we then had a null cycle: his K call, Diane's V call, and Lesley's D call"   (50522)
+    "We had an instant null cycle: Dennis's T call, Jenny's S call on the Free
+     SPIN, and Doreen's L call."                                                 (52017)
+
+In both the episode's own DUDS ledger lists exactly those calls and no more, so
+inserting a hole would have INVENTED one. Both agents marked the round `exact` and
+flagged the reasoning; the batch split 8 `gapped` / 2 `exact` on judgement rather than
+on the string.
+
+How often the marker sits inside a listed play-by-play, measured phrasing-agnostically
+(a `Name:` call token on both sides of it), rises sharply with era:
+
+| era | null-cycle rounds | marker inside a listed play-by-play |
+|---|---|---|
+| S10-S20 | 164 | 30% |
+| S21-S32 | 222 | 51% |
+| S33-S44 | 268 | **72%** |
+| all | 654 | 54% |
+
+(An earlier count of 4% was WRONG: it matched one era's phrasing, `"his K call"`, and
+missed the modern inline form `"Tom: R (DUD; NULL CYCLE)"` entirely. Recorded here
+because it is exactly the "a measurement is only evidence of what it measured" trap.)
+
+**Consequence for the spec:** `NULL CYCLE` must NOT be an automatic gap trigger. The
+test is whether the cycle's calls are listed, and the agents can tell. Leave the
+judgement with them, and keep the annotation itself as the reason for the gap when
+they are not.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with

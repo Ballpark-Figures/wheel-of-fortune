@@ -96,6 +96,10 @@ def main():
     ap.add_argument("--regular", action="store_true",
                     help="only episodes with NO known complication -- no null cycle, "
                          "crossword, torn round or Puzzler. 69%% of the corpus.")
+    ap.add_argument("--complicated", action="store_true",
+                    help="ONLY episodes with a complication -- the 30%% of the corpus "
+                         "--regular excludes, and the part never measured for call "
+                         "quality. Every Tier C figure so far describes the easy 70%%.")
     ap.add_argument("--prose-matches", default=None,
                     help="only episodes whose wheel/speed-up prose matches this regex "
                          "(e.g. 'NULL CYCLE' to target the gapped-ordering case)")
@@ -120,6 +124,8 @@ def main():
         if not any(r["type"] == "wheel" for r in d["rounds"]):
             continue
         if args.regular and has_complication(d):
+            continue
+        if args.complicated and not has_complication(d):
             continue
         if args.prose_matches:
             rx = re.compile(args.prose_matches, re.I)
