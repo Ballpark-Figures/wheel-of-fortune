@@ -99,6 +99,50 @@ letter at all. Recording a guess there would be inventing a number, which is exa
 what the transcription rule exists to prevent. Record the `wedge`; let analysis join
 the fixed ones and leave the rest explicitly unknown.
 
+## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
+
+Distinct from the wedge table above: this is what the plain cash spaces were worth.
+Source: WoF History Wiki, *Cash wedges*. Seasons are the SYNDICATED (nighttime) run,
+where season N spans September (1982+N) to June (1983+N), so S13 = 1995-96.
+
+**The minimum value is the cleanest era marker the source gives:**
+
+| minimum | period | syndicated seasons |
+|---|---|---|
+| **$150** | late 1984 - 1996 (with **$200** the minimum in the FINAL rounds) | through S13 |
+| **$250** | 1996 - 1999 | S14 - early S17 |
+| **$300** | 1999 - 2014 | early S17 - S31/S32 |
+| **$500** | 2014 - present | S32 - S44 |
+
+Layout changes the source dates precisely:
+
+- **16 September 1996** (start of S14) — the current single-template layout debuts,
+  removing **$150, $200, $750 and $1,500**. **$250 survives until 4 October 1999.**
+- **2014** — **$300, $350, $400 and $450** are all retired, taking the minimum to $500.
+  ($300 had been on the wheel continuously until then.)
+- **$650** was absent from 1979 and **returns in S30**; **$700** is retired at the start
+  of S29 and returns in **S30**; **$550** is retired in S31 and returns in **S32**.
+- **$850** returns in **S39**, in the slot Free Play had occupied — a 42-year absence.
+- **$10,000** first appears 28 November 1994, but as the **$10,000 Wedge**, treated like
+  a prize (it could NOT be spent on vowels), and later as the Mystery Wedge's back.
+
+**Top value by round** (nighttime): originally $750/$1,000/$5,000 with Round 1 soon
+raised to $1,000; from October 1987 (the play-for-cash format) **$1,000/$2,500/$3,500/
+$5,000**; from 2000 **$2,500/$3,500/$3,500/$5,000**.
+
+Current values (S39+): **$500, $550, $600, $650, $700, $800, $850, $900**, plus $1,000
+via the Mystery and Express wedges only, and the $2,500/$3,500/$5,000 top values.
+($950 is Celebrity-only.)
+
+**Why this table exists, and what it is NOT for.** It was written after a derived wheel
+space was almost rejected as impossible. `build_calls` turns a per-call TOTAL into the
+space by dividing by the letter count, and 21 early-season calls divided to **$250**,
+which looked wrong because $250 is also the vowel price. It is not wrong: $250 was the
+**minimum value on the wheel from 1996 to 1999**, and $200 and $150 before it — exactly
+the seasons those calls come from. Use this table to sanity-check an era's values and
+for analysis; do NOT use it to silently reject a transcribed or derived figure. See
+`build_wheel_spaces.py` for why the observed-value proxy could not do that job either.
+
 ## Toss-ups / rapid-fire
 
 - Introduced **2000** (so no toss-ups exist before S18).

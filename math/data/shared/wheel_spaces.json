@@ -1,7 +1,124 @@
 {
- "_source": "`on $N` in wheel/speed-up prose; RULE 1 calls that the space",
+ "_documented_source": "WoF History Wiki 'Cash wedges', via math/RULES.md",
+ "_observed_source": "`on $N` in wheel/speed-up prose; RULE 1 calls that the space",
+ "_warning": "`observed` is a BIASED SAMPLE and must not gate anything. Use `documented`.",
  "_min_sightings": 5,
- "eras": {
+ "documented": [
+  {
+   "seasons": [
+    1,
+    13
+   ],
+   "label": "through S13 (to 16 Sep 1996)",
+   "spaces": [
+    150,
+    200,
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    700,
+    750,
+    800,
+    900,
+    1000,
+    1500,
+    2500,
+    3500,
+    5000
+   ]
+  },
+  {
+   "seasons": [
+    14,
+    16
+   ],
+   "label": "S14-S16 (16 Sep 1996 - 4 Oct 1999)",
+   "spaces": [
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    700,
+    800,
+    900,
+    1000,
+    2500,
+    3500,
+    5000
+   ]
+  },
+  {
+   "seasons": [
+    17,
+    31
+   ],
+   "label": "S17-S31 (4 Oct 1999 - 2014)",
+   "spaces": [
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    700,
+    800,
+    900,
+    2500,
+    3500,
+    5000
+   ]
+  },
+  {
+   "seasons": [
+    32,
+    38
+   ],
+   "label": "S32-S38 (2014, minimum rises to $500)",
+   "spaces": [
+    500,
+    550,
+    600,
+    650,
+    700,
+    800,
+    900,
+    2500,
+    3500,
+    5000
+   ]
+  },
+  {
+   "seasons": [
+    39,
+    99
+   ],
+   "label": "S39- ($850 returns in Free Play's slot)",
+   "spaces": [
+    500,
+    550,
+    600,
+    650,
+    700,
+    800,
+    850,
+    900,
+    2500,
+    3500,
+    5000
+   ]
+  }
+ ],
+ "observed": {
   "S10-S16": {
    "spaces": [
     500,

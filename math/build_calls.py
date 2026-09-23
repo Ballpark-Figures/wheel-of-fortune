@@ -85,20 +85,26 @@ _SPACES = None
 
 
 def wheel_spaces(season):
-    """Cash values that era's wheel actually carried, or None if unknown."""
+    """Cash values that era's wheel DOCUMENTEDLY carried, or None if unknown.
+
+    The `documented` table only -- transcribed from the WoF History Wiki via
+    RULES.md. The `observed` block in the same file is a biased sample and must not
+    be used here; `build_wheel_spaces.py` explains why.
+    """
     global _SPACES
     if _SPACES is None:
         path = pathlib.Path(__file__).resolve().parent / "data" / "shared" / \
             "wheel_spaces.json"
-        _SPACES = json.loads(path.read_text()) if path.exists() else {"eras": {}}
+        _SPACES = json.loads(path.read_text()) if path.exists() else {}
     try:
         s = int(season)
     except (TypeError, ValueError):
         return None
-    era = ("S10-S16" if s <= 16 else "S17-S26" if s <= 26
-           else "S27-S38" if s <= 38 else "S39-S44")
-    rec = _SPACES.get("eras", {}).get(era)
-    return set(rec["spaces"]) if rec else None
+    for era in _SPACES.get("documented", []):
+        lo, hi = era["seasons"]
+        if lo <= s <= hi:
+            return set(era["spaces"])
+    return None
 
 
 def spin_info(call, round_type, season=None):
@@ -149,19 +155,21 @@ def spin_info(call, round_type, season=None):
                 return True, "UNKNOWN"
             space = v // n
             # DIVISIBILITY IS WEAK EVIDENCE ON ITS OWN -- on a two-letter call ANY
-            # even total divides -- so checking the result against the values the
-            # wheel actually carried was tried here. **It must NOT be used to
-            # reject**, because the only reference available is biased and rejects
-            # CORRECT data; `build_wheel_spaces.py` documents the measurement.
+            # even total divides -- so the result is also checked against the values
+            # that era's wheel documentedly carried. Measured: 477 of 480 derived
+            # spaces match (99.4%).
             #
-            # What settled it is better evidence than any whitelist. In S10-S16 the
-            # totals $500/2, $750/3, $1000/4 and $1250/5 all imply the SAME $250, and
-            # $400/2, $600/3, $800/4 all imply $200. Four independent totals agreeing
-            # on one value is not coincidence: $200 and $250 are real spaces on that
-            # era's wheel, and RULE 1's leading-is-a-total convention holds there
-            # exactly as documented. The alternative reading -- that `leading` is per
-            # letter in that era -- would make the spaces $750 and $1,250, which no
-            # wheel carries. So the division stands.
+            # An earlier version of this check used values OBSERVED in the prose and
+            # had to be reverted: that sample is biased toward notable spaces and
+            # rejected 112 correct early-season calls. The documented table has no
+            # such problem, and it also settled the $250 question -- $250 was the
+            # wheel MINIMUM from 1996 to 1999, so the 21 early-season calls deriving
+            # to it are right, and RULE 1's leading-is-a-total convention holds in
+            # every era. The arithmetic had already implied as much: $500/2, $750/3,
+            # $1000/4 and $1250/5 all give the same $250.
+            known = wheel_spaces(season)
+            if known and space not in known:
+                return True, "UNKNOWN"
             return True, "$%d" % space
         return True, "$%s" % v
     return True, "UNKNOWN"

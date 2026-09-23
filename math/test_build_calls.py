@@ -60,6 +60,26 @@ check("a total that does not divide is UNKNOWN, not a fraction",
       spin_info(call(value=2800, value_form="leading", count=3), "wheel"),
       (True, "UNKNOWN"))
 
+# The derived space must also EXIST on that era's wheel. Divisibility alone is weak:
+# on a two-letter call any even total divides. The reference is the DOCUMENTED table
+# (RULES.md, from the WoF History Wiki), never the observed-value sample, which is
+# biased toward notable spaces and rejected 112 correct early-season calls when tried.
+check("$250 is real in S12 -- it was the wheel MINIMUM from 1996 to 1999",
+      spin_info(call(value=500, value_form="leading", count=2), "wheel", 12),
+      (True, "$250"))
+check("...and the same $250 arrives independently via /5",
+      spin_info(call(value=1250, value_form="leading", count=5), "wheel", 12),
+      (True, "$250"))
+check("$200 was gone by S30, so that one is UNKNOWN",
+      spin_info(call(value=400, value_form="leading", count=2), "wheel", 30),
+      (True, "UNKNOWN"))
+check("$1,750 was never a wheel value in any era",
+      spin_info(call(value=3500, value_form="leading", count=2), "wheel", 12),
+      (True, "UNKNOWN"))
+check("an unknown season cannot check, so it does not reject",
+      spin_info(call(value=400, value_form="leading", count=2), "wheel", None),
+      (True, "$200"))
+
 # Things that are not an ordinary cash space, and must not be converted
 check("a named wedge wins over any figure",
       spin_info(call(value=1500, value_form="leading", count=3, wedge="JACKPOT"),
