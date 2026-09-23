@@ -17,10 +17,13 @@ Usage:
 import argparse
 import collections
 import csv
+import datetime
+import hashlib
 import json
 import pathlib
 import random
 import re
+import subprocess
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -31,6 +34,24 @@ ANSWERS = BASE / "data" / "shared" / "answers.csv"
 NULLC = re.compile(r"NULL\s*CYCLE|NULL\s*CUT", re.I)
 CROSS = re.compile(r"crossword", re.I)
 PUZ = re.compile(r"puzzler", re.I)
+
+
+def _sha(path):
+    p = pathlib.Path(path)
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def _git_head():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(BASE),
+                              capture_output=True, text=True,
+                              timeout=10).stdout.strip() or None
+    except Exception:
+        return None
 
 
 def has_complication(d):
@@ -116,6 +137,7 @@ def main():
         if not r["flag"]:
             answers[(r["url"], r["round_label"])].append(r["answer"])
 
+    shas = {}
     pool = []
     for line in SRC.open(encoding="utf-8"):
         d = json.loads(line)
@@ -150,8 +172,10 @@ def main():
             "rounds": rounds_for(d, answers),
         }
         p = out / f"task_{d['id']}.json"
-        p.write_text(json.dumps(task, indent=2, ensure_ascii=False))
+        body = json.dumps(task, indent=2, ensure_ascii=False)
+        p.write_text(body)
         written.append(p.name)
+        shas[p.name] = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     if args.shard:
         per = (len(written) + args.shard - 1) // args.shard
@@ -159,9 +183,22 @@ def main():
             chunk = written[i * per:(i + 1) * per]
             if chunk:
                 (out / f"shard_{i+1}.txt").write_text("\n".join(chunk))
+    # PROVENANCE. An extraction run costs hours and cannot be reproduced -- the agents
+    # are stochastic -- so a result has to stay joinable to the exact input that
+    # produced it. `answers.csv` changed three times in one day, and a later re-export
+    # would silently hand a saved result different input than the agent actually read.
+    # Recording a hash per task plus the versions of every input makes that drift
+    # detectable instead of invisible.
     (out / "manifest.json").write_text(json.dumps(
         {"count": len(written), "files": written,
-         "require_penalty_box": args.require_penalty_box}, indent=2))
+         "require_penalty_box": args.require_penalty_box,
+         "regular_only": args.regular, "complicated_only": args.complicated,
+         "seed": args.seed, "exported_utc": _now(),
+         "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
+                    "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),
+                    "RULES.md": _sha(BASE / "RULES.md")},
+         "git_commit": _git_head(),
+         "task_sha256": shas}, indent=2))
     print(f"wrote {len(written)} tasks -> {out}")
     if args.shard:
         print(f"sharded into {args.shard} lists (shard_N.txt)")
