@@ -58,9 +58,19 @@ DOCUMENTED = [
       1500]),
     (14, 16, "S14-S16 (16 Sep 1996 - 4 Oct 1999)",
      [250, 300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000]),
-    (17, 31, "S17-S31 (4 Oct 1999 - 2014)",
+    # S29-S31 are split out one season at a time because the source dates three
+    # changes to them individually, and a single S17-S31 block silently got all
+    # three wrong: it kept $700 through S29, missed $650 in S30-S31, and kept $550
+    # through S31.
+    (17, 28, "S17-S28 (4 Oct 1999 - 2011)",
      [300, 350, 400, 450, 500, 550, 600, 700, 800, 900]),
-    (32, 38, "S32-S38 (2014, minimum rises to $500)",
+    (29, 29, "S29 ($700 retired for one season)",
+     [300, 350, 400, 450, 500, 550, 600, 800, 900]),
+    (30, 30, "S30 ($650 returns; $700 back)",
+     [300, 350, 400, 450, 500, 550, 600, 650, 700, 800, 900]),
+    (31, 31, "S31 ($550 retired for one season)",
+     [300, 350, 400, 450, 500, 600, 650, 700, 800, 900]),
+    (32, 38, "S32-S38 (2014 retires $300/$350/$400/$450; $550 returns)",
      [500, 550, 600, 650, 700, 800, 900]),
     (39, 99, "S39- ($850 returns in Free Play's slot)",
      [500, 550, 600, 650, 700, 800, 850, 900]),
