@@ -601,6 +601,74 @@ independent oracle available — `bonus_crosscheck.json`, 92.8% agreement with t
 Angelfire source over 1,538 overlapping rounds — so the size of this class is
 measurable rather than a matter of opinion. NOT yet done.
 
+
+## BONUS-ANSWER AUDIT (2026-09-22) — the second source, used as an oracle
+
+`math/audit_bonus_answers.py`. 1,631 bonus rounds overlap the Angelfire compendium,
+transcribed by a different person from a different viewing. **They agree 98.3%** (now
+98.5% after the fixes below). 27 disagreements, every one read by hand.
+
+**Angelfire is NOT an authority — it is a second opinion that says where to look.**
+Both sources are wrong in some disagreements: `HALBIUT` for HALIBUT is their typo, the
+whole 1992 block is their date misalignment, and one row carries `Yes` from the win
+column. So the audit FLAGS and REPORTS; it never overwrites.
+
+### Fixed: a board that reveals NOTHING is not a check
+
+Matching a prose candidate to a board is a check rather than a guess only because the
+revealed letters pin it down. With nothing revealed it constrains LENGTH alone — no
+constraint at all on a three-cell bonus puzzle. Two answers rested on one, and both
+were garbage: **`K UK`** and **`W-EE-.`** were sitting in `answers.csv` as bonus
+answers. Disagreement rate by reveal strength:
+
+| revealed cells | compared | disagree | rate |
+|---|---|---|---|
+| 0 | 2 | 2 | **100%** |
+| 1 | 17 | 1 | 5.9% |
+| 2 | 96 | 2 | 2.1% |
+| 3 | 221 | 6 | 2.7% |
+| 4 | 300 | 4 | 1.3% |
+| 5+ | 995 | 12 | 1.2% |
+
+`extract_answers.REVEAL_MIN = 1` now refuses a prose match against a zero-reveal board.
+
+### Fixed: seven answers an independent source contradicts are no longer asserted
+
+Where Angelfire's puzzle ALSO fits our board, the evidence does not choose between
+them, which is the same condition `extract_answers` already treats as ambiguous —
+just with the candidate coming from outside. Those rows now carry
+`flag = disputed_second_source`. **Consumers of bonus answers should exclude or
+inspect them.**
+
+| date | ours | angelfire | prose says |
+|---|---|---|---|
+| 2002-11-29 | BEER MUG | BEAR HUG | "BEER MUG was close but not good enough" — **theirs** |
+| 2004-11-15 | ROBIN BALBOA | ROCKY BALBOA | "Warren blew it w/ ROBIN BALBOA" — **theirs** |
+| 2004-02-10 | MOVIE SAMEDAY | MAYBE SOMEDAY | "off target w/ MOUSE, and MOVIE SAMEDAY" — **theirs** |
+| 2006-10-30 | GET LUCKY | HOW LUCKY | "got as close w/ GET LUCKY. HOW (un)LUCKY" — **theirs** |
+| 2002-11-26 | CUP OF FLOUR | BAG OF FLOUR | "He got a CUP OF FLOUR and won" — **ours** |
+| 1992-12-09 | HALIBUT | HALBIUT | their typo — **ours** |
+| 2013-03-04 | VACCUMING | VACUUMING | a spelling, not a different answer |
+
+### REJECTED, with numbers, so it is not re-chased
+
+Andy has a consistent failed-guess vocabulary ("blew it w/", "off target w/", "was
+close but not good enough"), and rejecting any answer appearing near one LOOKS like
+the systematic fix. Measured: **4 true positives against 79 false rejections.** His
+wordplay habitually weaves the REAL answer into exactly such a sentence — "She WIPED
+OUT with CMPA and didn't have the FLEXIBILITY" is the answer FLEXIBILITY, and the
+marker describes the letters she picked. Discarding 79 correct answers to catch 4
+wrong ones is a bad trade. Not implemented.
+
+### Still open on bonus answers
+
+- The residual wrong-answer rate on bonus is roughly **4 in 1,631 (0.25%)** that the
+  second source can see. Outside the overlap (3,400 bonus answers with no second
+  source) nothing measures it, and that is a real limit, not a solved problem.
+- Bonus stays the weakest type: 81% recovered, 1,035 ambiguous.
+- `angelfire_off_board` 12 and `date_misalignment` 6 are defects on THEIR side; they
+  do not affect our corpus but they cap how much oracle is usable.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
