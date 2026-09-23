@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Tests for `landed_on` -- the wheel SPACE a spin showed.
+
+`landed_on` is derived, and the derivation depends on `value_form`, which is the whole
+reason that field is recorded. A `trailing` figure is already per letter, so it IS the
+space. A `leading` or `earned` figure is the TOTAL for the call, so a call revealing n
+letters was worth total/n per letter.
+
+The version that ignored this inflated the recorded mean space from $789 to $1,250 and
+put a $14,000 "space" in the data, which exists on no wheel -- and skewed NON-uniformly,
+since the error grows with how many letters a call revealed.
+"""
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from build_calls import spin_info  # noqa: E402
+
+FAILS = []
+
+
+def check(name, got, want):
+    if got != want:
+        FAILS.append(name)
+    print("  %s  %s%s" % ("PASS" if got == want else "FAIL", name,
+                          "" if got == want else "   got %r want %r" % (got, want)))
+
+
+def call(**kw):
+    base = {"outcome": "hit", "value": None, "value_form": None, "count": 1}
+    base.update(kw)
+    return base
+
+
+# leading / earned are TOTALS -- divide by the letters the call revealed
+check("leading total over 3 letters",
+      spin_info(call(value=1500, value_form="leading", count=3), "wheel"),
+      (True, "$500"))
+check("earned total over 2 letters",
+      spin_info(call(value=900, value_form="earned", count=2), "wheel"),
+      (True, "$450"))
+check("a single letter needs no division",
+      spin_info(call(value=900, value_form="leading", count=1), "wheel"),
+      (True, "$900"))
+# trailing is ALREADY the space -- dividing it would be the same bug mirrored
+check("trailing is per letter already",
+      spin_info(call(value=600, value_form="trailing", count=3), "wheel"),
+      (True, "$600"))
+check("trailing on a miss still names the space",
+      spin_info(call(outcome="miss", value=3500, value_form="trailing", count=0),
+                "wheel"),
+      (True, "$3500"))
+
+# A wheel space is a round number. A total that does not divide by its own letter
+# count means the value or the count is wrong -- or, as in both real cases found, the
+# total carries a SAME LETTER bonus on top of the letter money. Say UNKNOWN rather
+# than invent a fractional space. Measured: only 3 of ~483 derived calls, and 2 of the
+# 3 are self-identified SL bonus calls.
+check("a total that does not divide is UNKNOWN, not a fraction",
+      spin_info(call(value=2800, value_form="leading", count=3), "wheel"),
+      (True, "UNKNOWN"))
+
+# Things that are not an ordinary cash space, and must not be converted
+check("a named wedge wins over any figure",
+      spin_info(call(value=1500, value_form="leading", count=3, wedge="JACKPOT"),
+                "wheel"),
+      (True, "JACKPOT"))
+check("bankrupt", spin_info(call(outcome="bankrupt"), "wheel"), (True, "BANKRUPT"))
+check("lose a turn", spin_info(call(outcome="lose_a_turn"), "wheel"),
+      (True, "LOSE A TURN"))
+check("a spent token is no spin at all",
+      spin_info(call(value=700, value_form="leading", token_used="WC"), "wheel"),
+      (False, ""))
+check("a speed-up has ONE spin for the round, not one per call",
+      spin_info(call(value=1600, value_form="leading", count=2), "speed_up"),
+      (False, ""))
+check("no figure at all", spin_info(call(), "wheel"), (True, "UNKNOWN"))
+
+print("\n%s\n" % ("ALL PASS" if not FAILS
+                  else "%d FAILURE(S): %s" % (len(FAILS), ", ".join(FAILS))))
+sys.exit(1 if FAILS else 0)

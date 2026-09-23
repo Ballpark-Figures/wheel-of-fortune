@@ -105,8 +105,29 @@ def spin_info(call, round_type):
         return True, wedge_type(wedge)   # group by TYPE; verbatim kept in `wedge`
     v = call.get("value")
     if v is not None:
-        # A trailing figure is the space landed on; a leading/earned figure is money
-        # for the call, which on an ordinary cash space is the same space.
+        # `landed_on` is the SPACE, so the figure has to be converted to one, and the
+        # conversion depends on `value_form` -- which is the whole reason that field
+        # is recorded. A `trailing` figure is already per letter, i.e. the space. A
+        # `leading` or `earned` figure is the TOTAL for the call, so a call that
+        # revealed n letters was worth total/n per letter.
+        #
+        # Getting this wrong is not cosmetic: it inflated the recorded mean space from
+        # $789 to $1,250 and put a $14,000 "space" in the data, which exists on no
+        # wheel. It also skews NON-uniformly, since the error scales with how many
+        # letters a call revealed, so good calls look like they landed on bigger money.
+        #
+        # The division is corroborated against spins the recaps state DIRECTLY in
+        # trailing notation: every derived value is a multiple of 50, and 97.1% of
+        # them are values that independently occur as a stated space.
+        n = call.get("count")
+        if (call.get("value_form") in ("leading", "earned")
+                and isinstance(n, int) and n > 1):
+            if v % n:
+                # A wheel space is a round number, so a total that does not divide by
+                # its own letter count means the value or the count is wrong. Say
+                # UNKNOWN rather than invent a fractional space.
+                return True, "UNKNOWN"
+            return True, "$%d" % (v // n)
         return True, "$%s" % v
     return True, "UNKNOWN"
 
@@ -199,6 +220,15 @@ def main():
 
     spun_rows = [r for r in rows if r["spun"]]
     known = [r for r in spun_rows if r["landed_on"] != "UNKNOWN"]
+    # Report the conversion, because `landed_on` is now a DERIVED space rather than a
+    # transcribed figure and a reader should be able to see how often that mattered.
+    derived = [r for r in spun_rows
+               if r["value_form"] in ("leading", "earned") and not r["wedge"]
+               and isinstance(r["count"], int) and r["count"] > 1]
+    if spun_rows:
+        print("  of which %d (%.1f%%) are a per-call TOTAL converted to the space by "
+              "dividing by the letter count" % (len(derived),
+                                                100.0 * len(derived) / len(spun_rows)))
     print("spin coverage: %d calls involved a spin, %d of them have a known"
           " landed_on (%.1f%%)\n"
           % (len(spun_rows), len(known),
