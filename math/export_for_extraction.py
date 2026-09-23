@@ -121,6 +121,9 @@ def main():
                     help="ONLY episodes with a complication -- the 30%% of the corpus "
                          "--regular excludes, and the part never measured for call "
                          "quality. Every Tier C figure so far describes the easy 70%%.")
+    ap.add_argument("--label-matches", default=None,
+                    help="only episodes with a round whose LABEL matches this regex "
+                         "(e.g. 'crossword' to exercise the word-set path)")
     ap.add_argument("--prose-matches", default=None,
                     help="only episodes whose wheel/speed-up prose matches this regex "
                          "(e.g. 'NULL CYCLE' to target the gapped-ordering case)")
@@ -149,6 +152,10 @@ def main():
             continue
         if args.complicated and not has_complication(d):
             continue
+        if args.label_matches:
+            rx = re.compile(args.label_matches, re.I)
+            if not any(rx.search(r["label"] or "") for r in d["rounds"]):
+                continue
         if args.prose_matches:
             rx = re.compile(args.prose_matches, re.I)
             if not any(rx.search(r["body"] or "") for r in d["rounds"]
@@ -193,6 +200,7 @@ def main():
         {"count": len(written), "files": written,
          "require_penalty_box": args.require_penalty_box,
          "regular_only": args.regular, "complicated_only": args.complicated,
+         "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "seed": args.seed, "exported_utc": _now(),
          "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
                     "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),
