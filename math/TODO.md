@@ -536,6 +536,71 @@ demonstrably missing" is weak evidence precisely when misses are the quantity be
 measured, which they are here. G2 catches a miss dropped at a run boundary and G5 may
 catch a whole run vanishing, but neither is complete. Conservative is right for Tier C.
 
+
+## THE 156856 CONTRADICTION, FIXED (2026-09-22) — and what it led to
+
+`contradicted` is now **0** on the trial batch and `usable incl. gapped` is **100.0%**.
+
+| | before | after |
+|---|---|---|
+| verified_exact | 129 (97.0%) | 129 (97.0%) |
+| unverified_exact | 0 | 1 |
+| verified_gapped | 2 | 3 |
+| contradicted | 2 | **0** |
+
+The round is `unverified_exact`, which is the honest stamp: the calls are exact and
+nothing contradicts them, but the recap's own board cannot confirm them because the
+board is broken. Re-extracted under the updated spec so it carries `prose_answer`,
+which is what lets G1 align the board against the answer and name the source defect
+instead of charging a dropped call to the agent.
+
+### One defect, two symptoms
+
+The extra cell did not just break G1 — it broke ANSWER EXTRACTION first, and that is
+why the round reached the agents undefended:
+
+    board cells 19   vs   SUN-DRENCHED BEACHES letters 18
+    board_matches(...) -> False          (corrected board -> True)
+
+`board_matches` requires equal length, which is right — it is the constraint that
+turns "find the answer in the prose" from a guess into a check. But a recapper who
+types one cell too many destroys the match, the puzzle is reported as having no answer
+at all, and that report looks identical to a puzzle whose answer was never written
+down. `known_answers: []` then forced G1 into its weakest, board-only form.
+
+### The off-by-one class: 253 puzzles, at least three different causes
+
+`math/diagnose_board_typos.py` measures it (and adopts nothing — a near-match is not
+evidence enough to record an answer). 253 puzzles, 0.49% of those with a board, have
+exactly one prose candidate that matches except for a single cell. Inspecting them,
+they are NOT one bug:
+
+- a genuine extra cell typed into a word (`P__RTICIPAT___` for `PARTICIPATING`)
+- **the prose weaving a lowercase parenthetical into the answer** — `I (may) NEED MORE
+  BANDWIDTH`, `I (already) FOUND A NEW JOB`. Both caps-run patterns need four
+  characters, so a standalone `I` was never captured as a run and the existing
+  rejoin-across-a-parenthetical machinery had nothing to join to. **FIXED**, anchored
+  on a candidate the prose actually shows the word before: 48,061 to 48,074 answers.
+- the prose MISSPELLING the answer (`ENGAGMENT` for `ENGAGEMENT`) — not fixable here.
+
+### A wrong-answer class this turned up, worth auditing
+
+The two bonus answers the fix removed from `answers.csv` were both WRONG:
+
+| board | old answer | what the prose actually says |
+|---|---|---|
+| `_ TR_P__` | `A TRIPLE` | "She **struck out w/** A TRIPLE" — the answer fits `A TROPHY` |
+| `A P___LE` | `A PUDDLE` | "**It's not** A PUDDLE, POODLE, PEBBLE, or PICKLE...but they solved A (literal) PUZZLE" |
+
+Both are now `ambiguous` rather than confidently wrong, which is the right outcome —
+but the mechanism generalises and nothing currently catches it: **a contestant's FAILED
+GUESS is printed in caps, and on a short, heavily-blanked bonus board it can uniquely
+fit.** The board gate cannot help, because a wrong guess of the right shape passes it.
+Bonus is already the weakest type (81% recovered, 1,036 ambiguous). There IS an
+independent oracle available — `bonus_crosscheck.json`, 92.8% agreement with the
+Angelfire source over 1,538 overlapping rounds — so the size of this class is
+measurable rather than a matter of opinion. NOT yet done.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access.** buyavowel serves a proof-of-work challenge with
