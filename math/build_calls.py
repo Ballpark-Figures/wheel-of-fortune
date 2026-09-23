@@ -81,7 +81,27 @@ def wedge_type(w):
     return "PRIZE"
 
 
-def spin_info(call, round_type):
+_SPACES = None
+
+
+def wheel_spaces(season):
+    """Cash values that era's wheel actually carried, or None if unknown."""
+    global _SPACES
+    if _SPACES is None:
+        path = pathlib.Path(__file__).resolve().parent / "data" / "shared" / \
+            "wheel_spaces.json"
+        _SPACES = json.loads(path.read_text()) if path.exists() else {"eras": {}}
+    try:
+        s = int(season)
+    except (TypeError, ValueError):
+        return None
+    era = ("S10-S16" if s <= 16 else "S17-S26" if s <= 26
+           else "S27-S38" if s <= 38 else "S39-S44")
+    rec = _SPACES.get("eras", {}).get(era)
+    return set(rec["spaces"]) if rec else None
+
+
+def spin_info(call, round_type, season=None):
     """(spun, landed_on) -- what the wheel showed for this call.
 
     `landed_on` is the single uniform answer to "what was on that spin": a cash
@@ -127,7 +147,22 @@ def spin_info(call, round_type):
                 # its own letter count means the value or the count is wrong. Say
                 # UNKNOWN rather than invent a fractional space.
                 return True, "UNKNOWN"
-            return True, "$%d" % (v // n)
+            space = v // n
+            # DIVISIBILITY IS WEAK EVIDENCE ON ITS OWN -- on a two-letter call ANY
+            # even total divides -- so checking the result against the values the
+            # wheel actually carried was tried here. **It must NOT be used to
+            # reject**, because the only reference available is biased and rejects
+            # CORRECT data; `build_wheel_spaces.py` documents the measurement.
+            #
+            # What settled it is better evidence than any whitelist. In S10-S16 the
+            # totals $500/2, $750/3, $1000/4 and $1250/5 all imply the SAME $250, and
+            # $400/2, $600/3, $800/4 all imply $200. Four independent totals agreeing
+            # on one value is not coincidence: $200 and $250 are real spaces on that
+            # era's wheel, and RULE 1's leading-is-a-total convention holds there
+            # exactly as documented. The alternative reading -- that `leading` is per
+            # letter in that era -- would make the spaces $750 and $1,250, which no
+            # wheel carries. So the division stands.
+            return True, "$%d" % space
         return True, "$%s" % v
     return True, "UNKNOWN"
 
@@ -179,7 +214,7 @@ def main():
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
                 for i, c in enumerate(er.get("calls") or []):
-                    spun, landed = spin_info(c, rtype)
+                    spun, landed = spin_info(c, rtype, t.get("season"))
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]
