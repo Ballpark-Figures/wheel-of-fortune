@@ -410,8 +410,12 @@ _LEADING_WORD = re.compile(r"(?<![A-Za-z])([IA])\s+(?:\([^)]{0,20}\)\s+)?(?=[A-Z
 #
 # Deliberately NOT matched: a bare "BLAST FROM THE PAST for $4,900", which in some eras
 # is a real segment actually played. The forms below are the trailing, unplayed ones.
+# Found by ENUMERATING the corpus rather than guessing: every phrase that introduces a
+# dated puzzle. The first pass covered only "Classic Bonus Puzzle" and missed "Bonus
+# Puzzle Flashback", which is the MOST common of the four at 73 occurrences.
 _TRAILING_FILLER = re.compile(
-    r"(Puzzle of the Week|Classic Bonus Puzzle|BR Blast From The Past"
+    r"(Bonus Puzzle Flashback|Classic Bonus Puzzle|Puzzle of the Week"
+    r"|Retro Clip|WHEEL Memory of the Week|BR Blast From The Past"
     r"|Blast From The Past \(\d{4}\))", re.I)
 
 

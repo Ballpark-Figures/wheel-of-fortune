@@ -340,6 +340,12 @@ S27-S38, neither exists from S39.
 
 - A vowel costs a flat **$250** in wheel rounds, **including during an Express run**.
   A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
+  **A vowel that MISSES was still bought, so it still costs $250.** Two agents
+  confirmed this independently — their rounds close to the dollar only with the failed
+  buy charged. Downstream deducting only on `buy_vowel_hit` will under-count.
+- **In a Speed-Up, only the SOLVER banks anything.** Other players may call correct
+  letters and gain nothing; a stated speed-up figure is the solver's OWN letters at
+  the round rate, not every letter revealed. Three independent reconciliations.
 - **Speed-Up vowels are FREE** — a vowel there is a plain `hit`.
 - **A FREE PLAY vowel is also FREE, so it is a plain `hit` too** — never
   `buy_vowel_hit` — with `wedge: "FREE PLAY"` recording why. `buy_vowel_hit` means a
