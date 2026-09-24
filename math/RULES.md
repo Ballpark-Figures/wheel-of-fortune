@@ -41,8 +41,33 @@ These are different mechanics from different eras and the recaps abbreviate both
 
 ## The Speed-Up (final) round **[SPEC]**
 
-- The host gives one **final spin**; each consonant is worth that spin value **plus
-  $1,000**.
+- The host gives one **final spin**; each consonant is worth that spin value, **plus
+  $1,000 in the modern era ONLY**. The bonus is NOT universal, and stating it flatly
+  was wrong.
+
+  **Measured on 112 extracted speed-up rounds.** The per-consonant rates the recaps
+  state, split by era, settle it:
+
+  | era | rates seen | reading |
+  |---|---|---|
+  | S32-S44 | 1500, 1550, 1600, 1650, 1700, 1800, 1850, 1900 | **spin + $1,000** |
+  | S10-S20 | 200, 250, 300, 350, 400, 500, 600, 800, 900 | **the raw spin** |
+
+  Subtract $1,000 from the modern list and you get 500/550/600/650/700/800/850/900 —
+  *exactly* the documented modern cash spaces. The early list already IS the era's
+  space list. Three agents independently reached the same conclusion by reconciling a
+  stated solve against the calls: a 1997 round pays 5 consonants x $900 flat, and S21
+  and S35 rounds likewise show no bonus.
+
+  The wiki corroborates the modern end from the other direction: the week a $6,000
+  wedge replaced $5,000 (April 2014), "the maximum Speed-Up value for that week was
+  **$7,000**"; for the $8,000 wedge week (May 2024), **$9,000**.
+
+  **What this means for extraction:** record `speed_up_rate` as the PER-CONSONANT
+  figure the recap states. When the recap writes only the SPIN (`a $1,600 FS`, `the
+  $1,500 minimum`), do NOT add $1,000 yourself — that is a rule, not a transcription,
+  and it is era-dependent. Put the spin value in the round `note` and leave the rate
+  unset. Analysis joins the era rule later.
 - Vowels are free.
 - **Play ROTATES after every call, hit or miss** — so the turn-accounting rule above
   does NOT apply here. A run ending on a hit is correct.
