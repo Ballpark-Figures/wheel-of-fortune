@@ -377,10 +377,20 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
 
 # Money a call is worth, by `value_form`. The forms mean different things and this is
 # the ONLY place the difference is applied inside the validator.
-def _call_money(c):
-    """(amount, computable). `computable` is False when the prose leaves it unknown."""
+def _call_money(c, rate=None):
+    """(amount, computable). `computable` is False when the prose leaves it unknown.
+
+    `rate` is the round's Speed-Up per-consonant figure, applied ONLY to a call that
+    carries no value of its own -- vowels are free there, and a merged round's wheel
+    half keeps its own wheel values.
+    """
     out = c.get("outcome")
-    if out in ("bankrupt", "lose_a_turn", "repeat", "timeout", "gap", "wrong_solve"):
+    # `solve` belongs here: solving banks the money the LETTER CALLS already earned and
+    # adds nothing itself. Leaving it out made every round unreconcilable, since every
+    # round has one and a solve carries no value -- G7 reported n/a on all 139 rounds
+    # of the first batch that exercised it.
+    if out in ("bankrupt", "lose_a_turn", "repeat", "timeout", "gap", "wrong_solve",
+               "solve"):
         return 0, True                       # these bank nothing on their own
     wedge = (c.get("wedge") or "").strip().upper()
     # A vowel. Bought ones cost $250; a Speed-Up or FREE PLAY vowel is free (RULE 4).
@@ -391,14 +401,20 @@ def _call_money(c):
         if L in "AEIOU" and not c.get("value"):
             return (0 if "FREE PLAY" in wedge else -250), True
         return 0, True                       # a consonant miss costs nothing
-    if out not in HIT_LIKE and out != "solve":
+    if out not in HIT_LIKE:
         return 0, True
     v, n = c.get("value"), c.get("count")
+    if v is None and rate and str(c.get("letter") or "").upper() not in "AEIOU":
+        return rate * (n if isinstance(n, int) and n > 0 else 1), True
+    if v is None and rate:
+        return 0, True                       # a Speed-Up vowel is free
     if v is None:
-        # A PRIZE, gift tag, Jackpot, Wild Card or Top Dollar pays an amount the recap
-        # does not write, so the round stops being reconcilable. RULES.md says which
-        # wedges are knowable; none of them may be filled in here.
-        return 0, not wedge and out != "solve"
+        # A hit with no figure earned SOMETHING the recap did not write -- a prize,
+        # gift tag, Jackpot, Wild Card or Top Dollar. Either way the round stops being
+        # reconcilable; counting it as zero silently understates the total and turns an
+        # n/a into a false failure. RULES.md says which wedges are knowable, and none
+        # of them may be filled in here.
+        return 0, False
     if c.get("value_form") == "trailing":
         return v * (n if isinstance(n, int) and n > 0 else 1), True
     return v, True                           # leading / earned are the call's TOTAL
@@ -423,10 +439,20 @@ def _g7(rnd, extracted, notes):
     stated = extracted.get("stated_totals")
     if not stated:
         return None
+    if ((extracted.get("ordering") or "exact") == "gapped"
+            or any(c.get("outcome") == "gap" for c in extracted.get("calls") or [])):
+        notes.append("G7 n/a: a gapped round is missing calls by definition, so the "
+                     "money cannot be expected to add up")
+        return None
+    # The round rate prices only the calls that carry NO value of their own. A round
+    # whose final spin comes mid-way is played first at WHEEL values and then at the
+    # rate, so pricing every call at the rate discards the wheel half -- which is what
+    # most of the first batch's G7 failures turned out to be, not money problems.
+    rate = extracted.get("speed_up_rate")
     by_player = collections.defaultdict(int)
     computable = True
     for c in extracted.get("calls") or []:
-        amt, ok = _call_money(c)
+        amt, ok = _call_money(c, rate)
         computable &= ok
         if c.get("player"):
             by_player[str(c["player"])] += amt
@@ -434,7 +460,6 @@ def _g7(rnd, extracted, notes):
         notes.append("G7 n/a: a call carries a wedge whose cash value the recap "
                      "never states, so the round is not reconcilable")
         return None
-    rate = extracted.get("speed_up_rate")
     ok = True
     for entry in stated:
         who, amount = entry.get("player"), entry.get("amount")
@@ -443,13 +468,6 @@ def _g7(rnd, extracted, notes):
         got = by_player.get(str(who))
         if got is None:
             continue
-        if rate:
-            # In a Speed-Up the calls carry no value; the round rate prices them.
-            got = sum((c.get("count") or 0) * rate
-                      for c in extracted.get("calls") or []
-                      if str(c.get("player")) == str(who)
-                      and c.get("outcome") in HIT_LIKE
-                      and str(c.get("letter") or "").upper() not in "AEIOU")
         if got != amount:
             ok = False
             notes.append("G7 %s: calls total %d but the recap states %d (off by %d)"
@@ -577,6 +595,15 @@ def main():
                         counts["G6_pass"] += 1
                     else:
                         counts["G6_FAIL"] += 1
+            g7 = _g7(rnd, er, notes)
+            if g7 is None:
+                counts["G7_na"] += 1
+            elif g7:
+                counts["G7_pass"] += 1
+                per_agent[agent]["G7_pass"] += 1
+            else:
+                counts["G7_FAIL"] += 1
+                per_agent[agent]["G7_FAIL"] += 1
             g5 = rotation_ok(er.get("calls") or [])
             if g5 is None:
                 counts["G5_na"] += 1
