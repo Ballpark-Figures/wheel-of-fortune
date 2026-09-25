@@ -523,6 +523,76 @@ def solver_of(extracted):
     return None
 
 
+# What a call says about a TOKEN. `wedge` is what the spin landed on; `token_used` is
+# one being spent, which equally proves the player had it.
+_TOKEN_WEDGE = {"WC": "WC", "WILD CARD": "WC", "MDW": "MDW",
+                "MILLION DOLLAR WEDGE": "MDW", "FS": "FS", "FREE SPIN": "FS",
+                "DP": "DP", "DOUBLE PLAY": "DP"}
+
+
+def tokens_from_calls(extracted):
+    """{player: {tokens they demonstrably obtained or spent this round}}."""
+    out = collections.defaultdict(set)
+    for c in extracted.get("calls") or []:
+        who = c.get("player")
+        if not who:
+            continue
+        w = _TOKEN_WEDGE.get((c.get("wedge") or "").strip().upper())
+        # Landing on a token wedge only COLLECTS it on a correct letter.
+        if w and c.get("outcome") in HIT_LIKE:
+            out[first_name(str(who))].add(w)
+        t = _TOKEN_WEDGE.get((c.get("token_used") or "").strip().upper())
+        if t:
+            out[first_name(str(who))].add(t)
+    return out
+
+
+def _g9(stand, acquired, notes, abandoned=False, discarded=False):
+    """Does every token the standings say a player HOLDS trace back to a call?
+
+    The mirror of G1. G1 asks what explains a letter revealed on the board; this asks
+    what explains a token sitting on a player's ledge. A holding nobody acquired means
+    a call was dropped -- the acquisition itself -- which no other gate would notice,
+    because the letter and the money can both be perfectly consistent without it.
+
+    Only the direction that is SOUND is checked. The standings naming a token is
+    positive evidence and must be explained. The standings NOT naming one is not
+    evidence of anything: the recaps mention a holding when it is dramatic and omit it
+    otherwise, which is why the corpus measurement of token retention had to hedge.
+    """
+    if not stand:
+        return None
+    unexplained = []
+    checked = 0
+    for entry in stand:
+        want = set(entry.get("holdings") or [])
+        if not want:
+            continue
+        checked += 1
+        who = first_name(entry["player"])
+        missing = want - acquired.get(who, set())
+        if missing:
+            unexplained.append((entry["player"], sorted(missing)))
+    if not checked:
+        return None
+    for who, toks in unexplained:
+        # Three distinct mechanisms lose an acquisition, and naming which one turns a
+        # baffling failure into an actionable one. All three were invisible before
+        # this gate: the letters, the board and the money can all be perfectly
+        # consistent while the game state quietly diverges.
+        if discarded:
+            why = (" -- this episode had a round the task file has no slot for, whose "
+                   "calls were DISCARDED; the splitter probably merged two rounds")
+        elif abandoned:
+            why = (" -- an earlier round in this episode was ABANDONED, and the "
+                   "acquisition was most likely in it")
+        else:
+            why = " -- the acquisition call appears to have been dropped"
+        notes.append("G9 the standings say %s holds %s, but no call in this episode "
+                     "explains how%s" % (who, ", ".join(toks), why))
+    return not unexplained
+
+
 def _g8(prev_stand, stand, extracted, notes):
     """Does the state the recap reports MATCH the actions that led to it?
 
@@ -670,6 +740,10 @@ def main():
 
         all_misses = set()
         all_miss_pairs = set()
+        ep_tokens = collections.defaultdict(set)
+        ep_abandoned = any(x.get("unclear") for x in r.get("rounds", []))
+        _labels = {x["label"] for x in task["rounds"]}
+        ep_discarded = any(x.get("label") not in _labels for x in r.get("rounds", []))
         for rnd, er, carried in walk_rounds(task, r):
             if not rnd:
                 counts["round_label_not_found"] += 1
@@ -720,6 +794,22 @@ def main():
                 i = order.index(lbl)
                 if i > 0 and types.get(order[i - 1]) in ("wheel", "speed_up"):
                     prev_stand = ep_stand.get(order[i - 1])
+            # Token provenance accumulates ACROSS the episode: a Wild Card shown in
+            # the standings may have been collected two rounds earlier.
+            for who_, toks_ in tokens_from_calls(er).items():
+                ep_tokens[who_] |= toks_
+            # An ABANDONED round loses its calls, and with them any token collected
+            # in it -- which then goes unexplained for every LATER round. That is a
+            # real cost of abandoning a round and nothing else surfaces it.
+            g9 = _g9(ep_stand.get(lbl), ep_tokens, notes, ep_abandoned, ep_discarded)
+            if g9 is None:
+                counts["G9_na"] += 1
+            elif g9:
+                counts["G9_pass"] += 1
+                per_agent[agent]["G9_pass"] += 1
+            else:
+                counts["G9_FAIL"] += 1
+                per_agent[agent]["G9_FAIL"] += 1
             g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes)
             if g8 is None:
                 counts["G8_na"] += 1
@@ -813,7 +903,8 @@ def main():
                      ("G5", "player rotation is a consistent cycle"),
                      ("G6", "hit counts match the answer"),
                      ("G7", "money adds up to the recap's own total"),
-                     ("G8", "game STATE follows from the actions")):
+                     ("G8", "game STATE follows from the actions"),
+                     ("G9", "every token held traces back to a call")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

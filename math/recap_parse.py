@@ -212,6 +212,12 @@ def parse_standings(body):
         name = _NAME_TAIL.search(m.group(1).strip())
         if not name:
             continue
+        # "Others: $3K each" and "Other couples: $2K" are a SUMMARY of the remaining
+        # players, not a player. Treating them as one invents a contestant who holds
+        # whatever the line mentions.
+        if re.match(r"(others?|other\s|everyone|the rest|all)\b",
+                    name.group(1), re.I):
+            continue
         note = m.group(3)
         holdings = sorted(set(_HOLDING.findall(note)))
         prize = re.search(r"cash\s*&\s*([A-Za-z'][A-Za-z' ]{2,20})", note)

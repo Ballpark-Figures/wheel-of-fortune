@@ -161,5 +161,46 @@ check_is("an unpriced round is n/a",
              {"calls": [{"player": "Ann", "letter": "T", "value": None,
                          "wedge": "GIFT TAG", "count": 1, "outcome": "hit"}]}, []), None)
 
+
+# --- G9, token provenance ----------------------------------------------------------
+# The mirror of G1: G1 asks what explains a letter on the BOARD, G9 asks what explains a
+# token on a player's LEDGE. A holding nobody acquired means a call was dropped, and no
+# other gate can see it -- the letters, the board and the money can all be consistent
+# while the game state quietly diverges.
+from validate_extraction import _g9, tokens_from_calls  # noqa: E402
+
+
+def holding(player, *toks):
+    return [{"player": player, "cash": 0, "holdings": list(toks), "prize": None}]
+
+
+check_is("a holding with an acquisition passes",
+         _g9(holding("Ann", "WC"), {"ann": {"WC"}}, []), True)
+check_is("a holding nobody acquired fails",
+         _g9(holding("Ann", "WC"), {"ann": set()}, []), False)
+check_is("acquiring more than the standings mention is fine",
+         _g9(holding("Ann", "WC"), {"ann": {"WC", "FS"}}, []), True)
+# The standings NOT naming a token is not evidence of anything -- the recaps mention a
+# holding when it is dramatic and omit it otherwise. Only the positive direction counts.
+check_is("standings with no holdings at all are n/a",
+         _g9([{"player": "Ann", "cash": 100, "holdings": [], "prize": None}], {}, []),
+         None)
+check_is("no standings, nothing to check", _g9(None, {}, []), None)
+
+# A token is only COLLECTED on a correct letter; landing and missing gets nothing.
+check_is("landing on the Wild Card and hitting collects it",
+         dict(tokens_from_calls({"calls": [
+             {"player": "Ann", "letter": "C", "outcome": "hit", "wedge": "WC"}]})),
+         {"ann": {"WC"}})
+check_is("landing on it and MISSING collects nothing",
+         dict(tokens_from_calls({"calls": [
+             {"player": "Ann", "letter": "C", "outcome": "miss", "wedge": "WC"}]})),
+         {})
+# Spending one equally proves the player had it.
+check_is("spending a token proves possession",
+         dict(tokens_from_calls({"calls": [
+             {"player": "Ann", "letter": "F", "outcome": "hit", "token_used": "WC"}]})),
+         {"ann": {"WC"}})
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
