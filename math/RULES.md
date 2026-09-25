@@ -259,32 +259,35 @@ These are different mechanics from different eras and the recaps abbreviate both
 ## The Speed-Up (final) round **[SPEC]**
 
 - The host gives one **final spin**; each consonant is worth that spin value, **plus
-  $1,000 in the modern era ONLY**. The bonus is NOT universal, and stating it flatly
-  was wrong.
+  $1,000 from S17 onward**. Before S17 the consonant is worth the raw spin.
 
-  **Measured on 112 extracted speed-up rounds.** The per-consonant rates the recaps
-  state, split by era, settle it:
+  **Measured on 146 recorded rates, by season.** For each, is the stated rate itself a
+  documented cash space for that era (raw spin), or is rate minus $1,000 (spin + bonus)?
 
-  | era | rates seen | reading |
+  | seasons | raw spin | spin + $1,000 |
   |---|---|---|
-  | S32-S44 | 1500, 1550, 1600, 1650, 1700, 1800, 1850, 1900 | **spin + $1,000** |
-  | S10-S20 | 200, 250, 300, 350, 400, 500, 600, 800, 900 | **the raw spin** |
+  | S10-S16 | **24** | 0 |
+  | **S17** | 1 | 1 (the transition) |
+  | S18-S43 | 0 | **121** |
 
-  Subtract $1,000 from the modern list and you get 500/550/600/650/700/800/850/900 —
-  *exactly* the documented modern cash spaces. The early list already IS the era's
-  space list. Three agents independently reached the same conclusion by reconciling a
-  stated solve against the calls: a 1997 round pays 5 consonants x $900 flat, and S21
-  and S35 rounds likewise show no bonus.
+  The strongest single case is an S19 recap calling **$1,300 "the minimum"** when $300
+  was that era's wheel minimum — so the recapper is naming the minimum CONSONANT value,
+  bonus included. `$6,000` rates from S17 on are the $5,000 top value plus the bonus;
+  a raw `$5,000` speed-up is an S10-S16 signature.
 
-  The wiki corroborates the modern end from the other direction: the week a $6,000
-  wedge replaced $5,000 (April 2014), "the maximum Speed-Up value for that week was
-  **$7,000**"; for the $8,000 wedge week (May 2024), **$9,000**.
+  **A CORRECTION, and how it got here.** This file previously said the bonus was
+  S32-S44 only, on the strength of a measurement that was read selectively: the same
+  rate list already contained 1300/1550/1600/1700 in the S10-S20 bucket — all
+  spin-plus-bonus values — and only the low end of it was looked at. Two agents
+  contradicted the claim independently from arithmetic before the per-season test above
+  was run. The lesson is not that measuring is unreliable; it is that a measurement
+  quoted in support of a rule must be the measurement that DISCRIMINATES the rule, and
+  an era-bucketed summary hides a transition inside a bucket.
 
-  **What this means for extraction:** record `speed_up_rate` as the PER-CONSONANT
-  figure the recap states. When the recap writes only the SPIN (`a $1,600 FS`, `the
-  $1,500 minimum`), do NOT add $1,000 yourself — that is a rule, not a transcription,
-  and it is era-dependent. Put the spin value in the round `note` and leave the rate
-  unset. Analysis joins the era rule later.
+  **The rate is per OCCURRENCE, not per call.** Two discriminating cases: "2 L's" for a
+  stated $2,600 at $1,300, and "2 N's + D" for $4,800 at $1,600. A per-call reading
+  halves both.
+
 - Vowels are free.
 - **Play ROTATES after every call, hit or miss** — so the turn-accounting rule above
   does NOT apply here. A run ending on a hit is correct.
@@ -325,7 +328,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 
 | Wedge | Cash value | Fixed? |
 |---|---|---|
-| **Mystery Wedge** | **$1,000** face if taken; a flip gives **$10,000 or BANKRUPT** | YES |
+| **Mystery Wedge** | **$1,000 PER LETTER** if taken at face; a flip gives **$10,000 or BANKRUPT** | YES |
 | **Free Play** | acts as **$500** (S27-S38 only) | YES |
 | **Express** | **$1,000 per consonant** during the run | YES |
 | **Million Dollar Wedge** | sits on the **$500** pink space (S31+), the **$800** orange one before | YES, by era |
@@ -333,7 +336,17 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Jackpot** | starts at $5,000 and **accumulates each spin** | **NO** |
 | **Wild Card** | no cash of its own; the extra consonant pays the same spin value | n/a |
 | **Free Spin** | none — a token | n/a |
+| **½-car plate** | sits on a **$500** space, so the letter pays $500 each | YES |
 | **Prize / gift tag / trip** | the prize's own worth; **no per-letter cash** | **NO** |
+
+**Three of the YES rows were measured this way, from rounds that reconcile only under
+the stated reading**, so they are usable but they are inference from arithmetic rather
+than a cited layout: the **Mystery Wedge face is per LETTER, not once** (a two-M landing
+needs $2,000; a single G needs $1,000 — four independent rounds), **Free Play pays $500
+per letter** (two rounds close to the dollar only with it), and the **½-car plate sits on
+$500** (two independent shortfalls, one over a single H and one over two S's, both
+closing at exactly $500 each). Agents correctly left all of them `value: null` per
+RULE 2; these are for the analysis join, not for extraction.
 
 **Do not fill a value for the NO rows.** Top Dollar needs the round number and the
 era, the Jackpot needs the running total at that moment, and a prize pays nothing per

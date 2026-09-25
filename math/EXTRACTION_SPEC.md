@@ -188,6 +188,13 @@ $3,800`, `she banks $4,700`. **Record those figures**, on the round:
 | `at_risk` | a running total the recap quotes while the round is still live, typically as `($16,850 at risk)`. **Not** money anyone kept |
 | `round` | any other round figure the recap states and none of the above fits |
 
+**`at_risk` is about the QUANTITY, not the wording or the timing.** The recaps describe
+the same thing several ways — a live parenthetical (`($16,850 at risk)`), a loss to a dud
+(`to throw away $7,150`), a post-solve tally (`left behind in the other banks`). All are
+`at_risk`: round money that existed and was forfeited because somebody else solved. Only
+a **Bankrupt** takes `lost`. Three agents independently filed all three wordings as
+`at_risk` and each asked for this ruling, so it is now stated rather than inferred.
+
 **Use `at_risk`, not `round`, for an "at risk" figure.** Nothing in a round is banked
 until someone solves it (see RULES.md), so a contestant who builds a total and then
 merely MISSES loses all of it once another player solves — cash and prizes together.
