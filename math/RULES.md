@@ -194,6 +194,48 @@ The same bias applies to both tokens, so the DIVERGENCE between them is real sig
 the individual percentages are not. The Bankrupt column, by contrast, rests on 189
 explicit forfeiture sentences and needs no such hedge.
 
+### WHEN EACH MECHANIC EXISTS — the rules hold, the mechanics do not **[SPEC]**
+
+Asked whether these rules are consistent across seasons, the answer is yes where the
+mechanic EXISTS, and the mechanics are strongly era-scoped. Episodes mentioning each:
+
+| era | episodes | Wild Card | MDW | Free Spin token | Free Play |
+|---|---|---|---|---|---|
+| S10-S16 | 1,148 | 6 | 11 | 436 | 5 |
+| S17-S23 | 1,364 | 1 | 0 | 582 | 0 |
+| S24-S30 | 1,365 | 903 | 709 | 440 | 404 |
+| S31-S37 | 1,341 | 803 | 869 | — | 708 |
+| S38-S44 | 1,176 | 707 | 742 | — | 117 |
+
+So the Wild Card and the Million Dollar Wedge are **S24-onward** mechanics, and every
+one of the 189 token-forfeiture sentences falls in S24+ for that reason — **zero in
+S10-S23**, not because the rule differed but because there was nothing to forfeit.
+
+**Tier 1 holds in every era.** Banked cash decreasing, measured on the standings:
+
+| era | unchanged | rose | DECREASED | violation |
+|---|---|---|---|---|
+| S10-S16 | 2,321 | 1,468 | 8 | 0.21% |
+| S17-S23 | 3,721 | 3,063 | 9 | 0.13% |
+| S24-S30 | 3,845 | 3,329 | 4 | 0.06% |
+| S31-S37 | 3,824 | 3,563 | 7 | 0.09% |
+| S38-S44 | 2,125 | 3,087 | 2 | 0.04% |
+
+### "FS" MEANS DIFFERENT THINGS IN DIFFERENT ERAS — do not read it as a token **[SPEC]**
+
+The Free Spin TOKEN was retired around 2009. After that, `FS` in a recap almost always
+means the **FINAL SPIN** of a Speed-Up. Measured over every `FS` mention:
+
+| era | FINAL SPIN | the token | ambiguous |
+|---|---|---|---|
+| S10-S26 | 27% | 25% | 49% |
+| **S27-S44** | **66%** | **1%** | 33% |
+
+So `wedge: "FS"` on a modern call is a final spin, not a token, and reading it as one
+mints a token nobody ever held. `validate_extraction.FS_TOKEN_LAST_SEASON` guards this.
+A token being SPENT (`token_used`) needs no guard in any era — a final spin cannot be
+spent.
+
 ### The two exceptions that are NOT turn-enders
 
 - **Free Play** (wedge, 2009 to end of S38). Call a consonant, call a free vowel, or

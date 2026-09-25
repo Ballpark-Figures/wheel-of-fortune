@@ -530,17 +530,33 @@ _TOKEN_WEDGE = {"WC": "WC", "WILD CARD": "WC", "MDW": "MDW",
                 "DP": "DP", "DOUBLE PLAY": "DP"}
 
 
-def tokens_from_calls(extracted):
+# The Free Spin TOKEN was retired around 2009. After that "FS" in a recap overwhelmingly
+# means the FINAL SPIN of a Speed-Up: measured, 66% of S27-S44 mentions are the final
+# spin against 1% the token, where in S10-S26 it is 27% against 25%. Reading a modern
+# final spin as a token would mint one nobody ever held.
+FS_TOKEN_LAST_SEASON = 26
+
+
+def tokens_from_calls(extracted, season=None):
     """{player: {tokens they demonstrably obtained or spent this round}}."""
     out = collections.defaultdict(set)
+    try:
+        s = int(season)
+    except (TypeError, ValueError):
+        s = None
+    fs_is_a_token = s is None or s <= FS_TOKEN_LAST_SEASON
     for c in extracted.get("calls") or []:
         who = c.get("player")
         if not who:
             continue
         w = _TOKEN_WEDGE.get((c.get("wedge") or "").strip().upper())
         # Landing on a token wedge only COLLECTS it on a correct letter.
+        if w == "FS" and not fs_is_a_token:
+            w = None
         if w and c.get("outcome") in HIT_LIKE:
             out[first_name(str(who))].add(w)
+        # A token being SPENT is unambiguous whatever the era -- you cannot spend a
+        # final spin -- so `token_used` needs no era guard.
         t = _TOKEN_WEDGE.get((c.get("token_used") or "").strip().upper())
         if t:
             out[first_name(str(who))].add(t)
@@ -796,7 +812,7 @@ def main():
                     prev_stand = ep_stand.get(order[i - 1])
             # Token provenance accumulates ACROSS the episode: a Wild Card shown in
             # the standings may have been collected two rounds earlier.
-            for who_, toks_ in tokens_from_calls(er).items():
+            for who_, toks_ in tokens_from_calls(er, task.get("season")).items():
                 ep_tokens[who_] |= toks_
             # An ABANDONED round loses its calls, and with them any token collected
             # in it -- which then goes unexplained for every LATER round. That is a
