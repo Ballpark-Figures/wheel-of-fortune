@@ -19,40 +19,79 @@ Control passes to the next contestant clockwise when they:
 That is the complete list, and it is what makes the turn-accounting gate valid: a
 handover with none of these recorded means something is missing from the record.
 
-### NOTHING IN A ROUND IS YOURS UNTIL YOU SOLVE IT **[SPEC]**
+### WHAT IS AT STAKE, AND FOR HOW LONG — THREE TIERS **[SPEC]**
 
-**This is the single most important fact about the game's risk structure, and it was
-missing from these notes.** Round money and round prizes are not banked as they are
-earned. They sit "at risk" until someone solves, and **only the SOLVER keeps them.** A
-contestant who builds a large round total and then simply MISSES A LETTER loses all of
-it the moment another player solves — cash and prizes alike.
+**This is the game's risk structure and the most important thing in this file for the
+strategy analysis.** It was researched and then verified against the recaps, because a
+first attempt at it here was incomplete: it got the round-level part right and missed
+that some things stay vulnerable for the WHOLE GAME.
 
-Measured: Andy's own phrase for this is "at risk", and it appears **412 times across 32
-seasons**, always with cash and prizes together:
+**Tier 1 — BANKED CASH. Safe permanently.** Money from a round you SOLVED. Nothing
+takes it: not a Bankrupt, not anything, for the rest of the game. Verified in three
+eras by tracking the recaps' own per-round standings — a player's total is *identical*
+across every round they do not solve:
 
-    $4,200 + TV at risk
-    $11,950 cash & MYRTLE BEACH at risk
-    possibly fatal dud of M ($10,750 at risk)
+    ep 112063 (S17)  Jon: $4,099 -> $4,099 -> $4,099   (solved R2, nothing after)
+    ep 147527 (S41)  Danny: $7,300 -> $7,300           (unchanged through Round 4)
+    ep 170423 (S43)  Damian: $32,125 -> $32,125        (unchanged through Speed-Up)
 
-A worked case, with no Bankrupt anywhere near it:
+**Tier 2 — THIS ROUND'S WINNINGS. At risk until somebody solves.** Cash, prizes and any
+token collected this round. Only the SOLVER banks them. A contestant who builds a big
+total and then merely MISSES A LETTER loses all of it the moment another player solves.
+Andy's own term is "at risk", 412 times across 32 seasons, cash and prizes together:
 
-    Tess: 5 T's ($800) ... CRITICAL DUD OF G      ($16,850 at risk)
+    $4,200 + TV at risk        $11,950 cash & MYRTLE BEACH at risk
+
+    Tess: 5 T's ($800) ... CRITICAL DUD OF G        ($16,850 at risk)
     Kathy: BANKRUPT
     Jon: N ($600), D (FLAT SCREEN), solve...
     Jon: $4,099 cash & TV | Tess: ONE CRITICAL DUD | Kathy: $650
 
-Tess missed one letter, Jon solved, and Tess's $16,850 is simply gone. Her closing line
-carries no money at all.
+Tess had no Bankrupt. One miss, Jon solved, and her $16,850 is simply gone.
 
-**So a BANKRUPT is not categorically different from a miss in what it costs** — both
-end the turn, and in both cases the round's winnings are lost unless you get back in and
-solve. Bankrupt merely takes the money IMMEDIATELY and irreversibly, where a miss leaves
-it recoverable if control returns to you before anyone solves. Previously BANKED money,
-from rounds you did solve, is never at stake either way.
+**Tier 3 — HELD TOKENS AND PRIZES. Yours across rounds, but a BANKRUPT takes them at
+ANY later point in the game.** The Million Dollar Wedge, the Wild Card, gift tags and
+½-car plates, once secured by solving the round you won them in. This is the tier the
+first draft of this section missed, and it is why Pat tells a contestant holding the
+Million Dollar Wedge that they must avoid Bankrupt **for the rest of the game**.
 
-This is what makes calling a letter a genuine gamble rather than a free roll, and any
-strategy analysis that treats round money as banked on the way in will be wrong about
+Verified cross-round, the token won in one round and taken by a Bankrupt in a later one:
+
+    ep 170423  Round 1:       "three C's for WC ... solve"
+               Mystery Round: "BANKRUPT near $3,500 (Damian loses his WC)"
+    ep 171013  Round 1:       "four R's for WC ... $2,600 S quartet"
+               Mystery Round: "but his WC is gone"
+    ep 31544   "the same 1/2 CAR Jessica lost in the last round"
+
+104 explicit token-forfeiture sentences in the corpus, every one of them a Bankrupt.
+A lost token goes back on the wheel and can be collected again by someone else
+(ep 131328: Michelle loses her MDW, Alex picks it up later the same round).
+
+**And Tier 3 items are ALSO at risk under Tier 2 before they are secured** — the MDW
+appears in the at-risk lists exactly like cash, including after a LOSE A TURN, so
+failing to solve the round you collect it in loses it just as a Bankrupt would:
+
+    $7,100 and MDW at risk          $2,900 and MDW at risk
+    UNTIMELY LaT ($2,800 and MDW at risk)
+    almost $13,750 cash & Italy and MDW at risk
+
+**The Million Dollar Wedge in full:** land on it and call a correct letter; SOLVE that
+round; then avoid Bankrupt for the remainder of the main game; then WIN the game. Only
+then does the $1,000,000 envelope replace the $100,000 one on the Bonus Wheel.
+
+**So a BANKRUPT differs from a miss in two ways, not one.** Both end the turn and both
+forfeit the round unless you regain control and solve. But a Bankrupt takes the round's
+cash immediately and irreversibly, AND it strips every Tier 3 item you have been
+carrying since earlier rounds. A miss does neither — it only puts the round at risk.
+
+**Consequence for analysis: calling a letter is a genuine gamble, and the stake is not
+just the round's cash.** Any model treating round money as banked on the way in, or
+treating a held Wild Card or Million Dollar Wedge as safe once won, will be wrong about
 every risk decision in the game.
+
+**One thing NOT established.** Whether an unspent FREE SPIN token is taken by a
+Bankrupt. The only corpus evidence concerns SPENDING one to cancel a penalty, and the
+research likewise only describes that use. Do not assume either way.
 
 ### The two exceptions that are NOT turn-enders
 
