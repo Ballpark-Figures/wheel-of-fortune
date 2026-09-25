@@ -172,6 +172,28 @@ counting agreements — the recaps state a token's fate outright, so a rule with
 forfeitures and no surviving counterexample is settled, while a percentage from a noisy
 parser proves nothing.
 
+### THE THREE TOKENS BEHAVE DIFFERENTLY **[SPEC]**
+
+They are not one category. Measured over every round whose standings name a holding,
+split by what the collector did in the round they picked it up:
+
+| token | secured by | lost to a Bankrupt? | kept without solving? |
+|---|---|---|---|
+| **Million Dollar Wedge** | **SOLVING that round** | yes, from ANY round | **no** — 43 lost vs 6 kept |
+| **Wild Card** | collecting it | yes, from ANY round | **yes** — 61 kept vs 27 lost |
+| **Free Spin** | collecting it | **NO** — 224 cases spent ON one | yes |
+
+The Million Dollar Wedge requirement matches the published rule exactly: hit the wedge,
+call a correct letter, **solve that round's puzzle**, then avoid Bankrupt for the rest of
+the game. The Wild Card carries no solve requirement, and the corpus splits the opposite
+way for it, 61 kept against 27 not listed, where the MDW splits 43 lost against 6 kept.
+
+**Caveat on that measurement, stated because it changes how much it is worth:** "lost"
+there means NOT LISTED in the standings, which is weaker than an explicit forfeiture.
+The same bias applies to both tokens, so the DIVERGENCE between them is real signal;
+the individual percentages are not. The Bankrupt column, by contrast, rests on 189
+explicit forfeiture sentences and needs no such hedge.
+
 ### The two exceptions that are NOT turn-enders
 
 - **Free Play** (wedge, 2009 to end of S38). Call a consonant, call a free vowel, or
