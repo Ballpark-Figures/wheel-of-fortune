@@ -896,6 +896,44 @@ syndicated only per D2. 7.5% of rounds carry no answer; 571 carry a `carried_ans
 Verified the fixes reached the task files (`50522 Round 1 -> ['HARRIET ? STOWE']`).
 Ready for the full run pending D3.
 
+
+## HOW THE SPEC'S RULES WERE SETTLED (moved out of EXTRACTION_SPEC, 2026-09-25)
+
+A prompt audit found the spec carrying ~12 lines describing what PREVIOUS AGENTS did —
+"four agents confirmed", "tagged it that way 22 times out of 23", "split 12-to-3 before
+the rule was written". That is provenance for a human reader, and it prescribes nothing
+to the agent reading it, while costing roughly 244 tokens on every one of 6,377
+episodes. It lives here instead; the rules and every CORPUS measurement stayed in the
+spec, because those are the method an agent applies to a new ambiguous case.
+
+- **`inferred` as a list, not a bare string** — agents split on this in early testing
+  and a mixed-type field is unparseable.
+- **`count` is the answer's true count** — two agents resolved a prose/answer mismatch
+  in opposite directions, which is why the spec now states the direction outright.
+- **What counts as `inferred`** — two testing agents read an earlier wording as "a bare
+  or trailing-only call is inferred" and flagged 41% and 43% of all calls, which is
+  what makes an over-broad reading of that field useless.
+- **Count-first values (`three $5K C's`) are PER LETTER** — agents tagged the form as a
+  total 22 times out of 23 before the rule existed; two reached the per-letter answer
+  independently by reconciling against stated round totals, and the wheel-value test
+  then settled it 23-to-1. A worked example (a Mystery Round summing to exactly $6,650
+  per-letter against $2,650 as totals) was also cut from the spec: the four-row table
+  above it pins the format completely.
+- **A failed vowel buy still costs $250** — two agents confirmed independently; their
+  rounds close to the dollar only with the failed buy charged.
+- **Free Play vowels are free** — four agents split 12-to-3 before the rule was written,
+  which is the kind of disagreement that corrupts the money columns silently.
+- **One-peg wedges flanked by BANKRUPTs** — three calibration agents confirmed the
+  $10,000 case arithmetically against the recaps' own BANKRUPT TRASH totals.
+- **`solve` is required on every round** — pilot agents split on whether to emit it,
+  which made the field unusable.
+
+The same audit turned one unenforced spec rule into a check: RULE 5 asks for
+corroboration INDEPENDENT of the board when a corrected letter is recorded, and nothing
+verified it. `audit_inferred.py` now flags a board-only justification. Run over all four
+batches it found exactly one (trial, ep 167255) and no false positives — the agent had
+checked the money and simply did not write it into the note.
+
 ## Open decisions (mine to raise, the user's to make)
 
 - **D1 — Compendium access. ROUTE CHOSEN 2026-09-23: the user signs in to the Google

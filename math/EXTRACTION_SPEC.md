@@ -68,8 +68,7 @@ from one with a hole in it, so **every round carries `ordering`**:
 And **any call whose player, outcome or position you DERIVED rather than read** gets
 `"inferred"`, **always a LIST of strings** (one call can derive more than one field),
 drawn from `"player"`, `"outcome"`, `"letter"`, `"count"`, `"order"`. Write
-`["outcome"]`, never `"outcome"` — agents split on this in testing and a mixed-type
-field is unparseable. Omit `inferred` entirely when the call is read from the prose.
+`["outcome"]`, never `"outcome"`: a mixed-type field is unparseable. Omit `inferred` entirely when the call is read from the prose.
 
 Derived is fine and often certain — a Bankrupt read from "MDW's right side" is sound.
 But the consumer must be able to separate it, so mark it every time.
@@ -95,15 +94,13 @@ Everything else is derived, and gets the flag naming the field:
 
 **`count` is the letter's TRUE occurrence count in the answer, not the prose's
 number.** The answer is deterministic, so where a recap says "three E's" and the
-answer holds four, record **4** and flag `["count"]`. Two agents resolved this in
-opposite directions, which is why it is stated outright. Measured agreement between
+answer holds four, record **4** and flag `["count"]`. Measured agreement between
 recorded counts and the answer is 99%, and every disagreement found traced to a WRONG
 ANSWER attached upstream rather than to a miscount -- which is why the validator now
 treats a count mismatch as a signal that the round's answer is suspect.
 
-**Two testing agents both read the old wording as "a bare or trailing-only call is
-inferred" and flagged 41% and 43% of all calls.** That makes the field useless — it
-stops discriminating. Under the rule above those calls are NOT inferred, because the
+**Reading this as "a bare or trailing-only call is inferred" flags over 40% of all
+calls, which makes the field useless** — it stops discriminating. Under the rule above those calls are NOT inferred, because the
 answer decides them with certainty, and the flag returns to marking the genuinely
 shakier values.
 
@@ -147,15 +144,13 @@ about an individual call — only the answer decides.
   $600 EACH, i.e. $1,800.
 
 - **THE NAMES ARE SEMANTIC, NOT POSITIONAL, and the COUNT-FIRST form is the trap.**
-  `three $5K C's` puts the figure before the letter, so it LOOKS leading — and agents
-  tagged it that way 22 times out of 23. It is **PER LETTER**: `trailing`.
+  `three $5K C's` puts the figure before the letter, so it LOOKS leading and is easily
+  mis-sorted. It is **PER LETTER**: `trailing`.
 
-  The proof is the wheel itself. Under the total reading those 23 calls imply spaces of
-  $233, $267, $167, $833, $1,667 and the like; under the per-letter reading every one
-  is a value that era's wheel documentedly carried. **23 of 23 for per-letter against
-  1 of 23 for total**, checked against `math/data/shared/wheel_spaces.json`. Two agents
-  independently reached the same answer by reconciling against the recaps' own stated
-  round totals.
+  The proof is the wheel itself. Across the 23 measured instances, the total reading
+  implies spaces of $233, $267, $167, $833, $1,667 and the like, while the per-letter
+  reading gives a value that era's wheel documentedly carried every single time —
+  **23 of 23 against 1 of 23**, checked against `math/data/shared/wheel_spaces.json`.
 
   So sort by MEANING, and when the form is ambiguous, ask which reading gives a real
   wheel value:
@@ -170,13 +165,6 @@ about an individual call — only the answer decides.
   The count-first form runs to **4,180 occurrences corpus-wide**, about one in seven
   value-bearing calls and concentrated in S21-S44, so mis-sorting it would put the
   money wrong by a factor of `count` on every one of them.
-
-  Four agents confirmed this independently by reconciling against the recaps' own
-  stated round totals, in both directions. One worked example: a Mystery Round summing
-  `S 650x2 + N 500 + T 800x2 + H 900x2 + R 550x4 - 750 in vowels` gives exactly the
-  stated **$6,650** under the per-letter reading, against $2,650 under the totals
-  reading. Another confirmed the leading direction: a round's leading figures sum
-  exactly to the stated $5,800 solve without multiplying.
 
   **Transcribe the stated figure either way — never multiply at extraction.** But
   downstream MUST apply the right convention per `value_form`, or money is wrong by a
@@ -353,9 +341,9 @@ S27-S38, neither exists from S39.
 
 - A vowel costs a flat **$250** in wheel rounds, **including during an Express run**.
   A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
-  **A vowel that MISSES was still bought, so it still costs $250.** Two agents
-  confirmed this independently — their rounds close to the dollar only with the failed
-  buy charged. Downstream deducting only on `buy_vowel_hit` will under-count.
+  **A vowel that MISSES was still bought, so it still costs $250.** Rounds close to the
+  dollar only with the failed buy charged; deducting only on `buy_vowel_hit`
+  under-counts.
 - **In a Speed-Up, only the SOLVER banks anything.** Other players may call correct
   letters and gain nothing; a stated speed-up figure is the solver's OWN letters at
   the round rate, not every letter revealed. Three independent reconciliations.
@@ -364,9 +352,7 @@ S27-S38, neither exists from S39.
   `buy_vowel_hit` — with `wedge: "FREE PLAY"` recording why. `buy_vowel_hit` means a
   vowel was BOUGHT, and downstream deducts $250 for one; a Free Play vowel cost
   nothing, so tagging it that way invents a charge that never happened, silently,
-  across the whole S27-S38 Free Play era. Four agents split 12-to-3 on this before the
-  rule was written, which is exactly the kind of disagreement that corrupts the money
-  columns. (A Free Play vowel that MISSES is an ordinary `miss` with
+  across the whole S27-S38 Free Play era. (A Free Play vowel that MISSES is an ordinary `miss` with
   `penalty_waived: true` — see RULE 3 Exception 2 — since the turn does not end.)
 - **Y is always a consonant**, valued or not.
 - **Express**: consonants $1,000 each, vowels still $250. A wrong letter is a
@@ -377,8 +363,8 @@ S27-S38, neither exists from S39.
   "went bust" / "oops" / "sorry" is a `bankrupt`.
 - **Any one-peg wedge flanked by BANKRUPTs** — the Million Dollar Wedge, and the
   1990s $10,000 wedge — means a reference to its "left side" / "right side" is a
-  `bankrupt`. Three calibration agents confirmed the $10,000 case arithmetically
-  against the recaps' own BANKRUPT TRASH totals.
+  `bankrupt`. The $10,000 case reconciles arithmetically against the recaps' own
+  BANKRUPT TRASH totals.
 - **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
   same turn.
 
@@ -397,8 +383,7 @@ Every round that was solved MUST end with a `solve` call naming the player:
 `{"player": "Liz", "letter": null, "value": null, "value_form": null, "count": 0,
 "outcome": "solve", "penalty_waived": false}`.
 
-Pilot agents split on whether to emit these at all, which makes the field unusable.
-It is required.
+These are required: a field emitted only sometimes is unusable.
 
 **Who solved a round is primary data, not bookkeeping.** It carries who won each
 round, whether a player solved early or kept spinning, and who therefore controlled

@@ -14,6 +14,7 @@ the agent worked from so a human can.
 import argparse
 import json
 import pathlib
+import re
 from collections import Counter
 
 
@@ -43,6 +44,25 @@ def main():
                 rows.append((path.name, data.get("episode_id"), rnd.get("label"),
                              i, call, rnd.get("note"), call.get("note")))
 
+    # RULE 5 requires corroboration INDEPENDENT of the board for a corrected letter,
+    # because "the board reveals X" is equally true of a letter invented to make
+    # coverage pass. Nothing checked it, and two agents did write board-only notes.
+    # The independent grounds the rule names are a repeat that would have ended the
+    # turn, an occurrence count, or a solve total that reconciles.
+    weak = 0
+    for name, ep, label, i, call, rnote, cnote in rows:
+        if "letter" not in (call.get("inferred") or []):
+            continue
+        note = (cnote or "") + " " + (rnote or "")
+        if not re.search(r"board|revealed|lit\b", note, re.I):
+            continue
+        if not re.search(r"repeat|already called|just called|solve total|occurrence|"
+                         r"pair|trio|quartet|absent from|reconcil", note, re.I):
+            weak += 1
+            print("*** BOARD-ONLY justification for a corrected letter: %s ep %s %s"
+                  % (name, ep, label))
+            print("    %r" % (cnote or rnote or "(no note)"))
+
     for name, ep, label, i, call, rnote, cnote in rows:
         print("%s  ep %s  %s  call #%d" % (name, ep, label, i))
         print("    inferred: %s" % ", ".join(call["inferred"]))
@@ -58,6 +78,9 @@ def main():
     print("inferred fields across the batch: %s"
           % (dict(counts.most_common()) or "none"))
     print("%d call(s) listed" % len(rows))
+    if weak:
+        print("%d corrected letter(s) justified by the BOARD ALONE -- RULE 5 wants "
+              "grounds the board cannot give" % weak)
 
 
 if __name__ == "__main__":
