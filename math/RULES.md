@@ -1,5 +1,25 @@
 # Wheel of Fortune — the actual rules, by era
 
+> ## NO `[SPEC]` CLAIM WITHOUT A SOURCE OR A MEASUREMENT, RECORDED BESIDE IT
+>
+> Every rule in this file that was written from MEMORY has turned out to be wrong.
+> Every rule that was measured has held. Two that reached this file as confident fact
+> and were later disproved:
+>
+> - "each Speed-Up consonant is worth the final spin **plus $1,000**" — true only in the
+>   modern era; 112 measured rates showed the early wheel pays the raw spin.
+> - "a Bankrupt forfeits that round's winnings" as the whole story — it also strips the
+>   Million Dollar Wedge, Wild Card and ½-car plate held from ANY earlier round, which
+>   is why Pat warns about "the rest of the game".
+>
+> Neither was caught by a gate, because the gates check what was CALLED, not what was at
+> STAKE. They were caught by a human noticing. So: **state a rule here only with a cited
+> source or a corpus measurement written next to it**, as the cash-space table, the
+> Speed-Up rates and the Bankrupt table now do. If neither is available, say the question
+> is NOT ESTABLISHED and leave it open — an honest gap is cheap, and a confident wrong
+> rule has twice cost a day.
+
+
 Researched 2026-09-22 from Wikipedia and the Wheel of Fortune History Wiki. This
 exists because the extraction spec had been encoding what agents INFERRED from recap
 prose rather than how the game works, and several "data problems" turned out to be me
