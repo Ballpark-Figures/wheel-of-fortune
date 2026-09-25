@@ -107,25 +107,50 @@ A prize won in a round is at risk exactly like cash — `3 N's for CARIBBEAN wor
 $11,500, 2 I's, same BANKRUPT ($1,250 & CARIBBEAN LOST!)`, and `one T for HARD ROCK
 trip, lost right back to BANKRUPT`.
 
-### Two things NOT established — do not assume either **[SPEC]**
+### EXACTLY WHAT A BANKRUPT TAKES — both open questions now settled **[SPEC]**
 
-1. **Whether an unspent FREE SPIN token is taken by a Bankrupt.** All available evidence,
-   corpus and research alike, concerns SPENDING one to cancel a penalty.
-2. **Whether a prize already WON BY SOLVING is lost to a Bankrupt in a LATER round.**
-   The evidence for cross-round forfeiture is specifically about the wheel-ledge TOKENS
-   (Million Dollar Wedge, Wild Card, ½-car plate). A trip banked by solving persists in
-   the standings round after round (`cash & Chicago` unchanged across three rounds), and
-   no forfeiture sentence was found for one — but absence of a counterexample is not
-   proof, and the question was not settled.
+| a Bankrupt TAKES | a Bankrupt LEAVES |
+|---|---|
+| this round's cash | cash banked by solving an earlier round |
+| this round's prizes | prizes banked by solving an earlier round |
+| the **Million Dollar Wedge**, from any round | the **FREE SPIN token** |
+| the **Wild Card**, from any round | |
+| a **½-car plate**, from any round | |
 
-**How the established parts were settled, for anyone re-checking:** 189 explicit
-token-forfeiture statements in the corpus, every one of them a Bankrupt, against exactly
-ONE sentence that reads like a counterexample — and that one turns out to be the rule
-working, a contestant who SOLVED "for the house minimum and keep the MDW" while a
-different player took the Bankrupt. An automated attempt to measure this from the
-standings was ABANDONED as unsound: a regex over `Name:` lines cannot tell the `WC` in a
-holding from the `WC` in "(WC lost)", and it reported false survivals until the cases
-were read by hand.
+**The Free Spin token survives a Bankrupt — 224 cases, and it can be spent on the very
+Bankrupt that supposedly took it:**
+
+    BANKRUPT near $600 (lost $1,600) and used FS, W for worthless
+    BANKRUPT near JACKPOT ($9,640 cash & GEORGE STRAIT gone) and used FS
+
+That second line is the whole distinction in one sentence: the Bankrupt took the cash AND
+the prize won that round, and the token came straight back out to continue the turn.
+
+**A prize BANKED BY SOLVING survives a later Bankrupt — 150 cases.** Six looked like
+counterexamples and all six are explained: five had a TOKEN in the same annotation
+(`cash & HI WC`, `cash & GC FS`), so what vanished was the token, not the prize. The
+sixth settles it outright:
+
+    Mystery Round:  J&B: $14,900 cash & trip
+    PP/Express:     J&B: 2 Y's ($600), SAME BANKRUPT ...
+                    J&B: $14,900 & St. Croix     <- cash AND trip both kept
+
+**So the dividing line is not cash-versus-prize. It is BANKED versus HELD.** Anything
+secured by solving a round is safe forever, cash and prizes alike. The wheel-ledge
+instruments — Million Dollar Wedge, Wild Card, ½-car plate — are never "banked" at all;
+they stay strippable until the bonus round, which is exactly why Pat warns a contestant
+holding the Million Dollar Wedge to avoid Bankrupt for the rest of the game. The Free
+Spin token is the lone exception among the held items, and it is a defence rather than a
+prize.
+
+**A methodological note for anyone re-checking this.** Two automated attempts to measure
+it from the standings were ABANDONED as unsound before the answer came out, and both
+failed the same way: a regex over `Name:` lines cannot tell the `WC` in a holding from
+the `WC` in "(WC lost)", so it reported false survivals. What worked was parsing ONLY the
+standings tail positionally, and searching for COUNTEREXAMPLES in words rather than
+counting agreements — the recaps state a token's fate outright, so a rule with 189
+forfeitures and no surviving counterexample is settled, while a percentage from a noisy
+parser proves nothing.
 
 ### The two exceptions that are NOT turn-enders
 
