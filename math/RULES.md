@@ -89,9 +89,43 @@ just the round's cash.** Any model treating round money as banked on the way in,
 treating a held Wild Card or Million Dollar Wedge as safe once won, will be wrong about
 every risk decision in the game.
 
-**One thing NOT established.** Whether an unspent FREE SPIN token is taken by a
-Bankrupt. The only corpus evidence concerns SPENDING one to cancel a penalty, and the
-research likewise only describes that use. Do not assume either way.
+### A PRIZE IS NEVER CONVERTED TO CASH **[SPEC]**
+
+A prize is carried as a NAMED ITEM beside a cash figure, never added into it. The
+standings say so **16,858 times**: `$13,143 cash & Amsterdam`, `$27,819 cash & Bali WC`,
+`$12,001 cash & Chicago`. That Amsterdam trip is worth $8,293 and is NOT part of the
+$13,143. A prize therefore has a stated worth and a separate existence, and the two must
+not be summed into one number.
+
+**Caveat for reconciliation:** the recapper is not consistent about this in his ROUND
+figures. Several stated round totals DO fold a prize's value in (`$6,544 cash &
+Jamaica`, where $6,144 of it is the trip), which is why such a round cannot be
+reconciled from the call values and G7 reports it n/a. The STANDINGS keep them separate;
+the round sentences sometimes do not.
+
+A prize won in a round is at risk exactly like cash — `3 N's for CARIBBEAN worth
+$11,500, 2 I's, same BANKRUPT ($1,250 & CARIBBEAN LOST!)`, and `one T for HARD ROCK
+trip, lost right back to BANKRUPT`.
+
+### Two things NOT established — do not assume either **[SPEC]**
+
+1. **Whether an unspent FREE SPIN token is taken by a Bankrupt.** All available evidence,
+   corpus and research alike, concerns SPENDING one to cancel a penalty.
+2. **Whether a prize already WON BY SOLVING is lost to a Bankrupt in a LATER round.**
+   The evidence for cross-round forfeiture is specifically about the wheel-ledge TOKENS
+   (Million Dollar Wedge, Wild Card, ½-car plate). A trip banked by solving persists in
+   the standings round after round (`cash & Chicago` unchanged across three rounds), and
+   no forfeiture sentence was found for one — but absence of a counterexample is not
+   proof, and the question was not settled.
+
+**How the established parts were settled, for anyone re-checking:** 189 explicit
+token-forfeiture statements in the corpus, every one of them a Bankrupt, against exactly
+ONE sentence that reads like a counterexample — and that one turns out to be the rule
+working, a contestant who SOLVED "for the house minimum and keep the MDW" while a
+different player took the Bankrupt. An automated attempt to measure this from the
+standings was ABANDONED as unsound: a regex over `Name:` lines cannot tell the `WC` in a
+holding from the `WC` in "(WC lost)", and it reported false survivals until the cases
+were read by hand.
 
 ### The two exceptions that are NOT turn-enders
 
