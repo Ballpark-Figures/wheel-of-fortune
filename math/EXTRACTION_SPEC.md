@@ -191,8 +191,21 @@ $3,800`, `she banks $4,700`. **Record those figures**, on the round:
 "stated_totals": [{"player": "Kiesha", "amount": 14450, "kind": "solve"}]
 ```
 
-`kind` is `"solve"` (what the solver banked), `"lost"` (what a Bankrupt took) or
-`"round"`. Transcribe the number AS WRITTEN — this is RULE 2, not arithmetic. You are
+`kind` is one of:
+
+| kind | meaning |
+|---|---|
+| `solve` | what the SOLVER banked — the only money anybody keeps from a round |
+| `lost` | what a **Bankrupt** took, immediately and irreversibly |
+| `at_risk` | a running total the recap quotes while the round is still live, typically as `($16,850 at risk)`. **Not** money anyone kept |
+| `round` | any other round figure the recap states and none of the above fits |
+
+**Use `at_risk`, not `round`, for an "at risk" figure.** Nothing in a round is banked
+until someone solves it (see RULES.md), so a contestant who builds a total and then
+merely MISSES loses all of it once another player solves — cash and prizes together.
+Those quoted totals are therefore a *risk* measurement, which is exactly what the
+strategy analysis needs, and folding them in with banked money would make both
+meaningless. Agents used `round` for both before this was written. Transcribe the number AS WRITTEN — this is RULE 2, not arithmetic. You are
 not being asked to reconcile anything; the validator does that, and it is the only
 check on the money at all.
 

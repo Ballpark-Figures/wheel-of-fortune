@@ -465,6 +465,11 @@ def _g7(rnd, extracted, notes):
         who, amount = entry.get("player"), entry.get("amount")
         if who is None or not isinstance(amount, (int, float)):
             continue
+        if entry.get("kind") == "at_risk":
+            # A running total quoted mid-round covers only the calls made SO FAR, and
+            # the recap does not say where in the sequence it was quoted. Checking it
+            # against the player's whole round would fail correct extractions.
+            continue
         got = by_player.get(str(who))
         if got is None:
             continue

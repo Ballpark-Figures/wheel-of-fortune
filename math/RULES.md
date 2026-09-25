@@ -19,6 +19,41 @@ Control passes to the next contestant clockwise when they:
 That is the complete list, and it is what makes the turn-accounting gate valid: a
 handover with none of these recorded means something is missing from the record.
 
+### NOTHING IN A ROUND IS YOURS UNTIL YOU SOLVE IT **[SPEC]**
+
+**This is the single most important fact about the game's risk structure, and it was
+missing from these notes.** Round money and round prizes are not banked as they are
+earned. They sit "at risk" until someone solves, and **only the SOLVER keeps them.** A
+contestant who builds a large round total and then simply MISSES A LETTER loses all of
+it the moment another player solves — cash and prizes alike.
+
+Measured: Andy's own phrase for this is "at risk", and it appears **412 times across 32
+seasons**, always with cash and prizes together:
+
+    $4,200 + TV at risk
+    $11,950 cash & MYRTLE BEACH at risk
+    possibly fatal dud of M ($10,750 at risk)
+
+A worked case, with no Bankrupt anywhere near it:
+
+    Tess: 5 T's ($800) ... CRITICAL DUD OF G      ($16,850 at risk)
+    Kathy: BANKRUPT
+    Jon: N ($600), D (FLAT SCREEN), solve...
+    Jon: $4,099 cash & TV | Tess: ONE CRITICAL DUD | Kathy: $650
+
+Tess missed one letter, Jon solved, and Tess's $16,850 is simply gone. Her closing line
+carries no money at all.
+
+**So a BANKRUPT is not categorically different from a miss in what it costs** — both
+end the turn, and in both cases the round's winnings are lost unless you get back in and
+solve. Bankrupt merely takes the money IMMEDIATELY and irreversibly, where a miss leaves
+it recoverable if control returns to you before anyone solves. Previously BANKED money,
+from rounds you did solve, is never at stake either way.
+
+This is what makes calling a letter a genuine gamble rather than a free roll, and any
+strategy analysis that treats round money as banked on the way in will be wrong about
+every risk decision in the game.
+
 ### The two exceptions that are NOT turn-enders
 
 - **Free Play** (wedge, 2009 to end of S38). Call a consonant, call a free vowel, or
