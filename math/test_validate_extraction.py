@@ -118,5 +118,48 @@ check_is("an unvalued prize wedge makes the round n/a",
 check_is("no stated total, nothing to check",
       g7([money(letter="T", value=900, value_form="leading")], None)[0], None)
 
+
+# --- G8, the state machine --------------------------------------------------------
+# Every other gate checks something WITHIN a round. G8 checks that the state the recap
+# reports follows from the actions recorded -- the gap where two rules about what is at
+# stake sat wrong for days with no gate noticing. The oracle is the standings line,
+# parsed deterministically and never shown to the agent.
+from validate_extraction import _g8  # noqa: E402
+
+
+def stand(**kw):
+    return [{"player": k, "cash": v, "holdings": [], "prize": None}
+            for k, v in kw.items()]
+
+
+_round = {"calls": [
+    {"player": "Ann", "letter": "T", "value": 900, "value_form": "leading",
+     "count": 1, "outcome": "hit"},
+    {"player": "Ann", "letter": "E", "outcome": "buy_vowel_hit", "count": 1},
+    {"player": "Ann", "letter": None, "outcome": "solve", "count": 0},
+]}
+# Solving is the ONLY way banked cash grows: the solver rises by the round, the others
+# do not move at all.
+check_is("solver banks exactly the round, others unchanged",
+         _g8(stand(Ann=1000, Bob=500), stand(Ann=1650, Bob=500), _round, []), True)
+check_is("a non-solver gaining money is a state violation",
+         _g8(stand(Ann=1000, Bob=500), stand(Ann=1650, Bob=900), _round, []), False)
+check_is("the solver gaining the WRONG amount is a violation",
+         _g8(stand(Ann=1000, Bob=500), stand(Ann=9999, Bob=500), _round, []), False)
+# Banked cash must never fall -- nothing takes it, per RULES.md.
+check_is("banked cash falling is a violation",
+         _g8(stand(Ann=1000, Bob=500), stand(Ann=1650, Bob=100), _round, []), False)
+# A standings figure naming a prize may have the prize's VALUE folded in, so it cannot
+# be compared as cash.
+_prized = [{"player": "Ann", "cash": 9000, "holdings": [], "prize": "Maui"}]
+check_is("a prize-carrying standings line is n/a",
+         _g8(_prized, _prized, _round, []), None)
+# Nothing to compare against.
+check_is("no standings, nothing to check", _g8(None, stand(Ann=1), _round, []), None)
+check_is("an unpriced round is n/a",
+         _g8(stand(Ann=0), stand(Ann=500),
+             {"calls": [{"player": "Ann", "letter": "T", "value": None,
+                         "wedge": "GIFT TAG", "count": 1, "outcome": "hit"}]}, []), None)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

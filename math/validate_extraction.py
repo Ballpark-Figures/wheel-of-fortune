@@ -41,6 +41,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import recap_parse as rp  # noqa: E402
+
 # A repeat forfeits the turn in the real game, so it genuinely ENDS a run.
 TERMINAL = {"miss", "bankrupt", "lose_a_turn", "wrong_solve", "solve", "repeat",
             "timeout"}
@@ -377,6 +380,23 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
 
 # Money a call is worth, by `value_form`. The forms mean different things and this is
 # the ONLY place the difference is applied inside the validator.
+def _num(v):
+    """A figure as an int, or None if it is not one.
+
+    Agents overwhelmingly write `value` as a number, but not always -- a stray "$1,600"
+    crashed the whole validator on the first batch it met. Coercing here keeps one
+    malformed call from taking down a run that costs hours.
+    """
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return int(v)
+    try:
+        return int(round(float(str(v).replace("$", "").replace(",", "").strip())))
+    except (TypeError, ValueError):
+        return None
+
+
 def _call_money(c, rate=None):
     """(amount, computable). `computable` is False when the prose leaves it unknown.
 
@@ -403,7 +423,7 @@ def _call_money(c, rate=None):
         return 0, True                       # a consonant miss costs nothing
     if out not in HIT_LIKE:
         return 0, True
-    v, n = c.get("value"), c.get("count")
+    v, n = _num(c.get("value")), _num(c.get("count"))
     if v is None and rate and str(c.get("letter") or "").upper() not in "AEIOU":
         return rate * (n if isinstance(n, int) and n > 0 else 1), True
     if v is None and rate:
@@ -448,7 +468,7 @@ def _g7(rnd, extracted, notes):
     # whose final spin comes mid-way is played first at WHEEL values and then at the
     # rate, so pricing every call at the rate discards the wheel half -- which is what
     # most of the first batch's G7 failures turned out to be, not money problems.
-    rate = extracted.get("speed_up_rate")
+    rate = _num(extracted.get("speed_up_rate"))
     by_player = collections.defaultdict(int)
     computable = True
     for c in extracted.get("calls") or []:
@@ -477,6 +497,82 @@ def _g7(rnd, extracted, notes):
             ok = False
             notes.append("G7 %s: calls total %d but the recap states %d (off by %d)"
                          % (who, got, amount, got - amount))
+    return ok
+
+
+def round_money(extracted):
+    """{player: money earned this round}, or None if the round is not priced.
+
+    Shares `_call_money` with G7 so the two gates cannot drift apart.
+    """
+    rate = _num(extracted.get("speed_up_rate"))
+    out = collections.defaultdict(int)
+    for c in extracted.get("calls") or []:
+        amt, ok = _call_money(c, rate)
+        if not ok:
+            return None
+        if c.get("player"):
+            out[first_name(str(c["player"]))] += amt
+    return out
+
+
+def solver_of(extracted):
+    for c in extracted.get("calls") or []:
+        if c.get("outcome") == "solve" and c.get("player"):
+            return first_name(str(c["player"]))
+    return None
+
+
+def _g8(prev_stand, stand, extracted, notes):
+    """Does the state the recap reports MATCH the actions that led to it?
+
+    G1-G7 all check things WITHIN a round. Nothing checked that the game's running
+    state follows from the calls -- and that is exactly where two rules about what is
+    at stake sat wrong for days without any gate noticing.
+
+    The recaps close most rounds with a standings line, which is the state after that
+    round: what each player has BANKED. It is parsed deterministically and never shown
+    to the extraction agent, so -- like the penalty box -- it is an oracle the agent
+    cannot satisfy by agreeing with itself.
+
+    The invariant, straight from RULES.md: solving is the ONLY way banked cash grows.
+    So between two adjacent rounds the solver's total must rise by exactly that round's
+    money and everyone else's must not move at all.
+
+    Compared as DELTAS, not absolutes, because the standings also carry toss-up money
+    that this pipeline never extracts. Rounds with a toss-up between them are skipped.
+    """
+    if not prev_stand or not stand:
+        return None
+    money = round_money(extracted)
+    if money is None:
+        notes.append("G8 n/a: the round is not fully priced, so the state it should "
+                     "produce is unknown")
+        return None
+    before = {first_name(x["player"]): x["cash"] for x in prev_stand}
+    after = {first_name(x["player"]): x["cash"] for x in stand}
+    # A standings entry naming a PRIZE cannot be compared as cash. The recaps keep
+    # prizes separate in most lines but fold a prize's VALUE into the figure in others
+    # -- one player "banked" $6,534 having called no letters at all, that being the
+    # worth of a Maui package. RULES.md records the inconsistency; here it means n/a.
+    priced = {first_name(x["player"]) for x in stand if x.get("prize")}
+    priced |= {first_name(x["player"]) for x in prev_stand if x.get("prize")}
+    who_solved = solver_of(extracted)
+    ok = True
+    checked = 0
+    for who, now in after.items():
+        if who not in before or who in priced:
+            continue
+        checked += 1
+        delta = now - before[who]
+        want = money.get(who, 0) if who == who_solved else 0
+        if delta != want:
+            ok = False
+            notes.append("G8 %s banked %+d but the calls say %+d" % (who, delta, want))
+    if not checked:
+        notes.append("G8 n/a: every player in these standings carries a prize, whose "
+                     "value the recaps sometimes fold into the cash figure")
+        return None
     return ok
 
 
@@ -527,6 +623,7 @@ def main():
         tasks[t["episode_id"]] = t
 
     pb, pb_pairs = {}, {}
+    stands, round_order = {}, {}
     for line in pathlib.Path(args.structure).open(encoding="utf-8"):
         d = json.loads(line)
         if d["penalty_box"]:
@@ -538,6 +635,17 @@ def main():
             pb_pairs[d["id"]] = {(l.upper(), first_name(pl))
                                  for rec in d["penalty_box"].values()
                                  for l, pl in rec.get("duds", [])}
+        # The standings line is the game's STATE after each round. Parsed here, from
+        # the structure, so the extraction agent never sees it -- an oracle it cannot
+        # satisfy by agreeing with itself, exactly like the penalty box above.
+        stands[d["id"]] = {}
+        order = []
+        for r in d["rounds"]:
+            order.append((r["label"], r["type"]))
+            st = rp.parse_standings(r["body"] or "")
+            if st:
+                stands[d["id"]][r["label"]] = st
+        round_order[d["id"]] = order
 
     res = [p for p in pathlib.Path(args.results).glob("*.json")
            if not p.name.startswith("_")]
@@ -600,6 +708,27 @@ def main():
                         counts["G6_pass"] += 1
                     else:
                         counts["G6_FAIL"] += 1
+            # G8 compares the STATE the recap reports against the actions recorded.
+            # Deltas only, and only between ADJACENT wheel rounds -- a toss-up between
+            # them carries money this pipeline never extracts.
+            ep_stand = stands.get(eid, {})
+            order = [lbl for lbl, _ in round_order.get(eid, [])]
+            types = dict(round_order.get(eid, []))
+            prev_stand = None
+            lbl = er.get("label")
+            if lbl in order:
+                i = order.index(lbl)
+                if i > 0 and types.get(order[i - 1]) in ("wheel", "speed_up"):
+                    prev_stand = ep_stand.get(order[i - 1])
+            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes)
+            if g8 is None:
+                counts["G8_na"] += 1
+            elif g8:
+                counts["G8_pass"] += 1
+                per_agent[agent]["G8_pass"] += 1
+            else:
+                counts["G8_FAIL"] += 1
+                per_agent[agent]["G8_FAIL"] += 1
             g7 = _g7(rnd, er, notes)
             if g7 is None:
                 counts["G7_na"] += 1
@@ -683,7 +812,8 @@ def main():
                      ("G4", "WHO missed matches the penalty box"),
                      ("G5", "player rotation is a consistent cycle"),
                      ("G6", "hit counts match the answer"),
-                     ("G7", "money adds up to the recap's own total")):
+                     ("G7", "money adds up to the recap's own total"),
+                     ("G8", "game STATE follows from the actions")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

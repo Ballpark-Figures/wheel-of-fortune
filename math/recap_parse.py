@@ -164,6 +164,66 @@ def is_board_grid(grid):
     )
 
 
+# The recaps close most rounds with a STANDINGS line -- `M&M: $2,050 / Pauls: $0 /
+# J&B: $14,900 cash & trip` -- which is the game's state after that round: what each
+# player has BANKED, and what they are holding. It is the only cross-round record the
+# recaps keep, and parsing it deterministically (rather than asking an agent) makes it
+# an INDEPENDENT oracle, the way the penalty box already is: a check the extraction
+# cannot satisfy by agreeing with itself.
+#
+# Parsed from the TAIL only. Two earlier attempts scanned the whole body and were
+# abandoned as unsound, because a play-by-play line is also `Name: ...` and a regex
+# cannot tell the `WC` in a holding from the `WC` in "(WC lost)".
+_STAND_RUN = re.compile(
+    r"((?:[A-Z][A-Za-z'&. ]{1,22}:\s*(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34}"
+    r"\s*(?:\||/)\s*){1,3}"
+    r"[A-Z][A-Za-z'&. ]{1,22}:\s*(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34})")
+_STAND_ENTRY = re.compile(
+    r"([A-Z][A-Za-z'&. ]{1,22}):\s*(\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)([^|/\n]{0,34})")
+_HOLDING = re.compile(r"\b(WC|MDW|FS|DP)\b")
+# The first entry in a run can pick up the sentence that precedes it ("They solve it.
+# M&M: $2,050"), so a name is trimmed to the trailing run of name-ish words.
+_NAME_TAIL = re.compile(r"([A-Z][A-Za-z'&.]*(?:\s*&\s*[A-Z][A-Za-z'&.]*)*)\s*$")
+_ZERO = ("NIL", "NADA", "ZIP", "NOTHING")
+
+
+def _money(raw):
+    """`$1K` is a thousand, not one -- the recaps abbreviate constantly."""
+    if raw.upper() in _ZERO:
+        return 0
+    t = raw.replace("$", "").replace(",", "")
+    if t.upper().endswith("K"):
+        return int(round(float(t[:-1]) * 1000))
+    return int(round(float(t)))
+
+
+def parse_standings(body):
+    """[{player, cash, holdings, prize}] after this round, or [] if none is printed.
+
+    `cash` is what the player has BANKED -- solving is the only way it grows. `holdings`
+    are the wheel-ledge instruments they carry; `prize` is a named prize banked earlier.
+    """
+    runs = _STAND_RUN.findall(body or "")
+    if not runs:
+        return []
+    tail = runs[-1]
+    out = []
+    for m in _STAND_ENTRY.finditer(tail):
+        name = _NAME_TAIL.search(m.group(1).strip())
+        if not name:
+            continue
+        note = m.group(3)
+        holdings = sorted(set(_HOLDING.findall(note)))
+        prize = re.search(r"cash\s*&\s*([A-Za-z'][A-Za-z' ]{2,20})", note)
+        label = prize.group(1).strip() if prize else None
+        if label:
+            # "cash & Bali WC" names the prize Bali and a holding, not a prize "Bali WC".
+            label = _HOLDING.sub("", label).strip() or None
+        out.append({"player": name.group(1).strip(), "cash": _money(m.group(2)),
+                    "holdings": holdings, "prize": label})
+    return out
+
+
 def find_board_blocks(text):
     """Board-ish lines, collapsed into one canonical board each.
 
