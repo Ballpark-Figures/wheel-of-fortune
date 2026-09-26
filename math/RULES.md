@@ -109,19 +109,53 @@ just the round's cash.** Any model treating round money as banked on the way in,
 treating a held Wild Card or Million Dollar Wedge as safe once won, will be wrong about
 every risk decision in the game.
 
-### A PRIZE IS NEVER CONVERTED TO CASH **[SPEC]**
+### A PRIZE IS NEVER SPENDABLE, BUT FROM S22 THE RECAPPER'S FIGURE INCLUDES IT **[SPEC]**
 
-A prize is carried as a NAMED ITEM beside a cash figure, never added into it. The
-standings say so **16,858 times**: `$13,143 cash & Amsterdam`, `$27,819 cash & Bali WC`,
-`$12,001 cash & Chicago`. That Amsterdam trip is worth $8,293 and is NOT part of the
-$13,143. A prize therefore has a stated worth and a separate existence, and the two must
-not be summed into one number.
+Two separate questions, and conflating them cost this file a wrong rule for most of
+the project. **What the GAME does** with a prize, and **what the RECAPPER's number
+says** about it, are not the same claim.
 
-**Caveat for reconciliation:** the recapper is not consistent about this in his ROUND
-figures. Several stated round totals DO fold a prize's value in (`$6,544 cash &
-Jamaica`, where $6,144 of it is the trip), which is why such a round cannot be
-reconciled from the call values and G7 reports it n/a. The STANDINGS keep them separate;
-the round sentences sometimes do not.
+**The game rule (sourced, unchanged):** a prize is never converted to cash. It is won
+as a named item, cannot be spent on a vowel, and is settled as merchandise. All 16,858
+`$N cash & <prize>` standings write the prize as a NAMED ITEM beside the figure rather
+than in place of it, and no recap anywhere reports a prize being cashed out.
+
+**The notation rule (MEASURED 2026-09-25, and it is era-dependent):** whether that
+$N INCLUDES the prize's stated worth changed partway through the run.
+`audit_prize_in_standings.py` reconstructs the arithmetic from four numbers the
+recapper himself prints -- the player's previous standings figure, the round figure
+credited to them, the prize's stated `worth $M`, and their new standings figure -- and
+asks which of `new == old + won + worth` (FOLDED) or `new == old + won` (SEPARATE)
+holds. 131 transitions decide it; 117 satisfy neither and are left UNDECIDED rather
+than forced:
+
+| seasons | folded | separate | reading |
+|---|---|---|---|
+| S10-S15 | 15 | 26 | mostly SEPARATE, and mixed within seasons |
+| S19-S21 | 3 | 2 | transitional, too thin to date precisely |
+| **S22-S44** | **103** | **0** | **uniformly FOLDED, no counterexample** |
+
+So for the modern seasons -- roughly 80% of the corpus -- **a standings figure on a
+line carrying a prize name is NOT banked cash.** It is cash plus the prize's worth.
+`Andrea: $13,143 cash & Amsterdam` decomposes as $1,000 carried + $3,850 solved +
+$8,293 Amsterdam, exact.
+
+**Consequence for analysis:** never read a prize-carrying standings figure as money.
+`validate_extraction.py` already excludes those players from G8's cash comparison and
+G7 reports such a round n/a, so no gate is fooled -- but a downstream model that sums
+standings figures into "banked cash" would be wrong by the value of every trip won
+after S22.
+
+**How this file came to assert the opposite.** The superseded rule read "that Amsterdam
+trip is worth $8,293 and is NOT part of the $13,143" -- and $1,000 + $3,850 + $8,293 =
+$13,143 was available on the same screen. What was measured was that the FORM names the
+prize separately (16,858 times); what was claimed was that the FIGURE excludes its
+value. Those are different propositions, and the count belonged only to the first. **A
+cited example is not a measurement: if a claim is arithmetic, do the arithmetic.** The
+sourcing rule at the top of this file demanded a source or a measurement beside the
+claim; a count of a string's occurrences satisfied it in form while settling a different
+question. See also the Speed-Up bonus era, which failed the same way by reading a
+measurement selectively.
 
 A prize won in a round is at risk exactly like cash — `3 N's for CARIBBEAN worth
 $11,500, 2 I's, same BANKRUPT ($1,250 & CARIBBEAN LOST!)`, and `one T for HARD ROCK
@@ -287,6 +321,23 @@ These are different mechanics from different eras and the recaps abbreviate both
   **The rate is per OCCURRENCE, not per call.** Two discriminating cases: "2 L's" for a
   stated $2,600 at $1,300, and "2 N's + D" for $4,800 at $1,600. A per-call reading
   halves both.
+
+  **What to record in `speed_up_rate`: the PER-CONSONANT figure, and most phrasings are
+  one.** Never add the $1,000 yourself — that is a rule, not a transcription. But do not
+  refuse a figure just because the sentence sounds like a spin:
+
+  | the recap writes | record | why |
+  |---|---|---|
+  | "consonants were worth $800 apiece" | 800 | states the rate outright |
+  | "the **$1,500 minimum**" | 1500 | names the minimum CONSONANT value, bonus included |
+  | "a $1,600 Final Spin" / "lands on $1,800" | the figure, **if it is not a cash space for that era** | then it is already a per-consonant rate |
+  | "lands on $600" in S17-S43, and $600 IS an era space | leave UNSET, note the spin | converting needs the bonus rule, which is arithmetic |
+
+  Two agents independently found "the $N minimum" to be the rate, verified by the
+  solver's own consonant count; an earlier version of this file gave that exact phrasing
+  as an example of spin-only wording, which was wrong. The discriminator is whether the
+  figure could be a cash space in that era at all: $1,800 is not an S39 space and
+  $1,300 is not an S19 one, so both are rates.
 
 - Vowels are free.
 - **Play ROTATES after every call, hit or miss** — so the turn-accounting rule above
