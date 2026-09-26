@@ -62,43 +62,63 @@ def first_name(n):
     return re.sub(r"[^a-z]", "", n.split()[-1] if n.startswith("both") else n.split()[0])
 
 
-SUB_MIN_LEN = 4   # a SUBSTITUTION (mark/marc) needs at least this many characters
-INS_MIN_LEN = 5   # an INSERTION or DELETION (hillary/hilary) needs at least this many
+# Letters that spell the SAME sound, so swapping one for the other is a spelling of one
+# name rather than a different name: Mark/Marc, Isabel/Izabel, Steven/Stephen's v/f.
+_SAME_SOUND = [frozenset("ck"), frozenset("iy"), frozenset("sz"), frozenset("fv")]
+MIN_NAME_LEN = 4
+
+
+def _same_sound(a, b):
+    return any({a, b} <= cls for cls in _SAME_SOUND)
 
 
 def _spelling_variant(a, b):
-    """True when a and b differ by one substitution, insertion or deletion, at a
-    length where no two real opponents in this corpus collide.
+    """True when a and b are two spellings of ONE name.
 
-    The two thresholds are MEASURED over 395 extracted episodes, by looking for any
-    pair of DISTINCT players in the same episode that the rule would merge:
-      * substitution at >= 4 -- 0 collisions; 'jim'/'kim' are real opponents at 3
-      * insert/delete at >= 5 -- 0 collisions; 'eric'/'erica' are real opponents at 4
-    Both thresholds together give 0 collisions, and together they resolve the two
-    real cases: 'mark'/'marc' (substitution, 4) and 'hillary'/'hilary' (deletion, 6).
+    A LENGTH threshold is not enough, and assuming it was let a real bug through. The
+    first version of this allowed any single substitution at 4+ characters, validated
+    against the 395 episodes extracted so far, where no two opponents collided. Over
+    the whole 6,284-episode corpus they do: ep 158874 fields **Marc** Rosenthal and
+    **Mary** Daigre as opponents in the same game, and a bare edit-distance rule merges
+    them -- which in an ATTRIBUTION gate means crediting one player's miss to another.
+    That is the exact error G4 exists to catch, so the rule has to be tighter than
+    "close enough".
+
+    Two constructions qualify, both of which change the spelling without changing the
+    name:
+      * a DOUBLED letter added or dropped -- Hillary/Hilary, Robbie/Robie
+      * a substitution between letters that spell the SAME SOUND -- Mark/Marc (c/k)
+    Mary/Marc fails both, because c and y are not the same sound.
     """
+    if a == b or min(len(a), len(b)) < MIN_NAME_LEN:
+        return False
     if len(a) == len(b):
-        return len(a) >= SUB_MIN_LEN and sum(x != y for x, y in zip(a, b)) == 1
+        diff = [(x, y) for x, y in zip(a, b) if x != y]
+        return len(diff) == 1 and _same_sound(*diff[0])
     if abs(len(a) - len(b)) != 1:
         return False
     short, long_ = (a, b) if len(a) < len(b) else (b, a)
-    return (len(short) >= INS_MIN_LEN
-            and any(long_[:i] + long_[i + 1:] == short for i in range(len(long_))))
+    for i in range(len(long_)):
+        if long_[:i] + long_[i + 1:] != short:
+            continue
+        # the dropped character must DOUBLE one of its neighbours
+        c = long_[i]
+        if (i > 0 and long_[i - 1] == c) or (i + 1 < len(long_) and long_[i + 1] == c):
+            return True
+    return False
 
 
 def resolve_name(name, candidates):
     """Match a name from an ORACLE (the penalty box, the standings) to an extracted
-    caller, tolerating one-character spelling drift.
+    caller, tolerating the spelling drift that is not a game fact.
 
-    Two sources of drift, both real here: the recapper writes 'Hillary' in his summary
-    box and 'Hilary' in the prose, and an agent transcribing at speed writes 'Marc'
-    for his 'Mark'. Neither is a game fact, and both were producing gate failures that
-    read as attribution or provenance errors.
+    Two sources of it, both real here: the recapper writes 'Hillary' in his summary box
+    and 'Hilary' in the prose, and ep 156949 switches between 'Mark' and 'Marc' from one
+    ROUND to the next in the prose itself, so even transcribing faithfully yields two
+    spellings for one player.
 
-    Deliberately NARROW, because these are ATTRIBUTION gates and a loose match would
-    hide the errors they exist to catch. Exact match always wins; a variant is accepted
-    only when EXACTLY ONE candidate is that close, so an ambiguous name returns
-    unchanged and the gate still fails.
+    Exact match always wins. A variant is accepted only when EXACTLY ONE candidate
+    qualifies, so an ambiguous name is returned unchanged and the gate still fails.
     """
     if not name or name in candidates:
         return name
