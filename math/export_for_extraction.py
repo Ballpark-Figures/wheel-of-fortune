@@ -127,6 +127,11 @@ def main():
     ap.add_argument("--prose-matches", default=None,
                     help="only episodes whose wheel/speed-up prose matches this regex "
                          "(e.g. 'NULL CYCLE' to target the gapped-ordering case)")
+    ap.add_argument("--episodes", default=None,
+                    help="comma-separated episode ids to include ALWAYS, ahead of the "
+                         "random pick and exempt from every filter. For a REGRESSION "
+                         "trial: name the episodes a previous run got wrong, so the "
+                         "next run re-extracts exactly those.")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
 
@@ -142,8 +147,18 @@ def main():
 
     shas = {}
     pool = []
+    forced_ids = set()
+    if args.episodes:
+        forced_ids = {int(x) for x in re.split(r"[,\s]+", args.episodes.strip()) if x}
+    forced = {}
     for line in SRC.open(encoding="utf-8"):
         d = json.loads(line)
+        # A forced episode bypasses every filter, including --require-penalty-box: it
+        # was named deliberately, so a filter silently dropping it would make the
+        # regression look like it passed.
+        if d["id"] in forced_ids:
+            forced[d["id"]] = d
+            continue
         if args.require_penalty_box and not d["penalty_box"]:
             continue
         if not any(r["type"] == "wheel" for r in d["rounds"]):
@@ -165,7 +180,11 @@ def main():
 
     random.seed(args.seed)
     random.shuffle(pool)
-    picked = pool[: args.n]
+    forced_list = [forced[i] for i in sorted(forced_ids) if i in forced]
+    missing = sorted(forced_ids - set(forced))
+    if missing:
+        print("WARNING: --episodes named ids not in the corpus: %s" % missing)
+    picked = forced_list + pool[: max(0, args.n - len(forced_list))]
 
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -201,6 +220,7 @@ def main():
          "require_penalty_box": args.require_penalty_box,
          "regular_only": args.regular, "complicated_only": args.complicated,
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
+         "forced_episodes": sorted(forced_ids) or None,
          "seed": args.seed, "exported_utc": _now(),
          "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
                     "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),
