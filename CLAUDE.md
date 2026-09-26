@@ -52,19 +52,33 @@ cross-machine history.
   serves a proof-of-work challenge with headless-browser detection, and the Google
   Sites mirror requires a sign-in. Do not defeat either without the user's say-so —
   it's their call, not the agent's. Preferred route is asking the maintainers.
-  - **THE WAYBACK MACHINE IS A DEAD END FOR IT — checked 2026-09-26, do not re-chase.**
-    The archive looks promising and is not: it holds `buyavowel.boards.net` board
-    indexes for every season S1–S43 with snapshots as recent as 2026-09-15, so a CDX
-    query suggests full coverage of exactly the seasons we need. But the forum shows
-    post BODIES only to logged-in members, and the crawler was a guest, so an archived
-    thread page contains navigation and a "Please Login or Register" line and nothing
-    else. Verified on thread 21292 (the May 27 2026 episode recap): **not one of that
-    episode's six puzzle categories appears anywhere in the 89 KB of HTML.** Board
-    indexes do carry thread TITLES, which is why the coverage looks real.
-    - This is also why the bonus compendium worked and this cannot: that one was a
-      public Angelfire page (`fetch_bonus_compendium.py`), with no login anywhere.
-    - What the forum is, for the record: a per-episode DISCUSSION board, not a tabulated
-      compendium. The compendium proper is a separate artefact.
+  - **BUT THE COMPENDIUM ITSELF IS PUBLIC AND ARCHIVED — found 2026-09-26.** It lives
+    at `buyavowel.boards.net/page/compendium<N>`, ONE STATIC PAGE PER SEASON, N = 1..43,
+    plus `compendiumdaytime`, `compendiumintl`, `compendiumau`, `compendiumnz`,
+    `compendiumgb`, `compendiumkids`, `compendiumjunior` and others. These are `/page/`
+    documents, NOT forum threads, and they carry **no login wall**. Wayback has them.
+    - **VERIFIED to contain the CROSSWORD word sets**, which is the thing the 318
+      gridless crossword rounds need. `compendium43` (snapshot 20250917173006) row for
+      9/9/25 #8207 R1 reads `SWEATE R S SKEL E TON S R OB E TIE S` / `In My Closet` —
+      the grid serialised, decoding to SWEATERS / SKELETONS / ROBE / TIES, and matching
+      our own gridless round for that date by category.
+    - Columns are PUZZLE, CATEGORY, DATE (`9/9/25`), EP# (`#8207`), ROUND. ROUND is a
+      code: `T1`-`T5` toss-ups, `R1`-`R4` wheel rounds, `BR` bonus. "Crossword" appears
+      in the page NAV as a filter, not as a row value, so a crossword round is just
+      whichever `R<n>` it was — identify it by the CATEGORY and the serialised spacing.
+    - **CAVEAT, and it decides how useful this is: each season page is archived at only
+      a few timestamps, and a snapshot taken mid-season holds only the episodes aired so
+      far.** `compendium43`'s is 2025-09-17, i.e. two weeks into S43, so it has S43's
+      first handful of episodes and nothing later. Before relying on this, list the
+      snapshots per season page and check the LATEST one covers the season's end.
+  - **The FORUM half of the site is a dead end, and that is what misled me first.**
+    Post bodies are visible only to logged-in members and the crawler was a guest, so an
+    archived thread page is navigation plus "Welcome Guest. Please Login or Register."
+    Verified on thread 21292 (the May 27 2026 recap): not one of that episode's six
+    puzzle categories appears in the 89 KB of HTML. Board indexes do carry thread
+    TITLES, which is exactly why they look like coverage. **I recorded "Wayback is a
+    dead end" on that basis and it was wrong** — I had tested a thread and generalised
+    to the whole domain without checking `/page/`, which is where the data actually is.
 - **Every puzzle passes a completeness GATE before it counts** (`recap_parse.gate`):
   the parsed letter calls, applied to the answer, must exactly reproduce the board
   state the recap printed, and must agree with the penalty box. A puzzle that fails
