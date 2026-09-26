@@ -125,10 +125,18 @@ def tables(content):
 # --- board states ----------------------------------------------------------------
 # Text form: "F A N T A S T I C" / "_ _ E A S E" with " / " between words.
 _BOARD_LINE = re.compile(r"^[A-Z0-9_'&@$#%.,!?:;–—/()\- ]+$")
+# A CROSSWORD grid is sometimes printed with one bullet per word:
+#     • H O T _ A _ E S
+#     • I _
+# The bullet is not part of the puzzle, and leaving it in made the line fail
+# `_BOARD_LINE` so the whole grid was invisible -- ep 71006's round read as gridless
+# while its grid sat in the prose. Only 4 rounds in the corpus do this, but a grid we
+# already have is worth more than one we would have to source elsewhere.
+_BOARD_BULLET = re.compile(r"^\s*[•▪◦·]\s*")
 
 
 def looks_like_board_line(line):
-    s = line.strip()
+    s = _BOARD_BULLET.sub("", line.strip())
     if len(s) < 3 or not _BOARD_LINE.match(s):
         return False
     toks = s.split()
@@ -162,7 +170,10 @@ def board_from_text(lines):
     """Join spaced-out board lines into canonical 'WORD WORD' form."""
     words, cur = [], []
     for line in lines:
-        for tok in line.strip().split():
+        # A crossword grid's per-word bullet is not part of the puzzle. It must be
+        # dropped HERE as well as in looks_like_board_line, or it lands inside the
+        # canonical board string as a glyph.
+        for tok in _BOARD_BULLET.sub("", line.strip()).split():
             if tok == "/":
                 if cur:
                     words.append("".join(cur))
@@ -515,10 +526,27 @@ _LEADING_WORD = re.compile(r"(?<![A-Za-z])([IA])\s+(?:\([^)]{0,20}\)\s+)?(?=[A-Z
 # Found by ENUMERATING the corpus rather than guessing: every phrase that introduces a
 # dated puzzle. The first pass covered only "Classic Bonus Puzzle" and missed "Bonus
 # Puzzle Flashback", which is the MOST common of the four at 73 occurrences.
+# The SPONSOR-NAMED home-viewer puzzles belong here too, and did not use to. They are
+# printed after a round's standings, played by nobody on stage, and their BOARD was
+# landing in the host round: ep 148525's Crossword round had exactly ONE board,
+# `G__AT TA_T_ H_A_T H_A_THY`, which is the Honey Nut Cheerios puzzle. That is worse
+# than having no board, because a gridless round then looks grid-verified and G1 would
+# fail it against letters it never held.
+#
+# Deliberately NOT generalised to "<words> Puzzle": `Prize Puzzle` and `Cashpot Puzzle`
+# are REAL rounds actually played, so the keyword has to be one only the home-viewer
+# puzzles use.
 _TRAILING_FILLER = re.compile(
     r"(Bonus Puzzle Flashback|Classic Bonus Puzzle|Puzzle of the Week"
     r"|Retro Clip|WHEEL Memory of the Week|BR Blast From The Past"
-    r"|Blast From The Past \(\d{4}\))", re.I)
+    r"|Blast From The Past \(\d{4}\)"
+    # ANCHORED to a line start. Unanchored, and with re.I in force, the optional
+    # sponsor-prefix words match lowercase too and creep BACKWARDS over the preceding
+    # sentence -- "x. SH Sweepstakes Puzzle" cut from position 0 and took the round's
+    # last words with it. These headers always begin a line, so `^` both fixes that and
+    # is a truer description of the form.
+    r"|^(?:[A-Z][\w'&\-]*\s+){0,3}(?:Sweepstakes|Promotional|MMS)\s+Puzzle"
+    r"|^(?:Honey Nut Cheerios|V8 Special)\s+Puzzle)", re.I | re.M)
 
 
 def strip_trailing_filler(body):

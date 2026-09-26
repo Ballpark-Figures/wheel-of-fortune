@@ -80,7 +80,12 @@ def structure(post):
 
     rounds = []
     for r in rp.split_rounds(text):
-        boards = rp.find_board_blocks(r["body"])
+        # Boards are read from the body with any trailing HOME-VIEWER puzzle removed.
+        # Those are printed after the round's standings and played by nobody on stage, so
+        # their board is not this round's -- and attaching it is worse than having none,
+        # since a gridless round then looks grid-verified. The full body is kept as-is on
+        # the record, for fidelity and because an agent should see the context.
+        boards = rp.find_board_blocks(rp.strip_trailing_filler(r["body"]))
         rounds.append({
             "label": r["label"],
             "type": r["type"],

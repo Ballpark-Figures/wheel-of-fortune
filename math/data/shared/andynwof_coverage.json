@@ -20,7 +20,7 @@
     "speed_up": 5764,
     "puzzler": 7
   },
-  "board_states_total": 64178,
+  "board_states_total": 63861,
   "by_season": {
     "10": {
       "recaps": 129,
@@ -142,7 +142,7 @@
     "30": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1597
+      "rounds_with_boards": 1596
     },
     "31": {
       "recaps": 195,
@@ -152,7 +152,7 @@
     "32": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1599
+      "rounds_with_boards": 1598
     },
     "33": {
       "recaps": 195,
@@ -162,7 +162,7 @@
     "34": {
       "recaps": 199,
       "with_rounds": 199,
-      "rounds_with_boards": 1576
+      "rounds_with_boards": 1570
     },
     "35": {
       "recaps": 195,
@@ -177,12 +177,12 @@
     "37": {
       "recaps": 167,
       "with_rounds": 167,
-      "rounds_with_boards": 1296
+      "rounds_with_boards": 1297
     },
     "38": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1558
+      "rounds_with_boards": 1559
     },
     "39": {
       "recaps": 195,
@@ -200,7 +200,7 @@
       "recaps": 195,
       "with_penalty_box": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1534
+      "rounds_with_boards": 1533
     },
     "42": {
       "recaps": 195,
@@ -224,7 +224,7 @@
       "recaps": 32,
       "with_rounds": 17,
       "with_penalty_box": 1,
-      "rounds_with_boards": 108
+      "rounds_with_boards": 109
     }
   }
 }
