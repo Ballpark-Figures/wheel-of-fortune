@@ -52,6 +52,19 @@ cross-machine history.
   serves a proof-of-work challenge with headless-browser detection, and the Google
   Sites mirror requires a sign-in. Do not defeat either without the user's say-so —
   it's their call, not the agent's. Preferred route is asking the maintainers.
+  - **THE WAYBACK MACHINE IS A DEAD END FOR IT — checked 2026-09-26, do not re-chase.**
+    The archive looks promising and is not: it holds `buyavowel.boards.net` board
+    indexes for every season S1–S43 with snapshots as recent as 2026-09-15, so a CDX
+    query suggests full coverage of exactly the seasons we need. But the forum shows
+    post BODIES only to logged-in members, and the crawler was a guest, so an archived
+    thread page contains navigation and a "Please Login or Register" line and nothing
+    else. Verified on thread 21292 (the May 27 2026 episode recap): **not one of that
+    episode's six puzzle categories appears anywhere in the 89 KB of HTML.** Board
+    indexes do carry thread TITLES, which is why the coverage looks real.
+    - This is also why the bonus compendium worked and this cannot: that one was a
+      public Angelfire page (`fetch_bonus_compendium.py`), with no login anywhere.
+    - What the forum is, for the record: a per-episode DISCUSSION board, not a tabulated
+      compendium. The compendium proper is a separate artefact.
 - **Every puzzle passes a completeness GATE before it counts** (`recap_parse.gate`):
   the parsed letter calls, applied to the answer, must exactly reproduce the board
   state the recap printed, and must agree with the penalty box. A puzzle that fails
