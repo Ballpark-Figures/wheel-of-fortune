@@ -48,8 +48,8 @@ Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"
 gives no `known_answer` (see RULE 5) — and `"crossword_words"`, the word SET of a
 Crossword round when the prose names it (RULE 5), and `"stated_totals"`, the
 round-money figures the recap itself states (RULE 1). Each CALL may carry
-`"inferred"`, `"wedge"`, `"token_used"`, `"phase"` (only `"speed_up"`, on a wheel round
-that contains the speed-up) and `"note"`.
+`"inferred"`, `"wedge"`, `"token_used"`, `"phase"` (`"wheel"` or `"speed_up"`, in a
+round that contains BOTH) and `"note"`.
 
 ## RULE 0 — say how certain the ORDER is
 
@@ -250,33 +250,48 @@ bucket, which is exactly the population RULE 1's miss-rate statistics are drawn 
 Round-level facts belong in round-level fields, and four agents have now asked for
 somewhere to put this one.
 
-**A WHEEL round can CONTAIN the speed-up, and then every call after the transition
-needs `"phase": "speed_up"`.** When a puzzle runs out of time it is finished in
-speed-up mode under the SAME heading, so one round holds two phases priced two
-different ways:
+**ONE ROUND CAN HOLD BOTH A WHEEL PHASE AND A SPEED-UP PHASE, and `phase` says which
+half each call is in. This is keyed off the PROSE, NOT off the round's `type`.** When a
+puzzle runs out of time it is finished in speed-up mode under the SAME heading, so one
+round holds two phases priced two different ways:
 
 > Marc landed on $10K...but B stood for bad. ... **The board for S-U mode...**
 > Consonants were worth $5K apiece! / Erica: F (DUD) / Marc: two G's
 
 Keep it as ONE round -- do not invent a second label, and do not split it; the source
-presents one puzzle and turn accounting works straight through. Set the round's
-`speed_up_rate` as usual, then mark each call from the transition sentence onward:
+presents one puzzle and turn accounting works straight through.
+
+**Mark the half the round's `type` gets WRONG, because that is the half that loses
+data.** An unmarked call is read as whatever the round's type implies, so:
+
+| the task file types the round | mark these calls | what happens if you do not |
+|---|---|---|
+| `wheel` (247 rounds) | every call from the transition on, `"phase": "speed_up"` | its speed-up calls are priced as spins, **inventing** a wheel space |
+| `speed_up` (79 rounds) | every call BEFORE the transition, `"phase": "wheel"` | its wheel calls are treated as spinless, **losing** a real spin the prose states (`$300 T`, `landed on $10K`) |
+
+Marking both halves explicitly is always correct and never wrong, so when in doubt mark
+every call. Set the round's `speed_up_rate` as usual either way.
 
     {"player": "Erica", "letter": "F", "value": null, "value_form": null, "count": 0,
      "outcome": "miss", "penalty_waived": false, "phase": "speed_up"}
 
-Omit `phase` entirely on wheel-phase calls. The transition is signposted by
-`The board for S-U mode`, `S-U mode`, or `Consonants were worth $N apiece` -- measured
-at **225 rounds, in every season from S10 to S38**, so this is routine rather than
-exotic.
+**The transition wording.** `The board for S-U mode`, `S-U mode`, `S-U time`,
+`shifted into S-U`, or `the remaining/leftover/last consonants were worth $N`. Careful:
+a bare `Consonants were worth $N apiece` is what EVERY ordinary speed-up says -- 2,456
+of them -- so inside a round already typed `speed_up` it states the RATE and signals no
+transition at all. It only implies one in a round typed `wheel`, which has no business
+stating a per-consonant rate.
 
 **Why this field is necessary and cannot be derived.** A speed-up call involves NO
 spin, and these calls normally carry no `value` at all (the rate is round-level, per
 the rule above) -- so nothing in the remaining fields distinguishes one from an
-unpriced wheel call. Without `phase` the pipeline reports a spin that never happened
-and attaches a wheel space to it, which invents a number rather than merely losing
-one. The `wedge`/`value`/`count` fields stay exactly as they would be otherwise;
-`phase` only says which half of the round the call belongs to.
+unpriced wheel call. The `wedge`/`value`/`count` fields stay exactly as they would be
+otherwise; `phase` only says which half of the round the call belongs to.
+
+**A useful check the recaps often give you for free:** a two-phase round usually prints
+the board AT the transition, and that board shows exactly the WHEEL-phase hits. Three
+agents verified their phase boundary this way independently -- if a letter you put in
+the speed-up half is already lit on the transition board, the boundary is too early.
 
 A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
 value: `solve` calls always get `value: null`.
@@ -444,32 +459,62 @@ the next round. A failed attempt is a `wrong_solve` call the same way, including
 speed-up rounds. Record both; they are among the most valuable things this pass
 produces.
 
-### `FLUNKED OUT` / `BOMBED OUT` NAMING A LETTER IS A DUD CALL, NOT A `wrong_solve`
+### A BLUNDER VERB AND A LETTER: THREE OUTCOMES, AND THE DEFAULT IS A `miss`
 
-**If the sentence names a LETTER, it is a `miss` call with that letter, and the letter
-MUST be recorded.** These verbs describe a player calling a letter that wrecks the word
-they were reading, so the recapper writes the blunder and the letter together:
+`FLUNKED OUT`, `BOMBED OUT`, `STRUCK OUT`, `WASHED OUT`, `CRAPPED OUT`. Measured over
+788 occurrences, **94.2% name a letter that was actually CALLED**, so the default
+reading is a `miss` carrying that letter. Of the 94 that sit in an episode with a
+penalty box, the named letter is in the box's own DUDS list **85.1%** of the time,
+against one case the box logs as a missolve -- the independent oracle agrees.
+
+**Why the letter matters more than the label.** Filing one of these as a `wrong_solve`
+sets `letter` to null, which does not mislabel the miss, it DELETES it. The miss ledger
+is the most important thing this pass produces, so this is the costliest single error
+available here. But the opposite error is just as bad: inventing a miss that never
+happened corrupts the same ledger. Hence three cases, not two.
+
+**1. The letter was CALLED -> one `miss` with that letter.** The framings vary a lot;
+these are all the same thing:
 
 | prose | record |
 |---|---|
-| `FLUNKED OUT WITH P on $3,500` | `{"letter": "P", "outcome": "miss"}` -- `$3,500` is the spin |
-| `BOMBED OUT with D on $400- DALMY?!` | `{"letter": "D", "outcome": "miss"}` -- `DALMY` is the word it wrecked, not a solve |
+| `FLUNKED OUT WITH P on $3,500` | `miss` on `P` -- `$3,500` is the spin |
+| `BOMBED OUT with D on $400- DALMY?!` | `miss` on `D` -- `DALMY` is the word it wrecked |
+| `BOMBED OUT on the very next pick of M` | `miss` on `M` |
+| `BOMBED OUT BIG TIME with a purchase of U` | `miss` on `U` -- a bought VOWEL that missed, still charged $250 |
+| `BOMBED OUT w/ a FOOLISH DUD OF J` | `miss` on `J` |
+| `FLUNKED OUT thinking the last consonant was an H` | `miss` on `H` |
+| `BOMBED OUT thinking the last remaining consonant is M` | `miss` on `M` |
 | `struck out w/ R and M, respectively` | TWO `miss` calls, one per player, in rotation order |
-| `FLUNKED OUT thinking the last consonant was an H` | `{"letter": "H", "outcome": "miss"}` |
-| `BOMBED OUT` with **no letter anywhere in the sentence** | a genuine `wrong_solve`, `letter` null |
 
-Measured over 849 occurrences of these verbs: **80.2% name a letter.** Of the 94 that
-sit in an episode with a penalty box, the named letter appears in the box's own DUDS
-list **85.1%** of the time, against ONE case the box logs as a missolve instead -- so
-the independent oracle agrees this is a letter call.
+The pattern to read for is a letter introduced by `with` / `w/` / `on` / `of`, or named
+as what a `letter`/`consonant`/`vowel` `was`/`is`. A word shouted afterwards
+(`DALMY?!`, `COMES, sir?!`) is the recapper mocking what the letter produced.
 
-**Why this earns a rule of its own.** The verbs sound like a failed solve, and filing
-one as `wrong_solve` sets `letter` to null -- which does not merely mislabel the call,
-it DELETES the miss. The miss ledger is the most important thing this pass produces,
-so a plausible-looking `wrong_solve` is the costliest single error available here. A
-word in the sentence (`DALMY?!`, `COMES, sir?!`) is the recapper mocking what the
-letter produced; it is not evidence of a solve attempt. `on $N` beside the letter is
-the spin, which only a letter call has.
+**2. A correct letter, THEN a quoted wrong answer -> TWO calls: a `hit` AND a
+`wrong_solve`.** A hit buys ~3 seconds to answer, so one sentence can hold both events:
+
+> `Jennifer: G (she's way off w/ SINGER- & SWINGER-FUN)`
+> -> `hit` on `G`, then `wrong_solve` with `letter: null`
+
+Collapsing this into one call deletes a real HIT. The tell is that the letter is
+correct and a whole ANSWER is quoted; three such hits were nearly lost in one round.
+
+**3. A COUNTERFACTUAL -> no call for that letter at all.** `would've`, `could've`,
+`almost`, `nearly`, `was about to`: the letter was never called, and the sentence
+usually states the real turn-ender outright.
+
+> `he takes too much time picking the very last letter (he would've BOMBED OUT w/ V)`
+> -> `timeout`, `letter: null`. **No `V` miss.** `V` was never said.
+
+Rare -- exactly ONE case in the corpus -- but it is here because it fails in the
+direction that INVENTS a miss, and one invented miss is worse than a missing rule.
+
+**What is NOT in scope.** The trigger is the verbs listed above. `BUGGED OUT` in
+`BUGGED OUT is slang according to Marc, but the problem was the B was no good` is the
+player's wrong ANSWER, which merely ends in "OUT" -- a `wrong_solve`, and the `B` there
+belongs to a different call earlier in the round. Likewise `she left out the Y in her
+answer` describes what was missing from a spoken guess, not a letter called.
 
 ### Recapper shorthand that is NOT a wedge and NOT a value
 
