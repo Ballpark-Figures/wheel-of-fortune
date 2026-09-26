@@ -62,6 +62,50 @@ def first_name(n):
     return re.sub(r"[^a-z]", "", n.split()[-1] if n.startswith("both") else n.split()[0])
 
 
+SUB_MIN_LEN = 4   # a SUBSTITUTION (mark/marc) needs at least this many characters
+INS_MIN_LEN = 5   # an INSERTION or DELETION (hillary/hilary) needs at least this many
+
+
+def _spelling_variant(a, b):
+    """True when a and b differ by one substitution, insertion or deletion, at a
+    length where no two real opponents in this corpus collide.
+
+    The two thresholds are MEASURED over 395 extracted episodes, by looking for any
+    pair of DISTINCT players in the same episode that the rule would merge:
+      * substitution at >= 4 -- 0 collisions; 'jim'/'kim' are real opponents at 3
+      * insert/delete at >= 5 -- 0 collisions; 'eric'/'erica' are real opponents at 4
+    Both thresholds together give 0 collisions, and together they resolve the two
+    real cases: 'mark'/'marc' (substitution, 4) and 'hillary'/'hilary' (deletion, 6).
+    """
+    if len(a) == len(b):
+        return len(a) >= SUB_MIN_LEN and sum(x != y for x, y in zip(a, b)) == 1
+    if abs(len(a) - len(b)) != 1:
+        return False
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    return (len(short) >= INS_MIN_LEN
+            and any(long_[:i] + long_[i + 1:] == short for i in range(len(long_))))
+
+
+def resolve_name(name, candidates):
+    """Match a name from an ORACLE (the penalty box, the standings) to an extracted
+    caller, tolerating one-character spelling drift.
+
+    Two sources of drift, both real here: the recapper writes 'Hillary' in his summary
+    box and 'Hilary' in the prose, and an agent transcribing at speed writes 'Marc'
+    for his 'Mark'. Neither is a game fact, and both were producing gate failures that
+    read as attribution or provenance errors.
+
+    Deliberately NARROW, because these are ATTRIBUTION gates and a loose match would
+    hide the errors they exist to catch. Exact match always wins; a variant is accepted
+    only when EXACTLY ONE candidate is that close, so an ambiguous name returns
+    unchanged and the gate still fails.
+    """
+    if not name or name in candidates:
+        return name
+    close = [c for c in candidates if c and _spelling_variant(name, c)]
+    return close[0] if len(close) == 1 else name
+
+
 def letters(s):
     return set(re.findall(r"[A-Z]", (s or "").upper()))
 
@@ -585,7 +629,10 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False):
         if not want:
             continue
         checked += 1
-        who = first_name(entry["player"])
+        # The standings and the prose can spell the same player differently, and an
+        # agent transcribes the prose -- ep 156949's standings say "Mark" where the
+        # extraction says "Marc", which read as a dropped Wild Card acquisition.
+        who = resolve_name(first_name(entry["player"]), set(acquired))
         missing = want - acquired.get(who, set())
         if missing:
             unexplained.append((entry["player"], sorted(missing)))
@@ -769,7 +816,21 @@ def main():
         ep_discarded = any(x.get("label") not in _labels for x in r.get("rounds", []))
         for rnd, er, carried in walk_rounds(task, r):
             if not rnd:
+                # SILENT DATA LOSS if left as a bare counter. The agent extracted a
+                # round the task file has no slot for, so every call in it is dropped
+                # -- 18 of them in ep 21949, whose 'Crossword/Mystery Round' header the
+                # slicer did not recognise. Nothing else fires, because no gate can
+                # check a round that never arrives. So it is reported as a FAILURE with
+                # the label, which is what makes it findable in a 6,377-episode run.
                 counts["round_label_not_found"] += 1
+                failures.append({
+                    "file": p.name, "episode": eid, "round": er.get("label"),
+                    "notes": ["DISCARDED ROUND: the task file has no round labelled %r, "
+                              "so its %d calls are lost. Usually the slicer missed the "
+                              "header -- run audit_missed_rounds.py, add the pattern to "
+                              "recap_parse.ROUND_PATTERNS, rebuild the structure and "
+                              "re-export."
+                              % (er.get("label"), len(er.get("calls") or []))]})
                 continue
             counts["rounds"] += 1
             counts["ord_" + str(er.get("ordering") or "unset")] += 1
@@ -881,7 +942,9 @@ def main():
 
         if eid in pb_pairs and not any(x.get("unclear") for x in r.get("rounds", [])):
             # G4: every penalty-box (letter, player) record must be reproduced.
+            callers = {who for _, who in all_miss_pairs}
             for pair in pb_pairs[eid]:
+                pair = (pair[0], resolve_name(pair[1], callers))
                 if pair in all_miss_pairs:
                     counts["G4_pass"] += 1
                     per_agent[agent]["G4_pass"] += 1

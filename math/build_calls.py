@@ -107,7 +107,7 @@ def wheel_spaces(season):
     return None
 
 
-def spin_info(call, round_type, season=None):
+def spin_info(call, round_type, season=None, speed_up_rate=None):
     """(spun, landed_on) -- what the wheel showed for this call.
 
     `landed_on` is the single uniform answer to "what was on that spin": a cash
@@ -122,6 +122,38 @@ def spin_info(call, round_type, season=None):
         return False, ""          # a token spend uses no spin
     if round_type == "speed_up":
         return False, ""          # one final spin for the round, not per call
+    # A WHEEL round can CONTAIN the speed-up, because the same puzzle ran out of time
+    # and was finished in speed-up mode -- the recapper writes both phases under one
+    # heading ("The board for S-U mode..."), so the parser correctly produces one
+    # round typed `wheel`. Measured: 225 such rounds, every season S10-S38.
+    #
+    # Those speed-up calls involved NO spin, so pricing them as one would invent a
+    # space the wheel never showed -- the same class of error as the leading/trailing
+    # confusion above, and worse, because it fabricates a spin rather than mis-scaling
+    # one. The round's own stated `speed_up_rate` identifies them: a call paying
+    # exactly that rate per letter is a speed-up call.
+    #
+    # Deliberately one-sided. A wheel-phase call that happens to be worth exactly the
+    # speed-up rate is suppressed too, which loses a landed_on we could have had. That
+    # is the safe direction: a missing value is honest, an invented spin is not.
+    # The AUTHORITATIVE signal is the call's own `phase`, which the agent sets on every
+    # call after the transition sentence. Nothing else in the schema can recover it:
+    # these calls usually carry NO value at all (the rate lives on the round), so they
+    # are indistinguishable from an unpriced wheel call by their fields alone.
+    if (call.get("phase") or "").strip().lower() in ("speed_up", "speed-up", "su"):
+        return False, ""
+    # Fallback for a round where `phase` was not set but a call states a figure equal
+    # to the round's speed-up rate. One-sided on purpose: it can only SUPPRESS a
+    # landed_on, never invent one, so a wheel call coincidentally worth the rate costs
+    # us a value rather than fabricating a spin.
+    if speed_up_rate:
+        per_letter = call.get("value")
+        n = call.get("count")
+        if (per_letter is not None and call.get("value_form") in ("leading", "earned")
+                and isinstance(n, int) and n > 1 and per_letter % n == 0):
+            per_letter = per_letter // n
+        if per_letter == speed_up_rate:
+            return False, ""
     if out == "bankrupt":
         return True, "BANKRUPT"
     if out == "lose_a_turn":
@@ -222,7 +254,8 @@ def main():
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
                 for i, c in enumerate(er.get("calls") or []):
-                    spun, landed = spin_info(c, rtype, t.get("season"))
+                    spun, landed = spin_info(c, rtype, t.get("season"),
+                                             er.get("speed_up_rate"))
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]

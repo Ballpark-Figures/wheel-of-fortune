@@ -33,6 +33,12 @@ agents do get killed mid-run and a written file survives.
 `hit`, `miss`, `bankrupt`, `lose_a_turn`, `solve`, `wrong_solve`, `repeat`,
 `buy_vowel_hit`, `timeout`, `gap`.
 
+**`count` on a `repeat` is 0.** The letter is in the answer, so the literal
+"true occurrence count" reading would say 2 or 3 — but a repeat reveals nothing and earns
+nothing, and a nonzero count beside a `trailing` figure makes downstream multiply out
+money that was never paid. Put the letter's real count in a `note` if it is interesting.
+Two agents chose 0 and both asked for this ruling.
+
 `timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
 the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
@@ -42,7 +48,8 @@ Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"
 gives no `known_answer` (see RULE 5) — and `"crossword_words"`, the word SET of a
 Crossword round when the prose names it (RULE 5), and `"stated_totals"`, the
 round-money figures the recap itself states (RULE 1). Each CALL may carry
-`"inferred"`, `"wedge"`, `"token_used"` and `"note"`.
+`"inferred"`, `"wedge"`, `"token_used"`, `"phase"` (only `"speed_up"`, on a wheel round
+that contains the speed-up) and `"note"`.
 
 ## RULE 0 — say how certain the ORDER is
 
@@ -211,6 +218,17 @@ calls), and a Free Play vowel charged $250 it never cost. Both were found only b
 an agent reconciled a round by hand and mentioned it in a note. Recording the figure
 turns that lucky catch into a gate.
 
+**Only money somebody actually HELD goes in `stated_totals`.** Two shapes recur and
+neither belongs there, because the validator will try to reconcile them against the calls
+and report a defect that is not one:
+
+- **A counterfactual** — "could've had $11,250 *had she hopped on*". Nobody held it.
+- **A pot, not a player's money** — `UNCLAIMED JACKPOT: $9,550`, `JACKPOT STOPPED AT:
+  $10,900`. It has no owner, and a Jackpot a player DID win is already their `solve`.
+
+Put either in the round `note`; both are worth having, neither is a round total. (Agents
+filed these under `round` with a `null` player and flagged them for a ruling — this is it.)
+
 **When the round cannot be reconciled, that is fine and expected.** A prize, gift tag,
 Jackpot, Wild Card or Top Dollar pays an amount the recap never writes, so a round
 containing one is reported n/a rather than failed. Record `stated_totals` anyway —
@@ -231,6 +249,34 @@ rather than computed — defensible, but it added ~18 guaranteed hits to the `tr
 bucket, which is exactly the population RULE 1's miss-rate statistics are drawn from.
 Round-level facts belong in round-level fields, and four agents have now asked for
 somewhere to put this one.
+
+**A WHEEL round can CONTAIN the speed-up, and then every call after the transition
+needs `"phase": "speed_up"`.** When a puzzle runs out of time it is finished in
+speed-up mode under the SAME heading, so one round holds two phases priced two
+different ways:
+
+> Marc landed on $10K...but B stood for bad. ... **The board for S-U mode...**
+> Consonants were worth $5K apiece! / Erica: F (DUD) / Marc: two G's
+
+Keep it as ONE round -- do not invent a second label, and do not split it; the source
+presents one puzzle and turn accounting works straight through. Set the round's
+`speed_up_rate` as usual, then mark each call from the transition sentence onward:
+
+    {"player": "Erica", "letter": "F", "value": null, "value_form": null, "count": 0,
+     "outcome": "miss", "penalty_waived": false, "phase": "speed_up"}
+
+Omit `phase` entirely on wheel-phase calls. The transition is signposted by
+`The board for S-U mode`, `S-U mode`, or `Consonants were worth $N apiece` -- measured
+at **225 rounds, in every season from S10 to S38**, so this is routine rather than
+exotic.
+
+**Why this field is necessary and cannot be derived.** A speed-up call involves NO
+spin, and these calls normally carry no `value` at all (the rate is round-level, per
+the rule above) -- so nothing in the remaining fields distinguishes one from an
+unpriced wheel call. Without `phase` the pipeline reports a spin that never happened
+and attaches a wheel space to it, which invents a number rather than merely losing
+one. The `wedge`/`value`/`count` fields stay exactly as they would be otherwise;
+`phase` only says which half of the round the call belongs to.
 
 A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
 value: `solve` calls always get `value: null`.
@@ -398,6 +444,33 @@ the next round. A failed attempt is a `wrong_solve` call the same way, including
 speed-up rounds. Record both; they are among the most valuable things this pass
 produces.
 
+### `FLUNKED OUT` / `BOMBED OUT` NAMING A LETTER IS A DUD CALL, NOT A `wrong_solve`
+
+**If the sentence names a LETTER, it is a `miss` call with that letter, and the letter
+MUST be recorded.** These verbs describe a player calling a letter that wrecks the word
+they were reading, so the recapper writes the blunder and the letter together:
+
+| prose | record |
+|---|---|
+| `FLUNKED OUT WITH P on $3,500` | `{"letter": "P", "outcome": "miss"}` -- `$3,500` is the spin |
+| `BOMBED OUT with D on $400- DALMY?!` | `{"letter": "D", "outcome": "miss"}` -- `DALMY` is the word it wrecked, not a solve |
+| `struck out w/ R and M, respectively` | TWO `miss` calls, one per player, in rotation order |
+| `FLUNKED OUT thinking the last consonant was an H` | `{"letter": "H", "outcome": "miss"}` |
+| `BOMBED OUT` with **no letter anywhere in the sentence** | a genuine `wrong_solve`, `letter` null |
+
+Measured over 849 occurrences of these verbs: **80.2% name a letter.** Of the 94 that
+sit in an episode with a penalty box, the named letter appears in the box's own DUDS
+list **85.1%** of the time, against ONE case the box logs as a missolve instead -- so
+the independent oracle agrees this is a letter call.
+
+**Why this earns a rule of its own.** The verbs sound like a failed solve, and filing
+one as `wrong_solve` sets `letter` to null -- which does not merely mislabel the call,
+it DELETES the miss. The miss ledger is the most important thing this pass produces,
+so a plausible-looking `wrong_solve` is the costliest single error available here. A
+word in the sentence (`DALMY?!`, `COMES, sir?!`) is the recapper mocking what the
+letter produced; it is not evidence of a solve attempt. `on $N` beside the letter is
+the spin, which only a letter call has.
+
 ### Recapper shorthand that is NOT a wedge and NOT a value
 
 Agents have repeatedly had to guess at these. Verified against the corpus:
@@ -429,6 +502,23 @@ that no recorded call explained.
 If a revealed letter is unaccounted for, re-read the prose for the call you missed.
 If the prose genuinely does not contain it, that is a recapper omission: mark the
 round `gapped` and say so, rather than shipping a silently incomplete sequence.
+
+**KEEP THE LETTER. A revealed letter is PROOF it was called, so record it rather than
+dropping it.** Mark the round `gapped`, and emit one `hit` call per unexplained
+revealed letter with `player: null`, `value: null` and `inferred: ["player", "order"]`,
+placed where the prose implies it happened (at the end if there is no clue):
+
+    {"player": null, "letter": "F", "value": null, "value_form": null, "count": 1,
+     "outcome": "hit", "penalty_waived": false, "inferred": ["player", "order"],
+     "note": "the board reveals F but the prose narrates no call for it"}
+
+The commonest source of this is a TERSE SPEED-UP, where the recapper prints the final
+board, a `DUDS:` line and the solve, and narrates no hit calls at all -- ep 768's
+Speed-Up reveals `F L N R S` with not one of them written. WHICH letters were called is
+the primary output of this pass; WHO called them and in what order is secondary. So
+never discard a letter the board proves was called merely because the caller is
+unknown -- a letter with a null player is far more useful than a missing letter, and
+`gapped` plus `inferred` already tells a consumer exactly how much to trust it.
 
 **The check's own failure mode: it can be satisfied by CHANGING a letter instead of
 by finding the one you missed. Do not let it be.** A frequent and legitimate case is a

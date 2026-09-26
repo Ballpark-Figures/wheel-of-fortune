@@ -96,6 +96,26 @@ check("a speed-up has ONE spin for the round, not one per call",
       (False, ""))
 check("no figure at all", spin_info(call(), "wheel"), (True, "UNKNOWN"))
 
+# A WHEEL round that CONTAINS the speed-up (225 such rounds, S10-S38). The speed-up
+# calls involved no spin, and they usually carry no value, so `phase` is the only
+# thing that can say so -- without it the pipeline fabricates a spin.
+check("phase speed_up in a wheel round means no spin",
+      spin_info(call(phase="speed_up"), "wheel", 12, 5000),
+      (False, ""))
+check("a wheel-phase call in the same round still spins",
+      spin_info(call(value=300, value_form="leading", count=1), "wheel", 12, 5000),
+      (True, "$300"))
+check("phase is authoritative even when a figure is present",
+      spin_info(call(value=5000, value_form="trailing", count=2, phase="speed_up"),
+                "wheel", 12, 5000),
+      (False, ""))
+check("fallback: a stated figure equal to the speed-up rate is a speed-up call",
+      spin_info(call(value=5000, value_form="trailing", count=1), "wheel", 12, 5000),
+      (False, ""))
+check("no speed_up_rate means the fallback cannot fire",
+      spin_info(call(value=500, value_form="trailing", count=1), "wheel", 12, None),
+      (True, "$500"))
+
 print("\n%s\n" % ("ALL PASS" if not FAILS
                   else "%d FAILURE(S): %s" % (len(FAILS), ", ".join(FAILS))))
 sys.exit(1 if FAILS else 0)

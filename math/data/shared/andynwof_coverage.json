@@ -12,12 +12,12 @@
   "syndicated_recaps": 6394,
   "recaps_with_rounds": 6377,
   "recaps_with_penalty_box": 1982,
-  "rounds_total": 48492,
+  "rounds_total": 48670,
   "rounds_by_type": {
-    "wheel": 21715,
-    "toss_up": 14863,
-    "bonus": 6144,
-    "speed_up": 5763,
+    "wheel": 21880,
+    "toss_up": 14865,
+    "bonus": 6154,
+    "speed_up": 5764,
     "puzzler": 7
   },
   "board_states_total": 64178,
@@ -32,7 +32,7 @@
       "recaps": 29,
       "with_penalty_box": 6,
       "with_rounds": 29,
-      "rounds_with_boards": 153
+      "rounds_with_boards": 154
     },
     "12": {
       "recaps": 195,
@@ -50,19 +50,19 @@
       "recaps": 191,
       "with_penalty_box": 2,
       "with_rounds": 191,
-      "rounds_with_boards": 994
+      "rounds_with_boards": 997
     },
     "15": {
       "recaps": 195,
       "with_penalty_box": 27,
       "with_rounds": 195,
-      "rounds_with_boards": 1023
+      "rounds_with_boards": 1025
     },
     "16": {
       "recaps": 195,
       "with_penalty_box": 81,
       "with_rounds": 194,
-      "rounds_with_boards": 1031
+      "rounds_with_boards": 1034
     },
     "17": {
       "recaps": 195,
@@ -74,55 +74,55 @@
       "recaps": 195,
       "with_penalty_box": 117,
       "with_rounds": 195,
-      "rounds_with_boards": 1425
+      "rounds_with_boards": 1426
     },
     "19": {
       "recaps": 195,
       "with_penalty_box": 130,
       "with_rounds": 195,
-      "rounds_with_boards": 1629
+      "rounds_with_boards": 1633
     },
     "20": {
       "recaps": 195,
       "with_penalty_box": 90,
       "with_rounds": 195,
-      "rounds_with_boards": 1591
+      "rounds_with_boards": 1596
     },
     "21": {
       "recaps": 195,
       "with_penalty_box": 113,
       "with_rounds": 194,
-      "rounds_with_boards": 1605
+      "rounds_with_boards": 1608
     },
     "22": {
       "recaps": 195,
       "with_penalty_box": 59,
       "with_rounds": 195,
-      "rounds_with_boards": 1592
+      "rounds_with_boards": 1599
     },
     "23": {
       "recaps": 194,
       "with_penalty_box": 80,
       "with_rounds": 194,
-      "rounds_with_boards": 1596
+      "rounds_with_boards": 1598
     },
     "24": {
       "recaps": 195,
       "with_penalty_box": 39,
       "with_rounds": 195,
-      "rounds_with_boards": 1625
+      "rounds_with_boards": 1631
     },
     "25": {
       "recaps": 194,
       "with_penalty_box": 70,
       "with_rounds": 194,
-      "rounds_with_boards": 1618
+      "rounds_with_boards": 1621
     },
     "26": {
       "recaps": 195,
       "with_penalty_box": 1,
       "with_rounds": 195,
-      "rounds_with_boards": 1587
+      "rounds_with_boards": 1588
     },
     "27": {
       "recaps": 195,
@@ -137,7 +137,7 @@
     "29": {
       "recaps": 196,
       "with_rounds": 196,
-      "rounds_with_boards": 1603
+      "rounds_with_boards": 1616
     },
     "30": {
       "recaps": 195,
@@ -147,32 +147,32 @@
     "31": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1599
+      "rounds_with_boards": 1600
     },
     "32": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1598
+      "rounds_with_boards": 1599
     },
     "33": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1606
+      "rounds_with_boards": 1616
     },
     "34": {
       "recaps": 199,
       "with_rounds": 199,
-      "rounds_with_boards": 1542
+      "rounds_with_boards": 1576
     },
     "35": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1607
+      "rounds_with_boards": 1617
     },
     "36": {
       "recaps": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1619
+      "rounds_with_boards": 1620
     },
     "37": {
       "recaps": 167,
@@ -194,25 +194,25 @@
       "recaps": 195,
       "with_penalty_box": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1497
+      "rounds_with_boards": 1501
     },
     "41": {
       "recaps": 195,
       "with_penalty_box": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1533
+      "rounds_with_boards": 1534
     },
     "42": {
       "recaps": 195,
       "with_penalty_box": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1523
+      "rounds_with_boards": 1529
     },
     "43": {
       "recaps": 195,
       "with_penalty_box": 195,
       "with_rounds": 195,
-      "rounds_with_boards": 1508
+      "rounds_with_boards": 1509
     },
     "44": {
       "recaps": 6,
@@ -224,7 +224,7 @@
       "recaps": 32,
       "with_rounds": 17,
       "with_penalty_box": 1,
-      "rounds_with_boards": 105
+      "rounds_with_boards": 108
     }
   }
 }

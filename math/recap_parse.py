@@ -12,12 +12,24 @@ import html
 import re
 import unicodedata
 
+# The wheel-round FORMAT tokens, which the recapper combines with `/` in either
+# order and prefixes with a sponsor. Used by the general pattern at the end of
+# ROUND_PATTERNS; see the comment there.
+_FORMAT = r"(?:Mystery|Crossword|Big Money|Jackpot|Express|Prize Puzzle|PP)"
+_SPONSOR = r"(?:[A-Za-z0-9'\u2019&.\-]+\s+){0,3}"
+
 # --- round labels, in the order we try them -------------------------------------
 ROUND_PATTERNS = [
     ("toss_up",   r"Fortune Frenzy"),
     ("toss_up",   r"(?:Triple )?Toss[- ]?Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
     ("toss_up",   r"\$[\d,K]+ Toss[- ]?Up"),
-    ("bonus",     r"(?:\$[\d,K]+ )?Bonus Round"),
+    # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
+    # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
+    ("bonus",     r"(?:\$[\d,K]+\s+)?" + _SPONSOR + r"Bonus Round"),
+    # A tiebreaker is a real extra round, played when two players finish level.
+    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- ]?Up"),
+    ("speed_up",  r"Tiebreak(?:ing|er) Speed[- ]?Up"),
+    ("wheel",     r"Tiebreak(?:ing|er) Round"),
     # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
     # (mostly S15-S17). It has its own board and answer but NO letter calls, so
     # leaving it unsplit attached ITS answer to the preceding round and made the
@@ -37,6 +49,30 @@ ROUND_PATTERNS = [
     ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
     ("wheel",     r"(?:XL\s+)?Round \d+"),
+    # A GENERAL form for the sponsored and slash-combined wheel rounds, added because
+    # the specific patterns above missed 164 rounds whose headers sit INLINE in the
+    # previous round's body -- and a missed header does not fail loudly. The text
+    # stays glued to the preceding round, the task file gets no slot for it, and an
+    # agent that correctly extracts the round anyway has every call DISCARDED for
+    # having an unknown label. 18 calls vanished that way in ep 21949 with no gate
+    # firing, which is how this was found.
+    #
+    # Deliberately ADDITIVE: the specific patterns are tried first and keep matching
+    # exactly what they matched before, so this can only add splits, never move one.
+    #
+    # Two things the earlier patterns got wrong, both visible in the audit:
+    #   * `Crossword/Mystery Round` (76 occurrences) -- only the OTHER slash order was
+    #     covered, and the recapper writes both.
+    #   * `Jackpot Round` took no sponsor prefix, though `Mystery Round` did, so
+    #     `Eggland's Best Jackpot Round` and 15 other sponsors were lost.
+    # The sponsor prefix also widens from 2 words to 3, for `Ticket to Paradise` and
+    # `Jackpot Magic Slots`.
+    #
+    # `audit_missed_rounds.py` is the standing check; run it after touching this list.
+    # It still reports the labels deliberately NOT matched here -- home-viewer
+    # sweepstakes puzzles, `Repeating Classic Bonus Puzzle` flashbacks, `Next Up`
+    # teasers -- which are not contestant play and must stay unsplit.
+    ("wheel",     _SPONSOR + _FORMAT + r"(?:\s*/\s*" + _FORMAT + r")*\s*Round"),
 ]
 _ROUND_RE = re.compile(
     r"^\s*(" + "|".join(p for _, p in ROUND_PATTERNS) + r")\s*(?::\s*(.+?))?\s*$",
