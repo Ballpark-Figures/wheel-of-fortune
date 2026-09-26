@@ -35,7 +35,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
-        "ordering", "verification", "seq", "player", "letter", "value",
+        "ordering", "verification", "seq", "player", "player_as_written",
+        "letter", "value",
         "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
         "spun", "landed_on", "speed_up_rate", "penalty_waived", "inferred",
         "answer", "url"]
@@ -221,6 +222,44 @@ def spin_info(call, round_type, season=None, speed_up_rate=None):
     return True, "UNKNOWN"
 
 
+def canonical_players(results_for_episode):
+    """{spelling seen: one canonical spelling} for a single EPISODE.
+
+    The recapper's own prose changes its mind about a name between rounds -- ep 156949
+    writes `Mark` in Round 1 and the Jackpot Round and `Marc` in the Mystery Round and
+    Round 4. An agent transcribing faithfully therefore produces TWO identities for one
+    player, which is correct transcription and wrong data: anything joining on the
+    player (who missed most, who held a token, whose money moved) counts them as two
+    people.
+
+    So identity is settled HERE, once per episode, instead of being asked of the agent.
+    The variant test is `validate_extraction._spelling_variant`, which accepts only a
+    doubled letter added or dropped, or a substitution between letters spelling the same
+    sound. It was checked against all 6,284 episodes: 20 merges, every one plainly one
+    person, with real opponents such as Marc/Mary and Jim/Kim left distinct.
+
+    The MOST FREQUENT spelling wins, ties going to the alphabetically first, so the
+    choice is deterministic across runs. The raw transcription is kept in
+    `player_as_written`, so nothing is lost and every merge is auditable.
+    """
+    counts = collections.Counter()
+    for r in results_for_episode:
+        for rnd in r.get("rounds") or []:
+            for c in rnd.get("calls") or []:
+                who = (c.get("player") or "").strip()
+                if who:
+                    counts[who] += 1
+    canon = {}
+    for name in sorted(counts, key=lambda n: (-counts[n], n)):
+        for chosen in dict.fromkeys(canon.values()):
+            if V._spelling_variant(V.first_name(name), V.first_name(chosen)):
+                canon[name] = chosen
+                break
+        else:
+            canon[name] = name
+    return canon
+
+
 def classify(rnd, er, carried=frozenset()):
     if er.get("unclear"):
         return "abandoned", None, None
@@ -250,9 +289,21 @@ def main():
         for f in glob.glob(str(run / "tasks" / "task_*.json")):
             t = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
             tasks[t["episode_id"]] = t
+        # PRE-PASS: settle player identity per episode across every shard that touched
+        # it, before any row is written. Done here rather than inside the loop below so
+        # a name appearing in only one shard still resolves against the others.
+        by_episode = collections.defaultdict(list)
+        for f in sorted(glob.glob(str(run / "results" / "*_task_*.json"))):
+            by_episode[json.loads(pathlib.Path(f).read_text(encoding="utf-8")
+                                  ).get("episode_id")].append(f)
+        canon_by_episode = {}
+        for eid_, files in by_episode.items():
+            canon_by_episode[eid_] = canonical_players(
+                [json.loads(pathlib.Path(x).read_text(encoding="utf-8")) for x in files])
         for f in sorted(glob.glob(str(run / "results" / "*_task_*.json"))):
             r = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
             eid = r.get("episode_id")
+            canon = canon_by_episode.get(eid, {})
             t = tasks.get(eid)
             if not t:
                 continue
@@ -282,7 +333,9 @@ def main():
                         "ordering": er.get("ordering") or "",
                         "verification": status,
                         "seq": i,
-                        "player": c.get("player") or "",
+                        "player": canon.get((c.get("player") or "").strip(),
+                                            c.get("player") or ""),
+                        "player_as_written": c.get("player") or "",
                         "letter": c.get("letter") or "",
                         "value": "" if c.get("value") is None else c["value"],
                         "value_form": c.get("value_form") or "",
