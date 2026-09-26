@@ -1,0 +1,59 @@
+"""How many Crossword rounds are ABANDONED for want of a grid, and what would gate them?
+
+RULE 5 marks a Crossword round `unclear` when it has neither a printed grid nor a
+complete word set, because without one the hits cannot be checked against an answer.
+Three extraction agents independently reported the same consequence: the prose is
+complete and the money reconciles to the dollar, yet the round yields ZERO calls.
+
+That trade is the user's to make, not the pipeline's, so this only measures it: how
+many rounds it costs, and which OTHER gates would still hold them if the calls were
+kept. G1 and G6 need an answer; G2, G5 and G7 do not.
+"""
+import collections
+import json
+import re
+import sys
+
+XWORD = re.compile(r"Crossword", re.I)
+# A money figure the recap states, which is what G7 reconciles against.
+MONEY = re.compile(r"\$[\d,]+")
+SOLVE = re.compile(r"(?:solve[sd]?|reads|IDed|named)[^.$\n]{0,90}?for \$", re.I)
+
+
+def main(path="data/local/andynwof/structure.ndjson"):
+    v = collections.Counter()
+    by_season = collections.Counter()
+    for raw in open(path):
+        ep = json.loads(raw)
+        for r in ep.get("rounds") or []:
+            if r["type"] != "wheel" or not XWORD.search(r.get("label") or ""):
+                continue
+            v["crossword rounds, total"] += 1
+            has_grid = bool(r.get("boards") or r.get("board_states"))
+            body = r.get("body") or ""
+            if has_grid:
+                v["  has a printed grid -> gateable by G1/G6 today"] += 1
+                continue
+            v["  NO grid -> currently abandoned"] += 1
+            by_season[ep.get("season")] += 1
+            if SOLVE.search(body):
+                v["      ...but states a SOLVE figure -> G7 could gate it"] += 1
+            elif MONEY.search(body):
+                v["      ...states some money figure -> G7 may gate it"] += 1
+            else:
+                v["      ...no money figure at all -> only G2/G5 would hold it"] += 1
+    for k, c in v.most_common():
+        print("%-56s %5d" % (k, c))
+    total = v["crossword rounds, total"]
+    nogrid = v["  NO grid -> currently abandoned"]
+    if total:
+        print("\nabandoned share of all Crossword rounds: %.1f%%" % (100.0 * nogrid / total))
+    print("\nby season:")
+    for s in sorted(x for x in by_season if x is not None):
+        print("  S%-3s %3d" % (s, by_season[s]), end="")
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:]))

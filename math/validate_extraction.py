@@ -612,39 +612,64 @@ def tokens_from_calls(extracted, season=None):
 # so one round holds calls priced two different ways. The spec requires the calls after
 # the transition to carry `"phase": "speed_up"`, because nothing else in the schema can
 # distinguish them -- they usually have no value at all.
-_SU_TRANSITION = re.compile(
-    r"board for (?:the )?S-?U(?: mode)?|S-?U mode|[Cc]onsonants (?:were|are) worth",
+# The explicit HAND-OFF wording: this round's puzzle passed into speed-up mode partway
+# through, so the round holds a WHEEL phase and a SPEED-UP phase under one heading.
+# Reliable in either round type.
+_SU_HANDOFF = re.compile(
+    r"board for (?:the )?S-?U(?: mode)?|S-?U mode|S-?U time|shifted into S-?U|"
+    r"(?:remaining|leftover|last) consonants? (?:were|was|are|is) worth",
     re.I)
+# The RATE statement, which EVERY ordinary speed-up makes too -- 2,456 of them. Inside a
+# round already typed `speed_up` it says nothing about a transition, so treating it as
+# one would fail nearly every speed-up in the corpus. It only implies a transition in a
+# round typed `wheel`, which has no business stating a per-consonant rate at all.
+_SU_RATE = re.compile(r"[Cc]onsonants (?:were|are) worth", re.I)
 
 
 def _g10(rnd, extracted, notes):
-    """Did a wheel round that CONTAINS the speed-up mark its speed-up calls?
+    """In a round holding BOTH phases, does every call say which phase it is in?
 
-    An UNMARKED one is invisible: it looks like an ordinary wheel round, and the
-    pipeline prices its final calls as wheel spins, inventing a space the wheel never
-    showed. Unlike a dropped letter, nothing downstream can notice -- which is exactly
-    why it needs a gate rather than a convention.
+    A two-phase round exists under BOTH round types, and the type gets it wrong for one
+    half either way:
+      * typed `wheel` (247 rounds) -- an unmarked speed-up call is priced as a spin,
+        INVENTING a wheel space that never came up
+      * typed `speed_up` (79 rounds) -- an unmarked WHEEL call is treated as spinless,
+        LOSING a real spin the prose states outright ("$300 T", "landed on $10K")
+    The second case was found by an extraction agent after `phase` shipped, and it is
+    why this asks for an explicit phase on EVERY call rather than only the speed-up
+    ones: "unmarked" cannot be allowed to mean two different things in two kinds of
+    round.
 
-    Only fires where the SOURCE proves the transition happened, so it cannot fail a
-    round for lacking a phase it never needed.
+    Fires only where the SOURCE proves a transition happened, so it can never fail a
+    round for lacking a phase it did not need.
     """
-    if (rnd.get("type") or "") != "wheel":
+    rtype = rnd.get("type") or ""
+    if rtype not in ("wheel", "speed_up"):
         return None
     prose = rnd.get("prose") or ""
-    if not _SU_TRANSITION.search(prose):
+    mark = _SU_HANDOFF.search(prose) or (_SU_RATE.search(prose) if rtype == "wheel"
+                                         else None)
+    if not mark:
         return None
     calls = extracted.get("calls") or []
     if not calls:
         return None
-    marked = sum(1 for c in calls
-                 if (c.get("phase") or "").strip().lower().replace("-", "_")
-                 in ("speed_up", "su"))
-    if marked:
+    phases = {(c.get("phase") or "").strip().lower().replace("-", "_") for c in calls}
+    # Ask ONLY for the mark that carries information. An absent `phase` already means
+    # "whatever this round's type says", so the mark is needed exactly on the half the
+    # type gets WRONG -- and requiring it on the other half too would fail a correct
+    # extraction for not restating the default. (That is the mistake G3 used to make,
+    # testing conformity to a convention instead of testing for lost information.)
+    need, why = (("speed_up",
+                  "its speed-up calls will be priced as wheel spins, inventing a space")
+                 if rtype == "wheel" else
+                 ("wheel",
+                  "its wheel-phase calls will be treated as spinless, losing a real spin"))
+    if need in phases or (need == "speed_up" and "su" in phases):
         return True
-    notes.append("G10 the prose hands this round to Speed-Up mode (%r) but no call "
-                 "carries phase=speed_up, so its speed-up calls will be priced as "
-                 "wheel spins -- see the `phase` rule in EXTRACTION_SPEC.md"
-                 % _SU_TRANSITION.search(prose).group(0)[:40])
+    notes.append("G10 this round holds a wheel phase and a speed-up phase (%r) but no "
+                 "call is marked phase=%s, so %s -- see the `phase` rule in "
+                 "EXTRACTION_SPEC.md" % (mark.group(0)[:40], need, why))
     return False
 
 
@@ -769,6 +794,18 @@ def _g2(rnd, calls, notes, extracted=None):
     if (extracted or {}).get("speed_up_rate") is not None:
         notes.append("G2 n/a: this round converts to a Speed-Up mid-way, so its tail "
                      "rotates after every call and the wheel rule does not apply")
+        return None
+    # A call with NO player is a letter the BOARD proves was called while the prose
+    # names no caller -- kept deliberately, with `inferred: ["player","order"]`, rather
+    # than dropped (see the revealed-letter rule in EXTRACTION_SPEC.md). Its position in
+    # the sequence is a guess, so it inserts a phantom turn boundary: the run before it
+    # appears to end on a hit, and the null call itself appears to be a player who takes
+    # one call and stops. Turn accounting therefore cannot be evaluated here, and
+    # FAILING it would punish the extraction for keeping the letter -- the same mistake
+    # as scoring an honest abstention, which G3abs exists to avoid.
+    if any(not c.get("player") for c in calls):
+        notes.append("G2 n/a: this round carries a call whose caller the prose never "
+                     "names, so the turn sequence is admittedly incomplete")
         return None
     ok = True
     rs = runs(calls)

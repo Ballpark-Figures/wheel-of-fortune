@@ -120,7 +120,23 @@ def spin_info(call, round_type, season=None, speed_up_rate=None):
         return False, ""
     if (call.get("token_used") or "").strip():
         return False, ""          # a token spend uses no spin
-    if round_type == "speed_up":
+    phase = (call.get("phase") or "").strip().lower().replace("-", "_")
+    # `phase` OVERRIDES the round's type in both directions, because a two-phase round
+    # exists under BOTH types and each type gets it wrong for one half:
+    #   * a WHEEL round containing the speed-up  -- 247 rounds; unmarked, its speed-up
+    #     calls are priced as spins, INVENTING a space the wheel never showed
+    #   * a SPEED_UP round containing the wheel phase first -- 79 rounds, found by an
+    #     extraction agent; unmarked, its wheel calls are treated as spinless, LOSING
+    #     a real spin that the prose states outright ("$300 T", "landed on $10K")
+    # The second is the mirror of the first and was missed when `phase` was added.
+    # So the spec requires BOTH phases marked explicitly in a two-phase round.
+    #
+    # Absent `phase`, the round type still decides, which keeps every single-phase
+    # round byte-identical and means a missing mark can only cost a value, never
+    # fabricate one.
+    if phase in ("speed_up", "su"):
+        return False, ""
+    if phase != "wheel" and round_type == "speed_up":
         return False, ""          # one final spin for the round, not per call
     # A WHEEL round can CONTAIN the speed-up, because the same puzzle ran out of time
     # and was finished in speed-up mode -- the recapper writes both phases under one
@@ -136,12 +152,10 @@ def spin_info(call, round_type, season=None, speed_up_rate=None):
     # Deliberately one-sided. A wheel-phase call that happens to be worth exactly the
     # speed-up rate is suppressed too, which loses a landed_on we could have had. That
     # is the safe direction: a missing value is honest, an invented spin is not.
-    # The AUTHORITATIVE signal is the call's own `phase`, which the agent sets on every
-    # call after the transition sentence. Nothing else in the schema can recover it:
-    # these calls usually carry NO value at all (the rate lives on the round), so they
-    # are indistinguishable from an unpriced wheel call by their fields alone.
-    if (call.get("phase") or "").strip().lower() in ("speed_up", "speed-up", "su"):
-        return False, ""
+    # `phase` is handled above and is AUTHORITATIVE. Nothing else in the schema can
+    # recover it: these calls usually carry NO value at all (the rate lives on the
+    # round), so they are indistinguishable from an unpriced wheel call by their fields.
+    #
     # Fallback for a round where `phase` was not set but a call states a figure equal
     # to the round's speed-up rate. One-sided on purpose: it can only SUPPRESS a
     # landed_on, never invent one, so a wheel call coincidentally worth the rate costs
