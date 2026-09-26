@@ -382,13 +382,41 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Mystery Wedge** | **$1,000 PER LETTER** if taken at face; a flip gives **$10,000 or BANKRUPT** | YES |
 | **Free Play** | acts as **$500** (S27-S38 only) | YES |
 | **Express** | **$1,000 per consonant** during the run | YES |
-| **Million Dollar Wedge** | sits on the **$500** pink space (S31+), the **$800** orange one before | YES, by era |
+| **Million Dollar Wedge** | **NO per-letter cash** (measured, S43) — supersedes the earlier "$500 pink space" claim | S43 only |
 | **Top Dollar** | **VARIES BY ROUND AND ERA** — currently $2,500 R1, $3,500 R2-3, $5,000 R4+ | **NO** |
 | **Jackpot** | starts at $5,000 and **accumulates each spin** | **NO** |
-| **Wild Card** | no cash of its own; the extra consonant pays the same spin value | n/a |
+| **Wild Card** | **$500 PER LETTER** (measured, S43) — supersedes the earlier "no cash of its own"; the extra consonant separately pays the current spin value | S43 only |
 | **Free Spin** | none — a token | n/a |
 | **½-car plate** | sits on a **$500** space, so the letter pays $500 each | YES |
 | **Prize / gift tag / trip** | the prize's own worth; **no per-letter cash** | **NO** |
+
+**THE MDW AND WILD CARD ROWS WERE THE WRONG WAY ROUND, corrected 2026-09-26 from a
+direct reading (`audit_wedge_notation.py`).** In S43 the recapper itemises every call's
+value in a compact notation — `N×2 ($1,000), L×1 ($700), G×1 (MDW), M×1 ($700)` — so a
+wedge listed with no figure beside neighbours that all carry one paid nothing, and the
+additive form `WEDGE + $N` over a known letter count gives the rate outright. Nothing is
+derived and no round has to reconcile:
+
+| wedge | cells | reading |
+|---|---|---|
+| **Wild Card** | 7 payments, 0 bare | **$500 per letter**, unanimous (`Z×2 (WC + $1,000)`, `F×1 (WC + $500)`, `T×3 (WC + $1,500)`) |
+| **Million Dollar Wedge** | 2 bare, 0 payments | **pays nothing** (thin) |
+| **Mystery Wedge** | 3 bare, 0 payments | pays nothing in S43 (thin; contradicts the $1,000 face row above — unresolved) |
+| **Express** | 2 bare, 0 payments | pays nothing on the LANDING (thin) |
+| Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
+
+**SCOPE: S43 ONLY, and this is a hard limit, not caution.** The notation exists in S43
+and nowhere else — 315 cells there against ZERO in every other season — so none of this
+says anything about S24–S42. A wedge not shown paying in a season that never itemised is
+not a wedge that paid nothing.
+
+**Two traps this measurement had to survive, both of which produced confident wrong
+answers first.** (1) Most figures beside a wedge name are LOSS statements — `($7,100 and
+MDW at risk)`, `(lost $5,500 and WC)` — which is the player's pot in jeopardy, not the
+wedge paying; counting those as payments makes a wedge that pays nothing look like it
+pays thousands. (2) A looser pattern without the letter count matches ordinary prose, and
+reported 80 "bare" Wild Card cells spread across S24–S42 — which read as strong evidence
+the wedge paid nothing for twenty seasons, and was evidence only about the pattern.
 
 **Three of the YES rows were measured this way, from rounds that reconcile only under
 the stated reading**, so they are usable but they are inference from arithmetic rather
