@@ -607,6 +607,47 @@ def tokens_from_calls(extracted, season=None):
     return out
 
 
+# A wheel round whose prose hands the puzzle to Speed-Up mode. 225 rounds do this
+# across S10-S38: the puzzle ran out of time and was finished under the same heading,
+# so one round holds calls priced two different ways. The spec requires the calls after
+# the transition to carry `"phase": "speed_up"`, because nothing else in the schema can
+# distinguish them -- they usually have no value at all.
+_SU_TRANSITION = re.compile(
+    r"board for (?:the )?S-?U(?: mode)?|S-?U mode|[Cc]onsonants (?:were|are) worth",
+    re.I)
+
+
+def _g10(rnd, extracted, notes):
+    """Did a wheel round that CONTAINS the speed-up mark its speed-up calls?
+
+    An UNMARKED one is invisible: it looks like an ordinary wheel round, and the
+    pipeline prices its final calls as wheel spins, inventing a space the wheel never
+    showed. Unlike a dropped letter, nothing downstream can notice -- which is exactly
+    why it needs a gate rather than a convention.
+
+    Only fires where the SOURCE proves the transition happened, so it cannot fail a
+    round for lacking a phase it never needed.
+    """
+    if (rnd.get("type") or "") != "wheel":
+        return None
+    prose = rnd.get("prose") or ""
+    if not _SU_TRANSITION.search(prose):
+        return None
+    calls = extracted.get("calls") or []
+    if not calls:
+        return None
+    marked = sum(1 for c in calls
+                 if (c.get("phase") or "").strip().lower().replace("-", "_")
+                 in ("speed_up", "su"))
+    if marked:
+        return True
+    notes.append("G10 the prose hands this round to Speed-Up mode (%r) but no call "
+                 "carries phase=speed_up, so its speed-up calls will be priced as "
+                 "wheel spins -- see the `phase` rule in EXTRACTION_SPEC.md"
+                 % _SU_TRANSITION.search(prose).group(0)[:40])
+    return False
+
+
 def _g9(stand, acquired, notes, abandoned=False, discarded=False):
     """Does every token the standings say a player HOLDS trace back to a call?
 
@@ -927,7 +968,8 @@ def main():
             all_miss_pairs |= {(str(c["letter"]).upper(), first_name(c.get("player")))
                                for c in (er.get("calls") or [])
                                if c.get("outcome") == "miss" and c.get("letter")}
-            for gate, ok in (("G1", g1), ("G2", g2)):
+            g10 = _g10(rnd, er, notes)
+            for gate, ok in (("G1", g1), ("G2", g2), ("G10", g10)):
                 if ok is None:
                     counts[gate + "_na"] += 1
                 elif ok:
@@ -1018,7 +1060,8 @@ def main():
                      ("G6", "hit counts match the answer"),
                      ("G7", "money adds up to the recap's own total"),
                      ("G8", "game STATE follows from the actions"),
-                     ("G9", "every token held traces back to a call")):
+                     ("G9", "every token held traces back to a call"),
+                     ("G10", "an inline speed-up marks its phase")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
