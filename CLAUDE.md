@@ -71,6 +71,27 @@ cross-machine history.
       far.** `compendium43`'s is 2025-09-17, i.e. two weeks into S43, so it has S43's
       first handful of episodes and nothing later. Before relying on this, list the
       snapshots per season page and check the LATEST one covers the season's end.
+  - **DO NOT SCRAPE IT. `robots.txt` BLOCKS CLAUDE BY NAME — checked 2026-09-26.**
+    `buyavowel.boards.net/robots.txt` opens with a section headed `# Block AI Bots`
+    listing `anthropic-ai`, `ClaudeBot` and `Claude-Web` among others, followed by
+    `Disallow: /` — the whole site, to this agent specifically. A second section,
+    `# Block Content Scraping and Data Mining Bots`, disallows everything to `Scrapy`
+    and ~30 more, so the objection is to scraping generally and not only to AI training.
+    The proof-of-work challenge is the technical enforcement of the same wish.
+    - **This is not a robots.txt technicality to route around, and the Wayback copies do
+      not launder it.** Reading the archive does not touch their server, but harvesting
+      from it exactly what they have forbidden on their own server honours the letter
+      while defeating the point. The agent must not do it, by either route, and must not
+      propose a user-agent that would evade a rule naming it.
+    - **What `robots.txt` DOES permit:** the `User-agent: *` block disallows only
+      `/login/`, `/post/`, `/message/`, `/search/`, `/calendar/`, `/conversation/`,
+      `/threads/recent`, `/posts/recent`, `/user/`, `/members`, `/thread/new/`,
+      `/conversations` and `/admin`. `/page/` is NOT disallowed to a generic agent — so
+      the site's stated policy distinguishes an AI crawler from an ordinary one, and a
+      tool the USER runs under its own honest identity is within what `*` allows. That
+      distinction is the user's to act on, not the agent's to exploit on their behalf.
+    - **Preferred route remains asking the maintainers**, which is also what this file
+      said before any of this was investigated.
   - **The FORUM half of the site is a dead end, and that is what misled me first.**
     Post bodies are visible only to logged-in members and the crawler was a guest, so an
     archived thread page is navigation plus "Welcome Guest. Please Login or Register."
