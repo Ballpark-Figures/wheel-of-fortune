@@ -26,6 +26,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import recap_parse as rp  # noqa: E402
+
 BASE = pathlib.Path(__file__).resolve().parent
 SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 ANSWERS = BASE / "data" / "shared" / "answers.csv"
@@ -81,11 +84,34 @@ def rounds_for(d, answers):
     rounds = d["rounds"]
     for i, r in enumerate(rounds):
         got = answers.get((d["url"], r["label"]), [])
+        # A MULTI-PUZZLE round must not be handed the WRONG puzzle's answer. A PUZZLER
+        # bonus follows the wheel puzzle under one heading, and in 37 rounds the only
+        # answer recovered is the PUZZLER's -- `NEXT IN LINE` where the wheel puzzle was
+        # `BANK TELLER`, `SNACKS` where it was `MINI MARKET`, `COCOON` where it was
+        # `CATERPILLAR BECOMES A BUTTERFLY`. An agent caught one and noted that a
+        # membership gate would report four defects that are not defects.
+        #
+        # A WRONG answer is worse than none: G1 and G6 fail against it, and an agent may
+        # "correct" real letters to match it. So when the round has several boards and no
+        # recovered answer fits the FIRST one -- the wheel puzzle -- `known_answer` is left
+        # NULL and the agent supplies `prose_answer` instead, which they do for 92% of
+        # answerless rounds. The candidates stay in `known_answers` for reference.
+        primary = got[0] if got else None
+        if len(r["boards"]) > 1 and got:
+            fitting = [a for a in got if rp.board_matches(r["boards"][0], a)]
+            if fitting:
+                primary = fitting[0]
+            elif any(rp.board_matches(b, a) for b in r["boards"][1:] for a in got):
+                # It fits a LATER board, which PROVES it belongs to another puzzle.
+                primary = None
+            # else: it fits NO board. Keep it -- board_matches is strict on length and
+            # revealed letters, so a board TYPO makes a correct answer fail, and
+            # withholding on that basis would cost 195 rounds a good answer to save 54.
         rec = {
             "label": r["label"],
             "type": r["type"],
             "category": r["category"],
-            "known_answer": got[0] if got else None,
+            "known_answer": primary,
             "known_answers": got,
             "board_states": r["boards"],
             "prose": r["body"],

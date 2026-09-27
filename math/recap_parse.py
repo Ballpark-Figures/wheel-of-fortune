@@ -656,9 +656,18 @@ def looks_like_speed_up(body):
 # partway through. Includes a bare `SPEED-UP` at the END of a call line, which is how
 # the recapper marks it inline: `Marc: $1,200 S pair, 2 I's, $300 P, SPEED-UP`.
 _SU_HANDOFF = re.compile(
-    r"board for (?:the )?S-?U(?: mode)?|S-?U mode|S-?U time|shifted into S-?U|"
+    r"board for (?:the )?S-?U(?: mode)?|(?:S-?U|Speed-?Up)\s+mode|S-?U time|"
+    r"shifted into S-?U|(?:go(?:es)?|went|going) into (?:the )?S(?:peed)?-?Up|"
+    r"time for the (?:final |last )?(?:S-?U|Speed-?Up)|"
     r"(?:remaining|leftover|last) consonants? (?:were|was|are|is) worth|"
-    r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$", re.I | re.M)
+    r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$|"
+    # The recapper sometimes SPLITS HIS OWN DUDS LINE BY PHASE -- `SOLE DUD BEFORE FS: L
+    # (Michelle)` next to `SOLE DUD IN S-U: D (Darryl)`, or `DUDS (only the first one was
+    # called before speed-up)`. That is about as explicit as the source ever gets about a
+    # round holding both phases, it is high precision, and an agent proposed it after the
+    # prose detector missed its round for the fifth time. 216 rounds carry it.
+    r"DUDS?\s+BEFORE\s+(?:FS|S-?U|SPEED)|DUDS?\s+IN\s+S-?U|"
+    r"before\s+speed-?up\)", re.I | re.M)
 # The bare RATE statement, which EVERY ordinary speed-up makes. On its own it says
 # nothing about a transition; it only locates one when something precedes it.
 # Words can sit between "consonants" and "were worth" -- `Consonants in SPEED-UP were

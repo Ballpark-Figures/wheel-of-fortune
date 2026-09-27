@@ -140,8 +140,20 @@ Three notations, measured across the corpus:
 reliable hits.** `trailing` is the wheel space landed on regardless of outcome — about
 one in four is a MISS.
 
-The distinction is POSITION RELATIVE TO THE LETTER, not "has parentheses":
-`T ($900)` is letter-first, so `trailing`.
+**TWO FIGURE-FIRST FORMS, AND THEY MEAN OPPOSITE THINGS. Read the count, not the
+position.**
+
+| form | example | meaning | `value_form` |
+|---|---|---|---|
+| count as a WORD after the letter | `$1,800 S trio`, `$5K T pair` | a TOTAL for the call | `"leading"` |
+| count in PARENTHESES after the figure | `$550 (2 T's)`, `$900 (5 N's)` | PER LETTER | `"trailing"` |
+| letter first, figure in parentheses | `T ($900)` | PER LETTER | `"trailing"` |
+
+The word form is confirmed as a TOTAL by two discriminating closes an agent found in this
+random sample: `$5K T pair` in ep 112500 (S17) overshoots by exactly $5,000 read per
+letter, and `$1K T pair` in ep 31093 (S35) likewise. So `$1,800 S trio` and
+`$550 (2 T's)` are NOT the same convention, and an earlier version of this spec grouped
+them as "figure-first, so `leading`" and got the parenthetical one wrong.
 
 **`$N (count X's)` IS `trailing` — PER LETTER — NOT `leading`. This REVERSES an earlier
 ruling in this spec, which was wrong.** `$550 (2 T's)`, `$900 (5 N's)`, `$3,500 (4 O's)`:
