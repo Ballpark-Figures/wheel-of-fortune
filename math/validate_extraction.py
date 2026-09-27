@@ -768,7 +768,8 @@ def _g10(rnd, extracted, notes):
     return False
 
 
-def _g9(stand, acquired, notes, abandoned=False, discarded=False):
+def _g9(stand, acquired, notes, abandoned=False, discarded=False,
+        season_num=None):
     """Does every token the standings say a player HOLDS trace back to a call?
 
     The mirror of G1. G1 asks what explains a letter revealed on the board; this asks
@@ -787,6 +788,13 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False):
     checked = 0
     for entry in stand:
         want = set(entry.get("holdings") or [])
+        # The FS era guard has to apply to BOTH sides. `tokens_from_calls` already
+        # refuses to mint a Free Spin token from a modern `FS`, which after ~S26 means
+        # the FINAL SPIN -- but the STANDINGS side did not, so a modern line listing FS
+        # would demand an acquisition that cannot exist. Only 2 such entries corpus-wide
+        # against 682 in the token era, so this is symmetry rather than a live bug.
+        if season_num is not None and season_num > FS_TOKEN_LAST_SEASON:
+            want.discard("FS")
         if not want:
             continue
         checked += 1
@@ -1078,7 +1086,8 @@ def main():
             # An ABANDONED round loses its calls, and with them any token collected
             # in it -- which then goes unexplained for every LATER round. That is a
             # real cost of abandoning a round and nothing else surfaces it.
-            g9 = _g9(ep_stand.get(lbl), ep_tokens, notes, ep_abandoned, ep_discarded)
+            g9 = _g9(ep_stand.get(lbl), ep_tokens, notes, ep_abandoned, ep_discarded,
+                     season_num=_num(task.get("season")))
             if g9 is None:
                 counts["G9_na"] += 1
             elif g9:

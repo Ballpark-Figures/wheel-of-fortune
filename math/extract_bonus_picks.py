@@ -37,7 +37,11 @@ FREE = set("RSTLNE")
 VOWELS = set("AEIOU")
 
 # A pick token: 4 letters (modern: 3 consonants + 1 vowel) or 6 (pre-freebie era).
-CAND_RE = re.compile(r"(?<![A-Z])([A-Z]{4}|[A-Z]{6})(?![A-Z])")
+# FIVE-letter picks are real and were being missed entirely: a WILD CARD buys an EXTRA
+# consonant in the bonus round, so the pick becomes 4 consonants + 1 vowel -- `HCMAD`,
+# `CDMAF`, `MDBOH`. The pattern allowed only 4 or 6, so those recaps reported no candidate
+# at all even though the token sits plainly in the prose.
+CAND_RE = re.compile(r"(?<![A-Z])([A-Z]{4,6})(?![A-Z])")
 BOARD_CHARS = re.compile(r"[A-Z]")
 
 
@@ -55,12 +59,22 @@ def candidates(body, boards):
     out = []
     for m in CAND_RE.finditer(prose):
         tok = m.group(1)
+        # One vowel at 4 and 5 letters. A 6-letter token is left at one vowel too, which
+        # is what the previous version required; the handful of genuine 6-letter picks in
+        # the corpus fit that, and loosening it here would let ordinary words back in.
         vows = [c for c in tok if c in VOWELS]
-        if len(tok) == 4 and len(vows) != 1:
-            continue
-        if len(tok) == 6 and len(vows) != 1:
+        if len(vows) != 1:
             continue
         if len(set(tok)) != len(tok):
+            continue
+        # A PICK CANNOT CONTAIN A FREE LETTER. R, S, T, L, N and E are given before the
+        # contestant chooses, so picking one would waste the choice and the show does not
+        # allow it. Without this the generator accepted ordinary all-caps words from the
+        # prose as picks -- MATH, COLD, TOWN, TING, GLITCH -- each of which contains a
+        # free letter and none of which is a pick. Those bogus candidates then failed the
+        # board invariant and the recap was dropped, or competed with the real pick and
+        # made it ambiguous.
+        if set(tok) & FREE:
             continue
         out.append(tok)
     return out

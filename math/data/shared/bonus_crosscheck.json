@@ -1,22 +1,31 @@
 {
   "angelfire_picks": 2047,
-  "andynwof_picks": 5045,
-  "overlap": 1538,
-  "exact_agreement": 1427,
-  "agreement_pct": 92.8,
-  "disagreements": 111,
+  "andynwof_picks": 5324,
+  "overlap": 1628,
+  "exact_agreement": 1516,
+  "agreement_pct": 93.1,
+  "disagreements": 112,
   "disagreement_kinds": {
-    "unexplained": 90,
+    "unexplained": 95,
     "consecutive_date_swap": 11,
-    "date_misalignment": 10
+    "date_misalignment": 6
   },
   "adjudication": {
-    "both consistent with the board": 61,
-    "puzzles differ, dates not comparable": 10,
-    "andynwof correct": 9,
-    "angelfire correct": 5
+    "both consistent with the board": 65,
+    "andynwof correct": 8,
+    "puzzles differ, dates not comparable": 6,
+    "angelfire correct": 3,
+    "neither consistent with the board": 1
   },
   "detail": [
+    {
+      "date": "1992-10-14",
+      "angelfire": "MVDA",
+      "andynwof": "MVDBA",
+      "kind": "unexplained",
+      "puzzle": "CINEMA",
+      "verdict": "both consistent with the board"
+    },
     {
       "date": "1992-11-10",
       "angelfire": "CDMA",
@@ -29,9 +38,9 @@
       "date": "1992-11-13",
       "angelfire": "DCFO",
       "andynwof": "MCDI",
-      "kind": "date_misalignment",
+      "kind": "unexplained",
       "puzzle": "ACRE OF LAND",
-      "verdict": "puzzles differ, dates not comparable"
+      "verdict": ""
     },
     {
       "date": "1992-11-20",
@@ -90,14 +99,6 @@
       "verdict": ""
     },
     {
-      "date": "1995-02-16",
-      "angelfire": "CDMO",
-      "andynwof": "TOWN",
-      "kind": "unexplained",
-      "puzzle": "OUT OF TOWN",
-      "verdict": "angelfire correct"
-    },
-    {
       "date": "1996-09-24",
       "angelfire": "CMBO",
       "andynwof": "CDMO",
@@ -114,12 +115,12 @@
       "verdict": "andynwof correct"
     },
     {
-      "date": "2002-10-07",
-      "angelfire": "GDCA",
-      "andynwof": "CPDI",
-      "kind": "date_misalignment",
-      "puzzle": "PUNCH BOWL",
-      "verdict": "puzzles differ, dates not comparable"
+      "date": "2002-03-14",
+      "angelfire": "BDMO",
+      "andynwof": "DGBO",
+      "kind": "unexplained",
+      "puzzle": "KOBE BRYANT",
+      "verdict": "neither consistent with the board"
     },
     {
       "date": "2002-11-05",
@@ -133,9 +134,9 @@
       "date": "2002-11-26",
       "angelfire": "KMFO",
       "andynwof": "FJMO",
-      "kind": "date_misalignment",
+      "kind": "unexplained",
       "puzzle": "BAG OF FLOUR",
-      "verdict": "puzzles differ, dates not comparable"
+      "verdict": ""
     },
     {
       "date": "2003-01-09",
@@ -151,7 +152,7 @@
       "andynwof": "CYMA",
       "kind": "unexplained",
       "puzzle": "DRAGONFLY",
-      "verdict": ""
+      "verdict": "both consistent with the board"
     },
     {
       "date": "2003-01-15",
@@ -176,6 +177,22 @@
       "kind": "unexplained",
       "puzzle": "HOMEWORK",
       "verdict": "andynwof correct"
+    },
+    {
+      "date": "2003-01-30",
+      "angelfire": "CDMO",
+      "andynwof": "PMDA",
+      "kind": "unexplained",
+      "puzzle": "YEARBOOK",
+      "verdict": ""
+    },
+    {
+      "date": "2003-03-27",
+      "angelfire": "BCDA",
+      "andynwof": "BDMI",
+      "kind": "unexplained",
+      "puzzle": "FAVORS",
+      "verdict": ""
     },
     {
       "date": "2003-05-02",
@@ -229,9 +246,9 @@
       "date": "2004-02-10",
       "angelfire": "CDMA",
       "andynwof": "CDMI",
-      "kind": "date_misalignment",
+      "kind": "unexplained",
       "puzzle": "MAYBE SOMEDAY",
-      "verdict": "puzzles differ, dates not comparable"
+      "verdict": ""
     },
     {
       "date": "2004-03-25",
@@ -239,15 +256,7 @@
       "andynwof": "GDBI",
       "kind": "unexplained",
       "puzzle": "SHAKE IT OFF",
-      "verdict": "andynwof correct"
-    },
-    {
-      "date": "2004-04-29",
-      "angelfire": "PCDA",
-      "andynwof": "CASH",
-      "kind": "unexplained",
-      "puzzle": "BULGARIA",
-      "verdict": "both consistent with the board"
+      "verdict": ""
     },
     {
       "date": "2004-05-19",
@@ -290,6 +299,14 @@
       "verdict": "both consistent with the board"
     },
     {
+      "date": "2004-12-28",
+      "angelfire": "CMPA",
+      "andynwof": "CDMPA",
+      "kind": "unexplained",
+      "puzzle": "GOODIE BAG",
+      "verdict": "angelfire correct"
+    },
+    {
       "date": "2005-05-03",
       "angelfire": "CMPO",
       "andynwof": "CMDO",
@@ -314,11 +331,19 @@
       "verdict": ""
     },
     {
-      "date": "2006-02-28",
-      "angelfire": "DMPO",
-      "andynwof": "KNOW",
+      "date": "2005-11-28",
+      "angelfire": "CDHI",
+      "andynwof": "CMHI",
       "kind": "unexplained",
-      "puzzle": "KNOW-HOW",
+      "puzzle": "FOLK TALE",
+      "verdict": ""
+    },
+    {
+      "date": "2006-03-28",
+      "angelfire": "KYCO",
+      "andynwof": "KYCDO",
+      "kind": "unexplained",
+      "puzzle": "GIVING BLOOD",
       "verdict": "angelfire correct"
     },
     {
@@ -338,12 +363,12 @@
       "verdict": "both consistent with the board"
     },
     {
-      "date": "2006-12-28",
-      "angelfire": "PCMO",
-      "andynwof": "CASH",
+      "date": "2006-12-27",
+      "angelfire": "CMHAG",
+      "andynwof": "CMHA",
       "kind": "unexplained",
-      "puzzle": "DUNE BUGGY",
-      "verdict": ""
+      "puzzle": "IOWA CITY",
+      "verdict": "both consistent with the board"
     },
     {
       "date": "2007-01-04",
@@ -394,14 +419,6 @@
       "verdict": "both consistent with the board"
     },
     {
-      "date": "2007-03-06",
-      "angelfire": "MPDI",
-      "andynwof": "TMLPDI",
-      "kind": "unexplained",
-      "puzzle": "IN VOGUE",
-      "verdict": "both consistent with the board"
-    },
-    {
       "date": "2007-03-12",
       "angelfire": "GBHIY",
       "andynwof": "GBHI",
@@ -448,14 +465,6 @@
       "kind": "unexplained",
       "puzzle": "HUGH JACKMAN",
       "verdict": "both consistent with the board"
-    },
-    {
-      "date": "2007-09-24",
-      "angelfire": "CDPO",
-      "andynwof": "KNOW",
-      "kind": "unexplained",
-      "puzzle": "NOW I KNOW",
-      "verdict": "angelfire correct"
     },
     {
       "date": "2007-10-05",
@@ -511,15 +520,7 @@
       "andynwof": "PMCA",
       "kind": "unexplained",
       "puzzle": "KNOCK-KNOCK JOKE",
-      "verdict": ""
-    },
-    {
-      "date": "2008-10-06",
-      "angelfire": "BHCI",
-      "andynwof": "PLUG",
-      "kind": "unexplained",
-      "puzzle": "SPARK PLUG",
-      "verdict": "angelfire correct"
+      "verdict": "both consistent with the board"
     },
     {
       "date": "2008-10-15",
@@ -559,6 +560,14 @@
       "andynwof": "BWFA",
       "kind": "unexplained",
       "puzzle": "FULL OF INTRIGUE",
+      "verdict": "both consistent with the board"
+    },
+    {
+      "date": "2008-12-04",
+      "angelfire": "MBDAG",
+      "andynwof": "MBDA",
+      "kind": "unexplained",
+      "puzzle": "COZY CAFE",
       "verdict": ""
     },
     {
@@ -719,7 +728,7 @@
       "andynwof": "GCDI",
       "kind": "unexplained",
       "puzzle": "LONG OVERDUE",
-      "verdict": ""
+      "verdict": "both consistent with the board"
     },
     {
       "date": "2013-01-03",
@@ -728,14 +737,6 @@
       "kind": "unexplained",
       "puzzle": "THROWN FOR A LOOP",
       "verdict": "both consistent with the board"
-    },
-    {
-      "date": "2013-04-04",
-      "angelfire": "DHCI",
-      "andynwof": "SPIN",
-      "kind": "unexplained",
-      "puzzle": "VEGGIE PIZZA",
-      "verdict": "angelfire correct"
     },
     {
       "date": "2013-04-10",
@@ -792,6 +793,14 @@
       "kind": "unexplained",
       "puzzle": "BUSINESS SAVVY",
       "verdict": "both consistent with the board"
+    },
+    {
+      "date": "2014-04-18",
+      "angelfire": "MBPI",
+      "andynwof": "FGHI",
+      "kind": "unexplained",
+      "puzzle": "DOWNRIGHT HILARIOUS",
+      "verdict": "angelfire correct"
     },
     {
       "date": "2014-09-24",
