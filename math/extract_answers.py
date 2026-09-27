@@ -129,14 +129,19 @@ def _board_words(text):
 def board_omits_number(answer, board):
     """The board has a NUMBER cell the answer text does not account for.
 
-    Puzzles containing a numeral print it as `#` per digit -- `THERE ARE # SIDES TO A
-    PENTAGON`, `# S_ORE AND # _EARS A_O` -- and the harvested answer drops the numeric
-    WORD entirely, leaving `THERE ARE SIDES TO A PENTAGON`. 44 rows. These answers are
-    genuinely INCOMPLETE, and the missing word is not recoverable from the board, which
-    shows only how many digits it had. It needs the prose or outside knowledge, so this
-    is reported for a human rather than patched.
+    A number puzzle displays `#` per digit rather than the numeral, so `THERE ARE # SIDES
+    TO A PENTAGON` is the puzzle AS IT STOOD and the number itself is a separate bonus the
+    contestant says afterwards -- "correctly said 40 for the missing number". The `#` cells
+    therefore BELONG in the answer, and an answer that has them is complete.
+
+    So this fires only when the board shows a number cell and the answer accounts for it
+    NEITHER as `#` NOR as a digit. Before `#` was allowed into a caps run the harvester
+    broke the run in two and the joiner glued the halves back together, dropping the cells
+    entirely and leaving `THERE ARE SIDES TO A PENTAGON` -- an answer a word short of its
+    own board, in 42 rows.
     """
-    return bool(re.search(r"#|\d", board or "")) and not re.search(r"\d", answer or "")
+    return (bool(re.search(r"#|\d", board or ""))
+            and not re.search(r"#|\d", answer or ""))
 
 
 def board_contradicts(answer, board):

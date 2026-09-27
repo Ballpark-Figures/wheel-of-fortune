@@ -489,8 +489,13 @@ def episode_date(title):
 # Both were caught by the board check, since neither trailing fragment is on the board.
 # Safe to require: across all 47,761 answers exactly TWO end in a digit, and they are
 # these two.
-_CAPS_RUN_NARROW = re.compile(r"[A-Z][A-Z0-9'’&\- ]{2,}[A-Z]")
-_CAPS_RUN_WIDE = re.compile(r"[A-Z?][A-Z0-9'’&.,?!:;/\-\u2013\u2014 ]{2,}[A-Z!?.]")
+# `#` IS PART OF THE ANSWER. A number puzzle displays `##` cells rather than the digits,
+# so `ALI BABA AND THE ## THIEVES` is the puzzle as it stood, and the number is a SEPARATE
+# bonus the contestant says afterwards ("correctly said 40 for the missing number").
+# Excluding `#` broke the run in two and the joiner glued the halves into
+# `ALI BABA AND THE THIEVES`, an answer one word short of its own board. 49 rows.
+_CAPS_RUN_NARROW = re.compile(r"[A-Z#][A-Z0-9#'’&\- ]{2,}[A-Z#]")
+_CAPS_RUN_WIDE = re.compile(r"[A-Z?#][A-Z0-9#'’&.,?!:;/\-\u2013\u2014 ]{2,}[A-Z#!?.]")
 
 
 def letters_only(s):
@@ -512,11 +517,15 @@ def revealed_count(board):
 
 def board_matches(board, candidate):
     """Could `candidate` be the answer to this partially revealed `board`?"""
-    b = re.sub(r"[^A-Z0]", "", board.upper().replace("_", "0"))
+    # `#` is KEPT on both sides. A number puzzle shows `#` per digit, and that cell is a
+    # real board position, so a candidate carrying `##` must line up against a board that
+    # shows `##` -- and one that does NOT must not. Stripping `#` let `#1 SONG OF THE
+    # YEAR` match a board reading `S_N_ __ THE YE_R`, which has no number cell at all.
+    b = re.sub(r"[^A-Z0#]", "", board.upper().replace("_", "0"))
     # A FILL IN THE BLANK answer writes its blank as "?", and that blank still
     # OCCUPIES a board position (rendered "_"). Dropping it made the candidate
     # shorter than the board and no such answer could ever match.
-    c = re.sub(r"[^A-Z0]", "", candidate.upper().replace("?", "0"))
+    c = re.sub(r"[^A-Z0#]", "", candidate.upper().replace("?", "0"))
     if len(b) != len(c) or not c:
         return False
     return all(x == "0" or x == y for x, y in zip(b, c))
