@@ -311,6 +311,10 @@ These are different mechanics from different eras and the recaps abbreviate both
 
 ## The Speed-Up (final) round **[SPEC]**
 
+- **WHO SPINS: the HOST through S38, the CONTESTANT IN CONTROL from S39.** Published
+  rule, and Sajak has said the change was deliberate. This file previously said the host
+  full stop, which is right for two thirds of the corpus and wrong for S39-S44. It matters
+  because the spinner is a player ACTION and belongs in the call sequence.
 - The host gives one **final spin**; each consonant is worth that spin value, **plus
   $1,000 from S17 onward**. Before S17 the consonant is worth the raw spin.
 
@@ -411,14 +415,14 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Express** | **$1,000 per consonant** during the run | many | confirmed repeatedly by agents |
 | **Free Spin** | none — a token | 3 | confirmed ($0 at S15 ×2, S18) |
 | **Million Dollar Wedge** | **NO per-letter cash** | 2 | S43 only, from the itemised notation |
-| **Wild Card** | **$500 PER LETTER**; the extra consonant separately pays the current spin | 7 + 2 | S43 from the notation, plus S36/S42 by arithmetic |
-| **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 | **UNSETTLED BY ERA.** $1,000 at S22 ×2 and S24, but **$500 at S20** and **nothing at S43**. A prize flip (a car, not $10,000) is also attested at S20. |
+| **Wild Card** | **$500 PER LETTER** on the LANDING; the extra consonant separately pays **the space you are on when you spend it** | 7 + 2 + ~25 | **The extra-consonant half is now SETTLED (2026-09-27).** This row was already right and is now confirmed about 25 times over, S27-S43, from self-contained prose closes — see below. |
+| **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | ~~acts as $500~~ | 2 vs 4 | **UNSETTLED, LEANING $0.** My own derivation splits ($0 at S28, $500 at S33) and an agent found **four S28/S33 rounds that close only if it paid NOTHING**, overshooting by $500–$1,500 with $500 applied. The earlier "$500" row rested on TWO rounds. Do not apply $500. |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
 | **Gift tag** | **$1,000** flat, not per letter | 2 | S19 and S23, both exact. NEW — the old table said a tag pays nothing per letter. |
-| **Jackpot** | pot accumulates; the LANDING letter appears to pay | 2 | **UNSETTLED.** $0 at S14 but agents derived **$500/letter at S24 and S25**. The pot itself is unknowable without the running total. |
-| **Top Dollar** | varies by round and era | 1 | **UNSETTLED.** The old row's $2,500/$3,500/$5,000 has no derivation here; agents found **$3,500 at S40 R2-3** and **$4,000 at S42 R2**. |
-| **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 0 | **NO CASH ROW AND NO RULE.** It appears in the spec's `token_used` and `wedge` vocabularies but NOWHERE in this file, so a call carrying it has nothing to join against. An agent's round closes only as $400 doubled across two letters. Needs establishing. |
+| **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
+| **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
+| **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
 | **Prize / trip** | the prize's own worth; no per-letter cash | — | but see the per-letter cash agents found on prize wedges in the modern era, below |
 
 **THE MDW AND WILD CARD ROWS WERE THE WRONG WAY ROUND, corrected 2026-09-26 from a
@@ -433,8 +437,15 @@ derived and no round has to reconcile:
 | **Wild Card** | 7 payments, 0 bare | **$500 per letter**, unanimous (`Z×2 (WC + $1,000)`, `F×1 (WC + $500)`, `T×3 (WC + $1,500)`) |
 | **Million Dollar Wedge** | 2 bare, 0 payments | **pays nothing** (thin) |
 | **Mystery Wedge** | 3 bare, 0 payments | pays nothing in S43 (thin; contradicts the $1,000 face row above — unresolved) |
-| **Express** | 2 bare, 0 payments | pays nothing on the LANDING (thin) |
+| **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
+
+**THE EXPRESS LANDING ROW IS REFUTED (2026-09-27).** The published rule is that on landing
+you choose pass or play, and playing means calling consonants at **$1,000 each** — the
+LANDING call is simply the first of those, so it pays $1,000 per letter like every other
+Express call. Three extraction agents said so independently from S41/S42 arithmetic before
+the lookup was run. Two bare S43 cells were never enough to outweigh them, and this is the
+clearest case in this file of the notation measurement being treated as stronger than it is.
 
 **SCOPE: S43 ONLY, and this is a hard limit, not caution.** The notation exists in S43
 and nowhere else — 315 cells there against ZERO in every other season — so none of this
@@ -457,6 +468,56 @@ per letter** (two rounds close to the dollar only with it), and the **½-car pla
 $500** (two independent shortfalls, one over a single H and one over two S's, both
 closing at exactly $500 each). Agents correctly left all of them `value: null` per
 RULE 2; these are for the analysis join, not for extraction.
+
+### THE WILD CARD'S EXTRA CONSONANT — SETTLED, AND NOT ERA-VARYING **[SPEC]**
+
+When the Wild Card is SPENT, the extra consonant pays **the value of the space the
+contestant is standing on** — the figure from the spin immediately before — per
+occurrence. The recapper writes this as a self-contained clause, which is why it is
+measurable from prose where no other wedge is: the sentence names the space, the letter
+and the total together, so nothing has to be bound to a neighbouring figure.
+
+| prose | space | occurrences | stated | check |
+|---|---|---|---|---|
+| `using the WC on the pink $900 and collect $4,500 from three N's and two B's` | $900 | 5 | $4,500 | exact |
+| `two $5K F's and uses the WC to get another 10 grand courtesy of two C's` | $5,000 | 2 | $10,000 | exact |
+| `$3,500 Y, she uses the WC and gets another $10,500 w/ three L's` | $3,500 | 3 | $10,500 | exact |
+| `two N's while on a $500 space and uses the WC … to get $1K more from two M's` | $500 | 2 | $1,000 | exact |
+| `uses WC on $600 to get three N's` | $600 | 3 | $1,800 | exact |
+| `four L's for $14K and uses the WC to collect another $14K worth of N's` | $3,500 | 4 | $14,000 | exact |
+
+About 25 such closes, S27 to S43, with no counterexample. The recapper's own word for it
+is "double up", which is what spending it on a big space achieves.
+
+**IT IS NOT ERA-VARYING, and the appearance that it was came from two data points.** An
+agent reported $500/letter at S38 and $0 at S27 and inferred an era difference; both are
+explained by the mechanism — the S38 spin was $500, and the S27 case is a dud or a spin on
+a non-cash wedge. This is the same shape as the `sweep_order` and Wild-Card-notation
+mistakes: a two-point spread in a derived quantity read as a rule change.
+
+### THE SPONSOR LETTER (`SL`) BONUS IS A FLAT $1,000 — this replaces the "$3,000 bonus" **[SPEC]**
+
+`SL Bonus of four T's for $3K` is not a $3,000 award. It is the call's ordinary value plus
+a flat **$1,000**, and the totals decode exactly:
+
+| prose | spin x count | + $1,000 |
+|---|---|---|
+| `SL Bonus of three F's for $2,950` | 3 x $650 = $1,950 | $2,950 |
+| `four R's for $3,400` | 4 x $600 = $2,400 | $3,400 |
+| `four C's for $3,600` | 4 x $650 = $2,600 | $3,600 |
+| `four S's for $4,600` | 4 x $900 = $3,600 | $4,600 |
+| `four R's for $3,800` | 4 x $700 = $2,800 | $3,800 |
+| `four T's for $3,000` | 4 x $500 = $2,000 | $3,000 |
+| `three F's for $2,950` (S44) | 3 x $650 = $1,950 | $2,950 |
+
+Seven for seven. **Seasons S32-S44**, so it is IN the S34+ window.
+
+*This supersedes an open question in this file that described an "unnamed $3,000 bonus,
+observed but not confirmed" in S13/S16/S17/S21-S23. That note had the mechanism AND the
+eras wrong, because it was keyed on the FIGURE $3,000 rather than the construction — and
+$3,000 is simply the most common total (four letters on a $500 space, plus the bonus). Two
+other things also produce a bare $3,000 and were being swept in with it: a declined Mystery
+Wedge on a three-occurrence letter, and a promotional word said three times.*
 
 ### THE `$N (count X's)` FORM IS PER LETTER — SETTLED **[SPEC]**
 
@@ -573,6 +634,65 @@ era, the Jackpot needs the running total at that moment, and a prize pays nothin
 letter at all. Recording a guess there would be inventing a number, which is exactly
 what the transcription rule exists to prevent. Record the `wedge`; let analysis join
 the fixed ones and leave the rest explicitly unknown.
+
+## Format: telling STANDARD play from team/theme weeks **[SPEC]**
+
+The target set is **standard-format play in roughly the last ten seasons (S34+)**, so a
+non-standard episode has to be identifiable and excluded rather than silently averaged in.
+
+**The signal is the STANDINGS PLAYER LABEL, not the prose.** The standings line is a closed
+vocabulary per episode (`William / Emily / Julia`), so it can be classified; free prose
+cannot, and two attempts to do it from prose failed badly in opposite directions — one
+detector called 75% of episodes team, the next called 100%, which is the detector speaking
+and not the data.
+
+A label is TEAM-shaped when it contains `&`/`+` (`S & D`, `T & J`) or is a plural SURNAME
+(`Callahans`, `Flahertys`, `Greenias`). Two rules keep it honest:
+
+- **Require CONSISTENCY across labels, never a single match.** A first name ending in s —
+  `Jess`, `Thomas`, `Chris`, `Lucas` — has the plural-surname shape, so one hit proves
+  nothing. Classify TEAM on two or more team-shaped labels (or one `&` label plus another).
+- **Drop the COLLECTIVE shorthands first.** `Ladies`, `Guys`, `Boys`, `Girls`, `Others`
+  are what the recapper calls the players who scored nothing (`Ladies: NOTHING`) — they are
+  not teams and they appear in ordinary solo episodes.
+
+S23+ classifies as **3,559 solo / 392 team / 125 unknown** (9% team).
+
+**VALIDATED ON A HELD-OUT QUANTITY.** The detector was built only from label shape and then
+tested against the house-minimum figure, which it never saw:
+
+| | $1,000 | $1,500 | $2,000 |
+|---|---|---|---|
+| SOLO | **53%** | 32% | 16% |
+| TEAM | 1% | 1% | **98%** |
+
+That separation is also what RESOLVES the `$2,000 minimum`: the per-round floor is $1,000
+**per contestant**, so a two-person team is paid $2,000. The figure was an open question in
+this file for exactly as long as there was no format filter to test it with.
+
+## A WEDGE LETTER RECORDED WITH NO VALUE IS PRICED AT ZERO — the live money gap **[SPEC]**
+
+`value: null` on a wedge call is CORRECT transcription (RULE 2: the recap states no figure,
+because the contestant was not spinning). But nothing downstream then supplies the value
+from the RULE, so the call is worth **nothing** in the output. Measured across the five
+trials: **Express 21 of 21 and Free Play 26 of 26 consonant calls carry `value: null`.**
+
+An Express round is the worst case, because the whole point of the wedge is a long
+unspun run: ep132011 has R, D, J, V and Y all priced at zero where the rule says $1,000
+each. The vowels ARE correctly free and must stay null.
+
+**This is also the mechanism behind a large part of G7's n/a rate.** Those rounds report
+`a call carries a wedge whose cash value the recap never states, so the round is not
+reconcilable`, which reads as an unavoidable limit of the source and is really a missing
+join. Pricing the wedge letters from the rules should RAISE money coverage, not merely
+correct the totals — and it is the first thing to try against G7's 36% coverage.
+
+Two rates are still needed for that join and only ONE is safe today:
+
+| wedge | published rate | our own data |
+|---|---|---|
+| **Express** | $1,000 per consonant | one clean case: `H & L, 3 letters, $6,000` = $2,000/letter, which is $1,000 each for a two-person TEAM — consistent, but n=1 |
+| **Free Play** | $500 per consonant | **CONFLICTS.** No clean case, and one round closes only if Free Play paid NOTHING. The older table already leaned $0 on four S28/S33 rounds. **Do not apply $500 until this is settled.** |
 
 ## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
 
