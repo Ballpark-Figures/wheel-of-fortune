@@ -659,7 +659,10 @@ _SU_HANDOFF = re.compile(
     r"board for (?:the )?S-?U(?: mode)?|(?:S-?U|Speed-?Up)\s+mode|S-?U time|"
     r"shifted into S-?U|(?:go(?:es)?|went|going) into (?:the )?S(?:peed)?-?Up|"
     r"time for the (?:final |last )?(?:S-?U|Speed-?Up)|"
-    r"(?:remaining|leftover|last) consonants? (?:were|was|are|is) worth|"
+    r"(?:S-?U|Speed-?Up)\s+time|"
+    # "are EACH worth", "were now worth" -- words sit between the verb and `worth`.
+    r"(?:remaining|leftover|last)\s+consonants?\s+(?:were|was|are|is)\s+"
+    r"(?:\w+\s+){0,2}worth|"
     r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$|"
     # The recapper sometimes SPLITS HIS OWN DUDS LINE BY PHASE -- `SOLE DUD BEFORE FS: L
     # (Michelle)` next to `SOLE DUD IN S-U: D (Darryl)`, or `DUDS (only the first one was

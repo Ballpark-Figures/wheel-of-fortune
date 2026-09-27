@@ -541,6 +541,38 @@ def _call_money(c, rate=None):
     return v, True                           # leading / earned are the call's TOTAL
 
 
+# The HOUSE MINIMUM: a solver whose calls earned less than the round floor is topped up
+# to it, so the money legitimately does NOT add up from the calls alone. The recapper
+# names it outright -- "HAD A MUG OF IRISH COFFEE for the $500 house minimum", "solve for
+# the $2K minimum" -- in 1,044 rounds, every era S10 to S44.
+#
+# Keyed on the PROSE, deliberately, not on a per-era figure. The measured figures do form
+# eras ($200 S10-S13, $500 S14-S22, $2,000 from S23) but $1,000 and $1,500 co-occur
+# through the modern seasons in a way this corpus does not resolve, and a gate that
+# asserted one of them would be inventing the number it is meant to check.
+#
+# Two things it must NOT match:
+#   * "Consonants were worth the $1,300 minimum" -- that is the SPEED-UP RATE floor, a
+#     different quantity entirely, and it IS already priced through `speed_up_rate`.
+#   * "unnecessary house minimum" (127 rounds) -- the solver already beat the floor, so
+#     nothing was topped up and the calls must still reconcile.
+_HOUSE_MIN = re.compile(r"(?:\$[\d,]+K?\s*)?house\s+minimum"
+                        r"|for\s+(?:the\s+)?\$[\d,]+K?\s*minimum", re.I)
+_MIN_IS_RATE = re.compile(r"consonants?\s+(?:were|was|are|is)\s+worth", re.I)
+_MIN_UNNEEDED = re.compile(r"unnecessary", re.I)
+
+
+def house_minimum_applied(prose):
+    """Did the recap say THIS round's solve was lifted to the house minimum?"""
+    for m in re.finditer(r"[^.;]{0,70}minimum[^.;]{0,20}", prose or "", re.I):
+        seg = m.group(0)
+        if _MIN_IS_RATE.search(seg) or _MIN_UNNEEDED.search(seg):
+            continue
+        if _HOUSE_MIN.search(seg):
+            return re.sub(r"\s+", " ", seg).strip()
+    return None
+
+
 def _g7(rnd, extracted, notes, continues_fragment=False):
     """Do the transcribed values add up to the total the RECAP ITSELF states?
 
@@ -559,6 +591,12 @@ def _g7(rnd, extracted, notes, continues_fragment=False):
     """
     stated = extracted.get("stated_totals")
     if not stated:
+        return None
+    hm = house_minimum_applied(rnd.get("prose"))
+    if hm:
+        notes.append("G7 n/a: the recap says this solve was lifted to the house minimum "
+                     "(%r), so the stated total is a FLOOR and not the sum of the calls"
+                     % hm[:70])
         return None
     if ((extracted.get("ordering") or "exact") == "gapped"
             or any(c.get("outcome") == "gap" for c in extracted.get("calls") or [])):
@@ -795,6 +833,57 @@ def _g10(rnd, extracted, notes):
     return False
 
 
+# A construction that LOOKS like a priced letter call and is not one. The recapper
+# closes a round with the solver's total and then names the letters nobody ever called:
+#
+#     "he scored $5,950 (two P's and two Y's left behind, though) -- PR"
+#     "SHELF LIFE OF THE PARTY for $4,350 (three F's left behind, though)"
+#
+# That matches the `$N (count X's)` shape the spec rules is a per-letter value, so an
+# agent applying the rule literally emits a P call worth $5,950 -- a letter that was
+# never called, at a figure that is the whole ROUND. 42 rounds corpus-wide carry one.
+#
+# It is the only place in the prose where a figure, a count and a letter sit together
+# and mean nothing of the kind, so it gets a gate rather than a spec paragraph alone:
+# the letters named here are provably UNCALLED, which makes this the rare fabrication
+# check with a hard source witness instead of an arithmetic one.
+_LEFT_BEHIND = re.compile(
+    r"\$([\d,]+)\s*\(([^)]{0,120}?(?:left behind|left on the board|never called|"
+    r"left up|unrevealed)[^)]{0,40})\)", re.I)
+_LB_LETTER = re.compile(r"(?:\d+|one|two|three|four|five|six)\s+([A-Z])'?s")
+
+
+def _g11(rnd, extracted, notes):
+    """Did the agent turn a "letters left behind" aside into real calls?"""
+    prose = rnd.get("prose") or ""
+    banned = {}
+    for m in _LEFT_BEHIND.finditer(prose):
+        fig = _num(m.group(1))
+        for lm in _LB_LETTER.finditer(m.group(2)):
+            banned.setdefault(lm.group(1).upper(), set()).add(fig)
+    if not banned:
+        return None
+    bad = []
+    for c in extracted.get("calls") or []:
+        L = (c.get("letter") or "").strip().upper()
+        if L not in banned:
+            continue
+        # The letter is stated UNCALLED, so any call of it is wrong. Flag the
+        # value-matching case explicitly -- that one is unambiguously this construction
+        # being read as a call, rather than a letter the prose mentions twice.
+        v = _num(c.get("value"))
+        bad.append("%s%s" % (L, " at $%s (the ROUND total)" % f"{v:,}"
+                             if v is not None and v in banned[L] else ""))
+    if not bad:
+        return True
+    notes.append("G11 the prose says %s were LEFT BEHIND -- never called -- but the "
+                 "extraction calls %s. That aside is a round total plus the letters "
+                 "nobody reached, not a priced call; see the `left behind` rule in "
+                 "EXTRACTION_SPEC.md"
+                 % ("/".join(sorted(banned)), ", ".join(bad)))
+    return False
+
+
 def _g9(stand, acquired, notes, abandoned=False, discarded=False,
         season_num=None):
     """Does every token the standings say a player HOLDS trace back to a call?
@@ -859,7 +948,7 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
     return not unexplained
 
 
-def _g8(prev_stand, stand, extracted, notes):
+def _g8(prev_stand, stand, extracted, notes, rnd=None):
     """Does the state the recap reports MATCH the actions that led to it?
 
     G1-G7 all check things WITHIN a round. Nothing checked that the game's running
@@ -878,6 +967,13 @@ def _g8(prev_stand, stand, extracted, notes):
     Compared as DELTAS, not absolutes, because the standings also carry toss-up money
     that this pipeline never extracts. Rounds with a toss-up between them are skipped.
     """
+    # Same floor as G7: a solve lifted to the house minimum banks MORE than the calls
+    # earned, by design, so the delta cannot be expected to equal the round's money.
+    hm = house_minimum_applied((rnd or {}).get("prose"))
+    if hm:
+        notes.append("G8 n/a: the solve was lifted to the house minimum (%r), so the "
+                     "banked delta exceeds the calls by the top-up" % hm[:70])
+        return None
     if not prev_stand or not stand:
         return None
     calls = extracted.get("calls") or []
@@ -1123,7 +1219,16 @@ def main():
             else:
                 counts["G9_FAIL"] += 1
                 per_agent[agent]["G9_FAIL"] += 1
-            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes)
+            g11 = _g11(rnd, er, notes)
+            if g11 is None:
+                counts["G11_na"] += 1
+            elif g11:
+                counts["G11_pass"] += 1
+                per_agent[agent]["G11_pass"] += 1
+            else:
+                counts["G11_FAIL"] += 1
+                per_agent[agent]["G11_FAIL"] += 1
+            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes, rnd)
             if g8 is None:
                 counts["G8_na"] += 1
             elif g8:
@@ -1249,7 +1354,8 @@ def main():
                      ("G7", "money adds up to the recap's own total"),
                      ("G8", "game STATE follows from the actions"),
                      ("G9", "every token held traces back to a call"),
-                     ("G10", "an inline speed-up marks its phase")):
+                     ("G10", "an inline speed-up marks its phase"),
+                     ("G11", "no call invented from a left-behind aside")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"

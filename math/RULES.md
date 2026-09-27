@@ -458,24 +458,77 @@ $500** (two independent shortfalls, one over a single H and one over two S's, bo
 closing at exactly $500 each). Agents correctly left all of them `value: null` per
 RULE 2; these are for the analysis join, not for extraction.
 
-### THE `$N (count X's)` FORM IS UNSETTLED **[OPEN QUESTION]**
+### THE `$N (count X's)` FORM IS PER LETTER — SETTLED **[SPEC]**
 
-`$550 (2 T's)` — figure first, count in parentheses. 431 occurrences across 101 rounds,
-S14-S43, concentrated at S22, S39 and S40. The spec rules it `leading` (a per-call TOTAL)
-on position, and agents follow that correctly, but the arithmetic does not agree:
+`$550 (2 T's)` — figure first, count in parentheses. 479 real occurrences, S14-S43,
+concentrated at S22, S39 and S40. **The figure is the wheel SPACE and each letter pays
+it.** This REVERSES an earlier ruling here and in the spec, which read it as a per-call
+total on position and was wrong.
 
-- **ep 97672 (S22) closes exactly under PER-LETTER, three times over** — $1,850, $5,250
-  and $2,200, each to the dollar. Under the `leading` reading Ashley's run gives $1,050
-  against a stated $5,250.
-- **A corpus sweep over 105 player runs favours the TOTAL reading** — 29% match a stated
-  figure against 7% for per-letter — but 64% match neither, so the sweep is too crude to
-  be evidence either way.
+Three independent lines of evidence, each sufficient on its own:
 
-This surfaced as three G7 failures that are NOT extraction errors: the agent transcribed
-correctly per the spec and the gate correctly reported that the round does not close. The
-spec now asks agents to note any round that closes only per letter, so the question
-accumulates evidence instead of being re-derived. **Do not apply either reading to a
-displayed number until it is settled.**
+1. **The implied space must be a REAL space for the era.** Where the two readings
+   disagree, per-letter gives a real space 281 times and the total reading 2 — 99.3%.
+   The total reading routinely implies spaces that never existed ($650 over 5 letters
+   is a $130 space; $700 over 3 is not an integer).
+2. **Whole-round arithmetic closes per letter and not as totals.** Eight stated figures
+   across ep 97672 (S22) and ep 125816 (S40) close to the dollar per letter; under the
+   total reading ep 97672's Ashley gives $1,050 against a stated $5,250.
+3. **Three G7 shortfalls in one trial are each exactly `(count-1) x figure`.** In
+   ep 125816 the agent applied the OLD rule and came up short by exactly $850 on
+   `$850 (2 R's)`, $1,000 on `$500 (3 L's)` and $650 on `$650 (2 N's)`. Three separate
+   calls, three exact matches, no residual.
+
+**It is NOT the same convention as the word form** (`$1,800 S trio`), which IS a total —
+confirmed by two discriminating closes where the per-letter reading overshoots by exactly
+$5,000 and $1,000. Both put the figure first, so position does not decide; the COUNT's
+position does. An agent argued from the shared figure-first shape that the parenthetical
+form should also be a total, and that analogy is what the 281-to-2 test rules out.
+
+*The sweep that nearly settled this backwards asked only "does either reading's figure
+appear anywhere in the round" and reported the total reading ahead 29% to 7% — with 64%
+matching neither, which should have been read as the sweep measuring nothing. The
+wheel-space test works because it appeals to a fact from OUTSIDE the round.*
+
+### `$N (letters left behind)` IS NOT THIS FORM — AND NOT A CALL **[SPEC]**
+
+A round often closes with the solver's total and then the letters nobody ever called:
+*"he scored $5,950 (two P's and two Y's left behind, though)"*. That is the same shape as
+the form above, and applying the per-letter rule to it invents a P call worth $5,950. The
+tell is inside the parentheses — `left behind`, `left on the board`, `never called`,
+`left up`, `unrevealed`. 42 rounds carry one; gate **G11** fails any round that calls a
+letter the prose says was left behind.
+
+Separating these out is also what confirmed the ruling above: the unexplained residue in
+the wheel-space test fell from 35 cells to 4 once the cells that are not calls stopped
+being counted as calls.
+
+### THE HOUSE MINIMUM — a solve is topped up to a floor **[SPEC]**
+
+A solver whose calls earned less than the round's floor is paid the floor instead, so the
+round's money legitimately does NOT add up from the calls. The recapper names it: *"HAD A
+MUG OF IRISH COFFEE for the $500 house minimum"*, *"The guys solve WHOLE GRAIN BREAD for
+the $2K minimum"*. 1,044 rounds, every era S10-S44; 635 name no figure, and 127 say
+*"unnecessary house minimum"*, meaning the solver already beat the floor so nothing was
+added.
+
+Measured floors, from the rounds where the figure IS named:
+
+| era | floor | n | status |
+|---|---|---|---|
+| S10-S13 | $200 | 21 | consistent |
+| S14-S22 | $500 | 74 | consistent; `$1,000` appears 4x, unexplained |
+| S23-S43 | $2,000 | 100 | dominant, but `$1,000` and `$1,500` co-occur throughout — **UNSETTLED** |
+
+**Gates G7 and G8 key off the PROSE, not this table**, precisely because the modern row is
+unsettled: a gate asserting one of those figures would be inventing the number it exists
+to check. Treat the S23+ floor as unknown for any displayed purpose.
+
+**Do not confuse it with the SPEED-UP RATE FLOOR**, which is a different quantity and is
+written differently: *"Consonants were worth the $1,300 minimum"* sets the per-consonant
+rate when the final spin lands low ($1,300 S17-S28, $2,000 S29-S34, $1,500 S35-S44). That
+one is already priced through `speed_up_rate` and must never be read as a solve top-up.
+
 
 ### AN UNNAMED $3,000 BONUS, OBSERVED BUT NOT CONFIRMED **[OBSERVATION, NOT [SPEC]]**
 

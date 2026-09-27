@@ -164,14 +164,20 @@ The decisive test is whether the implied space is a REAL WHEEL SPACE for that er
 
 | | cells |
 |---|---|
-| **only PER-LETTER gives a real era space** | **229** |
+| **only PER-LETTER gives a real era space** | **281** |
 | only the TOTAL reading gives a real space | **2** |
-| both give a real space (undecidable) | 41 |
-| neither — a wedge, a prize, or a gap in the space table | 159 |
+| both give a real space (undecidable) | 192 |
+| neither — a wedge, a prize, or a gap in the space table | 4 |
 
-Where the test discriminates, per-letter wins **99.1%**. The total reading routinely
+Where the test discriminates, per-letter wins **99.3%**. The total reading routinely
 implies spaces that do not exist: `$650` over 5 letters would be a $130 space, `$700` over
-3 a non-integer. Two extraction agents reached the same conclusion independently from
+3 a non-integer.
+
+*That `neither` cell was 35 until the `left behind` construction below was separated out,
+and the collapse to 4 is itself the strongest evidence here: once the cells that are not
+calls stop being counted as calls, the per-letter reading explains essentially every
+remaining one. A residue that large was the tell that the sweep was still mixing two
+different things together.* Two extraction agents reached the same conclusion independently from
 whole-round arithmetic — eight stated figures across ep 97672 (S22) and ep 125816 (S40)
 close EXACTLY per letter and not one closes as a total.
 
@@ -195,6 +201,51 @@ this is not one author in one era. **Treat NO `value_form` as evidence about whe
 call hit.** Only membership in the answer decides, which is what RULE 5 already requires.
 
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
+
+#### A SOLVE LIFTED TO THE HOUSE MINIMUM WILL NOT ADD UP — AND SHOULD NOT
+
+When the recap says the solver took *"the house minimum"* or *"the $2K minimum"*, the
+house paid a FLOOR rather than what the calls earned, so the round's money is
+deliberately more than the sum of its calls. 1,044 rounds, every era S10-S44.
+
+- **Transcribe the calls exactly as written and do NOT inflate any of them** to make the
+  total reconcile. The gap is the top-up, and it is the correct answer.
+- Put the recap's figure in `stated_total` as always, and say in the round `note` that the
+  house minimum applied.
+- *"unnecessary house minimum"* means the solver already beat the floor — nothing was
+  topped up, and the calls SHOULD reconcile.
+- **Not to be confused with** *"Consonants were worth the $1,300 minimum"*, which sets the
+  speed-up RATE, belongs in `speed_up_rate`, and is not a top-up at all.
+
+Gates G7 and G8 go n/a on these rounds automatically, so a shortfall here costs nothing.
+Inventing value to close the gap, on the other hand, corrupts every call you touch.
+
+
+#### `$N (letters left behind)` IS NOT A CALL — DO NOT EMIT ONE
+
+**The single most dangerous look-alike in the prose.** A round often closes with the
+solver's total and then names the letters *nobody ever called*:
+
+> he scored **$5,950 (two P's and two Y's left behind, though)** — PR
+> SHELF LIFE OF THE PARTY for **$4,350 (three F's left behind, though)**
+> this guy wins another **$1,950 (two Y's left behind)**
+
+That is the exact `$N (count X's)` shape the rule above prices PER LETTER — so applying
+the rule literally emits a **P call worth $5,950**, for a letter the sentence says was
+never called, at a figure that is the entire ROUND. 42 rounds carry one.
+
+**The tell is inside the parentheses, not the shape: `left behind`, `left on the board`,
+`never called`, `left up`, `unrevealed`.** When you see one:
+
+- emit **no call** for those letters — they are the letters the solver *skipped* by
+  solving early, and they are still blank on the final board;
+- the figure is the solver's **round total**, which is exactly what `stated_total` is for;
+- if the same letter genuinely WAS called earlier in the round, that earlier call stands
+  on its own token — this aside never adds one.
+
+Gate **G11** fails any round that calls a letter the prose states was left behind, so
+this is checked rather than trusted.
+
 
 ### Two more forms, and what `leading` actually means
 
