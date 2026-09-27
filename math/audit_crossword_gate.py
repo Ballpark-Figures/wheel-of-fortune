@@ -14,7 +14,22 @@ import json
 import re
 import sys
 
+# A Crossword round is identified by its LABEL **or** by its CATEGORY: the recapper puts
+# the clue in the category slot, and sometimes the round keeps an ordinary label while only
+# the category says what it is -- `Round 1` with `CROSSWORD (? MILK)`, `Eggland's Best
+# Mystery Round` with `CROSSWORD (SAND ?)`. Counting by label alone undercounted: 765
+# rounds instead of 782, and 322 gridless instead of 326.
+#
+# Deliberately NOT extended to a bare `BLANK` category or a `POKER ___` clue shape. Those
+# match in S10-S11, which PREDATES the Crossword round -- one recap records its debut
+# outright: "Tonight marks the debut of a new round called the Crossword round" (S33).
 XWORD = re.compile(r"Crossword", re.I)
+XWORD_CAT = re.compile(r"^\s*CROSSWORD\b", re.I)
+
+
+def is_crossword(r):
+    return bool(XWORD.search(r.get("label") or "")
+                or XWORD_CAT.search(r.get("category") or ""))
 # A money figure the recap states, which is what G7 reconciles against.
 MONEY = re.compile(r"\$[\d,]+")
 SOLVE = re.compile(r"(?:solve[sd]?|reads|IDed|named)[^.$\n]{0,90}?for \$", re.I)
@@ -26,7 +41,7 @@ def main(path="data/local/andynwof/structure.ndjson"):
     for raw in open(path):
         ep = json.loads(raw)
         for r in ep.get("rounds") or []:
-            if r["type"] != "wheel" or not XWORD.search(r.get("label") or ""):
+            if r["type"] != "wheel" or not is_crossword(r):
                 continue
             v["crossword rounds, total"] += 1
             has_grid = bool(r.get("boards") or r.get("board_states"))

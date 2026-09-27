@@ -40,7 +40,10 @@ ROUND_PATTERNS = [
     # leaving it unsplit attached ITS answer to the preceding round and made the
     # round look like it held two puzzles.
     ("puzzler",   r"Puzzler(?:\s+Round)?"),
-    ("speed_up",  r"Speed[- ]?Up(?: Round)?"),
+    # `Final`/`Last` prefix, and the recapper's own typos. Six real rounds were lost to
+    # these -- 0.012% of the corpus, but they are whole rounds and the fix is exact
+    # strings rather than fuzzy matching, so nothing else can match them by accident.
+    ("speed_up",  r"(?:Final |Last )?Speed[- ]?Up(?: Round)?|Spped[- ]?Up"),
     # Mystery rounds carry a SPONSOR prefix that changes every few seasons
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
     # round is sometimes combined with another format. Missing these merged two
@@ -51,6 +54,9 @@ ROUND_PATTERNS = [
     # This one predates the general pattern and had the flaw all along.
     ("wheel",     r"(?:[A-Za-z0-9'\u2019&.\-]+[ \t]+){0,2}Mystery(?:[ \t]*/[ \t]*(?:Big Money|Crossword))?[ \t]*Round"),
     ("wheel",     r"Jackpot Round"),
+    # Observed typos, exact: `Mytsery Round`, `Crossowrd/Mystery Round`, and
+    # `Mystery/Round` where the second format word is simply missing.
+    ("wheel",     r"Mytsery Round|Crossowrd\s*/\s*Mystery Round|Mystery\s*/\s*Round"),
     ("wheel",     r"(?:Mystery\s*/\s*)?Crossword Round"),
     ("wheel",     r"Big Money Round"),
     ("wheel",     r"Cashpot Puzzle"),
