@@ -206,9 +206,38 @@ def rotation_ok(calls):
 
     Returns True/False, or None when the round is too short to constrain anything.
     """
+    # A MIXED round changes rotation regime halfway: in the wheel phase a player keeps
+    # calling until something ends the turn, and in the speed-up phase control passes
+    # after EVERY call. One cycle cannot describe both.
+    #
+    # Rather than give the round up -- which cost 13 rounds of coverage in one batch --
+    # check EACH PHASE as its own sequence and require both. A phase too short to
+    # constrain anything is skipped, exactly as a short round is. This keeps the gate's
+    # reach on the rounds where attribution is hardest to read.
+    def _phase_of(c):
+        return (c.get("phase") or "").strip().lower().replace("-", "_")
+
+    phases = {_phase_of(c) for c in calls}
+    if "wheel" in phases and ("speed_up" in phases or "su" in phases):
+        verdicts = []
+        for want in ("wheel", ("speed_up", "su")):
+            sub = [c for c in calls
+                   if _phase_of(c) == want or _phase_of(c) in (want if isinstance(want, tuple) else ())]
+            verdicts.append(rotation_ok(sub))
+        if False in verdicts:
+            return False
+        return True if any(v is True for v in verdicts) else None
     seq = []
     for c in calls:
         if c.get("outcome") == "gap":
+            continue
+        # A call with NO player is a letter the BOARD proves was called while the prose
+        # names no caller, kept deliberately with `inferred: ["player","order"]`. Its
+        # position is a guess, so counting it as a run-owner SPLITS the surrounding run
+        # and breaks the cycle for a round that is otherwise perfectly consistent --
+        # ep 72590 has one sitting inside a single player's run. Skipping it is the same
+        # treatment `gap` already gets, and for the same reason.
+        if not c.get("player"):
             continue
         p = first_name(c.get("player"))
         if not seq or seq[-1] != p:
