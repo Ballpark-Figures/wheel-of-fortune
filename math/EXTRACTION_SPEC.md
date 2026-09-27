@@ -400,6 +400,24 @@ put it. So when a call is made by spending a token, set
 A call with `token_used` and no `wedge` is correctly reported as not having involved
 a spin, which keeps spin statistics honest.
 
+**TWO tokens spent on one call: `token_used` holds the one whose EFFECT this call records,
+and the other goes in the note.** `used DP ... WASTED (BANKRUPT) and used FS` spends both
+on the same spin. The field holds one string, and making it a list would be a breaking
+change for a handful of rounds, so the tie-break is fixed: the token that WAIVED the
+penalty is the one recorded, because that is the fact the call's own `penalty_waived`
+depends on. Name the other in the note. Two agents hit this and resolved it differently,
+which is the reason for the ruling rather than the frequency.
+
+**A VOID FINAL-SPIN LANDING IS NOT A CALL.** In a Speed-Up the final spin is sometimes
+re-spun until it lands on a value -- `Dane spins LaT twice in a row and the BANKRUPT near
+$650` before a value comes up. Those landings set the RATE; they are not letter calls and
+not turn events. Record them in the round `note` and emit NO call for them. Emitting
+`lose_a_turn`/`lose_a_turn`/`bankrupt` would invent three turn-enders in a round where
+control passes after every call anyway, and would put three phantom entries into wedge
+statistics. Corroborated by the recaps' own ledgers, which exclude such landings from
+BANKRUPT TRASH. Rare -- a handful corpus-wide -- but an agent flagged it as the call it was
+least sure of, and the spec said nothing.
+
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
 Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;
