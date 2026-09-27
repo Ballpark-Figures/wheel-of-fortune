@@ -93,36 +93,80 @@ def group_boards(boards):
     return out
 
 
-# Punctuation differences between the answer and the printed board are cosmetic and
-# swamp the real defects if not folded first: trailing periods and dash/quote variants
-# account for ~20% of rows, and a `/` on a board is the recapper's LINE BREAK standing in
-# for a space -- that one alone produced all 73 of S26's apparent contradictions.
+# A board is a positional mask of the answer, but the two disagree about PUNCTUATION
+# constantly and that is not a defect. Three classes, all cosmetic:
+#   * hyphen vs space as a word separator -- `YELLOW-BELLIED` against `YELLOW BELLIED`
+#   * apostrophe POSITION -- `YOU'VE` against `_O_V'E`, `FOOL'S` against `__OLS'`
+#   * a trailing period, a colon, or `.` inside initials -- `J.R.` against `_ R`
+# A first version compared the two strings position by position and flagged all of it:
+# 36 rows, of which ~31 were punctuation and the letters agreed exactly. The check has to
+# be about LETTERS and WORD STRUCTURE, which is what the board actually encodes.
 _BOARD_FOLD = {"\u2013": "-", "\u2014": "-", "\u2019": "'", "\u2018": "'",
-               "\u201c": '"', "\u201d": '"', "/": " "}
+               "\u201c": '"', "\u201d": '"'}
+# `/` is the recapper's LINE BREAK on a board and stands in for a space; a HYPHEN is a
+# word separator the two sources disagree about, so both normalise to a space.
+# A PERIOD, COLON, COMMA and SEMICOLON separate too, because the board gives initials
+# their own cells: `J.R.` is printed `_ R` and `M.D.` is printed `M D`. Only the marks
+# that sit INSIDE a word are dropped.
+# `&` is a CELL on the board -- `PEA_S PLATEA_S & PRAIRIES` -- while the answer text
+# drops it, so it separates rather than contributing letters. 219 rows differed on this
+# alone.
+_BOARD_SEP = "/-\u2013\u2014.,:;&"
+_BOARD_DROP = "'\"!?"
 
 
-def _fold_for_board(text):
-    return "".join(_BOARD_FOLD.get(c, c)
-                   for c in (text or "").strip().upper()).rstrip(".!?,:;")
+def _board_words(text):
+    """The answer or board as a list of WORDS, punctuation folded away.
+
+    Word LENGTHS are the structural fact a board carries -- `??????N ?????` is a 7-letter
+    word then a 5-letter one, and no amount of punctuation disagreement changes that.
+    """
+    t = "".join(_BOARD_FOLD.get(c, c) for c in (text or "").upper())
+    t = "".join(" " if c in _BOARD_SEP else "" if c in _BOARD_DROP else c for c in t)
+    return t.split()
+
+
+def board_omits_number(answer, board):
+    """The board has a NUMBER cell the answer text does not account for.
+
+    Puzzles containing a numeral print it as `#` per digit -- `THERE ARE # SIDES TO A
+    PENTAGON`, `# S_ORE AND # _EARS A_O` -- and the harvested answer drops the numeric
+    WORD entirely, leaving `THERE ARE SIDES TO A PENTAGON`. 44 rows. These answers are
+    genuinely INCOMPLETE, and the missing word is not recoverable from the board, which
+    shows only how many digits it had. It needs the prose or outside knowledge, so this
+    is reported for a human rather than patched.
+    """
+    return bool(re.search(r"#|\d", board or "")) and not re.search(r"\d", answer or "")
 
 
 def board_contradicts(answer, board):
-    """True when a REVEALED board cell disagrees with the answer at that position.
+    """True when the board and the answer genuinely disagree.
 
-    `board_at_solve` is a positional mask, so this is deterministic. It caught a real
-    defect nothing else could: ep 48422's Round 2 answer was the contestant's MISSOLVE.
-    Measured over all 47,756 answers, 36 rows -- 0.08% -- fail it, spread 1-3 per season
-    with no concentration.
+    After the two source fixes below, every remaining row differs only in WHERE THE WORD
+    BREAKS FALL -- `FOOTLONG HOTDOG` against `_OOT__NG H_T _OG`, `SOMEDAY` against `SOME
+    DAY` -- with identical letters. Hence the flag name `board_word_breaks_differ`: it is
+    a note that the two sources disagree about segmentation, not a claim that either is
+    wrong. It still matters, because `n_letters` and any board reconstruction depend on it.
+
+    Two things count, and punctuation is not one of them:
+      1. WORD STRUCTURE -- a different number of words, or different word lengths. This
+         is what caught ep 148056's `SOLE BANKRUPT` (4+8) recorded against a board
+         reading `??????N ?????` (7+5): a summary phrase harvested as a puzzle answer.
+         It also catches a MISSING word, as in a board opening `##` for a number cell
+         that the answer omits.
+      2. A REVEALED LETTER that differs from the answer's letter in that position.
 
     One-directional by nature: where the differing letter is BLANK on the board the mask
-    cannot choose, which is why 48422 itself does not trip it. A length mismatch is not
-    reported here, since 1,384 of 1,386 of those are spacing-only with identical letter
-    counts.
+    cannot choose between two candidates, which is why ep 48422's MARRIED-for-CARRIED
+    does not trip it. That class needs the prose, not the board.
     """
-    a, b = _fold_for_board(answer), _fold_for_board(board)
-    if not b or len(a) != len(b):
+    aw, bw = _board_words(answer), _board_words(board)
+    if not bw:
         return False
-    return any(x != y for x, y in zip(a, b) if y not in "_?")
+    if [len(w) for w in aw] != [len(w) for w in bw]:
+        return True
+    return any(x != y for a, b in zip(aw, bw)
+               for x, y in zip(a, b) if y not in "_?#")
 
 
 def disputed(round_type, air_date, answer, board, second):
@@ -198,7 +242,9 @@ def main():
                              else "disputed_second_source"
                              if disputed(r["type"], d.get("air_date"), answer,
                                          board, second)
-                             else "board_contradicts_answer"
+                             else "answer_omits_number_cell"
+                             if board_omits_number(answer, board)
+                             else "board_word_breaks_differ"
                              if board_contradicts(answer, board)
                              else ""),
                     "board_at_solve": board,

@@ -1,100 +1,87 @@
-"""Does every answer AGREE with the board the recap printed at the solve?
+"""Do the answers AGREE with the boards the recaps printed? A standing report.
 
-Found by an extraction agent, not by any gate: ep 48422's Round 2 `known_answer` is the
-contestant's MISSOLVE (`...I MARRIED`) rather than the answer (`...I CARRIED`). The
-answer string itself was wrong in the corpus, and nothing checked it.
+The CHECK itself lives in `extract_answers` (`board_contradicts`, `board_omits_number`),
+which is also what writes the flags into `answers.csv`. This script only reports over the
+corpus, so there is ONE definition rather than two that drift apart -- an earlier version
+of this file carried its own positional comparison and disagreed with the extractor's
+once the extractor's got better.
 
-`board_at_solve` is a positional mask of the same length as the answer, so this is a
-deterministic check: every REVEALED cell must equal the answer's character at that
-position. A disagreement means one of the two is wrong, and either way the row needs a
-human look.
+Its history is worth keeping, because every refinement changed the answer by an order of
+magnitude and each earlier number would have been reported as fact:
 
-The check is one-directional and cannot catch every defect. 48422's board reads
-`__RRIED`, so M and C are both blank and the mask cannot tell them apart -- that one is
-only visible in the prose. What this finds is the subset the board DOES contradict, which
-puts a floor on how common the problem is.
+  raw positional compare            1,831 rows (3.83%)  -- mostly punctuation
+  + fold dashes/quotes/trailing `.`   159 rows (0.33%)
+  + fold `/`, the board's LINE BREAK   36 rows (0.08%)
+  + compare WORDS and LETTERS, not      2 rows with genuinely wrong letters,
+    punctuation POSITIONS               plus two classes worth separating
+
+The two real classes it ends up with:
+  * `answer_omits_number_cell` -- the board prints `#` per digit and the harvested answer
+    drops the numeric WORD, so `THERE ARE # SIDES TO A PENTAGON` becomes `THERE ARE SIDES
+    TO A PENTAGON`. Genuinely incomplete, and NOT recoverable from the board, which shows
+    only how many digits there were. Needs the prose or outside knowledge.
+  * `board_word_breaks_differ` -- identical letters, different segmentation
+    (`FOOTLONG HOTDOG` vs `_OOT__NG H_T _OG`). Not a claim that either side is wrong, but
+    it matters for `n_letters` and for reconstructing a board.
+
+And the class it CANNOT see: where the differing letter is BLANK on the board, the mask
+cannot choose. Ep 48422's answer was the contestant's MISSOLVE (`...I MARRIED` for
+`...I CARRIED`) and its board reads `__RRIED`, so both fit. The upper bound on that class
+is the 2,756 rounds (10.0%) that narrate a wrong guess at all.
 """
 import collections
 import csv
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from extract_answers import (  # noqa: E402
+    _board_words, board_contradicts, board_omits_number)
+
 ANSWERS = pathlib.Path(__file__).resolve().parent / "data/shared/answers.csv"
-BLANK = set("_?")
-
-# Punctuation differences between the answer string and the printed board are cosmetic
-# and would otherwise drown the real defects: 20.6% of rows differ only by a trailing
-# period the board omits, an en-dash where the answer has a hyphen, or a curly quote.
-# `/` on a board is the recapper's LINE BREAK -- where the puzzle wraps to the next
-# board row -- so it stands in for a space. It accounted for 73 of S26's 73 apparent
-# contradictions on its own.
-_FOLD = {"\u2013": "-", "\u2014": "-", "\u2019": "'", "\u2018": "'",
-         "\u201c": '"', "\u201d": '"', "/": " "}
-
-
-def normalise(s):
-    s = "".join(_FOLD.get(ch, ch) for ch in (s or "").strip().upper())
-    return s.rstrip(".!?,:;")
-
-
-def disagreements(answer, board):
-    """Positions where a revealed board cell contradicts the answer."""
-    if len(answer) != len(board):
-        return None                      # a length mismatch is its own defect
-    bad = []
-    for i, (a, b) in enumerate(zip(answer.upper(), board.upper())):
-        if b in BLANK:
-            continue
-        if a != b:
-            bad.append((i, a, b))
-    return bad
 
 
 def main():
     v = collections.Counter()
     by_season = collections.Counter()
-    by_method = collections.Counter()
-    examples = []
+    letter_defects = []
     for r in csv.DictReader(ANSWERS.open(encoding="utf-8")):
-        ans, board = normalise(r["answer"]), normalise(r["board_at_solve"])
+        ans, board = r["answer"], r["board_at_solve"]
         v["rows"] += 1
         if not board:
             v["no board_at_solve -- unchecked"] += 1
             continue
-        bad = disagreements(ans, board)
-        if bad is None:
-            v["LENGTH mismatch answer vs board"] += 1
-            if len(examples) < 14:
-                examples.append(("LEN", r, "answer %d chars, board %d"
-                                 % (len(ans), len(board))))
-        elif bad:
-            v["revealed cell CONTRADICTS the answer"] += 1
+        if board_omits_number(ans, board):
+            v["answer omits a number cell the board shows"] += 1
             by_season[r["season"]] += 1
-            by_method[r["method"]] += 1
-            if len(examples) < 14:
-                examples.append(("CONTRA", r, ", ".join(
-                    "pos %d answer %s vs board %s" % t for t in bad[:3])))
-        else:
+            continue
+        if not board_contradicts(ans, board):
             v["agrees"] += 1
-    for k in ("rows", "agrees", "revealed cell CONTRADICTS the answer",
-              "LENGTH mismatch answer vs board", "no board_at_solve -- unchecked"):
+            continue
+        # letters vs segmentation: the distinction that decides whether it is a defect
+        a, b = "".join(_board_words(ans)), "".join(_board_words(board))
+        if len(a) != len(b) or any(x != y for x, y in zip(a, b) if y not in "_?#"):
+            v["LETTERS differ -- a real defect"] += 1
+            letter_defects.append(r)
+        else:
+            v["only the WORD BREAKS differ"] += 1
+    order = ("rows", "agrees", "only the WORD BREAKS differ",
+             "answer omits a number cell the board shows",
+             "LETTERS differ -- a real defect", "no board_at_solve -- unchecked")
+    for k in order:
         if v[k]:
-            print("  %-42s %6d  (%.2f%%)" % (k, v[k], 100.0 * v[k] / v["rows"]))
-    if by_method:
-        print("\ncontradictions by method:")
-        for k, c in by_method.most_common():
-            print("  %-28s %5d" % (k, c))
+            print("  %-46s %6d  (%.2f%%)" % (k, v[k], 100.0 * v[k] / v["rows"]))
+    if letter_defects:
+        print("\nreal defects, needing a human:")
+        for r in letter_defects:
+            print("  S%-4s %-20s answer=%r" % (r["season"], r["round_label"][:20],
+                                               r["answer"][:48]))
+            print("        board =%r" % r["board_at_solve"][:48])
     if by_season:
-        print("\ncontradictions by season:")
-        for s in sorted(by_season, key=lambda x: int(x) if x.isdigit() else 0):
-            print("  S%-3s %3d" % (s, by_season[s]), end="")
+        print("\nnumber-cell omissions by season:")
+        for s in sorted(by_season, key=lambda x: int(x) if str(x).isdigit() else 0):
+            print("  S%-3s %2d" % (s, by_season[s]), end="")
         print()
-    if examples:
-        print("\nexamples:")
-        for kind, r, why in examples:
-            print("  %-7s S%-3s %-22s %s" % (kind, r["season"], r["round_label"][:22], why))
-            print("          answer %r" % r["answer"][:70])
-            print("          board  %r" % r["board_at_solve"][:70])
     return 0
 
 

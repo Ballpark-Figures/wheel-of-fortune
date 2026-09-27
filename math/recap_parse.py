@@ -482,8 +482,15 @@ def episode_date(title):
 # greedy run swallows the answer plus trailing prose and the exact string stops being
 # a candidate. So emit both and let board_matches choose; extra candidates are free,
 # a missing one is not.
-_CAPS_RUN_NARROW = re.compile(r"[A-Z][A-Z0-9'’&\- ]{2,}[A-Z0-9]")
-_CAPS_RUN_WIDE = re.compile(r"[A-Z?][A-Z0-9'’&.,?!:;/\-\u2013\u2014 ]{2,}[A-Z0-9!?.]")
+# A caps run may CONTAIN a digit but must not END on one. Ending on a digit let a
+# trailing number from the surrounding prose attach to the answer:
+#   "Jason drinks some SPARKLING WINE... 2-for-2"    -> "SPARKLING WINE... 2"
+#   "I was SHOWCASING MY SKILLS 1 1/2 years ago"     -> "SHOWCASING MY SKILLS 1 1/2"
+# Both were caught by the board check, since neither trailing fragment is on the board.
+# Safe to require: across all 47,761 answers exactly TWO end in a digit, and they are
+# these two.
+_CAPS_RUN_NARROW = re.compile(r"[A-Z][A-Z0-9'’&\- ]{2,}[A-Z]")
+_CAPS_RUN_WIDE = re.compile(r"[A-Z?][A-Z0-9'’&.,?!:;/\-\u2013\u2014 ]{2,}[A-Z!?.]")
 
 
 def letters_only(s):
