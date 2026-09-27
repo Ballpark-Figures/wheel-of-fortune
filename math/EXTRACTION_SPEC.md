@@ -261,8 +261,12 @@ round holds two phases priced two different ways:
 Keep it as ONE round -- do not invent a second label, and do not split it; the source
 presents one puzzle and turn accounting works straight through.
 
-**THE TASK FILE TELLS YOU when a round is one of these: it carries
-`"holds_both_phases": true`.** 878 rounds do. Trust that over the round's `type`, which
+**THE TASK FILE USUALLY TELLS YOU when a round is one of these: it carries
+`"holds_both_phases": true`.** ~1,300 rounds do. **But the flag is a HINT and is NOT
+exhaustive — READ THE PROSE, and if a round holds both phases without the flag, mark it
+anyway and say so in your report.** Three agents have now found rounds the flag missed,
+each a phrasing its detector did not cover, and each was handled correctly by reading the
+transition sentence instead. A flag that is absent proves nothing. Trust that over the round's `type`, which
 names one phase and is wrong about the other half. If the flag is present and you mark
 no call's `phase`, EVERY call in the round is recorded with "whether it spun is unknown"
 rather than an answer, so the flag is the one place this rule is not optional.

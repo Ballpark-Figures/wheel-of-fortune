@@ -656,6 +656,14 @@ _CALL_LINE = re.compile(r"^[A-Z][A-Za-z'&.\- ]{1,24}:\s*\S", re.M)
 _WHEEL_CALL = re.compile(
     r"\$[\d,]+\s*(?:pair|trio|quartet|quintet)?\s*(?:of\s+)?[A-Z]\b"
     r"|\b[A-Z]'?s?\s+(?:for|on)\s+(?:the\s+)?\$[\d,]+", re.M)
+# A wheel call that earned NOTHING still proves a wheel phase ran, and carries no money
+# for `_WHEEL_CALL` to find -- `After Rebecca struck out on the spot w/ S, the consonants
+# in Speed-Up were worth $1,600`. A named letter in a miss phrase is the signal.
+_MISS_CALL = re.compile(
+    r"\b(?:struck|strike|strikes|struck)\s+out\b[^.\n]{0,24}?w/?\s*(?:the\s+)?[A-Z]\b"
+    r"|\bmissed?\b[^.\n]{0,18}?w/?\s*(?:the\s+)?[A-Z]\b"
+    r"|\bno\s+[A-Z]\b|\b[A-Z]\s+for\s+[a-z]{3,}"
+    r"|\b(?:said|picks?|picked)\s+(?:up\s+)?(?:of\s+)?[A-Z]\b", re.M)
 
 
 def mark_mixed_phases(rounds):
@@ -685,7 +693,18 @@ def mark_mixed_phases(rounds):
       * requiring "consonants" ADJACENT to "were worth" under-fires. `Consonants in
         SPEED-UP were worth $1,500` never matched, so 23 genuinely two-phase rounds were
         never examined.
-    Net effect of both corrections: 985 flagged before, 971 after.
+    Net effect of those corrections: 985 flagged before, 971 after. A third signal was
+    then added for a wheel phase that earned NOTHING, which carries no money to find --
+    `After Rebecca struck out on the spot w/ S, the consonants in Speed-Up were worth
+    $1,600` -- reported by a fourth agent.
+
+    THIS FLAG IS A HINT AND IS NOT EXHAUSTIVE, and the spec tells agents so. It keys off
+    prose the recapper writes a dozen ways, and a fourth attempt at a phrasing-independent
+    signal was abandoned: "a standalone capital letter before the marker" sounds robust and
+    adds 454 rounds, almost all of them BOARD LINES, where every letter stands alone.
+    Extraction agents have caught every missed case by reading the prose themselves, which
+    is why the spec's rule is written against the prose and not against this field.
+    
 
     `type` is left ALONE: it still drives round counting and G2's speed-up exemption,
     and changing it would move numbers unrelated to this.
@@ -705,7 +724,8 @@ def mark_mixed_phases(rounds):
             if not m:
                 continue
             head = body[:m.start()]
-            if not (_CALL_LINE.search(head) or _WHEEL_CALL.search(head)):
+            if not (_CALL_LINE.search(head) or _WHEEL_CALL.search(head)
+                    or _MISS_CALL.search(head)):
                 continue
         r["wheel_phase"] = True
         r["speed_up_phase"] = True
