@@ -845,6 +845,26 @@ def _g8(prev_stand, stand, extracted, notes):
     """
     if not prev_stand or not stand:
         return None
+    calls = extracted.get("calls") or []
+    # A GAPPED round is missing calls by definition, and a call with NO PLAYER is money
+    # that cannot be attributed to anyone, so `round_money` drops it. Either way the
+    # deltas this gate compares are computed from an incomplete round and would convict a
+    # correct extraction. G7 already refuses both; G8 shares `_call_money` with it and
+    # must refuse them for the same reason.
+    #
+    # Neither case has bitten yet -- all 7 null-player rounds measured are gapped and
+    # none of their calls carries a value -- but the guard is here because this exact
+    # assumption has now broken three separate gates as data-preserving rules were added,
+    # and finding it a fourth time by accident is not a plan.
+    if ((extracted.get("ordering") or "exact") == "gapped"
+            or any(c.get("outcome") == "gap" for c in calls)):
+        notes.append("G8 n/a: a gapped round is missing calls, so the state it should "
+                     "produce cannot be computed")
+        return None
+    if any(not c.get("player") for c in calls):
+        notes.append("G8 n/a: this round has a call whose caller the prose never names, "
+                     "so its money cannot be attributed to a player")
+        return None
     money = round_money(extracted)
     if money is None:
         notes.append("G8 n/a: the round is not fully priced, so the state it should "

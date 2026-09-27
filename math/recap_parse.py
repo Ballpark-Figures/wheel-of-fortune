@@ -282,7 +282,18 @@ def parse_standings(body):
             continue
         note = m.group(3)
         holdings = sorted(set(_HOLDING.findall(note)))
-        prize = re.search(r"cash\s*&\s*([A-Za-z'][A-Za-z' ]{2,20})", note)
+        # `{1,20}` and NOT `{2,20}`: the old bound needed THREE characters, so any prize
+        # abbreviated to two letters was missed -- `Craig: $12,900 cash & HI` parsed with
+        # prize None. That mattered because G8 excludes a prize-carrying entry from its
+        # cash comparison, and this one slipped through: Craig won $300 plus a $7,600
+        # Maui trip, his standings folded both, and G8 reported him banking $7,900 more
+        # than his calls explain. A false failure, from two characters.
+        # `.` is allowed because abbreviations carry them -- `cash & C.R.` for Costa Rica,
+        # `cash & St. Maarten`, `cash & L.A.` -- and excluding it left those with no prize
+        # at all, which is another false G8 failure. Over-capture is bounded: _STAND_ENTRY
+        # already caps the note at 34 characters, and the prize NAME is not used for
+        # gating, only its PRESENCE, so a truncated or slightly long label costs nothing.
+        prize = re.search(r"cash\s*&\s*([A-Za-z'][A-Za-z'. ]{1,20})", note)
         label = prize.group(1).strip() if prize else None
         if label:
             # "cash & Bali WC" names the prize Bali and a holding, not a prize "Bali WC".
