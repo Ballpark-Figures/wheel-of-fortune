@@ -16,7 +16,12 @@ import unicodedata
 # order and prefixes with a sponsor. Used by the general pattern at the end of
 # ROUND_PATTERNS; see the comment there.
 _FORMAT = r"(?:Mystery|Crossword|Big Money|Jackpot|Express|Prize Puzzle|PP)"
-_SPONSOR = r"(?:[A-Za-z0-9'\u2019&.\-]+\s+){0,3}"
+# `[ \t]+` and NOT `\s+`: `\s` matches a NEWLINE, so the optional prefix words happily
+# span line breaks and swallow the line ABOVE the header. That put a summary line inside
+# 490 labels -- `"NO BANKRUPT TRASH\n\nBonus Round"` -- and the label is the join key
+# between a task file and an agent's result, so an agent writing back the clean
+# `"Bonus Round"` would have its whole round DISCARDED.
+_SPONSOR = r"(?:[A-Za-z0-9'\u2019&.\-]+[ \t]+){0,3}"
 
 # --- round labels, in the order we try them -------------------------------------
 ROUND_PATTERNS = [
@@ -25,7 +30,7 @@ ROUND_PATTERNS = [
     ("toss_up",   r"\$[\d,K]+ Toss[- ]?Up"),
     # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
     # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
-    ("bonus",     r"(?:\$[\d,K]+\s+)?" + _SPONSOR + r"Bonus Round"),
+    ("bonus",     r"(?:\$[\d,K]+[ \t]+)?" + _SPONSOR + r"Bonus Round"),
     # A tiebreaker is a real extra round, played when two players finish level.
     ("toss_up",   r"Tiebreak(?:ing|er) Toss[- ]?Up"),
     ("speed_up",  r"Tiebreak(?:ing|er) Speed[- ]?Up"),
@@ -40,7 +45,11 @@ ROUND_PATTERNS = [
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
     # round is sometimes combined with another format. Missing these merged two
     # puzzles into one round record and silently dropped the second puzzle's calls.
-    ("wheel",     r"(?:[A-Za-z0-9'\u2019&.\-]+\s+){0,2}Mystery(?:\s*/\s*(?:Big Money|Crossword))?\s*Round"),
+    # `[ \t]+`, not `\s+`, for the same reason as _SPONSOR below: `\s` crosses a NEWLINE,
+    # so the sponsor prefix swallowed the line above the header. Here it absorbed the
+    # recapper's `PR` personal-record annotation into 45 labels as `"PR\n\nMystery Round"`.
+    # This one predates the general pattern and had the flaw all along.
+    ("wheel",     r"(?:[A-Za-z0-9'\u2019&.\-]+[ \t]+){0,2}Mystery(?:[ \t]*/[ \t]*(?:Big Money|Crossword))?[ \t]*Round"),
     ("wheel",     r"Jackpot Round"),
     ("wheel",     r"(?:Mystery\s*/\s*)?Crossword Round"),
     ("wheel",     r"Big Money Round"),
