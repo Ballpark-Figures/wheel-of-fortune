@@ -726,6 +726,54 @@ Two rates are still needed for that join and only ONE is safe today:
 | **Express** | $1,000 per consonant | one clean case: `H & L, 3 letters, $6,000` = $2,000/letter, which is $1,000 each for a two-person TEAM — consistent, but n=1 |
 | **Free Play** | $500 per consonant | **CONFLICTS.** No clean case, and one round closes only if Free Play paid NOTHING. The older table already leaned $0 on four S28/S33 rounds. **Do not apply $500 until this is settled.** |
 
+### THE WEDGE CASH JOIN — BUILT, and what it achieved **[SPEC]**
+
+The settled subset is now joined in `validate_extraction._WEDGE_CASH`, so a wedge letter
+the recap leaves unpriced no longer voids the whole round's money. Achieved on the five
+trials:
+
+| gate | coverage before | after | pass rate |
+|---|---|---|---|
+| **G7** money | 35.6% (233 rounds) | **41.6% (272)** | 92.7% → 91.5% |
+| **G8** state | 9.8% (64) | **11.2% (73)** | 95.3% → 94.5% |
+
+The pass rate holding is the point: the newly examined rounds mostly RECONCILE, which is
+evidence the values are right rather than merely permissive. Per-wedge, after the join:
+
+| wedge | pass | note |
+|---|---|---|
+| **Jackpot** | **100%** (3/3) | was 33% until the pot was handled — see below |
+| **Free Spin** | 88% (22/25) | $0, the biggest single unblocker |
+| **Mystery Wedge** | 86% (6/7) | $1,000/letter |
+| **Gift tag** | 67% (6/9) | weakest; see the A/B below |
+
+**THE JACKPOT POT, and why its value was never the problem.** Two rounds failed G7 by
+exactly **-$8,200** and **-$6,100**, and both recaps state the figure outright: *"solved …
+for $9,350 (including an $8,200 pot)"*, *"a PR of $8,850 (including a $6,100 pot)"*. So
+$500/letter was correct all along and the shortfall was the accumulated pot, which the
+letters did not earn. Reading it is TRANSCRIPTION — the round's own prose names the number
+— so it is subtracted from the figure the calls are compared against. 45 rounds use that
+exact construction; a Jackpot round whose pot appears in one of the other 330 phrasings
+stays n/a, which is the honest answer. Jackpot went 33% to 100%.
+
+**THE GIFT TAG IS THE WEAK ROW, stated honestly.** A/B over the same rounds:
+
+| gift tag priced at | pass | fail | n/a |
+|---|---|---|---|
+| **$1,000 flat** | **6** | 3 | 24 |
+| $0 | 5 | 4 | 24 |
+| not priced at all | 1 | 0 | 32 |
+
+$1,000 beats $0, so the row stands — but it explains only two thirds of its rounds, and the
+three failures (+$400, -$500, +$50) point in inconsistent directions, so at least one is
+something other than the tag. **The +$50 in particular cannot be a gift-tag error.** These
+are now VISIBLE failures rather than rounds hidden inside n/a, which is the trade this whole
+join is making.
+
+**Still NOT joined, and each is a live item:** Free Play (published $500 conflicts with our
+own rounds), Express ($1,000 lookup-only, n=1), Wild Card landing, ½ CAR, MDW-as-cash (all
+thin), SURPRISE (14 rounds, never investigated), DOUBLE PLAY (needs the preceding spin).
+
 ## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
 
 Distinct from the wedge table above: this is what the plain cash spaces were worth.

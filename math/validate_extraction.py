@@ -490,7 +490,60 @@ def _num(v):
         return None
 
 
-def _call_money(c, rate=None):
+# ---------------------------------------------------------------------------
+# WEDGE CASH JOIN -- supplying from the RULES what the recap does not write.
+#
+# A wedge letter carries `value: null` because the contestant was not spinning, so there
+# is no figure to transcribe (RULE 2). That is correct extraction, but nothing downstream
+# then supplied the value, and `round_money` voids the WHOLE round on one unpriceable
+# call -- so a single Free Spin letter threw away the money for every player in the round.
+# Measured over 642 trial rounds: 337 priced (52.5%), 179 blocked by exactly this.
+#
+# EVERY value here is SOURCED from RULES.md, never derived in this file, and only the
+# SETTLED subset is listed. The wedges deliberately LEFT OUT stay unpriceable, so their
+# rounds remain honestly n/a rather than silently wrong:
+#   * FREE PLAY -- the published $500 CONFLICTS with our own rounds, one of which closes
+#     only at $0. 14 rounds. Excluded until settled.
+#   * EXPRESS -- $1,000/consonant is lookup-only with a single corroborating case. 9 rounds.
+#   * WC landing, 1/2 CAR, MDW-as-cash -- thin (2 to 7 cells, mostly S43 notation only).
+#   * SURPRISE -- 14 rounds, never investigated.
+#   * DOUBLE PLAY -- DOUBLES the spin, so it cannot be priced from the call alone; the
+#     preceding spin value is not in scope here. S13 only in any case.
+#
+# `since` is the first season the evidence covers, and it MATTERS: the Mystery Wedge paid
+# $500 at S20, so applying $1,000 corpus-wide would invent money in the early seasons.
+# A wedge whose value is a mechanical consequence rather than a measurement (a TOKEN pays
+# nothing) needs no era gate.
+_WEDGE_CASH = {
+    # token, not cash -- pays nothing in any era. 34 rounds, the single biggest blocker.
+    "FS":            (0,    "flat",       None),
+    "FREE SPIN":     (0,    "flat",       None),
+    # face value, taken when the contestant DECLINES the flip. A flip that WON states
+    # $10,000 outright (so the call carries a value and never reaches here) and a flip
+    # that LOST is `outcome: bankrupt` (already 0). So an unpriced MW hit is a decline.
+    "MW":            (1000, "per_letter", 23),
+    "MYSTERY WEDGE": (1000, "per_letter", 23),
+    "JACKPOT":       (500,  "per_letter", 23),
+    # FLAT -- the tag is worth $1,000 once, not per letter. Confirmed S19 and S23, exact.
+    "GIFT TAG":      (1000, "flat",       19),
+}
+
+
+def wedge_cash(wedge, count, season=None):
+    """(amount, True) if the rules price this wedge letter, else (None, False)."""
+    key = (wedge or "").strip().upper()
+    if key not in _WEDGE_CASH:
+        return None, False
+    amount, mode, since = _WEDGE_CASH[key]
+    if since is not None and (season is None or season < since):
+        return None, False
+    if mode == "per_letter":
+        n = count if isinstance(count, int) and count > 0 else 1
+        return amount * n, True
+    return amount, True
+
+
+def _call_money(c, rate=None, season=None):
     """(amount, computable). `computable` is False when the prose leaves it unknown.
 
     `rate` is the round's Speed-Up per-consonant figure, applied ONLY to a call that
@@ -531,10 +584,14 @@ def _call_money(c, rate=None):
         return 0, True                       # a Speed-Up vowel is free
     if v is None:
         # A hit with no figure earned SOMETHING the recap did not write -- a prize,
-        # gift tag, Jackpot, Wild Card or Top Dollar. Either way the round stops being
-        # reconcilable; counting it as zero silently understates the total and turns an
-        # n/a into a false failure. RULES.md says which wedges are knowable, and none
-        # of them may be filled in here.
+        # gift tag, Jackpot, Wild Card or Top Dollar. Where RULES.md SETTLES the wedge's
+        # value we now supply it, because withholding it voided the whole round's money
+        # (see `_WEDGE_CASH`). Where the value is unsettled or thin we still refuse:
+        # counting it as zero would silently understate the total and turn an honest n/a
+        # into a false failure, which is the worse error.
+        amt, ok = wedge_cash(wedge, n, season)
+        if ok:
+            return amt, True
         return 0, False
     if c.get("value_form") == "trailing":
         return v * (n if isinstance(n, int) and n > 0 else 1), True
@@ -573,7 +630,30 @@ def house_minimum_applied(prose):
     return None
 
 
-def _g7(rnd, extracted, notes, continues_fragment=False):
+# THE JACKPOT POT. Winning the Jackpot pays the accumulated pot ON TOP of the letter
+# values, and the pot's running total is NOT derivable from the recaps -- so a won-jackpot
+# round is short by the pot and nothing else. Two rounds in the trials failed G7 by exactly
+# -$8,200 and -$6,100, and both recaps state the figure outright: "solved ... for $9,350
+# (including an $8,200 pot)", "a PR of $8,850 (including a $6,100 pot)".
+#
+# So this is TRANSCRIPTION, not computation: the round's own prose names the number, and
+# subtracting it is completing the accounting rather than modelling the pot's growth. 45
+# rounds use this exact construction. Other pot phrasings (330 rounds) are NOT parsed here
+# -- a Jackpot round whose pot we cannot read stays n/a, which is the honest answer.
+_POT = re.compile(r"including\s+an?\s+\$([\d,]+K?)\s*pot", re.I)
+_POT_VAGUE = re.compile(r"\$[\d,]+K?\s*(?:pot\b|[Jj]ackpot\b)|\bpot\b", re.I)
+
+
+def jackpot_pot(prose):
+    """The stated pot a won Jackpot paid, or None. `False` means one exists unreadably."""
+    m = _POT.search(prose or "")
+    if m:
+        return _num(m.group(1).replace("K", "000") if m.group(1).upper().endswith("K")
+                    else m.group(1))
+    return False if _POT_VAGUE.search(prose or "") else None
+
+
+def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     """Do the transcribed values add up to the total the RECAP ITSELF states?
 
     G1-G6 check letters, boards and turn structure. NOTHING checked the money -- and
@@ -592,6 +672,17 @@ def _g7(rnd, extracted, notes, continues_fragment=False):
     stated = extracted.get("stated_totals")
     if not stated:
         return None
+    # A won Jackpot's stated total INCLUDES the pot, which the letters did not earn.
+    pot = 0
+    if any((c.get("wedge") or "").strip().upper() == "JACKPOT"
+           for c in extracted.get("calls") or []):
+        got = jackpot_pot(rnd.get("prose"))
+        if got is False:
+            notes.append("G7 n/a: this Jackpot round mentions a pot whose figure the "
+                         "recap does not state in a readable form, so the stated total "
+                         "carries money the calls cannot account for")
+            return None
+        pot = got or 0
     hm = house_minimum_applied(rnd.get("prose"))
     if hm:
         notes.append("G7 n/a: the recap says this solve was lifted to the house minimum "
@@ -611,7 +702,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False):
     by_player = collections.defaultdict(int)
     computable = True
     for c in extracted.get("calls") or []:
-        amt, ok = _call_money(c, rate)
+        amt, ok = _call_money(c, rate, season)
         computable &= ok
         if c.get("player"):
             by_player[str(c["player"])] += amt
@@ -655,6 +746,10 @@ def _g7(rnd, extracted, notes, continues_fragment=False):
                          % (who, len(kinds), kinds))
             return None
         amount = sum(e["amount"] for e in entries)
+        # The pot is paid to the SOLVER on top of the letters, so it is removed from the
+        # figure the calls are compared against rather than added to the calls.
+        if pot and any(e.get("kind") == "solve" for e in entries):
+            amount -= pot
         got = by_player.get(str(who))
         if got is None:
             continue
@@ -677,7 +772,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False):
     return ok
 
 
-def round_money(extracted):
+def round_money(extracted, season=None):
     """{player: money earned this round}, or None if the round is not priced.
 
     Shares `_call_money` with G7 so the two gates cannot drift apart.
@@ -685,7 +780,7 @@ def round_money(extracted):
     rate = _num(extracted.get("speed_up_rate"))
     out = collections.defaultdict(int)
     for c in extracted.get("calls") or []:
-        amt, ok = _call_money(c, rate)
+        amt, ok = _call_money(c, rate, season)
         if not ok:
             return None
         if c.get("player"):
@@ -948,7 +1043,7 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
     return not unexplained
 
 
-def _g8(prev_stand, stand, extracted, notes, rnd=None):
+def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
     """Does the state the recap reports MATCH the actions that led to it?
 
     G1-G7 all check things WITHIN a round. Nothing checked that the game's running
@@ -996,7 +1091,7 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None):
         notes.append("G8 n/a: this round has a call whose caller the prose never names, "
                      "so its money cannot be attributed to a player")
         return None
-    money = round_money(extracted)
+    money = round_money(extracted, season)
     if money is None:
         notes.append("G8 n/a: the round is not fully priced, so the state it should "
                      "produce is unknown")
@@ -1228,7 +1323,8 @@ def main():
             else:
                 counts["G11_FAIL"] += 1
                 per_agent[agent]["G11_FAIL"] += 1
-            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes, rnd)
+            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes, rnd,
+                     season=_num(task.get("season")))
             if g8 is None:
                 counts["G8_na"] += 1
             elif g8:
@@ -1237,7 +1333,8 @@ def main():
             else:
                 counts["G8_FAIL"] += 1
                 per_agent[agent]["G8_FAIL"] += 1
-            g7 = _g7(rnd, er, notes, continues_fragment=bool(carried))
+            g7 = _g7(rnd, er, notes, continues_fragment=bool(carried),
+                     season=_num(task.get("season")))
             if g7 is None:
                 counts["G7_na"] += 1
             elif g7:
