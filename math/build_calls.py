@@ -108,7 +108,7 @@ def wheel_spaces(season):
     return None
 
 
-def spin_info(call, round_type, season=None, speed_up_rate=None):
+def spin_info(call, round_type, season=None, speed_up_rate=None, mixed=False):
     """(spun, landed_on) -- what the wheel showed for this call.
 
     `landed_on` is the single uniform answer to "what was on that spin": a cash
@@ -137,6 +137,14 @@ def spin_info(call, round_type, season=None, speed_up_rate=None):
     # fabricate one.
     if phase in ("speed_up", "su"):
         return False, ""
+    # A MIXED round holds both phases (878 of them; `wheel_phase`+`speed_up_phase` in
+    # the structure). Without `phase` on the call the round type decides, and for a
+    # mixed round the type is wrong about half the calls whichever way it points --
+    # inventing a spin in a wheel-typed one, discarding a real spin in a speed_up-typed
+    # one. Neither is acceptable, so say UNKNOWN rather than pick. `spun` is None here,
+    # which the writer emits as an empty cell and the coverage figures exclude.
+    if mixed and not phase:
+        return None, ""
     if phase != "wheel" and round_type == "speed_up":
         return False, ""          # one final spin for the round, not per call
     # A WHEEL round can CONTAIN the speed-up, because the same puzzle ran out of time
@@ -319,8 +327,9 @@ def main():
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
                 for i, c in enumerate(er.get("calls") or []):
-                    spun, landed = spin_info(c, rtype, t.get("season"),
-                                             er.get("speed_up_rate"))
+                    spun, landed = spin_info(
+                        c, rtype, t.get("season"), er.get("speed_up_rate"),
+                        mixed=bool(rnd.get("wheel_phase") and rnd.get("speed_up_phase")))
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]
@@ -361,7 +370,8 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
-    spun_rows = [r for r in rows if r["spun"]]
+    spun_rows = [r for r in rows if r["spun"] is True]
+    unknown_spun = [r for r in rows if r["spun"] is None]
     known = [r for r in spun_rows if r["landed_on"] != "UNKNOWN"]
     # Report the conversion, because `landed_on` is now a DERIVED space rather than a
     # transcribed figure and a reader should be able to see how often that mattered.
@@ -373,9 +383,14 @@ def main():
               "dividing by the letter count" % (len(derived),
                                                 100.0 * len(derived) / len(spun_rows)))
     print("spin coverage: %d calls involved a spin, %d of them have a known"
-          " landed_on (%.1f%%)\n"
+          " landed_on (%.1f%%)"
           % (len(spun_rows), len(known),
              100 * len(known) / max(len(spun_rows), 1)))
+    if unknown_spun:
+        print("  plus %d calls in a MIXED wheel/speed-up round carrying no `phase`, so "
+              "whether they spun is\n  unknown rather than assumed -- mark `phase` in "
+              "extraction to resolve them (gate G10)" % len(unknown_spun))
+    print()
     n = sum(stat.values())
     print("rounds consolidated  %d" % n)
     for k in ("verified_exact", "unverified_exact", "verified_gapped",

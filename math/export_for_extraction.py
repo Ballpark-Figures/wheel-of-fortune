@@ -90,6 +90,13 @@ def rounds_for(d, answers):
             "board_states": r["boards"],
             "prose": r["body"],
         }
+        # A MIXED round holds a wheel phase AND a speed-up phase under one heading (878
+        # of them). Say so explicitly, because the round's `type` cannot: it names one
+        # phase and is wrong about the other half. The spec's `phase` rule and gate G10
+        # both key off this, and an agent that cannot see it has to re-derive the fact
+        # from the prose every time.
+        if r.get("wheel_phase") and r.get("speed_up_phase"):
+            rec["holds_both_phases"] = True
         # A final spin called MID-ROUND splits one puzzle across two records: a wheel
         # fragment with no answer and no board, then a speed_up whose OPENING board is
         # already lit with exactly that fragment's hits. 545 rounds corpus-wide. Hand

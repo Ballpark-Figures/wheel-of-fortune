@@ -94,6 +94,9 @@ def structure(post):
             "body": r["body"],
         })
     rp.retype_speed_up(rounds)
+    # AFTER the retype, so a round retyped to speed_up is still examined for the wheel
+    # phase that ran before its handoff.
+    rp.mark_mixed_phases(rounds)
     # A recap can label two rounds identically (5 episodes do). Everything downstream
     # keys on (url, label), so the second round silently inherits the first's answer
     # -- an agent caught exactly that, with GOOD MORNING AMERICA attached to a

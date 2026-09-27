@@ -112,6 +112,27 @@ check("phase is authoritative even when a figure is present",
 check("fallback: a stated figure equal to the speed-up rate is a speed-up call",
       spin_info(call(value=5000, value_form="trailing", count=1), "wheel", 12, 5000),
       (False, ""))
+# A MIXED round: both phases under one heading, so an unphased call is UNKNOWN rather
+# than assumed either way -- the type is wrong about half the round whichever way it goes.
+check("mixed round, unphased call -> spun is UNKNOWN not False",
+      spin_info(call(value=300, value_form="leading", count=1), "speed_up", 12, 5000,
+                mixed=True),
+      (None, ""))
+check("mixed round, unphased call in a WHEEL-typed round is also UNKNOWN",
+      spin_info(call(value=300, value_form="leading", count=1), "wheel", 12, 5000,
+                mixed=True),
+      (None, ""))
+check("mixed round, phase=wheel resolves it to a spin",
+      spin_info(call(value=300, value_form="leading", count=1, phase="wheel"),
+                "speed_up", 12, 5000, mixed=True),
+      (True, "$300"))
+check("mixed round, phase=speed_up resolves it to no spin",
+      spin_info(call(phase="speed_up"), "wheel", 12, 5000, mixed=True),
+      (False, ""))
+check("a NON-mixed round is unaffected",
+      spin_info(call(value=300, value_form="leading", count=1), "wheel", 12, None),
+      (True, "$300"))
+
 check("no speed_up_rate means the fallback cannot fire",
       spin_info(call(value=500, value_form="trailing", count=1), "wheel", 12, None),
       (True, "$500"))

@@ -610,6 +610,68 @@ def looks_like_speed_up(body):
     return bool(_SPEEDY.search(body or "")) or len(_SU_CALL_LINE.findall(body or "")) >= 3
 
 
+# The explicit HAND-OFF wording, where a round's puzzle passes into speed-up mode
+# partway through. Includes a bare `SPEED-UP` at the END of a call line, which is how
+# the recapper marks it inline: `Marc: $1,200 S pair, 2 I's, $300 P, SPEED-UP`.
+_SU_HANDOFF = re.compile(
+    r"board for (?:the )?S-?U(?: mode)?|S-?U mode|S-?U time|shifted into S-?U|"
+    r"(?:remaining|leftover|last) consonants? (?:were|was|are|is) worth|"
+    r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$", re.I | re.M)
+# The bare RATE statement, which EVERY ordinary speed-up makes. On its own it says
+# nothing about a transition; it only locates one when something precedes it.
+_SU_RATE = re.compile(r"consonants? (?:were|was|are|is) worth", re.I)
+_CALL_LINE = re.compile(r"^[A-Z][A-Za-z'&.\- ]{1,24}:\s*\S", re.M)
+_MONEY = re.compile(r"\$[\d,]+")
+
+
+def mark_mixed_phases(rounds):
+    """Flag rounds holding a WHEEL phase and a SPEED-UP phase under one heading.
+
+    A round's `type` can only say one thing, and for these it is wrong about half the
+    round either way: a wheel-typed one prices its speed-up calls as spins, INVENTING a
+    wheel space, and a speed_up-typed one treats its wheel calls as spinless, DISCARDING
+    a real spin the prose states outright. `retype_speed_up` below creates most of the
+    second kind, by converting the whole round when its content looks like a speed-up.
+
+    Detection differs by type because the evidence does:
+      * a WHEEL round stating a handoff runs its TAIL in speed-up mode, by definition
+      * a SPEED_UP round needs proof a wheel phase ran FIRST, and two signals give it,
+        because the recaps come in two styles. Modern ones list `Name: calls` lines, so
+        a call line before the marker is decisive. Early ones are continuous prose with
+        no such lines, so the signal there is MONEY before the marker -- a wheel call
+        carries a value while a speed-up call does not, its rate being stated once for
+        the round.
+
+    The money signal was spot-checked on five cases, all genuinely mixed and all the
+    same shape: "After Leah started w/ two T's for $800, it's SPEED-UP time". Five is a
+    sample, not a proof, but the signal is structural rather than incidental.
+
+    `type` is left ALONE: it still drives round counting and G2's speed-up exemption,
+    and changing it would move numbers unrelated to this.
+    """
+    n = 0
+    for r in rounds:
+        t = r.get("type")
+        if t not in ("wheel", "speed_up"):
+            continue
+        body = r.get("body") or r.get("prose") or ""
+        handoff = _SU_HANDOFF.search(body)
+        if t == "wheel":
+            if not handoff:
+                continue
+        else:
+            m = handoff or _SU_RATE.search(body)
+            if not m:
+                continue
+            head = body[:m.start()]
+            if not (_CALL_LINE.search(head) or _MONEY.search(head)):
+                continue
+        r["wheel_phase"] = True
+        r["speed_up_phase"] = True
+        n += 1
+    return n
+
+
 def retype_speed_up(rounds):
     """Retype the LAST wheel round as speed_up when the episode labels none.
 
