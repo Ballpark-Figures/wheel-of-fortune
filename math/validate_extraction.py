@@ -721,6 +721,17 @@ _SU_HANDOFF = re.compile(
 _SU_RATE = re.compile(r"[Cc]onsonants (?:were|are) worth", re.I)
 
 
+class _StructuralSentinel:
+    """Stands in for a regex match when the trigger came from the CALLS, not the prose."""
+
+    @staticmethod
+    def group(_n=0):
+        return "a valued call in a speed_up round"
+
+
+_StructuralTwoPhase = _StructuralSentinel
+
+
 def _g10(rnd, extracted, notes):
     """In a round holding BOTH phases, does every call say which phase it is in?
 
@@ -744,9 +755,25 @@ def _g10(rnd, extracted, notes):
     prose = rnd.get("prose") or ""
     mark = _SU_HANDOFF.search(prose) or (_SU_RATE.search(prose) if rtype == "wheel"
                                          else None)
+    calls = extracted.get("calls") or []
+    # A STRUCTURAL trigger, independent of how the recapper phrased anything. In a PURE
+    # speed-up the rate is stated once for the round and every call carries `value: null`
+    # (RULE 2), so a call WITH a value in a speed_up-typed round means a wheel phase ran.
+    #
+    # This exists because phrase-matching cannot be the net. The prose detector has now
+    # missed a two-phase round four separate times, each a phrasing it did not cover, and
+    # enumerating the ways the recapper announces the transition gives 236 DISTINCT forms,
+    # most of them one-offs -- and many not transitions at all ("Pat says he won't miss the
+    # speed-up music"). That is a long tail with no structure, so a fifth regex would buy
+    # nothing. The agent's own transcription is the more reliable witness.
+    #
+    # Measured over 94 extracted speed-up rounds: it flags 7, all in the batch predating
+    # the `phase` field, and one of them is the round two agents independently confirmed
+    # is two-phase. Zero false positives where agents mark phases properly.
+    if not mark and rtype == "speed_up" and any(c.get("value") is not None for c in calls):
+        mark = _StructuralTwoPhase
     if not mark:
         return None
-    calls = extracted.get("calls") or []
     if not calls:
         return None
     phases = {(c.get("phase") or "").strip().lower().replace("-", "_") for c in calls}
