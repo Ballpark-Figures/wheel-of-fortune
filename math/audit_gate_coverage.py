@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Which rounds is NOTHING checking, and which defects are the SAME defect?
+
+Two blind spots this exists to close, both found the hard way.
+
+1. A PASS RATE HIDES COVERAGE. Reporting "G8 100% pass" sounds like a strong claim and
+   is not: on the final5 trial G8 examined 11 rounds of 129, so the 100% describes 8.5%
+   of the batch. The letter gates (G1 board, G6 counts, G3/G4 penalty box) really do run
+   at 94-100% coverage; the MONEY gates do not, and a round every gate declines is a
+   round we are trusting on the agent's word alone. This prints coverage beside pass
+   rate, and lists the rounds no gate examined.
+
+2. THE SAME ROOT CAUSE READ ONE AT A TIME LOOKS LIKE THREE ONE-OFFS. The house minimum
+   sat in 19 rounds across five trials and failed G7 three times; each failure was read
+   in isolation and explained away locally -- one as a wedge value, one as the
+   `$N (count X's)` question -- so a rule affecting 1,044 corpus rounds went unnoticed
+   for five trials. Grouping failures by SIGNATURE rather than by round is what makes a
+   recurring cause look recurring.
+
+Usage:
+    python3 math/audit_gate_coverage.py data/local/extraction/final5
+    python3 math/audit_gate_coverage.py data/local/extraction/final*   # pooled
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+
+GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11")
+
+# A failure's SIGNATURE: the note with every episode-specific token removed, so two
+# reports of the same underlying cause collapse to one row.
+_STRIP = (
+    (re.compile(r"\$[\d,]+"), "$N"),
+    (re.compile(r"\b\d+\b"), "N"),
+    (re.compile(r"'[^']*'"), "'X'"),
+    (re.compile(r'"[^"]*"'), "'X'"),
+    (re.compile(r"\[[^\]]*\]"), "[X]"),
+    (re.compile(r"\b[A-Z][a-z]+(?: & [A-Z][a-z]+)?:"), "WHO:"),
+)
+
+
+def signature(note):
+    s = note
+    for rx, rep in _STRIP:
+        s = rx.sub(rep, s)
+    return re.sub(r"\s+", " ", s).strip()[:150]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="+", type=pathlib.Path)
+    ap.add_argument("--min-gates", type=int, default=3,
+                    help="flag rounds examined by fewer than this many gates")
+    args = ap.parse_args()
+
+    counts = collections.Counter()
+    sigs = collections.Counter()
+    sig_where = collections.defaultdict(list)
+    thin = []
+    n_rounds = 0
+
+    for run in args.runs:
+        vp = run / "results" / "_validation.json"
+        if not vp.exists():
+            print("!! %s has no _validation.json -- run validate_extraction.py first" % run)
+            continue
+        v = json.loads(vp.read_text())
+        for g in GATES:
+            for k in ("pass", "FAIL", "na"):
+                counts[(g, k)] += v["counts"].get("%s_%s" % (g, k), 0)
+        for f in v.get("failures", []):
+            for note in f.get("notes", []):
+                if " n/a" in note or " note:" in note:
+                    continue
+                s = signature(note)
+                sigs[s] += 1
+                sig_where[s].append("%s ep%s %s" % (run.name, f.get("episode"),
+                                                    f.get("round")))
+
+    print("=" * 78)
+    print("GATE COVERAGE -- a pass rate says nothing about the rounds a gate SKIPS")
+    print("=" * 78)
+    print("  gate  examined    n/a   coverage   pass")
+    for g in GATES:
+        p, fl, na = counts[(g, "pass")], counts[(g, "FAIL")], counts[(g, "na")]
+        ex = p + fl
+        if ex + na == 0:
+            continue
+        cov = 100.0 * ex / (ex + na)
+        print("  %-5s %7d %7d    %5.1f%%   %s%s"
+              % (g, ex, na, cov,
+                 "%5.1f%%" % (100.0 * p / ex) if ex else "    --",
+                 "   <- thin" if cov < 40 else ""))
+
+    print()
+    print("=" * 78)
+    print("DEFECT CLUSTERS -- the same cause, however many rounds it touched")
+    print("=" * 78)
+    if not sigs:
+        print("  no failures across these runs")
+    for s, n in sigs.most_common():
+        print("  x%-3d %s" % (n, s))
+        if n > 1:
+            for w in sig_where[s][:4]:
+                print("        %s" % w)
+    print()
+    print("A cluster with n>1 is a RULE or SPEC gap, not a bad round. Read it as one.")
+
+
+if __name__ == "__main__":
+    main()

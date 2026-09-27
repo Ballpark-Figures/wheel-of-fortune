@@ -512,17 +512,36 @@ the $2K minimum"*. 1,044 rounds, every era S10-S44; 635 name no figure, and 127 
 *"unnecessary house minimum"*, meaning the solver already beat the floor so nothing was
 added.
 
-Measured floors, from the rounds where the figure IS named:
+| era | floor | source |
+|---|---|---|
+| to 1975 | $100, then $200 | WoF History Wiki |
+| S10-S13 | $200 | corpus, 21 named mentions |
+| S14-S22 | $500 | corpus, 74 named mentions |
+| **S23-present** | **$1,000 per round** | **external, confirmed by the corpus transition** |
 
-| era | floor | n | status |
-|---|---|---|---|
-| S10-S13 | $200 | 21 | consistent |
-| S14-S22 | $500 | 74 | consistent; `$1,000` appears 4x, unexplained |
-| S23-S43 | $2,000 | 100 | dominant, but `$1,000` and `$1,500` co-occur throughout — **UNSETTLED** |
+There is also a separate **overall game minimum of $1,000**, to cover travel — a different
+quantity from the per-round floor, and not something this pipeline measures.
 
-**Gates G7 and G8 key off the PROSE, not this table**, precisely because the modern row is
-unsettled: a gate asserting one of those figures would be inventing the number it exists
-to check. Treat the S23+ floor as unknown for any displayed purpose.
+**The S23 boundary is independently confirmed.** The published rule is $500 before S23 and
+$1,000 from S23, and the corpus's own named figures switch at exactly S23 — the last $500
+mention is S22 and the first $1,000 mentions are S20/S22 stragglers then S23 proper. Two
+sources that could disagree and do not.
+
+#### `$2,000` also appears from S23 and is NOT explained **[OPEN QUESTION]**
+
+134 mentions from S23 on read `for the $2K minimum` / `$2K house minimum`, in the same
+construction as the $1,000 ones. **The per-round floor is $1,000, so these are something
+else, and I have not established what.** The obvious hypothesis is $1,000 PER CONTESTANT
+in a two-person team week — every example read by hand was a team (`N & B`, `Tavases`,
+`Kenna's team`) — but it is UNTESTED: two attempts to separate team from solo episodes by
+player-label shape gave 75% and then 100% team, i.e. the detector and not the data was
+driving the answer. Do not use either figure for a displayed number.
+
+`$1,500` appears 9 times S39-S43 and is probably the speed-up RATE floor leaking through a
+phrasing the filter below does not catch, also unconfirmed.
+
+**Gates G7 and G8 key off the PROSE, not any figure here**, which is why none of this
+uncertainty reaches the extraction: the gate needs to know only THAT a floor applied.
 
 **Do not confuse it with the SPEED-UP RATE FLOOR**, which is a different quantity and is
 written differently: *"Consonants were worth the $1,300 minimum"* sets the per-consonant
