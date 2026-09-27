@@ -1,19 +1,19 @@
 {
   "angelfire_picks": 2047,
-  "andynwof_picks": 5324,
-  "overlap": 1628,
-  "exact_agreement": 1516,
-  "agreement_pct": 93.1,
-  "disagreements": 112,
+  "andynwof_picks": 5621,
+  "overlap": 1708,
+  "exact_agreement": 1592,
+  "agreement_pct": 93.2,
+  "disagreements": 116,
   "disagreement_kinds": {
-    "unexplained": 95,
+    "unexplained": 98,
     "consecutive_date_swap": 11,
-    "date_misalignment": 6
+    "date_misalignment": 7
   },
   "adjudication": {
-    "both consistent with the board": 65,
+    "both consistent with the board": 68,
     "andynwof correct": 8,
-    "puzzles differ, dates not comparable": 6,
+    "puzzles differ, dates not comparable": 7,
     "angelfire correct": 3,
     "neither consistent with the board": 1
   },
@@ -371,6 +371,14 @@
       "verdict": "both consistent with the board"
     },
     {
+      "date": "2007-01-03",
+      "angelfire": "BCMO",
+      "andynwof": "GDMA",
+      "kind": "date_misalignment",
+      "puzzle": "FOOT MASSAGE",
+      "verdict": "puzzles differ, dates not comparable"
+    },
+    {
       "date": "2007-01-04",
       "angelfire": "GPHOB",
       "andynwof": "CDGA",
@@ -531,6 +539,14 @@
       "verdict": "both consistent with the board"
     },
     {
+      "date": "2008-10-27",
+      "angelfire": "PGMAF",
+      "andynwof": "PGMA",
+      "kind": "unexplained",
+      "puzzle": "PLAYING A HUNCH",
+      "verdict": "both consistent with the board"
+    },
+    {
       "date": "2008-11-04",
       "angelfire": "DZCI",
       "andynwof": "DVCI",
@@ -672,6 +688,14 @@
       "andynwof": "MDBA",
       "kind": "unexplained",
       "puzzle": "BABY PEAS",
+      "verdict": "both consistent with the board"
+    },
+    {
+      "date": "2012-01-24",
+      "angelfire": "CDMAP",
+      "andynwof": "CDMA",
+      "kind": "unexplained",
+      "puzzle": "A QUIET MOMENT",
       "verdict": "both consistent with the board"
     },
     {
@@ -880,6 +904,14 @@
       "andynwof": "MGPO",
       "kind": "unexplained",
       "puzzle": "OAK BOOKCASE",
+      "verdict": "both consistent with the board"
+    },
+    {
+      "date": "2015-10-20",
+      "angelfire": "GPDAB",
+      "andynwof": "GPDA",
+      "kind": "unexplained",
+      "puzzle": "I PLAYED A HUNCH",
       "verdict": "both consistent with the board"
     },
     {

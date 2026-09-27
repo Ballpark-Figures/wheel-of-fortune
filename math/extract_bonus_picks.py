@@ -50,6 +50,15 @@ def candidates(body, boards):
     prose = body
     for b in boards:
         for word in b.split():
+            # A ONE-CHARACTER board word is catastrophic here. `" ".join("A")` is just
+            # `"A"`, so `prose.replace("A", " ")` strips EVERY A in the whole recap --
+            # which destroys the pick token itself. Boards carrying `A` or `I` as a word
+            # are ordinary (`A __MAN D_NAM_`, `_S_NG A PR_M_ C__E`), and in those recaps
+            # `PGCAM` and `MPDA` were being erased before the pattern ever ran, so the
+            # recap reported no candidate at all. A one-character replacement cannot
+            # usefully match a spaced-out board word anyway.
+            if len(word) < 2:
+                continue
             prose = prose.replace(" ".join(word), " ")
     # drop spaced-out board lines outright
     prose = "\n".join(
