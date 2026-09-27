@@ -93,6 +93,38 @@ def group_boards(boards):
     return out
 
 
+# Punctuation differences between the answer and the printed board are cosmetic and
+# swamp the real defects if not folded first: trailing periods and dash/quote variants
+# account for ~20% of rows, and a `/` on a board is the recapper's LINE BREAK standing in
+# for a space -- that one alone produced all 73 of S26's apparent contradictions.
+_BOARD_FOLD = {"\u2013": "-", "\u2014": "-", "\u2019": "'", "\u2018": "'",
+               "\u201c": '"', "\u201d": '"', "/": " "}
+
+
+def _fold_for_board(text):
+    return "".join(_BOARD_FOLD.get(c, c)
+                   for c in (text or "").strip().upper()).rstrip(".!?,:;")
+
+
+def board_contradicts(answer, board):
+    """True when a REVEALED board cell disagrees with the answer at that position.
+
+    `board_at_solve` is a positional mask, so this is deterministic. It caught a real
+    defect nothing else could: ep 48422's Round 2 answer was the contestant's MISSOLVE.
+    Measured over all 47,756 answers, 36 rows -- 0.08% -- fail it, spread 1-3 per season
+    with no concentration.
+
+    One-directional by nature: where the differing letter is BLANK on the board the mask
+    cannot choose, which is why 48422 itself does not trip it. A length mismatch is not
+    reported here, since 1,384 of 1,386 of those are spacing-only with identical letter
+    counts.
+    """
+    a, b = _fold_for_board(answer), _fold_for_board(board)
+    if not b or len(a) != len(b):
+        return False
+    return any(x != y for x, y in zip(a, b) if y not in "_?")
+
+
 def disputed(round_type, air_date, answer, board, second):
     """Does an independent source give a DIFFERENT answer that also fits this board?"""
     if round_type != "bonus" or not air_date:
@@ -166,6 +198,8 @@ def main():
                              else "disputed_second_source"
                              if disputed(r["type"], d.get("air_date"), answer,
                                          board, second)
+                             else "board_contradicts_answer"
+                             if board_contradicts(answer, board)
                              else ""),
                     "board_at_solve": board,
                     "url": d["url"],

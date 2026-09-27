@@ -302,6 +302,18 @@ the speed-up half is already lit on the transition board, the boundary is too ea
 A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
 value: `solve` calls always get `value: null`.
 
+**A PRIZE'S `worth $M` IS NEVER A `stated_total`.** `stated_totals` exists for money a
+player HELD, and G7 reconciles it against call values; a trip's appraised value is not
+cash and reconciles against nothing. So when a round's ONLY figure is a prize's worth —
+`the FCC Angkor by Avani in Siem Reap, CAMBODIA worth $12,500` — that round has NO
+stated total, which is a normal outcome and not a gap to fill. Put the worth in the
+round `note` if it is useful.
+
+This also removes a judgement call three agents each made differently. It is NOT the
+same question as the recapper folding a prize's worth into a STANDINGS figure, which he
+does uniformly from S22 (see `RULES.md`); that is his notation for a running total, and
+it is why a standings line carrying a prize name cannot be read as cash either.
+
 Prize wedges, gift tags, Free Spin, Wild Card, Jackpot and Express letters get
 `value: null` with a real `count` — **and a `wedge` naming what was landed on.**
 
@@ -530,6 +542,13 @@ Agents have repeatedly had to guess at these. Verified against the corpus:
   puzzle holds no more of that letter type. Measured over 1,787 and 734 occurrences:
   the letter immediately before the tag is of the matching type **99%** of the time.
   Record the call normally; put nothing in `wedge` or `value`.
+- **`PR` = the recapper's PERSONAL RECORD note, NOT money and NOT a wedge.** He marks a
+  solve that beat the player's best so far, and `PR #2` is a second one. Measured at
+  **3,096 occurrences, of which 1,870 sit immediately after a dollar figure** —
+  `for $6,200 — PR`, `worth $12,500 – PR #2` — which is exactly why it gets a line here:
+  the position makes it read like part of the value. Record nothing for it.
+  - The one form that is NOT the annotation: `PR worker` in a contestant bio, which is
+    public relations.
 - **`(complete board)`** — the call finished the puzzle. Not a wedge.
 - **`(DUD)`** — a miss, which `outcome` already carries.
 
