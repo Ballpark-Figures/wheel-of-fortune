@@ -488,9 +488,17 @@ def _call_money(c, rate=None):
     if out not in HIT_LIKE:
         return 0, True
     v, n = _num(c.get("value")), _num(c.get("count"))
-    if v is None and rate and str(c.get("letter") or "").upper() not in "AEIOU":
-        return rate * (n if isinstance(n, int) and n > 0 else 1), True
-    if v is None and rate:
+    # The rate applies ONLY to the speed-up phase. In a MIXED round -- one holding a wheel
+    # phase and a speed-up phase under one heading -- an unpriced WHEEL call would
+    # otherwise be paid at the speed-up rate, which is money the player never earned and
+    # made G7 fail rounds that reconcile perfectly by hand. A call marked `phase: "wheel"`
+    # is therefore treated as unpriced; absent `phase` the old behaviour stands, which
+    # keeps every pure speed-up byte-identical.
+    phase = (c.get("phase") or "").strip().lower().replace("-", "_")
+    rate_here = None if phase == "wheel" else rate
+    if v is None and rate_here and str(c.get("letter") or "").upper() not in "AEIOU":
+        return rate_here * (n if isinstance(n, int) and n > 0 else 1), True
+    if v is None and rate_here:
         return 0, True                       # a Speed-Up vowel is free
     if v is None:
         # A hit with no figure earned SOMETHING the recap did not write -- a prize,
@@ -504,7 +512,7 @@ def _call_money(c, rate=None):
     return v, True                           # leading / earned are the call's TOTAL
 
 
-def _g7(rnd, extracted, notes):
+def _g7(rnd, extracted, notes, continues_fragment=False):
     """Do the transcribed values add up to the total the RECAP ITSELF states?
 
     G1-G6 check letters, boards and turn structure. NOTHING checked the money -- and
@@ -544,7 +552,23 @@ def _g7(rnd, extracted, notes):
         notes.append("G7 n/a: a call carries a wedge whose cash value the recap "
                      "never states, so the round is not reconcilable")
         return None
-    ok = True
+    # SEVERAL figures can describe ONE player's round, and they PARTITION the money
+    # rather than each describing all of it: a player loses part to a Bankrupt and then
+    # solves for the rest, so `lost 800` + `solve 5100` = the 5900 their calls total.
+    # Comparing the calls against each figure separately guaranteed a failure whichever
+    # was right, which is what two of this batch's G7 failures were.
+    #
+    # Summing is only valid across DISTINCT kinds. Two figures of the SAME kind are
+    # usually one pot quoted twice -- an agent reported `$2,700 then $3,400` for the same
+    # player, where a summing validator gets $6,100 and the truth is $3,400 -- so that
+    # case is n/a instead.
+    # ONLY this pair partitions. `lost` is money gone and `solve` is money kept, so they
+    # are disjoint and sum to the player's calls. Every other combination does NOT: a
+    # `round` figure is the round TOTAL and therefore CONTAINS the solve -- an agent
+    # reported `$4,900` as `$1,900 solve + $3,000 bonus`, so summing it with the solve
+    # double-counts -- and two figures of one kind are usually one pot quoted twice.
+    PARTITION = frozenset(("lost", "solve"))
+    groups = collections.defaultdict(list)
     for entry in stated:
         who, amount = entry.get("player"), entry.get("amount")
         if who is None or not isinstance(amount, (int, float)):
@@ -554,10 +578,32 @@ def _g7(rnd, extracted, notes):
             # the recap does not say where in the sequence it was quoted. Checking it
             # against the player's whole round would fail correct extractions.
             continue
+        groups[str(who)].append(entry)
+    ok = True
+    for who, entries in groups.items():
+        kinds = [e.get("kind") for e in entries]
+        if len(entries) > 1 and set(kinds) != PARTITION:
+            notes.append("G7 n/a: %s has %d figures (%s) that do not partition the "
+                         "round's money -- only lost+solve does, so they cannot be summed"
+                         % (who, len(kinds), kinds))
+            return None
+        amount = sum(e["amount"] for e in entries)
         got = by_player.get(str(who))
         if got is None:
             continue
         if got != amount:
+            # A SPEED-UP CONTINUING A FRAGMENT states a figure covering BOTH rounds. The
+            # final spin was called mid-puzzle, so the wheel half sits in the previous
+            # record and its money is inside this total -- `$4,300 = $2,700 earned in the
+            # Round 4 fragment + one B at $1,600`. Three agents reported this shape
+            # independently. Comparing one round's calls against a two-round figure is a
+            # guaranteed false failure, so it is n/a: the check cannot be run, rather than
+            # run and failed.
+            if continues_fragment:
+                notes.append("G7 n/a: this round continues a wheel fragment, so the "
+                             "stated %d covers BOTH records while only this one's calls "
+                             "(%d) are summed here" % (amount, got))
+                return None
             ok = False
             notes.append("G7 %s: calls total %d but the recap states %d (off by %d)"
                          % (who, got, amount, got - amount))
@@ -1001,7 +1047,7 @@ def main():
             else:
                 counts["G8_FAIL"] += 1
                 per_agent[agent]["G8_FAIL"] += 1
-            g7 = _g7(rnd, er, notes)
+            g7 = _g7(rnd, er, notes, continues_fragment=bool(carried))
             if g7 is None:
                 counts["G7_na"] += 1
             elif g7:

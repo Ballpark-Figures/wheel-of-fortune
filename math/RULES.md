@@ -458,6 +458,25 @@ $500** (two independent shortfalls, one over a single H and one over two S's, bo
 closing at exactly $500 each). Agents correctly left all of them `value: null` per
 RULE 2; these are for the analysis join, not for extraction.
 
+### THE `$N (count X's)` FORM IS UNSETTLED **[OPEN QUESTION]**
+
+`$550 (2 T's)` — figure first, count in parentheses. 431 occurrences across 101 rounds,
+S14-S43, concentrated at S22, S39 and S40. The spec rules it `leading` (a per-call TOTAL)
+on position, and agents follow that correctly, but the arithmetic does not agree:
+
+- **ep 97672 (S22) closes exactly under PER-LETTER, three times over** — $1,850, $5,250
+  and $2,200, each to the dollar. Under the `leading` reading Ashley's run gives $1,050
+  against a stated $5,250.
+- **A corpus sweep over 105 player runs favours the TOTAL reading** — 29% match a stated
+  figure against 7% for per-letter — but 64% match neither, so the sweep is too crude to
+  be evidence either way.
+
+This surfaced as three G7 failures that are NOT extraction errors: the agent transcribed
+correctly per the spec and the gate correctly reported that the round does not close. The
+spec now asks agents to note any round that closes only per letter, so the question
+accumulates evidence instead of being re-derived. **Do not apply either reading to a
+displayed number until it is settled.**
+
 ### AN UNNAMED $3,000 BONUS, OBSERVED BUT NOT CONFIRMED **[OBSERVATION, NOT [SPEC]]**
 
 Two agents independently found the same figure in different episodes and different

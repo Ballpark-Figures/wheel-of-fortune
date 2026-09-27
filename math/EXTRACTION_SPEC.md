@@ -131,6 +131,23 @@ one in four is a MISS.
 The distinction is POSITION RELATIVE TO THE LETTER, not "has parentheses": `$550 (2 N's)`
 is figure-first, so `leading`; `T ($900)` is letter-first, so `trailing`.
 
+**BUT SAY SO IN THE ROUND NOTE WHEN `$N (count X's)` ONLY CLOSES PER LETTER.** Keep the
+transcription as `leading` — RULE 2 is not negotiable and the arithmetic is not yours —
+but this form is genuinely unsettled and your note is the evidence that will settle it.
+It appears 431 times across 101 rounds, S14 to S43, and the two readings disagree:
+
+- ep 97672 (S22) closes EXACTLY under per-letter in three separate figures —
+  `$550 (2 T's), $500 (2 H's), -$250` = the stated $1,850; `$900 (5 N's)` through
+  `$300 (3 L's)` = the stated $5,250; and its Mystery Round likewise at $2,200. The
+  `leading` reading gives $1,050 against $5,250.
+- a crude corpus sweep over 105 such player runs goes the other way — a TOTAL reading
+  matches a stated figure 29% of the time against 7% for per-letter, with 64% matching
+  neither, which mostly says the sweep is too crude to settle anything.
+
+So: transcribe `leading`, and if the round's own stated figure closes ONLY when each
+call is read per letter, write that in the note with the arithmetic. Several rounds' notes
+will settle this where no single round can.
+
 **Caveat on those miss rates, and it is not resolved:** at least one recapper writes a
 parenthetical after EVERY call as house style, hit or miss. Tag as written, but the
 pooled rates above are probably author-confounded. Never treat `trailing` as evidence
