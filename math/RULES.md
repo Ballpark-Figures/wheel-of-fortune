@@ -132,8 +132,27 @@ than forced:
 | seasons | folded | separate | reading |
 |---|---|---|---|
 | S10-S15 | 15 | 26 | mostly SEPARATE, and mixed within seasons |
+| S16-S18 | — | — | NO standings data of my own; agents supply FOLDED cases (below) |
 | S19-S21 | 3 | 2 | transitional, too thin to date precisely |
 | **S22-S44** | **103** | **0** | **uniformly FOLDED, no counterexample** |
+
+**A ROUND figure folds in eras where the STANDINGS do not, and that is a SECOND rule, not
+a counterexample to the first.** Extraction agents produced exact decompositions of
+`solve`, `lost` and `at_risk` figures at S13, S14, S15, S16, S17, S18, S20, S21, S22 and
+S23 — `$6,300 cash & MEXICO` = $900 cash + a $5,400 trip; `$3,450 cash & fashion spree` =
+$950 + a $2,500 spree; `lost $7,300 cash & SS` = $300 + a $7,000 certificate. So:
+
+- **STANDINGS**: separate early, uniformly folded from S22 (the table above, 131 decided
+  transitions). The S16-S18 gap is real and the agents' cases fill it on the FOLDED side.
+- **ROUND figures** (`solve`/`lost`/`at_risk`): fold in EVERY era sampled, early included.
+  **Consequence: a `lost` or `at_risk` figure will not reconcile against call values when
+  the round won a prize** — G7 must treat it n/a, exactly as it does a prize-carrying
+  standings line.
+
+*I reported to the user that the agents' cases showed the S10-S15 row "looks wrong". That
+was an overstatement and is corrected here: that row says "mostly SEPARATE, and mixed
+within seasons", and a folded early-season case is what "mixed" means. What the agents
+actually did was fill the S16-S18 hole and establish the separate round-figure rule.*
 
 So for the modern seasons -- roughly 80% of the corpus -- **a standings figure on a
 line carrying a prize name is NOT banked cash.** It is cash plus the prize's worth.
@@ -377,18 +396,30 @@ A letter called on a named wedge usually has NO dollar figure in the recap, beca
 the recapper writes the wedge instead. The spin still landed on something, so the
 `wedge` field records WHICH. Mapping that to money is only sometimes possible:
 
-| Wedge | Cash value | Fixed? |
-|---|---|---|
-| **Mystery Wedge** | **$1,000 PER LETTER** if taken at face; a flip gives **$10,000 or BANKRUPT** | YES |
-| **Free Play** | acts as **$500** (S27-S38 only) | YES |
-| **Express** | **$1,000 per consonant** during the run | YES |
-| **Million Dollar Wedge** | **NO per-letter cash** (measured, S43) — supersedes the earlier "$500 pink space" claim | S43 only |
-| **Top Dollar** | **VARIES BY ROUND AND ERA** — currently $2,500 R1, $3,500 R2-3, $5,000 R4+ | **NO** |
-| **Jackpot** | starts at $5,000 and **accumulates each spin** | **NO** |
-| **Wild Card** | **$500 PER LETTER** (measured, S43) — supersedes the earlier "no cash of its own"; the extra consonant separately pays the current spin value | S43 only |
-| **Free Spin** | none — a token | n/a |
-| **½-car plate** | sits on a **$500** space, so the letter pays $500 each | YES |
-| **Prize / gift tag / trip** | the prize's own worth; **no per-letter cash** | **NO** |
+> **READ THIS BEFORE USING ANY NUMBER BELOW.** Every value in this table is DERIVED from
+> rounds that reconcile only under the stated reading — none is a cited wheel layout. The
+> `n` column is how many rounds, and it is SMALL: mostly 1 to 5. Four separate extraction
+> agents have now contradicted four different rows from their own arithmetic, which is a
+> criticism of how thinly this table was built, not of the agents. **Treat an UNSETTLED
+> row as unknown, not as the stated value.** `audit_wedge_cash.py` re-derives the whole
+> table and should be re-run after the full extraction, when `n` will be large enough to
+> settle most of these; today it can only drop 148 rounds for a stated prize worth and
+> 116 for having no unknown to solve for.
+
+| Wedge | Cash value | n | status |
+|---|---|---|---|
+| **Express** | **$1,000 per consonant** during the run | many | confirmed repeatedly by agents |
+| **Free Spin** | none — a token | 3 | confirmed ($0 at S15 ×2, S18) |
+| **Million Dollar Wedge** | **NO per-letter cash** | 2 | S43 only, from the itemised notation |
+| **Wild Card** | **$500 PER LETTER**; the extra consonant separately pays the current spin | 7 + 2 | S43 from the notation, plus S36/S42 by arithmetic |
+| **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 | **UNSETTLED BY ERA.** $1,000 at S22 ×2 and S24, but **$500 at S20** and **nothing at S43**. A prize flip (a car, not $10,000) is also attested at S20. |
+| **Free Play** | ~~acts as $500~~ | 2 vs 4 | **UNSETTLED, LEANING $0.** My own derivation splits ($0 at S28, $500 at S33) and an agent found **four S28/S33 rounds that close only if it paid NOTHING**, overshooting by $500–$1,500 with $500 applied. The earlier "$500" row rested on TWO rounds. Do not apply $500. |
+| **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
+| **Gift tag** | **$1,000** flat, not per letter | 2 | S19 and S23, both exact. NEW — the old table said a tag pays nothing per letter. |
+| **Jackpot** | pot accumulates; the LANDING letter appears to pay | 2 | **UNSETTLED.** $0 at S14 but agents derived **$500/letter at S24 and S25**. The pot itself is unknowable without the running total. |
+| **Top Dollar** | varies by round and era | 1 | **UNSETTLED.** The old row's $2,500/$3,500/$5,000 has no derivation here; agents found **$3,500 at S40 R2-3** and **$4,000 at S42 R2**. |
+| **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 0 | **NO CASH ROW AND NO RULE.** It appears in the spec's `token_used` and `wedge` vocabularies but NOWHERE in this file, so a call carrying it has nothing to join against. An agent's round closes only as $400 doubled across two letters. Needs establishing. |
+| **Prize / trip** | the prize's own worth; no per-letter cash | — | but see the per-letter cash agents found on prize wedges in the modern era, below |
 
 **THE MDW AND WILD CARD ROWS WERE THE WRONG WAY ROUND, corrected 2026-09-26 from a
 direct reading (`audit_wedge_notation.py`).** In S43 the recapper itemises every call's
@@ -426,6 +457,25 @@ per letter** (two rounds close to the dollar only with it), and the **½-car pla
 $500** (two independent shortfalls, one over a single H and one over two S's, both
 closing at exactly $500 each). Agents correctly left all of them `value: null` per
 RULE 2; these are for the analysis join, not for extraction.
+
+### AN UNNAMED $3,000 BONUS, OBSERVED BUT NOT CONFIRMED **[OBSERVATION, NOT [SPEC]]**
+
+Two agents independently found the same figure in different episodes and different
+categories: the recapper's **solve figure EXCLUDES a $3,000 bonus that his STANDINGS
+figure includes.**
+
+- FILL IN THE NUMBER, three rounds across S21-S23: the solver's standings exceed the
+  stated solve by exactly $3,000 each time. **With a negative control** — a player who
+  botched the numeral gained exactly her solve and no more.
+- Say-the-extra-thing categories, two S21 rounds: `ALI BABA AND THE ## THIEVES` (+$3,000
+  over a solve that otherwise reconciles exactly) and `NEXT LINE PLEASE` (same).
+- The PUZZLER bonus, separately, also measures $3,000 in S16-S17 from two standings jumps.
+
+**Why this is not a [SPEC] row.** No recap states the figure, so every instance is an
+inference from a standings delta, and five instances across three seasons is not a rule.
+But the direction matters and is consistent: **anything reading a solve figure as the
+round's winnings is $3,000 light on these rounds.** Agents correctly recorded nothing.
+Settle it after the full extraction, where the standings deltas can be counted in bulk.
 
 **Do not fill a value for the NO rows.** Top Dollar needs the round number and the
 era, the Jackpot needs the running total at that moment, and a prize pays nothing per

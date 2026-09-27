@@ -434,6 +434,14 @@ S27-S38, neither exists from S39.
   **A vowel that MISSES was still bought, so it still costs $250.** Rounds close to the
   dollar only with the failed buy charged; deducting only on `buy_vowel_hit`
   under-counts.
+  - **The SHOW occasionally fails to apply the charge, and the recapper says so when it
+    happens.** Four explicit statements corpus-wide, at S14, S17 and S32: `not $2,550 as
+    displayed because they didn't deduct $250 for his O purchase`, `they didn't deduct
+    $250 for either the A or I buys`. He is CORRECTING the scoreboard, so this is a
+    production slip rather than a rule that varies by era — and his figure is what the
+    player actually banked. When you meet one, the round will NOT reconcile with the
+    charge applied: transcribe the calls normally, and note the discrepancy rather than
+    adjusting a value to force a close.
 - **In a Speed-Up, only the SOLVER banks anything.** Other players may call correct
   letters and gain nothing; a stated speed-up figure is the solver's OWN letters at
   the round rate, not every letter revealed. Three independent reconciliations.
