@@ -780,3 +780,48 @@ def retype_speed_up(rounds):
         last["retyped_from"] = "wheel"
         return 1
     return 0
+
+# ---------------------------------------------------------------------------
+# EPISODE FORMAT -- standard solo play, or a team/theme week?
+#
+# The target set is standard-format play, so a team week has to be EXCLUDABLE rather
+# than silently averaged in. The signal is the STANDINGS LABEL, because that is a closed
+# vocabulary per episode; free prose is not, and two attempts to classify from prose
+# failed in opposite directions (one called 75% of episodes team, the next 100%, which is
+# the detector speaking and not the data).
+#
+# Validated on a quantity it never sees: the house-minimum figure splits 53% at $1,000
+# for SOLO against 98% at $2,000 for TEAM, which is also what establishes that the floor
+# is $1,000 PER CONTESTANT. See RULES.md "Format".
+# ---------------------------------------------------------------------------
+
+# What the recapper calls the players who scored nothing ("Ladies: NOTHING"). These appear
+# in ordinary solo episodes and are not teams.
+_COLLECTIVE = frozenset((
+    "ladies", "guys", "boys", "girls", "gents", "others", "men", "women", "kids",
+    "fellas", "gals", "both", "rest", "panel", "field",
+))
+_TEAM_AMP = re.compile(r"[&+]")
+# A plural SURNAME ("Callahans", "Greenias"). NB a first name ending in s -- Jess, Thomas,
+# Chris, Lucas -- has the same shape, which is why a SINGLE match never decides.
+_TEAM_PLURAL = re.compile(r"^(?:the\s+)?[A-Z][a-z]{2,}(?:es|ys|s)$")
+
+
+def episode_format(rounds):
+    """"solo", "team" or "unknown" from the standings labels across an episode."""
+    labels = set()
+    for r in rounds or []:
+        for e in parse_standings(r.get("body") or "") or []:
+            who = (e.get("player") or "").strip()
+            if who:
+                labels.add(who)
+    live = [l for l in labels if l.lower() not in _COLLECTIVE]
+    if not live:
+        return "unknown"
+    amp = sum(1 for l in live if _TEAM_AMP.search(l))
+    plural = sum(1 for l in live if _TEAM_PLURAL.match(l))
+    # CONSISTENCY, not any single match: two team-shaped labels, or one unambiguous
+    # ampersand label plus a second of either kind.
+    if amp >= 2 or plural >= 2 or (amp >= 1 and amp + plural >= 2):
+        return "team"
+    return "solo"

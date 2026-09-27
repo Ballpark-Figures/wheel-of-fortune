@@ -165,6 +165,15 @@ def main():
                          "random pick and exempt from every filter. For a REGRESSION "
                          "trial: name the episodes a previous run got wrong, so the "
                          "next run re-extracts exactly those.")
+    ap.add_argument("--standard-only", action="store_true",
+                    help="only STANDARD-format episodes -- excludes team/theme weeks, "
+                         "which have different money (the house floor is per CONTESTANT, "
+                         "so a pair is paid double). 89%% of S34+. See recap_parse."
+                         "episode_format and RULES.md 'Format'.")
+    ap.add_argument("--min-season", type=int, default=None,
+                    help="only seasons >= this. The target set is roughly the last ten "
+                         "seasons (S34+); older eras have settled but DIFFERENT rules "
+                         "(DOUBLE PLAY is S13-only, the house floor was $500 pre-S23).")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
 
@@ -193,6 +202,10 @@ def main():
             forced[d["id"]] = d
             continue
         if args.require_penalty_box and not d["penalty_box"]:
+            continue
+        if args.min_season and (d.get("season") or 0) < args.min_season:
+            continue
+        if args.standard_only and rp.episode_format(d["rounds"]) != "solo":
             continue
         if not any(r["type"] == "wheel" for r in d["rounds"]):
             continue
@@ -251,6 +264,7 @@ def main():
     (out / "manifest.json").write_text(json.dumps(
         {"count": len(written), "files": written,
          "require_penalty_box": args.require_penalty_box,
+         "standard_only": args.standard_only, "min_season": args.min_season,
          "regular_only": args.regular, "complicated_only": args.complicated,
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "forced_episodes": sorted(forced_ids) or None,

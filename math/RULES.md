@@ -687,6 +687,38 @@ reconcilable`, which reads as an unavoidable limit of the source and is really a
 join. Pricing the wedge letters from the rules should RAISE money coverage, not merely
 correct the totals — and it is the first thing to try against G7's 36% coverage.
 
+**MEASURED, and it is the single biggest lever in the pipeline.** `round_money` returns
+None if ANY ONE call cannot be priced, so a single unpriced wedge letter voids the money for
+the WHOLE round. Across the five trials, 642 rounds with calls:
+
+| | rounds | share |
+|---|---|---|
+| fully priced today | 337 | **52.5%** |
+| blocked by a wedge with no value | 179 | 27.9% |
+| blocked by a hit with no value and no wedge | 35 | 5.5% |
+| **ceiling if every wedge were priced from the rules** | | **94.5%** |
+
+The blocking wedges, most costly first — and note how many are ALREADY settled, so the
+loss is plumbing rather than ignorance:
+
+| wedge | rounds blocked | value | status |
+|---|---|---|---|
+| **Free Spin** | 34 | **$0 — it is a token** | settled; 34 rounds voided for a wedge we know pays nothing |
+| **Mystery Wedge** | 31 | $1,000/letter | settled above |
+| **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
+| **Gift tag** | 21 | $1,000 flat | settled (2 exact) |
+| **Jackpot** | 14 | $500/letter | settled above |
+| **SURPRISE** | 14 | unknown | **not investigated** |
+| **Free Play** | 14 | conflicted | see below |
+| **Express** | 9 | $1,000/consonant | lookup only |
+| **MDW** | 8 | $0 per letter | thin (2 cells) |
+| **½ CAR** | 7 | sits on $500 | thin |
+| **DOUBLE PLAY** | 4 | doubles the spin | settled; S13 only |
+
+So roughly **140 of the 179** wedge-blocked rounds turn on values that are now settled or
+are a known $0. **This is what to fix before anything else about the money**, and it is not
+a source limitation — the recaps are not missing anything.
+
 Two rates are still needed for that join and only ONE is safe today:
 
 | wedge | published rate | our own data |
