@@ -61,6 +61,18 @@ from one with a hole in it, so **every round carries `ordering`**:
   its position is known. Emit a marker in the sequence where the hole is:
   `{"player": null, "letter": null, "value": null, "value_form": null, "count": 0,
   "outcome": "gap", "penalty_waived": false, "note": "NULL CYCLE, ~3 calls"}`.
+  **`LEFT IN` MEANS THE OPPOSITE — that round is `exact`, not `gapped`.** A null cycle is
+  a rotation in which nobody gained, and the recapper notes whether the broadcast CUT it
+  or KEPT it. `S (NULL CYCLE LEFT IN)`, `a null cycle has been left in`, `A null cycle
+  for the last three duds listed was left in` all say the calls ARE in the prose in front
+  of you — usually because he then names every dud in the cycle. Marking such a round
+  `gapped` downgrades a complete record. 7 rounds corpus-wide say this, against 704 that
+  describe a genuine cut. An agent checked one four independent ways before keeping it
+  `exact`: all three duds named with their players, the `DUDS:` line listing exactly
+  those and no more, the final board's revealed letters matching the hit set exactly, and
+  an unbroken eight-run rotation that a missing cycle would have broken.
+  **It is the CUT that means a gap, not the phrase "null cycle".**
+
   **A `NULL CYCLE` is the commonest wording**, but the trigger is ANY note that a
   stretch went unrecorded, however the recapper phrases it: `NULL CUT`,
   `NON-NULL CUT?`, `possible unknown edit`, `there was an audio cut between the R and
@@ -128,30 +140,47 @@ Three notations, measured across the corpus:
 reliable hits.** `trailing` is the wheel space landed on regardless of outcome — about
 one in four is a MISS.
 
-The distinction is POSITION RELATIVE TO THE LETTER, not "has parentheses": `$550 (2 N's)`
-is figure-first, so `leading`; `T ($900)` is letter-first, so `trailing`.
+The distinction is POSITION RELATIVE TO THE LETTER, not "has parentheses":
+`T ($900)` is letter-first, so `trailing`.
 
-**BUT SAY SO IN THE ROUND NOTE WHEN `$N (count X's)` ONLY CLOSES PER LETTER.** Keep the
-transcription as `leading` — RULE 2 is not negotiable and the arithmetic is not yours —
-but this form is genuinely unsettled and your note is the evidence that will settle it.
-It appears 431 times across 101 rounds, S14 to S43, and the two readings disagree:
+**`$N (count X's)` IS `trailing` — PER LETTER — NOT `leading`. This REVERSES an earlier
+ruling in this spec, which was wrong.** `$550 (2 T's)`, `$900 (5 N's)`, `$3,500 (4 O's)`:
+the figure is the SPACE and each letter pays it. This is the itemised house style of
+S39-S43 and it appears 431 times across 101 rounds, S14 to S43.
 
-- ep 97672 (S22) closes EXACTLY under per-letter in three separate figures —
-  `$550 (2 T's), $500 (2 H's), -$250` = the stated $1,850; `$900 (5 N's)` through
-  `$300 (3 L's)` = the stated $5,250; and its Mystery Round likewise at $2,200. The
-  `leading` reading gives $1,050 against $5,250.
-- a crude corpus sweep over 105 such player runs goes the other way — a TOTAL reading
-  matches a stated figure 29% of the time against 7% for per-letter, with 64% matching
-  neither, which mostly says the sweep is too crude to settle anything.
+The decisive test is whether the implied space is a REAL WHEEL SPACE for that era:
 
-So: transcribe `leading`, and if the round's own stated figure closes ONLY when each
-call is read per letter, write that in the note with the arithmetic. Several rounds' notes
-will settle this where no single round can.
+| | cells |
+|---|---|
+| **only PER-LETTER gives a real era space** | **229** |
+| only the TOTAL reading gives a real space | **2** |
+| both give a real space (undecidable) | 41 |
+| neither — a wedge, a prize, or a gap in the space table | 159 |
+
+Where the test discriminates, per-letter wins **99.1%**. The total reading routinely
+implies spaces that do not exist: `$650` over 5 letters would be a $130 space, `$700` over
+3 a non-integer. Two extraction agents reached the same conclusion independently from
+whole-round arithmetic — eight stated figures across ep 97672 (S22) and ep 125816 (S40)
+close EXACTLY per letter and not one closes as a total.
+
+*How this was nearly settled backwards, which matters for the next such question: an
+earlier sweep of mine asked only "does either reading's figure appear anywhere in the
+round" and reported the TOTAL reading ahead 29% to 7% — with 64% matching neither, which
+should have told me the sweep was measuring nothing. The wheel-space test is sound because
+it appeals to a fact from OUTSIDE the round.*
 
 **Caveat on those miss rates, and it is not resolved:** at least one recapper writes a
 parenthetical after EVERY call as house style, hit or miss. Tag as written, but the
 pooled rates above are probably author-confounded. Never treat `trailing` as evidence
 about an individual call — only the answer decides.
+
+**AND THE SAME CONFOUND REACHES `leading`, which the table's 2.2-3.7% does not reflect.**
+The ITEMISED style writes a figure on every call including duds — `$700 (C)`, `$500 (S)`,
+`$900 (T)` are all misses in ep 125816 — and an agent measured roughly **30% misses** in
+that one episode's figure-first calls, an order of magnitude above the pooled rate. 100
+rounds are written this way (859 such cells), split evenly between S39-S44 and earlier, so
+this is not one author in one era. **Treat NO `value_form` as evidence about whether a
+call hit.** Only membership in the answer decides, which is what RULE 5 already requires.
 
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
