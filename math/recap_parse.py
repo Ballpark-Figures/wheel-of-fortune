@@ -644,9 +644,18 @@ _SU_HANDOFF = re.compile(
     r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$", re.I | re.M)
 # The bare RATE statement, which EVERY ordinary speed-up makes. On its own it says
 # nothing about a transition; it only locates one when something precedes it.
-_SU_RATE = re.compile(r"consonants? (?:were|was|are|is) worth", re.I)
+# Words can sit between "consonants" and "were worth" -- `Consonants in SPEED-UP were
+# worth $1,500`. Requiring them adjacent missed 23 two-phase rounds outright, since the
+# marker was never found at all.
+_SU_RATE = re.compile(r"consonants?\b[^.\n]{0,26}?(?:were|was|are|is)\s+worth", re.I)
 _CALL_LINE = re.compile(r"^[A-Z][A-Za-z'&.\- ]{1,24}:\s*\S", re.M)
-_MONEY = re.compile(r"\$[\d,]+")
+# A WHEEL CALL: a dollar figure BOUND TO A NAMED LETTER, either order. Bare money is not
+# enough -- `After Pat's BANKRUPT near $500, the consonants were worth $900 each` opens a
+# PURE speed-up, and that $500 is a locator on the host's own spin with no letter called.
+# Bare money flagged 37 rounds that way, all of them `Pat's BANKRUPT near $N`.
+_WHEEL_CALL = re.compile(
+    r"\$[\d,]+\s*(?:pair|trio|quartet|quintet)?\s*(?:of\s+)?[A-Z]\b"
+    r"|\b[A-Z]'?s?\s+(?:for|on)\s+(?:the\s+)?\$[\d,]+", re.M)
 
 
 def mark_mixed_phases(rounds):
@@ -663,13 +672,20 @@ def mark_mixed_phases(rounds):
       * a SPEED_UP round needs proof a wheel phase ran FIRST, and two signals give it,
         because the recaps come in two styles. Modern ones list `Name: calls` lines, so
         a call line before the marker is decisive. Early ones are continuous prose with
-        no such lines, so the signal there is MONEY before the marker -- a wheel call
-        carries a value while a speed-up call does not, its rate being stated once for
-        the round.
+        no such lines, so the signal there is a dollar figure BOUND TO A LETTER -- a
+        wheel call carries a value while a speed-up call does not, its rate being stated
+        once for the round.
 
-    The money signal was spot-checked on five cases, all genuinely mixed and all the
-    same shape: "After Leah started w/ two T's for $800, it's SPEED-UP time". Five is a
-    sample, not a proof, but the signal is structural rather than incidental.
+    Both halves of that second signal were wrong on the first attempt, each found by a
+    different extraction agent, and each in the opposite direction:
+      * BARE MONEY over-fires. `After Pat's BANKRUPT near $500, the consonants were
+        worth $900 each` opens a PURE speed-up: that figure locates the host's own spin
+        and no letter was called. 37 rounds were flagged on exactly this shape, so the
+        figure must be bound to a named letter.
+      * requiring "consonants" ADJACENT to "were worth" under-fires. `Consonants in
+        SPEED-UP were worth $1,500` never matched, so 23 genuinely two-phase rounds were
+        never examined.
+    Net effect of both corrections: 985 flagged before, 971 after.
 
     `type` is left ALONE: it still drives round counting and G2's speed-up exemption,
     and changing it would move numbers unrelated to this.
@@ -689,7 +705,7 @@ def mark_mixed_phases(rounds):
             if not m:
                 continue
             head = body[:m.start()]
-            if not (_CALL_LINE.search(head) or _MONEY.search(head)):
+            if not (_CALL_LINE.search(head) or _WHEEL_CALL.search(head)):
                 continue
         r["wheel_phase"] = True
         r["speed_up_phase"] = True
