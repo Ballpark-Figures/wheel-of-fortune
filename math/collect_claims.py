@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Aggregate the claims extraction agents file, so a finding survives its transcript.
+
+THE LEAK THIS CLOSES. Three agents on one 11-episode batch produced roughly fifty distinct
+findings -- spec contradictions, rules with no coverage, source defects. They arrived as
+PROSE in a handback report, about a dozen were acted on, and the rest died with the session.
+That is why "the agents are our source of rule discovery" had not actually worked: there was
+no channel, only whoever happened to read the report carefully.
+
+WHAT AGENTS FILE, AND WHAT THEY DO NOT. An agent reports an OBSERVATION and what it
+contradicts. It never proposes a rule. The failure that motivates the split is concrete: an
+agent found two rounds where a prize wedge needed $500 over one letter and concluded "prize
+wedges pay $500 per letter" -- while 14 other prize tags derive exactly $0, eight of them on
+multi-occurrence calls. Its arithmetic was right and its rule was wrong. Filed as two
+contradictions, both observations would have survived and neither would have misled.
+
+WHAT THIS SCRIPT ADDS. Grouping. A claim seen ONCE is an anecdote; the same claim filed by
+two agents, or against two episodes, is evidence -- and repetition is the only signal
+available here that does not require reading the whole corpus. So claims are bucketed by
+normalised text and ranked by how many INDEPENDENT observations back them, with the agents
+and episodes named so a reviewer can go look.
+
+Usage:
+    python3 math/collect_claims.py data/local/extraction/regress2
+    python3 math/collect_claims.py data/local/extraction/*            # pooled
+"""
+
+import argparse
+import collections
+import json
+import pathlib
+import re
+import sys
+
+KINDS = ("contradiction", "gap", "source_defect")
+
+
+# Field names, doc names and snake_case terms -- the stable part of a citation. Two agents
+# describing the same contradiction word it differently but cite the SAME identifiers.
+# Backticked terms and snake_case field names only. A bare DOC NAME is deliberately not a
+# key: `RULES.md` appears in almost every contradiction, and keying on it merged a claim
+# about prize FOLDING with two about prize WEDGE cash -- the opposite failure to the one
+# below, and just as bad. So the key must be a distinctive identifier or nothing.
+_IDENT = re.compile(r"`([^`]+)`|\b([a-z][a-z0-9]*_[a-z0-9_]+)\b")
+_STOP = frozenset(("the", "and", "a", "an", "is", "it", "its", "that", "this", "of", "to",
+                   "in", "for", "on", "with", "not", "but", "so", "as", "which", "while",
+                   "round", "rounds", "call", "calls", "says", "say", "only", "then"))
+
+
+def signature(text):
+    """A grouping key for a claim, keyed on IDENTIFIERS rather than wording.
+
+    The first version keyed on a normalised prefix of the text, and it immediately failed the
+    case it exists for: two agents filed the SAME `at_risk` contradiction, worded differently,
+    and landed in separate buckets -- losing exactly the two-independent-agents signal that is
+    the most valuable thing here. Citations are stable where prose is not, so key on the
+    backticked terms, snake_case field names and doc names, and fall back to content words.
+    """
+    t = text or ""
+    ids = set()
+    for m in _IDENT.finditer(t):
+        tok = (m.group(1) or m.group(2)).strip().lower()
+        if tok.endswith(".md"):
+            continue                      # a doc name is not distinctive -- see above
+        ids.add(tok)
+    if ids:
+        return "|".join(sorted(ids))[:120]
+    s = re.sub(r"\$[\d,]+k?", "$N", t.lower())
+    s = re.sub(r"\b\d+\b", "N", s)
+    words = [w for w in re.findall(r"[a-z]{4,}", s) if w not in _STOP]
+    return "|".join(sorted(set(words))[:8])
+
+
+def load(runs):
+    claims, bad = [], []
+    for run in runs:
+        rd = pathlib.Path(run) / "results"
+        if not rd.is_dir():
+            continue
+        for p in sorted(rd.glob("claims_*.ndjson")):
+            agent = p.stem.replace("claims_", "")
+            for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    c = json.loads(line)
+                except Exception as e:
+                    bad.append("%s:%d invalid JSON (%s)" % (p.name, i, e))
+                    continue
+                if c.get("kind") not in KINDS:
+                    bad.append("%s:%d unknown kind %r" % (p.name, i, c.get("kind")))
+                    continue
+                # A proposed rule is exactly what agents must NOT file. Surface it rather
+                # than silently accepting it, because accepting one is how a two-case
+                # generalisation becomes a rule.
+                for banned in ("proposed_rule", "proposed_value", "rule_should_be", "value"):
+                    if banned in c:
+                        bad.append("%s:%d files %r -- agents report OBSERVATIONS, not rules"
+                                   % (p.name, i, banned))
+                c["_agent"], c["_run"] = agent, pathlib.Path(run).name
+                claims.append(c)
+    return claims, bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="+")
+    ap.add_argument("--kind", choices=KINDS, default=None)
+    ap.add_argument("--min-votes", type=int, default=1,
+                    help="only show claims with at least this many independent observations")
+    args = ap.parse_args()
+
+    claims, bad = load(args.runs)
+    if bad:
+        print("!! %d malformed claim line(s):" % len(bad))
+        for b in bad[:12]:
+            print("   %s" % b)
+        print()
+    if not claims:
+        print("no claims filed in: %s" % ", ".join(args.runs))
+        print("(agents write results/claims_<agent>.ndjson -- see EXTRACTION_SPEC.md)")
+        return 0
+
+    groups = collections.defaultdict(list)
+    for c in claims:
+        if args.kind and c["kind"] != args.kind:
+            continue
+        groups[(c["kind"], signature(c.get("rule") or c.get("observed")))].append(c)
+
+    print("%d claims filed, %d distinct after grouping\n" % (len(claims), len(groups)))
+    order = sorted(groups.items(),
+                   key=lambda kv: (-len({(c["_agent"], c.get("episode_id")) for c in kv[1]}),
+                                   kv[0][0]))
+    for (kind, _sig), cs in order:
+        votes = {(c["_agent"], c.get("episode_id")) for c in cs}
+        agents = sorted({c["_agent"] for c in cs})
+        if len(votes) < args.min_votes:
+            continue
+        conf = collections.Counter(c.get("confidence") or "?" for c in cs)
+        head = cs[0]
+        print("[%s] x%d independent (%d agent%s: %s)  confidence=%s"
+              % (kind.upper(), len(votes), len(agents), "" if len(agents) == 1 else "s",
+                 ",".join(agents), dict(conf)))
+        if head.get("rule"):
+            print("    contradicts: %s" % head["rule"])
+        print("    observed   : %s" % (head.get("observed") or "(none given)"))
+        for c in cs[:4]:
+            where = "ep%s %s" % (c.get("episode_id"), c.get("round_label") or "")
+            print("      %-9s %-26s %s"
+                  % (c["_agent"], where.strip(), (c.get("arithmetic") or "")[:72]))
+        print()
+
+    multi = sum(1 for _k, cs in groups.items()
+                if len({(c["_agent"], c.get("episode_id")) for c in cs}) > 1)
+    print("%d claim(s) backed by MORE THAN ONE independent observation -- those first."
+          % multi)
+    print("A single-observation claim is an anecdote; adjudicate it against the corpus "
+          "before it changes a rule.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

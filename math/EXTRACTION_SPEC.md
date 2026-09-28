@@ -51,6 +51,55 @@ round-money figures the recap itself states (RULE 1). Each CALL may carry
 `"inferred"`, `"wedge"`, `"token_used"`, `"phase"` (`"wheel"` or `"speed_up"`, in a
 round that contains BOTH) and `"note"`.
 
+## REPORT WHAT CONTRADICTS A RULE, AND WHAT NO RULE COVERS — do NOT infer the rule
+
+**You apply the rules in this file and in `RULES.md`. You do not write them.** When a round
+does not fit, the deliverable is the OBSERVATION and what it contradicts — never a
+replacement rule. Adjudicating a rule needs the whole corpus, which you cannot see, and the
+failure mode is specific and has happened: an agent found two rounds where a prize wedge
+needed $500 for one letter and reported "prize wedges pay $500 per letter." Its arithmetic
+was right. But 14 other prize tags derive exactly $0, eight of them on multi-occurrence
+calls, so the conclusion was wrong from two correct observations. **Had it reported the two
+observations as contradictions, both would have been kept and neither would have misled.**
+
+### Write a `claims.ndjson` beside your results
+
+One JSON object per line, in `<WORKDIR>/results/claims_<agent>.ndjson`. Three kinds:
+
+```json
+{"kind":"contradiction","episode_id":160876,"round_label":"Mystery Round",
+ "rule":"RULES.md wedge table: prize/trip pays no per-letter cash",
+ "observed":"the only unpriced call is one T on the COLLETTE prize wedge",
+ "arithmetic":"$550 R + $650 B + $1,300 N pair - $250 E buy = $2,250 against a stated $2,750; gap $500 over one letter",
+ "confidence":"certain"}
+{"kind":"gap","episode_id":174156,"round_label":"Mystery/Crossword Round",
+ "observed":"calls carry (DL) and (TL) markers; no rule covers a letter multiplier",
+ "arithmetic":"$850 C (DL) reconciles only as 850x2 within the stated $3,400",
+ "confidence":"certain"}
+{"kind":"source_defect","episode_id":112500,"round_label":"Round 1",
+ "observed":"the board shows N where the answer has B; the two cannot both be right",
+ "confidence":"certain"}
+```
+
+| field | meaning |
+|---|---|
+| `kind` | `contradiction` (a rule exists and this round defies it) · `gap` (no rule covers this) · `source_defect` (the recap contradicts itself) |
+| `rule` | required for `contradiction`: quote or cite what is contradicted |
+| `observed` | what the round actually shows, in one sentence |
+| `arithmetic` | the closing calculation where there is one — this is what makes a claim checkable |
+| `confidence` | `certain` · `probable` · `unsure` |
+
+**There is deliberately NO field for a proposed value or a proposed rule.** If you find
+yourself wanting one, that is the signal to write a `contradiction` instead.
+
+**Do report the same thing twice if you see it twice** — in different rounds or different
+episodes. Repetition across independent observations is the strongest evidence available, and
+it is what separates a real rule from a coincidence. Two agents independently filing the same
+contradiction is worth far more than one agent asserting a rule.
+
+**Still use the round `note`** for anything specific to that round's extraction. A claim is
+for something that should change a RULE; a note is for something a reader of that round needs.
+
 ## RULE 0 — say how certain the ORDER is
 
 The sequence is the product. A consumer must be able to tell an exactly-ordered round
