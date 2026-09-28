@@ -1419,6 +1419,17 @@ def main():
     # contributes its rounds to the representation count exactly once.
     counted_rounds = {}
     not_extracted_seen = set()
+    # Rounds covered by a DETERMINISTIC pipeline rather than by the LLM pass. Without this,
+    # every toss-up read as "not extracted" even after extract_tossups.py covered 81% of
+    # them -- the validator only ever sees agent output, so its message was wrong about
+    # rounds that ARE in the dataset, just in a different file.
+    deterministic = set()
+    _td = pathlib.Path(__file__).resolve().parent / "data" / "shared" / "tossups_andynwof.csv"
+    if _td.exists():
+        import csv as _csv
+        with _td.open(encoding="utf-8") as _fh:
+            for _r in _csv.DictReader(_fh):
+                deterministic.add((int(_r["episode_id"]), _r["round_label"]))
 
     for p in res:
         try:
@@ -1627,6 +1638,10 @@ def main():
                 continue                      # another agent's file already counted it
             not_extracted_seen.add((eid, trnd.get("label")))
             rtype = trnd.get("type") or "unknown"
+            if (eid, trnd.get("label")) in deterministic:
+                counts["deterministic"] += 1
+                counts["deterministic_" + rtype] += 1
+                continue
             counts["not_extracted"] += 1
             counts["not_extracted_" + rtype] += 1
             if rtype in ("wheel", "speed_up"):
@@ -1703,17 +1718,26 @@ def main():
             print("  %-22s %d" % (k, counts[k]))
     # ROUND REPRESENTATION, printed before the gates because a gate rate is meaningless
     # without it: a gate cannot fail a round nothing returned.
+    if counts["deterministic"]:
+        print("  %-22s %d rounds covered by a deterministic pipeline (not the LLM pass)"
+              % ("deterministic", counts["deterministic"]))
     if counts["not_extracted"]:
-        shown = counts["rounds"] + counts["not_extracted"]
-        print("  %-22s %d of %d task rounds (%.0f%% represented)"
+        shown = counts["rounds"] + counts["not_extracted"] + counts["deterministic"]
+        print("  %-22s %d of %d task rounds (%.0f%% represented, LLM + deterministic)"
               % ("NOT extracted", counts["not_extracted"], shown,
-                 100.0 * counts["rounds"] / max(shown, 1)))
+                 100.0 * (counts["rounds"] + counts["deterministic"]) / max(shown, 1)))
         for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
             n = counts["not_extracted_" + rtype]
             if not n:
                 continue
-            why = ("A DEFECT -- these were asked for" if rtype in ("wheel", "speed_up")
-                   else "expected: no pipeline yet, the spec says skip")
+            if rtype in ("wheel", "speed_up"):
+                why = "A DEFECT -- these were asked for"
+            elif rtype == "toss_up":
+                # A pipeline DOES exist now; these are rounds it dropped rather than rounds
+                # nobody looked at, and the two mean different things.
+                why = "extract_tossups.py ran and DROPPED these (see its coverage file)"
+            else:
+                why = "expected: no pipeline yet, the spec says skip"
             print("  %-22s %-9s %5d   (%s)" % ("", rtype, n, why))
     if counts["G3_surplus_letters"]:
         print("  %-22s %d letters over %d episodes (EXPECTED -- the box is a partial\n"
