@@ -54,28 +54,53 @@ _STOP = frozenset(("the", "and", "a", "an", "is", "it", "its", "that", "this", "
                    "round", "rounds", "call", "calls", "says", "say", "only", "then"))
 
 
-def signature(text):
-    """A grouping key for a claim, keyed on IDENTIFIERS rather than wording.
-
-    The first version keyed on a normalised prefix of the text, and it immediately failed the
-    case it exists for: two agents filed the SAME `at_risk` contradiction, worded differently,
-    and landed in separate buckets -- losing exactly the two-independent-agents signal that is
-    the most valuable thing here. Citations are stable where prose is not, so key on the
-    backticked terms, snake_case field names and doc names, and fall back to content words.
-    """
+def tokens(text):
+    """The distinguishing words of a claim: identifiers plus content words."""
     t = text or ""
-    ids = set()
+    out = set()
     for m in _IDENT.finditer(t):
         tok = (m.group(1) or m.group(2)).strip().lower()
-        if tok.endswith(".md"):
-            continue                      # a doc name is not distinctive -- see above
-        ids.add(tok)
-    if ids:
-        return "|".join(sorted(ids))[:120]
-    s = re.sub(r"\$[\d,]+k?", "$N", t.lower())
-    s = re.sub(r"\b\d+\b", "N", s)
-    words = [w for w in re.findall(r"[a-z]{4,}", s) if w not in _STOP]
-    return "|".join(sorted(set(words))[:8])
+        if not tok.endswith(".md"):
+            out.add(tok)
+    s = re.sub(r"\$[\d,]+k?", "", t.lower())
+    s = re.sub(r"\b\d+\b", "", s)
+    out |= {w for w in re.findall(r"[a-z]{4,}", s) if w not in _STOP}
+    return out
+
+
+def cluster(claims, thresh=0.45):
+    """Group claims by TOKEN OVERLAP, not by an exact key.
+
+    Third attempt at this, and the two earlier ones each failed in an instructive way. Keyed
+    on a normalised text PREFIX it split one `at_risk` contradiction filed by two agents into
+    two buckets -- losing the two-independent-agents signal that is the whole point. Keyed on
+    any identifier INCLUDING doc names it merged a prize-folding claim with two prize-wedge
+    ones, because `RULES.md` appears in nearly every contradiction. Keyed on identifiers alone
+    it then UNDER-merged: a rule cited in prose ("RULES.md house minimum: S23-present $1,000
+    per round") carries no backticked or snake_case term at all, so three agents' filings of
+    the SAME house-minimum contradiction landed in three buckets.
+
+    Overlap handles all three, because two people describing one rule share most of their
+    content words without sharing a key. Greedy single-link clustering is enough here: the
+    populations are small and a reviewer reads the members anyway.
+    """
+    groups = []
+    for c in claims:
+        tk = tokens(c.get("rule") or c.get("observed"))
+        best, bi = 0.0, None
+        for gi, (gt, members) in enumerate(groups):
+            if members[0]["kind"] != c["kind"]:
+                continue
+            inter, union = len(tk & gt), len(tk | gt)
+            j = inter / union if union else 0.0
+            if j > best:
+                best, bi = j, gi
+        if bi is not None and best >= thresh:
+            groups[bi][0].update(tk)
+            groups[bi][1].append(c)
+        else:
+            groups.append([set(tk), [c]])
+    return [(m[0]["kind"], m) for _t, m in groups]
 
 
 def load(runs):
@@ -157,17 +182,16 @@ def main():
         print("promoted -> %s  (%d total, %d new)\n"
               % (SHARED.relative_to(BASE), len(existing), added))
 
-    groups = collections.defaultdict(list)
-    for c in claims:
-        if args.kind and c["kind"] != args.kind:
-            continue
-        groups[(c["kind"], signature(c.get("rule") or c.get("observed")))].append(c)
+    pool = [c for c in claims if not args.kind or c["kind"] == args.kind]
+    groups = {}
+    for n, (kind, members) in enumerate(cluster(pool)):
+        groups[(kind, n)] = members
 
     print("%d claims filed, %d distinct after grouping\n" % (len(claims), len(groups)))
     order = sorted(groups.items(),
                    key=lambda kv: (-len({(c["_agent"], c.get("episode_id")) for c in kv[1]}),
                                    kv[0][0]))
-    for (kind, _sig), cs in order:
+    for (kind, _n), cs in order:
         votes = {(c["_agent"], c.get("episode_id")) for c in cs}
         agents = sorted({c["_agent"] for c in cs})
         if len(votes) < args.min_votes:
