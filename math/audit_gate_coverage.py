@@ -28,7 +28,8 @@ import json
 import pathlib
 import re
 
-GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11")
+GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10",
+         "G11", "G12")
 
 # A failure's SIGNATURE: the note with every episode-specific token removed, so two
 # reports of the same underlying cause collapse to one row.

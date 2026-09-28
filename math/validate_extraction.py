@@ -615,6 +615,12 @@ def _call_money(c, rate=None, season=None, prose=None):
         if L in "AEIOU" and not c.get("value"):
             return (0 if "FREE PLAY" in wedge else -250), True
         return 0, True                       # a consonant miss costs nothing
+    if out is None or out not in OUTCOMES:
+        # A malformed call must not price silently. Every branch above handles a KNOWN
+        # outcome; falling through with an unrecognised one returned (0, True), so a call
+        # the agent mis-labelled quietly contributed nothing and the round still reported
+        # as reconciled. Refuse instead -- the round goes n/a and the defect is visible.
+        return 0, False
     if out not in HIT_LIKE:
         return 0, True
     v, n = _num(c.get("value")), _num(c.get("count"))
@@ -643,6 +649,13 @@ def _call_money(c, rate=None, season=None, prose=None):
         return 0, False
     if c.get("value_form") == "trailing":
         return v * (n if isinstance(n, int) and n > 0 else 1), True
+    if c.get("value_form") == "running_total":
+        # A speed-up parenthetical is the player's RUNNING TOTAL, not this call's earnings
+        # (`Olga: Two N's ($3K)` then `Olga: Two T's ($6K)` -- the second contains the
+        # first). Summing them double-counts: $1,650 then $3,300 gives $4,950 for $3,300
+        # earned. The call's own value is not recoverable from one row, so the round is
+        # refused rather than inflated. Rare -- 2 calls across the five trials.
+        return 0, False
     return v, True                           # leading / earned are the call's TOTAL
 
 
@@ -994,6 +1007,84 @@ _LEFT_BEHIND = re.compile(
     r"\$([\d,]+)\s*\(([^)]{0,120}?(?:left behind|left on the board|never called|"
     r"left up|unrevealed)[^)]{0,40})\)", re.I)
 _LB_LETTER = re.compile(r"(?:\d+|one|two|three|four|five|six)\s+([A-Z])'?s")
+
+
+# ---------------------------------------------------------------------------
+# G12: is `value_form` RIGHT? Nothing checked it, and it is the one field whose error
+# multiplies the money by the letter count.
+#
+# `_call_money` reads `value_form` in exactly one place and branches TOTAL vs PER LETTER, so
+# a wrong form makes the round's money wrong by a factor of `count` -- and no gate noticed
+# for the whole project. The `$N (count X's)` convention was read backwards for weeks and
+# was caught only when an agent reconciled a round by hand.
+#
+# THE TEST, which is the user's principle rather than best-fit: a reading is admissible only
+# if it implies a REAL wheel space for that season. `$1,100` over two T's must be $550/letter
+# because no $1,100 space exists; `$900` over two T's must be $900/letter because no $450
+# space exists. Where exactly ONE reading is admissible the form is DETERMINED and an agent
+# contradicting it is wrong. Where both are admissible the test is silent -- it never guesses.
+#
+# MEASURED over the 1,233 stated multi-letter hits in the five trials: 69% uniquely
+# determined, 31% ambiguous, 1% outside the documented table. Where it decides it agrees with
+# the agents 98.5% (832/845), and every one of the 13 disagreements is ep97672 -- the episode
+# that drove the `$N (count X's)` correction, extracted under the OLD spec. So the test
+# independently reproduces a ruling it was never told, which is the strongest evidence
+# available that it is sound.
+_FORM_TOTAL = frozenset(("leading", "earned"))
+_FORM_PER = frozenset(("trailing", "per_letter"))
+
+
+def _form_implied(value, count, spaces):
+    """"total", "per_letter", or None when the space set cannot decide."""
+    if not spaces or not isinstance(count, int) or count < 2:
+        return None
+    as_total = (value % count == 0) and (value // count) in spaces
+    as_per = value in spaces
+    if as_total == as_per:            # both or neither -- no verdict
+        return None
+    return "total" if as_total else "per_letter"
+
+
+def _g12(rnd, extracted, notes, season=None):
+    """Does each call's `value_form` match the only reading the wheel admits?"""
+    if season is None:
+        return None
+    try:
+        import build_wheel_spaces as _bws
+    except Exception:
+        return None
+    _label, spaces = _bws.documented_for(season)
+    spaces = frozenset(spaces or ())
+    if not spaces:
+        return None
+    # A round priced by a speed-up RATE is not priced off the wheel, so the space set says
+    # nothing about its figures.
+    if _num(extracted.get("speed_up_rate")):
+        return None
+    checked = bad = 0
+    for c in extracted.get("calls") or []:
+        if c.get("outcome") != "hit" or (c.get("wedge") or "").strip():
+            continue
+        form = (c.get("value_form") or "").strip().lower()
+        if form not in (_FORM_TOTAL | _FORM_PER):
+            continue                   # running_total or unset makes no claim to check
+        v, n = _num(c.get("value")), c.get("count")
+        if v is None:
+            continue
+        implied = _form_implied(v, n, spaces)
+        if implied is None:
+            continue
+        checked += 1
+        said = "per_letter" if form in _FORM_PER else "total"
+        if said != implied:
+            bad += 1
+            notes.append(
+                "G12 %s x%s = $%s is tagged %s (%s) but only %s gives a real S%s wheel "
+                "space -- the money is wrong by a factor of %s"
+                % (c.get("letter"), n, f"{v:,}", form, said, implied, season, n))
+    if not checked:
+        return None
+    return bad == 0
 
 
 def _g11(rnd, extracted, notes):
@@ -1365,6 +1456,15 @@ def main():
             else:
                 counts["G9_FAIL"] += 1
                 per_agent[agent]["G9_FAIL"] += 1
+            g12 = _g12(rnd, er, notes, season=_num(task.get("season")))
+            if g12 is None:
+                counts["G12_na"] += 1
+            elif g12:
+                counts["G12_pass"] += 1
+                per_agent[agent]["G12_pass"] += 1
+            else:
+                counts["G12_FAIL"] += 1
+                per_agent[agent]["G12_FAIL"] += 1
             g11 = _g11(rnd, er, notes)
             if g11 is None:
                 counts["G11_na"] += 1
@@ -1544,7 +1644,8 @@ def main():
                      ("G8", "game STATE follows from the actions"),
                      ("G9", "every token held traces back to a call"),
                      ("G10", "an inline speed-up marks its phase"),
-                     ("G11", "no call invented from a left-behind aside")):
+                     ("G11", "no call invented from a left-behind aside"),
+                     ("G12", "value_form matches the only reading the wheel admits")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
         print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
