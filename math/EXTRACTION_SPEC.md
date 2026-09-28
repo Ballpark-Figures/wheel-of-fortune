@@ -359,6 +359,49 @@ bucket, which is exactly the population RULE 1's miss-rate statistics are drawn 
 Round-level facts belong in round-level fields, and four agents have now asked for
 somewhere to put this one.
 
+**A MISSING `speed_up_rate` COSTS THE WHOLE ROUND'S MONEY, so find it — these are ALL the
+phrasings.** Every call in a pure speed-up carries `value: null` by design, so the rate is
+the ONLY thing pricing them; without it not one call in the round can be valued, and the
+money for every player is lost. Measured: **37 of 642 trial rounds (5.8%) are unpriceable
+for exactly this reason**, 148 consonant calls, and in the ones checked by hand the recap
+states the rate outright and the extraction simply missed the wording.
+
+| the recap writes | share of speed-ups | record |
+|---|---|---|
+| `consonants were worth $1,900 apiece` / `$1,900 each` | 34% | 1900 |
+| `consonants … worth $1,900` | 16% | 1900 |
+| `the $1,500 minimum` | 14% | 1500 — names the minimum CONSONANT value, bonus included |
+| **`Sharron has spun $1,600 per consonant`** | **9%** | **1600 — the form that was being MISSED** |
+| `$1,600's the last Final Spin of the week` | 1% | 1600 |
+| `final spin` … `$1,600` | 5% | 1600 |
+
+Two rounds confirm the missed form exactly: ep160876 (S42) `has spun $1,600 per consonant`
+with four scoring consonants solves for $6,400, and ep146386 (S41) likewise — 4 x $1,600,
+to the dollar, with the vowels free.
+
+**If the rate genuinely is not stated, say so in the round `note` and leave
+`speed_up_rate` null** — do NOT derive it from the landed spin by adding $1,000 yourself.
+That is a rule, not a transcription, and RULES.md applies it downstream.
+
+#### A MISSED `stated_total` COSTS THE ROUND ITS MONEY CHECK ENTIRELY
+
+`stated_totals` is the ONLY thing gate G7 compares the calls against, so a round without
+one is never money-checked at all — whatever else is right about it. Measured: **169 of 642
+trial rounds carry no `stated_totals`, and in 52 of them the recap states one plainly.**
+
+The form to catch is a solve verb followed by `for $N`:
+
+> `solves REVERSIBLE SWEATER for $6,400`   `solve for $12,100`   `solve for $2,750`
+> `solved FAST-TALKER, HIGHEST BIDDER, SOLD for $4,200`   `solved SIGHTSEEING TOUR for $8K`
+
+Record it with `kind: "solve"`. **Do NOT confuse it with a call value** — `Heather: $500 N,
+$650` and `for sorry Heather: $500` are per-call figures and belong nowhere near this field.
+The distinguishing feature is a SOLVE verb, and the figure covering the whole round.
+
+The other 117 genuinely print no figure, which is a real limit of the source: leave the
+field out and note it. Do not reconstruct a total by summing your own calls — that would
+make G7 compare the calls against themselves and pass every round vacuously.
+
 **ONE ROUND CAN HOLD BOTH A WHEEL PHASE AND A SPEED-UP PHASE, and `phase` says which
 half each call is in. This is keyed off the PROSE, NOT off the round's `type`.** When a
 puzzle runs out of time it is finished in speed-up mode under the SAME heading, so one

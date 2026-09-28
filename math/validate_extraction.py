@@ -524,15 +524,57 @@ _WEDGE_CASH = {
     "MW":            (1000, "per_letter", 23),
     "MYSTERY WEDGE": (1000, "per_letter", 23),
     "JACKPOT":       (500,  "per_letter", 23),
+    # The LANDING pays $500 per letter (spending the card later pays the space you are
+    # then standing on, which is a different thing and is priced from the call's own
+    # value). Was thin at 7 S43-notation cells; `audit_wedge_cash.py` now derives exactly
+    # $500 independently at S33, S36 and S42, so three seasons of arithmetic agree with
+    # the notation. 23 rounds -- the largest single remaining blocker.
+    "WC":            (500,  "per_letter", 33),
+    "WILD CARD":     (500,  "per_letter", 33),
     # FLAT -- the tag is worth $1,000 once, not per letter. Confirmed S19 and S23, exact.
     "GIFT TAG":      (1000, "flat",       19),
+    # The MILLION DOLLAR WEDGE awards the million-dollar TOKEN, not cash, so it pays
+    # nothing per letter -- a mechanical consequence, not just a measurement, and
+    # `audit_wedge_cash.py` derives exactly $0 at S30, S34 and S35. (Listed as safe in the
+    # first pass and then left out of this table by oversight; 10 rounds.)
+    "MDW":           (0,    "flat",       None),
+    "MILLION DOLLAR WEDGE": (0, "flat",   None),
+    # SURPRISE awards a PRIZE revealed at the solve, not per-letter cash -- "IDed HOCKEY
+    # STAR WAYNE GRETZKY for $2,150, the pool table, and the SURPRISE of a luxury trip
+    # worth $6,338". So $0 per letter. It is an S10-S15 mechanic: 721 of its 770 mentions
+    # fall in those six seasons and nearly every later one is the WORD in a puzzle answer
+    # ("SURPRISE MARRIAGE PROPOSAL"), so a modern round tagged SURPRISE is an extraction
+    # error rather than a wedge. NB the prize's WORTH may still fold into the round figure,
+    # which is the open prize-folding question and not settled here.
+    "SURPRISE":      (0,    "flat",       None),
 }
 
 
-def wedge_cash(wedge, count, season=None):
+# THE MYSTERY WEDGE FLIP. The face value applies only when the contestant DECLINES it.
+# A FLIP pays $10,000 or BANKRUPT instead, and `audit_wedge_cash.py` derives exactly
+# $10,000 for an S40 round -- so 1 of its 6 derived cases is a flip, and pricing every MW
+# landing at the $1,000 face would be wrong about one in six.
+#
+# The recap says which, in the round's own words: `goes for it`, `flips`, `FLIPS` (893
+# mentions) against `DECLINES`, `WISELY DECLINES` (317). The flip's OUTCOME is written too
+# (`flips...$$$` won, `FLIPS...bad news` busted), but attributing a $10,000 win to the
+# right call is more than should be inferred here -- so a round whose prose FLIPS simply
+# refuses the face value and stays n/a. That costs coverage on flip rounds and never
+# invents money, which is the right way round.
+_MW_FLIP = re.compile(r"goes? for it|went for it|\bflips?\b|\bFLIPS\b|gambl", re.I)
+
+
+def mw_flip_possible(prose):
+    """True if this round's prose says a Mystery Wedge was FLIPPED rather than taken."""
+    return bool(_MW_FLIP.search(prose or ""))
+
+
+def wedge_cash(wedge, count, season=None, prose=None):
     """(amount, True) if the rules price this wedge letter, else (None, False)."""
     key = (wedge or "").strip().upper()
     if key not in _WEDGE_CASH:
+        return None, False
+    if key in ("MW", "MYSTERY WEDGE") and mw_flip_possible(prose):
         return None, False
     amount, mode, since = _WEDGE_CASH[key]
     if since is not None and (season is None or season < since):
@@ -543,7 +585,7 @@ def wedge_cash(wedge, count, season=None):
     return amount, True
 
 
-def _call_money(c, rate=None, season=None):
+def _call_money(c, rate=None, season=None, prose=None):
     """(amount, computable). `computable` is False when the prose leaves it unknown.
 
     `rate` is the round's Speed-Up per-consonant figure, applied ONLY to a call that
@@ -589,7 +631,7 @@ def _call_money(c, rate=None, season=None):
         # (see `_WEDGE_CASH`). Where the value is unsettled or thin we still refuse:
         # counting it as zero would silently understate the total and turn an honest n/a
         # into a false failure, which is the worse error.
-        amt, ok = wedge_cash(wedge, n, season)
+        amt, ok = wedge_cash(wedge, n, season, prose)
         if ok:
             return amt, True
         return 0, False
@@ -702,7 +744,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     by_player = collections.defaultdict(int)
     computable = True
     for c in extracted.get("calls") or []:
-        amt, ok = _call_money(c, rate, season)
+        amt, ok = _call_money(c, rate, season, rnd.get("prose"))
         computable &= ok
         if c.get("player"):
             by_player[str(c["player"])] += amt
@@ -772,7 +814,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     return ok
 
 
-def round_money(extracted, season=None):
+def round_money(extracted, season=None, prose=None):
     """{player: money earned this round}, or None if the round is not priced.
 
     Shares `_call_money` with G7 so the two gates cannot drift apart.
@@ -780,7 +822,7 @@ def round_money(extracted, season=None):
     rate = _num(extracted.get("speed_up_rate"))
     out = collections.defaultdict(int)
     for c in extracted.get("calls") or []:
-        amt, ok = _call_money(c, rate, season)
+        amt, ok = _call_money(c, rate, season, prose)
         if not ok:
             return None
         if c.get("player"):
@@ -1091,7 +1133,7 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
         notes.append("G8 n/a: this round has a call whose caller the prose never names, "
                      "so its money cannot be attributed to a player")
         return None
-    money = round_money(extracted, season)
+    money = round_money(extracted, season, (rnd or {}).get("prose"))
     if money is None:
         notes.append("G8 n/a: the round is not fully priced, so the state it should "
                      "produce is unknown")

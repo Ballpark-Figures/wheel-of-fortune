@@ -770,9 +770,50 @@ something other than the tag. **The +$50 in particular cannot be a gift-tag erro
 are now VISIBLE failures rather than rounds hidden inside n/a, which is the trade this whole
 join is making.
 
-**Still NOT joined, and each is a live item:** Free Play (published $500 conflicts with our
-own rounds), Express ($1,000 lookup-only, n=1), Wild Card landing, ½ CAR, MDW-as-cash (all
-thin), SURPRISE (14 rounds, never investigated), DOUBLE PLAY (needs the preceding spin).
+**SECOND PASS (same day) — three more joined, and a CORRECTION to the ceiling.**
+
+- **Wild Card LANDING now joins at $500/letter.** It was thin at 7 S43-notation cells;
+  `audit_wedge_cash.py` derives exactly $500 independently at **S33, S36 and S42**, so three
+  seasons of arithmetic agree with the notation.
+- **MDW joins at $0** — it awards the million-dollar TOKEN, not cash, and $0 is derived at
+  S30, S34 and S35. It was named safe in the first pass and then left out by oversight.
+- **SURPRISE joins at $0** and is an **S10-S15 mechanic**: 721 of its 770 mentions fall in
+  those six seasons, and nearly every later one is the WORD in a puzzle answer
+  (`SURPRISE MARRIAGE PROPOSAL`). It awards a PRIZE revealed at the solve, not per-letter
+  cash — *"for $2,150, the pool table, and the SURPRISE of a luxury trip worth $6,338"*.
+- **The Mystery Wedge now REFUSES a flipped round.** `audit_wedge_cash.py` derives $10,000
+  for an S40 round, i.e. a FLIP WIN, so 1 of its 6 MW cases is not the face value and
+  pricing every landing at $1,000 would be wrong about one in six. The recap says which, in
+  its own words: `goes for it` / `flips` / `FLIPS` (893 mentions) against `DECLINES` /
+  `WISELY DECLINES` (317). A flipped round refuses the face value and stays n/a.
+- **Free Play stays OUT, and now there is a principled reason rather than caution:**
+  `audit_wedge_cash.py` derives **$0 and $500 in the SAME SEASON (S33)**. That is not an era
+  difference, it is an unresolved rule, so no single value can be right.
+
+Rounds FULLY PRICED went **52.5% to 65.7%** (337 to 422 of 642). Gate coverage:
+
+| gate | before any join | after | pass |
+|---|---|---|---|
+| **G7** | 35.6% (233) | **44.3% (290)** | 92.7% → 91.7% |
+| **G8** | 9.8% (64) | **11.5% (75)** | 95.3% → 93.3% |
+
+**CORRECTION TO THE 94.5% CEILING.** That figure was for rounds being fully PRICED, and it
+is not G7's coverage ceiling — the two were conflated. G7's remaining 364 n/a rounds break
+down as:
+
+| reason | rounds | recoverable? |
+|---|---|---|
+| **the recap prints no total at all** | 169 | **52 of these DO state one and the extraction missed it**; the other 117 are a real source limit |
+| a wedge still unpriced | 139 | yes, with the remaining wedge work |
+| gapped round | 21 | no — missing calls by definition |
+| house minimum | 13 | no — the total is a floor |
+| Jackpot pot unreadable | 8 | no |
+
+So **G7's realistic ceiling is about 73%**, not 94.5%: (290 + 139 + 52) / 654.
+
+**Still NOT joined:** Free Play (contradicts itself within one season), Express ($1,000
+lookup-only, n=1), ½ CAR, TD, DOUBLE PLAY (needs the preceding spin), and the era-gated
+tails of MW/Jackpot/WC in seasons before the evidence starts.
 
 ## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
 
