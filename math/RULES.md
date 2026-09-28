@@ -758,7 +758,29 @@ figure includes.**
   over a solve that otherwise reconciles exactly) and `NEXT LINE PLEASE` (same).
 - The PUZZLER bonus, separately, also measures $3,000 in S16-S17 from two standings jumps.
 
-**Why this is not a [SPEC] row.** No recap states the figure, so every instance is an
+#### UPDATE 2026-09-28 — the central objection is GONE: a recap states the figure outright
+
+The paragraph below rests on *"No recap states the figure."* **That is no longer true.** The
+pre-S34 trial produced three findings that break the objection in two directions:
+
+- **ep 107132 (S13) STATES IT: `for the $1K bonus`** on a FILL IN THE BLANK, and the
+  standings exceed an otherwise exactly-reconciling $6,150 solve by exactly $1,000. So the
+  category bonus is a real, *named* mechanic — and its value is not always $3,000.
+- **Two rounds put the $3,000 INSIDE the recapper's own ROUND figure, not only in a
+  standings delta** — ep 41781 (S21, `WHERE ARE WE?`, stated *"a total of $4,700 that
+  round"* against $1,700 of calls) and ep 76317 (S23, `NEXT LINE PLEASE`, $600 of calls
+  against a stated $3,600). That is a different evidence shape from every earlier instance,
+  and it means the "solve figure excludes it" half of the claim is **not** universal either.
+- **A third independent S17 PUZZLER case** (ep 111757), standings-delta form.
+
+**So the mechanic is confirmed and its VALUE is what is unsettled** — $1,000 at S13, $3,000
+at S16–S23 — which is the opposite of the status recorded below. It is still not a [SPEC]
+row, because a value that varies by era needs the era boundaries mapped and 9 instances
+across 6 seasons will not do that. But the reason has changed from "never stated" to "stated
+at least once, and not always the same number".
+
+**Why this was not a [SPEC] row (original reasoning, now partly superseded).** No recap
+states the figure, so every instance is an
 inference from a standings delta, and five instances across three seasons is not a rule.
 But the direction matters and is consistent: **anything reading a solve figure as the
 round's winnings is $3,000 light on these rounds.** Agents correctly recorded nothing.
@@ -859,7 +881,7 @@ Two rates are still needed for that join and only ONE is safe today:
 | wedge | published rate | our own data |
 |---|---|---|
 | **Express** | $1,000 per consonant | one clean case: `H & L, 3 letters, $6,000` = $2,000/letter, which is $1,000 each for a two-person TEAM — consistent, but n=1 |
-| **Free Play** | $500 per consonant | **CONFLICTS.** No clean case, and one round closes only if Free Play paid NOTHING. The older table already leaned $0 on four S28/S33 rounds. **Do not apply $500 until this is settled.** |
+| **Free Play** | $500 per consonant | ~~**CONFLICTS.** Do not apply $500 until this is settled.~~ **SUPERSEDED 2026-09-28 — now SETTLED at $500 per CONSONANT, $0 per vowel** (see the Free Play section). Four agents filed contradictions quoting *this* stale line, which is the cost of leaving a withdrawn instruction in place: it was still the first thing a reader found. |
 
 ### THE WEDGE CASH JOIN — BUILT, and what it achieved **[SPEC]**
 
@@ -989,6 +1011,28 @@ statements are:
 
 **Still unpriced** — pricing the wrong form is precisely a factor-of-`count` error, and the
 S34+ window is the priority era.
+
+### THE $10,000 WEDGE — no row existed at all, and it OUTLIVED its recorded death by 9 seasons **[SPEC, thin]**
+
+**Added 2026-09-28.** This file dated the $10,000 wedge to **1994–2008** in its
+current-vs-defunct register and then gave it **no value row anywhere** — so a `$10K` call
+was unpriceable, and nothing said so. Two agents supplied the first evidence:
+
+| season | observation | implies |
+|---|---|---|
+| **S21** | a **count-2** call whose residual is exactly **$10,000** | **$10,000 FLAT** — per letter would need $20,000 |
+| **S35** | `$10K TEXAS WEDGE`, single M, residual **$10,500** | $10,000 flat **plus the $500 space it sits on** |
+
+Two things follow, and the second matters more:
+
+1. **It pays $10,000 FLAT, not per letter** — settled by the count-2 case, since flat and
+   per-letter diverge there.
+2. **It still existed at S35**, nine seasons after "ended 2008". The S35 form is a *named
+   prize plate* (`$10K TEXAS`) sitting on an ordinary cash space, which is the same
+   plate-on-a-space mechanism as the ½-car plate — so the 1994–2008 date is probably right
+   about the ORIGINAL wedge and wrong to imply nothing called `$10K` appears later.
+
+**Thin at n=2, and flagged as such.** What it is not is absent, which is what it was before.
 
 ### THE PRIZE / TRIP WEDGE DOES PAY PER-LETTER CASH FROM ~S29 — the 7-vote cluster was RIGHT **[SPEC]**
 
