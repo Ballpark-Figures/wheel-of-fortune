@@ -35,7 +35,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
-        "ordering", "verification", "seq", "player", "player_as_written",
+        "ordering", "verification", "money_status", "seq", "player", "player_as_written",
         "letter", "value",
         "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
         "spun", "landed_on", "speed_up_rate", "penalty_waived", "inferred",
@@ -268,6 +268,68 @@ def canonical_players(results_for_episode):
     return canon
 
 
+# A LETTER MULTIPLIER written as a parenthetical on the call. The Words-With-Friends
+# crossword weeks put double- and triple-letter bonuses on the board, and the recapper
+# marks them inline: `$850 C (DL)`, `$850 G (TL)`. They are REAL money -- confirmed exactly
+# by the round's own arithmetic in ep174156 (S44): Tony's `$850 C (DL)` + `$1K P pair` +
+# `$700 D` reconciles to the stated $3,400 only as 850x2, and Lucy's `$850 G (TL)` solve
+# closes at $2,550 only as 850x3.
+#
+# Left undetected they make the money wrong by 2x or 3x on those calls WHILE the round
+# still reports `verified_exact`, because that tier certifies letters and ordering and says
+# nothing about money. That combination -- wrong and marked trustworthy -- is the one
+# outcome worth engineering against, so an UNRECOGNISED modifier is treated as
+# money-destroying rather than ignored.
+_MULT = {"DL": 2, "TL": 3}
+_MOD_RE = re.compile(r"\$[\d,]+K?\s+[A-Z]\s*\(([A-Za-z0-9 '/&-]{1,14})\)")
+
+
+def round_multipliers(prose):
+    """({multiplier token: factor} found on this round's calls, ...) -- see the note above.
+
+    A DENY-list of known multipliers, NOT an allow-list of benign tokens, and the corpus
+    settles which is right. Surveying every short parenthetical that follows a letter call
+    gives 35 distinct tokens over 743 occurrences, of which `DL` and `TL` appear exactly
+    ONCE each; all the rest is commentary, and it is open-ended -- `NMC` 425, `CLOSE CALL`
+    143, `COMPLETE BOARD` 101, then a tail including `WOW`, `ODDLY ENOUGH` and
+    `PAM STUTTERED`. No allow-list can be complete against that, and an earlier attempt at
+    one false-positived on all 10 `NMC` rounds in the trials.
+
+    So an unrecognised parenthetical is treated as COMMENTARY, and the safety net is the
+    money rather than the token list: a multiplier we failed to apply necessarily makes the
+    round fail G7, which is already reported as `unreconciled` and already filtered out. A
+    token list cannot be made exhaustive; the arithmetic needs no vocabulary.
+
+    The residual risk, stated plainly: a NEW multiplier appearing in a round G7 cannot
+    examine (46% of rounds print no comparable total) would pass unnoticed. That is an
+    argument for G7 coverage, not for guessing at tokens.
+    """
+    found = {}
+    for m in _MOD_RE.finditer(prose or ""):
+        tok = m.group(1).strip().upper()
+        if tok in _MULT:
+            found[tok] = _MULT[tok]
+    return found
+
+
+def money_status(rnd, er, season=None):
+    """How much do we trust this round's MONEY -- a separate question from its letters.
+
+    `verification` certifies the board and the turn structure. It has never said anything
+    about money, and G7 examines under half of all rounds, so "the letters are right and the
+    money is unverified" was not sayable. It is the true state of most rounds.
+    """
+    if round_multipliers(rnd.get("prose")):
+        # A letter multiplier the money path does not yet apply, so this round's money is
+        # wrong by that factor. 2 rounds corpus-wide (one S44 week); flagged, not guessed.
+        return "known_wrong"
+    notes = []
+    g7 = V._g7(rnd, er, notes, season=season)
+    if g7 is None:
+        return "not_checked"
+    return "exact" if g7 else "unreconciled"
+
+
 def classify(rnd, er, carried=frozenset()):
     if er.get("unclear"):
         return "abandoned", None, None
@@ -289,6 +351,7 @@ def main():
 
     rows = []
     stat = collections.Counter()
+    mstat_count = collections.Counter()
     seen = set()
 
     for run in args.runs:
@@ -324,12 +387,19 @@ def main():
                 seen.add(key)
                 status, _, _ = classify(rnd, er, carried)
                 stat[status] += 1
+                mstat = money_status(rnd, er, season=V._num(t.get("season")))
+                mstat_count[mstat] += 1
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
                 for i, c in enumerate(er.get("calls") or []):
                     spun, landed = spin_info(
                         c, rtype, t.get("season"), er.get("speed_up_rate"),
-                        mixed=bool(rnd.get("wheel_phase") and rnd.get("speed_up_phase")))
+                        # The TASK round carries `holds_both_phases`; `wheel_phase` and
+                        # `speed_up_phase` live on the STRUCTURE round and are never
+                        # exported, so reading them here made `mixed` always False and the
+                        # mixed branch of spin_info dead code in production. Verified: zero
+                        # task rounds in any trial carry `wheel_phase`.
+                        mixed=bool(rnd.get("holds_both_phases")))
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]
@@ -341,6 +411,7 @@ def main():
                         "round_type": rnd.get("type"),
                         "ordering": er.get("ordering") or "",
                         "verification": status,
+                        "money_status": mstat,
                         "seq": i,
                         "player": canon.get((c.get("player") or "").strip(),
                                             c.get("player") or ""),
@@ -400,6 +471,21 @@ def main():
     print("\n  exact ordering (verified + unverified)  %.1f%%" % (100 * usable / max(n, 1)))
     print("  usable incl. gapped                     %.1f%%"
           % (100 * (usable + stat["verified_gapped"]) / max(n, 1)))
+    # MONEY is a separate question from letters, and reported separately so the two can
+    # never be conflated again. `verified_exact` above certifies the board and the turn
+    # order; it has never said anything about whether the money is right.
+    mn = sum(mstat_count.values())
+    if mn:
+        print("\nmoney_status (INDEPENDENT of the tiers above):")
+        for k, why in (("exact", "reconciles against the recap's own total"),
+                       ("unreconciled", "G7 examined it and it does NOT add up"),
+                       ("not_checked", "G7 could not examine it"),
+                       ("known_wrong", "a letter multiplier we do not apply -- EXCLUDE")):
+            print("  %-14s %4d  %5.1f%%   %s"
+                  % (k, mstat_count[k], 100 * mstat_count[k] / mn, why))
+        bad = mstat_count["known_wrong"] + mstat_count["unreconciled"]
+        print("  -> %d round(s) must be filtered out of any analysis "
+              "(see wheel-of-fortune/CLAUDE.md)" % bad)
     print("\ncalls written %d -> %s" % (len(rows), out))
 
 

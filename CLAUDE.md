@@ -107,6 +107,32 @@ cross-machine history.
 - Raw corpus -> `math/data/local/` (regenerable, gitignored). Derived results and
   coverage reports -> `math/data/shared/` (committed).
 
+## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
+- **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
+  `from load import load_calls; df = load_calls(path)` — it drops the known-bad rounds by
+  default. `include_rejected=True` when you are deliberately inspecting them.
+- **Why this is a rule and not a nicety:** the bad rows ARE in the file. `build_calls.py`
+  labels them and its own header says not to use them, but it writes them anyway, so the
+  only thing between a known-wrong round and a published number used to be a comment in a
+  file nobody writing a notebook opens.
+- **TWO INDEPENDENT VERDICTS, and conflating them is how a wrong number gets called
+  verified:**
+  - `verification` — the LETTERS and the turn order. `verified_exact` means the board
+    reproduces from the calls and the ordering is exact. **It says NOTHING about money.**
+    Reject `contradicted` and `abandoned`.
+  - `money_status` — the MONEY, separately. `exact` reconciles against the recap's own
+    total; `unreconciled` was checked and does not add up; `not_checked` could not be
+    examined (**about half of all rounds** — many recaps print no comparable total);
+    `known_wrong` carries a letter multiplier the money path does not apply (the `DL`/`TL`
+    Words-With-Friends weeks). Reject `known_wrong`.
+  - `not_checked` is NOT rejected: unverified is not the same as wrong, and dropping it
+    would discard about half the corpus for no reason. But **a figure that depends on the
+    money being right must pass `money="exact"`**, not merely a good `verification`.
+- **State which filter you applied when you report a number.** "4.2 misses per round
+  (money=exact, n=658 calls)" is a claim; the same number with no filter named is not.
+- `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
+  invisible.
+
 ## Gameplay layout
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 
