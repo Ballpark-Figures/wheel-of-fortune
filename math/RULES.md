@@ -935,6 +935,12 @@ Over all seven runs the gift tag has **8 discriminating observations at three co
 per-letter; the count-3 `$1,000` remains the only clean flat case. $1,300, $1,500, $2,400
 and $2,500 fit neither reading at any count.
 
+> **SUPERSEDED THE SAME DAY — the sentence above contains the error this section exists to
+> warn about.** "The three count-2 `$2,000` residuals are all per-letter" is FALSE: at count
+> 2, `$2,000` fits flat $2,000 and $1,000-per-letter *identically*. Count 2 is not a
+> discriminating count between those two hypotheses, only between them and $1,000-flat. See
+> the dated analysis below, which supersedes this paragraph.
+
 **AND A COUNT-5 CASE MAKES PER-LETTER ARITHMETICALLY IMPOSSIBLE, which is why this stays
 open.** In ep 18070 (S34) a five-occurrence tag call sits between two stated figures that
 force it to be worth **$3,500 in total**. Per-letter $1,000 needs at least $5,000 — more
@@ -948,7 +954,41 @@ states a prize worth — the guard that stops a trip's value being attributed to
 the 6–4 per-letter lead is computed on a set that STRUCTURALLY EXCLUDES the strongest
 evidence against it. That is the most important thing to know about this row: the lead is
 real but it is measured on a filtered population, and the filter is correlated with the
-answer.
+answer. *(That guard has since been lifted — it now tests both readings instead of
+discarding the round — which raised the tag from 12 observations to 19.)*
+
+#### THE ERA SPLIT IS REAL. THE MECHANISM IS NOT. (2026-09-28, later)
+
+Dating the **discriminating** observations — count ≥ 2, the only counts that can separate
+flat from per-letter — makes a boundary appear at **S34**:
+
+| era | discriminating observations |
+|---|---|
+| **pre-S34** | S18 count-2 → **$0** · S22 count-2 → **$1,000** · S28 count-3 → **$1,000** |
+| **S34+** | S34 ×2, S36, S38, S39 — **all count-2 → $2,000** |
+
+Five against three, cleanly separated, no overlap either way. **The tag's payment DOUBLED at
+or around S34, and that much is now established** — it is the first dated statement this row
+has ever carried.
+
+**What is still NOT established is what the later form IS, and the pooled view hid exactly
+this.** Every S34+ discriminating observation is **count-2**, where `$2,000` fits **flat
+$2,000** and **$1,000 per letter** identically. The higher-count S34+ observations fit
+neither: S34 count-3 gives $2,500 ($833/letter), S38 count-4 gives $2,400 ($600/letter), and
+ep 18070's count-5 forces a $3,500 total — not $5,000 (per letter), not $1,000 or $2,000
+(flat).
+
+**So the "early flat, late per-letter" reading recorded earlier today was itself an artifact
+of treating count-2 as discriminating between those two. It is not.** The two honest
+statements are:
+
+1. **SETTLED:** the tag paid about **$1,000 per call before S34** and about **$2,000 from
+   S34**, on 8 dated discriminating observations.
+2. **OPEN:** whether the post-S34 form is flat $2,000 or $1,000 per letter. Settling it needs
+   a clean count-3-or-more observation at S34+, and all three we have fit neither.
+
+**Still unpriced** — pricing the wrong form is precisely a factor-of-`count` error, and the
+S34+ window is the priority era.
 
 **So the honest verdict is that the tag is not derivable from what we have, and it is left
 unpriced.** `validate_extraction._WEDGE_CASH` already omits it deliberately, so nothing in

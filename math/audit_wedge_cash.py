@@ -247,6 +247,24 @@ def main():
                 print("     count=%-2d  gaps: %s" % (
                     n_, ", ".join("$%d x%d" % (g, c) for g, c in sorted(gaps.items()))))
             print("     VERDICT: %s" % _flat_or_per(by_n))
+            # PER-SEASON, because an ERA SPLIT is invisible in the pooled view and the
+            # pooled view is what made the gift tag look self-contradictory: three count-2
+            # residuals of $2,000 and three of $1,000 read as noise when pooled, and as two
+            # different rules when dated. Only counts >= 2 are shown -- a count-1 row
+            # cannot distinguish flat from per-letter and would pad the table with
+            # observations that decide nothing.
+            disc = [(s, n_, g) for s, n_, g in raw[w] if n_ >= 2]
+            if disc:
+                print("     by season, DISCRIMINATING counts only (count >= 2):")
+                per_season = collections.defaultdict(list)
+                for s_, n_, g_ in disc:
+                    per_season[s_].append((n_, g_))
+                for s_ in sorted(per_season, key=lambda x: int(x) if str(x).isdigit() else 0):
+                    cells = ", ".join(
+                        "count=%d gap=$%d (flat $%d / per-letter $%s)"
+                        % (n_, g_, g_, "%d" % (g_ // n_) if g_ % n_ == 0 else "n/a")
+                        for n_, g_ in sorted(per_season[s_]))
+                    print("       S%-3s %s" % (s_, cells))
             print()
         print("=" * 74)
     print("rounds dropped (each would have needed a guess):")
