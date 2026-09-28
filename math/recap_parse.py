@@ -306,6 +306,19 @@ def parse_standings(body):
 def find_board_blocks(text):
     """Board-ish lines, collapsed into one canonical board each.
 
+    A thin wrapper over `find_board_spans` so the two views of the same parse cannot
+    drift. Callers that need to know WHERE in the prose a board sat -- to read the
+    narration between two reveal states, which is what a toss-up buzz is -- use the
+    spans version. The boards themselves are COMPACTED (`HOWL_NG ___D`) while the body
+    holds them spaced (`H O W L _ N G`), so a caller cannot recover the position by
+    searching for the returned string.
+    """
+    return [b for b, _lo, _hi in find_board_spans(text)]
+
+
+def find_board_spans(text):
+    """[(canonical board, first line index, last line index)] for each board block.
+
     A puzzle occupies several board LINES and the recaps often put a blank line
     between them, so a blank does NOT end a board -- only a line of prose does.
     Splitting on blanks was wrong: it chopped "FRUIT CUP" into "_R__T" and "___" as
@@ -323,20 +336,23 @@ def find_board_blocks(text):
             return looks_like_board_line(nxt)
         return False
 
-    blocks, cur = [], []
+    blocks, cur, lo = [], [], None
     for i, line in enumerate(lines):
         cell = looks_like_board_continuation(line)
         if looks_like_board_line(line) or (cell and (cur or next_is_board(i))):
+            if not cur:
+                lo = i
             cur.append(line)
         elif not line.strip():
             continue                      # a blank line does not end a board
         else:
             if cur:
-                blocks.append(board_from_text(cur))
-                cur = []
+                blocks.append((board_from_text(cur), lo, i - 1))
+                cur, lo = [], None
     if cur:
-        blocks.append(board_from_text(cur))
-    return [b for b in blocks if "_" in b or len(b.replace(" ", "")) >= 6]
+        blocks.append((board_from_text(cur), lo, len(lines) - 1))
+    return [(b, lo, hi) for b, lo, hi in blocks
+            if "_" in b or len(b.replace(" ", "")) >= 6]
 
 
 def board_len(board):

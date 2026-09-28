@@ -1403,6 +1403,10 @@ def main():
     counts = collections.Counter()
     per_agent = collections.defaultdict(collections.Counter)
     failures = []
+    # Shared across result files so an episode extracted by TWO agents (see `--overlap`)
+    # contributes its rounds to the representation count exactly once.
+    counted_rounds = {}
+    not_extracted_seen = set()
 
     for p in res:
         try:
@@ -1417,7 +1421,10 @@ def main():
         if not task:
             counts["unknown_episode"] += 1
             continue
-        counts["episodes"] += 1
+        # DISTINCT episodes, not result FILES -- with --overlap two files describe one
+        # episode, and this read 34 for a 30-episode trial.
+        if eid not in counted_rounds:
+            counts["episodes"] += 1
 
         all_misses = set()
         all_miss_pairs = set()
@@ -1426,6 +1433,12 @@ def main():
         _labels = {x["label"] for x in task["rounds"]}
         ep_discarded = any(x.get("label") not in _labels for x in r.get("rounds", []))
         seen_labels = set()
+        # DEDUPE ACROSS AGENTS. With `--overlap`, two agents deliberately extract the same
+        # episode, and counting its rounds once per RESULT FILE inflated the denominator --
+        # 277 task rounds where the trial has 253. Representation is a property of the
+        # EPISODE set, not of how many readings we took, so an (episode, round) pair is
+        # counted once however many agents returned it.
+        counted = counted_rounds.setdefault(eid, set())
         for rnd, er, carried in walk_rounds(task, r):
             if rnd:
                 seen_labels.add(rnd.get("label"))
@@ -1446,7 +1459,9 @@ def main():
                               "re-export."
                               % (er.get("label"), len(er.get("calls") or []))]})
                 continue
-            counts["rounds"] += 1
+            if (eid, er.get("label")) not in counted:
+                counted.add((eid, er.get("label")))
+                counts["rounds"] += 1
             counts["ord_" + str(er.get("ordering") or "unset")] += 1
             for c in (er.get("calls") or []):
                 inf = c.get("inferred")
@@ -1596,6 +1611,9 @@ def main():
         for trnd in task["rounds"]:
             if trnd.get("label") in seen_labels:
                 continue
+            if (eid, trnd.get("label")) in not_extracted_seen:
+                continue                      # another agent's file already counted it
+            not_extracted_seen.add((eid, trnd.get("label")))
             rtype = trnd.get("type") or "unknown"
             counts["not_extracted"] += 1
             counts["not_extracted_" + rtype] += 1
