@@ -882,14 +882,42 @@ payment from a per-letter one. They fall into three clean groups:
 | **½ CAR / ½ KIA plate** | **$500** | 4 | **2** (L×2 and S×2, both at S29) |
 | large odd figures — $5,200, $9,098, $7,328, $4,310, $21,508, $2,500 | *not a wedge value at all* | 6 | — |
 
-**1. The "prize wedge pays no per-letter cash" row is CONFIRMED, not refuted.** An extraction
-agent reported two modern rounds (S42 `COLLETTE`, S44 `NAPA`) each needing exactly $500 over
-one letter and concluded the row was wrong. Its arithmetic is right — both rounds do show
-$500 — but **both are single-occurrence calls, and 14 other prize tags derive exactly $0,
-eight of them on multi-occurrence calls that could not give $0 by coincidence.** Two
-single-letter anomalies against eight discriminating zeroes is not a rule. The likeliest
-reading is that those two tags sat ON a $500 space, exactly as the ½ plate does — which is
-the one prize-ish wedge that really does pay.
+**1. I GOT THIS WRONG, AND TWO AGENTS GOT IT RIGHT. Corrected 2026-09-28.**
+
+I originally read this derivation as confirming the "prize wedge pays no per-letter cash"
+row, and dismissed an agent's two contradicting rounds as single-occurrence anomalies. **The
+derivation was pooled across 35 seasons and the value is ERA-DEPENDENT**, so the old era
+swamped the modern one:
+
+| era | derived values | multi-occurrence |
+|---|---|---|
+| **S10-S25** | $0 in 15 of 26 | $0 x8, **no $500 at all** |
+| **S26-S44** | $500 in 6 of 13 | $500 x2, **no $0 at all** |
+
+A second agent then filed two MULTI-OCCURRENCE modern cases, and re-deriving confirms one
+directly: **S43 `CARNIVAL`, three L's, $1,500 = $500/letter.** That is the discriminating
+evidence I had said did not exist.
+
+**And it is not a flat $500 either.** The same re-derivation gives **S41 `TEXAS`, four
+letters, $2,500 each** — which is a real top-dollar space. So the modern figure is not a
+constant.
+
+**The mechanism that fits all of it:** a modern prize TAG is a plate sitting ON a cash space,
+so the caller earns the space AND collects the tag — exactly what this file already says the
+½-car PLATE does. An old-era prize WEDGE replaced the cash instead, which is why S10-S25
+derives $0. That also explains why the four modern $500s that are plates and the two that are
+trip tags behave identically: they are the same mechanism.
+
+**Consequence: this value is NOT joinable as a constant.** Like Top Dollar, it needs the space
+the tag sits on, which the recap does not write. So a prize-tag call stays unpriced and its
+round stays n/a — but for a stated reason rather than a wrong one.
+
+*The failure worth remembering: this is the THIRD time in two days I derived a value from a
+pooled corpus and asserted it when the value was era-dependent — after the house minimum
+($2,000 from a mixed pool) and the Mystery Wedge (where I did era-gate, correctly). Worse, I
+used "the multi-occurrence cases say $0" to dismiss a correct report, when the multi-occurrence
+cases in the MODERN era say $500. Both agents reasoned from a single round's arithmetic and
+were right; I reasoned from an aggregate and was wrong, twice.*
 
 **2. The ½-plate row is no longer thin.** It was 2 shortfalls over single letters. It is now
 $500 four times including **two multi-occurrence calls at S29** (L×2 and S×2 both giving
