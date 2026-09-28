@@ -309,6 +309,17 @@ extract the calls normally, and say in the round `note` that no word set was rec
 gates that need an answer will go n/a by themselves.
 
 
+#### THE FLOOR DOES NOT REACH A PRIZE PUZZLE SOLVE
+
+A Prize Puzzle solver is paid their calls **plus the prize**, with NO $1,000 top-up. Confirmed
+against the standings on **13 of 16** post-S23 cases, **0** the other way, and discriminated by
+a solver whose **$800 in calls stayed $800** where a floor would have lifted it. So do not
+expect a floor there, and do not read its absence as a defect.
+
+Six agents filed this as a contradiction 13 times because the S23+ row read as unconditional.
+The floor is real — one episode tops a cash solve to $1,000 *and* credits a prize solve $0 —
+it is simply for CASH solves. This is also why `unnecessary house minimum` kept being flagged.
+
 #### A SOLVE LIFTED TO THE HOUSE MINIMUM WILL NOT ADD UP — AND SHOULD NOT
 
 When the recap says the solver took *"the house minimum"* or *"the $2K minimum"*, the
