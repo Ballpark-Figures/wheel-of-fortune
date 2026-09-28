@@ -86,6 +86,7 @@ def main():
 
     derived = collections.defaultdict(list)     # wedge -> [(season, per_letter)]
     raw = collections.defaultdict(list)         # wedge -> [(season, count, gap)]
+    adjusted = collections.Counter()            # wedge -> derivations needing a worth subtraction
     dropped = collections.Counter()
     for run in args.runs:
         run = pathlib.Path(run)
@@ -102,13 +103,29 @@ def main():
             for rnd, er, _carried in V.walk_rounds(t, r):
                 if not rnd:
                     continue
-                # A stated total that FOLDS IN a prize's worth is not cash, and from
-                # S22 on the recapper folds it uniformly (measured in RULES.md). Such a
-                # round would hand the whole trip value to the wedge: $4,310 and $7,202
-                # both appeared that way before this guard. If the prose states a prize
-                # worth at all, the total cannot be trusted as cash.
-                if re.search(r"worth \$", rnd.get("prose") or ""):
-                    dropped["a prize worth is stated -- the total may fold it in"] += 1
+                # A stated total FOLDS IN a prize's worth, so it is not cash. The first
+                # version of this guard DROPPED every such round -- 860 of them, the
+                # second-largest discard -- which threw away exactly the rounds that are
+                # solvable: if the recap PRINTS the worth, it can be subtracted, and the
+                # residual is the wedge's cash. Dropping them made the prize/trip row
+                # underivable using the very rounds that would settle it.
+                #
+                # Subtraction is only sound when the prose names ONE worth. With two
+                # prizes in a round there is no way to tell which is inside the figure,
+                # so those still drop. And these derivations are TAGGED rather than
+                # merged, because they rest on the folding convention while the others do
+                # not -- two populations, and mixing them would hide a wrong assumption
+                # inside a bigger n.
+                worths = re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
+                worth_adj = 0
+                if len(worths) > 1:
+                    dropped["several prize worths stated -- cannot attribute"] += 1
+                    continue
+                if len(worths) == 1:
+                    worth_adj = int(worths[0].replace(",", ""))
+                elif re.search(r"worth \$", rnd.get("prose") or ""):
+                    # A worth is mentioned but not in a parseable form.
+                    dropped["a prize worth is stated but unparseable"] += 1
                     continue
                 totals = [x for x in (er.get("stated_totals") or [])
                           if x.get("kind") in ("solve", "lost", "round")
@@ -140,7 +157,50 @@ def main():
                     dropped["the unknown call carries no wedge"] += 1
                     continue
                 n = V._num(c.get("count")) or 1
-                gap = stated - priced
+                # THE UNIQUENESS PRINCIPLE, applied to the folding question.
+                #
+                # A first attempt simply subtracted the stated worth, assuming the recapper
+                # folds it in. That produced NEGATIVE payments -- down to -$9,150 -- in 13
+                # of the 14 rounds it touched, which is impossible and proves the folding
+                # assumption false for most of them: either the figure is cash-only, or the
+                # worth belongs to a different player than the total does.
+                #
+                # So neither reading is assumed. Both are computed, and a derivation is
+                # accepted ONLY when exactly one of them is admissible. Two admissible
+                # readings mean the round cannot decide between them, which is a drop.
+                #
+                # NOTE WHAT THIS RESOLVES TO IN PRACTICE, because the asymmetry is not
+                # obvious: folded = cash-only - worth, so folded is ALWAYS the smaller of
+                # the two. Whenever folded is admissible, cash-only is admissible as well,
+                # and the round drops as ambiguous. **The folded reading therefore can
+                # never be uniquely selected**, and every derivation this produces uses
+                # the cash-only figure.
+                #
+                # That is not a bug, it is the measurement: of the 32 rounds the lifted
+                # guard admits, 28 give a NEGATIVE folded value, which proves the stated
+                # figure does not contain that worth at all. Only 4 are ambiguous. The
+                # likeliest reason is that the worth named in a round's prose frequently
+                # belongs to a different player, or a different prize, than the total being
+                # reconciled -- so the original guard was right to distrust the figure, and
+                # wrong only in discarding the round instead of testing it.
+                # Admissibility is NON-NEGATIVITY ONLY, deliberately not divisibility: a
+                # gap that does not divide by the letter count is the evidence that a
+                # wedge pays FLAT, so requiring divisibility here would silently discard
+                # every flat observation and leave per-letter looking unopposed.
+                cands = []
+                for label, g in (("folded", stated - worth_adj - priced),
+                                 ("cash-only", stated - priced)):
+                    if g >= 0:
+                        cands.append((label, g))
+                if worth_adj and len({g for _, g in cands}) > 1:
+                    dropped["both folding readings admissible -- cannot decide"] += 1
+                    continue
+                if not cands:
+                    dropped["no admissible reading (negative or indivisible)"] += 1
+                    continue
+                label, gap = cands[0]
+                if worth_adj and label == "folded":
+                    adjusted[w] += 1
                 # Recorded BEFORE the divisibility drop below, deliberately. A gap that
                 # does NOT divide by the letter count is evidence the wedge pays FLAT,
                 # so discarding it here would throw away the only rounds that can refute
@@ -159,7 +219,10 @@ def main():
         for s, v in vals:
             per_season[s].append(v)
         allv = collections.Counter(v for _, v in vals)
-        print("%s  (n=%d)" % (w, len(vals)))
+        print("%s  (n=%d%s)" % (
+            w, len(vals),
+            ", %d of them needing a prize-worth subtraction" % adjusted[w]
+            if adjusted[w] else ""))
         print("   values seen: %s" % ", ".join(
             "$%d x%d" % (v, c) for v, c in sorted(allv.items())))
         for s in sorted(per_season, key=lambda x: int(x) if str(x).isdigit() else 0):
