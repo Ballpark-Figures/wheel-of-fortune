@@ -1075,3 +1075,30 @@ and the ½ car — plus applying today's Mystery-flip verdict and wiring the `ca
 and house-minimum markers into G7. **None of that is an agent-accuracy problem**: the
 agents' arithmetic is right in 74 of 81 rounds G7 could examine (91.4%). The gap is rules we
 have not settled, which is the honest thing for the number to be measuring.
+
+## SHARD SIZE: bigger is cheaper, and the model that said otherwise was WRONG (2026-09-28)
+
+Measured, one agent per arm, identical task inputs:
+
+| episodes/agent | tokens per episode |
+|---|---|
+| 1 | 3.21M |
+| 5 | ~2.02M |
+| **10** | **1.38M** |
+
+**A model fitted to the first two points predicted 2.34M at n=10 — 70% too high, and with
+the sign of the effect inverted.** It assumed turns grow ~6.2 per extra episode and context
+~36K, which is what the 1-vs-5 pair implied; in fact an agent handed ten tasks at once works
+through them with far less per-episode overhead than a linear fit allows. **Two points do
+not determine a curve, and the extrapolation was reported as a finding before it was tested.**
+
+Cost is still falling at n=10, so the optimum is past it and untested. Worth ~20M to test
+n=15 and n=20 before committing to a full run.
+
+**Quality held at n=10**, on the same 10 episodes `rand2` already extracted: G1 100%, G12
+100%, G7 91% against a 92% baseline, G6 97% vs 99% — and G6's 8 failures are the same count
+as `rand2`'s, arising from ep66113's merged round rather than from new errors.
+
+**Revised projections** at the n=10 rate: **6,377 episodes ~8.8B tokens**; **S34+
+standard-only (1,721 episodes) ~2.4B**. The earlier 14.6B figure was computed at the n=5
+rate and is superseded.
