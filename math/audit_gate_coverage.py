@@ -71,6 +71,12 @@ def main():
         for g in GATES:
             for k in ("pass", "FAIL", "na"):
                 counts[(g, k)] += v["counts"].get("%s_%s" % (g, k), 0)
+        # ROUND REPRESENTATION. A gate cannot fail a round nothing returned, so the gate
+        # table below describes only the rounds that arrived. This says how many did.
+        counts[("_repr", "extracted")] += v["counts"].get("rounds", 0)
+        counts[("_repr", "missing")] += v["counts"].get("not_extracted", 0)
+        for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
+            counts[("_missing", rtype)] += v["counts"].get("not_extracted_" + rtype, 0)
         for f in v.get("failures", []):
             for note in f.get("notes", []):
                 if " n/a" in note or " note:" in note:
@@ -80,6 +86,20 @@ def main():
                 sig_where[s].append("%s ep%s %s" % (run.name, f.get("episode"),
                                                     f.get("round")))
 
+    ex, miss = counts[("_repr", "extracted")], counts[("_repr", "missing")]
+    if ex or miss:
+        print("=" * 78)
+        print("ROUND REPRESENTATION -- read this BEFORE the gate table")
+        print("=" * 78)
+        print("  %d of %d task rounds extracted  (%.0f%%)"
+              % (ex, ex + miss, 100.0 * ex / max(ex + miss, 1)))
+        for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
+            n = counts[("_missing", rtype)]
+            if n:
+                tag = ("<- A DEFECT" if rtype in ("wheel", "speed_up")
+                       else "expected until its pipeline exists")
+                print("     not extracted: %-9s %5d   %s" % (rtype, n, tag))
+        print("  A gate rate below describes ONLY the extracted rounds.\n")
     print("=" * 78)
     print("GATE COVERAGE -- a pass rate says nothing about the rounds a gate SKIPS")
     print("=" * 78)

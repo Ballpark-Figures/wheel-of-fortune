@@ -1281,7 +1281,10 @@ def main():
         ep_abandoned = any(x.get("unclear") for x in r.get("rounds", []))
         _labels = {x["label"] for x in task["rounds"]}
         ep_discarded = any(x.get("label") not in _labels for x in r.get("rounds", []))
+        seen_labels = set()
         for rnd, er, carried in walk_rounds(task, r):
+            if rnd:
+                seen_labels.add(rnd.get("label"))
             if not rnd:
                 # SILENT DATA LOSS if left as a bare counter. The agent extracted a
                 # round the task file has no slot for, so every call in it is dropped
@@ -1420,6 +1423,33 @@ def main():
                 failures.append({"file": p.name, "episode": eid,
                                  "round": er.get("label"), "notes": notes[:4]})
 
+        # THE OTHER DIRECTION OF THE SAME HOLE. Above, a round the agent returned that the
+        # task has no slot for is reported as a discarded round. The MIRROR case -- a round
+        # the task DOES contain and the agent never returned -- was silently invisible,
+        # because this loop walks the agent's output: no yield, no counter, no note. So a
+        # skipped round could not be distinguished from a round that does not exist, and
+        # 43% of the corpus sat in that blind spot (toss_up 14,865, bonus 6,154, puzzler 7,
+        # which EXTRACTION_SPEC tells agents to skip).
+        #
+        # Counted by TYPE, because the two populations mean different things: an unreturned
+        # wheel/speed_up round is a DEFECT, while an unreturned toss_up/bonus round is the
+        # spec working as written until those pipelines exist. Reporting them together
+        # would bury the first in the second.
+        for trnd in task["rounds"]:
+            if trnd.get("label") in seen_labels:
+                continue
+            rtype = trnd.get("type") or "unknown"
+            counts["not_extracted"] += 1
+            counts["not_extracted_" + rtype] += 1
+            if rtype in ("wheel", "speed_up"):
+                # These the agent was asked for, so silence is a real miss.
+                failures.append({
+                    "file": p.name, "episode": eid, "round": trnd.get("label"),
+                    "notes": ["ROUND NOT EXTRACTED: the task file contains %r (type %s) "
+                              "and the result never returns it, so its calls are absent "
+                              "and no gate can see the omission."
+                              % (trnd.get("label"), rtype)]})
+
         if eid in pb_pairs and not any(x.get("unclear") for x in r.get("rounds", [])):
             # G4: every penalty-box (letter, player) record must be reproduced.
             callers = {who for _, who in all_miss_pairs}
@@ -1483,6 +1513,20 @@ def main():
     for k in ("episodes", "rounds", "unparseable_output", "round_label_not_found"):
         if counts[k]:
             print("  %-22s %d" % (k, counts[k]))
+    # ROUND REPRESENTATION, printed before the gates because a gate rate is meaningless
+    # without it: a gate cannot fail a round nothing returned.
+    if counts["not_extracted"]:
+        shown = counts["rounds"] + counts["not_extracted"]
+        print("  %-22s %d of %d task rounds (%.0f%% represented)"
+              % ("NOT extracted", counts["not_extracted"], shown,
+                 100.0 * counts["rounds"] / max(shown, 1)))
+        for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
+            n = counts["not_extracted_" + rtype]
+            if not n:
+                continue
+            why = ("A DEFECT -- these were asked for" if rtype in ("wheel", "speed_up")
+                   else "expected: no pipeline yet, the spec says skip")
+            print("  %-22s %-9s %5d   (%s)" % ("", rtype, n, why))
     if counts["G3_surplus_letters"]:
         print("  %-22s %d letters over %d episodes (EXPECTED -- the box is a partial\n"
               "%25slist, heaviest in Speed-Ups; these are misses we have and it omits)"
