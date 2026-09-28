@@ -1423,11 +1423,22 @@ def main():
     # every toss-up read as "not extracted" even after extract_tossups.py covered 81% of
     # them -- the validator only ever sees agent output, so its message was wrong about
     # rounds that ARE in the dataset, just in a different file.
+    #
+    # EVERY deterministic pipeline is listed here, not just the toss-up one. The bonus
+    # pipeline (`extract_bonus_rounds.py`, 6,154 rounds) shipped and was never added, so
+    # its rounds kept reporting as "no pipeline yet, the spec says skip" -- a message that
+    # was true when written and silently became false, understating representation by the
+    # whole bonus column. A LIST is the fix rather than a second copy of the loader: the
+    # next pipeline is one line here instead of another block to forget.
     deterministic = set()
-    _td = pathlib.Path(__file__).resolve().parent / "data" / "shared" / "tossups_andynwof.csv"
-    if _td.exists():
-        import csv as _csv
-        with _td.open(encoding="utf-8") as _fh:
+    _shared = pathlib.Path(__file__).resolve().parent / "data" / "shared"
+    _sources = [_shared / "tossups_andynwof.csv",
+                _shared / "bonus_rounds_andynwof.csv"]
+    import csv as _csv
+    for _src in _sources:
+        if not _src.exists():
+            continue
+        with _src.open(encoding="utf-8") as _fh:
             for _r in _csv.DictReader(_fh):
                 deterministic.add((int(_r["episode_id"]), _r["round_label"]))
 
@@ -1736,6 +1747,8 @@ def main():
                 # A pipeline DOES exist now; these are rounds it dropped rather than rounds
                 # nobody looked at, and the two mean different things.
                 why = "extract_tossups.py ran and DROPPED these (see its coverage file)"
+            elif rtype == "bonus":
+                why = "extract_bonus_rounds.py ran and DROPPED these (see its coverage file)"
             else:
                 why = "expected: no pipeline yet, the spec says skip"
             print("  %-22s %-9s %5d   (%s)" % ("", rtype, n, why))
