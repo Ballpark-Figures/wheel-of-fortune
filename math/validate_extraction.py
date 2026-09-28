@@ -623,9 +623,21 @@ def mw_flip_possible(prose):
     return bool(_MW_FLIP.search(prose or ""))
 
 
-def wedge_cash(wedge, count, season=None, prose=None):
+def wedge_cash(wedge, count, season=None, prose=None, letter=None):
     """(amount, True) if the rules price this wedge letter, else (None, False)."""
     key = normalize_wedge(wedge)
+    # FREE PLAY is priced by LETTER KIND, which is why it looked unresolvable. This file
+    # recorded it as "UNSETTLED, LEANING $0 -- do not apply $500" on a split that was really
+    # a VOWEL/CONSONANT split, not an era one: deriving it where Free Play is the only unknown
+    # gives $500/letter on a five-occurrence CONSONANT call (S27) and exactly $0 on three
+    # multi-occurrence VOWEL calls (S28, S33 twice). All four discriminate. That is also the
+    # published rule -- vowels free, consonants $500 apiece -- and an agent filed exactly this
+    # split after four agents had filed the contradiction.
+    if key == "FREE PLAY":
+        if not letter:
+            return None, False
+        return (0 if str(letter).upper() in "AEIOU" else 500) * (
+            count if isinstance(count, int) and count > 0 else 1), True
     if key not in _WEDGE_CASH:
         return None, False
     if key == "MYSTERY" and mw_flip_possible(prose):
@@ -691,7 +703,7 @@ def _call_money(c, rate=None, season=None, prose=None):
         # (see `_WEDGE_CASH`). Where the value is unsettled or thin we still refuse:
         # counting it as zero would silently understate the total and turn an honest n/a
         # into a false failure, which is the worse error.
-        amt, ok = wedge_cash(wedge, n, season, prose)
+        amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"))
         if ok:
             return amt, True
         return 0, False
