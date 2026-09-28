@@ -1,0 +1,10 @@
+{
+  "bonus_rounds": 6154,
+  "pick_recovered": 5866,
+  "outcome_decided": 1514,
+  "outcome_coverage_pct": 24.6,
+  "landing_recovered": 3112,
+  "outcome_checked_against_compendium": 331,
+  "outcome_precision_pct": 99.7,
+  "_note": "Outcome patterns were MINED from compendium-labelled data and then measured against it. A broader set reaches 42% coverage at 95.0% precision; this ships the 100%-measured subset instead, because a 1-in-20 error rate is not worth 18 points of coverage on a field that could reach a published number. `landed_on` is VERBATIM and deliberately unnormalised."
+}

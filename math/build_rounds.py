@@ -40,6 +40,7 @@ SRC = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 OUT = BASE / "data" / "shared" / "rounds.csv"
 TOSSUPS = BASE / "data" / "shared" / "tossups_andynwof.csv"
 PICKS = BASE / "data" / "shared" / "bonus_picks_andynwof.csv"
+BONUS = BASE / "data" / "shared" / "bonus_rounds_andynwof.csv"
 ANSWERS = BASE / "data" / "shared" / "answers.csv"
 
 COLS = ("episode_id", "air_date", "season", "url", "round_seq", "round_label", "round_type",
@@ -56,8 +57,14 @@ def main():
     if PICKS.exists():
         for r in csv.DictReader(PICKS.open(encoding="utf-8")):
             # bonus_picks is keyed by URL only -- it has no round_label, which is a known
-            # gap in the plan. Episode-level is the best join available today.
+            # gap. `extract_bonus_rounds.py` is keyed per ROUND and supersedes it here.
             pick_eps.add(r.get("url"))
+    # Per-ROUND bonus coverage, which also catches the second bonus round of an episode that
+    # the episode-level picks file drops.
+    bonus_rounds = {}
+    if BONUS.exists():
+        for r in csv.DictReader(BONUS.open(encoding="utf-8")):
+            bonus_rounds[(int(r["episode_id"]), r["round_label"])] = bool(r.get("outcome"))
     answers = collections.Counter()
     if ANSWERS.exists():
         for r in csv.DictReader(ANSWERS.open(encoding="utf-8")):
@@ -72,6 +79,9 @@ def main():
             key = (d["id"], r.get("label"))
             if rtype == "toss_up" and key in tossup_rounds:
                 status, source = "deterministic", "extract_tossups.py"
+            elif rtype == "bonus" and key in bonus_rounds:
+                status = "deterministic" if bonus_rounds[key] else "deterministic_partial"
+                source = "extract_bonus_rounds.py"
             elif rtype == "bonus" and d.get("url") in pick_eps:
                 status, source = "deterministic_partial", "extract_bonus_picks.py"
             else:
