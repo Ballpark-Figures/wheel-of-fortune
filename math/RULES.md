@@ -576,6 +576,35 @@ is what made it adjudicable, and it is the clearest case yet of the claims chann
 something a single reading could not: four observations established that the row was wrong, and
 one observation of the right shape said how.*
 
+### `unnecessary house minimum` CARRIES NO ARITHMETIC MEANING **[OPEN QUESTION]**
+
+`EXTRACTION_SPEC.md` asserted that the phrase means *the solver already beat the floor, so
+nothing was topped up and the calls SHOULD reconcile*. **Two agents filed that as a
+contradiction and they are right: the assertion is refuted, and it should never have been
+stated as a rule.**
+
+| evidence | finding |
+|---|---|
+| decidable cases in the trials (extracted calls, S23+) | **2 of 2 have calls BELOW the floor** — so "beat the floor" is false in both |
+| the phrase in raw prose | appears on BOTH sides: `Gills: $1,400 L pair, $500 F` and `Greenias: $1,700 R pair` are above the floor; `Petal: $500 W, three O's and two A's` nets to zero |
+| standings check | only **2 of 124** such rounds have an adjacent standings pair, so that oracle cannot settle it |
+
+Reading the prose, it is the recapper's EDITORIAL comment — a solve he considers pointless or
+sad — and not a statement about the money. `unnecessary house minimum solve` parses as easily
+as "a solve, which was unnecessary" as "a house minimum which was unnecessary".
+
+**Status: the old ruling is REFUTED and NOT replaced.** n=2 is far too thin for a positive
+rule, and the two indications available conflict — one such round reconciles exactly WITHOUT a
+top-up (so no floor was applied) while an agent reports its standings rising by exactly the
+floor. Both can be true if the round figure and the standings are measuring different things,
+which is the prize-folding question over again.
+
+**What follows practically:** do not infer floor status from the word. The spec no longer
+claims it does. `house_minimum_applied()` still excludes these segments, which is unsound
+reasoning even though it produces no failure in the sample checked — flagged here rather than
+changed, because tightening it would cost coverage on 124 rounds to fix a fault that has not
+been shown to bite.
+
 ### THE FLOOR DOES NOT REACH A PRIZE PUZZLE SOLVE **[SPEC]**
 
 **A Prize Puzzle solver is paid their calls plus the prize, and the $1,000 floor is NOT

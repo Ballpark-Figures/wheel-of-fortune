@@ -342,8 +342,11 @@ deliberately more than the sum of its calls. 1,044 rounds, every era S10-S44.
 - Put the recap's figure in `stated_totals` as always (PLURAL — the field is a list; two
   places in this file used to write `stated_total` and agents asked which was right), and say
   in the round `note` that the house minimum applied.
-- *"unnecessary house minimum"* means the solver already beat the floor — nothing was
-  topped up, and the calls SHOULD reconcile.
+- *"unnecessary house minimum"* **tells you NOTHING about the arithmetic.** This file
+  used to say it meant the solver had already beaten the floor. Two agents refuted that
+  and the corpus agrees: both decidable cases have calls BELOW the floor, and the phrase
+  appears on both sides of it. It is the recapper's editorial comment on a solve he finds
+  pointless. Do not infer floor status from it — note the round and move on.
 - **Not to be confused with** *"Consonants were worth the $1,300 minimum"*, which sets the
   speed-up RATE, belongs in `speed_up_rate`, and is not a top-up at all.
 
