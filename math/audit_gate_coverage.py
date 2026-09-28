@@ -75,6 +75,10 @@ def main():
         # ROUND REPRESENTATION. A gate cannot fail a round nothing returned, so the gate
         # table below describes only the rounds that arrived. This says how many did.
         counts[("_repr", "extracted")] += v["counts"].get("rounds", 0)
+        # Rounds covered DETERMINISTICALLY (toss-ups) are represented too -- they are simply
+        # not in the LLM output the gates walk. Leaving them out of the numerator while the
+        # validator had taken them out of the denominator read as 76% for an 86% trial.
+        counts[("_repr", "deterministic")] += v["counts"].get("deterministic", 0)
         counts[("_repr", "missing")] += v["counts"].get("not_extracted", 0)
         for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
             counts[("_missing", rtype)] += v["counts"].get("not_extracted_" + rtype, 0)
@@ -87,13 +91,15 @@ def main():
                 sig_where[s].append("%s ep%s %s" % (run.name, f.get("episode"),
                                                     f.get("round")))
 
-    ex, miss = counts[("_repr", "extracted")], counts[("_repr", "missing")]
+    ex, det = counts[("_repr", "extracted")], counts[("_repr", "deterministic")]
+    miss = counts[("_repr", "missing")]
     if ex or miss:
         print("=" * 78)
         print("ROUND REPRESENTATION -- read this BEFORE the gate table")
         print("=" * 78)
-        print("  %d of %d task rounds extracted  (%.0f%%)"
-              % (ex, ex + miss, 100.0 * ex / max(ex + miss, 1)))
+        tot = ex + det + miss
+        print("  %d of %d task rounds represented  (%.0f%%)  = %d by the LLM pass + %d "
+              "deterministic" % (ex + det, tot, 100.0 * (ex + det) / max(tot, 1), ex, det))
         for rtype in ("wheel", "speed_up", "toss_up", "bonus", "puzzler", "unknown"):
             n = counts[("_missing", rtype)]
             if n:
