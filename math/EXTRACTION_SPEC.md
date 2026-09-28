@@ -202,6 +202,64 @@ call hit.** Only membership in the answer decides, which is what RULE 5 already 
 
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
+### RULINGS THE EXTRACTION AGENTS ASKED FOR — read these, they are all real cases
+
+Each of these came from an agent hitting a case this spec did not cover and having to guess.
+Where an agent's guess was right it is now the rule; where the spec was self-contradictory
+that is said outright.
+
+**A TRANSCRIBED `-$250` VOWEL CHARGE.** RULE 4 says a vowel buy is `value: null` "because the
+$250 is a rule constant, not something the recap wrote" — and **that justification is false for
+a whole notation family.** The S39-S43 itemised style writes it: `-$250 (O)`, `-$250 (3 A's)`.
+The RULING stands (`value: null`, `outcome: "buy_vowel_hit"`) but for a different reason: the
+charge is per PURCHASE, not per letter, so `-$250 (3 A's)` is still one $250 charge and storing
+the figure invites multiplying it by 3. **Never record a negative value.**
+
+**`$N <count-word> of <letter>'s` IS A TOTAL** — `a $1K pair of F's`. The tables covered
+`$5K T pair` (count-word after the letter, TOTAL) and `three $5K C's` (count before the figure,
+PER LETTER); this figure-count-letter shape is a third one. It is a TOTAL: read per letter it
+implies a $1,000 ordinary space S33 did not carry, and the round closes to the dollar as a
+total. `value_form: "leading"`.
+
+**`at $N apiece` ON A WHEEL CALL IS PER LETTER** — `a T and two H's at $600 apiece` →
+`value_form: "trailing"`. **The trap:** "apiece" appears in this file's `speed_up_rate`
+phrasings, so an agent pattern-matching on the word alone can file a WHEEL figure as the
+round's rate. The rate phrasing needs `consonants … worth $N apiece`; a figure attached to
+NAMED LETTERS is that call's value.
+
+**THE 1994-2008 $10,000 WEDGE** is a wedge and belongs in the vocabulary: `wedge: "$10K"`.
+Distinguish it from `$10K's left side`, which is the one-peg BANKRUPT beside it.
+
+**A CORRECT ANSWER GIVEN AFTER THE BUZZER** banks nothing and is not a wrong solve. Use
+`outcome: "timeout"` with `inferred: ["outcome"]`, and keep the figure OUT of `stated_totals` —
+it is money nobody kept.
+
+**A MYSTERY-WEDGE FLIP THAT BUSTS NEEDS TWO CALL ENTRIES.** `one M on MW near $650 and risks
+$3,400...ZERO` holds a real HIT that the board requires, and then a Bankrupt. Emit the lettered
+`hit`, then a separate `bankrupt` with `letter: null` and `inferred: ["outcome"]`. Merging them
+DELETES the hit — the same class of data loss as a `wrong_solve` swallowing a miss. File the
+lost money as `kind: "lost"`, not `at_risk`: a Bankrupt took it irreversibly, and `at_risk`
+puts a reconcilable figure in a bucket G7 does not check.
+
+**AN EXPRESS-RUN CALL INVOLVED NO SPIN.** `wedge` means what a spin LANDED on, and there is no
+spin during a run — so tagging every run call `wedge: "EXPRESS"` invents spins for wedge
+statistics. Set **`spun: false`** on run calls and put `EXPRESS` on the LANDING call only.
+Do NOT tag the run's VOWELS: an Express vowel still costs $250, and marking it EXPRESS invites
+downstream to price it at $1,000.
+
+**A SPONSOR-NAMED GIFT TAG:** record `wedge: "GIFT TAG"` and name the sponsor in the call
+`note`. 4,368 of the 5,382 gift-tag mentions are sponsor-named (`Maui Jim gift tag`), and the
+cash join now normalises them — but the canonical form is what makes the round joinable, and
+`BNBFINDER` alone is not recognisable as a tag.
+
+**`unclear: true` COSTS THE WHOLE ROUND ITS CALLS, so use it ONLY when the CALLS are
+unreadable.** A crossword whose word set is incomplete still has a readable, reconcilable call
+sequence, and an agent correctly noted that throwing 11 good calls away to signal a missing
+ANSWER is the wrong trade. So: omit `crossword_words` (a partial set is worse than none),
+extract the calls normally, and say in the round `note` that no word set was recoverable. The
+gates that need an answer will go n/a by themselves.
+
+
 #### A SOLVE LIFTED TO THE HOUSE MINIMUM WILL NOT ADD UP — AND SHOULD NOT
 
 When the recap says the solver took *"the house minimum"* or *"the $2K minimum"*, the
@@ -210,8 +268,9 @@ deliberately more than the sum of its calls. 1,044 rounds, every era S10-S44.
 
 - **Transcribe the calls exactly as written and do NOT inflate any of them** to make the
   total reconcile. The gap is the top-up, and it is the correct answer.
-- Put the recap's figure in `stated_total` as always, and say in the round `note` that the
-  house minimum applied.
+- Put the recap's figure in `stated_totals` as always (PLURAL — the field is a list; two
+  places in this file used to write `stated_total` and agents asked which was right), and say
+  in the round `note` that the house minimum applied.
 - *"unnecessary house minimum"* means the solver already beat the floor — nothing was
   topped up, and the calls SHOULD reconcile.
 - **Not to be confused with** *"Consonants were worth the $1,300 minimum"*, which sets the
@@ -239,7 +298,7 @@ never called, at a figure that is the entire ROUND. 42 rounds carry one.
 
 - emit **no call** for those letters — they are the letters the solver *skipped* by
   solving early, and they are still blank on the final board;
-- the figure is the solver's **round total**, which is exactly what `stated_total` is for;
+- the figure is the solver's **round total**, which is exactly what `stated_totals` is for;
 - if the same letter genuinely WAS called earlier in the round, that earlier call stands
   on its own token — this aside never adds one.
 
@@ -371,7 +430,7 @@ states the rate outright and the extraction simply missed the wording.
 | `consonants were worth $1,900 apiece` / `$1,900 each` | 34% | 1900 |
 | `consonants … worth $1,900` | 16% | 1900 |
 | `the $1,500 minimum` | 14% | 1500 — names the minimum CONSONANT value, bonus included |
-| **`Sharron has spun $1,600 per consonant`** | **9%** | **1600 — the form that was being MISSED** |
+| **`… has spun / spins / spun $1,600 per consonant`** | **9%** | **1600 — the form that was being MISSED.** ANY verb form of *spin*: `has spun` is 183 rounds and the PRESENT tense `spins` another 22, and an earlier version of this table listed only `has spun`, so those 22 stayed unpriced. Match on `per consonant`, not on the verb. |
 | `$1,600's the last Final Spin of the week` | 1% | 1600 |
 | `final spin` … `$1,600` | 5% | 1600 |
 
@@ -398,7 +457,7 @@ with a lot on the table, and 529 rounds carry one with no Express involved. Only
 explicitly ON the Express (`CRITICAL DUD of P on EXPRESS`) is the bankrupting kind. If the
 prose leaves it ambiguous whether the player was still aboard, say so in the round `note`.
 
-#### A MISSED `stated_total` COSTS THE ROUND ITS MONEY CHECK ENTIRELY
+#### A MISSED `stated_totals` COSTS THE ROUND ITS MONEY CHECK ENTIRELY
 
 `stated_totals` is the ONLY thing gate G7 compares the calls against, so a round without
 one is never money-checked at all — whatever else is right about it. Measured: **169 of 642
@@ -473,7 +532,7 @@ the speed-up half is already lit on the transition board, the boundary is too ea
 A figure attached to a SOLVE (`solves for $6,100`) is the round total, not a call
 value: `solve` calls always get `value: null`.
 
-**A PRIZE'S `worth $M` IS NEVER A `stated_total`.** `stated_totals` exists for money a
+**A PRIZE'S `worth $M` IS NEVER A `stated_totals` ENTRY.** `stated_totals` exists for money a
 player HELD, and G7 reconciles it against call values; a trip's appraised value is not
 cash and reconciles against nothing. So when a round's ONLY figure is a prize's worth —
 `the FCC Angkor by Avani in Siem Reap, CAMBODIA worth $12,500` — that round has NO

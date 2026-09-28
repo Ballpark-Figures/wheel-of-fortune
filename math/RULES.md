@@ -870,6 +870,60 @@ S41-S43 episodes**.
   with a lot on the table (529 rounds have one with no Express in sight). Only
   `CRITICAL DUD … on EXPRESS` is the bust.
 
+### PRIZE WEDGES, THE ½ PLATE, AND PRIZE FOLDING — one derivation settles all three **[SPEC]**
+
+Deriving a wedge's payment from rounds where it is the SINGLE unpriced call, across all six
+extraction runs, gives 39 cases — 21 of them MULTI-OCCURRENCE, which is what separates a flat
+payment from a per-letter one. They fall into three clean groups:
+
+| group | derived per letter | n | discriminating (occ>1) |
+|---|---|---|---|
+| **trip / prize tags** — MEXICO, SEDONA, VIDEO, YOSEMITE, MALIBU, SAN DIEGO, I LOVE NY, ARUBA, COLORADO, MIAMI, LOS CABOS, CANADA, MAID SERVICE, ENTERTAINMENT PACK | **$0** | 14 | **8** |
+| **½ CAR / ½ KIA plate** | **$500** | 4 | **2** (L×2 and S×2, both at S29) |
+| large odd figures — $5,200, $9,098, $7,328, $4,310, $21,508, $2,500 | *not a wedge value at all* | 6 | — |
+
+**1. The "prize wedge pays no per-letter cash" row is CONFIRMED, not refuted.** An extraction
+agent reported two modern rounds (S42 `COLLETTE`, S44 `NAPA`) each needing exactly $500 over
+one letter and concluded the row was wrong. Its arithmetic is right — both rounds do show
+$500 — but **both are single-occurrence calls, and 14 other prize tags derive exactly $0,
+eight of them on multi-occurrence calls that could not give $0 by coincidence.** Two
+single-letter anomalies against eight discriminating zeroes is not a rule. The likeliest
+reading is that those two tags sat ON a $500 space, exactly as the ½ plate does — which is
+the one prize-ish wedge that really does pay.
+
+**2. The ½-plate row is no longer thin.** It was 2 shortfalls over single letters. It is now
+$500 four times including **two multi-occurrence calls at S29** (L×2 and S×2 both giving
+$500/letter), so PER LETTER is settled for it rather than assumed.
+
+**3. The large odd figures are PRIZE FOLDING, and that explains why they look like wedge
+values.** `SAN DIEGO C×1 → $5,200` is the San Diego trip's own WORTH appearing as a gap,
+because the round figure folded it in. So a derivation over a folding round silently returns
+the prize's price tag as though it were a per-letter rate — which is how RULES.md's wedge
+table acquired several of its stranger entries.
+
+#### The folding GRAMMAR — an extraction agent's rule, and the derivation supports it
+
+Alpha proposed that the CONSTRUCTION decides, not the era:
+
+| prose shape | the figure is | example |
+|---|---|---|
+| `$N cash & <prize>` | cash **plus** the prize's worth | `$5,350 cash & gift tag` = $4,350 + $1,000; `$9K cash & trip` = $3,800 + $5,200 |
+| `$N and a <prize>` / `and the <X> trip worth $M` | **cash only**; the standings add the prize afterwards | `won $5,250 and a chance to … on an $8K Tour`; `solves … for $900 and a trip worth $5,620` |
+
+Five cases across S19/S22/S27, and the grammar predicts all five. It also predicts the folding
+artifacts in the table above, which is independent support.
+
+**This is NOT the same question `audit_prize_in_standings.py` measures, and conflating them is
+the trap.** That script tests whether the STANDINGS fold the prize (they do, in every era —
+it reports FOLDED with zero SEPARATE). The grammar above is about whether the ROUND FIGURE
+does. Both can be "always" in their own terms, and RULES.md already warns about exactly this
+distinction; the warning is what kept these two findings from being read as a contradiction.
+
+**Status: a documented HYPOTHESIS, not joined.** Five cases with a grammar that predicts them
+is good evidence and not enough to price rounds by, and a wrong call here corrupts the money
+rather than merely leaving it unknown. The test that would settle it: apply the grammar to
+every prize-carrying round figure corpus-wide and check the standings delta each way.
+
 ## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
 
 Distinct from the wedge table above: this is what the plain cash spaces were worth.

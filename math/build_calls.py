@@ -434,6 +434,28 @@ def main():
                         "url": t.get("url") or "",
                     })
 
+    # REFUSE a silent zero. This globs `*_task_*.json` while validate_extraction globs
+    # `*.json`, so a result file named any other way is INVISIBLE here and visible there --
+    # and the only symptom was "calls written 0", which reads like an empty run rather than
+    # a naming mismatch. It cost a whole regression batch before an extraction agent
+    # spotted the two conventions disagreeing. A run that produced results but no rows is
+    # now an error, not a quiet success.
+    if not rows:
+        stray = []
+        for run in args.runs:
+            rd = pathlib.Path(run) / "results"
+            if not rd.is_dir():
+                continue
+            stray += [q.name for q in sorted(rd.glob("*.json"))
+                      if "_task_" not in q.name and not q.name.startswith("_")]
+        msg = ("build_calls matched NO calls. This script reads "
+               "results/*_task_*.json (the EXTRACTION_SPEC convention).")
+        if stray:
+            msg += ("\n  %d result file(s) present but NOT matching that pattern: %s"
+                    % (len(stray), ", ".join(stray[:6])))
+            msg += "\n  Rename them to <agent>_task_<episode_id>.json and re-run."
+        raise SystemExit(msg)
+
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as fh:
