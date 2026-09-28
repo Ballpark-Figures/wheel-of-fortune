@@ -529,6 +529,12 @@ _WEDGE_CASH = {
     # value). Was thin at 7 S43-notation cells; `audit_wedge_cash.py` now derives exactly
     # $500 independently at S33, S36 and S42, so three seasons of arithmetic agree with
     # the notation. 23 rounds -- the largest single remaining blocker.
+    # EXPRESS: $1,000 per consonant for the whole run, the LANDING call included. Published
+    # rule, three agents' arithmetic, and CONFIRMED BY THE USER (2026-09-27) -- it was held
+    # out only because our own rounds corroborated it once. A CURRENT mechanic appearing in
+    # 100% of S41-S43 episodes, so this is the most valuable row in the table.
+    # NB a MISS while aboard the Express is a BANKRUPT, not a lost turn -- see below.
+    "EXPRESS":       (1000, "per_letter", None),
     "WC":            (500,  "per_letter", 33),
     "WILD CARD":     (500,  "per_letter", 33),
     # FLAT -- the tag is worth $1,000 once, not per letter. Confirmed S19 and S23, exact.

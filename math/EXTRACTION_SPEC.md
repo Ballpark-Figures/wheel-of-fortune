@@ -383,6 +383,21 @@ to the dollar, with the vowels free.
 `speed_up_rate` null** — do NOT derive it from the landed spin by adding $1,000 yourself.
 That is a rule, not a transcription, and RULES.md applies it downstream.
 
+#### A MISS ABOARD THE EXPRESS IS A `bankrupt`, NOT A `miss`
+
+Landing on Express and choosing to play pays $1,000 per consonant — but a wrong letter while
+aboard **BANKRUPTS** the player rather than merely ending the turn. The recapper says so:
+*"one G on EXPRESS but SURPRISINGLY DECLINES, C for CRITICAL DUD (that would've resulted in
+a BANKRUPT had he went on)"*.
+
+So record the terminating call as `outcome: "bankrupt"`, not `"miss"` — a `miss` leaves the
+Express run's money standing and overstates the player by the whole run.
+
+**`CRITICAL DUD` on its own does NOT mean this.** It is the recapper's phrase for any dud
+with a lot on the table, and 529 rounds carry one with no Express involved. Only a dud
+explicitly ON the Express (`CRITICAL DUD of P on EXPRESS`) is the bankrupting kind. If the
+prose leaves it ambiguous whether the player was still aboard, say so in the round `note`.
+
 #### A MISSED `stated_total` COSTS THE ROUND ITS MONEY CHECK ENTIRELY
 
 `stated_totals` is the ONLY thing gate G7 compares the calls against, so a round without

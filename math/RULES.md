@@ -815,6 +815,61 @@ So **G7's realistic ceiling is about 73%**, not 94.5%: (290 + 139 + 52) / 654.
 lookup-only, n=1), ½ CAR, TD, DOUBLE PLAY (needs the preceding spin), and the era-gated
 tails of MW/Jackpot/WC in seasons before the evidence starts.
 
+## WHICH MECHANICS STILL EXIST — the scope that matters **[SPEC]**
+
+The target set is recent standard play, so a mechanic's ERA decides whether an unsettled
+value is a problem or a footnote. Measured as the share of EPISODES per season mentioning
+each one (S44 has only a handful of episodes in the corpus, so S41-S43 is the test):
+
+| mechanic | S38 | S40 | S41 | S42 | S43 | status |
+|---|---|---|---|---|---|---|
+| Toss-Up / Triple Toss-Up | 100 | 100 | 100 | 100 | 100 | **CURRENT** |
+| Prize Puzzle | 100 | 100 | 100 | 100 | 100 | **CURRENT** |
+| **Express** | 99 | 98 | 100 | 100 | 100 | **CURRENT** |
+| Bonus Round | 100 | 100 | 100 | 100 | 100 | **CURRENT** |
+| Speed-Up | 97 | 98 | 97 | 97 | 98 | **CURRENT** |
+| **Million Dollar Wedge** | 66 | 61 | 60 | 66 | 65 | **CURRENT** |
+| **Wild Card** | 61 | 62 | 56 | 68 | 54 | **CURRENT** |
+| **Mystery Wedge** | 48 | 56 | 46 | 56 | 55 | **CURRENT** |
+| Top Dollar | 55 | 22 | 36 | 34 | 27 | **CURRENT** (a cash space, not a mechanic) |
+| Crossword | 48 | 35 | 18 | 14 | 19 | **CURRENT**, declining |
+| **Gift tag** | 78 | 60 | **3** | **0** | 1 | **ENDED between S40 and S41** |
+| **Free Play** | 65 | **0** | 1 | 1 | 2 | **ENDED ~S39** (the show dates it 2009-2021) |
+| Jackpot | 0 | 1 | 3 | 6 | 1 | **DEFUNCT** (1996-2013) |
+| 1/2 car plate | 0 | 1 | 1 | 0 | 1 | **DEFUNCT** (2011-2019) |
+| $10,000 wedge | 1 | 0 | 0 | 0 | 1 | **DEFUNCT** (1994-2008) |
+| SURPRISE | 2 | 3 | 2 | 2 | 4 | **DEFUNCT** (S10-S15; later hits are the WORD) |
+| DOUBLE PLAY | 0 | 0 | 1 | 0 | 0 | **DEFUNCT** (S13 only) |
+
+**A CURRENT-ERA recap dates four of these itself**, which is where the bracketed dates come
+from: *"former wedges such as the 2011-2019 1/2 plates, the 1994-2008 $10,000 wedge, the
+2009-2021 Free Play wedge, and the 1996-2013 Jackpot wedge"* (S43, ep170914). The measured
+rates agree with all four, and ADD one the list omits: the **gift tag ended between S40 and
+S41** (78% of episodes at S38, 60% at S40, then 3% and 0%).
+
+**This reprioritises every unsettled wedge value.** Free Play — whose $0-vs-$500
+contradiction could not be resolved and blocks 18 rounds — is DEFUNCT, so it can never
+affect a current-era number. The same is true of the Jackpot, the ½ plate, SURPRISE and
+DOUBLE PLAY. The gift tag's weak 67% row only ever mattered pre-S41. **Nothing unsettled
+blocks a CURRENT mechanic.**
+
+### EXPRESS — $1,000 per consonant, and a MISS IS A BANKRUPT **[SPEC]**
+
+Confirmed by the user 2026-09-27, matching the published rule and three agents' arithmetic.
+It was held out of the cash join only because our own rounds corroborated it once; it is now
+joined, and it is the most valuable row in that table because Express appears in **100% of
+S41-S43 episodes**.
+
+- On landing, choose **pass or play**. Playing means calling consonants at **$1,000 each**,
+  per occurrence, with vowels at $250 — and the LANDING call is simply the first of them.
+- **A miss while aboard is a BANKRUPT, not a lost turn.** The recapper confirms it outright:
+  *"one G on EXPRESS but SURPRISINGLY DECLINES (huh?!), C for CRITICAL DUD (that would've
+  resulted in a BANKRUPT had he went on)"*. So an Express run that busts DESTROYS the
+  round's money for that player, and recording it as an ordinary `miss` overstates them.
+- **`CRITICAL DUD` alone is NOT an Express bust** — it is the recapper's term for any dud
+  with a lot on the table (529 rounds have one with no Express in sight). Only
+  `CRITICAL DUD … on EXPRESS` is the bust.
+
 ## Cash spaces — the ORDINARY dollar values, by era **[SPEC]**
 
 Distinct from the wedge table above: this is what the plain cash spaces were worth.
