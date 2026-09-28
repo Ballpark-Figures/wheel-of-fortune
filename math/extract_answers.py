@@ -200,7 +200,7 @@ def main():
                 continue
             puzzles = group_boards(r["boards"])
             cands = None
-            for board in puzzles:
+            for puzzle_idx, board in enumerate(puzzles):
                 by_type[r["type"]]["puzzles"] += 1
                 how = None
                 answer = None
@@ -234,6 +234,14 @@ def main():
                 rows.append({
                     "air_date": d.get("air_date") or "",
                     "season": d["season"],
+                    # EPISODE_ID and PUZZLE_IDX. Without them this file's key is
+                    # (url, round_label), and a multi-puzzle round -- a Triple Toss-Up, a
+                    # Puzzler after a wheel puzzle -- emits SEVERAL rows under one key with
+                    # nothing to tell them apart. 4,761 rows share a key with another, and
+                    # `export_for_extraction` was relying on CSV ROW ORDER to pick among
+                    # them, which is how a Puzzler's answer once overwrote a wheel puzzle's.
+                    "episode_id": d["id"],
+                    "puzzle_idx": puzzle_idx,
                     "round_label": r["label"],
                     "round_type": r["type"],
                     "category": r["category"] or "",
@@ -257,7 +265,8 @@ def main():
                 })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["air_date", "season", "round_label", "round_type", "category",
+    cols = ["air_date", "season", "episode_id", "puzzle_idx",
+            "round_label", "round_type", "category",
             "answer", "n_letters", "method", "flag", "board_at_solve", "url"]
     with OUT.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)

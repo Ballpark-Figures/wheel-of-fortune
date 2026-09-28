@@ -171,6 +171,12 @@ def main():
         pick = uniq[0]
         extras = sorted(shown - FREE - set(pick))   # should be empty by construction
         rows.append({
+            # EPISODE_ID and ROUND_LABEL. This file was keyed by URL alone, so a pick could
+            # only ever join to an EPISODE -- and `bonus[0]` below means a second bonus round
+            # in one episode was silently dropped rather than ambiguous. Both values are in
+            # scope here and cost nothing.
+            "episode_id": d["id"],
+            "round_label": r["label"],
             "air_date": d.get("air_date") or "",
             "posted": d.get("posted") or "",
             "season": season,
@@ -188,8 +194,9 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()) if rows else
-                           ["air_date", "posted", "season", "category", "pick", "pick_len", "method",
-                            "board_final", "extra_letters", "url"])
+                           ["episode_id", "round_label", "air_date", "posted", "season",
+                            "category", "pick", "pick_len", "method", "board_final",
+                            "extra_letters", "url"])
         w.writeheader()
         w.writerows(rows)
 

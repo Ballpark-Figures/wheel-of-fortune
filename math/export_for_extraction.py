@@ -111,6 +111,13 @@ def rounds_for(d, answers):
         rec = {
             "label": r["label"],
             "type": r["type"],
+            # FORMAT and STAKE, exported so the task file carries them and the shape is fixed
+            # BEFORE a long run starts. `snapshot_run.py` refuses a run whose task hashes have
+            # drifted, so a field added mid-run strands everything already extracted. Read
+            # with a fallback rather than required, so the five existing trials still load.
+            "format": r.get("format") or rp.round_format(r["label"], r.get("category")),
+            "stake": r.get("stake") if r.get("stake") is not None
+                     else rp.round_stake(r["label"]),
             "category": r["category"],
             "known_answer": primary,
             "known_answers": got,
