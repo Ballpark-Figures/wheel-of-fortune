@@ -961,3 +961,40 @@ checked the money and simply did not write it into the note.
 - Andy writes misses whimsically ("R for rats", "P for phooey", "baffling K call"),
   which is why Phase 3 needs an LLM rather than regex.
 - Credit the source in anything published.
+
+## RESUME: how a killed full run continues (built and tested 2026-09-28)
+
+The full pass is ~240M tokens over 28–50 hours across 24 shards. Until today **no resume
+existed**, and the obvious recovery — re-running the export — is the single worst move
+available, because it rewrites every task file. `snapshot_run` verifies each task against
+the sha recorded at export time and refuses a run whose input has drifted, so a re-export
+strands **every episode already paid for**, not just the unfinished ones.
+
+**Demonstrated, not assumed.** Re-exporting `rand1` today with its own recorded settings
+(`--n 30 --seed 7 --standard-only --min-season 34 --overlap 4`) picks the identical 30
+episodes and still produces byte-DIFFERENT task files, because `format` and `stake` were
+added to the task shape this morning. That is the failure in miniature.
+
+**So resume re-shards the tasks already on disk and never regenerates them:**
+
+    python3 math/snapshot_run.py --run math/data/local/extraction/full --pending
+    python3 math/snapshot_run.py --run math/data/local/extraction/full --pending --pending-shards 24
+
+The first reports `done` / `pending`. The second writes `pending_shard_1..24.txt` into
+`tasks/`, covering only the episodes still missing a result; point the agents at those
+lists instead of `shard_N.txt` and the run continues. A run whose tasks have drifted
+**refuses to emit a resume list at all** rather than handing back one that would produce
+unjoinable output.
+
+Verified end to end on a copy of `rand1`: 30 tasks, 7 result files deleted, `--pending`
+named exactly the 3 episodes left with no result at all, the shard lists covered exactly
+those 3, and `diff -r` confirmed no task file was rewritten. `test_snapshot_run.py` pins
+all four behaviours on synthetic fixtures.
+
+**KNOWN LIMITATION — resume restores PRIMARY coverage, not OVERLAP coverage.** An episode
+counts as done if *any* agent filed a result, which is correct for the primary pass but
+means a killed second reading of an overlap episode is not detected. In the test, deleting
+foxtrot's 4 overlap results left those episodes looking complete because echo had already
+read them. The overlap set is named in `tasks/shard_overlap.txt`, so it is recoverable by
+hand — diff that list against the results that carry the second agent's name — but it is
+not automatic. Worth fixing only if the overlap measurement matters after a crash.

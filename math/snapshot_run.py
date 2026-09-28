@@ -56,6 +56,15 @@ def main():
     ap.add_argument("--name", default=None, help="name under shared/extraction/")
     ap.add_argument("--check-only", action="store_true",
                     help="verify without writing anything")
+    ap.add_argument("--pending", action="store_true",
+                    help="RESUME: report the tasks that have no result yet, and write "
+                         "nothing else. Implies --check-only.")
+    ap.add_argument("--pending-shards", type=int, default=0, metavar="N",
+                    help="RESUME: with --pending, also write pending_shard_1..N.txt "
+                         "into tasks/, covering ONLY the episodes still missing a "
+                         "result. Re-running the export instead would rewrite every "
+                         "task file and drift their shas, stranding the results "
+                         "already paid for.")
     args = ap.parse_args()
 
     run = pathlib.Path(args.run)
@@ -117,6 +126,38 @@ def main():
         print("\nresults with no matching task: %d" % len(orphans))
         for o in orphans[:10]:
             print("    %s" % o)
+
+    if args.pending:
+        pending = sorted(eid for eid in tasks if eid not in results)
+        print("\nRESUME STATE")
+        print("  done      %5d" % len(results))
+        print("  pending   %5d" % len(pending))
+        if drift:
+            print("\nrefusing to write a resume list: %d task(s) have drifted, so the "
+                  "completed results no longer describe their input." % len(drift))
+            return 1
+        if not pending:
+            print("  nothing to resume -- every task has a result.")
+            return 0
+        n = args.pending_shards
+        if n:
+            per = (len(pending) + n - 1) // n
+            wrote = 0
+            for i in range(n):
+                chunk = pending[i * per:(i + 1) * per]
+                if not chunk:
+                    continue
+                (tasks_dir / ("pending_shard_%d.txt" % (i + 1))).write_text(
+                    "\n".join("task_%d.json" % e for e in chunk))
+                wrote += 1
+            print("  wrote %d pending_shard_N.txt covering %d episode(s)"
+                  % (wrote, len(pending)))
+        else:
+            for eid in pending[:20]:
+                print("    task_%d.json" % eid)
+            if len(pending) > 20:
+                print("    ... and %d more" % (len(pending) - 20))
+        return 0
 
     if args.check_only:
         return 1 if (drift or orphans) else 0
