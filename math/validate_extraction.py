@@ -829,10 +829,15 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         who, amount = entry.get("player"), entry.get("amount")
         if who is None or not isinstance(amount, (int, float)):
             continue
-        if entry.get("kind") == "at_risk":
-            # A running total quoted mid-round covers only the calls made SO FAR, and
-            # the recap does not say where in the sequence it was quoted. Checking it
-            # against the player's whole round would fail correct extractions.
+        if entry.get("kind") in ("at_risk", "checkpoint"):
+            # Both are PARTIAL and neither can be checked against the whole round.
+            # `at_risk` is money forfeited when somebody else solved; `checkpoint` is a
+            # mid-round running total (`Current Bank: $2,300`) covering only the calls so
+            # far. The recap does not say where in the sequence the figure was quoted, so
+            # comparing either against the player's full call list fails a CORRECT
+            # extraction. `checkpoint` exists because two agents independently hit a case
+            # where `at_risk`'s own definition contradicted itself -- a mid-round bank for
+            # a player who then solved and KEPT it -- and both warned this would happen.
             continue
         groups[str(who)].append(entry)
     ok = True

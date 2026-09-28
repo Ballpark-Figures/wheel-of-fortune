@@ -409,8 +409,24 @@ $3,800`, `she banks $4,700`. **Record those figures**, on the round:
 |---|---|
 | `solve` | what the SOLVER banked — the only money anybody keeps from a round |
 | `lost` | what a **Bankrupt** took, immediately and irreversibly |
-| `at_risk` | a running total the recap quotes while the round is still live, typically as `($16,850 at risk)`. **Not** money anyone kept |
+| `at_risk` | round money that existed and was **FORFEITED** because somebody else solved, e.g. `($16,850 at risk)`. Not money anyone kept |
+| `checkpoint` | a **PARTIAL** running total quoted mid-round — `Current Bank: $2,300` — covering only the calls SO FAR, whatever happened afterwards |
 | `round` | any other round figure the recap states and none of the above fits |
+
+**`checkpoint` EXISTS BECAUSE `at_risk` WAS SELF-CONTRADICTORY FOR ONE REAL CASE, and two
+agents hit it independently.** `Current Bank: $2,300` is quoted as a player boards the Express
+and she then SOLVES and keeps it. By `at_risk`'s first clause it qualifies (a running total
+quoted while the round is live); by its second it does not (she kept it). It is not `solve`
+either — the solve figure is the round's full total, $9,300, not the mid-round $2,300.
+
+So the distinguishing property is not timing or wording, it is **partiality**: a `checkpoint`
+reconciles only against the calls UP TO THAT POINT, never the whole round. Both agents filed
+`at_risk` and both warned that a validator comparing it to the full call list would report a
+defect that is not one — they were right, which is why **G7 skips `checkpoint` entirely**.
+
+Use `at_risk` when the money was forfeited, `checkpoint` when the figure is simply a partial
+tally. If a mid-round figure is later forfeited, file the forfeit as `at_risk` on its own; do
+not overload one entry with both meanings.
 
 **`at_risk` is about the QUANTITY, not the wording or the timing.** The recaps describe
 the same thing several ways — a live parenthetical (`($16,850 at risk)`), a loss to a dud

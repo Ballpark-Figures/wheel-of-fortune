@@ -175,6 +175,16 @@ def main():
                     help="only seasons >= this. The target set is roughly the last ten "
                          "seasons (S34+); older eras have settled but DIFFERENT rules "
                          "(DOUBLE PLAY is S13-only, the house floor was $500 pre-S23).")
+    ap.add_argument("--overlap", type=int, default=0,
+                    help="ALSO write shard_overlap.txt naming N episodes to be extracted a "
+                         "SECOND time by a different agent. `compare_agents.py` needs "
+                         "duplicated work and there has never been any -- zero double-"
+                         "extracted episodes across 179 -- so the one check that can catch "
+                         "an extraction consistently wrong in a way the gates cannot see "
+                         "has never run. Overlap picks the rounds most likely to diverge: "
+                         "episodes with a SPEED-UP, because a speed-up rotates after every "
+                         "call so G2's turn accounting cannot run there, and 48%% of "
+                         "speed-up misses currently have no witness at all.")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
 
@@ -250,6 +260,16 @@ def main():
         written.append(p.name)
         shas[p.name] = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
+    # OVERLAP: name the episodes worth a second independent reading. Chosen for SPEED-UPS,
+    # where the turn-accounting gate cannot run and misses are least witnessed.
+    if args.overlap:
+        def su_rounds(d):
+            return sum(1 for r in d["rounds"] if r["type"] == "speed_up")
+        ranked = sorted(picked, key=lambda d: (-su_rounds(d), d["id"]))
+        chosen = [f"task_{d['id']}.json" for d in ranked[:args.overlap]]
+        (out / "shard_overlap.txt").write_text("\n".join(chosen))
+        print("overlap: %d episode(s) for a SECOND agent -> shard_overlap.txt" % len(chosen))
+
     if args.shard:
         per = (len(written) + args.shard - 1) // args.shard
         for i in range(args.shard):
@@ -269,6 +289,7 @@ def main():
          "regular_only": args.regular, "complicated_only": args.complicated,
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "forced_episodes": sorted(forced_ids) or None,
+         "overlap": args.overlap or None,
          "seed": args.seed, "exported_utc": _now(),
          "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
                     "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),
