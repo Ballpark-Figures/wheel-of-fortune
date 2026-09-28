@@ -34,28 +34,18 @@ BANKS_NOTHING = {"lost", "at_risk"}
 
 
 def wedge_of(c):
-    w = (c.get("wedge") or "").strip().upper()
-    if not w:
-        return None
-    if "MDW" in w or "MILLION" in w:
-        return "MDW"
-    if w in ("WC", "WILD CARD") or "WILD" in w:
-        return "WC"
-    if w in ("TD", "TOP DOLLAR"):
-        return "TOP DOLLAR"
-    if "EXPRESS" in w:
-        return "EXPRESS"
-    if "JACKPOT" in w:
-        return "JACKPOT"
-    if "GIFT TAG" in w or "TAG" in w:
-        return "GIFT TAG"
-    if "MYSTERY" in w or w == "MW":
-        return "MYSTERY"
-    if "FREE PLAY" in w or w == "FP":
-        return "FREE PLAY"
-    if w in ("FS", "FREE SPIN"):
-        return "FREE SPIN"
-    return "PRIZE/OTHER"
+    """Canonical wedge bucket -- DELEGATES to validate_extraction.normalize_wedge.
+
+    This bucketing used to live here, and the pricing table in validate_extraction keyed on
+    the LITERAL wedge string instead, so the two disagreed: 4,368 of 5,382 gift-tag mentions
+    are sponsor-named (`Maui Jim gift tag`), which this function bucketed correctly and the
+    pricing table could never match. One normaliser now, so a derivation and a join always
+    mean the same thing by a wedge name.
+    """
+    key = V.normalize_wedge(c.get("wedge"))
+    if key is None:
+        return None if not (c.get("wedge") or "").strip() else "PRIZE/OTHER"
+    return key
 
 
 def main():

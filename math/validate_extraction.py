@@ -490,6 +490,47 @@ def _num(v):
         return None
 
 
+# WEDGE NAME NORMALISATION -- one function, because the recaps name the SAME wedge many
+# ways and an exact-match table silently misses most of them.
+#
+# The spec tells agents to record `wedge` VERBATIM and uppercased, which is right for
+# fidelity and fatal for joining: 4,368 of the 5,382 gift-tag mentions are SPONSOR-NAMED
+# (`Maui Jim gift tag`, `Seventh Generation gift tag`, `bnbfinder`), so a table keyed on the
+# literal "GIFT TAG" matched at most a fifth of them and the settled $1,000 value was
+# quietly not being applied to the majority. An extraction agent caught this.
+#
+# Lifted from `audit_wedge_cash.wedge_of`, which already did exactly this bucketing for the
+# derivation side, so the two cannot drift apart -- that script now delegates here.
+def normalize_wedge(wedge):
+    """A canonical wedge key, or None when the string names no wedge we know."""
+    w = (wedge or "").strip().upper()
+    if not w:
+        return None
+    if "MDW" in w or "MILLION" in w:
+        return "MDW"
+    if w in ("WC", "WILD CARD") or "WILD" in w:
+        return "WC"
+    if w in ("TD", "TOP DOLLAR") or "TOP DOLLAR" in w:
+        return "TOP DOLLAR"
+    if "EXPRESS" in w:
+        return "EXPRESS"
+    if "JACKPOT" in w:
+        return "JACKPOT"
+    if "GIFT TAG" in w or w.endswith(" TAG") or w == "TAG":
+        return "GIFT TAG"
+    if "MYSTERY" in w or w == "MW":
+        return "MYSTERY"
+    if "FREE PLAY" in w or w == "FP":
+        return "FREE PLAY"
+    if w in ("FS", "FREE SPIN") or "FREE SPIN" in w:
+        return "FREE SPIN"
+    if "SURPRISE" in w:
+        return "SURPRISE"
+    if "DOUBLE PLAY" in w or w == "DP":
+        return "DOUBLE PLAY"
+    return None            # a prize name, a locator, or a wedge we do not price
+
+
 # ---------------------------------------------------------------------------
 # WEDGE CASH JOIN -- supplying from the RULES what the recap does not write.
 #
@@ -516,13 +557,11 @@ def _num(v):
 # nothing) needs no era gate.
 _WEDGE_CASH = {
     # token, not cash -- pays nothing in any era. 34 rounds, the single biggest blocker.
-    "FS":            (0,    "flat",       None),
     "FREE SPIN":     (0,    "flat",       None),
     # face value, taken when the contestant DECLINES the flip. A flip that WON states
     # $10,000 outright (so the call carries a value and never reaches here) and a flip
     # that LOST is `outcome: bankrupt` (already 0). So an unpriced MW hit is a decline.
-    "MW":            (1000, "per_letter", 23),
-    "MYSTERY WEDGE": (1000, "per_letter", 23),
+    "MYSTERY":       (1000, "per_letter", 23),
     "JACKPOT":       (500,  "per_letter", 23),
     # The LANDING pays $500 per letter (spending the card later pays the space you are
     # then standing on, which is a different thing and is priced from the call's own
@@ -536,7 +575,6 @@ _WEDGE_CASH = {
     # NB a MISS while aboard the Express is a BANKRUPT, not a lost turn -- see below.
     "EXPRESS":       (1000, "per_letter", None),
     "WC":            (500,  "per_letter", 33),
-    "WILD CARD":     (500,  "per_letter", 33),
     # FLAT -- the tag is worth $1,000 once, not per letter. Confirmed S19 and S23, exact.
     "GIFT TAG":      (1000, "flat",       19),
     # The MILLION DOLLAR WEDGE awards the million-dollar TOKEN, not cash, so it pays
@@ -544,7 +582,6 @@ _WEDGE_CASH = {
     # `audit_wedge_cash.py` derives exactly $0 at S30, S34 and S35. (Listed as safe in the
     # first pass and then left out of this table by oversight; 10 rounds.)
     "MDW":           (0,    "flat",       None),
-    "MILLION DOLLAR WEDGE": (0, "flat",   None),
     # SURPRISE awards a PRIZE revealed at the solve, not per-letter cash -- "IDed HOCKEY
     # STAR WAYNE GRETZKY for $2,150, the pool table, and the SURPRISE of a luxury trip
     # worth $6,338". So $0 per letter. It is an S10-S15 mechanic: 721 of its 770 mentions
@@ -577,10 +614,10 @@ def mw_flip_possible(prose):
 
 def wedge_cash(wedge, count, season=None, prose=None):
     """(amount, True) if the rules price this wedge letter, else (None, False)."""
-    key = (wedge or "").strip().upper()
+    key = normalize_wedge(wedge)
     if key not in _WEDGE_CASH:
         return None, False
-    if key in ("MW", "MYSTERY WEDGE") and mw_flip_possible(prose):
+    if key == "MYSTERY" and mw_flip_possible(prose):
         return None, False
     amount, mode, since = _WEDGE_CASH[key]
     if since is not None and (season is None or season < since):
