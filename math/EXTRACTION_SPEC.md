@@ -997,8 +997,16 @@ the solve sentence happens to quote while the grid carries the rest, so `["TOFFE
 a four-word grid would fail membership on every letter living in the other three — a
 correct round convicted by its own incomplete evidence. So: record the set only when you
 have ALL of it, whether from the prose or from words the grid shows complete. If you can
-only name some of the words and there is no grid, record NO word set and mark the round
-`unclear`, with what you can read in the `note`.
+only name some of the words and there is no grid, record NO word set, **extract the calls
+normally**, and say in the round `note` that no word set was recoverable. The gates that
+need an answer go n/a by themselves.
+
+**Do NOT mark such a round `unclear`.** `unclear` costs the round every one of its calls,
+and a crossword with an incomplete word set still has a readable, reconcilable call
+sequence — throwing 11 good calls away to signal a missing ANSWER is the wrong trade. This
+paragraph previously said the opposite and directly contradicted the ruling under RULE 1;
+an agent following this file top-down hit the contradiction in `rand2` and kept 12 good
+calls only by preferring the ruling. Corrected 2026-09-28 so both passages now agree.
 
 **Counts on a crossword are BOARD-CELL counts, not occurrences across the word set.**
 The words INTERLOCK and share cells: `GUM` and `MAIL` share one `M`, so `M` is a pair

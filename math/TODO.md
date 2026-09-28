@@ -998,3 +998,34 @@ foxtrot's 4 overlap results left those episodes looking complete because echo ha
 read them. The overlap set is named in `tasks/shard_overlap.txt`, so it is recoverable by
 hand — diff that list against the results that carry the second agent's name — but it is
 not automatic. Worth fixing only if the overlap measurement matters after a crash.
+
+## MERGED ROUNDS: a swallowed round leaves no trace in any counter (measured 2026-09-28)
+
+An extraction agent found ep 66113's `$2K Tossup` carrying the **whole of Round 1** — a
+Crossword round, 17 calls, its own grid and its own answer — inside a round typed `toss_up`.
+`EXTRACTION_SPEC.md` tells agents to skip `toss_up`, so following it literally drops a
+complete, self-reconciling wheel round **and nothing reports the loss**: the round record
+exists, it is merely the wrong type, so no coverage counter fires. That is the worst failure
+shape available — invisible, and it costs CALLS, which are the product.
+
+`audit_merged_rounds.py` measures it corpus-wide, at the EPISODE level, because a merge does
+not just make one round fat — it makes a whole round **disappear**:
+
+- **78 of 6,394 episodes (1.22%)** are short of their season's modal wheel-round count.
+- **16 of those (0.25%)** are corroborated by a fat or over-boarded toss-up. ep 66113 is one.
+
+A short episode with no fat toss-up is more likely a genuinely short show (a special, a
+pre-empted taping) than a merge, so **16 is the number to read**, not 78. The season norm is
+the season's own mode rather than a typed constant: a fixed 4 would flag whole early eras and
+a fixed 3 would hide modern merges.
+
+**NOT REPAIRED.** Fixing a merge means re-splitting Phase 2, which changes how rounds are
+built for the whole corpus and is the user's call, not the pipeline's. The agent's interim
+choice — extract the swallowed round under the task file's own label so it still joins, with a
+loud round note — is sound and costs nothing.
+
+**Recorded because it nearly shipped as good news.** A first version of the detector also
+tested `known_answers` and reported ZERO hits, *including on ep 66113, which demonstrably has
+two*. That field is added by `export_for_extraction.rounds_for` when it joins `answers.csv`
+and does not exist on a `structure.ndjson` round at all, so the check could never fire. A
+clean zero from a signal that CANNOT fire reads exactly like an absence of defects.

@@ -599,6 +599,32 @@ top-up (so no floor was applied) while an agent reports its standings rising by 
 floor. Both can be true if the round figure and the standings are measuring different things,
 which is the prize-folding question over again.
 
+#### UPDATE 2026-09-28 — n is now 4, all pointing the SAME way, and the positive rule is available
+
+The `rand2` trial added **two more decidable cases**, filed independently by two agents:
+
+| episode | round | evidence |
+|---|---|---|
+| 128866 | Crossword | the solver's only calls are a $700 P and a two-O vowel purchase, so the round earned $450 — **below** the floor; standings delta is exactly $1,000 |
+| 148189 | Round 1 | the solver **called nothing at all** and was credited exactly the $1,000 floor |
+
+**All 4 decidable cases now agree: the calls fall BELOW the floor and the standings rise by
+exactly the floor, i.e. the floor WAS applied.** The refutation of the spec's claim is
+therefore not merely "unproven" — it is **backwards**. The phrase marks a round where the
+top-up DID happen, which is the opposite of "the calls should reconcile".
+
+**Consequence for the gates, and it is the useful part.** A round carrying this phrase must
+NOT be expected to reconcile from its calls: the floor supplies the difference, exactly as an
+ordinary house-minimum round does. `house_minimum_applied(prose)` should therefore treat
+`unnecessary house minimum` as a floor marker rather than as an exception to one. Until that
+lands, such a round reconciles only by accident.
+
+**What stays open is the WORD, not the money.** Nothing here explains why the recapper calls
+an applied floor "unnecessary" — the editorial reading above is still the best available, and
+it is consistent with the arithmetic, since a floor can be applied AND be pointless to a
+player who was never going to win. The *arithmetic* is now settled at 4 of 4; only the
+recapper's intent is not, and no gate depends on that.
+
 **What follows practically:** do not infer floor status from the word. The spec no longer
 claims it does. `house_minimum_applied()` still excludes these segments, which is unsound
 reasoning even though it produces no failure in the sample checked — flagged here rather than
@@ -792,7 +818,7 @@ loss is plumbing rather than ignorance:
 | **Free Spin** | 34 | **$0 — it is a token** | settled; 34 rounds voided for a wedge we know pays nothing |
 | **Mystery Wedge** | 31 | $1,000/letter | settled above |
 | **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
-| **Gift tag** | 21 | $1,000 flat | settled (2 exact) |
+| **Gift tag** | 21 | **NOT PRICED — see the WITHDRAWN section below** | ~~settled (2 exact)~~ **withdrawn 2026-09-28** |
 | **Jackpot** | 14 | $500/letter | settled above |
 | **SURPRISE** | 14 | unknown | **not investigated** |
 | **Free Play** | 14 | conflicted | see below |
@@ -831,7 +857,7 @@ evidence the values are right rather than merely permissive. Per-wedge, after th
 | **Jackpot** | **100%** (3/3) | was 33% until the pot was handled — see below |
 | **Free Spin** | 88% (22/25) | $0, the biggest single unblocker |
 | **Mystery Wedge** | 86% (6/7) | $1,000/letter |
-| **Gift tag** | 67% (6/9) | weakest; see the A/B below |
+| **Gift tag** | 67% (6/9) | **STALE — the value this rate measures is withdrawn; see below** |
 
 **THE JACKPOT POT, and why its value was never the problem.** Two rounds failed G7 by
 exactly **-$8,200** and **-$6,100**, and both recaps state the figure outright: *"solved …
@@ -874,15 +900,32 @@ letter cannot distinguish `$X flat` from `$X per letter` by construction.
 the gap by the count, because dividing ASSUMES the per-letter reading it is meant to test.
 Over all seven runs the gift tag has **8 discriminating observations at three counts**:
 
-| letter count | residual gaps observed |
+| letter count | residual gaps observed (updated with `rand2`, 2026-09-28) |
 |---|---|
-| 1 | $1,000 ×3, $1,300 ×1, $2,500 ×1 |
-| 2 | $2,000 ×1 |
+| 1 | $1,000 ×3, $1,300 ×1, $1,500 ×1, $2,500 ×1 |
+| 2 | **$2,000 ×3** |
 | 3 | $1,000 ×1, $2,500 ×1 |
+| 4 | $2,400 ×1 |
 
-**Flat $1,000 explains 4 of 8. Per-letter $1,000 explains 4 of 8. It is a dead tie**, and
-the two readings disagree on different rounds: the count-2 `$2,000` is per-letter only, the
-count-3 `$1,000` is flat only. $1,300 and $2,500 fit neither at any count.
+**The balance has MOVED and the question is still not closed. Per-letter $1,000 now explains
+6 of 12; flat $1,000 explains 4.** The three independent count-2 `$2,000` residuals are all
+per-letter; the count-3 `$1,000` remains the only clean flat case. $1,300, $1,500, $2,400
+and $2,500 fit neither reading at any count.
+
+**AND A COUNT-5 CASE MAKES PER-LETTER ARITHMETICALLY IMPOSSIBLE, which is why this stays
+open.** In ep 18070 (S34) a five-occurrence tag call sits between two stated figures that
+force it to be worth **$3,500 in total**. Per-letter $1,000 needs at least $5,000 — more
+than the round has available before the tag's own space is considered at all. Flat $1,000
+fits (implying a $500 space, real at S34); so does a $0 tag on a $700 space. The robustness
+runs the same way: both figures use the `cash & <prize>` folding construction, so if the
+prize's worth sits inside them the call is worth *less*, making per-letter *more* impossible.
+
+**That round is NOT in the table above**, because the audit drops any round whose prose
+states a prize worth — the guard that stops a trip's value being attributed to a wedge. So
+the 6–4 per-letter lead is computed on a set that STRUCTURALLY EXCLUDES the strongest
+evidence against it. That is the most important thing to know about this row: the lead is
+real but it is measured on a filtered population, and the filter is correlated with the
+answer.
 
 **So the honest verdict is that the tag is not derivable from what we have, and it is left
 unpriced.** `validate_extraction._WEDGE_CASH` already omits it deliberately, so nothing in
@@ -900,23 +943,65 @@ deferring.
 - **Mystery Wedge CONFIRMED independently.** `PER LETTER $1,000` explains 8 of 14 against
   the best flat reading's 3 — the first count-varying evidence for a row previously settled
   from the published rule plus two prose closes. It now has arithmetic of its own.
-- **Wild Card LANDING ties on the DERIVATION alone, and the row stands anyway — on
-  evidence the gift tag does not have.** Flat $1,000 and $500/letter each explain 6 of 13,
-  and the earlier "derives exactly $500 at S33, S36 and S42" reading came from per-letter
-  division, which cannot see the flat fit. But the tie is partly an artifact — at count 2
-  the two hypotheses predict the same $1,000 — and, decisively, **the WC landing has SEVEN
-  structured S43 cells that state $500 outright.** Derivation and transcription are not the
-  same grade of evidence: a stated value settles what a residual can only suggest. The gift
-  tag has no such cells anywhere, which is the whole difference between these two rows and
-  the reason one is withdrawn and the other is not. Keeping `$500/letter` priced is
-  therefore consistent, not a double standard — but the derivation no longer corroborates
-  it, so the row rests on the notation alone and should say so.
+- **Wild Card LANDING tied on the derivation when this was written. `rand2` BROKE THE TIE,
+  and the row is now corroborated by arithmetic as well as notation.** The original note is
+  kept below for the record, because the correction matters more than the conclusion.
+
+  **CORRECTED 2026-09-28.** Two agents filed the tie itself as a contradiction, citing a
+  **count-3** landing at S34 and a **count-5** isolation at S40 — both counts at which flat
+  and per-letter diverge, which is exactly the evidence the row was said to lack. Re-running
+  the oracle over all eight runs: **`$500` PER LETTER explains 13 of 21, against the best
+  flat reading's 12**, and the per-season picture is far cleaner than that margin suggests:
+
+  | season | derived per-letter values |
+  |---|---|
+  | S33, S35, S36, S39, S41, S42 | **$500** — thirteen observations, six seasons, no exceptions |
+  | S25, S28, S29 | $0 — before the modern wedge; a different mechanic, not a conflict |
+  | S26 | −$100, S43 $1,000 — two unexplained outliers |
+
+  So the landing is `$500`/letter in the modern era on **derivation, per-season consistency
+  AND the seven structured S43 cells**, which is as well-evidenced as any row in this file.
+
+  *(Superseded reasoning, 2026-09-28 morning: "flat $1,000 and $500/letter each explain 6 of
+  13 … the derivation no longer corroborates it, so the row rests on the notation alone."
+  That was true of the data then in hand and wrong as a forecast — the tie was a sampling
+  artifact of too few high-count landings, not a real ambiguity. The lesson is the one the
+  gift-tag section already records: a tie at low counts is not evidence of a tie.)*
+
   This does **not** disturb the extra-consonant half of the Wild Card row (spend pays the
   space you are on), which is settled on ~25 self-contained prose closes and is a different
   mechanic from the landing.
 - `PRIZE/OTHER`, `JACKPOT`, `DOUBLE PLAY` and `TOP DOLLAR` remain undiscriminated — the
   first two tie at $0, and the last two are observed at a single letter count, so they
   cannot be tested at all yet.
+
+### A WON MYSTERY-WEDGE FLIP PAYS $10,000 **FLAT** — the rule that was simply missing **[SPEC]**
+
+**Filed as a `gap` by two agents independently, on different episodes, and SETTLED
+2026-09-28.** RULES.md gave the Mystery Wedge's FACE value as `$1,000 per letter` and said
+**nothing whatsoever** about what a won FLIP pays. That is not an ambiguity in a rule, it is
+an absent rule, and it decides the money on every flipped round.
+
+The oracle answers it without judgement, because the `$10,000` residual appears at **two
+different letter counts**:
+
+| letter count | residual |
+|---|---|
+| 1 | $10,000 ×2 |
+| 2 | $10,000 ×1 |
+
+A flat payment gives the same residual at every count, which is what is observed. Per letter
+would require $10,000 at count 1 and $20,000 at count 2 — or, reading the other way,
+$5,000/letter at count 2, which is not what the count-1 rounds show. **Flat $10,000 explains
+all three; no per-letter rate explains any two of them.**
+
+Independently corroborated by a THIRD route: an overlap agent and a shard agent extracted ep
+18070 separately and both closed it only with a flat $10,000 flip, against a twin-R (count 2)
+call — `$4,250 + the flip − $250 for three O's = the stated $14K`, with the standings closing
+at $15,000.
+
+**This is now safe to price**, and it is the first wedge value in this file settled by a
+count-varying derivation *before* any prose reading was attempted rather than after.
 
 **SECOND PASS (same day) — three more joined, and a CORRECTION to the ceiling.**
 
