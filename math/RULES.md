@@ -551,6 +551,38 @@ appear anywhere in the round" and reported the total reading ahead 29% to 7% —
 matching neither, which should have been read as the sweep measuring nothing. The
 wheel-space test works because it appeals to a fact from OUTSIDE the round.*
 
+### THE FLOOR DOES NOT REACH A PRIZE PUZZLE SOLVE **[SPEC]**
+
+**A Prize Puzzle solver is paid their calls plus the prize, and the $1,000 floor is NOT
+applied.** The prize IS the payment.
+
+This was filed as a contradiction **13 times by 6 independent extraction agents** — a solver
+who called no letters credited $0 cash rather than $1,000 — and it is confirmed here against
+the STANDINGS, which those agents never see. Of 16 post-S23 prize-puzzle solves where the
+solver earned less than the floor:
+
+| | n |
+|---|---|
+| floor NOT applied — the banked delta is exactly *calls + the stated prize worth* | **13** |
+| floor applied (delta = $1,000) | **0** |
+| neither (an unstated prize worth) | 3 |
+
+**The discriminating case is ep163394 (S42):** the solver's calls come to **$800** and the
+standings rise by **$8,585**, which is $800 + the stated $7,785 trip — not $1,000 + $7,785.
+A floor would have lifted the $800. Several other cases have $0 in calls, where "no floor" and
+"floor of zero" are indistinguishable; this one separates them.
+
+**Why it kept being reported as a contradiction:** the floor demonstrably DOES exist — an
+agent found one episode that tops a cash solve up to $1,000 *and* credits a prize solve $0, in
+the same show. So the rule is not "no floor in this era", it is "the floor is for CASH solves".
+Agents reading the S23+ row as unconditional were right to flag every prize-puzzle round they
+met.
+
+**Consequence for extraction:** do not expect $1,000 on a prize-puzzle solve and do not treat
+its absence as a defect. This also explains the `unnecessary house minimum` filings — the
+phrase appears where a solver already had cash, and an agent checking it against a floor that
+never applied found the arithmetic short.
+
 ### `$N (letters left behind)` IS NOT THIS FORM — AND NOT A CALL **[SPEC]**
 
 A round often closes with the solver's total and then the letters nobody ever called:
