@@ -1029,3 +1029,49 @@ tested `known_answers` and reported ZERO hits, *including on ep 66113, which dem
 two*. That field is added by `export_for_extraction.rounds_for` when it joins `answers.csv`
 and does not exist on a `structure.ndjson` round at all, so the check could never fire. A
 clean zero from a signal that CANNOT fire reads exactly like an absence of defects.
+
+## THE MONEY TARGET: 90% WAS NEVER REACHABLE — re-based 2026-09-28
+
+`rand2` came in at **55.6% money `exact` (74 of 133 rounds)** against a stated target of
+≥90%. Diagnosing all 59 non-exact rounds by cause shows the target was set without asking
+what is derivable at all.
+
+**The 7 `unreconciled` rounds are genuine arithmetic misses** — seven different players,
+each "calls total N, recap states M". These are the real defects and they are 5.3%.
+
+**The 52 `not_checked` rounds break down as:**
+
+| cause | rounds | derivable in principle? |
+|---|---|---|
+| a call carries a wedge whose cash value the recap never states | 37 | **partly** — see below |
+| `gapped` round, missing calls by definition | 9 | **never** — the calls are not in the source |
+| solve lifted to the house minimum | 1 | yes, once the floor marker is wired |
+| wheel fragment: the stated total covers BOTH halves (`carried_answer`) | 1 | **yes — a gate gap, not a data gap** |
+| no G7 note at all (no comparable stated total) | 4 | never — nothing to compare against |
+
+**The 37 blocked rounds, by the wedge that blocks them (unpriced calls):**
+
+| wedge | calls | status |
+|---|---|---|
+| NO WEDGE — a call the recap gave no figure for | 14 | only via a uniqueness resolver (never built) |
+| GIFT TAG | 10 | UNSETTLED, deliberately unpriced |
+| prize / trip tags (`$10K TEXAS`, `WYNDHAM`, `BOSTON`, `ALASKA`, `SS`, …) | 12 | UNSETTLED — a **7-vote** claim cluster contradicts the current row |
+| MYSTERY | 7 | **now largely settleable** — the flip is $10,000 flat as of today |
+| ½ CAR | 5 | thin, 2 observations |
+| TOP DOLLAR | 3 | varies by ROUND as well as era |
+| WC | 3 | settled at $500/letter from S33; these are out-of-era or spend-vs-landing |
+
+**So the ceiling, stated honestly:**
+
+- **9 gapped rounds (6.8%) can NEVER reconcile** — the source omits the calls. That alone
+  caps money `exact` at **93.2%**, so ≥90% left almost no margin for anything else.
+- Another ~4 rounds print no comparable total. Cap ≈ **90.2%** — i.e. 90% required
+  *everything else to be perfect*.
+- The 14 `NO WEDGE` calls need a uniqueness resolver that does not exist.
+
+**Re-based target: ~85% money `exact`, and it is gated on RULES work, not on extraction
+quality.** Getting there means settling the prize/trip row (7 votes waiting), the gift tag,
+and the ½ car — plus applying today's Mystery-flip verdict and wiring the `carried_answer`
+and house-minimum markers into G7. **None of that is an agent-accuracy problem**: the
+agents' arithmetic is right in 74 of 81 rounds G7 could examine (91.4%). The gap is rules we
+have not settled, which is the honest thing for the number to be measuring.
