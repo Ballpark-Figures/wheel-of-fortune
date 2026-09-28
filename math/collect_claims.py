@@ -34,6 +34,13 @@ import sys
 
 KINDS = ("contradiction", "gap", "source_defect")
 
+BASE = pathlib.Path(__file__).resolve().parent
+# Agents write claims beside their results, which live under `data/local/` and are GITIGNORED
+# as regenerable. Claims are NOT regenerable -- they are observations someone made once, and
+# leaving them there moves the leak rather than closing it (they would not survive a machine
+# switch). So the aggregate is promoted into committed storage.
+SHARED = BASE / "data" / "shared" / "claims.ndjson"
+
 
 # Field names, doc names and snake_case terms -- the stable part of a citation. Two agents
 # describing the same contradiction word it differently but cite the SAME identifiers.
@@ -109,6 +116,8 @@ def main():
     ap.add_argument("--kind", choices=KINDS, default=None)
     ap.add_argument("--min-votes", type=int, default=1,
                     help="only show claims with at least this many independent observations")
+    ap.add_argument("--no-promote", action="store_true",
+                    help="do NOT write the committed aggregate (data/shared/claims.ndjson)")
     args = ap.parse_args()
 
     claims, bad = load(args.runs)
@@ -121,6 +130,32 @@ def main():
         print("no claims filed in: %s" % ", ".join(args.runs))
         print("(agents write results/claims_<agent>.ndjson -- see EXTRACTION_SPEC.md)")
         return 0
+
+    # PROMOTE to committed storage, merging with whatever is already there and keyed so a
+    # re-run cannot duplicate a claim.
+    if not args.no_promote and claims:
+        SHARED.parent.mkdir(parents=True, exist_ok=True)
+        existing = {}
+        if SHARED.exists():
+            for line in SHARED.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    try:
+                        c = json.loads(line)
+                    except Exception:
+                        continue
+                    existing[(c.get("_run"), c.get("_agent"), c.get("episode_id"),
+                              c.get("round_label"), c.get("kind"))] = c
+        added = 0
+        for c in claims:
+            k = (c.get("_run"), c.get("_agent"), c.get("episode_id"),
+                 c.get("round_label"), c.get("kind"))
+            if k not in existing:
+                existing[k] = c
+                added += 1
+        SHARED.write_text("\n".join(json.dumps(v, ensure_ascii=False)
+                                    for v in existing.values()) + "\n", encoding="utf-8")
+        print("promoted -> %s  (%d total, %d new)\n"
+              % (SHARED.relative_to(BASE), len(existing), added))
 
     groups = collections.defaultdict(list)
     for c in claims:
