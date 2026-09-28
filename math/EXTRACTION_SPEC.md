@@ -342,11 +342,17 @@ deliberately more than the sum of its calls. 1,044 rounds, every era S10-S44.
 - Put the recap's figure in `stated_totals` as always (PLURAL — the field is a list; two
   places in this file used to write `stated_total` and agents asked which was right), and say
   in the round `note` that the house minimum applied.
-- *"unnecessary house minimum"* **tells you NOTHING about the arithmetic.** This file
-  used to say it meant the solver had already beaten the floor. Two agents refuted that
-  and the corpus agrees: both decidable cases have calls BELOW the floor, and the phrase
-  appears on both sides of it. It is the recapper's editorial comment on a solve he finds
-  pointless. Do not infer floor status from it — note the round and move on.
+- *"unnecessary house minimum"* marks a round where **the floor WAS applied** — so the
+  calls will NOT reconcile on their own, and the floor supplies the difference exactly as
+  in any ordinary house-minimum round.
+  **This line has now been wrong twice, in opposite directions.** It first said the phrase
+  meant the solver had already beaten the floor; that was refuted. It was then corrected to
+  "tells you NOTHING about the arithmetic", which was true of n=2 and became false at n=5:
+  **every decidable case has calls BELOW the floor and standings rising by exactly the
+  floor** (eps 149705, 166921, 128866, 148189, 150180 — five agents, five episodes). The
+  positive rule is now available and this file was the last place still denying it.
+  What remains genuinely unknown is why the recapper calls an applied floor "unnecessary" —
+  his wording, not the money. No gate depends on that.
 - **Not to be confused with** *"Consonants were worth the $1,300 minimum"*, which sets the
   speed-up RATE, belongs in `speed_up_rate`, and is not a top-up at all.
 
