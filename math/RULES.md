@@ -417,7 +417,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Million Dollar Wedge** | **NO per-letter cash** | 2 | S43 only, from the itemised notation |
 | **Wild Card** | **$500 PER LETTER** on the LANDING; the extra consonant separately pays **the space you are on when you spend it** | 7 + 2 + ~25 | **The extra-consonant half is now SETTLED (2026-09-27).** This row was already right and is now confirmed about 25 times over, S27-S43, from self-contained prose closes — see below. |
 | **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
-| **Free Play** | ~~acts as $500~~ | 2 vs 4 | **UNSETTLED, LEANING $0.** My own derivation splits ($0 at S28, $500 at S33) and an agent found **four S28/S33 rounds that close only if it paid NOTHING**, overshooting by $500–$1,500 with $500 applied. The earlier "$500" row rested on TWO rounds. Do not apply $500. |
+| **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
 | **Gift tag** | **$1,000** flat, not per letter | 2 | S19 and S23, both exact. NEW — the old table said a tag pays nothing per letter. |
 | **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
@@ -550,6 +550,31 @@ form should also be a total, and that analogy is what the 281-to-2 test rules ou
 appear anywhere in the round" and reported the total reading ahead 29% to 7% — with 64%
 matching neither, which should have been read as the sweep measuring nothing. The
 wheel-space test works because it appeals to a fact from OUTSIDE the round.*
+
+### FREE PLAY WAS NEVER UNSETTLED — the split is VOWEL vs CONSONANT **[SPEC]**
+
+This file recorded Free Play as *"UNSETTLED, LEANING $0 … Do not apply $500"* on a $0-vs-$500
+conflict. **The conflict was vowels being compared with consonants.** Deriving it where Free
+Play is the ONLY unpriced call:
+
+| season | letter kind | occurrences | per letter |
+|---|---|---|---|
+| S27 | **consonant** | **5** | **$500** |
+| S28 | vowel | 3 | $0 |
+| S33 | vowel | 2 | $0 |
+| S33 | vowel | 2 | $0 |
+
+**All four are multi-occurrence, so all four discriminate.** And it is the published rule —
+vowels free, consonants $500 apiece — which was looked up on the first day of this work and
+then not connected to a row being called unresolvable.
+
+Joined, and it holds: **94% pass (15 of 16)** on rounds carrying an unpriced Free Play call,
+against the gift tag's 52-57% which is why that one stays un-joined.
+
+*Four agents filed the bare contradiction; a fifth filed the vowel/consonant SPLIT. The split
+is what made it adjudicable, and it is the clearest case yet of the claims channel doing
+something a single reading could not: four observations established that the row was wrong, and
+one observation of the right shape said how.*
 
 ### THE FLOOR DOES NOT REACH A PRIZE PUZZLE SOLVE **[SPEC]**
 

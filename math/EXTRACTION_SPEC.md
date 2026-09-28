@@ -249,6 +249,17 @@ rounds are written this way (859 such cells), split evenly between S39-S44 and e
 this is not one author in one era. **Treat NO `value_form` as evidence about whether a
 call hit.** Only membership in the answer decides, which is what RULE 5 already requires.
 
+**A BARE FIGURE-FIRST CALL WITH NO COUNT WORD IS DECIDED PER ROUND, AND A GATE DOES IT.**
+`$900 D` where D occurs twice, with no `pair`/`trio` and no parenthesis: RULE 1's table does not
+cover it, and an agent correctly reported that the same shape resolves DIFFERENTLY in different
+rounds — `$900 D` (S37) is PER LETTER while `$1,700 P` (S41) is a TOTAL, each forced by its own
+round's arithmetic. So there is no fixed `value_form` for the shape.
+
+**Tag it as you read it and let G12 arbitrate.** The space-set oracle decides per round from the
+season's wheel values, and it independently reproduces both of those agent resolutions. If your
+reading contradicts the only admissible one, G12 will say so with the arithmetic — which is
+better than this file guessing a convention that does not exist.
+
 **Decide hit vs miss ONLY by membership in `known_answer`.** Money is never evidence.
 
 ### RULINGS THE EXTRACTION AGENTS ASKED FOR — read these, they are all real cases
