@@ -990,6 +990,54 @@ statements are:
 **Still unpriced** — pricing the wrong form is precisely a factor-of-`count` error, and the
 S34+ window is the priority era.
 
+### THE PRIZE / TRIP WEDGE DOES PAY PER-LETTER CASH FROM ~S29 — the 7-vote cluster was RIGHT **[SPEC]**
+
+**Adjudicated 2026-09-28** against 58 derivations (up from 40 once the prize-worth guard was
+lifted). Seven agent observations across three agents contradicted the row *"Prize / trip:
+the prize's own worth; no per-letter cash"*. **They are correct, and two seasons prove it
+internally by count-varying arithmetic — the strongest evidence shape available:**
+
+| season | observations | implies |
+|---|---|---|
+| **S29** | count-2 → $1,000 (×3), **count-4 → $2,000** | **$500 per letter** — the gap scales with the count |
+| **S36** | count-2 → $1,000, **count-3 → $1,500** | **$500 per letter** — same, independently |
+
+A flat payment cannot produce $1,000 at count 2 *and* $2,000 at count 4 in the same season.
+Two seasons, each self-proving, is not a low-count tie.
+
+**The early era genuinely is $0**, which is why the old row looked right for so long:
+S13 (count-2 ×2, count-3), S18, S21 (count-3 ×2), S22, S23, S25, S26 — **eleven
+discriminating observations, all $0**. So this is an ERA SPLIT, not a refutation:
+
+- **pre-S29: $0 per letter.** The prize is the whole payment.
+- **S29 onward: $500 per letter**, on top of the prize.
+
+**The large residuals are CONTAMINATION, not payments** — $8,000, $8,620, $9,833, $10,000
+and similar are prize worths the round never stated in a parseable form, so nothing could be
+subtracted. Read them as failed derivations, not as wedge values. This is the same hazard
+the prize-worth guard was built for, now visible instead of hidden.
+
+### THE JACKPOT'S `$500 PER LETTER` IS **NOT** SETTLED — it was marked SETTLED on 2 observations **[OPEN QUESTION]**
+
+An agent filed the Jackpot deriving **$0 on three-occurrence calls**, against a row marked
+SETTLED. Dating all 7 derivations shows the row was never entitled to that label:
+
+| season | observation | implies |
+|---|---|---|
+| S14 | count-3 → $0 | **$0 per letter** |
+| S18 | count-2 → $0 | **$0 per letter** |
+| S25 | count-2 → $1,000 (×2) | **$500 per letter** |
+| S28 | count-3 → $7,600 | contaminated — a prize worth, not a payment |
+
+**Two clean $0s and two clean $500s, separated in time.** The published rule ($500/consonant,
+pot from $5,000) is real, so the likeliest reading is that the row is right for the later part
+of the mechanic's 1996–2013 run and wrong for its early years — but **2 versus 2 does not
+establish where the boundary is**, and the agent's S18 case is not an outlier to be dismissed.
+
+**Downgraded from SETTLED to OPEN.** It stays priced at $500/letter for now because that is
+the published rule and no era is yet distinguishable, but the `since` field on its
+`_WEDGE_CASH` entry is a guess and should be treated as one.
+
 **So the honest verdict is that the tag is not derivable from what we have, and it is left
 unpriced.** `validate_extraction._WEDGE_CASH` already omits it deliberately, so nothing in
 the pipeline changes: a round whose only unpriced call is a gift tag does not reconcile and
