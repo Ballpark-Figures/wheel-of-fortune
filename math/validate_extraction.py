@@ -1690,8 +1690,15 @@ def main():
                      ("G12", "value_form matches the only reading the wheel admits")):
         p_, f_, n_ = counts[g + "_pass"], counts[g + "_FAIL"], counts[g + "_na"]
         tot = p_ + f_
-        print("  %s %-34s %d/%d pass  (%d%%)   n/a=%d"
-              % (g, label, p_, tot, 100 * p_ // max(tot, 1), n_))
+        # COVERAGE IS PRINTED INSIDE THE SAME PARENTHESES AS THE PASS RATE, deliberately,
+        # so the two cannot be separated when someone quotes this line. `G8 7/7 pass
+        # (100%) n/a=38` invites reporting "G8 100%" -- which is a claim about 7 rounds of
+        # 45 and reads as a claim about all of them. I did exactly that when summarising a
+        # run whose numbers looked good, having built `audit_gate_coverage.py` to prevent
+        # it. Making the honest format the ONLY format is worth more than remembering.
+        cov = 100.0 * tot / max(tot + n_, 1)
+        print("  %s %-34s %d/%d pass (%d%% of the %d%% it EXAMINES)   n/a=%d"
+              % (g, label, p_, tot, 100 * p_ // max(tot, 1), round(cov), n_))
     ords = {k[4:]: v for k, v in counts.items() if k.startswith("ord_")}
     if ords:
         print("\nordering certainty (rounds):")
