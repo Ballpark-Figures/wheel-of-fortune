@@ -182,6 +182,12 @@ def main():
                     help="only seasons >= this. The target set is roughly the last ten "
                          "seasons (S34+); older eras have settled but DIFFERENT rules "
                          "(DOUBLE PLAY is S13-only, the house floor was $500 pre-S23).")
+    ap.add_argument("--max-season", type=int, default=None,
+                    help="only seasons <= this. The counterpart to --min-season, and the "
+                         "way to sample the PRE-S34 era on its own: the user asked for "
+                         "progress and success rates tracked separately before and after "
+                         "S34, and every trial so far has been S34+, so the older 70%% of "
+                         "the corpus has never been measured under the current spec.")
     ap.add_argument("--overlap", type=int, default=0,
                     help="ALSO write shard_overlap.txt naming N episodes to be extracted a "
                          "SECOND time by a different agent. `compare_agents.py` needs "
@@ -222,6 +228,8 @@ def main():
         if args.require_penalty_box and not d["penalty_box"]:
             continue
         if args.min_season and (d.get("season") or 0) < args.min_season:
+            continue
+        if args.max_season and (d.get("season") or 0) > args.max_season:
             continue
         if args.standard_only and rp.episode_format(d["rounds"]) != "solo":
             continue
@@ -293,6 +301,7 @@ def main():
         {"count": len(written), "files": written,
          "require_penalty_box": args.require_penalty_box,
          "standard_only": args.standard_only, "min_season": args.min_season,
+         "max_season": args.max_season,
          "regular_only": args.regular, "complicated_only": args.complicated,
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "forced_episodes": sorted(forced_ids) or None,
