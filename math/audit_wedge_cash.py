@@ -48,12 +48,44 @@ def wedge_of(c):
     return key
 
 
+def _flat_or_per(by_n):
+    """FLAT or PER LETTER, scored by how many observations each best value explains.
+
+    Deliberately NOT all-or-nothing. Every gap here is a DERIVED residual and inherits
+    every assumption in its round, so one contaminated round would veto a rule that
+    twenty clean ones support. Each hypothesis is therefore fitted at its own best
+    value -- the flat amount, or the per-letter rate -- and scored by the count it
+    explains exactly; the verdict goes to whichever explains strictly more, and only
+    when the wedge was seen at two or more letter counts.
+    """
+    obs = [(n, g) for n in by_n for g in by_n[n]]
+    if len({n for n, _ in obs}) < 2:
+        return "cannot discriminate -- only one letter count observed"
+    flat_v, flat_hits = collections.Counter(g for _, g in obs).most_common(1)[0]
+    per = collections.Counter(g // n for n, g in obs if g % n == 0)
+    per_v, per_hits = per.most_common(1)[0] if per else (None, 0)
+    tot = len(obs)
+    if flat_hits == per_hits:
+        return ("both fit equally -- flat $%s and $%s/letter each explain %d of %d"
+                % (flat_v, per_v, flat_hits, tot))
+    if flat_hits > per_hits:
+        return ("FLAT $%d -- explains %d of %d; best per-letter ($%s) explains %d"
+                % (flat_v, flat_hits, tot, per_v, per_hits))
+    return ("PER LETTER $%d -- explains %d of %d; best flat ($%d) explains %d"
+            % (per_v, per_hits, tot, flat_v, flat_hits))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--raw", action="store_true",
+                    help="also print the RAW (count, gap) pairs and a flat-vs-per-letter "
+                         "verdict. The default output divides the gap by the letter count, "
+                         "which ASSUMES per-letter and so cannot test it.")
     args = ap.parse_args()
 
     derived = collections.defaultdict(list)     # wedge -> [(season, per_letter)]
+    raw = collections.defaultdict(list)         # wedge -> [(season, count, gap)]
     dropped = collections.Counter()
     for run in args.runs:
         run = pathlib.Path(run)
@@ -109,6 +141,12 @@ def main():
                     continue
                 n = V._num(c.get("count")) or 1
                 gap = stated - priced
+                # Recorded BEFORE the divisibility drop below, deliberately. A gap that
+                # does NOT divide by the letter count is evidence the wedge pays FLAT,
+                # so discarding it here would throw away the only rounds that can refute
+                # per-letter -- which is how a per-letter reading gets confirmed by a
+                # filter that admits nothing else.
+                raw[w].append((season, int(n), int(gap)))
                 if gap % n:
                     dropped["gap does not divide by the letter count"] += 1
                     continue
@@ -127,6 +165,27 @@ def main():
         for s in sorted(per_season, key=lambda x: int(x) if str(x).isdigit() else 0):
             print("     S%-3s %s" % (s, sorted(per_season[s])))
         print()
+    if args.raw:
+        print("=" * 74)
+        print("RAW (count, gap) pairs -- FLAT vs PER-LETTER\n")
+        print("A wedge paying a FLAT amount shows the SAME gap at every letter count.")
+        print("A wedge paying PER LETTER shows a gap PROPORTIONAL to the count.")
+        print("Only a wedge observed at TWO OR MORE counts can tell the two apart, and")
+        print("a single count is exactly the evidence the existing table was built on.\n")
+        for w in sorted(raw, key=lambda k: -len(raw[k])):
+            by_n = collections.defaultdict(list)
+            for _s, n_, g_ in raw[w]:
+                by_n[n_].append(g_)
+            counts = sorted(by_n)
+            print("%s  (n=%d, observed at counts %s)" % (
+                w, len(raw[w]), ", ".join(str(c) for c in counts)))
+            for n_ in counts:
+                gaps = collections.Counter(by_n[n_])
+                print("     count=%-2d  gaps: %s" % (
+                    n_, ", ".join("$%d x%d" % (g, c) for g, c in sorted(gaps.items()))))
+            print("     VERDICT: %s" % _flat_or_per(by_n))
+            print()
+        print("=" * 74)
     print("rounds dropped (each would have needed a guess):")
     for k, c in dropped.most_common():
         print("  %-46s %5d" % (k, c))

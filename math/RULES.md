@@ -419,7 +419,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
-| **Gift tag** | **$1,000** flat, not per letter | 2 | S19 and S23, both exact. NEW — the old table said a tag pays nothing per letter. |
+| **Gift tag** | **UNSETTLED between $1,000 flat and $1,000 per letter** — not priced, and rounds that need it stay `unreconciled` | 8 discriminating | **THE `$1,000 flat` VERDICT IS WITHDRAWN (2026-09-28).** It rested on two same-count rounds, which cannot tell flat from per-letter at all; nine agent observations contradicted it, and the corpus does not settle it either — see below. |
 | **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
@@ -855,6 +855,68 @@ three failures (+$400, -$500, +$50) point in inconsistent directions, so at leas
 something other than the tag. **The +$50 in particular cannot be a gift-tag error.** These
 are now VISIBLE failures rather than rounds hidden inside n/a, which is the trade this whole
 join is making.
+
+### THE GIFT TAG: `$1,000 FLAT` IS WITHDRAWN, AND THE CORPUS DOES NOT REPLACE IT **[OPEN QUESTION]**
+
+**Adjudicated 2026-09-28 against nine independent agent observations** (four agents —
+charlie, delta, echo, foxtrot; four rated `certain`), every one of them saying the same
+thing: a two-occurrence gift-tag call leaves a **$2,000** residual, which `$1,000 flat`
+cannot produce.
+
+**The A/B above could never have caught this, and the reason is the point.** It tested
+`$1,000 flat` against `$0` and `not priced` — three hypotheses that all assume the tag's
+payment does not depend on the letter count. It never tested `$1,000 per letter`, so a
+per-letter tag would have shown up as `$1,000 flat` winning, exactly as it did. Likewise
+the table's `n=2` provenance: **both founding rounds were single-letter calls**, and one
+letter cannot distinguish `$X flat` from `$X per letter` by construction.
+
+`audit_wedge_cash.py --raw` now reports the raw `(count, gap)` pairs instead of dividing
+the gap by the count, because dividing ASSUMES the per-letter reading it is meant to test.
+Over all seven runs the gift tag has **8 discriminating observations at three counts**:
+
+| letter count | residual gaps observed |
+|---|---|
+| 1 | $1,000 ×3, $1,300 ×1, $2,500 ×1 |
+| 2 | $2,000 ×1 |
+| 3 | $1,000 ×1, $2,500 ×1 |
+
+**Flat $1,000 explains 4 of 8. Per-letter $1,000 explains 4 of 8. It is a dead tie**, and
+the two readings disagree on different rounds: the count-2 `$2,000` is per-letter only, the
+count-3 `$1,000` is flat only. $1,300 and $2,500 fit neither at any count.
+
+**So the honest verdict is that the tag is not derivable from what we have, and it is left
+unpriced.** `validate_extraction._WEDGE_CASH` already omits it deliberately, so nothing in
+the pipeline changes: a round whose only unpriced call is a gift tag does not reconcile and
+is reported `unreconciled` rather than `exact`. That is the correct outcome — **the failure
+this adjudication actually repairs is a RULES.md row asserting a settled value the data
+never supported**, which is worse than an honest gap because a reader would have trusted it.
+
+**Scope: the tag ENDED between S40 and S41**, so it cannot touch S41+. It does fall inside
+the S34+ priority window for S34–S40, which is why this was worth settling rather than
+deferring.
+
+**The same `--raw` pass re-examined every other wedge, and two more rows move:**
+
+- **Mystery Wedge CONFIRMED independently.** `PER LETTER $1,000` explains 8 of 14 against
+  the best flat reading's 3 — the first count-varying evidence for a row previously settled
+  from the published rule plus two prose closes. It now has arithmetic of its own.
+- **Wild Card LANDING ties on the DERIVATION alone, and the row stands anyway — on
+  evidence the gift tag does not have.** Flat $1,000 and $500/letter each explain 6 of 13,
+  and the earlier "derives exactly $500 at S33, S36 and S42" reading came from per-letter
+  division, which cannot see the flat fit. But the tie is partly an artifact — at count 2
+  the two hypotheses predict the same $1,000 — and, decisively, **the WC landing has SEVEN
+  structured S43 cells that state $500 outright.** Derivation and transcription are not the
+  same grade of evidence: a stated value settles what a residual can only suggest. The gift
+  tag has no such cells anywhere, which is the whole difference between these two rows and
+  the reason one is withdrawn and the other is not. Keeping `$500/letter` priced is
+  therefore consistent, not a double standard — but the derivation no longer corroborates
+  it, so the row rests on the notation alone and should say so.
+  This does **not** disturb the extra-consonant half of the Wild Card row (spend pays the
+  space you are on), which is settled on ~25 self-contained prose closes and is a different
+  mechanic from the landing.
+- `PRIZE/OTHER`, `JACKPOT`, `DOUBLE PLAY` and `TOP DOLLAR` remain undiscriminated — the
+  first two tie at $0, and the last two are observed at a single letter count, so they
+  cannot be tested at all yet.
 
 **SECOND PASS (same day) — three more joined, and a CORRECTION to the ceiling.**
 
