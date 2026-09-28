@@ -575,8 +575,19 @@ _WEDGE_CASH = {
     # NB a MISS while aboard the Express is a BANKRUPT, not a lost turn -- see below.
     "EXPRESS":       (1000, "per_letter", None),
     "WC":            (500,  "per_letter", 33),
-    # FLAT -- the tag is worth $1,000 once, not per letter. Confirmed S19 and S23, exact.
-    "GIFT TAG":      (1000, "flat",       19),
+    # GIFT TAG is DELIBERATELY ABSENT. It was joined as flat $1,000 on two S19/S23 rounds,
+    # both single-occurrence -- which cannot tell flat from per-letter at all. Five agents
+    # then filed contradictions, and adjudicating them leaves the value unsettled:
+    #   * four independent MULTI-occurrence cases give exactly $1,000/letter
+    #     ($2,000 over 2, $2,000 over 2, $3,000 over 3, $3,000 over 3)
+    #   * one gives $833/letter, which is not a wheel space, so that gap is contaminated
+    #   * one filed as "$3,000 over a single letter" has TWO unpriced calls in the round
+    #     (a trip wedge AND the tag), so it does not discriminate -- checking it is what
+    #     stopped me flipping the conclusion the wrong way
+    # A/B over every round containing a tag: flat passes 52%, per-letter 57%, and BOTH fail
+    # about 45%. Neither reading explains most rounds, so joining either is asserting a value
+    # the evidence does not support. Those rounds now stay n/a -- coverage lost, correctness
+    # kept, which is the trade this table exists to make.
     # The MILLION DOLLAR WEDGE awards the million-dollar TOKEN, not cash, so it pays
     # nothing per letter -- a mechanical consequence, not just a measurement, and
     # `audit_wedge_cash.py` derives exactly $0 at S30, S34 and S35. (Listed as safe in the
