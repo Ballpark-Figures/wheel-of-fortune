@@ -718,8 +718,31 @@ uncertainty reaches the extraction: the gate needs to know only THAT a floor app
 
 **Do not confuse it with the SPEED-UP RATE FLOOR**, which is a different quantity and is
 written differently: *"Consonants were worth the $1,300 minimum"* sets the per-consonant
-rate when the final spin lands low ($1,300 S17-S28, $2,000 S29-S34, $1,500 S35-S44). That
-one is already priced through `speed_up_rate` and must never be read as a solve top-up.
+rate when the final spin lands low. That one is already priced through `speed_up_rate` and
+must never be read as a solve top-up.
+
+> **CORRECTION 2026-09-28 — the `$2,000 S29-S34` figure was WRONG and is withdrawn.**
+> This line read "$1,300 S17-S28, **$2,000 S29-S34**, $1,500 S35-S44". Five independent
+> observations across four agents contradicted the middle figure (S29 ×2, S31, S32, S34,
+> all at $1,500), and tabulating every `speed_up_rate` the corpus has ever stated settles
+> it: **`$2,000` does not occur ANYWHERE in S29-S34. Not once.** The observed minimum in
+> that window is **$1,300**, and $1,500 is the modal value.
+>
+> The same table shows the real structure, which is a rule rather than a set of era
+> constants: **from S17 the rate is the final spin PLUS $1,000** — every observed value
+> falls in $1,300-$1,900, i.e. a $300-$900 spin plus the bonus — while **before S17 it is
+> the raw spin**, $200-$900 with no bonus at all. The boundary is sharp: S16's values are
+> $300-$900, S17's are $1,350-$1,900.
+>
+> So there is no era-varying "floor" to carry. There is one rule with an S17 boundary, and
+> the minimum in any era is whatever that era's lowest spin was. **Anything above $1,900 in
+> a `speed_up_rate` field is a parse error, not a rate** — the `$5,000` and `$6,000` values
+> scattered through the table are almost certainly bonus-round figures captured by the
+> wrong field, and are worth a separate look.
+>
+> **How the wrong number survived:** it was recorded from a handful of S29-S34 episodes
+> that happened to state high rates, and nothing ever tabulated the field it described. The
+> corpus has carried the disproof the whole time in a column no one grouped by.
 
 
 ### AN UNNAMED $3,000 BONUS, OBSERVED BUT NOT CONFIRMED **[OBSERVATION, NOT [SPEC]]**
