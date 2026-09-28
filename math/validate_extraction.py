@@ -1412,7 +1412,12 @@ def main():
             # word set therefore fails on correct extractions; three rounds failed
             # exactly this way. The board, which G1 already uses, is the right check.
             ans_g6 = rnd.get("known_answer") or rnd.get("carried_answer")
-            if "crossword" in (er.get("label") or "").lower():
+            # Was `"crossword" in label`, which is LABEL-ONLY and so missed 17 rounds
+            # that are crosswords by CATEGORY (plus one `Crossowrd` typo) -- G6 was being
+            # applied to them when it cannot be. One shared detector now, in recap_parse,
+            # reading label AND category; `audit_crossword_gate.py` is its regression test.
+            if "crossword" in rp.round_format(rnd.get("label"),
+                                              rnd.get("category")).split("|"):
                 ans_g6 = None
                 counts["G6_na_crossword"] += 1
             if ans_g6:

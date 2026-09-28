@@ -825,3 +825,61 @@ def episode_format(rounds):
     if amp >= 2 or plural >= 2 or (amp >= 1 and amp + plural >= 2):
         return "team"
     return "solo"
+
+# ---------------------------------------------------------------------------
+# ROUND FORMAT -- orthogonal to `type`, and computed ONCE.
+#
+# `type` is only ever wheel / speed_up / toss_up / bonus / puzzler, so Crossword, Jackpot,
+# Mystery, Prize Puzzle and Express rounds are ALL `wheel` and the format survives only
+# inside the label and category strings. Three places re-detect crossword from those
+# strings and THE COPIES DISAGREE:
+#
+#   export_for_extraction.py  label + category
+#   validate_extraction.py    label ONLY  <- so G6's crossword n/a is marked on the wrong
+#                                            rounds, roughly 17 of them
+#   audit_crossword_gate.py   label or a `^CROSSWORD` category, and its own comment
+#                             records the divergence: 782 rounds against 765
+#
+# One field ends that. It is a SET, pipe-joined, not a scalar, because the recapper
+# genuinely combines formats: `Mystery/Crossword Round`, `Crossword/Mystery Round`,
+# `XL PP/Express Round`.
+_FORMAT_TOKENS = (
+    ("crossword",    r"crossw?ord|crossowrd"),      # `Crossowrd` is a real recap typo
+    ("mystery",      r"mystery|mytsery"),           # so is `Mytsery`
+    ("jackpot",      r"jackpot"),
+    ("express",      r"express"),
+    ("prize_puzzle", r"prize puzzle|\bPP\b"),
+    ("big_money",    r"big money|\bBM\b"),
+    ("cashpot",      r"cashpot"),
+    ("xl",           r"\bXL\b"),
+    ("triple",       r"triple"),
+    ("frenzy",       r"fortune frenzy|frenzy"),
+    ("tiebreaker",   r"tiebreak(?:ing|er)?"),
+)
+
+
+def round_format(label, category=None):
+    """The format SET for a round, as a sorted pipe-joined string ("" for a plain round).
+
+    Reads label AND category, because a Crossword round is sometimes only identifiable
+    from the category (`^CROSSWORD`) -- which is the exact discrepancy between the three
+    detectors this replaces.
+    """
+    hay = "%s %s" % (label or "", category or "")
+    found = [name for name, rx in _FORMAT_TOKENS if re.search(rx, hay, re.I)]
+    return "|".join(sorted(found))
+
+
+# A round's STAKE, when the label names it: `$1K Toss-Up` -> 1000, `$100K Bonus Round`
+# -> 100000. Deterministic, and it is where 89% of toss-up money lives.
+_STAKE_RE = re.compile(r"\$([\d,]+)\s*([KM]?)", re.I)
+
+
+def round_stake(label):
+    """The dollar figure named in the label, or None."""
+    m = _STAKE_RE.search(label or "")
+    if not m:
+        return None
+    n = int(m.group(1).replace(",", ""))
+    mult = {"K": 1000, "M": 1000000}.get(m.group(2).upper(), 1)
+    return n * mult

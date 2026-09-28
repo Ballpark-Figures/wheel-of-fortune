@@ -89,6 +89,15 @@ def structure(post):
         rounds.append({
             "label": r["label"],
             "type": r["type"],
+            # FORMAT, orthogonal to type: Crossword / Jackpot / Mystery / Prize Puzzle /
+            # Express rounds are all `type: wheel`, so without this the format survives
+            # only inside the label and category strings and every consumer re-detects it
+            # by regex. Three such copies existed and disagreed by 17 rounds. Persisted as
+            # a pipe-joined SET because the recapper combines formats (`Mystery/Crossword`).
+            "format": rp.round_format(r["label"], r["category"]),
+            # Deterministic from the label, and it is where 89% of toss-up money lives
+            # (`$1K Toss-Up` -> 1000). None when the label names no figure.
+            "stake": rp.round_stake(r["label"]),
             "category": r["category"],
             "boards": boards,
             "body": r["body"],

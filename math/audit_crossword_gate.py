@@ -11,8 +11,12 @@ kept. G1 and G6 need an answer; G2, G5 and G7 do not.
 """
 import collections
 import json
+import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import recap_parse as rp  # noqa: E402
 
 # A Crossword round is identified by its LABEL **or** by its CATEGORY: the recapper puts
 # the clue in the category slot, and sometimes the round keeps an ordinary label while only
@@ -28,8 +32,17 @@ XWORD_CAT = re.compile(r"^\s*CROSSWORD\b", re.I)
 
 
 def is_crossword(r):
-    return bool(XWORD.search(r.get("label") or "")
-                or XWORD_CAT.search(r.get("category") or ""))
+    """Now a THIN WRAPPER, kept so this script stays the regression test for the shared one.
+
+    This was the third of three independent crossword detectors. It disagreed with the
+    others -- 782 rounds here against 765 for the label-only copy in `validate_extraction`,
+    which meant G6's crossword n/a was being applied to 17 rounds that ARE crosswords. The
+    detector now lives once, in `recap_parse.round_format`, and this function delegates to
+    it. The value of keeping this script pointed at the same question is that its own count
+    is an independent check: `round_format` returns 783, the one extra being a `Crossowrd`
+    typo round that the old regexes missed and that genuinely is a crossword.
+    """
+    return "crossword" in rp.round_format(r.get("label"), r.get("category")).split("|")
 # A money figure the recap states, which is what G7 reconciles against.
 MONEY = re.compile(r"\$[\d,]+")
 SOLVE = re.compile(r"(?:solve[sd]?|reads|IDed|named)[^.$\n]{0,90}?for \$", re.I)

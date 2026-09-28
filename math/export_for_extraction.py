@@ -35,7 +35,8 @@ ANSWERS = BASE / "data" / "shared" / "answers.csv"
 
 
 NULLC = re.compile(r"NULL\s*CYCLE|NULL\s*CUT", re.I)
-CROSS = re.compile(r"crossword", re.I)
+# CROSS retired -- `recap_parse.round_format` is the ONE detector now. Three copies of
+# this regex existed and disagreed by 17 rounds; see that function.
 PUZ = re.compile(r"puzzler", re.I)
 
 
@@ -65,7 +66,7 @@ def has_complication(d):
             continue
         if NULLC.search(r["body"] or ""):
             return True
-        if CROSS.search((r["label"] or "") + (r["category"] or "")):
+        if "crossword" in rp.round_format(r["label"], r["category"]).split("|"):
             return True
         if PUZ.search(r["category"] or ""):
             return True
