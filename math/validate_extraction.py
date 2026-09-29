@@ -578,7 +578,11 @@ _WEDGE_CASH = {
     # 100% of S41-S43 episodes, so this is the most valuable row in the table.
     # NB a MISS while aboard the Express is a BANKRUPT, not a lost turn -- see below.
     "EXPRESS":       (1000, "per_letter", None),
-    "WC":            (500,  "per_letter", 33),
+    # $500/letter on the LANDING from S33, and $0 BEFORE it -- the early Wild Card is a
+    # different mechanic, a token collected rather than a cash space. `audit_wedge_cash`
+    # derives exactly $0 at S25, S28 (twice) and S29, four observations with no exception,
+    # against $500 at S33 onward. The fourth element is that earlier-era value.
+    "WC":            (500,  "per_letter", 33, 0),
     # GIFT TAG is DELIBERATELY ABSENT. It was joined as flat $1,000 on two S19/S23 rounds,
     # both single-occurrence -- which cannot tell flat from per-letter at all. Five agents
     # then filed contradictions, and adjudicating them leaves the value unsettled:
@@ -684,9 +688,17 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
         # Using this rule needs the flip outcome per CALL, which is a spec change asking
         # agents to emit it -- not a pricing change in this function.
         return None, False
-    amount, mode, since = _WEDGE_CASH[key]
+    entry = _WEDGE_CASH[key]
+    amount, mode, since = entry[0], entry[1], entry[2]
+    before = entry[3] if len(entry) > 3 else None
     if since is not None and (season is None or season < since):
-        return None, False
+        # An EARLIER-ERA value, where one is established. Without this a wedge whose
+        # modern value is known is unpriceable in every prior season, even when the older
+        # era is separately settled -- which left 12 Wild Card rounds at S27-S32 blocked
+        # while this file's own per-season derivation showed $0 at S25, S28 twice and S29.
+        if before is None or season is None:
+            return None, False
+        amount = before
     if mode == "per_letter":
         n = count if isinstance(count, int) and count > 0 else 1
         return amount * n, True
