@@ -518,22 +518,58 @@ So there is a second field. **It is NOT `value` and must never be put there.**
 ```json
 {"letter": "C", "wedge": "TD", "value": null,
  "value_derived": 3500,
- "derivation": "stated solve $6,150; priced calls $650 R + 2x$500 S + $1,000 N = $2,650; vowels -$250; residual $3,750 over 1 C... "}
+ "derivation": "stated solve $6,150; priced calls $650 R + 2x$500 S + $1,000 N = $2,650; vowels -$500; residual $3,500 over 1 C, a real S39 space"}
 ```
 
-**THE FOUR CONDITIONS. All of them, or leave it null:**
+**`value_derived` IS THE TOTAL FOR THE CALL, never a per-letter rate.** It is the residual
+itself: what that call contributed to the player's money, all occurrences together. So a
+three-occurrence call at a $500 space carries `1500`, not `500`. (This is why it needs no
+`value_form` — there is nothing to interpret, because you solved for it rather than
+transcribing it.) **The first version of this section left that unstated and its own
+example contradicted itself**, pairing `value_derived: 3500` with a derivation ending
+`residual $3,750 over 1 C`; the first agent to use the field asked outright, used the
+total, and was right.
 
-1. **The round states a total** you can reconcile against — a `solve`, `lost` or `round`
-   figure for that player. No figure, no derivation.
-2. **Exactly ONE call is unpriced.** Two unknowns and one equation is not a derivation, it
-   is a guess with arithmetic attached, and it is the single most common way a wrong value
-   gets adopted here. If two calls are unpriced, BOTH stay null.
-3. **The result is admissible** — it must be a real cash space for that season, or a
-   documented flat wedge worth. A residual of $833/letter is not a wedge value, it is a
-   sign the round is contaminated. If it lands on nothing real, leave it null and say so.
+**THE CONDITIONS. All of them, or leave it null:**
+
+1. **The round states a figure you can reconcile against** — a `solve`, `lost` or `round`
+   figure for that player. **NOT `at_risk` and NOT `checkpoint`.**
+   An agent argued for admitting `at_risk`, reasonably: unlike a mid-round `checkpoint` it
+   is money that existed and was forfeited when somebody else solved, so it looks like it
+   should equal the calls. **Measured, it does not** — admitting it moved rounds out of
+   `exact` and into `unreconciled` in every trial, with `not_checked` unchanged. Those
+   figures are quoted at a moment, not summed over the round. So a round whose only figure
+   is `at_risk` cannot host a derivation, which costs real coverage and is still correct.
+2. **Exactly ONE UNKNOWN remains — count unknowns, not calls.** Two unknowns and one
+   equation is not a derivation, it is a guess with arithmetic attached, and it is the
+   commonest way a wrong value gets adopted here. But note what that does and does not
+   exclude:
+   - **The same wedge hit TWICE in one round is ONE unknown.** Three Top Dollar letters
+     across two calls give `3 x TD = residual`, which solves. Derive both calls.
+   - **A call priced by a SETTLED RULE is not an unknown.** A round holding an Express run
+     (a joined rule) plus one Top Dollar has one unknown, not two. **You must NAME the
+     dependency in the derivation** — "Express landing priced at $1,000/consonant per the
+     joined rule" — so that if the rule later moves, every derivation resting on it can be
+     found. A derivation that leans on an UNSETTLED value is not a derivation; leave it.
+3. **The result is admissible.** It must be a real cash space for that season, a documented
+   flat wedge worth, **or the PLATE-ON-A-SPACE decomposition** — a documented plate worth
+   plus `count x` a real space, which is the settled form for the gift tag, the ½-car
+   plate and the `$10K` wedge. Record the call's TOTAL in `value_derived` and spell the
+   decomposition out in the derivation. A residual landing on none of these ($833/letter,
+   say) means the round is contaminated, usually by a folded prize worth: leave it null.
 4. **`derivation` is REQUIRED and must show the arithmetic**: the stated figure, the priced
    calls, the vowel charges, the residual and the count. A `value_derived` without a
    checkable derivation is rejected outright.
+5. **SAY SO IF THE RESIDUAL EQUALS THE ERA'S HOUSE FLOOR.** A residual of exactly $1,000 at
+   S23+ is ambiguous between a real wedge payment and a floor top-up, and the two are
+   indistinguishable from the arithmetic alone. Derive it only when something else settles
+   which it is — a prize taken (the floor does not reach a prize solve), or the prose
+   naming the minimum — and put that reason in the derivation.
+
+**SEVERAL PLAYERS MAY EACH HAVE A DERIVATION IN ONE ROUND.** The one-unknown rule is PER
+PLAYER, because each player's figure is its own equation. A round where two contestants
+each have one unpriced call and their own stated total yields two derivations, and that is
+correct rather than a violation.
 
 **IT IS RECORDED DIFFERENTLY, ON PURPOSE.** A derived round is reported `money_status:
 derived`, never `exact` — because the round reconciles BY CONSTRUCTION once you have solved

@@ -903,11 +903,24 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
                              "the spec requires the arithmetic" %
                              (c.get("letter"), c.get("value_derived")))
                 return False
-        if len(derived_calls) > 1:
-            notes.append("G7 FAIL: %d calls carry value_derived, but a derivation needs "
-                         "exactly ONE unknown -- two unknowns and one equation is a guess"
-                         % len(derived_calls))
-            return False
+        # The one-unknown rule is PER PLAYER, because each player's stated figure is its
+        # own equation. A first version rejected any round with two derived calls, which
+        # would have failed ep 72078 -- two contestants, each with one unpriced call and
+        # each with their own stated total. Caught by the first agent to use the field.
+        #
+        # Two derived calls for the SAME player are still a violation UNLESS they are the
+        # same wedge: three Top Dollar letters across two calls give `3 x TD = residual`,
+        # which is one unknown and solves. That shape recurs, because TD is a space a
+        # contestant can land on twice in one run.
+        _by_player = collections.defaultdict(list)
+        for c in derived_calls:
+            _by_player[str(c.get("player") or "")].append(c)
+        for who, cs in _by_player.items():
+            if len(cs) > 1 and len({normalize_wedge(c.get("wedge")) or
+                                    (c.get("wedge") or "").upper() for c in cs}) > 1:
+                notes.append("G7 FAIL: %s has %d derived calls on DIFFERENT wedges, which "
+                             "is %d unknowns against one equation" % (who, len(cs), len(cs)))
+                return False
     stated = extracted.get("stated_totals")
     if not stated:
         return None
@@ -968,17 +981,36 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     # rate, so pricing every call at the rate discards the wheel half -- which is what
     # most of the first batch's G7 failures turned out to be, not money problems.
     rate = _num(extracted.get("speed_up_rate"))
+    # PRICEABILITY IS PER PLAYER, because the comparison below is per player.
+    #
+    # This was a single round-wide flag, so ONE contestant's unpriceable wedge voided
+    # every other contestant's money in the round -- including players whose figures
+    # reconcile exactly. It showed up the moment derivations arrived: six rounds where an
+    # agent had correctly derived one player's missing value came back `not_checked`
+    # because a DIFFERENT player held an unpriced wedge.
+    #
+    # A player whose own calls are all priced is still checkable, so only the blocked
+    # players are skipped. The round is n/a only when NOBODY is checkable.
     by_player = collections.defaultdict(int)
-    computable = True
+    blocked = set()
     for c in extracted.get("calls") or []:
         amt, ok = _call_money(c, rate, season, rnd.get("prose"))
-        computable &= ok
-        if c.get("player"):
-            by_player[str(c["player"])] += amt
-    if not computable:
-        notes.append("G7 n/a: a call carries a wedge whose cash value the recap "
-                     "never states, so the round is not reconcilable")
-        return None
+        who = str(c["player"]) if c.get("player") else None
+        if not ok:
+            # An unpriced call with no named player could belong to anyone, so it blocks
+            # the whole round -- attributing it to nobody would silently under-count
+            # somebody's money.
+            if who is None:
+                notes.append("G7 n/a: an unpriced call names no player, so it cannot be "
+                             "attributed and the whole round is unreconcilable")
+                return None
+            blocked.add(who)
+        elif who:
+            by_player[who] += amt
+    if blocked:
+        notes.append("G7 note: %s carr%s a wedge whose cash value the recap never states, "
+                     "so only that player is skipped"
+                     % (", ".join(sorted(blocked)), "ies" if len(blocked) == 1 else "y"))
     # SEVERAL figures can describe ONE player's round, and they PARTITION the money
     # rather than each describing all of it: a player loses part to a Bankrupt and then
     # solves for the rest, so `lost 800` + `solve 5100` = the 5900 their calls total.
@@ -1000,6 +1032,14 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         who, amount = entry.get("player"), entry.get("amount")
         if who is None or not isinstance(amount, (int, float)):
             continue
+        # `at_risk` was admitted here on 2026-09-29 and REVERTED after measurement. The
+        # argument for it was good -- an at_risk figure is money that existed and was
+        # forfeited when somebody else solved, so unlike a mid-round `checkpoint` it
+        # describes the WHOLE round and ought to equal the calls. It does not: admitting
+        # it moved rounds out of `exact` and into `unreconciled` in EVERY run (final5 57.4
+        # to 56.6, rand1 64.6 to 63.8, rand2 60.2 to 59.4, pre34 48.6 to 47.7, xword 69.5
+        # to 68.3) with `not_checked` unchanged, so the figures genuinely do not reconcile.
+        # The comment below was right and the reasoning that looked better was wrong.
         if entry.get("kind") in ("at_risk", "checkpoint"):
             # Both are PARTIAL and neither can be checked against the whole round.
             # `at_risk` is money forfeited when somebody else solved; `checkpoint` is a
@@ -1011,6 +1051,13 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
             # a player who then solved and KEPT it -- and both warned this would happen.
             continue
         groups[str(who)].append(entry)
+    # Nobody left to check once the blocked players are removed: that is n/a, not a pass.
+    # Without this a round where EVERY figure belongs to a blocked player would return
+    # True having compared nothing, which is the worst possible answer -- a silent pass.
+    if groups and all(str(w) in blocked for w in groups):
+        notes.append("G7 n/a: every player with a stated figure carries an unpriced "
+                     "wedge, so nothing in this round can be reconciled")
+        return None
     ok = True
     for who, entries in groups.items():
         kinds = [e.get("kind") for e in entries]
@@ -1047,6 +1094,8 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # Conclusion: the fold splits by FIGURE KIND, not by era, and a round figure that
         # folds says so in its own prose (an explicit parenthetical). Until that marking is
         # parsed, leaving round figures alone is the accurate choice.
+        if str(who) in blocked:
+            continue
         got = by_player.get(str(who))
         if got is None:
             continue
