@@ -37,6 +37,26 @@ import validate_extraction as V  # noqa: E402
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "ordering", "verification", "money_status", "seq", "player", "player_as_written",
         "letter", "value",
+        # WHAT THE CALL ACTUALLY CONTRIBUTED, and where that came from.
+        #
+        # `value` is the TRANSCRIBED figure and is null whenever the recap wrote none --
+        # 1,851 of 5,350 scoring hits, a third of them. But the pipeline KNOWS most of
+        # those: 1,056 are speed-up calls priced by the round's rate, and hundreds more
+        # carry a wedge whose value is settled (Wild Card $500/letter, Mystery face
+        # $1,000, Express $1,000, MDW $0, Free Play $500 a consonant). All of that lived
+        # only INSIDE the validator and never reached this file -- so anything reading
+        # `calls.csv` saw a blank where the money was known, and the pipeline was
+        # effectively deciding what the analysis was allowed to see.
+        #
+        # `value_applied` is the number the money check actually used. `value_source`
+        # says which authority supplied it, so a consumer can hold its own bar:
+        #   stated     -- transcribed from the recap (the strongest)
+        #   rate       -- the round's speed-up per-consonant figure
+        #   wedge      -- a settled value from the RULES join
+        #   derived    -- solved from the round's stated total (spec RULE 2b)
+        #   free       -- structurally zero (a free vowel, a token that pays nothing)
+        #   unknown    -- genuinely not available; `value_applied` is blank
+        "value_applied", "value_source",
         "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
         "spun", "landed_on", "speed_up_rate", "penalty_waived", "inferred",
         "answer", "url"]
@@ -312,6 +332,41 @@ def round_multipliers(prose):
     return found
 
 
+def applied_value(c, er, rnd, season=None):
+    """(the money this call contributed, which authority supplied it).
+
+    ONE function, called from the row builder, so `calls.csv` reports exactly what the
+    money check used. Before this the two could differ silently: the file showed the
+    transcribed figure while `_g7` priced the call from the wedge join or the speed-up
+    rate, so a consumer reading the file saw a blank where the pipeline knew the number.
+
+    Order matters and mirrors `_call_money`: a transcribed figure beats everything, then a
+    derivation, then the wedge join, then the round's rate.
+    """
+    rate = V._num(er.get("speed_up_rate"))
+    # THE AMOUNT COMES FROM THE VALIDATOR, always. A first version reimplemented the
+    # pricing here and immediately drifted: it returned `unknown` for a bought vowel,
+    # which `_call_money` has always priced at -$250 (or $0 under Free Play), so 2,429
+    # calls looked unvalued when the pipeline knew them exactly. One source of truth.
+    amt, ok = V._call_money(c, rate, season, rnd.get("prose"))
+    if not ok:
+        return "", "unknown"
+    # Only the SOURCE is decided here, and it mirrors `_call_money`'s own precedence.
+    if c.get("value") is not None:
+        return amt, "stated"
+    if c.get("value_derived") is not None:
+        return amt, "derived"
+    _, wedge_ok = V.wedge_cash(c.get("wedge"), c.get("count"), season,
+                               rnd.get("prose"), c.get("letter"))
+    if wedge_ok:
+        return amt, "wedge"
+    if rate and c.get("outcome") == "hit" and not (c.get("wedge") or "").strip():
+        return amt, "rate"
+    # Everything left is structural: a bought vowel's $250, a vowel miss, and every
+    # outcome that scores nothing in any era.
+    return amt, "rule"
+
+
 def money_status(rnd, er, season=None):
     """How much do we trust this round's MONEY -- a separate question from its letters.
 
@@ -413,6 +468,7 @@ def main():
                     inf = c.get("inferred") or []
                     if not isinstance(inf, list):
                         inf = [inf]
+                    _applied = applied_value(c, er, rnd, t.get("season"))
                     rows.append({
                         "air_date": t.get("air_date") or "",
                         "season": t.get("season") or "",
@@ -428,6 +484,8 @@ def main():
                         "player_as_written": c.get("player") or "",
                         "letter": c.get("letter") or "",
                         "value": "" if c.get("value") is None else c["value"],
+                        "value_applied": _applied[0],
+                        "value_source": _applied[1],
                         "value_form": c.get("value_form") or "",
                         "count": c.get("count", ""),
                         "outcome": c.get("outcome"),

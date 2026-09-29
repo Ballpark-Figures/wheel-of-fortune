@@ -152,3 +152,18 @@ There is now a fifth value between the first and third:
 `exact` + `derived` when you want coverage and can live with a value that is forced rather
 than corroborated. `derived` is strictly better than `not_checked` — which is "we have no
 idea" — and strictly weaker than `exact`.
+
+## READ `value_applied`, NOT `value` — the money you want is in the other column
+`value` is the TRANSCRIBED figure and is blank whenever the recap wrote none, which is a
+third of all scoring hits. That does NOT mean the money is unknown: most of those are
+speed-up calls priced by the round's rate, or wedges whose value is settled.
+
+**`value_applied`** is what the call actually contributed, and **`value_source`** says which
+authority supplied it — `stated`, `rate`, `wedge`, `derived`, `rule` (structural, e.g. a
+bought vowel's −$250) or `unknown`. Coverage is **96% of scoring calls**, against 46% for
+`value` alone.
+
+**Hold your own bar rather than accepting the pipeline's.** For a number going on screen,
+restrict to `value_source == "stated"` and `money_status == "exact"`. For aggregate
+behaviour, take everything but `unknown`. The pipeline no longer decides what is good
+enough for you — it labels, and you filter.
