@@ -782,6 +782,37 @@ _MIN_IS_RATE = re.compile(r"consonants?\s+(?:were|was|are|is)\s+worth", re.I)
 _MIN_UNNEEDED = re.compile(r"unnecessary", re.I)
 
 
+# THE FLOOR BY ERA, sourced from RULES.md's own table -- $200 S10-S13 (corpus, 21 named
+# mentions), $500 S14-S22 (74 mentions), $1,000 from S23 (published rule, confirmed by the
+# corpus's own transition at exactly S23).
+_FLOOR_ERAS = ((13, 200), (22, 500), (99, 1000))
+_FLOOR_STATED = re.compile(r"\$([\d,]+)K?\s*(?:house\s+)?minimum", re.I)
+
+
+def house_floor(season, prose=None):
+    """The floor this round's solve is lifted to, preferring a figure the recap STATES.
+
+    A stated figure wins over the era table because the era table cannot see a TEAM week,
+    where the floor is per CONTESTANT and a two-person team is therefore paid $2,000. The
+    recapper writes it out in those rounds -- `The guys solve WHOLE GRAIN BREAD for the $2K
+    minimum` -- so transcription beats the lookup exactly where the lookup is wrong.
+    """
+    if prose:
+        m = _FLOOR_STATED.search(prose)
+        if m:
+            raw = m.group(1).replace(",", "")
+            if raw.isdigit():
+                v = int(raw)
+                # `$2K minimum` is written `2` with the K consumed by the pattern.
+                return v * 1000 if v < 100 else v
+    if season is None:
+        return None
+    for last, amount in _FLOOR_ERAS:
+        if season <= last:
+            return amount
+    return 1000
+
+
 def house_minimum_applied(prose):
     """Did the recap say THIS round's solve was lifted to the house minimum?"""
     for m in re.finditer(r"[^.;]{0,70}minimum[^.;]{0,20}", prose or "", re.I):
@@ -872,11 +903,22 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
                          "carries money the calls cannot account for")
             return None
         pot = got or 0
+    # THE FLOOR IS NOT A REASON TO SKIP THE ROUND -- it is part of the arithmetic.
+    #
+    # This used to return n/a, on the reasoning that "the stated total is a FLOOR and not
+    # the sum of the calls". True, and it threw away ~27 rounds whose money we know
+    # EXACTLY: a lifted solve is `max(what the calls earned, the floor)`, so the round is
+    # perfectly checkable once the floor is in the equation. Reporting it unknown because
+    # the naive sum fails is a technicality, not a limit of the source.
+    #
+    # The floor comes from RULES.md's era table, or from the figure the recap states when
+    # it states one -- which matters because a TEAM week's floor is per CONTESTANT, so a
+    # two-person team is paid $2,000 and no era table can see that.
     hm = house_minimum_applied(rnd.get("prose"))
-    if hm:
-        notes.append("G7 n/a: the recap says this solve was lifted to the house minimum "
-                     "(%r), so the stated total is a FLOOR and not the sum of the calls"
-                     % hm[:70])
+    floor = house_floor(season, rnd.get("prose")) if hm else None
+    if hm and floor is None:
+        notes.append("G7 n/a: the solve was lifted to the house minimum (%r) but the "
+                     "season is unknown, so the floor cannot be established" % hm[:70])
         return None
     if ((extracted.get("ordering") or "exact") == "gapped"
             or any(c.get("outcome") == "gap" for c in extracted.get("calls") or [])):
@@ -969,6 +1011,13 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # parsed, leaving round figures alone is the accurate choice.
         got = by_player.get(str(who))
         if got is None:
+            continue
+        # A LIFTED SOLVE reconciles against max(calls, floor), not against the calls.
+        if (floor is not None and got != amount
+                and any(e.get("kind") == "solve" for e in entries)
+                and amount == max(got, floor)):
+            notes.append("G7 note: solve lifted to the $%d house minimum (calls earned "
+                         "$%d), and the stated $%d matches" % (floor, got, amount))
             continue
         if got != amount:
             # A SPEED-UP CONTINUING A FRAGMENT states a figure covering BOTH rounds. The
