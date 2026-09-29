@@ -940,6 +940,29 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # figure the calls are compared against rather than added to the calls.
         if pot and any(e.get("kind") == "solve" for e in entries):
             amount -= pot
+        # NO PRIZE-WORTH SUBTRACTION HERE, and this was MEASURED rather than assumed.
+        #
+        # `audit_prize_in_standings.py` finds every decided case FOLDED and none SEPARATE
+        # across S22-S44, 100+ transitions. **That is about STANDINGS figures.** It does
+        # NOT license subtracting a worth from a ROUND figure, and the two behave
+        # differently:
+        #
+        #   * STANDINGS (`Liz: $27,819 cash & trip`)  -- always fold the worth in.
+        #   * ROUND (`solves for $4,650`)             -- generally do NOT.
+        #
+        # Subtracting the single stated worth from the round figure, attributed via the
+        # prize-wedge caller, was implemented and measured on 2026-09-28: rand2 money exact
+        # fell 59.4% to 58.6% and pre34 46.8% to 45.0% -- three rounds lost, none gained.
+        # Every round the numeral regex caught was one whose figure does not fold.
+        #
+        # The case that DOES fold makes the point: ep 31970 reads "the PR solve for $11,650
+        # (the trip's worth seven grand)", calls totalling exactly $4,650 -- and its worth
+        # is in WORDS, so no `worth \$N` pattern reaches it. Only 15 rounds corpus-wide use
+        # a word form against 12,222 numerals, so that is an edge case and not the rule.
+        #
+        # Conclusion: the fold splits by FIGURE KIND, not by era, and a round figure that
+        # folds says so in its own prose (an explicit parenthetical). Until that marking is
+        # parsed, leaving round figures alone is the accurate choice.
         got = by_player.get(str(who))
         if got is None:
             continue
