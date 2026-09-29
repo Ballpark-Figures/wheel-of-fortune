@@ -79,7 +79,7 @@ def has_complication(d):
     return False
 
 
-def rounds_for(d, answers):
+def rounds_for(d, answers, xwords=None):
     """Round records, with multi-puzzle answers and speed-up carry-over resolved."""
     out = []
     rounds = d["rounds"]
@@ -124,6 +124,22 @@ def rounds_for(d, answers):
             "board_states": r["boards"],
             "prose": r["body"],
         }
+        # CROSSWORD WORD SET from the Compendium, only under --compendium and only where
+        # the round has neither an answer nor a grid. Those 314 gridless crosswords are
+        # the single largest category the pipeline abandons: with no answer and no board
+        # there is nothing to check calls against, so the round is dropped whole.
+        #
+        # It goes in `crossword_words`, NOT `known_answer` -- a crossword is a word SET
+        # and a concatenated string would have the validator comparing a grid against
+        # nonsense. That exact mistake cost a re-gate pass earlier today.
+        #
+        # Task files live under `data/local/` and are gitignored, so this does not
+        # redistribute their text; see `fill_answers_from_compendium.py` for why that
+        # matters and what is still undecided.
+        if xwords is not None and not primary and not r["boards"]:
+            got_words = xwords.get((str(d["id"]), r["label"], "0"))
+            if got_words and "crossword" in rec["format"].split("|"):
+                rec["crossword_words"] = got_words.split()
         # A MIXED round holds a wheel phase AND a speed-up phase under one heading (878
         # of them). Say so explicitly, because the round's `type` cannot: it names one
         # phase and is wrong about the other half. The spec's `phase` rule and gate G10
@@ -182,6 +198,11 @@ def main():
                     help="only seasons >= this. The target set is roughly the last ten "
                          "seasons (S34+); older eras have settled but DIFFERENT rules "
                          "(DOUBLE PLAY is S13-only, the house floor was $500 pre-S23).")
+    ap.add_argument("--compendium", action="store_true",
+                    help="supply crossword WORD SETS from the Compendium fill for rounds "
+                         "with neither an answer nor a grid -- the 314 gridless crosswords "
+                         "the pipeline abandons whole. Task files are gitignored, so this "
+                         "does not redistribute their text.")
     ap.add_argument("--max-season", type=int, default=None,
                     help="only seasons <= this. The counterpart to --min-season, and the "
                          "way to sample the PRE-S34 era on its own: the user asked for "
@@ -212,6 +233,19 @@ def main():
             answers[(r["url"], r["round_label"])].append(r["answer"])
 
     shas = {}
+    xwords = None
+    if args.compendium:
+        fill = BASE / "data" / "local" / "compendium" / "answers_filled.csv"
+        if not fill.exists():
+            sys.exit("--compendium given but %s is missing; run "
+                     "fill_answers_from_compendium.py first" % fill)
+        xwords = {}
+        with fill.open(encoding="utf-8") as fh:
+            for _r in csv.DictReader(fh):
+                if _r.get("source") == "compendium":
+                    xwords[(_r["episode_id"], _r["round_label"], _r["puzzle_idx"])] = \
+                        _r["answer"]
+
     pool = []
     forced_ids = set()
     if args.episodes:
@@ -267,7 +301,7 @@ def main():
             "air_date": d.get("air_date"),
             "season": d["season"],
             "url": d["url"],
-            "rounds": rounds_for(d, answers),
+            "rounds": rounds_for(d, answers, xwords),
         }
         p = out / f"task_{d['id']}.json"
         body = json.dumps(task, indent=2, ensure_ascii=False)
