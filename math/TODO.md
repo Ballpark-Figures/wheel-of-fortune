@@ -1195,3 +1195,28 @@ PLANS and TIPS and leave MUG, against his "the last remaining word … MUG".
 board. These need neither. If the identity holds up on the full crossword set it would give
 the pipeline its first oracle for a round type that has always been un-checkable, and it
 came from an agent noticing an arithmetic regularity rather than from any rule in the spec.
+
+## THE `holds_both_phases` DETECTOR MISSES ROUNDS (2026-09-29)
+
+Three rounds in a 40-episode crossword batch hold BOTH a wheel phase and a speed-up phase
+while carrying **no `holds_both_phases` flag**: ep 149264 `Round 4`, ep 152399 `Round 4`
+(both reported by one agent) and ep 160534 `Round 4` (reported independently by another).
+All three are typed `speed_up`, so the type names one phase and is wrong about the other —
+which is precisely what the flag exists to fix.
+
+The agents caught them from transition wording the detector does not match (*"the SPEED-UP
+bell sounds just before he tried to buy a vowel"*, *"the leftover consonants worth $1,850
+apiece"*), and in each case the board printed at the transition independently confirms the
+boundary by showing exactly the wheel-phase hit set. One was corroborated a second way: a
+`T repeat` inside the speed-up half is only explicable by a wheel-phase T.
+
+**Why it matters:** G10 keys off this flag, and a mixed round with no flag has its wheel
+half priced at the speed-up RATE, which silently discards the wheel values. The validator
+currently reports G10 at 100% precisely because it only examines rounds that carry the
+flag — so the misses are invisible to it, which is the same coverage-versus-pass-rate trap
+this project keeps rediscovering.
+
+**Rate: 3 in ~170 rounds, all `Round 4`.** Worth measuring corpus-wide against the
+transition-board test the agents used, since that test needs no LLM: if a round's printed
+transition board shows a hit set that is a strict subset of the round's hits, the round
+holds both phases.
