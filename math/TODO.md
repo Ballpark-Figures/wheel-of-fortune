@@ -1102,3 +1102,43 @@ as `rand2`'s, arising from ep66113's merged round rather than from new errors.
 **Revised projections** at the n=10 rate: **6,377 episodes ~8.8B tokens**; **S34+
 standard-only (1,721 episodes) ~2.4B**. The earlier 14.6B figure was computed at the n=5
 rate and is superseded.
+
+## DECISION FOR THE USER: may the Compendium's puzzle text be committed? (2026-09-29)
+
+Wayoshi produced a Compendium export for the user on request — the route this project has
+always said was the right one, after recording that the site itself must not be scraped.
+**That is permission to USE. Nobody has asked about REDISTRIBUTION**, and `wheel-of-fortune`
+goes public at release, so his puzzle text in a committed file would republish his data.
+
+Everything so far is built to keep that choice open and reversible:
+
+- `data/local/compendium/compendium_syndicated.csv` — his export, **gitignored**
+- `data/local/compendium/answers_filled.csv` — our 48,220 rows plus **3,376 filled**, with a
+  `source` column marking every row `recap` or `compendium`, **gitignored**
+- `data/shared/answers.csv` — **UNCHANGED**, contains none of his text
+
+**What the fill is worth, measured:** 3,376 answers we do not otherwise have — 1,389 wheel,
+1,078 bonus, 643 toss-up, 266 speed-up. Critically it covers **314 of the 326 GRIDLESS
+CROSSWORD rounds (96%)**, which today have neither an answer nor a board and are abandoned
+outright — the single largest category of rounds the pipeline throws away — plus **169
+Triple Toss-Up puzzles** still missing after the board-grouping fix.
+
+**The options:**
+
+1. **Ask Wayoshi whether the derived answers may be committed.** Cheapest and most likely to
+   succeed; he has already been generous. Worth saying exactly what would be committed — a
+   puzzle-text column for ~3,376 rounds, credited — rather than asking in the abstract.
+2. **Keep it local forever.** Costs nothing today and works on this machine, but the filled
+   answers never sync to the other two machines, so any analysis run there silently sees
+   3,376 fewer answers. That asymmetry is a real hazard: the same script would produce
+   different numbers depending on which laptop ran it.
+3. **Commit only what is DERIVED and not his text** — e.g. hit-counts, letter sets, or
+   board masks computed from a puzzle without storing the puzzle. Preserves most analytical
+   value with no republication, but is more work and is a judgement call about what counts
+   as derived.
+
+**Recommendation: option 1, then 3 as the fallback.** Option 2 is the one to avoid, because
+a machine-dependent dataset breaks silently rather than loudly.
+
+Until this is decided, ANY pipeline step that would write his text into `data/shared/` must
+stop and leave the value blank instead.
