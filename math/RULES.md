@@ -735,10 +735,21 @@ must never be read as a solve top-up.
 > $300-$900, S17's are $1,350-$1,900.
 >
 > So there is no era-varying "floor" to carry. There is one rule with an S17 boundary, and
-> the minimum in any era is whatever that era's lowest spin was. **Anything above $1,900 in
-> a `speed_up_rate` field is a parse error, not a rate** — the `$5,000` and `$6,000` values
-> scattered through the table are almost certainly bonus-round figures captured by the
-> wrong field, and are worth a separate look.
+> the minimum in any era is whatever that era's lowest spin was.
+>
+> > **CORRECTION, same day.** This note originally continued: *"Anything above $1,900 in a
+> > `speed_up_rate` field is a parse error, not a rate — the `$5,000` and `$6,000` values
+> > scattered through the table are almost certainly bonus-round figures captured by the
+> > wrong field."* **That was wrong, and it was asserted without looking at a single one of
+> > them.** All 32 such values are STATED OUTRIGHT in their round's prose: *"consonants were
+> > worth $6K apiece!"*, *"Good news, Jodi — you just spun $6K per consonant!"*, *"Final
+> > Spin Amount: $6K"*, *"w/ a $5K Final Spin!"*. They are genuine rates.
+> >
+> > What they show is the rule working at the top of its range rather than breaking: the
+> > rate is the final spin plus $1,000, and a spin can land on a big space, so a $6,000 rate
+> > is a $5,000 spin. The recapper's tone on these — *"Uh oh"*, *"Better watch out"* —
+> > marks them as rare, not as errors. **`speed_up_rate` needs NO upper bound, and a
+> > validator that imposed $1,900 would have rejected 32 correct rounds.**
 >
 > **How the wrong number survived:** it was recorded from a handful of S29-S34 episodes
 > that happened to state high rates, and nothing ever tabulated the field it described. The
