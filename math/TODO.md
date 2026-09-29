@@ -1168,3 +1168,30 @@ trip's worth seven grand)"* — which is a narrow parsing target rather than a r
 Note that example states the worth in WORDS, and only 15 rounds corpus-wide do that against
 12,222 using numerals, so the parser needs the numeral form first and the word form as a
 tail case.
+
+## A NEW GATE FOR GRIDLESS CROSSWORDS: the interlock identity (found by an agent, 2026-09-29)
+
+An extraction agent working the crossword batch found two checks on the Compendium word
+sets that nothing in the pipeline does, and both are cheap and worth building.
+
+**1. THE INTERLOCK IDENTITY.** For a crossword, the per-letter BOARD-CELL counts should sum
+to `(total letters across the words) − (number of words − 1)` — the words share exactly one
+cell at each junction. Measured over one 20-round shard it closed **on the nose in 17 of
+20**. That is a genuine arithmetic oracle for rounds that have neither an answer nor a
+grid, i.e. exactly the 314 rounds we could never check at all.
+
+It is also a check on the WORD SET itself, not only on the calls: if the set were wrong or
+incomplete the identity would not close. One flagged exception, **ep 163168**
+(SURFERS/FLOATIES/FINS), shows only ONE interlock cell where three words should give two —
+worth resolving before the identity is trusted as a gate rather than a diagnostic.
+
+**2. THE UNNAMED-WORD CHECK.** The recapper routinely names the words the solver still had
+to say. So the recorded hits should complete exactly the words he does NOT name, and leave
+exactly the ones he does. That held in **18 of 20** rounds, and it is an EXTERNAL check on
+the Compendium set sourced from the recap itself — ep 159592's calls complete INSURANCE,
+PLANS and TIPS and leave MUG, against his "the last remaining word … MUG".
+
+**Why these matter beyond crosswords:** every other gate we have needs an answer or a
+board. These need neither. If the identity holds up on the full crossword set it would give
+the pipeline its first oracle for a round type that has always been un-checkable, and it
+came from an agent noticing an arithmetic regularity rather than from any rule in the spec.
