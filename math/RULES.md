@@ -1118,7 +1118,39 @@ Two things follow, and the second matters more:
    plate-on-a-space mechanism as the ½-car plate — so the 1994–2008 date is probably right
    about the ORIGINAL wedge and wrong to imply nothing called `$10K` appears later.
 
-**Thin at n=2, and flagged as such.** What it is not is absent, which is what it was before.
+**UPDATE 2026-09-29 — a THIRD observation, at S43, and the pattern is now unmistakable.**
+ep 166520's header announces *"The $10K cash wedge is courtesy of TAMPA BAY"*, and one D on
+it accounts for exactly **$10,500 = $10,000 flat + a $500 space** — the identical
+decomposition derived at S35. So:
+
+| season | residual | decomposition |
+|---|---|---|
+| S21 | $10,000 at count 2 | $10,000 FLAT (per letter would need $20,000) |
+| S35 | $10,500 on one letter | $10,000 + a $500 space |
+| **S43** | **$10,500 on one letter** | **$10,000 + a $500 space** |
+
+**The 1994–2008 date in the defunct register is wrong**, or at least is wrong about what it
+names: something called a `$10K` wedge is announced by the host and paid to contestants at
+S35 and S43. And the decomposition is the **prize-plate pattern** the gift tag settled on —
+a flat worth carried by the plate, plus the ordinary space underneath paying per letter.
+That is now the fourth mechanic fitting it (½-car plate, gift tag, `$10K`, and the `YEAR OF
+FUN` plate below), which is strong reason to treat plate-on-a-space as the DEFAULT
+hypothesis for an unexplained wedge rather than flat-versus-per-letter.
+
+### A MULTIPLIER WEDGE EXISTS AT S43, AND NO TABLE HAS A ROW FOR IT **[SPEC, thin]**
+
+**Filed as a gap 2026-09-29.** An S43 episode (ep 167853) carries a wedge with a STATED
+FACTOR, and two calls in the same episode decompose as **$1,000 per letter × the factor**:
+
+- a **4X** call isolated at exactly **$12,000** = 3 letters × 4 × $1,000 (the neighbouring
+  $800 space would give $9,600, so the figure discriminates)
+- a **3X** call isolated at exactly **$3,000** = 1 letter × 3 × $1,000
+
+Corroborated by the episode's own ledger: `BANKRUPT TRASH: $21,350` = $12,000 + $1,350 +
+$8,000. **Neither the wedge table nor the current-vs-defunct register mentions it at all**,
+so a round containing one is unpriceable today and nothing says why. Thin at n=2 and inside
+one episode, so it needs more sightings before the ×$1,000 base is trusted — but its
+EXISTENCE is not in doubt.
 
 ### THE PRIZE / TRIP WEDGE DOES PAY PER-LETTER CASH FROM ~S29 — the 7-vote cluster was RIGHT **[SPEC]**
 
