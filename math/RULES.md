@@ -651,8 +651,24 @@ applied.** The prize IS the payment.
 > A prize-puzzle solve is roughly **45× more likely** to sit below the floor: 16.5% against
 > 0.4%. The earlier evidence was 13 of 16 cases with NO control group, which could not
 > distinguish "the floor is not applied here" from "low solves are common everywhere". This
-> can. The single non-PP exception is worth chasing on its own, but it does not disturb the
-> rule.
+> can.
+>
+> **AND THE SINGLE NON-PP EXCEPTION GENERALISES THE RULE RATHER THAN BREAKING IT.** Chased
+> down, it is ep 107132 (S13, `Round 1`, solve $200 against a $500 floor) — and that round
+> carries a **SURPRISE** wedge, which awards a PRIZE. The same shape appears at S10 in ep
+> 53035, filed by an agent as a contradiction: a solver whose cash calls net exactly zero,
+> credited zero cash, taking only a SURPRISE trip and a car.
+>
+> So across all five runs, **every below-floor solve involves a prize and there is not one
+> counterexample.** The rule is not about prize PUZZLES specifically:
+>
+> **THE FLOOR IS NOT APPLIED WHEN THE SOLVER TAKES A PRIZE** — whether the prize comes from
+> solving a Prize Puzzle or from a prize wedge landed on during the round. The prize IS the
+> payment, and that is why no top-up follows.
+>
+> This also retires the x9 agent cluster that filed the S10–S13 `$200` floor as
+> contradicted: those rounds were not exceptions to the floor, they were prize rounds, and
+> the floor never reached them.
 
 This was filed as a contradiction **13 times by 6 independent extraction agents** — a solver
 who called no letters credited $0 cash rather than $1,000 — and it is confirmed here against
