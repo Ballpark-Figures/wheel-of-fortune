@@ -616,6 +616,9 @@ _WEDGE_CASH = {
 # refuses the face value and stays n/a. That costs coverage on flip rounds and never
 # invents money, which is the right way round.
 _MW_FLIP = re.compile(r"goes? for it|went for it|\bflips?\b|\bFLIPS\b|gambl", re.I)
+# A DECLINE in the same round means two MW landings, so the round-level flip signal cannot
+# be attributed to a particular call and the face/flip choice is refused.
+_MW_DECLINE = re.compile(r"\bdeclines?\b|\bdeclined\b", re.I)
 
 
 def mw_flip_possible(prose):
@@ -641,6 +644,23 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
     if key not in _WEDGE_CASH:
         return None, False
     if key == "MYSTERY" and mw_flip_possible(prose):
+        # STILL REFUSED, and this was TESTED rather than assumed.
+        #
+        # The flip's VALUE is settled: $10,000 FLAT, by count-varying derivation (the same
+        # $10,000 residual at count 1 twice and at count 2, which no per-letter rate
+        # explains). So it is tempting to price it here, and that was tried on 2026-09-28.
+        #
+        # **It invented $10,000 in ep 468.** That round has exactly one MW call -- a single
+        # S, outcome `hit`, value null -- its prose trips the flip regex, and it closes to
+        # the dollar with the wedge paying **$0**: not the $1,000 face, not a $10,000 flip.
+        # G7 went from n/a to failing by exactly $10,000, which is the signature of pricing
+        # a flip that never paid.
+        #
+        # The lesson is that a SETTLED VALUE is not the same as an ATTRIBUTABLE one. Round
+        # -level prose cannot say which call the flip belongs to, nor whether it won; a
+        # busted flip recorded as `hit` rather than `bankrupt` is indistinguishable here.
+        # Using this rule needs the flip outcome per CALL, which is a spec change asking
+        # agents to emit it -- not a pricing change in this function.
         return None, False
     amount, mode, since = _WEDGE_CASH[key]
     if since is not None and (season is None or season < since):
@@ -744,7 +764,14 @@ def house_minimum_applied(prose):
     """Did the recap say THIS round's solve was lifted to the house minimum?"""
     for m in re.finditer(r"[^.;]{0,70}minimum[^.;]{0,20}", prose or "", re.I):
         seg = m.group(0)
-        if _MIN_IS_RATE.search(seg) or _MIN_UNNEEDED.search(seg):
+        # `unnecessary house minimum` USED to be skipped here, on the reading that the
+        # phrase meant the solver had already beaten the floor so nothing was topped up.
+        # That reading is refuted: all FIVE decidable cases (eps 149705, 166921, 128866,
+        # 148189, 150180 -- five agents, five episodes) have calls BELOW the floor and
+        # standings rising by exactly the floor, so the floor WAS applied. Skipping the
+        # segment made G7 expect those rounds to reconcile from their calls, which they
+        # cannot. `_MIN_UNNEEDED` is kept only to document the retired exception.
+        if _MIN_IS_RATE.search(seg):
             continue
         if _HOUSE_MIN.search(seg):
             return re.sub(r"\s+", " ", seg).strip()
@@ -792,6 +819,25 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     """
     stated = extracted.get("stated_totals")
     if not stated:
+        return None
+    # A CONTINUATION's stated total spans BOTH halves of a torn puzzle.
+    #
+    # `continues_fragment` was accepted by this function and never read -- a dead
+    # parameter, and G1 had been using the same signal to pool hits across the seam all
+    # along. So the money was compared against only the Speed-Up half's calls while the
+    # recap's figure covered the wheel fragment too, and the shortfall was reported as a
+    # defect. TWO agents found it independently and both said the same thing: ep 152589's
+    # $4,650 is $3,400 of speed-up consonants PLUS $1,250 earned in the fragment.
+    #
+    # Reported n/a rather than pooled. Pooling is the better answer -- it would keep the
+    # round's money instead of discarding it -- but it needs the fragment's CALLS here,
+    # and `walk_rounds` currently carries only its hit SET across the seam. Until that is
+    # extended, n/a converts a false failure into an honest gap, which is the right
+    # direction; a wrong reconciliation is worse than a missing one.
+    if continues_fragment:
+        notes.append("G7 n/a: this round continues a wheel fragment, so the recap's "
+                     "stated total covers BOTH halves while only this half's calls are "
+                     "available here")
         return None
     # A won Jackpot's stated total INCLUDES the pot, which the letters did not earn.
     pot = 0
