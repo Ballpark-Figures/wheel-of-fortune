@@ -641,6 +641,24 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
             return None, False
         return (0 if str(letter).upper() in "AEIOU" else 500) * (
             count if isinstance(count, int) and count > 0 else 1), True
+    if key is None and (wedge or "").strip():
+        # A PRIZE WEDGE -- a named trip, car, certificate or spree. `normalize_wedge`
+        # returns None for these deliberately, so they were unpriceable.
+        #
+        # Settled 2026-09-28: $0 per letter before ~S29 (eleven discriminating
+        # observations, S13-S26, all $0) and $500 per letter from S29, proved
+        # count-varyingly WITHIN two seasons -- S29 gives $1,000 at count 2 and $2,000 at
+        # count 4, S36 gives $1,000 at count 2 and $1,500 at count 3, which no flat
+        # payment can do.
+        #
+        # NB this prices only the per-letter CASH. The prize's own WORTH is a separate
+        # quantity that may or may not be folded into the round's stated figure, and that
+        # question is NOT settled -- so a prize round can still fail to reconcile for
+        # reasons this does not touch.
+        if season is None:
+            return None, False
+        return (500 if season >= 29 else 0) * (
+            count if isinstance(count, int) and count > 0 else 1), True
     if key not in _WEDGE_CASH:
         return None, False
     if key == "MYSTERY" and mw_flip_possible(prose):
