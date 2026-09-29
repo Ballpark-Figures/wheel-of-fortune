@@ -82,15 +82,53 @@ def second_source_bonus():
     return {k: v[0] for k, v in seen.items() if len(v) == 1}
 
 
+def _revealed(b):
+    """Positions that are lit, as a {index: char} map. Blanks and separators ignored."""
+    return {i: ch for i, ch in enumerate(b) if ch not in "_ /"}
+
+
+def _same_puzzle(prev_best, b):
+    """Is `b` another reveal-state of the puzzle `prev_best` belongs to?
+
+    TWO tests, and both are needed:
+
+    * NO CONFLICT -- a lit cell the two share must hold the SAME letter. Different
+      puzzles of equal length disagree almost immediately (`HOWL_NG ___D` against
+      `RO_R_NG _I__` differ at position 0), which is what length alone could not see.
+    * REVEALS DO NOT GO BACKWARDS -- within one puzzle the board only ever gains
+      letters, so a board with FEWER lit cells than the best so far is the start of the
+      next puzzle. This is what separates two same-length puzzles whose early boards are
+      nearly blank and therefore conflict nowhere.
+    """
+    if rp.board_len(prev_best) != rp.board_len(b):
+        return False
+    a, c = _revealed(prev_best), _revealed(b)
+    for i, ch in c.items():
+        if i in a and a[i] != ch:
+            return False
+    return len(c) >= len(a)
+
+
 def group_boards(boards):
-    """Group reveal-states of the same puzzle; return the most-revealed of each."""
-    groups = collections.OrderedDict()
+    """Group reveal-states of the same puzzle; return the most-revealed of each.
+
+    Grouping used to key on board LENGTH alone, which silently MERGED two puzzles of
+    equal length and kept only the more-revealed one. On a Triple Toss-Up that costs a
+    whole answer: ep 174156's `HOWLING WIND` and `ROARING FIRE` are both 12 characters,
+    so the round yielded 2 answers instead of 3. Measured across the corpus, **478 of
+    1,300 Triple Toss-Up rounds (36.8%) were short, for 533 missing answer rows.**
+
+    Groups are CONTIGUOUS runs, because a multi-puzzle toss-up plays one puzzle to its
+    solve before the next begins -- so a board joins the run in progress or starts a new
+    one, and never rejoins an earlier run.
+    """
+    runs = []
     for b in boards:
-        groups.setdefault(rp.board_len(b), []).append(b)
-    out = []
-    for _, bs in groups.items():
-        out.append(min(bs, key=lambda x: x.count("_")))
-    return out
+        if runs and _same_puzzle(runs[-1][-1], b):
+            runs[-1].append(b)
+        else:
+            runs.append([b])
+    return [min(bs, key=lambda x: x.count("_")) for bs in runs]
 
 
 # A board is a positional mask of the answer, but the two disagree about PUNCTUATION

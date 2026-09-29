@@ -1,27 +1,27 @@
 {
   "toss_up_rounds": 14865,
-  "rounds_with_at_least_one_event": 12074,
+  "rounds_with_at_least_one_event": 12077,
   "round_coverage_pct": 81.2,
-  "events": 15110,
+  "events": 15446,
   "by_outcome": {
-    "correct_buzz": 13757,
-    "wrong_buzz": 1353
+    "correct_buzz": 14076,
+    "wrong_buzz": 1370
   },
   "by_basis": {
-    "answer_match": 13757,
-    "stated_wrong": 448,
-    "board_advanced": 905
+    "answer_match": 14076,
+    "stated_wrong": 459,
+    "board_advanced": 911
   },
   "_no_oracle": "THERE IS NO INDEPENDENT ORACLE FOR A TOSS-UP BUZZ. The penalty box records ZERO DQs under a toss-up round label (all 1,049 sit under wheel, speed_up or unrecognised labels), so unlike a wheel round -- checked by the box, by board coverage AND by turn accounting -- these events rest on the prose. `basis` says what each one rests on: `answer_match` is confirmed against the recovered answer and is the strong case; `stated_wrong` is the recap saying outright that the buzz failed; `board_advanced` is structural -- the reveal moved past this board, so somebody acted and did not solve.",
   "dropped": {
-    "round yielded no confirmed event": 1896,
-    "no roster name in or before the segment": 1302,
-    "caps run is not the answer, on the puzzle's LAST board": 1009,
-    "board matches no single answer": 628,
-    "no capitalised run in the segment": 579,
-    "no answer recovered for the round": 476,
+    "round yielded no confirmed event": 1895,
+    "no roster name in or before the segment": 1323,
+    "caps run is not the answer, on the puzzle's LAST board": 1026,
+    "no capitalised run in the segment": 584,
+    "no answer recovered for the round": 474,
     "episode has no roster (no standings parsed)": 415,
-    "sparse board matched an earlier puzzle (reveal would go back)": 27,
+    "board matches no single answer": 257,
+    "sparse board matched an earlier puzzle (reveal would go back)": 21,
     "no board printed": 4
   },
   "_note": "A dropped candidate is REPORTED, never patched. Coverage is the share of toss-up rounds yielding at least one INVARIANT-CONFIRMED event."
