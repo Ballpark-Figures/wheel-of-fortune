@@ -1220,3 +1220,34 @@ this project keeps rediscovering.
 transition-board test the agents used, since that test needs no LLM: if a round's printed
 transition board shows a hit set that is a strict subset of the round's hits, the round
 holds both phases.
+
+## THE COMPENDIUM FILL IS VERY GOOD BUT NOT INFALLIBLE — two defects in 80 rounds (2026-09-29)
+
+The crossword batch extracted 79 gridless rounds against Compendium word sets. **The sets
+were corroborated by the recaps in every round where the prose named the remaining words**
+— 14/20, 18/20, 20/20 and 19/19 across the four shards, with no disagreement. That is a
+strong result and it is why the fill is worth using.
+
+**Two defects surfaced, and the difference between them is the lesson:**
+
+1. **ep 174056: `BIRTHDAY` is spelled `BIRHTDAY`.** A transposition, so the letter MULTISET
+   is unchanged and membership is unaffected. Harmless **by luck**. A transposition that
+   added or dropped a letter would convict a correct round silently.
+2. **ep 167546: the set is WRONG, and it matters.** `MOUSETRAP/STAPLES/FOOD/KEYS` is
+   refuted three independent ways: a SCORING `$850 N` that no word contains; a `$1,500 P
+   trio` needing three P cells where the set holds two (interlock can only LOWER a count,
+   never raise it); and a `$3,500 D (NMC)` claiming no consonants remain while KEYS's K and
+   Y were never called. **PENS** satisfies all three. Most likely a mis-joined row.
+
+**So the fill needs its checks run, not its word taken.** Three are available and all are
+cheap:
+
+- **MEMBERSHIP** — every hit in some word, every miss in none. Catches the ep 167546 class.
+- **THE INTERLOCK IDENTITY** — board-cell counts sum to `total word letters − (words − 1)`.
+  Catches a set with the wrong number of letters.
+- **COUNT CEILING** — a stated count may never EXCEED the letter's occurrences across the
+  set, because interlock only merges cells. This is the sharpest of the three and it is
+  what convicted ep 167546 on its own.
+
+**Rate: 2 defects in 80 rounds (2.5%), one of them benign.** Worth running all three checks
+across the full 314 before the fill is relied on, which needs no LLM and no extraction.
