@@ -1021,9 +1021,16 @@ recapper's own "pair"/"trio", never by summing across the words — and expect t
 disagree. That is grid geometry, not a dropped call, and the validator does not check
 counts on these rounds.
 
-If the prose does NOT name the words and there is no grid, the round is genuinely
-ungateable: mark it `unclear`, and put the sequence you can read in the round `note` so
-it is recoverable later.
+If the prose does NOT name the words and there is no grid, record NO word set, **extract
+the calls normally**, and put what you can read in the round `note`. The gates that need
+an answer go n/a by themselves.
+
+**Do NOT mark it `unclear`.** This paragraph previously said to, and that was the THIRD
+copy of the same contradiction in this file — two were corrected on 2026-09-28 and this one
+survived, so an agent hit it again the next day. `unclear` costs the round every one of its
+calls; the two rounds affected in that batch carried 12 and 16 calls and both reconciled to
+the dollar. A missing ANSWER is not a reason to throw away a readable, self-consistent call
+sequence.
 
 **A board that contradicts ITSELF is a source defect, not your problem — but say so.**
 The physical board reveals EVERY occurrence of a called letter at once, so a letter

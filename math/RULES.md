@@ -1023,6 +1023,47 @@ statements are:
 **Still unpriced** — pricing the wrong form is precisely a factor-of-`count` error, and the
 S34+ window is the priority era.
 
+### SETTLED 2026-09-29 — THE GIFT TAG IS A $1,000 PRIZE PLATE ON AN ORDINARY CASH SPACE **[SPEC]**
+
+**Both candidate readings were wrong, because the question was wrong.** A targeted batch of
+eight S40/S41 episodes — selected by searching the corpus for a tag call on a letter
+occurring 3+ times, rather than waiting for a random trial to stumble on one — produced the
+count-3 evidence the row had lacked for a week, and it excludes both:
+
+- **`$1,000 per letter` is arithmetically IMPOSSIBLE at count 3 in four separate rounds**:
+  it needs $3,000 and the entire residual is $2,500. Also impossible at count 4, where
+  $4,000 exceeds the whole $3,500 residual however the other wedge is priced.
+- **`$2,000 flat` fails too** — three independent count-3 residuals are $2,500, not $2,000.
+
+**What fits is a DECOMPOSITION: residual = a $1,000 prize worth + count × an ordinary cash
+space.** `$2,500 = $1,000 + 3 × $500`. Tested against every dated observation:
+
+| era | fits `$1,000 + count × space`? |
+|---|---|
+| **S34, S34, S34, S36, S38, S39, S40, S40** | **YES — all eight, and every one gives the SAME space, $500** |
+| S38 (count 4, $2,400) | no — fits $600/letter with no tag worth. The one modern exception |
+| S18, S22, S28 | no — the pre-S34 era, where the plate paid nothing or suppressed the space |
+
+Eight independent residuals across five seasons decomposing to exactly `$1,000 + n × $500`
+is not a coincidence, and it explains why "flat or per letter?" was unanswerable: **it is
+both.** A flat prize worth, plus the space underneath paying per letter as normal.
+
+**The recapper says so directly.** ep 137165's header reads `Tues./Thurs. $1K Gift Tag:
+Amazing Clubs` — the value stated outright, in the same line and the same vocabulary as
+`FEATURED RAILBOOKERS TRIP: SWITZERLAND worth $11,299`. It is priced as a PRIZE WORTH, not
+as per-letter cash.
+
+**This UNIFIES three rows that were being investigated separately.** The ½-car plate, the
+`$10K TEXAS` wedge at S35, and the gift tag are all the same mechanism: **a prize plate laid
+over an ordinary cash space.** The plate carries a worth; the space pays per letter. Any
+future "does wedge X pay flat or per letter" question should test this decomposition first.
+
+**Consequence for pricing:** a gift-tag CALL should be priced at the space's value, and the
+$1,000 treated as a prize worth that folds into the round figure like any other prize — NOT
+joined into `_WEDGE_CASH` as a per-letter rate. It stays out of that table, but for a
+completely different reason than before: not because the value is unknown, but because the
+table is the wrong instrument for it.
+
 ### THE $10,000 WEDGE — no row existed at all, and it OUTLIVED its recorded death by 9 seasons **[SPEC, thin]**
 
 **Added 2026-09-28.** This file dated the $10,000 wedge to **1994–2008** in its
