@@ -330,7 +330,11 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     # recorded `crossword_words` on rounds that also had a grid (reasonably: the grid
     # showed the unnamed words in full), and under the first version of this check
     # those rounds quietly lost their coverage check.
-    words = extracted.get("crossword_words")
+    # The task round can carry a word set too, supplied from the Compendium under
+    # `--compendium`. The AGENT's set wins when it recorded one -- it read the round's own
+    # prose -- and the supplied set is the fallback for the 314 gridless crosswords where
+    # the prose names no words at all and nothing could gate the round before.
+    words = extracted.get("crossword_words") or rnd.get("crossword_words")
     if (words and not (rnd.get("known_answer") or rnd.get("carried_answer"))
             and not (rnd.get("board_states") or [])):
         A = set()
@@ -1465,12 +1469,75 @@ def main():
     ap.add_argument("--structure",
                     default=str(pathlib.Path(__file__).resolve().parent /
                                 "data" / "local" / "andynwof" / "structure.ndjson"))
+    ap.add_argument("--compendium", action="store_true",
+                    help="supply an answer from the Compendium fill for any task round "
+                         "that lacks one, and report how many rounds it changed. OFF by "
+                         "default and deliberately so: the fill lives in a gitignored "
+                         "file, so a machine without it would otherwise report different "
+                         "gate results for the same run, silently.")
     args = ap.parse_args()
 
     tasks = {}
     for p in pathlib.Path(args.tasks).glob("task_*.json"):
         t = json.loads(p.read_text(encoding="utf-8"))
         tasks[t["episode_id"]] = t
+
+    # THE COMPENDIUM FILL, opt-in. Task files are sha-checked by `snapshot_run`, so an
+    # answer cannot be retro-fitted into them without stranding every saved result; it is
+    # injected here at validation time instead. The point is the rounds that have NO
+    # answer and NO board -- 314 of the 326 gridless crosswords -- which are ungateable
+    # today and which this makes checkable for the first time.
+    supplied = collections.Counter()
+    if args.compendium:
+        fill = (pathlib.Path(__file__).resolve().parent / "data" / "local" /
+                "compendium" / "answers_filled.csv")
+        if not fill.exists():
+            sys.exit("--compendium given but %s is missing; run "
+                     "fill_answers_from_compendium.py first" % fill)
+        import csv as _csv
+        by_key = {}
+        with fill.open(encoding="utf-8") as fh:
+            for r in _csv.DictReader(fh):
+                if r.get("source") == "compendium":
+                    by_key[(r["episode_id"], r["round_label"], r["puzzle_idx"])] = r["answer"]
+        for eid, t in tasks.items():
+            rounds = t.get("rounds") or []
+            for i, rnd in enumerate(rounds):
+                if rnd.get("known_answer") or rnd.get("known_answers"):
+                    continue
+                # NEVER inject into a wheel FRAGMENT. When the final spin lands mid-round
+                # the puzzle is played half on the wheel and half under Speed-Up rules,
+                # and the fragment has no answer OF ITS OWN -- its answer is the
+                # continuation's, which the agent extracts against `carried_answer`. The
+                # Compendium lists that position's puzzle separately, so injecting it
+                # hands the fragment a DIFFERENT puzzle's answer.
+                #
+                # Caught by the re-gate rather than by inspection: ep 111757's Round 4 is
+                # such a fragment, and the fill gave it `FRACTIONS`, which turned a round
+                # that had passed G6 into two failures (H and P "not in the answer").
+                # Exactly the direction this pass was meant to surface -- it just found a
+                # defect in the fill instead of in the extraction.
+                nxt = rounds[i + 1] if i + 1 < len(rounds) else None
+                if nxt is not None and torn_continuation(rnd, nxt):
+                    supplied["skipped: wheel fragment"] += 1
+                    continue
+                got = by_key.get((str(eid), rnd.get("label") or "", "0"))
+                if not got:
+                    continue
+                # A CROSSWORD has no single answer string -- it is a word SET, and the
+                # Compendium stores it as space-separated words. Putting that in
+                # `known_answer` is a category error: G1 would be comparing a GRID against
+                # a concatenated string, which it rightly refuses, so all seven injected
+                # crossword rounds in `rand2` went n/a instead of becoming gateable. It
+                # goes in `crossword_words`, which is the field built for exactly this and
+                # which tests MEMBERSHIP.
+                if "crossword" in rp.round_format(rnd.get("label"),
+                                                  rnd.get("category")).split("|"):
+                    rnd["crossword_words"] = got.split()
+                    supplied["crossword word set"] += 1
+                else:
+                    rnd["known_answer"] = got
+                    supplied[rnd.get("type") or "?"] += 1
 
     pb, pb_pairs = {}, {}
     stands, round_order = {}, {}
@@ -1844,6 +1911,11 @@ def main():
               "%25slist, heaviest in Speed-Ups; these are misses we have and it omits)"
               % ("G3 surplus", counts["G3_surplus_letters"],
                  counts["G3_surplus_only"], ""))
+    if supplied:
+        print("  %-22s %d round(s) given an answer from the Compendium fill %s"
+              % ("compendium", sum(supplied.values()), dict(supplied)))
+        print("  %-22s these gate results are NOT comparable to a run without "
+              "--compendium" % "")
     print("\ngates:")
     for g, label in (("G1", "hits reproduce the board"),
                      ("G2", "every turn transition explained"),
