@@ -505,6 +505,50 @@ Record the figure the recap states for that call; `null` if none. Never compute 
 do not multiply a speed-up rate by a count, do not split a group total, do not infer a
 wedge value. `near $X` locates a wedge on the wheel and is not that call's value.
 
+### RULE 2b — `value_derived`: when the round's OWN ARITHMETIC forces the answer
+
+RULE 2 stays exactly as above, and `value` remains transcription. But a figure the recap
+never writes is sometimes **uniquely determined anyway**, and refusing to record it has been
+costing real money: 119 rounds in the trials are blocked by a single unpriced wedge, and in
+many of them the round states a total, every other call is priced, and the missing figure
+follows by subtraction. You can see it; the pipeline throws it away.
+
+So there is a second field. **It is NOT `value` and must never be put there.**
+
+```json
+{"letter": "C", "wedge": "TD", "value": null,
+ "value_derived": 3500,
+ "derivation": "stated solve $6,150; priced calls $650 R + 2x$500 S + $1,000 N = $2,650; vowels -$250; residual $3,750 over 1 C... "}
+```
+
+**THE FOUR CONDITIONS. All of them, or leave it null:**
+
+1. **The round states a total** you can reconcile against — a `solve`, `lost` or `round`
+   figure for that player. No figure, no derivation.
+2. **Exactly ONE call is unpriced.** Two unknowns and one equation is not a derivation, it
+   is a guess with arithmetic attached, and it is the single most common way a wrong value
+   gets adopted here. If two calls are unpriced, BOTH stay null.
+3. **The result is admissible** — it must be a real cash space for that season, or a
+   documented flat wedge worth. A residual of $833/letter is not a wedge value, it is a
+   sign the round is contaminated. If it lands on nothing real, leave it null and say so.
+4. **`derivation` is REQUIRED and must show the arithmetic**: the stated figure, the priced
+   calls, the vowel charges, the residual and the count. A `value_derived` without a
+   checkable derivation is rejected outright.
+
+**IT IS RECORDED DIFFERENTLY, ON PURPOSE.** A derived round is reported `money_status:
+derived`, never `exact` — because the round reconciles BY CONSTRUCTION once you have solved
+for the missing term, so calling it independently verified would be circular. `derived`
+ranks between `exact` and `not_checked`: better than unknown, weaker than checked.
+
+**What the validator does with it:** recomputes your arithmetic. If its residual differs
+from your `value_derived`, the round FAILS — so a sloppy derivation is caught, not trusted.
+
+**Where this is worth reaching for**, from the wedges that actually block rounds today: Top
+Dollar (18 rounds — it is the round's top cash space and varies by ROUND POSITION, so no
+table can hold it and a per-round derivation is the only right answer), the gift tag, and
+any wedge with no row in RULES.md at all. **Where it is NOT:** a speed-up rate, which is a
+round-level field, and any round whose prose states the figure — transcribe that.
+
 **A speed-up's per-consonant rate does NOT go on individual calls.** "Consonants were
 worth $1,900 apiece" is a ROUND-level statement: put it in the round's
 `speed_up_rate` field and leave each call's `value` null. One agent instead stamped

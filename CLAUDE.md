@@ -138,3 +138,17 @@ cross-machine history.
 
 ## Style
 - Uses `bpkfigures` style + the local `config.py` for colors/fonts.
+
+## `money_status` has FOUR useful tiers, and `derived` is not `exact`
+The filtering convention above lists `exact | unreconciled | not_checked | known_wrong`.
+There is now a fifth value between the first and third:
+
+- **`derived`** — a figure the recap never wrote was SOLVED from the round's own stated
+  total (spec RULE 2b `value_derived`), and the validator RECOMPUTED the arithmetic. The
+  value is forced and admissible, but the round reconciles **by construction**, so it is
+  not independently checked the way `exact` is.
+
+**Use `exact` alone when a number is going on screen or into a published claim.** Use
+`exact` + `derived` when you want coverage and can live with a value that is forced rather
+than corroborated. `derived` is strictly better than `not_checked` — which is "we have no
+idea" — and strictly weaker than `exact`.

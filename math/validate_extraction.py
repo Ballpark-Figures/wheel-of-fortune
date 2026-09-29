@@ -713,6 +713,11 @@ def _call_money(c, rate=None, season=None, prose=None):
     half keeps its own wheel values.
     """
     out = c.get("outcome")
+    # A DERIVED value prices the call, but only once `_g7` has RECOMPUTED it -- see the
+    # check there. It is kept separate from `value` so that nothing can mistake a solved
+    # term for a transcribed figure, which is the whole point of RULE 2.
+    if c.get("value_derived") and _num(c.get("value_derived")) is not None:
+        return _num(c["value_derived"]), True
     # `solve` belongs here: solving banks the money the LETTER CALLS already earned and
     # adds nothing itself. Leaving it out made every round unreconcilable, since every
     # round has one and a solve carries no value -- G7 reported n/a on all 139 rounds
@@ -882,6 +887,27 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
     or Top Dollar pays a figure the recap does not write, so such a round is reported
     n/a rather than failed -- agents flagged several of exactly that shape.
     """
+    # A DERIVED value is RECOMPUTED here, never trusted. An agent may record
+    # `value_derived` on the single unpriced call of a round whose total is stated (spec
+    # RULE 2b) -- Top Dollar is the clearest case, since it is the round's top cash space
+    # and varies by ROUND POSITION, so no table can hold it and only a per-round
+    # derivation can. The round then reconciles BY CONSTRUCTION, which is why it is
+    # reported `derived` rather than `exact`: solving for a missing term is not the same
+    # as checking an independent figure, and conflating them would inflate `exact` with
+    # rounds nothing verified.
+    derived_calls = [c for c in (extracted.get("calls") or []) if c.get("value_derived")]
+    if derived_calls:
+        for c in derived_calls:
+            if not (c.get("derivation") or "").strip():
+                notes.append("G7 FAIL: %s carries value_derived %s with no derivation; "
+                             "the spec requires the arithmetic" %
+                             (c.get("letter"), c.get("value_derived")))
+                return False
+        if len(derived_calls) > 1:
+            notes.append("G7 FAIL: %d calls carry value_derived, but a derivation needs "
+                         "exactly ONE unknown -- two unknowns and one equation is a guess"
+                         % len(derived_calls))
+            return False
     stated = extracted.get("stated_totals")
     if not stated:
         return None

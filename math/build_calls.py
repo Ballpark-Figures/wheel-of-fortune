@@ -327,7 +327,17 @@ def money_status(rnd, er, season=None):
     g7 = V._g7(rnd, er, notes, season=season)
     if g7 is None:
         return "not_checked"
-    return "exact" if g7 else "unreconciled"
+    if not g7:
+        return "unreconciled"
+    # DERIVED, not EXACT. When a call carries `value_derived` (spec RULE 2b), the missing
+    # figure was solved FROM the stated total, so the round reconciles by construction and
+    # calling it independently verified would be circular. It still beats `not_checked` --
+    # the value is forced, admissible and its arithmetic was recomputed here -- so it gets
+    # a tier of its own between the two, and a consumer wanting only externally-confirmed
+    # money can filter on `exact` alone.
+    if any(c.get("value_derived") for c in (er.get("calls") or [])):
+        return "derived"
+    return "exact"
 
 
 def classify(rnd, er, carried=frozenset()):
@@ -500,6 +510,8 @@ def main():
     if mn:
         print("\nmoney_status (INDEPENDENT of the tiers above):")
         for k, why in (("exact", "reconciles against the recap's own total"),
+                       ("derived", "a missing figure was SOLVED from the stated total "
+                                   "and its arithmetic recomputed -- forced, not checked"),
                        ("unreconciled", "G7 examined it and it does NOT add up"),
                        ("not_checked", "G7 could not examine it"),
                        ("known_wrong", "a letter multiplier we do not apply -- EXCLUDE")):
