@@ -1142,3 +1142,29 @@ a machine-dependent dataset breaks silently rather than loudly.
 
 Until this is decided, ANY pipeline step that would write his text into `data/shared/` must
 stop and leave the value blank instead.
+
+## PRIZE FOLDING IS A WEDGE QUESTION, NOT A PRIZE-PUZZLE ONE (measured 2026-09-29)
+
+The Compendium's `PP` flag was expected to help settle folding. **It does not, and ruling
+that out is the useful result.** Across all five runs, G7 failures with the fold signature
+(stated figure exceeds the calls by $3,000 or more) split:
+
+| | fold-shaped failures | other failures |
+|---|---|---|
+| prize-puzzle rounds | **2** | 8 |
+| non-prize-puzzle rounds | **17** | 29 |
+
+So the rounds whose figures fold a prize worth are overwhelmingly rounds where the prize
+came off a **WEDGE** — a trip tag, a gift tag, a shopping spree attached to a letter call —
+not rounds where it was won by solving a Prize Puzzle.
+
+That is consistent with the house-minimum rule confirmed the same day: a Prize Puzzle
+solver is paid their calls **plus** the prize, the two kept separate, so nothing folds. A
+wedge prize is attached to a CALL, and the recapper rolls it into that round's figure.
+
+**So the next move on folding is not the PP flag.** It is the explicit parenthetical the
+recapper writes when a round figure folds — ep 31970's *"the PR solve for $11,650 (the
+trip's worth seven grand)"* — which is a narrow parsing target rather than a rule question.
+Note that example states the worth in WORDS, and only 15 rounds corpus-wide do that against
+12,222 using numerals, so the parser needs the numeral form first and the word form as a
+tail case.

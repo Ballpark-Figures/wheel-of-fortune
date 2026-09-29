@@ -636,6 +636,24 @@ been shown to bite.
 **A Prize Puzzle solver is paid their calls plus the prize, and the $1,000 floor is NOT
 applied.** The prize IS the payment.
 
+> **CONFIRMED 2026-09-29 against an INDEPENDENT prize-puzzle flag, and with a CONTROL
+> GROUP for the first time.** The Compendium marks prize puzzles directly, so the rule no
+> longer depends on our own label parsing — and the two agree on prize-puzzle status for
+> **99.7% of 20,233 wheel rounds**, so the flag is not measuring something different.
+>
+> Across all five extraction runs, solves whose stated figure falls BELOW the era's floor:
+>
+> | | below the floor | at or above |
+> |---|---|---|
+> | **prize-puzzle rounds** | **13** | 66 |
+> | **non-prize-puzzle rounds** | **1** | 269 |
+>
+> A prize-puzzle solve is roughly **45× more likely** to sit below the floor: 16.5% against
+> 0.4%. The earlier evidence was 13 of 16 cases with NO control group, which could not
+> distinguish "the floor is not applied here" from "low solves are common everywhere". This
+> can. The single non-PP exception is worth chasing on its own, but it does not disturb the
+> rule.
+
 This was filed as a contradiction **13 times by 6 independent extraction agents** — a solver
 who called no letters credited $0 cash rather than $1,000 — and it is confirmed here against
 the STANDINGS, which those agents never see. Of 16 post-S23 prize-puzzle solves where the
