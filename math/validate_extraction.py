@@ -794,7 +794,17 @@ def _call_money(c, rate=None, season=None, prose=None):
 #   * "unnecessary house minimum" (127 rounds) -- the solver already beat the floor, so
 #     nothing was topped up and the calls must still reconcile.
 _HOUSE_MIN = re.compile(r"(?:\$[\d,]+K?\s*)?house\s+minimum"
-                        r"|for\s+(?:the\s+)?\$[\d,]+K?\s*minimum", re.I)
+                        r"|for\s+(?:the\s+)?\$[\d,]+K?\s*minimum"
+                        # `the team minimum` -- no dollar figure and no "house", so neither
+                        # branch above saw it. Settled 2026-09-29: it is the per-contestant
+                        # floor, and a recap names the mechanic outright ("N&A then decide
+                        # to take the team minimum"). Three of five cases discriminate.
+                        r"|team\s+minimum", re.I)
+# A TEAM week doubles the floor, because it is per CONTESTANT. Every team week observed in
+# the corpus is TWO people (couples, best friends), so 2 is the multiplier -- stated here as
+# an assumption rather than buried, since a three-person team would break it silently.
+_TEAM_MIN = re.compile(r"team\s+minimum", re.I)
+_TEAM_SIZE = 2
 _MIN_IS_RATE = re.compile(r"consonants?\s+(?:were|was|are|is)\s+worth", re.I)
 _MIN_UNNEEDED = re.compile(r"unnecessary", re.I)
 
@@ -824,10 +834,17 @@ def house_floor(season, prose=None):
                 return v * 1000 if v < 100 else v
     if season is None:
         return None
+    base = 1000
     for last, amount in _FLOOR_ERAS:
         if season <= last:
-            return amount
-    return 1000
+            base = amount
+            break
+    # `the team minimum` states no figure, so the era table has to supply it -- times the
+    # team size, since the floor is per contestant. Three of the five settled cases print
+    # no figure at all, which is exactly why this branch is needed.
+    if prose and _TEAM_MIN.search(prose):
+        return base * _TEAM_SIZE
+    return base
 
 
 def house_minimum_applied(prose):

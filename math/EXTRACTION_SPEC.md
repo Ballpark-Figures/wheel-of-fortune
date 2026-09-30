@@ -9,8 +9,11 @@ guesses inferred from recap prose, and several were wrong.
 
 ## The job
 
-For each task file, read every round whose `type` is `wheel` or `speed_up` and extract
-the ORDERED sequence of letter calls. Skip `toss_up`, `bonus` and `puzzler` rounds.
+For each task file, **extract EVERY round.** A `wheel` or `speed_up` round gives the ORDERED
+sequence of letter calls, which is the bulk of this file. A `toss_up` gives its BUZZES and a
+`bonus` gives its picks and outcome — both shapes are specified under "TOSS-UP and BONUS
+rounds" below, and both used to be skipped, which was a mistake worth understanding before
+you start. `puzzler` rounds (7 in the whole corpus) can still be skipped.
 
 Write one result file per episode, immediately after extracting it, to
 `<WORKDIR>/results/<agent>_task_<episode_id>.json`. Do not batch writes to the end;
@@ -1142,6 +1145,79 @@ have a board, validate against the board instead:
 - together, your hits should account for the whole revealed board
 
 Mark such a round unclear only if it has no usable board either.
+
+## TOSS-UP and BONUS rounds — EXTRACT THEM. The schemas are here.
+
+**An earlier version of this file told you to SKIP `toss_up` and `bonus` rounds. That was
+wrong and it has been removed.** The instruction existed to save LLM cost across 6,377
+episodes, and the cost it was avoiding turned out not to exist. In the meantime both round
+types were handled by regex pattern-mining, which performs badly: toss-up buzz coverage was
+**81% with no independent oracle**, and bonus-round OUTCOMES were decided for only **24.6%**.
+
+Measured head to head on 20 episodes (164 rounds), agents reading the same recaps got
+**60 of 60 toss-up rounds (100%), 74 buzzes, and 20 of 20 bonus outcomes (100%), with ZERO
+rounds unreadable** — against 0 and 0 for the pattern-mining on those same episodes. The
+old coverage figures were measuring the tool, not the source.
+
+### TOSS-UP rounds
+
+A toss-up is a race: the board reveals letter by letter and contestants buzz in.
+
+```json
+{"label": "$1K Toss-Up", "type": "toss_up", "answer": "LEMONS AND LIMES",
+ "ordering": "exact", "calls": [],
+ "buzzes": [
+   {"seq": 0, "player": "Wanda", "said": "LEMON AND LIMES", "outcome": "wrong_buzz",
+    "board_before": "_E__N_ _ND _____", "note": "dropped the S"},
+   {"seq": 1, "player": "Lucy", "said": "LEMONS AND LIMES", "outcome": "correct_buzz",
+    "board_before": "_EMONS _ND LIM_S"}]}
+```
+
+- `outcome` is `correct_buzz` or `wrong_buzz`.
+- `said` is what they actually said, `null` when not recoverable. On a CORRECT buzz it is
+  just the answer again and carries no information — that is expected.
+- **`board_before` is the board AS PRINTED at that buzz. Never reconstruct it.** The
+  recapper prints ONE board per toss-up, the state at the SOLVE, so a WRONG buzz that
+  happened earlier usually has no board and takes `null`. Reusing the printed board would
+  assert a state the source never recorded — and it is provably wrong in cases where the
+  wrong guess is impossible against the printed letters.
+- A **Triple Toss-Up** holds three puzzles: give it a `puzzles` list, each with its own
+  `answer` and `buzzes`. A puzzle may take several buzzes, and a puzzle may go unsolved
+  (a "Triple Stumper") — record the buzzes and no correct one.
+- `calls: []` and `ordering: "exact"` keep RULE 0 uniform across round types.
+
+### BONUS rounds
+
+```json
+{"label": "$100K Bonus Round", "type": "bonus", "player": "Wanda", "team": null,
+ "answer": "FORMER OLYMPIAN", "ordering": "exact", "calls": [],
+ "landed_on": "the E in GAME", "picks": ["B", "C", "M", "A"], "wild_card_pick": null,
+ "board_before": "__R_ER_L____N", "board_after": "__RMER_L_M__AN",
+ "said": ["MINDS"], "outcome": "bonus_fail",
+ "prize_figure": 55000, "prize_item": null, "prize_won": false}
+```
+
+- `landed_on` is **VERBATIM and unnormalised** — `the E in GAME`, `what's under the third
+  zero`, `the M in GAME`.
+- `outcome` is `bonus_win` or `bonus_fail`.
+- **`said` is a LIST**, because a team can give several wrong answers under one `player` —
+  one episode has two people offering two different ones. It appears in roughly half of all
+  bonus rounds and it is the most valuable field the old shape lacked.
+- **`prize_figure` and `prize_item` are SEPARATE.** Roughly 40% of envelopes hold a CAR with
+  no dollar value stated; putting the item in a value field conflates two things. Fill
+  whichever the recap gives, `null` for the other.
+- **`wild_card_pick`** names the extra consonant when the contestant spent a Wild Card,
+  which buys a fourth. A five-letter `picks` list with nothing marking why is ambiguous.
+- `player` is the INDIVIDUAL who spun. **In a team week the money belongs to the TEAM**, so
+  put the standings label in `team` (`J&S`, `N&A`) and the individual in `player`. Without
+  both, a downstream join on player silently fails for every couples episode.
+
+### An ARCHIVAL round embedded in another episode
+
+Some recaps carry a "Classic Bonus Puzzle" from a much older episode, with its own player,
+picks, board and outcome. **It is not a round of the episode you are reading.** Do not emit
+a round for it; note it and move on. Nothing in the task shape can hold a round belonging
+to a different episode.
 
 ## Reporting back
 

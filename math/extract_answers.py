@@ -236,6 +236,25 @@ def main():
             if not r["boards"]:
                 stats["round_without_board"] += 1
                 continue
+            # A CROSSWORD HAS NO SINGLE ANSWER, so never take one from its board.
+            #
+            # Its "board" is a GRID -- several rows -- and the Markdown export collapses
+            # runs of spaces, so `boards[0]` is just the grid's TOP ROW. `is_complete()`
+            # then sees no blanks and accepts it as a finished answer, which is how
+            # `answers.csv` came to record `CHICKEN MOO` (ep 31509) and `SILENT`
+            # (ep 31746) as round answers. They are fragments of a grid.
+            #
+            # That is not merely untidy: anything checking a call against it convicts a
+            # correct round, because most of the round's letters live in the rows that
+            # were thrown away. An extraction agent hit both and flagged them.
+            #
+            # The word SET is the right representation and `crossword_words` carries it
+            # (from the prose, or from the Compendium fill). Emit no answer here.
+            if "crossword" in rp.round_format(r.get("label"),
+                                              r.get("category")).split("|"):
+                stats["crossword_no_single_answer"] += 1
+                by_type[r["type"]]["puzzles"] += 1
+                continue
             puzzles = group_boards(r["boards"])
             cands = None
             for puzzle_idx, board in enumerate(puzzles):
