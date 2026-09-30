@@ -1098,10 +1098,15 @@ an agent following this file top-down hit the contradiction in `rand2` and kept 
 calls only by preferring the ruling. Corrected 2026-09-28 so both passages now agree.
 
 **Counts on a crossword are BOARD-CELL counts, not occurrences across the word set.**
-The words INTERLOCK and share cells: `GUM` and `MAIL` share one `M`, so `M` is a pair
-on the board while the word list holds three. Read `count` off the board or the
-recapper's own "pair"/"trio", never by summing across the words — and expect the two to
-disagree. That is grid geometry, not a dropped call, and the validator does not check
+The words INTERLOCK and share cells, so a letter sitting on an intersection is ONE cell
+paying ONCE while appearing in TWO words. `GUM` crossing `MAIL` at the `M` is one `M` on
+the board and two `M`s in the word list. Read `count` off the board or the recapper's own
+"pair"/"trio", never by summing across the words — and expect the two to disagree.
+
+(The earlier version of this paragraph said that example gave "a pair on the board while
+the word list holds three", which is not arithmetic any two such words can produce. The
+rule was right and the numbers attached to it were not, which is worse than saying
+nothing: an agent checking the example against the rule finds they disagree.) That is grid geometry, not a dropped call, and the validator does not check
 counts on these rounds.
 
 If the prose does NOT name the words and there is no grid, record NO word set, **extract
