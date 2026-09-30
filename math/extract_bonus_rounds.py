@@ -54,7 +54,7 @@ OUT = BASE / "data" / "shared" / "bonus_rounds_andynwof.csv"
 COV = BASE / "data" / "shared" / "bonus_rounds_coverage.json"
 
 COLS = ("episode_id", "air_date", "season", "url", "round_label", "stake", "category",
-        "pick", "landed_on", "outcome", "outcome_basis", "prize_figure",
+        "pick", "landed_on", "outcome", "outcome_basis", "prize_figure", "prize_basis",
         "board_start", "board_final", "answer", "note")
 
 # Only the two patterns that measured 100% precision against the compendium. `to win $N`
@@ -66,6 +66,44 @@ LANDING = re.compile(r"((?:lands?|landed) on [^.;!?]{1,60}"
                      r"|stopping point is [^.;!?]{1,60}"
                      r"|clicked to [^.;!?]{1,60})", re.I)
 PRIZE = re.compile(r"\$([\d,]+K?)")
+
+# A BONUS ENVELOPE IS A ROUND FIGURE; A DAY TOTAL ALMOST NEVER IS.
+#
+# `prize_figure` used to be `figs[-1]` -- the LAST dollar amount in the body -- and in a
+# bonus recap the last amount is usually the player's running total, not the envelope:
+# "here's $25K for your efforts, giving you a 1-day total of $31,700" yielded $31,700, and
+# "the 1995 Ford Windstar LX worth $25,160, giving him $29,708 cash & prizes" yielded
+# $29,708. MEASURED over all 6,154 rounds: of the 5,250 values that parsed, 2,231 (42.5%)
+# were NOT round thousands, i.e. were totals rather than prizes. The column read 85% full
+# and was a coin flip.
+#
+# So a figure is emitted only when it COULD be an envelope, and `prize_basis` says how it
+# was chosen. Where nothing qualifies the field is left EMPTY: honestly missing beats
+# confidently wrong, and the prize is one of the two bonus fields that belongs in the LLM
+# pass anyway (the other is the outcome), because the real prize is often not a cash figure
+# at all -- a Ford Windstar, a Porsche 911, a shopping spree.
+def _envelope(figs, body):
+    """(figure, basis). Only a round-thousand candidate is eligible."""
+    def val(f):
+        t = f.replace(",", "").upper()
+        if t.endswith("K") and t[:-1].isdigit():
+            return int(t[:-1]) * 1000
+        return int(t) if t.isdigit() else None
+    cands = [(f, val(f)) for f in figs]
+    rounds = [(f, v) for f, v in cands if v is not None and v >= 1000 and v % 1000 == 0]
+    if not rounds:
+        return "", ("no envelope-shaped figure" if figs else "no figure at all")
+    if len(rounds) == 1:
+        return rounds[0][0], "sole round-thousand figure"
+    # Several qualify: take the one the OUTCOME clause mentions, since that is the sentence
+    # that says what was won or lost. Falling back to the largest would pick a grand total.
+    m = WIN.search(body) or LOSE.search(body)
+    if m:
+        near = body[max(0, m.start() - 120):m.end() + 120]
+        inside = [f for f, _v in rounds if ("$" + f) in near]
+        if len(inside) == 1:
+            return inside[0], "round-thousand figure in the outcome clause"
+    return "", "several round-thousand figures and none decides"
 
 
 def compendium():
@@ -136,13 +174,15 @@ def main():
             if landed:
                 stat["landing recovered"] += 1
             figs = PRIZE.findall(body)
+            _prize, _prize_basis = _envelope(figs, body)
+            stat["prize " + _prize_basis] += 1
             rows.append({
                 "episode_id": d["id"], "air_date": d.get("air_date") or "",
                 "season": d.get("season") or "", "url": d["url"],
                 "round_label": r.get("label"), "stake": r.get("stake") or "",
                 "category": r.get("category") or "", "pick": pick, "landed_on": landed,
                 "outcome": outcome, "outcome_basis": basis,
-                "prize_figure": figs[-1] if figs else "",
+                "prize_figure": _prize, "prize_basis": _prize_basis,
                 "board_start": boards[0] if boards else "",
                 "board_final": boards[-1] if boards else "",
                 "answer": answers.get((d["url"], r.get("label"))) or "", "note": "",
