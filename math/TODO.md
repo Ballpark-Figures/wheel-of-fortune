@@ -1251,3 +1251,37 @@ cheap:
 
 **Rate: 2 defects in 80 rounds (2.5%), one of them benign.** Worth running all three checks
 across the full 314 before the fill is relied on, which needs no LLM and no extraction.
+
+## PRIZE FOLDING: the discriminator is the WORDING (found 2026-09-29, implementation PARTIAL)
+
+Folding has blocked the money axis for days, and an unconditional subtraction of the stated
+worth made things WORSE in every run. An agent reading ten episodes end to end found why:
+**the construction tells you whether the figure folds.**
+
+| the recap writes | folds the prize in? |
+|---|---|
+| `$N cash & <prize>` | **YES** |
+| `$N and a trip`, `$N ... worth $M` | **NO** — cash only |
+| any STANDINGS figure | **YES, always** (already measured over 100+ transitions) |
+
+It was clean across all ten episodes in that shard, and the constructions are frequent
+enough to matter: **17,040 rounds use `$N cash & X`**, 12,221 state a `worth $M`, and in the
+extracted trials **204 of 893 wheel/speed-up rounds carry both**, so ~23% of rounds are in
+scope.
+
+**IMPLEMENTATION IS PARTIAL AND THE EFFECT IS NOT YET MEASURED.** A first cut subtracts the
+worth only when that player's stated figure is followed within 12 characters by `cash &`.
+It moved exactly one run (`rand1` 70.1 to 70.9) and left five unchanged, because the match
+is far too narrow: the figure has to be formatted identically to the transcribed amount, the
+`cash &` phrase has to sit right beside it, and the prize's worth is often stated in the
+EPISODE header rather than the round. So the near-zero result is evidence about the regex,
+not about the rule.
+
+**What a real implementation needs**, and none of it is hard:
+1. attribute the `cash &` figure to a PLAYER, rather than matching on the amount string
+2. look for the worth episode-wide, not only in the round's own prose
+3. handle `$2K`-style abbreviations and the word forms (`seven grand`, 15 rounds corpus-wide)
+4. keep the subtraction OFF for `and a`/`worth` constructions, which is the whole point
+
+Worth doing before the full run: it is the largest single identified block on round-level
+money, and unlike the wedge questions it needs no new rules, only parsing.

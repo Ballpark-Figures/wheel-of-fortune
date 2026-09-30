@@ -1071,7 +1071,21 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # figure the calls are compared against rather than added to the calls.
         if pot and any(e.get("kind") == "solve" for e in entries):
             amount -= pot
-        # NO PRIZE-WORTH SUBTRACTION HERE, and this was MEASURED rather than assumed.
+        # THE FOLD IS MARKED BY THE WORDING, and the wording is what to test.
+        #
+        # An unconditional subtraction was tried and made money WORSE (see below). An
+        # agent reading ten episodes end to end found the discriminator: `$N cash & X`
+        # FOLDS the prize into the figure, while `$N and a trip` and `$N ... worth $M`
+        # do NOT. Standings always fold. 17,040 rounds use the `cash &` construction.
+        #
+        # So subtract only when THIS player's figure is written that way.
+        _worths = re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
+        if len(_worths) == 1:
+            _amt_txt = "{:,}".format(int(amount)) if float(amount).is_integer() else None
+            if _amt_txt and re.search(r"\$%s[^.\n]{0,12}cash\s*&" % re.escape(_amt_txt),
+                                      rnd.get("prose") or "", re.I):
+                amount -= int(_worths[0].replace(",", ""))
+        # NO UNCONDITIONAL PRIZE-WORTH SUBTRACTION, and this was MEASURED rather than assumed.
         #
         # `audit_prize_in_standings.py` finds every decided case FOLDED and none SEPARATE
         # across S22-S44, 100+ transitions. **That is about STANDINGS figures.** It does

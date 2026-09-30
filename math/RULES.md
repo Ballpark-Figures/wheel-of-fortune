@@ -734,7 +734,36 @@ $1,000 from S23, and the corpus's own named figures switch at exactly S23 — th
 mention is S22 and the first $1,000 mentions are S20/S22 stragglers then S23 proper. Two
 sources that could disagree and do not.
 
-#### `$2,000` also appears from S23 and is NOT explained **[OPEN QUESTION]**
+#### `$2,000` IS THE TEAM FLOOR — $1,000 PER CONTESTANT **[SPEC, settled 2026-09-29]**
+
+**The hypothesis below was right, and the recapper names the mechanic outright:** ep 31740
+reads *"N&A then decide to take the **team minimum**"*. Five independent cases in one
+10-episode shard, every one a two-person team week:
+
+| ep | round | the solver's calls earned | credited |
+|---|---|---|---|
+| 31677 | Mystery | **$0** — called nothing | $2,000 |
+| 31740 | Aspercreme Mystery | **$0** — zeroed by their own Bankrupt | $2,000, *"the team minimum"* |
+| 31509 | Mystery | $1,600 | $2,000, *"the $2K minimum"* |
+| 31746 | Mystery | $1,400 | $2,000 |
+| 31419 | Round 1 | $1,000 | $2,000 |
+
+**The middle three DISCRIMINATE**, which is what the old note lacked: at $1,600, $1,400 and
+$1,000 of calls a $1,000 floor would have added nothing, so the figure paid can only be a
+$2,000 floor. Corroborated sideways by ep 31570, where a shut-out team is paid a
+*"$2K GOOSEEGG"* inside the stated grand total — the whole-game consolation doubles for a
+couple too.
+
+**Two consequences for the gates**, both real:
+- **`house_minimum_applied()` does not match `the team minimum`**, so that wording is
+  invisible to it today.
+- **Three of the five state no figure in the prose at all**, so the floor has to come from
+  the era table times the team size, not from transcription. `house_floor()` reads a stated
+  figure first and falls back to the era — it needs the team count as well.
+
+*(Superseded reasoning, kept because the old note's caution was the right instinct:)*
+
+#### `$2,000` also appears from S23 and is NOT explained **[SUPERSEDED — see above]**
 
 134 mentions from S23 on read `for the $2K minimum` / `$2K house minimum`, in the same
 construction as the $1,000 ones. **The per-round floor is $1,000, so these are something
