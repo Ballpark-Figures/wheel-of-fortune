@@ -949,6 +949,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 notes.append("G7 FAIL: %s has %d derived calls on DIFFERENT wedges, which "
                              "is %d unknowns against one equation" % (who, len(cs), len(cs)))
                 return False
+    _NEGATIVE_FOLD = set()      # players whose fold was refused (see below)
     stated = extracted.get("stated_totals")
     if not stated:
         return None
@@ -1118,7 +1119,32 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
             _amt_txt = "{:,}".format(int(amount)) if float(amount).is_integer() else None
             if _amt_txt and re.search(r"\$%s[^.\n]{0,12}cash\s*&" % re.escape(_amt_txt),
                                       rnd.get("prose") or "", re.I):
-                amount -= int(_worths[0].replace(",", ""))
+                _w = int(_worths[0].replace(",", ""))
+                # THE WORTH MUST BELONG TO THIS PLAYER, and round-level prose does not say
+                # so. The single `worth $N` in the round is subtracted from whichever
+                # figure carries the `cash &` construction -- which is wrong whenever the
+                # prize was somebody else's, or nobody's.
+                #
+                # MEASURED over the seven trials: 42 figures are altered this way and FOUR
+                # are driven NEGATIVE, which is impossible and therefore proof the
+                # subtraction misfired. ep72078 subtracts the HAWAII trip that Tee called
+                # and then bankrupted away from CHRIS's $2,350, giving -$5,250. ep139536
+                # subtracts a "FEATURED ARUBA TRIP ... worth $4,700" belonging to no
+                # player at all from Laurie's $3,350.
+                #
+                # A negative is the only misfire this can detect for certain, so it is the
+                # only one refused here: the round becomes n/a for this player rather than
+                # being reconciled against a figure that cannot exist. The 38 that stay
+                # positive are NOT thereby correct -- they are merely undetectable this
+                # way, and attributing a worth to its owner needs the prose read, not a
+                # round-level pattern.
+                if amount - _w < 0:
+                    notes.append("G7 n/a: subtracting the prize worth $%d from %s's stated "
+                                 "$%d gives a negative, so the worth is not theirs and the "
+                                 "figure cannot be reconciled here" % (_w, who, amount))
+                    _NEGATIVE_FOLD.add(str(who))
+                else:
+                    amount -= _w
         # NO UNCONDITIONAL PRIZE-WORTH SUBTRACTION, and this was MEASURED rather than assumed.
         #
         # `math/check.py prize-folding` finds every decided case FOLDED and none SEPARATE
@@ -1154,7 +1180,44 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                          if c.get("player") and str(c["player"]) == str(who)
                          and not _call_money(c, rate, season, rnd.get("prose"))[1]}),
                 })
+        if str(who) in _NEGATIVE_FOLD:
+            _rec("prize worth is not this player's -- not comparable",
+                 by_player.get(str(who)))
+            continue
         if str(who) in blocked:
+            # A WEDGE THE PLAYER LOST PAID NOTHING, and the stated figure's KIND says so.
+            #
+            # `wedge_cash` refuses the Mystery Wedge because round-level prose cannot say
+            # whose flip it was or whether it won -- and that refusal is right, because
+            # pricing a flip that never paid invented $10,000 in ep468. But the figure's
+            # own `kind` carries the missing fact: a `lost` figure IS the player
+            # bankrupting, so their MW or Jackpot never paid out.
+            #
+            # Solved from the rounds' own totals: every `lost` MW implies exactly $0
+            # (n=3) and every `lost` JACKPOT implies exactly $0 (n=2). Pricing them at
+            # zero ASSERTS nothing -- if the true value were non-zero the figure would
+            # simply fail to close, so a round that closes at $0 is evidence rather than
+            # an assumption. Small n, and deliberately limited to these two wedges: the
+            # gift tag behaves differently (its plate counts from the moment it is landed
+            # on, and branded prize tags are not the modern $1,000 tag at all).
+            _rescuable = {"MDW", "JACKPOT"}
+            _mine = [c for c in (extracted.get("calls") or [])
+                     if c.get("player") and str(c["player"]) == str(who)]
+            _unpriced = [c for c in _mine
+                         if not _call_money(c, rate, season, rnd.get("prose"))[1]]
+            if (all(e.get("kind") == "lost" for e in entries) and _unpriced
+                    and all(normalize_wedge(c.get("wedge")) in _rescuable
+                            for c in _unpriced)):
+                got = sum(_call_money(c, rate, season, rnd.get("prose"))[0]
+                          for c in _mine
+                          if _call_money(c, rate, season, rnd.get("prose"))[1])
+                if got == amount:
+                    notes.append("G7 note: %s's %s paid $0 because they LOST it, and the "
+                                 "figure closes at zero" %
+                                 (who, "/".join(sorted({normalize_wedge(c.get("wedge"))
+                                                        for c in _unpriced}))))
+                    _rec("closes", got)
+                    continue
             _rec("blocked -- a wedge we cannot price", by_player.get(str(who)))
             continue
         got = by_player.get(str(who))
