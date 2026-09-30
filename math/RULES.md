@@ -440,6 +440,29 @@ derived and no round has to reconcile:
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
+### A WILD CARD carried into the BONUS ROUND buys a FOURTH consonant (2026-09-30)
+
+The bonus pick is three consonants and a vowel. A contestant who still holds the Wild Card
+picks **four consonants and a vowel — five letters**. Found by the LLM pass, independently,
+in three of the twenty bonus rounds it read, each time with the holding cited from an
+earlier round of the same episode:
+
+| episode | pick | the LLM's evidence |
+|---|---|---|
+| 31419 | `GHCOP` | prose reads "GHCO **and P**"; PP round standings "Wasons: $10,260 cash & Aulani WC" |
+| 37523 | `CHDAB` | "CHDA **and B** are PERFECT choices"; standings "$14,665 cash & trip WC" |
+| 37552 | `DWYAF` | "DWYA **and F**" — and the WC is inferred from the pick COUNT, because the PP/Express standings line drops the annotation |
+
+**This is why the pick extractor disagreed with the LLM on 3 of 19 comparable rounds, and
+the LLM was right all three times.** `extract_bonus_picks.py` matches a single uppercase
+token, so `GHCO` matches and the trailing "and P" is invisible to it. The fix is not a better
+pattern -- the third case has no annotation to match at all, and was recovered by reasoning
+that five picks implies a held Wild Card.
+
+Consequence for the data: a 5-letter bonus pick is EVIDENCE the player held a Wild Card, and
+can be used to repair a standings line that omitted it.
+
+
 ### Top Dollar by ROUND POSITION — solved from 15 rounds' own totals (2026-09-30)
 
 Each figure below is the residual of a round where Top Dollar is the ONLY unpriced call, so

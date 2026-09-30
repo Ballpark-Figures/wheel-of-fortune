@@ -58,6 +58,10 @@ REPORTS = {
     "crossword-sets": ("crossword_sets", "conflicts",
                        [["--results"] + [str(d / "results") for d in RUN_DIRS]],
                        "Compendium crossword word sets against what the recaps say"),
+    "llm-vs-deterministic": ("llm_vs_deterministic", "conflicts",
+                             [["--runs"] + [str(BASE / "data/local/extraction" / r)
+                                            for r in ("whole",)]],
+                             "the LLM's toss-up and bonus work against the pattern extractor"),
     "agent-agreement": ("agent_agreement", "conflicts", None,
                         "two agents on the same episodes  (--results --a --b)"),
     # ---- can we trust the extraction? -------------------------------------------------
