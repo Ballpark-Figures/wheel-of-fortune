@@ -10,7 +10,7 @@ stands to lose on a spin, the single most important quantity in any strategy mod
 was neither documented nor extracted until day three, and was found because the user
 watched a Pat Sajak clip, not because anything here noticed.
 
-`math/audit_analysis_inputs.py` measures the table below. Re-run it after any schema
+`python3 math/check.py sufficiency` measures the table below. Re-run it after any schema
 change.
 
 ## The decision state

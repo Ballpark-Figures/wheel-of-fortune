@@ -63,7 +63,7 @@ def second_source_bonus():
     disagrees AND its puzzle also fits our board, the evidence does not pick between
     them and we must not assert ours as settled. Measured over 1,631 overlapping
     rounds: 98.3% agree, and of the disagreements both sources are wrong in some
-    cases -- so this FLAGS, it does not overwrite. `audit_bonus_answers.py` reports
+    cases -- so this FLAGS, it does not overwrite. `math/check.py bonus-answers` reports
     them with the prose for adjudication.
     """
     path = BASE / "data" / "shared" / "bonus_rounds.csv"

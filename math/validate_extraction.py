@@ -569,7 +569,7 @@ _WEDGE_CASH = {
     "JACKPOT":       (500,  "per_letter", 23),
     # The LANDING pays $500 per letter (spending the card later pays the space you are
     # then standing on, which is a different thing and is priced from the call's own
-    # value). Was thin at 7 S43-notation cells; `audit_wedge_cash.py` now derives exactly
+    # value). Was thin at 7 S43-notation cells; `math/check.py wedge-cash` now derives exactly
     # $500 independently at S33, S36 and S42, so three seasons of arithmetic agree with
     # the notation. 23 rounds -- the largest single remaining blocker.
     # EXPRESS: $1,000 per consonant for the whole run, the LANDING call included. Published
@@ -579,7 +579,7 @@ _WEDGE_CASH = {
     # NB a MISS while aboard the Express is a BANKRUPT, not a lost turn -- see below.
     "EXPRESS":       (1000, "per_letter", None),
     # $500/letter on the LANDING from S33, and $0 BEFORE it -- the early Wild Card is a
-    # different mechanic, a token collected rather than a cash space. `audit_wedge_cash`
+    # different mechanic, a token collected rather than a cash space. `reports/wedge_cash`
     # derives exactly $0 at S25, S28 (twice) and S29, four observations with no exception,
     # against $500 at S33 onward. The fourth element is that earlier-era value.
     "WC":            (500,  "per_letter", 33, 0),
@@ -598,7 +598,7 @@ _WEDGE_CASH = {
     # kept, which is the trade this table exists to make.
     # The MILLION DOLLAR WEDGE awards the million-dollar TOKEN, not cash, so it pays
     # nothing per letter -- a mechanical consequence, not just a measurement, and
-    # `audit_wedge_cash.py` derives exactly $0 at S30, S34 and S35. (Listed as safe in the
+    # `math/check.py wedge-cash` derives exactly $0 at S30, S34 and S35. (Listed as safe in the
     # first pass and then left out of this table by oversight; 10 rounds.)
     "MDW":           (0,    "flat",       None),
     # SURPRISE awards a PRIZE revealed at the solve, not per-letter cash -- "IDed HOCKEY
@@ -613,7 +613,7 @@ _WEDGE_CASH = {
 
 
 # THE MYSTERY WEDGE FLIP. The face value applies only when the contestant DECLINES it.
-# A FLIP pays $10,000 or BANKRUPT instead, and `audit_wedge_cash.py` derives exactly
+# A FLIP pays $10,000 or BANKRUPT instead, and `math/check.py wedge-cash` derives exactly
 # $10,000 for an S40 round -- so 1 of its 6 derived cases is a flip, and pricing every MW
 # landing at the $1,000 face would be wrong about one in six.
 #
@@ -1104,7 +1104,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
                 amount -= int(_worths[0].replace(",", ""))
         # NO UNCONDITIONAL PRIZE-WORTH SUBTRACTION, and this was MEASURED rather than assumed.
         #
-        # `audit_prize_in_standings.py` finds every decided case FOLDED and none SEPARATE
+        # `math/check.py prize-folding` finds every decided case FOLDED and none SEPARATE
         # across S22-S44, 100+ transitions. **That is about STANDINGS figures.** It does
         # NOT license subtracting a worth from a ROUND figure, and the two behave
         # differently:
@@ -1809,7 +1809,7 @@ def main():
                     "file": p.name, "episode": eid, "round": er.get("label"),
                     "notes": ["DISCARDED ROUND: the task file has no round labelled %r, "
                               "so its %d calls are lost. Usually the slicer missed the "
-                              "header -- run audit_missed_rounds.py, add the pattern to "
+                              "header -- run math/check.py round-headers, add the pattern to "
                               "recap_parse.ROUND_PATTERNS, rebuild the structure and "
                               "re-export."
                               % (er.get("label"), len(er.get("calls") or []))]})
@@ -1838,7 +1838,7 @@ def main():
             # Was `"crossword" in label`, which is LABEL-ONLY and so missed 17 rounds
             # that are crosswords by CATEGORY (plus one `Crossowrd` typo) -- G6 was being
             # applied to them when it cannot be. One shared detector now, in recap_parse,
-            # reading label AND category; `audit_crossword_gate.py` is its regression test.
+            # reading label AND category; `math/check.py crossword` is its regression test.
             if "crossword" in rp.round_format(rnd.get("label"),
                                               rnd.get("category")).split("|"):
                 ans_g6 = None
@@ -2103,7 +2103,7 @@ def main():
         # so the two cannot be separated when someone quotes this line. `G8 7/7 pass
         # (100%) n/a=38` invites reporting "G8 100%" -- which is a claim about 7 rounds of
         # 45 and reads as a claim about all of them. I did exactly that when summarising a
-        # run whose numbers looked good, having built `audit_gate_coverage.py` to prevent
+        # run whose numbers looked good, having built `math/check.py gate-coverage` to prevent
         # it. Making the honest format the ONLY format is worth more than remembering.
         cov = 100.0 * tot / max(tot + n_, 1)
         print("  %s %-34s %d/%d pass (%d%% of the %d%% it EXAMINES)   n/a=%d"

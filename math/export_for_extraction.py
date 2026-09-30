@@ -211,7 +211,7 @@ def main():
                          "the corpus has never been measured under the current spec.")
     ap.add_argument("--overlap", type=int, default=0,
                     help="ALSO write shard_overlap.txt naming N episodes to be extracted a "
-                         "SECOND time by a different agent. `compare_agents.py` needs "
+                         "SECOND time by a different agent. `math/check.py agent-agreement` needs "
                          "duplicated work and there has never been any -- zero double-"
                          "extracted episodes across 179 -- so the one check that can catch "
                          "an extraction consistently wrong in a way the gates cannot see "

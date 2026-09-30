@@ -83,7 +83,7 @@ ROUND_PATTERNS = [
     # The sponsor prefix also widens from 2 words to 3, for `Ticket to Paradise` and
     # `Jackpot Magic Slots`.
     #
-    # `audit_missed_rounds.py` is the standing check; run it after touching this list.
+    # `math/check.py round-headers` is the standing check; run it after touching this list.
     # It still reports the labels deliberately NOT matched here -- home-viewer
     # sweepstakes puzzles, `Repeating Classic Bonus Puzzle` flashbacks, `Next Up`
     # teasers -- which are not contestant play and must stay unsplit.
@@ -932,7 +932,7 @@ def episode_format(rounds):
 #   export_for_extraction.py  label + category
 #   validate_extraction.py    label ONLY  <- so G6's crossword n/a is marked on the wrong
 #                                            rounds, roughly 17 of them
-#   audit_crossword_gate.py   label or a `^CROSSWORD` category, and its own comment
+#   math/check.py crossword   label or a `^CROSSWORD` category, and its own comment
 #                             records the divergence: 782 rounds against 765
 #
 # One field ends that. It is a SET, pipe-joined, not a scalar, because the recapper

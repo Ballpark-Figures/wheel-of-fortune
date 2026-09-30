@@ -1035,7 +1035,7 @@ unaccounted letter of matching occurrence count. Record the corrected letter wit
 corroboration that is INDEPENDENT of the board into the call's `note`** — the repeat
 that would have ended the turn, the occurrence count matching a stated "pair", the
 solve total that reconciles. A note that says only "the board reveals X" is the one
-shape of this call a reviewer cannot check, and `math/audit_inferred.py` exists to
+shape of this call a reviewer cannot check, and `python3 math/check.py inferred-calls` exists to
 pull every one of them out for exactly that reading.
 
 If a round cannot satisfy these, emit

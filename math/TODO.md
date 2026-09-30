@@ -102,7 +102,7 @@ Precision is what the gate buys; recall is just corpus size.
       1995 episode written in 2023 was labelled 2023, which silently mislabels the era
       of every retro recap and breaks any join. Air date now parsed from the title
       (`recap_parse.episode_date`); records carry both `posted` and `air_date`.
-- [x] **Cross-check the two independent bonus sources** (`crosscheck_bonus.py`) —
+- [x] **Cross-check the two independent bonus sources** (`math/check.py bonus-sources`) —
       1,377 overlapping bonus rounds, **90.7% exact agreement on the pick**. This is
       external validation by two different transcribers, decades apart, and is far
       stronger evidence than either source's internal consistency.
@@ -425,7 +425,7 @@ So G1 varies by era -- older recaps are genuinely harder -- while G2 holds at 10
 everywhere and G3 is flat, confirming it is the metric rather than the era.
 
 ### A/B on the SAME 30 episodes, before and after the export fixes
-`compare_runs.py`, holding episodes fixed so a gate change cannot be confounded by a
+`math/check.py run-diff`, holding episodes fixed so a gate change cannot be confounded by a
 different draw:
 
 - unclear rounds **13 to 5**
@@ -522,7 +522,7 @@ these credible rather than convenient. Three also reconcile against the recap's 
 solve total. Two recorded only the board in the `note`, though the agent's report shows
 it had checked the money; the spec now requires the board-INDEPENDENT corroboration on
 the call, since a note saying only "the board reveals X" is equally true of an invented
-letter. `math/audit_inferred.py` pulls every inferred call out for review.
+letter. `python3 math/check.py inferred-calls` pulls every inferred call out for review.
 
 ### Open question for the user: does a hedged cut make a round `gapped`?
 
@@ -570,7 +570,7 @@ down. `known_answers: []` then forced G1 into its weakest, board-only form.
 
 ### The off-by-one class: 253 puzzles, at least three different causes
 
-`math/diagnose_board_typos.py` measures it (and adopts nothing — a near-match is not
+`python3 math/check.py board-typos` measures it (and adopts nothing — a near-match is not
 evidence enough to record an answer). 253 puzzles, 0.49% of those with a board, have
 exactly one prose candidate that matches except for a single cell. Inspecting them,
 they are NOT one bug:
@@ -604,7 +604,7 @@ measurable rather than a matter of opinion. NOT yet done.
 
 ## BONUS-ANSWER AUDIT (2026-09-22) — the second source, used as an oracle
 
-`math/audit_bonus_answers.py`. 1,631 bonus rounds overlap the Angelfire compendium,
+`python3 math/check.py bonus-answers`. 1,631 bonus rounds overlap the Angelfire compendium,
 transcribed by a different person from a different viewing. **They agree 98.3%** (now
 98.5% after the fixes below). 27 disagreements, every one read by hand.
 
@@ -930,7 +930,7 @@ spec, because those are the method an agent applies to a new ambiguous case.
 
 The same audit turned one unenforced spec rule into a check: RULE 5 asks for
 corroboration INDEPENDENT of the board when a corrected letter is recorded, and nothing
-verified it. `audit_inferred.py` now flags a board-only justification. Run over all four
+verified it. `math/check.py inferred-calls` now flags a board-only justification. Run over all four
 batches it found exactly one (trial, ep 167255) and no false positives — the agent had
 checked the money and simply did not write it into the note.
 
@@ -1008,7 +1008,7 @@ complete, self-reconciling wheel round **and nothing reports the loss**: the rou
 exists, it is merely the wrong type, so no coverage counter fires. That is the worst failure
 shape available — invisible, and it costs CALLS, which are the product.
 
-`audit_merged_rounds.py` measures it corpus-wide, at the EPISODE level, because a merge does
+`math/check.py merged-rounds` measures it corpus-wide, at the EPISODE level, because a merge does
 not just make one round fat — it makes a whole round **disappear**:
 
 - **78 of 6,394 episodes (1.22%)** are short of their season's modal wheel-round count.

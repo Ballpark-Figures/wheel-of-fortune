@@ -122,7 +122,7 @@ than in place of it, and no recap anywhere reports a prize being cashed out.
 
 **The notation rule (MEASURED 2026-09-25, and it is era-dependent):** whether that
 $N INCLUDES the prize's stated worth changed partway through the run.
-`audit_prize_in_standings.py` reconstructs the arithmetic from four numbers the
+`math/check.py prize-folding` reconstructs the arithmetic from four numbers the
 recapper himself prints -- the player's previous standings figure, the round figure
 credited to them, the prize's stated `worth $M`, and their new standings figure -- and
 asks which of `new == old + won + worth` (FOLDED) or `new == old + won` (SEPARATE)
@@ -405,7 +405,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 > `n` column is how many rounds, and it is SMALL: mostly 1 to 5. Four separate extraction
 > agents have now contradicted four different rows from their own arithmetic, which is a
 > criticism of how thinly this table was built, not of the agents. **Treat an UNSETTLED
-> row as unknown, not as the stated value.** `audit_wedge_cash.py` re-derives the whole
+> row as unknown, not as the stated value.** `math/check.py wedge-cash` re-derives the whole
 > table and should be re-run after the full extraction, when `n` will be large enough to
 > settle most of these; today it can only drop 148 rounds for a stated prize worth and
 > 116 for having no unknown to solve for.
@@ -426,7 +426,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Prize / trip** | the prize's own worth; no per-letter cash | — | but see the per-letter cash agents found on prize wedges in the modern era, below |
 
 **THE MDW AND WILD CARD ROWS WERE THE WRONG WAY ROUND, corrected 2026-09-26 from a
-direct reading (`audit_wedge_notation.py`).** In S43 the recapper itemises every call's
+direct reading (`math/check.py wedge-notation`).** In S43 the recapper itemises every call's
 value in a compact notation — `N×2 ($1,000), L×1 ($700), G×1 (MDW), M×1 ($700)` — so a
 wedge listed with no figure beside neighbours that all carry one paid nothing, and the
 additive form `WEDGE + $N` over a known letter count gives the rate outright. Nothing is
@@ -1015,7 +1015,7 @@ per-letter tag would have shown up as `$1,000 flat` winning, exactly as it did. 
 the table's `n=2` provenance: **both founding rounds were single-letter calls**, and one
 letter cannot distinguish `$X flat` from `$X per letter` by construction.
 
-`audit_wedge_cash.py --raw` now reports the raw `(count, gap)` pairs instead of dividing
+`math/check.py wedge-cash --raw` now reports the raw `(count, gap)` pairs instead of dividing
 the gap by the count, because dividing ASSUMES the per-letter reading it is meant to test.
 Over all seven runs the gift tag has **8 discriminating observations at three counts**:
 
@@ -1308,7 +1308,7 @@ count-varying derivation *before* any prose reading was attempted rather than af
 **SECOND PASS (same day) — three more joined, and a CORRECTION to the ceiling.**
 
 - **Wild Card LANDING now joins at $500/letter.** It was thin at 7 S43-notation cells;
-  `audit_wedge_cash.py` derives exactly $500 independently at **S33, S36 and S42**, so three
+  `math/check.py wedge-cash` derives exactly $500 independently at **S33, S36 and S42**, so three
   seasons of arithmetic agree with the notation.
 - **MDW joins at $0** — it awards the million-dollar TOKEN, not cash, and $0 is derived at
   S30, S34 and S35. It was named safe in the first pass and then left out by oversight.
@@ -1316,13 +1316,13 @@ count-varying derivation *before* any prose reading was attempted rather than af
   those six seasons, and nearly every later one is the WORD in a puzzle answer
   (`SURPRISE MARRIAGE PROPOSAL`). It awards a PRIZE revealed at the solve, not per-letter
   cash — *"for $2,150, the pool table, and the SURPRISE of a luxury trip worth $6,338"*.
-- **The Mystery Wedge now REFUSES a flipped round.** `audit_wedge_cash.py` derives $10,000
+- **The Mystery Wedge now REFUSES a flipped round.** `math/check.py wedge-cash` derives $10,000
   for an S40 round, i.e. a FLIP WIN, so 1 of its 6 MW cases is not the face value and
   pricing every landing at $1,000 would be wrong about one in six. The recap says which, in
   its own words: `goes for it` / `flips` / `FLIPS` (893 mentions) against `DECLINES` /
   `WISELY DECLINES` (317). A flipped round refuses the face value and stays n/a.
 - **Free Play stays OUT, and now there is a principled reason rather than caution:**
-  `audit_wedge_cash.py` derives **$0 and $500 in the SAME SEASON (S33)**. That is not an era
+  `math/check.py wedge-cash` derives **$0 and $500 in the SAME SEASON (S33)**. That is not an era
   difference, it is an unresolved rule, so no single value can be right.
 
 Rounds FULLY PRICED went **52.5% to 65.7%** (337 to 422 of 642). Gate coverage:
@@ -1476,7 +1476,7 @@ Alpha proposed that the CONSTRUCTION decides, not the era:
 Five cases across S19/S22/S27, and the grammar predicts all five. It also predicts the folding
 artifacts in the table above, which is independent support.
 
-**This is NOT the same question `audit_prize_in_standings.py` measures, and conflating them is
+**This is NOT the same question `math/check.py prize-folding` measures, and conflating them is
 the trap.** That script tests whether the STANDINGS fold the prize (they do, in every era —
 it reports FOLDED with zero SEPARATE). The grammar above is about whether the ROUND FIGURE
 does. Both can be "always" in their own terms, and RULES.md already warns about exactly this

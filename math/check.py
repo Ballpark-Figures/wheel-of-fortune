@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""One command for every standing check, grouped by the question it answers.
+
+    python3 math/check.py all            every report that needs no arguments
+    python3 math/check.py rules          the rule table: do we trust what we price with?
+    python3 math/check.py conflicts      where two sources disagree, or a recap is wrong
+    python3 math/check.py coverage       what we extracted, and how much is really checked
+    python3 math/check.py gate-coverage  one report by name
+    python3 math/check.py --list         what exists
+
+WHY THIS FILE EXISTS. Each report under `reports/` began as its own top-level script,
+written to answer one question in one conversation and then abandoned -- so the answers
+aged out silently and the same detector got rewritten in three disagreeing copies. A
+report nobody can find is a report nobody re-runs, and an un-re-run measurement is just a
+number somebody once quoted. Every report is therefore reachable from here, and `all`
+makes the whole set a single gate after any change to the pipeline.
+
+TWO REPORTS ARE DELIBERATELY NOT IN `all`: `run-diff` and `agent-agreement` compare two
+things the caller has to name, so there is no honest default. `check.py --list` marks them.
+"""
+import argparse
+import importlib
+import pathlib
+import sys
+import time
+import traceback
+
+BASE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE))
+
+# The extraction trials, in the order they were run. Every report that pools across runs
+# takes all of them; a report that can only look at ONE is run once per directory rather
+# than being handed a single default, because "sufficiency over final5" reported as the
+# sufficiency figure is the denominator failure this project keeps relearning.
+RUNS = ("final5", "rand1", "rand2", "pre34", "armA", "xword", "derive")
+RUN_DIRS = [BASE / "data/local/extraction" / r for r in RUNS]
+
+# name -> (module, group, default argv, one-line purpose)
+# A default argv of None means the report needs arguments the caller must supply, so it is
+# excluded from `all` / the group runs rather than guessed at.
+REPORTS = {
+    # ---- do we trust our rules? -------------------------------------------------------
+    "wedge-cash": ("wedge_cash", "rules", ["--runs"] + [str(d) for d in RUN_DIRS],
+        "derive each wedge's cash value from the money gaps it leaves"),
+    "wedge-notation": ("wedge_notation", "rules", [],
+                       "every notation the recapper uses for a wedge, and how often"),
+    "prize-folding": ("prize_folding", "rules", [],
+                      "does a prize FOLD into the round figure or sit beside it, by season"),
+    # ---- where are we wrong, or unsure? -----------------------------------------------
+    "board-typos": ("board_typos", "conflicts", [],
+                    "puzzles whose answer is lost to a mistyped board"),
+    "answer-vs-board": ("answer_vs_board", "conflicts", [],
+                        "answers that contradict the board the recap printed"),
+    "bonus-sources": ("bonus_sources", "conflicts", [],
+                      "the two independent bonus-pick sources against each other"),
+    "bonus-answers": ("bonus_answers", "conflicts", [],
+                      "bonus answers against the second source, and where ours is wrong"),
+    "agent-agreement": ("agent_agreement", "conflicts", None,
+                        "two agents on the same episodes  (--results --a --b)"),
+    # ---- can we trust the extraction? -------------------------------------------------
+    "gaps": ("gaps", "coverage", [],
+             "every gap sorted IN THERE / DERIVABLE / UNRECOVERABLE"),
+    "gate-coverage": ("gate_coverage", "coverage", [str(d) for d in RUN_DIRS],
+        "pass rate BESIDE coverage, plus defect clusters"),
+    "sufficiency": ("sufficiency", "coverage",
+                    [["--run", str(d)] for d in RUN_DIRS],
+                    "is the extraction enough to ANSWER the strategy question"),
+    "round-headers": ("round_headers", "coverage", [],
+                      "round headers the slicer does not recognise -- silently lost rounds"),
+    "merged-rounds": ("merged_rounds", "coverage", [],
+                      "rounds that SWALLOW a neighbour, so a whole round disappears"),
+    "crossword": ("crossword", "coverage", [],
+                  "crossword rounds abandoned for want of a grid, and what would gate them"),
+    "inferred-calls": ("inferred_calls", "coverage",
+                       [[str(d / "results")] for d in RUN_DIRS],
+                       "every call an agent marked `inferred`, for checking by hand"),
+    "run-diff": ("run_diff", "coverage", None,
+                 "A/B two runs over the same episodes  (--before --after)"),
+}
+
+GROUPS = ("rules", "conflicts", "coverage")
+
+_HEADLINE = {
+    "rules": "DO WE TRUST OUR RULES?",
+    "conflicts": "WHERE DO THE SOURCES DISAGREE, OR THE RECAP GET IT WRONG?",
+    "coverage": "CAN WE TRUST THE EXTRACTION?",
+}
+
+
+def run_one(name):
+    """Run one report. Returns True if it completed, False if it raised.
+
+    A report that raises must NOT take the rest of the run down with it -- half the value
+    of `all` is seeing which checks still work after a change, and an exception in one is
+    itself a finding. So the traceback is printed and the runner continues.
+    """
+    mod_name, _group, argv, _purpose = REPORTS[name]
+    print("\n" + "-" * 78)
+    print("REPORT  %s" % name)
+    print("-" * 78)
+    mod = importlib.import_module("reports." + mod_name)
+    # A list of LISTS means the report can only examine one input at a time, so it is
+    # invoked once per input instead of being given a single one that would stand in for
+    # all of them.
+    batches = argv if (argv and isinstance(argv[0], list)) else [list(argv or [])]
+    saved, t0, ok = sys.argv, time.time(), True
+    for one in batches:
+        if len(batches) > 1:
+            print("\n  ... %s" % " ".join(pathlib.Path(a).name for a in one if "/" in a))
+        sys.argv = ["check.py " + name] + list(one)
+        try:
+            mod.main()
+        except SystemExit as e:                   # argparse or an explicit exit
+            if e.code not in (0, None):
+                print("  ** exited %s **" % e.code)
+                ok = False
+        except Exception:
+            traceback.print_exc()
+            print("  ** %s RAISED -- that is itself a finding **" % name)
+            ok = False
+        finally:
+            sys.argv = saved
+    print("  (%.1fs)" % (time.time() - t0))
+    return ok
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("target", nargs="?", default="--list",
+                    help="'all', a group (%s), or a report name" % ", ".join(GROUPS))
+    ap.add_argument("--list", action="store_true", help="list the reports and exit")
+    args, rest = ap.parse_known_args()
+
+    if args.list or args.target == "--list":
+        print(__doc__.split("WHY THIS FILE")[0].rstrip() + "\n")
+        for g in GROUPS:
+            print("%s  -- %s" % (g.upper(), _HEADLINE[g]))
+            for name, (_m, grp, argv, purpose) in REPORTS.items():
+                if grp != g:
+                    continue
+                mark = "  " if argv is not None else " *"
+                print("   %s %-17s %s" % (mark, name, purpose))
+            print()
+        print(" * needs arguments, so it is excluded from `all` and the group runs.")
+        return 0
+
+    if args.target == "all":
+        names = [n for n, v in REPORTS.items() if v[2] is not None]
+    elif args.target in GROUPS:
+        names = [n for n, v in REPORTS.items()
+                 if v[1] == args.target and v[2] is not None]
+    elif args.target in REPORTS:
+        names = [args.target]
+        if rest:                                  # pass the caller's own flags through
+            mod, grp, _argv, purpose = REPORTS[args.target]
+            REPORTS[args.target] = (mod, grp, rest, purpose)
+    else:
+        print("unknown target %r -- try --list" % args.target)
+        return 2
+
+    ok, bad = [], []
+    for n in names:
+        (ok if run_one(n) else bad).append(n)
+
+    print("\n" + "=" * 78)
+    print("%d report(s) ran, %d raised" % (len(ok), len(bad)))
+    if bad:
+        print("  raised: %s" % ", ".join(bad))
+    print("=" * 78)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
