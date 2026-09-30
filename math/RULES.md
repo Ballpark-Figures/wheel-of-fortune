@@ -440,6 +440,30 @@ derived and no round has to reconcile:
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
+### Top Dollar by ROUND POSITION — solved from 15 rounds' own totals (2026-09-30)
+
+Each figure below is the residual of a round where Top Dollar is the ONLY unpriced call, so
+the round's own stated total forces it. It confirms the "varies by ROUND" reading above and
+puts numbers on it:
+
+| round | implied per letter | n |
+|---|---|---|
+| Round 1 | **$2,500** | 2 (S41) |
+| Mystery / Round 2 | **$3,500** | 4 (S39, S41) |
+| PP/Express / Round 3 | **$3,500** | 5 (S32, S41, S42, S43) |
+| Crossword | $2,500-$3,500 | 3 (S41, S42) |
+
+**ROUND 4 IS THE USER'S, NOT THE CORPUS'S: they report Top Dollar is now $5,000 in Round 4.**
+There is **no Round 4 Top Dollar case in any of the 490 extracted episodes**, so this is
+recorded as domain knowledge to TEST on a wider run, not as a derived value -- but it sits
+exactly where the $2,500 to $3,500 progression points, so the two corroborate each other.
+Do not apply it until a Round 4 residual confirms it.
+
+Two S38 rows imply $6,000 per letter and are EXCLUDED: both are ep66113, the episode whose
+`$2K Tossup` swallows the whole of Round 1 (see the merged-rounds report), so its round
+positions are not what their labels say.
+
+
 **THE EXPRESS LANDING ROW IS REFUTED (2026-09-27).** The published rule is that on landing
 you choose pass or play, and playing means calling consonants at **$1,000 each** — the
 LANDING call is simply the first of those, so it pays $1,000 per letter like every other
