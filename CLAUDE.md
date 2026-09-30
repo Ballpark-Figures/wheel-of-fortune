@@ -133,6 +133,36 @@ cross-machine history.
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## A NEW CHECK IS A REPORT IN `math/reports/`, NEVER A NEW TOP-LEVEL SCRIPT
+`math/` reached **47 Python files**, 18 of which had never been run, because the reflex for
+every question was a fresh `audit_<thing>.py`: write it, quote its number once, abandon it.
+That is how the crossword detector came to exist in three copies that disagreed (782 rounds
+vs 765), and how a rule measured in one file stayed unwired in another for weeks. The
+measurement existed; nobody could find it.
+
+- **Every standing check lives in `math/reports/<name>.py` and is registered in
+  `math/check.py`'s `REPORTS` table.** One entry point, three groups matching the three
+  things that must hold before the corpus is trustworthy:
+  - `rules` — do we trust the values we price with? (wedge cash, wedge notation, prize folding)
+  - `conflicts` — where do two sources disagree, or the recap contradict itself? (board typos,
+    answer vs board, the two bonus sources, bonus answers, Compendium crossword sets,
+    inter-agent agreement)
+  - `coverage` — how much did we extract, and how much of THAT is actually checked? (gaps,
+    gate coverage, sufficiency, round headers, merged rounds, crossword, inferred calls,
+    turn accounting, run diff)
+- **`python3 math/check.py all` runs all 16 that need no arguments; `--list` shows the set.**
+  Run it after any change to the pipeline. A report that RAISES is reported and the run
+  continues — an exception in a check is itself a finding, and the first full run found two
+  reports broken by their own required arguments.
+- **A report that can examine only ONE run is invoked once per run**, never handed a single
+  default: "sufficiency over final5" reported as the sufficiency figure is the
+  missing-denominator failure this project keeps relearning.
+- **Adding a check means two edits — a file in `reports/` and a row in `REPORTS`.** A new
+  top-level `audit_*.py` is the mistake, however small the question. If an existing report
+  nearly answers it, EXTEND that report (§ Reuse over reinvention in the shared rules).
+- Old names are mapped to new ones in `reports/__init__.py`, so a grep for
+  `audit_gate_coverage.py` in an older commit or doc still lands somewhere useful.
+
 ## Gameplay layout
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 
