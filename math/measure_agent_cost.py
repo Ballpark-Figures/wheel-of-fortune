@@ -64,6 +64,11 @@ def main():
     ap.add_argument("--rate-out", type=float, default=None)
     ap.add_argument("--rate-cache-read", type=float, default=None)
     ap.add_argument("--rate-cache-write", type=float, default=None)
+    ap.add_argument("--per-turn", action="store_true",
+                    help="print each turn's context size instead of a total. This is what "
+                         "identifies WHERE the money goes: a flat profile means the fixed "
+                         "documents dominate, a rising one means accumulated context does, "
+                         "and the two have completely different fixes.")
     args = ap.parse_args()
 
     d = pathlib.Path(args.transcripts)
@@ -96,6 +101,36 @@ def main():
                         sub[k] += v
         per_file[f.stem] = sub
         totals.update(sub)
+
+    if args.per_turn:
+        print("CONTEXT SIZE PER TURN (cache_read + cache_creation, i.e. what was re-read)\n")
+        for f in files:
+            turns = []
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        u = first_usage(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+                    if not u:
+                        continue
+                    ctx = ((u.get("cache_read_input_tokens") or 0)
+                           + (u.get("cache_creation_input_tokens") or 0)
+                           + (u.get("input_tokens") or 0))
+                    if ctx:
+                        turns.append(ctx)
+            if not turns:
+                continue
+            print("%s  %d turns" % (f.stem[:20], len(turns)))
+            print("   first %s   last %s   growth x%.1f" % (
+                "{:,}".format(turns[0]), "{:,}".format(turns[-1]),
+                turns[-1] / max(turns[0], 1)))
+            print("   profile: %s" % ", ".join("{:,}".format(t) for t in turns))
+            print()
+        return 0
 
     print("MEASURED over %d transcript(s), %d episode(s)\n" % (len(files), args.episodes))
     for k in FIELDS:
