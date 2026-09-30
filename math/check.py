@@ -61,6 +61,9 @@ REPORTS = {
     "agent-agreement": ("agent_agreement", "conflicts", None,
                         "two agents on the same episodes  (--results --a --b)"),
     # ---- can we trust the extraction? -------------------------------------------------
+    "identity": ("identity", "coverage",
+                 [["--runs"] + [str(d) for d in RUN_DIRS]],
+                 "does each player's money add up to the figure the recap states"),
     "gaps": ("gaps", "coverage", [],
              "every gap sorted IN THERE / DERIVABLE / UNRECOVERABLE"),
     "gate-coverage": ("gate_coverage", "coverage", [str(d) for d in RUN_DIRS],

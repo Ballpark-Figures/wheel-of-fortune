@@ -888,8 +888,19 @@ def jackpot_pot(prose):
     return False if _POT_VAGUE.search(prose or "") else None
 
 
-def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
+def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=None):
     """Do the transcribed values add up to the total the RECAP ITSELF states?
+
+    `residuals`, when a list is passed, receives one record per stated figure describing
+    what happened to it -- the player, what the recap stated, what the calls priced to,
+    and the verdict. It is PURELY an observer: nothing in this function reads it back, so
+    the gate's behaviour is identical whether or not it is supplied. It exists because the
+    reconciliation identity is the most useful thing this file computes, and a caller that
+    wants the residuals was otherwise obliged to reimplement the whole guard set -- the
+    house-minimum lift, the blocked players, the fragment continuation, the jackpot pot --
+    which was tried, dropped four of them, and disagreed with this gate on 18 of 88 rounds
+    it certifies. One observer parameter is cheaper than a second implementation that
+    drifts.
 
     G1-G6 check letters, boards and turn structure. NOTHING checked the money -- and
     two money-convention errors reached the spec anyway, each found only because an
@@ -1132,10 +1143,23 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # round figure that
         # folds says so in its own prose (an explicit parenthetical). Until that marking is
         # parsed, leaving round figures alone is the accurate choice.
+        def _rec(verdict, got_val):
+            if residuals is not None:
+                residuals.append({
+                    "player": str(who), "kind": (entries[0].get("kind") if entries else None),
+                    "stated": amount, "priced": got_val, "verdict": verdict,
+                    "blocked_wedges": sorted(
+                        {(c.get("wedge") or "?").upper()
+                         for c in (extracted.get("calls") or [])
+                         if c.get("player") and str(c["player"]) == str(who)
+                         and not _call_money(c, rate, season, rnd.get("prose"))[1]}),
+                })
         if str(who) in blocked:
+            _rec("blocked -- a wedge we cannot price", by_player.get(str(who)))
             continue
         got = by_player.get(str(who))
         if got is None:
+            _rec("no priced calls for this player", None)
             continue
         # A LIFTED SOLVE reconciles against max(calls, floor), not against the calls.
         if (floor is not None and got != amount
@@ -1143,6 +1167,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
                 and amount == max(got, floor)):
             notes.append("G7 note: solve lifted to the $%d house minimum (calls earned "
                          "$%d), and the stated $%d matches" % (floor, got, amount))
+            _rec("house minimum explains it", got)
             continue
         if got != amount:
             # A SPEED-UP CONTINUING A FRAGMENT states a figure covering BOTH rounds. The
@@ -1156,10 +1181,14 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
                 notes.append("G7 n/a: this round continues a wheel fragment, so the "
                              "stated %d covers BOTH records while only this one's calls "
                              "(%d) are summed here" % (amount, got))
+                _rec("continues a fragment -- not comparable", got)
                 return None
             ok = False
             notes.append("G7 %s: calls total %d but the recap states %d (off by %d)"
                          % (who, got, amount, got - amount))
+            _rec("DOES NOT CLOSE", got)
+        else:
+            _rec("closes", got)
     return ok
 
 
