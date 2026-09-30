@@ -1093,7 +1093,13 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # An unconditional subtraction was tried and made money WORSE (see below). An
         # agent reading ten episodes end to end found the discriminator: `$N cash & X`
         # FOLDS the prize into the figure, while `$N and a trip` and `$N ... worth $M`
-        # do NOT. Standings always fold. 17,040 rounds use the `cash &` construction.
+        # do NOT. 17,040 rounds use the `cash &` construction.
+        #
+        # NB standings fold FROM S22, not always -- `RULES.md` measures 103 FOLDED / 0
+        # SEPARATE for S22-S44 but 15 / 26 for S10-S15, mixed within seasons. An earlier
+        # version of this comment said "always", which is wrong for the early corpus and
+        # would mislead anything built on it. `python3 math/check.py prize-folding` prints
+        # the per-season table.
         #
         # So subtract only when THIS player's figure is written that way.
         _worths = re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
@@ -1109,7 +1115,7 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # NOT license subtracting a worth from a ROUND figure, and the two behave
         # differently:
         #
-        #   * STANDINGS (`Liz: $27,819 cash & trip`)  -- always fold the worth in.
+        #   * STANDINGS (`Liz: $27,819 cash & trip`)  -- fold the worth in, from S22.
         #   * ROUND (`solves for $4,650`)             -- generally do NOT.
         #
         # Subtracting the single stated worth from the round figure, attributed via the
@@ -1122,7 +1128,8 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None):
         # is in WORDS, so no `worth \$N` pattern reaches it. Only 15 rounds corpus-wide use
         # a word form against 12,222 numerals, so that is an edge case and not the rule.
         #
-        # Conclusion: the fold splits by FIGURE KIND, not by era, and a round figure that
+        # Conclusion: the fold splits by FIGURE KIND **and**, for standings, by era; a
+        # round figure that
         # folds says so in its own prose (an explicit parenthetical). Until that marking is
         # parsed, leaving round figures alone is the accurate choice.
         if str(who) in blocked:
