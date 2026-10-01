@@ -21,7 +21,24 @@ _FORMAT = r"(?:Mystery|Crossword|Big Money|Jackpot|Express|Prize Puzzle|PP)"
 # 490 labels -- `"NO BANKRUPT TRASH\n\nBonus Round"` -- and the label is the join key
 # between a task file and an agent's result, so an agent writing back the clean
 # `"Bonus Round"` would have its whole round DISCARDED.
-_SPONSOR = r"(?:[A-Za-z0-9'\u2019&.\-]+[ \t]+){0,3}"
+# `$` and `,` ARE sponsor-word characters, because the stake can FOLLOW the sponsor as
+# easily as precede it -- `Latitude Margaritaville $100K Bonus Round`, and the same for
+# `EC`, `XL`, `Slotomania`, `LG`. The pattern below offers an optional stake only as a
+# PREFIX, so without this those 22 bonus rounds were absorbed into the round above.
+# Fixing the SHAPE covers every ordering and every future sponsor; enumerating sponsor
+# names does not, and that enumeration is what kept this class of loss alive.
+# A SPONSOR WORD IS NOT CONSTRAINED TO LOOK LIKE A NAME, and the attempt to make it so was
+# REVERTED: real sponsors carry lowercase words -- `Ticket to Paradise`, `Chock full
+# o'Nuts`, `myQ` -- so requiring each word to start with a capital deleted FIVE real rounds
+# to prevent ONE false split (`Debut of the Jackpot Round (Sept. 16, 1996)`, a retro
+# recap's section heading whose body is the episode's contestant bios).
+#
+# THE ASYMMETRY THAT DECIDES THIS, and it governs the whole splitter: an OVER-split is
+# VISIBLE to whoever reads the round -- a body of contestant bios under a round heading is
+# obvious on sight, and an extractor can say so. An ABSORBED round is INVISIBLE, because it
+# never reaches a task file and no reader is ever shown it. So the splitter errs GENEROUS
+# and the reader prunes. Trading five real rounds for one spurious one is backwards.
+_SPONSOR = r"(?:[A-Za-z0-9'\u2019&.,$\-]+[ \t]+){0,3}"
 
 # --- round labels, in the order we try them -------------------------------------
 ROUND_PATTERNS = [
@@ -89,8 +106,29 @@ ROUND_PATTERNS = [
     # teasers -- which are not contestant play and must stay unsplit.
     ("wheel",     _SPONSOR + _FORMAT + r"(?:\s*/\s*" + _FORMAT + r")*\s*Round"),
 ]
+# A trailing `#N` is DECORATION, not a different kind of round. 170 occurrences of
+# `MILLION DOLLAR BONUS ROUND #3` -- the Million Dollar weeks number the bonus across the
+# run -- were absorbed into the Speed-Up above purely because the whole-line `$` anchor
+# ended the line before the `#3` could be consumed. It is captured INSIDE the group so the
+# label stays VERBATIM: the label is the join key between a task file and an agent's
+# result, and the agent reads the heading off the page as written.
+# The alternation MUST be wrapped in its own group before any suffix is appended: `|` has
+# the lowest precedence in a regex, so `A|B|C(?:#\d)?` attaches the suffix to C alone. That
+# typo is why a first attempt at this fix left all 170 `#3` cases still absorbed.
+#
+# Two suffixes, both pure DECORATION rather than a different kind of round:
+#   * `#N` -- `MILLION DOLLAR BONUS ROUND #3`, 170 occurrences; the Million Dollar weeks
+#     number the bonus across the run.
+#   * ` Round` -- `Triple Toss-Up Round`, 39 occurrences, where the pattern expects the
+#     bare `Triple Toss-Up`.
+# Both are captured INSIDE the group so the label stays VERBATIM, which matters because the
+# label is the join key between a task file and an agent's result, and the agent reads the
+# heading off the page as written.
 _ROUND_RE = re.compile(
-    r"^\s*(" + "|".join(p for _, p in ROUND_PATTERNS) + r")\s*(?::\s*(.+?))?\s*$",
+    r"^\s*((?:" + "|".join(p for _, p in ROUND_PATTERNS) + r")"
+    + r"(?:\s+Round)?(?:\s*#\s*[\d?]+)?(?:\s+of\s+[A-Za-z0-9 ']{2,24})?"
+    + r"(?:\s*\([^)\n]{0,60}\)?)?"
+    + r")\s*(?::\s*(.+?))?\s*$",
     re.M | re.I,
 )
 
@@ -136,10 +174,17 @@ def round_type(label):
 # output. Annotation headings that remain (`SOLE DUD OF THE ROUND`, `SWEEPSTAKES PUZZLE`)
 # are left IN on purpose: an exclusion list is another chance to guess wrong and lose a
 # round silently, and the cost of carrying them is a prompt line.
+# DELIBERATELY LOOSER THAN THE SPLITTER. Anything after the keyword is allowed, because a
+# header carrying junk the splitter cannot parse -- `$100K Bonus Round (sponsored by
+# "Cookie Jam" this week)`, `MILLION DOLLAR BONUS ROUND #??`, `Final Bonus Round of S32` --
+# must still be FLAGGED. If the suspect test were as strict as the splitter, those lines
+# would be neither split nor flagged, which is exactly the silent absorption this whole
+# change exists to make impossible. The keyword stays case-SENSITIVE, which is what keeps
+# the recapper's prose asides (`It's all Elaina this round`) out.
 _SUSPECT_HEAD = re.compile(
     r"^\s*([A-Z][A-Za-z0-9'\u2019&.\-/$#, ]{2,64}?"
     r"(?:Round|ROUND|Up|UP|Puzzle|PUZZLE|Frenzy|FRENZY|Puzzler|PUZZLER))"
-    r"\s*(?:#\s*\d+)?\s*(?::\s*.*)?$")
+    r"(?:[ \t]*[#(:].{0,70})?$")
 
 
 def suspect_headers(body):
