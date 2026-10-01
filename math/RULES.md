@@ -440,6 +440,28 @@ derived and no round has to reconcile:
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
+### GIFT TAG = $1,000 of tag worth + count x a $500 space — DISCRIMINATED (2026-09-30)
+
+The form was recorded here but never separated from the alternatives, and three SINGLE-
+OCCURRENCE calls now do it, because on a one-letter call the two rival readings fail
+identically while this one closes:
+
+| episode | call | flat $1,000 | $1,000/letter | **tag + space** |
+|---|---|---|---|---|
+| 17492 | 1 P, residual $1,500 | $500 short | $500 short | **exact** |
+| 24646 | 1 M, residual $1,500 | $500 short | $500 short | **exact** |
+| 1526 | 2 C's, residual $2,000 | $1,000 short | exact too | **exact** |
+
+**This also explains data already collected and mislabelled.** The wedge-solving pass over
+the seven earlier runs produced three gift-tag residuals of exactly **$1,500 at count 1** and
+recorded them as "$1,500 per letter", which is not a real space and not a rule. They are
+$1,000 of tag plus one $500 space -- the same shape, read correctly.
+
+The corollary already noted stands: a BRANDED prize tag (LuggagePoint, Victorinox, PILOT) is
+a different object from the modern $1,000 cash tag, and ep118154's PILOT plate gives $1,500
+on one letter by this identical shape.
+
+
 ### A WILD CARD carried into the BONUS ROUND buys a FOURTH consonant (2026-09-30)
 
 The bonus pick is three consonants and a vowel. A contestant who still holds the Wild Card
@@ -476,11 +498,30 @@ puts numbers on it:
 | PP/Express / Round 3 | **$3,500** | 5 (S32, S41, S42, S43) |
 | Crossword | $2,500-$3,500 | 3 (S41, S42) |
 
-**ROUND 4 IS THE USER'S, NOT THE CORPUS'S: they report Top Dollar is now $5,000 in Round 4.**
-There is **no Round 4 Top Dollar case in any of the 490 extracted episodes**, so this is
-recorded as domain knowledge to TEST on a wider run, not as a derived value -- but it sits
-exactly where the $2,500 to $3,500 progression points, so the two corroborate each other.
-Do not apply it until a Round 4 residual confirms it.
+**ROUND 4 = $5,000, CONFIRMED (2026-09-30). The user supplied the figure; five independent
+rounds across four seasons now force it.** It was recorded here as untested domain knowledge
+the same day, because the 490 episodes then extracted held no Round 4 case at all.
+
+| episode | season | how the round forces it |
+|---|---|---|
+| 146093 | S41 | two TD D's are the only unpriced call against a stated $10,000 solve; standings $9,650 + $2,000 + $10,000 = $21,650 as printed |
+| 38806 | S36 | the speed-up rate is stated as a WEDGE (`consonants worth TD!`); residual $18,000 over 3 H's = $6,000/consonant, and a speed-up consonant is the spin **+$1,000** |
+| 389 | S29 | a TD V is the team's only call after a Bankrupt reset; standings $19,800 to $24,800 |
+| 161579 | S42 | `1 H ($700), 5 A's, 1 S (TD), 1 I, 2 N's ($600)`, solve $6,400; the count-first form is per letter, so $1,400 of priced calls leaves $5,000 |
+| 57285 | S14 | a $15,000 R trio with the stated figure closing to the dollar; the TD attribution is NOT stated, so this one is corroboration only |
+
+**ep146093 settles the round-position question inside ONE episode: its PP/Express round
+derives $3,500 and its Round 4 derives $5,000.** So the progression is $2,500 in Round 1,
+$3,500 in Rounds 2-3, $5,000 in Round 4.
+
+**SELECTION WARNING, and it cost most of a 30-episode trial: Top Dollar is usually named as a
+LANDMARK, not a payment.** `the BANKRUPT near TD`, `next to TD`, `not quite to TD`, `still on
+the wheel` all describe a spin that landed somewhere else. Of 15 episodes drawn by matching
+"TD" anywhere in Round 4 prose, **11 were locator-only, 2 were real landings whose letter
+MISSED (paying nothing), 1 was a landing the player never banked, and 1 was priceable.** Two
+extraction agents reported this independently and a direct count of the draw agreed.
+`select_trial.py` now subtracts locator mentions, which drops the corpus match from 171
+episodes to 53.
 
 Two S38 rows imply $6,000 per letter and are EXCLUDED: both are ep66113, the episode whose
 `$2K Tossup` swallows the whole of Round 1 (see the merged-rounds report), so its round
