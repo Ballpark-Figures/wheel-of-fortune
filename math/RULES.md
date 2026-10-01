@@ -440,6 +440,41 @@ derived and no round has to reconcile:
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
+### THE FREE SPIN TOKEN CAME BACK IN S42, AS A BetMGM PROMOTION (2026-10-01)
+
+Both this file and `EXTRACTION_SPEC.md` say the Free Spin does not exist from S39, and
+`validate_extraction.FS_TOKEN_LAST_SEASON = 26` encodes that — on sound reasoning, that
+post-S26 "FS" overwhelmingly means the FINAL SPIN of a Speed-Up rather than the token. **It is
+wrong for S42, and the recapper says so in words:**
+
+> ep157543 (S42): *"There's also a **BetMGM Free Spin token** on the Wheel on $500 three
+> spaces left"*
+
+Measured over the corpus for TOKEN behaviour only — picked up, carried, or **spent** — as
+against any mention of a final spin:
+
+| era | occurrences | reading |
+|---|---|---|
+| S10-S26 | 955 | the original token |
+| S27-S38 | 3 | effectively retired |
+| **S42** | **5** | **a sponsored revival** |
+
+The four besides the announcement are all `uses FS` mid-round (ep157718, ep157669 twice,
+ep157692), which is the token being SPENT to continue past a Bankrupt — the behaviour the
+constant currently says cannot happen after S26.
+
+**It sits ON A $500 SPACE**, so it is a plate on a space like the gift tag, the ½-car plate and
+the named `$10K`: a landing should pay $500 per letter AND hand over the token. The token
+itself pays no cash, which the existing `FREE SPIN: (0, "flat", None)` row already has right.
+
+**NOT changed in code.** `FS_TOKEN_LAST_SEASON` feeds G9's token provenance, so moving it
+alters gate behaviour on every season between 27 and 44, and the 3 occurrences at S27-S38 are
+too few to say whether those are tokens or the regex catching a final spin. The honest state
+is: the constant is known wrong for S42, the fix needs the S27-S38 cases read, and until then
+an S42 Free Spin landing is mis-read. Found because an extraction agent refused to accept the
+documented claim when its round would only close with the waiver applied.
+
+
 ### A TRIPLE TOSS-UP SWEEP PAYS $10,000, NOT 3 x $2,000 (2026-10-01)
 
 A player who takes all three puzzles of a Triple Toss-Up is credited **$10,000** -- a $4,000
