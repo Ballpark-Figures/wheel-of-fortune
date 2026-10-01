@@ -80,8 +80,40 @@ def _fmt(r):
 
 
 def t_jackpot(d, ctx):
+    """Rounds NAMED Jackpot. Kept for completeness, but see `jackpot-landing` below: this
+    target is what wasted most of a 30-episode trial, because the round being named after a
+    mechanic says nothing about whether the mechanic fired."""
     n = sum(1 for r in _wheel(d)
             if "jackpot" in _fmt(r) or "Jackpot" in (r.get("label") or ""))
+    return n > 0, n
+
+
+# SELECT ON THE MECHANIC FIRING, NOT ON THE ROUND NAMED AFTER IT. This is the single most
+# expensive lesson of the 2026-09-30 trials. A dedicated 30-episode draw of Jackpot ROUNDS
+# produced about seven actual landings and three usable observations, leaving the Jackpot's
+# per-letter value at n=4 across every run we have -- because the Jackpot space is seldom
+# landed on and 3,285 rounds merely carry its name. The same error, in the other direction,
+# filled the Top Dollar trial with "the BANKRUPT near TD".
+#
+# A landing is the wedge named ADJACENT TO A LETTER: "$500 D via Jackpot", "two Jackpot L's",
+# "a TD S". 657 episodes carry one, and 287 rounds whose only mention is a landmark are
+# excluded. That is a four-fold yield improvement per episode extracted.
+_JACKPOT_LAND = re.compile(
+    r"(?:\$[\d,]+K? )?[A-Z](?:'s|s)? (?:via|on|w/ the|with the) (?:the )?Jackpot"
+    r"|Jackpot [A-Z](?:'s|s)?\b"
+    r"|(?:two|three|four|five|\d+) [A-Z](?:'s|s)? (?:via|on) (?:the )?Jackpot", re.I)
+_JACKPOT_LOC = re.compile(r"(?:near|next to|beside|by)\s+(?:the\s+)?Jackpot", re.I)
+
+
+def t_jackpot_landing(d, ctx):
+    n = 0
+    for r in _wheel(d):
+        b = r.get("body") or ""
+        if "ackpot" not in b:
+            continue
+        hits = len(_JACKPOT_LAND.findall(b)) - len(_JACKPOT_LOC.findall(b))
+        if hits > 0:
+            n += hits
     return n > 0, n
 
 
@@ -173,7 +205,9 @@ def t_bankrupt_resume(d, ctx):
 
 
 TARGETS = {
-    "jackpot": (t_jackpot, "Jackpot rounds -- cash value has n=2"),
+    "jackpot-landing": (t_jackpot_landing,
+                        "rounds where the Jackpot was LANDED ON -- n=4 and the one that matters"),
+    "jackpot": (t_jackpot, "Jackpot ROUNDS -- mostly no landing; see jackpot-landing"),
     "td-round4": (t_td_round4, "Top Dollar in Round 4 -- the corpus has NO case"),
     "top-dollar": (t_top_dollar, "Top Dollar anywhere -- value varies by round position"),
     "gift-tag": (t_gift_tag, "gift tags -- scattered; branded tags are not the $1,000 tag"),
