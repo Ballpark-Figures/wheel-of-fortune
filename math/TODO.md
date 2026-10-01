@@ -62,6 +62,47 @@ floor with no wording whatsoever**, so even a widened pattern cannot see it — 
 the era table plus the team-size rule that `_TEAM_MIN` already encodes, triggered by something
 other than prose.
 
+## WHAT THE REGEXES ARE STILL FOR — the three jobs, and only one survives (2026-10-01)
+
+40 compiled patterns remain across `validate_extraction.py` and `recap_parse.py`. They do three
+distinct jobs, and tonight measured all three.
+
+**1. PARSE A STRUCTURED BLOCK, so the LLM can be CHECKED against it. KEEP.**
+The `PENALTY BOX` table, the standings lines, the printed board strings. These are tabular, and
+more importantly they are the ONLY reason the gates mean anything: a cross-check is worthless if
+the same reader produces both sides. G1 (board), G3/G4 (penalty box) and G8 (standings) are all
+independent precisely because a pattern, not the LLM, supplies the other half. **This is the job
+regex should have.**
+
+**2. SLICE THE DOCUMENT INTO ROUNDS. FAILING, and it is extraction wearing a parser's hat.**
+`ROUND_PATTERNS` decides which rounds EXIST. It loses ~6% of bonus rounds outright (224 episodes
+corpus-wide carry no bonus entry) and merges a round into its neighbour in roughly 20% of the
+episodes shards looked at. Agents recover the lost rounds from the prose and the validator then
+discards them on a label mismatch, so the data is extracted and thrown away.
+
+**3. READ PROSE TO DECIDE A RULE OR A FORMAT. INDEFENSIBLE — every one failed tonight.**
+
+| regex | the question it answers | measured 2026-10-01 |
+|---|---|---|
+| `_MW_FLIP` | did they flip the Mystery Wedge? | missed **611 of 1,456** flips (42%) |
+| `_FLOOR_STATED` | what is the house floor? | blind to `a $N bonus`; **8 shards** reported it |
+| `_HOUSE_MIN` | was the floor applied? | same blindness |
+| `_TEAM_MIN` | is this a team week? | fires on **3 of ~500** team episodes |
+| `_SU_RATE` | what is the speed-up rate? | misses `$1,650 a pop` |
+| `_LEFT_BEHIND` | did the agent fabricate calls? | G11 has examined **0 of 993** rounds, ever |
+
+Not one of these is checking the LLM. Each is **extracting a fact** — a flip, a floor, a format,
+a rate — from the same prose the LLM is already reading, and reading better. They are category 3
+pretending to be category 1, and that is why they fail silently: a pattern that matches nothing
+returns the same answer as a fact that is absent.
+
+**THE SINGLE FIX FOR ALL OF CATEGORY 3 IS THE SAME, and every "flag" queued above is an instance
+of it: move the fact out of a prose pattern and into a FIELD the LLM fills.** `flip: won | lost |
+declined`. `team: true`. `floor_topup: 400`. `speed_up_rate` already works this way, which is why
+it is the one that mostly holds. The LLM states what the prose says; the arithmetic checks it;
+the structured blocks remain the independent witness. Nothing in category 3 needs a better
+pattern, and improving one is how the last several weeks were spent.
+
 ## TEAM / COUPLES / FAMILY WEEKS HAVE A DOUBLED HOUSE FLOOR AND WE DETECT IT 3 TIMES (2026-10-01)
 
 **There are no CELEBRITY games in this corpus** — zero of 6,394 episodes carry "Celebrity" in
