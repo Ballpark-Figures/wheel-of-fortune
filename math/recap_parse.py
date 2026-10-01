@@ -105,6 +105,57 @@ def round_type(label):
     return "unknown"
 
 
+# --- headers the slicer could NOT split on: where it ADMITS DOUBT ----------------
+# A body that still contains a header-shaped line almost certainly holds a round that was
+# ABSORBED. A round's body runs to the next header the slicer RECOGNISES, so an
+# unrecognised header does not produce a short round -- it silently extends the round
+# ABOVE it, and the lost round never reaches a task file at all. Measured 2026-10-01:
+# 400 such lines across 357 episodes (171 bonus, 39 Triple Toss-Up, the rest mixed).
+#
+# THIS DETECTOR NEVER DECIDES ANYTHING. Its output marks a round SUSPECT, so that the
+# extractor is told to look harder at that prose and the validator ACCEPTS an extra round
+# instead of discarding it. A false positive therefore costs one sentence in a prompt,
+# which is why it is deliberately loose: the only honest job for a pattern here is
+# admitting doubt, never resolving it. Resolving it is the reader's job.
+#
+# TWO FILTER BUGS, both found 2026-10-01 in reports/round_headers.py, and BOTH of them hid
+# the single commonest absorbed round -- `MILLION DOLLAR BONUS ROUND #3`, 170 occurrences
+# -- from the report whose entire purpose was to find it:
+#   * it tested `_ROUND_RE` against the extracted LABEL rather than the LINE. The label
+#     `MILLION DOLLAR BONUS ROUND` matches the bonus pattern; the line `...ROUND #3` does
+#     not, because the pattern anchors the whole line with `$`. The line is all the slicer
+#     ever sees, so the label test asks a question nothing depends on.
+#   * it skipped any label `round_type()` could classify -- which is every one of them,
+#     because round_type falls back to a PREFIX match and so answers "bonus" for a line
+#     the slicer will not split on.
+# Hence exactly ONE question is asked below: would `_ROUND_RE` split on THIS LINE?
+#
+# The KEYWORD is case-SENSITIVE (`Round`/`ROUND`, never `round`) and that single choice
+# does most of the work, dropping the recapper's prose asides -- `It's all Elaina this
+# round`, `Monica filled in most of the puzzle` -- which were otherwise the bulk of the
+# output. Annotation headings that remain (`SOLE DUD OF THE ROUND`, `SWEEPSTAKES PUZZLE`)
+# are left IN on purpose: an exclusion list is another chance to guess wrong and lose a
+# round silently, and the cost of carrying them is a prompt line.
+_SUSPECT_HEAD = re.compile(
+    r"^\s*([A-Z][A-Za-z0-9'\u2019&.\-/$#, ]{2,64}?"
+    r"(?:Round|ROUND|Up|UP|Puzzle|PUZZLE|Frenzy|FRENZY|Puzzler|PUZZLER))"
+    r"\s*(?:#\s*\d+)?\s*(?::\s*.*)?$")
+
+
+def suspect_headers(body):
+    """Header-shaped lines inside `body` that `split_rounds` did NOT split on.
+
+    A non-empty list means this round's prose probably holds MORE THAN ONE round. Loose
+    by design: the caller adjudicates, this only raises a hand.
+    """
+    out = []
+    for line in (body or "").split("\n"):
+        s = line.strip()
+        if _SUSPECT_HEAD.match(s) and not _ROUND_RE.match(s):
+            out.append(s)
+    return out
+
+
 # --- html -> text ----------------------------------------------------------------
 def plain_text(content):
     """Flatten post HTML to text, keeping line breaks and dropping tables."""
@@ -511,6 +562,12 @@ def split_rounds(text):
             "category": (m.group(2) or "").strip() or None,
             "body": text[m.end():end].strip(),
         })
+    # Absorption is now SELF-DECLARING. A round whose body still holds a header-shaped
+    # line is flagged here rather than quietly presented as one round, because the
+    # alternative -- the round above silently growing to swallow it -- is the single way
+    # this pipeline loses whole rounds without any gate firing. See `suspect_headers`.
+    for r in out:
+        r["suspect_headers"] = suspect_headers(r["body"])
     return out
 
 

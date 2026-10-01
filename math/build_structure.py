@@ -101,6 +101,11 @@ def structure(post):
             "category": r["category"],
             "boards": boards,
             "body": r["body"],
+            # Header-shaped lines the slicer could not split on, i.e. the places it
+            # ADMITS this body may hold more than one round. Carried all the way to the
+            # extractor and the validator so an absorbed round can never be lost in
+            # silence -- `recap_parse.suspect_headers`.
+            "suspect_headers": r.get("suspect_headers") or [],
         })
     rp.retype_speed_up(rounds)
     # AFTER the retype, so a round retyped to speed_up is still examined for the wheel
@@ -118,7 +123,7 @@ def structure(post):
             r["label"] = "%s #%d" % (lab, seen[lab])
         else:
             seen[lab] = 1
-    return rounds, penalty
+    return rounds, penalty, text
 
 
 def main():
@@ -152,7 +157,7 @@ def main():
                     continue
 
                 n_recaps += 1
-                rounds, penalty = structure(post)
+                rounds, penalty, text = structure(post)
                 bucket = per_season[season]
                 bucket["recaps"] += 1
                 if penalty:
@@ -177,6 +182,15 @@ def main():
                     "url": post["URL"],
                     "rounds": rounds,
                     "penalty_box": penalty,
+                    # THE WHOLE RECAP, as one string. Kept because the slicer must stop
+                    # being the thing that decides which rounds exist: a reader handed
+                    # only the slices can never notice a round the slicer absorbed, which
+                    # is how 400 header lines across 357 episodes went missing. It is
+                    # already computed above, and the per-round bodies sum to 22.1 MB
+                    # against the full text's 22.6 MB -- so an extractor given the whole
+                    # episode INSTEAD of the slices costs essentially nothing, and the
+                    # duplication here is a few MB in a gitignored local file.
+                    "text": text,
                 }, ensure_ascii=False) + "\n")
 
                 if args.limit and n_recaps >= args.limit:
