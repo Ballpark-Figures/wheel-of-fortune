@@ -440,6 +440,49 @@ derived and no round has to reconcile:
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
+### A TRIPLE TOSS-UP SWEEP PAYS $10,000, NOT 3 x $2,000 (2026-10-01)
+
+A player who takes all three puzzles of a Triple Toss-Up is credited **$10,000** -- a $4,000
+bonus over the $2,000-a-puzzle rate. Four independent observations from two extraction
+shards, each read off the printed standings in a round with no other scoring event:
+
+| episode | | episode | |
+|---|---|---|---|
+| 164454 | sweep, $10,000 | 98397 | sweep, $10,000 (Rebekah) |
+| 164520 | sweep, $10,000 | 93349 | sweep, $10,000 (Blake) |
+
+The $2,000-a-puzzle rate is separately verified on **18+ SPLIT** Triple Toss-Ups across the
+same shards, so the two figures are not in competition: splits pay per puzzle, a sweep pays a
+flat $10,000.
+
+**SCALE, measured independently of the claim.** The deterministic toss-up extractor's own
+rows -- which know nothing of this -- hold **922 Triple Toss-Ups with all three puzzles
+solved, of which 161 (17.5%) were swept by one player.** Pricing those the ordinary way
+understates each by $4,000, about **$644,000** across the corpus. This is the largest single
+money error found so far.
+
+### SAME LETTER ("SL") BONUS -- UNMODELLED, AND THE OBSERVATIONS DISAGREE (2026-10-01)
+
+There is no `SL` row anywhere in this file, no field in the spec, and `wedge_cash` cannot
+price it -- yet four shards report rounds that will not reconcile without it. **It is NOT
+settled**, because the figures do not agree:
+
+| episode | prose | implies |
+|---|---|---|
+| 162394, 163412, 97712, 93349 | a bonus beside a call | **flat $1,000** |
+| 167443 | `three B's for $2,500` | $833/letter -- not a space |
+| 169022 | `four S's for $4,200` | $1,050/letter -- not a space |
+
+The last two are the informative ones: a non-space per-letter figure means **a spin value and
+a bonus are fused into one written figure** and cannot be separated from the prose alone. So
+the flat-$1,000 reading fits four cases and cannot explain two.
+
+**This terminates in a question, not a row.** It needs either the published rule or enough
+single-unknown rounds to separate the spin from the bonus. Until then an `SL` call stays
+unpriced and its round goes n/a -- which is what currently happens by accident rather than by
+decision.
+
+
 ### GIFT TAG = $1,000 of tag worth + count x a $500 space — DISCRIMINATED (2026-09-30)
 
 The form was recorded here but never separated from the alternatives, and three SINGLE-
