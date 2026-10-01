@@ -423,7 +423,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
-| **Prize / trip** | the prize's own worth; no per-letter cash | — | but see the per-letter cash agents found on prize wedges in the modern era, below |
+| **Prize / trip** | **$0 per letter before ~S29; $500 PER LETTER from S29** — plus the prize's own worth, which is a separate quantity | 11 + many | **SETTLED 2026-09-28 and WIRED** (`wedge_cash`, era-gated at 29). Eleven discriminating S13-S26 observations at $0; from S29 proved count-varyingly WITHIN seasons. Corroborated since by four extraction shards at S40-S43 — each of which filed it as a CONTRADICTION of this row, because the row used to say "no per-letter cash" with only a pointer to the resolution 900 lines below. The row now states the rule, so the next reader does not spend the effort again. |
 
 **THE MDW AND WILD CARD ROWS WERE THE WRONG WAY ROUND, corrected 2026-09-26 from a
 direct reading (`math/check.py wedge-notation`).** In S43 the recapper itemises every call's
@@ -450,6 +450,9 @@ shards, each read off the printed standings in a round with no other scoring eve
 |---|---|---|---|
 | 164454 | sweep, $10,000 | 98397 | sweep, $10,000 (Rebekah) |
 | 164520 | sweep, $10,000 | 93349 | sweep, $10,000 (Blake) |
+| 133236 | sweep, $10,000 | 141792 | sweep, $10,000 — the sweeper banked NOTHING in the Speed-Up, so no part of the $10,000 can be speed-up money |
+
+**SIX observations across THREE shards** as of 2026-10-01.
 
 The $2,000-a-puzzle rate is separately verified on **18+ SPLIT** Triple Toss-Ups across the
 same shards, so the two figures are not in competition: splits pay per puzzle, a sweep pays a
