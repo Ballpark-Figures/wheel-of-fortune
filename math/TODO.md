@@ -51,6 +51,14 @@ overlap — far too few to validate a parser that has to serve 4,400 episodes. (
 counts look like they overlap because one episode can have a table for some rounds and inline
 lines for others.)
 
+**ONE GENUINE CROSS-VALIDATION DID TURN UP, from a different direction.** Shard s10 corrected
+a prose letter in ep17818 Round 1 — the narration says *"the sole dud vowel of **I**"* — on the
+grounds that the round's own ledger reads `SOLE DUD: O (Paula)` and that I occurs in the
+answer. Run against that round, `inline_duds` returns exactly `[('O', 'Paula')]`. So the parser
+produced the precise value an independent reader used to OVERRIDE the narration, in a case
+where the two disagreed and the ledger won. That is one case, not a rate, but it is the right
+shape of evidence: the ledger line as a second witness against the prose.
+
 So the remaining work is NOT what I assumed:
 
 3. **find a different oracle.** The honest candidate is the agents' own extracted misses: a
