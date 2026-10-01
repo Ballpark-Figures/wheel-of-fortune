@@ -62,6 +62,43 @@ floor with no wording whatsoever**, so even a widened pattern cannot see it — 
 the era table plus the team-size rule that `_TEAM_MIN` already encodes, triggered by something
 other than prose.
 
+## TEAM / COUPLES / FAMILY WEEKS HAVE A DOUBLED HOUSE FLOOR AND WE DETECT IT 3 TIMES (2026-10-01)
+
+**There are no CELEBRITY games in this corpus** — zero of 6,394 episodes carry "Celebrity" in
+the title, and the 90 prose mentions are incidental (`CELEBRITY BIG BROTHER` as a puzzle answer,
+"like on the celebrity version"). ABC's primetime *Celebrity Wheel of Fortune* is a different
+show and was never fetched. So the celebrity ruleset is not a gap; it is out of scope.
+
+**The format that IS here and DOES change a rule is the team week** — couples, families, best
+friends, partners. The rule difference is real and already half-encoded: the house minimum is
+**per TEAM**, so it doubles, which `house_floor` implements via `_TEAM_MIN` and `_TEAM_SIZE = 2`.
+
+**But `_TEAM_MIN` is prose-keyed on the words "team minimum", and almost nothing says that.**
+Measured over the corpus:
+
+| | |
+|---|---|
+| episodes with team-shaped player labels (conservative detector) | **477 (7.5%)** |
+| of those, prose naming a "team minimum" | **3** |
+
+**And 477 is a FLOOR, not a count.** The detector catches `A & B:` labels and dominant plural
+family surnames, and tested against 13 team weeks that extraction shards identified
+independently it found only **8**. The misses use forms it does not model (eps 11986, 12067,
+1609, 31276, 71619). So the true figure is plausibly 700-800 episodes, 11-13% of the corpus.
+
+Two shards reported the consequence directly and discriminatingly:
+
+- **ep152570** — a $2,000 team floor named ONLY by the standings, and discriminating, because
+  $1,950 of calls already beats the solo floor.
+- **ep31276** — a team-week Crossword applying a $2,000 team floor with **no wording at all**,
+  so no prose pattern however widened can see it.
+
+**The fix is not a better pattern, it is a round-level FORMAT FLAG.** Team-ness is a property of
+the EPISODE, visible from the player labels, and it should be derived once in Phase 2 and carried
+on the round — the same way `format` and `stake` are — rather than re-sniffed from prose by a
+gate. Then `house_floor` consults a field instead of a regex, and the ~500-800 affected episodes
+stop having their floors wrong by $1,000 whenever the recapper does not happen to use the word.
+
 ## TOP ITEM (2026-10-01): THE MISS ORACLE RUNS ON 31% OF THE CORPUS AND THE DATA IS IN 92%
 
 **Misses are this project's stated priority, and the only INDEPENDENT check on them —
