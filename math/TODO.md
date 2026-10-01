@@ -1,3 +1,36 @@
+## A MYSTERY-WEDGE FLIP HAS NO FIELD, SO ITS MONEY CANNOT BE RECOVERED (2026-10-01)
+
+`EXTRACTION_SPEC.md` says only *"Mystery Wedge: $1,000 face, or a flip giving $10,000 or
+BANKRUPT"*. It does not say whether the $10,000 is FLAT or per letter, whether it REPLACES the
+$1,000 face or adds to it, or whether the letters also pay the space beneath. **And the call
+schema has no field saying whether the contestant flipped at all** — which is the root problem,
+because it means nothing downstream can tell the two cases apart.
+
+`wedge_cash` therefore refuses to price a flip, and that refusal is correct and deliberate: an
+earlier attempt invented $10,000 in ep468, where a single MW call closes to the dollar with the
+wedge paying **$0** — not the face, not a flip. Its comment says exactly why: round-level prose
+cannot say which call the flip belongs to, nor whether it won. **A settled VALUE is not an
+ATTRIBUTABLE one.**
+
+Reported independently by several shards of the 2026-10-01 run:
+
+- **s16**: five rounds need $10,000 and one needs the $1,000 face, all shown with closing
+  arithmetic, and *"nothing in the call schema distinguishes a Mystery Wedge the player FLIPPED
+  from one whose $1,000 face they took, so a winning flip is undervalued by $9,000 per letter"*.
+- **s15** (ep43563): the $10,000 appears to be **ADDITIVE** rather than a replacement — the
+  stated $13,050 closes with it added and gives $12,800 if it replaces. One case.
+- Many shards confirm the two settled halves: a DECLINED flip pays the $1,000 face per letter,
+  and a BUSTED one pays $0 (the latter now also confirmed from the BANKRUPT TRASH ledger).
+
+**The fix is a FIELD, not a rule**, and it is a schema change rather than a derivation: something
+like `flip: "won" | "lost" | "declined"` on the call, which the prose states plainly every time
+(*"and FLIPS...$$$"*, *"flips...oops"*, *"takes the $2K buyout"*). Then `wedge_cash` can price
+the won case without guessing which call it belonged to.
+
+**NOT DONE.** `snapshot_run.py` refuses a run whose task hashes have drifted, so a schema field
+has to be added where it strands nothing already extracted, and the additive-vs-replacement
+question rests on one round. Both want settling awake.
+
 ## TOP ITEM (2026-10-01): THE MISS ORACLE RUNS ON 31% OF THE CORPUS AND THE DATA IS IN 92%
 
 **Misses are this project's stated priority, and the only INDEPENDENT check on them —
