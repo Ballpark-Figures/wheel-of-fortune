@@ -31,6 +31,37 @@ the won case without guessing which call it belonged to.
 has to be added where it strands nothing already extracted, and the additive-vs-replacement
 question rests on one round. Both want settling awake.
 
+## THE HOUSE-MINIMUM TOP-UP IS OFTEN WRITTEN `a $N bonus`, AND THE FIGURE IS THE DELTA (2026-10-01)
+
+`_FLOOR_STATED = re.compile(r"\$([\d,]+)K?\s*(?:house\s+)?minimum", re.I)` requires the literal
+word **minimum**, so the recapper's commonest alternative is invisible to it. **Eight shards of
+the 2026-10-01 run reported it independently**, with the same shape every time:
+
+| round | calls | written | floor reached |
+|---|---|---|---|
+| 63427 | $600 | `a $400 bonus` | $1,000 |
+| 68066 | $700 | `a $300 bonus` | $1,000 |
+| 70289 | $950 | `a $50 bonus` | $1,000 |
+| 31315 | $600 / $650 | `a $400 bonus` / `a $350 bonus` | $1,000 |
+| 21613 | $650 | `a $350 bonus` | $1,000 |
+| 13971 | $800 | `a $200 bonus` | $1,000 |
+| 137512 | $900 | `a $100 bonus` | $1,000 |
+| 43563 | $900 | `a $100 bonus` | $1,000 |
+
+**THE TRAP, AND WHY THIS IS NOT A ONE-WORD REGEX FIX: the stated figure is the TOP-UP, not the
+floor.** `_FLOOR_STATED` returns the figure it captures AS the floor, so adding `bonus` to that
+pattern would make ep70289's floor $50 and ep63427's $400 — catastrophically wrong in a function
+whose job is to decide whether a short solve was lifted. The correct reading is
+`floor = priced calls + the stated bonus`, which has to be computed, not captured.
+
+Every one of the eight confirms it independently: the sum is exactly $1,000 in all eight, and
+each shard also checked it against the round's standings delta.
+
+A second wording with no figure at all: ep31276's team-week Crossword applies a **$2,000 team
+floor with no wording whatsoever**, so even a widened pattern cannot see it — that case needs
+the era table plus the team-size rule that `_TEAM_MIN` already encodes, triggered by something
+other than prose.
+
 ## TOP ITEM (2026-10-01): THE MISS ORACLE RUNS ON 31% OF THE CORPUS AND THE DATA IS IN 92%
 
 **Misses are this project's stated priority, and the only INDEPENDENT check on them —

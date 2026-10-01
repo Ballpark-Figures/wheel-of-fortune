@@ -512,6 +512,11 @@ the $1,000 is removed:
 | 87386 | S39 | $3,100 | 3 | $2,100 | **$700** | yes |
 | 167443 | S43 | $2,500 | 3 | $1,500 | **$500** | yes |
 | 169022 | S43 | $4,200 | 4 | $3,200 | **$800** | yes |
+| 66066 | S38 | $5,000 | 5 | $4,000 | **$800** | yes |
+
+**The last row arrived AFTER this section was rewritten**, from a shard that had not seen it and
+reported only that $1,000 a letter was impossible there. It is the one kind of confirmation
+worth more than the rest: a prediction made, then met.
 
 **THIS CORRECTS AN ENTRY WRITTEN EARLIER THE SAME DAY, AND THE ERROR IS WORTH KEEPING.** The
 first version of this section called the bonus UNSETTLED because the last two rows "give
