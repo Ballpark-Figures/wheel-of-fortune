@@ -389,6 +389,54 @@ def parse_penalty_box(grid):
     return out
 
 
+# A TEAM EPISODE, derived from the STANDINGS rather than from prose (2026-10-01).
+#
+# WHY THIS IS NOT A PROSE PATTERN. The house minimum is per CONTESTANT, so a two-person
+# team is paid double, and `validate_extraction._TEAM_MIN` used to find that out by
+# searching each round's prose for the words "team minimum". Measured over the corpus,
+# **663 episodes (10.4%) are team weeks and only 3 of them say it** — one shard found a
+# $2,000 team floor applied with no wording at all, which no pattern however widened can
+# see. So the floor was wrong by $1,000 on hundreds of episodes whenever the recapper did
+# not happen to use the phrase.
+#
+# The signal is structural and already parsed: a team episode's CONTESTANTS are teams, and
+# `parse_standings` returns their names. `S & D`, `A&B`, `Callahans`, `Flahertys`,
+# `Thompsons` are teams; `Liz`, `Austin`, `Erika` are not. That is a property of the
+# EPISODE, decided once, rather than a phrase a given round may or may not contain.
+#
+# Validated against 13 team weeks that extraction shards identified independently: 11 are
+# found. The two misses name individual contestants in their standings (`Jamie`, `John`,
+# `Marisa`), so they are not recoverable from names at all — and a missed team week falls
+# back to the solo floor, which is the pre-existing behaviour rather than a new error.
+_TEAM_AMP = re.compile(r"&|\s(?:and|\+)\s", re.I)
+_TEAM_PLURAL = re.compile(r"^[A-Z][A-Za-z'’\-]{2,}(?:s|es)$")
+
+
+def standings_roster(rounds):
+    """Every contestant name the episode's standings lines name, across all rounds."""
+    names = set()
+    for r in (rounds or []):
+        for s in parse_standings(r.get("body") or r.get("prose") or ""):
+            n = (s.get("player") or "").strip()
+            if n:
+                names.add(n)
+    return names
+
+
+def is_team_episode(rounds):
+    """True when this episode's CONTESTANTS are teams (couples, families, pairs).
+
+    Requires TWO team-shaped names, or one of each shape, so a single plural nickname in an
+    otherwise solo episode cannot convict it.
+    """
+    names = standings_roster(rounds)
+    if not names:
+        return False
+    amp = {n for n in names if _TEAM_AMP.search(n)}
+    plural = {n for n in names if _TEAM_PLURAL.match(n)}
+    return len(amp) >= 2 or len(plural) >= 2 or bool(amp and plural)
+
+
 # --- the gate --------------------------------------------------------------------
 def reveal(answer, called):
     """Board as it should read after `called` letters, given the full answer."""

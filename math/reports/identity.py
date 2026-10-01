@@ -122,6 +122,8 @@ def main():
             spaces = spaces_for(season)
             # THE VALIDATOR'S OWN WALK, so the fragment signal and the round pairing are
             # identical to the gate run rather than re-derived here.
+            # Episode-level, so derived once: see validate_extraction's own call site.
+            team_ep = V.rp.is_team_episode(task.get("rounds"))
             for rnd, er, carried in V.walk_rounds(task, res):
                 # `walk_rounds` yields a task round with no extraction (not attempted) and
                 # can yield an extraction with no task round (a label the slicer never
@@ -133,7 +135,7 @@ def main():
                     continue
                 notes, resid = [], []
                 V._g7(rnd, er, notes, continues_fragment=bool(carried),
-                      season=season, residuals=resid)
+                      season=season, residuals=resid, team=team_ep)
                 for r in resid:
                     where = "%s ep%s %s [%s %s]" % (
                         run.name, res.get("episode_id"), rnd.get("label"),

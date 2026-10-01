@@ -444,6 +444,36 @@ this is checked rather than trusted.
   downstream MUST apply the right convention per `value_form`, or money is wrong by a
   factor of `count`. This is why `value_form` is recorded at all.
 
+### `floor_topup` — the HOUSE-MINIMUM TOP-UP, when the recap writes the top-up not the floor
+
+A sub-floor solve is lifted to the era's house minimum, and the recapper usually says so with
+the word "minimum". **Often he writes only the TOP-UP instead:** `she wins a $400 bonus`,
+`a $300 remainder`, `solves for a $100 bonus`. Eight extraction shards reported this
+independently on 2026-10-01, every one summing to exactly $1,000 against sub-floor calls.
+
+**When the recap states a top-up figure rather than a floor, put the TOP-UP in
+`floor_topup` on the ROUND** — a plain number, the amount added, not the floor reached:
+
+```json
+{"label": "Round 1", "floor_topup": 400, "calls": [...], "stated_totals": [...]}
+```
+
+- The figure is the **DELTA**. `a $400 bonus` on $600 of calls is `floor_topup: 400`, and the
+  floor it reaches is $1,000. Recording 1000 there is wrong.
+- **Only when the recap states it.** If the prose says "house minimum" or "$2K minimum",
+  leave `floor_topup` out — the existing wording is already read.
+- **It is CHECKED, not trusted.** The validator requires `priced calls + floor_topup` to
+  equal the era floor; if it does not, the field is REFUSED and the round reconciles
+  normally. So a mistaken figure makes the round fail rather than excusing it, and you lose
+  nothing by recording an honest reading.
+
+**WHY A FIELD AND NOT A PATTERN, since this file otherwise prefers transcription.** The
+arithmetic alone cannot settle it: calls of $600 against a stated $1,000 is EITHER a floor
+lift OR a missing $400 call, and nothing but the prose distinguishes them. And a pattern
+cannot read it safely either — the validator's `_FLOOR_STATED` returns the figure it captures
+AS the floor, so merely teaching it the word `bonus` would make a `$50 bonus` round's floor
+$50. You are reading the sentence; record what it says and let the arithmetic confirm it.
+
 ### `stated_totals` — transcribe the recap's own arithmetic so it can check yours
 
 The recaps constantly state what a round was worth: `solve for $14,450`, `lost

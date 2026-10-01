@@ -851,13 +851,21 @@ _FLOOR_ERAS = ((13, 200), (22, 500), (99, 1000))
 _FLOOR_STATED = re.compile(r"\$([\d,]+)K?\s*(?:house\s+)?minimum", re.I)
 
 
-def house_floor(season, prose=None):
+def house_floor(season, prose=None, team=False):
     """The floor this round's solve is lifted to, preferring a figure the recap STATES.
 
     A stated figure wins over the era table because the era table cannot see a TEAM week,
     where the floor is per CONTESTANT and a two-person team is therefore paid $2,000. The
     recapper writes it out in those rounds -- `The guys solve WHOLE GRAIN BREAD for the $2K
     minimum` -- so transcription beats the lookup exactly where the lookup is wrong.
+
+    `team` IS NOW THE PRIMARY TEAM SIGNAL AND THE PROSE IS THE FALLBACK (2026-10-01). It
+    comes from `recap_parse.is_team_episode`, which reads the episode's CONTESTANT NAMES out
+    of the standings -- a structural property decided once per episode. The prose check
+    below used to be the only signal, and measured over the corpus it finds 3 team weeks
+    where the names find 663. One shard reported a $2,000 team floor applied with no wording
+    at all, which no phrase pattern can ever see, so hundreds of episodes had their floor
+    short by $1,000 whenever the recapper chose different words.
     """
     if prose:
         m = _FLOOR_STATED.search(prose)
@@ -877,7 +885,7 @@ def house_floor(season, prose=None):
     # `the team minimum` states no figure, so the era table has to supply it -- times the
     # team size, since the floor is per contestant. Three of the five settled cases print
     # no figure at all, which is exactly why this branch is needed.
-    if prose and _TEAM_MIN.search(prose):
+    if team or (prose and _TEAM_MIN.search(prose)):
         return base * _TEAM_SIZE
     return base
 
@@ -923,7 +931,8 @@ def jackpot_pot(prose):
     return False if _POT_VAGUE.search(prose or "") else None
 
 
-def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=None):
+def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=None,
+        team=False):
     """Do the transcribed values add up to the total the RECAP ITSELF states?
 
     `residuals`, when a list is passed, receives one record per stated figure describing
@@ -1029,8 +1038,31 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
     # The floor comes from RULES.md's era table, or from the figure the recap states when
     # it states one -- which matters because a TEAM week's floor is per CONTESTANT, so a
     # two-person team is paid $2,000 and no era table can see that.
+    # THE LIFT IS EVIDENCE-DEPENDENT, AND `floor_topup` IS THE FIELD THAT SUPPLIES IT
+    # (added 2026-10-01). `house_minimum_applied` needs the literal word "minimum", and the
+    # recapper's commonest alternative is a bare top-up -- `she wins a $400 bonus`,
+    # `a $300 remainder`, `$100 bonus`. EIGHT shards of the 2026-10-01 run reported it
+    # independently, every one summing to exactly $1,000 against sub-floor calls.
+    #
+    # WHY A FIELD AND NOT A WIDER PATTERN, which is the whole point. Arithmetic alone cannot
+    # settle this: calls of $600 against a stated $1,000 is EITHER a floor lift OR a missing
+    # $400 call, and the two are indistinguishable without the prose saying which. So the
+    # prose check is not gratuitous -- it is the discriminator, and dropping it would excuse
+    # every short round as "lifted" and hide real dropped calls. But reading that evidence
+    # with a pattern is what fails: `_FLOOR_STATED` returns what it CAPTURES as the floor, so
+    # merely adding `bonus` to it would make ep70289's floor $50 and ep63427's $400.
+    #
+    # So the agent records the TOP-UP as a number and the arithmetic checks it:
+    # `priced calls + floor_topup == the floor` has to hold, or the field is refused and the
+    # round falls through to its ordinary reconciliation. A wrong top-up therefore FAILS
+    # rather than excusing a round, which is the property a captured figure cannot have.
     hm = house_minimum_applied(rnd.get("prose"))
-    floor = house_floor(season, rnd.get("prose")) if hm else None
+    floor = house_floor(season, rnd.get("prose"), team=team) if hm else None
+    _topup = _num(extracted.get("floor_topup"))
+    if floor is None and _topup is not None:
+        floor = house_floor(season, None, team=team)
+        if floor is not None:
+            hm = "floor_topup: %s stated as the top-up" % _topup
     if hm and floor is None:
         notes.append("G7 n/a: the solve was lifted to the house minimum (%r) but the "
                      "season is unknown, so the floor cannot be established" % hm[:70])
@@ -1279,6 +1311,16 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
             _rec("no priced calls for this player", None)
             continue
         # A LIFTED SOLVE reconciles against max(calls, floor), not against the calls.
+        # A `floor_topup` is only honoured when it RECONCILES: calls + top-up must equal
+        # the floor. That makes the field self-checking -- a mistaken figure fails the round
+        # instead of excusing it.
+        if (_topup is not None and floor is not None and got is not None
+                and got + _topup != floor):
+            notes.append("G7 %s: floor_topup %s does not reconcile -- calls $%d plus the "
+                         "top-up is not the $%d floor, so the field is refused"
+                         % (who, _topup, got, floor))
+            _topup = None
+            floor = house_floor(season, rnd.get("prose"), team=team) if hm and not str(hm).startswith("floor_topup") else None
         if (floor is not None and got != amount
                 and any(e.get("kind") == "solve" for e in entries)
                 and amount == max(got, floor)):
@@ -1947,6 +1989,10 @@ def main():
         # EPISODE set, not of how many readings we took, so an (episode, round) pair is
         # counted once however many agents returned it.
         counted = counted_rounds.setdefault(eid, set())
+        # TEAM-NESS IS AN EPISODE PROPERTY, so it is derived ONCE here rather than per
+        # round: it reads every round's standings, so computing it inside the loop would be
+        # quadratic in the episode's round count for an answer that cannot change.
+        _team_ep = rp.is_team_episode(task.get("rounds"))
         for rnd, er, carried in walk_rounds(task, r):
             if rnd:
                 seen_labels.add(rnd.get("label"))
@@ -2065,8 +2111,11 @@ def main():
             else:
                 counts["G8_FAIL"] += 1
                 per_agent[agent]["G8_FAIL"] += 1
+            # Team-ness is a property of the EPISODE, so it is derived once from the
+            # task's standings rather than re-sniffed from each round's prose.
             g7 = _g7(rnd, er, notes, continues_fragment=bool(carried),
-                     season=_num(task.get("season")))
+                     season=_num(task.get("season")),
+                     team=_team_ep)
             if g7 is None:
                 counts["G7_na"] += 1
             elif g7:
