@@ -18,10 +18,31 @@ import recap_parse as RP
 
 # A line that LOOKS like a round header: short, ends in 'Round'/'Up'/'Puzzle', or is
 # 'Something Round: CATEGORY'. Deliberately loose -- this is a candidate generator,
-# and every candidate is then tested against the real slicer.
+# and every candidate is then tested against the real slicer, so a false candidate costs
+# nothing.
+#
+# WIDENED 2026-10-01, AND THE OLD PATTERN WAS BLIND TO THE COMMONEST LOST ROUND. Two
+# defects, both of which hid the SPONSORED BONUS header -- the single class that actually
+# costs us rounds:
+#
+#   * `$` and `#` were absent from the character class, so `EC $100K Bonus Round` and
+#     `Latitude Margaritaville $100K Bonus Round` could never match. Every sponsored bonus
+#     header carries a dollar sign.
+#   * the terminator was case-SENSITIVE, so `MILLION DOLLAR BONUS ROUND #6` could not
+#     match either, and a trailing `#N` ended the line after the keyword.
+#
+# Found when an extraction agent reported four of its fifteen episodes missing a whole
+# round -- three bonus rounds folded into the Speed-Up's prose and one second PP/Express --
+# while this report, whose entire job is to find exactly that, reported 48 occurrences and
+# none of them these. A detector that cannot see the thing it was built for is worse than
+# no detector, because its silence reads as a clean bill of health.
+#
+# The length cap is also raised: `Latitude Margaritaville $100K Bonus Round` is 41
+# characters before the keyword alone.
 CANDIDATE = re.compile(
-    r"^\s*([A-Z][A-Za-z0-9'’&.\-/ ]{2,44}?"
-    r"(?:Round|Up|Puzzle|Frenzy|Puzzler))\s*(?::\s*.*)?$")
+    r"^\s*([A-Z][A-Za-z0-9'’&.\-/$#, ]{2,64}?"
+    r"(?:Round|Up|Puzzle|Frenzy|Puzzler))"
+    r"\s*(?:#\s*\d+)?\s*(?::\s*.*)?$", re.I)
 
 
 def main(path="data/local/andynwof/structure.ndjson"):
