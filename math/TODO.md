@@ -1,3 +1,42 @@
+## TOP ITEM (2026-10-01): THE MISS ORACLE RUNS ON 31% OF THE CORPUS AND THE DATA IS IN 92%
+
+**Misses are this project's stated priority, and the only INDEPENDENT check on them —
+G3/G4, the penalty-box recall gates — cannot run on two thirds of the corpus.** Not because
+the information is absent, but because `recap_parse.parse_penalty_box` reads only a TABLE
+headed `PENALTY BOX`, while most eras print the same thing INLINE in each round's prose:
+`DUDS: L (Amie), O (Lenny)`, `SOLE DUD`, `INSTA-DUD`, `AIRED DUDS`, `DUDS BEFORE FS`,
+`SOLE DUD IN S-U`.
+
+Measured over all 6,394 episodes:
+
+| era | episodes | structured penalty box | inline DUD line |
+|---|---|---|---|
+| S10-S26 | 3,096 | 35.7% | 93.2% |
+| **S27-S38** | **2,317** | **0.0%** | **99.1%** |
+| S39-S44 | 981 | 89.3% | 74.1% |
+| **total** | **6,394** | **31.0%** | **92.4%** |
+
+**S27-S38 is 36% of the corpus with ZERO penalty boxes and a 99.1% inline rate.** So for
+those 2,317 episodes every miss rests on the agent's reading alone, with no second witness —
+on the one field the video is about. A wheel round is otherwise checked three ways (the board
+reproduces, the money sums, the turn order holds); its MISSES are checked by G3/G4 and nothing
+else, because a miss reveals no letter and so leaves no trace on the board.
+
+This is an **IN THERE** gap in the gaps taxonomy: a parser change, no new extraction, no
+tokens. Found by an extraction shard that noticed G3 and G4 examined **0 of its 124 rounds**
+and went looking for why, then cross-checked its own misses against the inline lines by hand
+and found them agreeing everywhere but one case.
+
+**NOT ATTEMPTED YET, deliberately.** It is six-plus distinct inline formats feeding two gates,
+so it changes gate behaviour across 4,400 episodes, and it wants doing awake and with a
+known-positive test per format rather than improvised. The pieces:
+
+1. extend `parse_penalty_box` to read the inline forms, keyed per round rather than per episode
+2. a per-format known-positive test, since a parser that silently matches nothing is exactly
+   the failure this project keeps relearning
+3. re-run G3/G4 and report coverage BESIDE pass rate, per era
+4. expect the recall figure to move, and treat a drop as the gate finally doing its job
+
 # Wheel of Fortune — data pipeline plan
 
 Two separate deliverables, two different data problems:
