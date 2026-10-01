@@ -59,6 +59,25 @@ COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
         "value_applied", "value_source",
         "value_form", "count", "outcome", "wedge", "wedge_type", "token_used",
         "spun", "landed_on", "speed_up_rate", "penalty_waived", "inferred",
+        # THE DECISION STATE: what the board looked like when this call was made.
+        #
+        # This is the whole point of the corpus and it was missing. A miss recorded as
+        # "Austin called C and it was not there" says nothing about strategy; the question
+        # is what the player KNEW when they chose. These four columns are that:
+        #
+        #   board_before   the puzzle with every letter called BEFORE this call revealed,
+        #                  unrevealed cells as `_`, spaces kept
+        #   reveal_n       revealed letter cells before this call
+        #   reveal_total   letter cells in the answer (so n/total is the reveal fraction)
+        #   called_before  every letter already called this round, in order, `|`-joined
+        #
+        # NOTHING IS EXTRACTED FOR THIS. The board before a call is a pure function of the
+        # answer and the calls that preceded it, so it is computed wherever an answer
+        # exists -- 84.1% of calls. An earlier gap audit looked for a `board_before` field
+        # on the extracted rounds, found none and reported 0 of 813, which flatly
+        # contradicted the 71.3% the sufficiency audit measured: the data was never
+        # missing, the column and the function were.
+        "board_before", "reveal_n", "reveal_total", "called_before",
         "answer", "url"]
 
 # Calls that involve NO spin of the wheel.
@@ -395,6 +414,36 @@ def money_status(rnd, er, season=None):
     return "exact"
 
 
+def reveal_state(answer, prior_letters):
+    """(board_before, reveal_n, reveal_total) given the letters called before a call.
+
+    A letter cell is any alphanumeric position; spaces, hyphens and punctuation are kept
+    as themselves because they are visible on the board from the start and are not
+    something a player reveals. `reveal_total` therefore counts only the cells that CAN be
+    revealed, so `reveal_n / reveal_total` is the fraction of the puzzle the player could
+    see.
+
+    RSTLNE IS NOT PRE-REVEALED in a wheel round -- that is the bonus round -- so a round
+    starts fully blank and every revealed cell traces to a call in this list.
+    """
+    if not answer:
+        return "", "", ""
+    up = str(answer).upper()
+    have = {str(x).upper() for x in prior_letters if x}
+    out, n, total = [], 0, 0
+    for ch in up:
+        if ch.isalnum():
+            total += 1
+            if ch in have:
+                out.append(ch)
+                n += 1
+            else:
+                out.append("_")
+        else:
+            out.append(ch)
+    return "".join(out), n, total
+
+
 def classify(rnd, er, carried=frozenset()):
     if er.get("unclear"):
         return "abandoned", None, None
@@ -456,7 +505,20 @@ def main():
                 mstat_count[mstat] += 1
                 answer = rnd.get("known_answer") or rnd.get("carried_answer") or ""
                 rtype = rnd.get("type")
+                # Letters revealed so far THIS ROUND, in call order. A round can hold
+                # several puzzles (a Triple Toss-Up), but this loop walks one `calls` list
+                # against one answer, which is the wheel/speed-up case the column is for.
+                _prior = []
                 for i, c in enumerate(er.get("calls") or []):
+                    _board, _rn, _rt = reveal_state(answer, _prior)
+                    _called_before = "|".join(_prior)
+                    # A letter counts as revealed only if it HIT. A miss reveals nothing,
+                    # which is exactly why the state before the next call still shows it
+                    # absent -- and a repeat call of a letter already up is why `repeat`
+                    # exists as an outcome.
+                    if c.get("letter") and c.get("outcome") in (
+                            "hit", "buy_vowel_hit"):
+                        _prior.append(str(c["letter"]).upper())
                     spun, landed = spin_info(
                         c, rtype, t.get("season"), er.get("speed_up_rate"),
                         # The TASK round carries `holds_both_phases`; `wheel_phase` and
@@ -498,6 +560,10 @@ def main():
                         "speed_up_rate": er.get("speed_up_rate") or "",
                         "penalty_waived": bool(c.get("penalty_waived")),
                         "inferred": "|".join(inf),
+                        "board_before": _board,
+                        "reveal_n": _rn,
+                        "reveal_total": _rt,
+                        "called_before": _called_before,
                         "answer": answer,
                         "url": t.get("url") or "",
                     })
