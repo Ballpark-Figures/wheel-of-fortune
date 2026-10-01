@@ -42,9 +42,15 @@ _SPONSOR = r"(?:[A-Za-z0-9'\u2019&.,$\-]+[ \t]+){0,3}"
 
 # --- round labels, in the order we try them -------------------------------------
 ROUND_PATTERNS = [
-    ("toss_up",   r"Fortune Frenzy"),
-    ("toss_up",   r"(?:Triple )?Toss[- ]?Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
-    ("toss_up",   r"\$[\d,K]+ Toss[- ]?Up"),
+    # A TOSS-UP TAKES A SPONSOR PREFIX TOO, and these were the only patterns here without
+    # one. `T-Mobile $1K Tossup`, `T-Mobile $2K Tossup` and `T-Mobile Triple Tossup` were
+    # absorbed in TOTAL SILENCE -- not split, and not even flagged by `suspect_headers` --
+    # until a whole-episode extraction read ep97712 and reported three missing rounds. The
+    # bonus and wheel patterns have carried `_SPONSOR` all along; the inconsistency was the
+    # whole defect.
+    ("toss_up",   _SPONSOR + r"Fortune Frenzy"),
+    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- ]?Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
+    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- ]?Up"),
     # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
     # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
     ("bonus",     r"(?:\$[\d,K]+[ \t]+)?" + _SPONSOR + r"Bonus Round"),
@@ -126,7 +132,8 @@ ROUND_PATTERNS = [
 # heading off the page as written.
 _ROUND_RE = re.compile(
     r"^\s*((?:" + "|".join(p for _, p in ROUND_PATTERNS) + r")"
-    + r"(?:\s+Round)?(?:\s*#\s*[\d?]+)?(?:\s+of\s+[A-Za-z0-9 ']{2,24})?"
+    + r"(?:\s+Round)?(?:\s*/\s*[A-Za-z0-9 '&.\-]{2,40})?"
+    + r"(?:\s*#\s*[\d?]+)?(?:\s+of\s+[A-Za-z0-9 ']{2,24})?"
     + r"(?:\s*\([^)\n]{0,60}\)?)?"
     + r")\s*(?::\s*(.+?))?\s*$",
     re.M | re.I,
@@ -183,7 +190,8 @@ def round_type(label):
 # the recapper's prose asides (`It's all Elaina this round`) out.
 _SUSPECT_HEAD = re.compile(
     r"^\s*([A-Z][A-Za-z0-9'\u2019&.\-/$#, ]{2,64}?"
-    r"(?:Round|ROUND|Up|UP|Puzzle|PUZZLE|Frenzy|FRENZY|Puzzler|PUZZLER))"
+    r"(?:Round|ROUND|Toss[- ]?[Uu]p|TOSS[- ]?UP|Up|UP|Puzzle|PUZZLE|Frenzy|FRENZY"
+    r"|Puzzler|PUZZLER))"
     r"(?:[ \t]*[#(:].{0,70})?$")
 
 
