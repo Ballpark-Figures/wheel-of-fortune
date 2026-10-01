@@ -293,6 +293,24 @@ def _norm_label(s):
     s = s.split(":", 1)[0]
     s = re.sub(r"\s*\([^)]*\)?", " ", s)      # parenthetical aside
     s = re.sub(r"#\s*[\d?]+", " ", s)          # `#6`, `#??`
+    # THIS FUNCTION MUST STRIP EXACTLY WHAT `_ROUND_RE` ACCEPTS AS DECORATION, or every
+    # decoration the splitter learned to tolerate becomes a false RECOVERED round here. Two
+    # forms, both seen in a real comparison before this was added:
+    #
+    #   `Triple Toss-Up Round`                        vs the task's `Triple Toss-Up`
+    #   `PP/Express Round/Themed Category of the Week` vs the task's `PP/Express Round`
+    #
+    # Both pairs are ONE round -- same eight calls in the second case -- and both read as a
+    # simultaneous find and drop, which is the most misleading shape a comparison can produce.
+    #
+    # The slash is stripped ONLY where it FOLLOWS the round word. A leading `Mystery/Crossword
+    # Round` is a genuine two-format round and stripping its slash would collapse it onto
+    # `Mystery/Big Money Round`, inventing a collision between two distinct rounds.
+    s = re.sub(r"(Round)\s*/\s*[^/]*$", r"\1", s, flags=re.I)
+    # `\s*$` and not `$`: removing a `#3` leaves a TRAILING SPACE, so a bare `Round$` anchor
+    # misses, and `MILLION DOLLAR BONUS ROUND #3` then failed to match `Million Dollar Bonus
+    # Round` -- the exact pair this whole normaliser exists to join.
+    s = re.sub(r"\s+Round\s*$", "", s, flags=re.I)
     s = re.sub(r"[^A-Za-z0-9$]+", " ", s)      # punctuation to space
     return " ".join(s.lower().split())
 

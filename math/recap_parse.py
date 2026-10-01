@@ -66,7 +66,22 @@ ROUND_PATTERNS = [
     # `Final`/`Last` prefix, and the recapper's own typos. Six real rounds were lost to
     # these -- 0.012% of the corpus, but they are whole rounds and the fix is exact
     # strings rather than fuzzy matching, so nothing else can match them by accident.
-    ("speed_up",  r"(?:Final |Last )?Speed[- ]?Up(?: Round)?|Spped[- ]?Up"),
+    # A SPEED-UP HEADING CARRIES ITS RATE, and without a prefix here that absorbed the whole
+    # round: ep171857's page reads `$1,700 Speed-Up: WHERE ON EARTH?` and the splitter
+    # produced no speed-up round for that episode at all. The rate is also the `speed_up_rate`
+    # the money path wants, so recovering the heading recovers a figure as well as a round.
+    #
+    # A STAKE ONLY, NOT `_SPONSOR` -- and this is the one place the two differ, established by
+    # measurement rather than taste. Using `_SPONSOR` here recovered 15 real rounds and
+    # FABRICATED 39, because its three-word prefix eats the recapper's dud-ledger headings:
+    # `DUDS BEFORE SPEED-UP`, `SOLE DUD BEFORE SPEED-UP`, `During speed-up`. Those are
+    # annotation lines that `suspect_headers` was correctly flagging as NOT rounds, and
+    # turning 39 of them into speed-up rounds is fabrication at a scale no reader would prune.
+    # The toss-up patterns above DO take `_SPONSOR`, because `T-Mobile $1K Tossup` needs a
+    # NAME as well as a stake, and there the same measurement came back clean: 21 recovered,
+    # zero fabricated.
+    ("speed_up",  r"(?:\$[\d,K]+[ \t]+)?(?:Final |Last )?Speed[- ]?Up(?: Round)?"
+                  + r"|(?:\$[\d,K]+[ \t]+)?Spped[- ]?Up"),
     # Mystery rounds carry a SPONSOR prefix that changes every few seasons
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
     # round is sometimes combined with another format. Missing these merged two
