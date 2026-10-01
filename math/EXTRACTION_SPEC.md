@@ -7,6 +7,39 @@ than given an inline prompt, so a rule change is one edit instead of N drifting 
 Wheel of Fortune History Wiki.** This spec encodes them. Earlier versions encoded
 guesses inferred from recap prose, and several were wrong.
 
+## WHICH ROUNDS EXIST IS YOUR CALL, NOT THE TASK FILE'S
+
+**If the task carries `episode_text`, that is the whole recap and it is the authority.** The
+`rounds` list is then our SPLITTER'S guess at the round boundaries — a hint, labelled
+`splitter_hint` in the task — and you are expected to correct it:
+
+- **Read `episode_text` and report the rounds YOU find, in order**, each with its heading
+  copied **verbatim** from the page, decoration and all: `MILLION DOLLAR BONUS ROUND #6`, not
+  a tidied `Bonus Round`. The heading is how your round is matched back to ours.
+- **A round missing from the hint is still reported, and it is KEPT.** It no longer has to
+  match a slot in the task file. It is recorded with `round_source: "recovered"` so that
+  nothing mistakes it for independently checked, and a failure row names it so the splitter
+  gets fixed — but its calls go into the dataset either way.
+- **A hint round the page does not support goes in `notes`, not into invented calls.** The
+  splitter errs generous on purpose: an over-split is visible to you, whereas a round it
+  absorbs is invisible to everyone. One known case is a retro recap's section heading,
+  `Debut of the Jackpot Round (Sept. 16, 1996)`, whose body is the episode's contestant bios.
+- **`suspect_headers` on a hint round is where to look first.** It lists lines inside that
+  round's prose that look like headings our splitter could not parse, and an absorbed round is
+  usually sitting under one of them.
+
+**Why this is the spec and not a nicety.** Until 2026-10-01 the splitter decided which rounds
+existed, and a heading it did not recognise did not produce a short round — a round's body
+runs to the next *recognised* heading, so the unrecognised one silently extended the round
+ABOVE it. 262 real rounds were absorbed that way, 214 of them bonus rounds, and because they
+never reached a task file no gate could fire on them and nobody reading only the slices could
+see them. Where an agent did recover one from prose, the validator discarded every call in it
+for failing to match a label. Both of those are fixed; what remains necessary is that the
+reader, not the pattern, decides what is there.
+
+(Without `episode_text` the task is the older sliced form: each hint round carries its own
+`prose` and the boundaries are fixed. Everything below applies in both modes.)
+
 ## The job
 
 For each task file, **extract EVERY round.** A `wheel` or `speed_up` round gives the ORDERED
