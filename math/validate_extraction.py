@@ -317,6 +317,26 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
             notes.append("bad letter " + repr(L))
 
     g1 = None
+    # G1 COMPARES THE BOARD AGAINST `calls`, SO IT CANNOT RUN ON A BONUS OR TOSS-UP ROUND —
+    # THOSE ROUNDS HAVE NO `calls` BY DESIGN (added 2026-10-01).
+    #
+    # The spec puts a bonus round's letters in `picks` and a toss-up's in `buzzes`, with
+    # `calls: []`. G1 therefore sees a fully-revealed board and no call to explain any of it,
+    # and reports every letter as a DROPPED CALL. Measured on the s34run extraction: **343 of
+    # 346 G1 failures were this artifact** — 253 bonus rounds and 90 toss-ups — against 3
+    # genuine wheel failures. The run looked catastrophic while the data was fine.
+    #
+    # The bonus case is the clearest proof that `calls` is simply the wrong source: the first
+    # such failure reports the board revealing `E L N R T`, which is RSTLNE — the letters the
+    # bonus round GIVES AWAY before the contestant picks anything.
+    #
+    # This is a gate that was correct until the spec started asking for these round types, and
+    # then silently became a false-failure generator for them. Reported n/a rather than
+    # rewritten to read `picks`: checking a bonus board properly means modelling the free
+    # RSTLNE plus the picks plus the wild-card extra consonant, which is its own gate and its
+    # own decision. n/a converts 343 false failures into an honest gap.
+    if (rnd.get("type") in ("bonus", "toss_up")) and not calls:
+        return None, _g2(rnd, calls, notes, extracted), notes
     # A CROSSWORD is a GRID of interlocking words, not a single answer string, so
     # `known_answers` has nowhere to put it and 266 of the 673 crossword rounds print
     # no grid either -- leaving them with neither an answer nor a board, and so
