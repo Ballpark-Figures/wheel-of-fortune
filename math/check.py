@@ -47,6 +47,11 @@ REPORTS = {
     "prize-folding": ("prize_folding", "rules", [],
                       "does a prize FOLD into the round figure or sit beside it, by season"),
     # ---- where are we wrong, or unsure? -----------------------------------------------
+    # Not a defect hunt: a MODE comparison. Two runs over the SAME episodes, differing only
+    # in who decides which rounds exist -- our splitter, or the extractor reading the whole
+    # recap. Reported per arm, because the hard cases and a fair sample are different sets.
+    "mode-compare": ("mode_compare", "conflicts", ["we1", "s34run", "we1"],
+                     "whole-episode vs sliced extraction over the same episodes"),
     "board-typos": ("board_typos", "conflicts", [],
                     "puzzles whose answer is lost to a mistyped board"),
     "answer-vs-board": ("answer_vs_board", "conflicts", [],
