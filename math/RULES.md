@@ -475,11 +475,54 @@ an S42 Free Spin landing is mis-read. Found because an extraction agent refused 
 documented claim when its round would only close with the waiver applied.
 
 
-### A TRIPLE TOSS-UP SWEEP PAYS $10,000, NOT 3 x $2,000 (2026-10-01)
+### A TRIPLE TOSS-UP SWEEP PAYS $10,000 **FROM S39**; BEFORE THAT IT PAID 3 x $2,000
+(2026-10-01, era bound added and SOURCED the same day)
 
-A player who takes all three puzzles of a Triple Toss-Up is credited **$10,000** -- a $4,000
-bonus over the $2,000-a-puzzle rate. Four independent observations from two extraction
-shards, each read off the printed standings in a round with no other scoring event:
+**CORRECTED WITHIN HOURS OF BEING WRITTEN, AND THE CORRECTION IS THE POINT.** This row first
+said "a sweep pays $10,000" with no era bound, on six observations. Every one of those six is
+**S39 or later** -- S39 x2, S40, S41, S42 x2 -- and nobody checked that before calling the rule
+settled. An extraction shard then produced an **S37** sweep credited exactly **$6,000 = 3 x
+$2,000, with no bonus**, read off standings either side of a round whose only other scoring
+event went to a different player (ep44884, 2019-11-01: $18,940 to $24,940). A second S37
+episode in the same batch (ep44351) independently confirms the $2,000-a-puzzle rate there.
+
+**THE BOUNDARY IS PUBLISHED, AND IT IS EXACT.** The $4,000 Triple Toss-Up bonus was
+**introduced in Season 39 and first awarded on the S39 premiere, 2021-09-13**; each individual
+puzzle stays at $2,000 throughout. So this needed no inference from the corpus at all -- one
+search settled it, and the corpus evidence then matches the published rule on every
+observation:
+
+| era | a sweep pays | why |
+|---|---|---|
+| S38 and earlier | **3 x $2,000 = $6,000**, no bonus | the bonus did not exist yet. ep44884 (S37) is standings-exact at $6,000; ep44351 (S37) confirms the per-puzzle rate |
+| **S39 onward** | **$10,000** = 3 x $2,000 + a **$4,000 bonus** | published, first awarded 2021-09-13. The six observations below are all S39+ and all $10,000 |
+
+It also rules out the competing reading that had to be eliminated before the bonus could be
+believed: three puzzles at $2,000/$3,000/$5,000 would ALSO total $10,000 with no bonus at all.
+The published rate kills that -- every puzzle is $2,000, so the extra $4,000 is a genuine sweep
+bonus and a sweep is not three stakes.
+
+Sources: the Wheel of Fortune History Wiki's Toss-Ups page and its S39 syndicated timeline
+(`wheeloffortunehistory.fandom.com/wiki/Toss-Ups`,
+`.../Wheel_of_Fortune_timeline_(syndicated)/Season_39`).
+
+**NOT IN THE CODE, VERIFIED 2026-10-01.** Neither `validate_extraction.py` nor
+`build_calls.py` mentions a sweep, and a Triple Toss-Up label carries no stake, so the pipeline
+prices these rounds at nothing rather than at the wrong figure. The era bound above therefore
+fixes a DOCUMENT, not a live defect -- but it has to be right before anything prices a sweep,
+because an unbounded $10,000 would over-credit every pre-S39 sweep in the corpus.
+
+**THE SCALE FIGURE BELOW IS NOW CONDITIONAL AND MUST NOT BE QUOTED BARE.** The $644,000 was
+computed by pricing every swept Triple Toss-Up in the corpus at the $10,000 rate. Any sweep at
+S38 or earlier is priced wrongly by that arithmetic, and the corpus runs from S10, so the
+understatement applies only to the S39+ subset and the pre-S39 sweeps need recounting at the
+per-puzzle rate. Neither number is restated here, because neither has been measured -- and
+with the boundary now published and exact, that measurement is a `GROUP BY season` over the
+161 swept rounds rather than a research question.
+
+A player who takes all three puzzles of a Triple Toss-Up is credited **$10,000 at S39+** -- a
+$4,000 bonus over the $2,000-a-puzzle rate. Observations, each read off the printed standings
+in a round with no other scoring event:
 
 | episode | | episode | |
 |---|---|---|---|
@@ -487,7 +530,9 @@ shards, each read off the printed standings in a round with no other scoring eve
 | 164520 | sweep, $10,000 | 93349 | sweep, $10,000 (Blake) |
 | 133236 | sweep, $10,000 | 141792 | sweep, $10,000 — the sweeper banked NOTHING in the Speed-Up, so no part of the $10,000 can be speed-up money |
 
-**SIX observations across THREE shards** as of 2026-10-01.
+**SIX observations across THREE shards** as of 2026-10-01 -- **all of them S39 or later**
+(S39 x2: 98397, 93349; S40: 133236; S41: 141792; S42 x2: 164454, 164520). That the sample was
+era-homogeneous is exactly what went unchecked when this was called settled.
 
 The $2,000-a-puzzle rate is separately verified on **18+ SPLIT** Triple Toss-Ups across the
 same shards, so the two figures are not in competition: splits pay per puzzle, a sweep pays a
@@ -497,7 +542,9 @@ flat $10,000.
 rows -- which know nothing of this -- hold **922 Triple Toss-Ups with all three puzzles
 solved, of which 161 (17.5%) were swept by one player.** Pricing those the ordinary way
 understates each by $4,000, about **$644,000** across the corpus. This is the largest single
-money error found so far.
+money error found so far -- **but see the era bound above: that total prices EVERY era's sweep
+at $10,000 and so is an over-estimate by however many of the 161 sweeps fall at S38 or
+earlier. The per-season breakdown of those 161 has not been measured.**
 
 ### SAME LETTER ("SL") BONUS = count x the space + $1,000 FLAT — SETTLED (2026-10-01)
 
