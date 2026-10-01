@@ -167,6 +167,27 @@ rounds** — 214 of them bonus rounds.
   demotes the splitter's enumeration to a hint it is told to correct. Measured cost: **+11.2%
   input text**, not a doubling, because the duplicated per-round `prose` is dropped. Off by
   default; a NEW run directory, since `snapshot_run.py` refuses a run whose task hashes drift.
+- **MEASURED VERDICT ON `--whole-episode`, 66 episodes, 2026-10-01.** All 66 had already been
+  extracted in sliced mode, so every difference is the mode and not the sample. Two arms:
+  **46 hard** (the splitter had absorbed a round there, or flags a suspect line) and **20
+  control** (random from the same baseline).
+  - **Control arm: rounds, calls and misses all IDENTICAL** (164 / 781 / 92 both ways). The
+    only movement is money — **3 more rounds reconcile `exact`**, because the penalty box,
+    `BANKRUPT TRASH` and the standings lines sit OUTSIDE the round bodies, so a reader given
+    one slice cannot use them as oracles. Three rounds of 164 is the honest size of that.
+  - **Hard arm: 5 rounds found that the sliced run missed**, misses identical (256 both ways).
+    All five were sponsor- or stake-prefixed headings — `T-Mobile $1K Tossup`,
+    `AT LONG LAST, MILLION DOLLAR BONUS ROUND #1`, `$1,700 Speed-Up`.
+  - **So the mode's value is DIAGNOSTIC, and it has already been spent.** Every one of those
+    five classes is now fixed in the splitter, so a fresh sliced export finds them too. What
+    the mode bought was discovering the gaps — including two the doubt detector could not see
+    — not a standing +11% on every run. **Do not pay 11% per episode on a full run expecting
+    round discovery; pay it on a sample when you suspect a new gap.**
+  - A residual artifact worth knowing: two readers can label ONE round differently
+    (`$1,700 Speed-Up` vs `Speed-Up`), and that reads as a simultaneous find and drop. The
+    normaliser strips the decorations the splitter accepts, but NOT a leading stake, because a
+    leading stake distinguishes `$1K Toss-Up` from `$2K Toss-Up` and stripping it would
+    collide two genuinely different rounds.
 - **Fix header SHAPES, not sponsor NAMES.** The 262 came back from four general relaxations —
   trailing `#N`, a trailing ` Round`, a trailing parenthetical, and `$`/`,` as sponsor-word
   characters so the stake may FOLLOW the sponsor. Every per-sponsor pattern added before that
