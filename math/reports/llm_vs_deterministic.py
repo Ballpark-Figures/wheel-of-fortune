@@ -54,13 +54,29 @@ def money(s):
 
 
 def load_det_tossups():
-    """(episode_id, round_label, puzzle_idx, seq) -> row."""
-    out = {}
+    """(episode_id, round_label, puzzle_idx, ORDINAL within that puzzle) -> row.
+
+    THE KEY IS AN ORDINAL, NOT THE RECORDED `seq`, AND THAT DISTINCTION COST A FALSE
+    RESULT. The pattern extractor numbers `seq` GLOBALLY across a round -- a Triple
+    Toss-Up runs 0,1,2,3,4,5 across its three puzzles -- while the LLM numbers it PER
+    PUZZLE, 0,1,2. Keying on the recorded value therefore compared puzzle 1's first buzz
+    against its second, and reported 25 disagreements on 151 events that were almost all
+    the same reading seen through a misaligned key. ep119880 is the proof: the two sides
+    agree player-for-player and word-for-word on TELEPHONE and CELLPHONE, and the join
+    said they disagreed.
+
+    Ordering within a puzzle is what both sides really assert, so that is what is compared.
+    """
+    rows = collections.defaultdict(list)
     if not TOSSUPS.exists():
-        return out
+        return {}
     for r in csv.DictReader(TOSSUPS.open(encoding="utf-8")):
-        out[(str(r["episode_id"]), r["round_label"], r.get("puzzle_idx") or "0",
-             r.get("seq") or "0")] = r
+        rows[(str(r["episode_id"]), r["round_label"], r.get("puzzle_idx") or "0")].append(r)
+    out = {}
+    for k, rs in rows.items():
+        rs.sort(key=lambda r: int(r.get("seq") or 0))
+        for i, r in enumerate(rs):
+            out[k + (str(i),)] = r
     return out
 
 
@@ -102,9 +118,10 @@ def main():
                 elif rnd.get("buzzes") is not None:
                     groups.append(("0", rnd.get("buzzes") or [], rnd.get("answer")))
                 for pidx, buzzes, ans in groups:
+                    buzzes = sorted(buzzes, key=lambda z: z.get("seq") or 0)
                     for i, z in enumerate(buzzes):
                         t["llm buzz events"] += 1
-                        key = (ep, lab, pidx, str(z.get("seq", i)))
+                        key = (ep, lab, pidx, str(i))      # ordinal, see load_det_tossups
                         d = dt.get(key)
                         if d is None:
                             t["the LLM's alone (regex abstained)"] += 1
