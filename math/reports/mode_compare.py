@@ -38,6 +38,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import build_calls as B  # noqa: E402
 import validate_extraction as V  # noqa: E402
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
@@ -70,6 +71,15 @@ def _load_run(run):
             calls = [c for c in (er.get("calls") or []) if c.get("letter")]
             label = V._norm_label(er.get("label"))
             # First reading wins, so a duplicated shard cannot inflate a mode.
+            # MONEY is the dimension where the whole-episode text can pay off even when the
+            # round list is identical: the penalty box, `BANKRUPT TRASH`, `GT` and the
+            # standings lines all sit OUTSIDE the round bodies, so a reader given only a slice
+            # cannot use them as oracles. A shard reported that reading them is what pinned
+            # four otherwise-unstated figures, which would show up here and nowhere else.
+            try:
+                ms = B.money_status(rnd or {}, er, season=V._num(task.get("season")))
+            except Exception:
+                ms = "error"
             ep.setdefault(label, {
                 "calls": len(calls),
                 "misses": sum(1 for c in calls if c.get("outcome") == "miss"),
@@ -77,6 +87,7 @@ def _load_run(run):
                 "picks": len(er.get("picks") or []),
                 "type": (rnd or {}).get("type"),
                 "recovered": bool((rnd or {}).get("_recovered")),
+                "money": ms,
                 "raw": er.get("label"),
             })
     return out
@@ -91,6 +102,7 @@ def _totals(ep_rounds):
                 t[k] += r[k]
             if r["recovered"]:
                 t["recovered_rounds"] += 1
+            t["money_" + str(r.get("money"))] += 1
     return t
 
 
@@ -126,6 +138,14 @@ def main(whole="we1", sliced="s34run", arms="we1"):
         print("%-18s %8s %8s %8s" % ("", "WHOLE", "SLICED", "delta"))
         for k in ("rounds", "calls", "misses", "buzzes", "picks", "recovered_rounds"):
             print("  %-18s %8d %8d %+8d" % (k, tw[k], ts[k], tw[k] - ts[k]))
+        # Reported as a COUNT OVER THE SAME ROUNDS in both modes, so `exact` rising while
+        # `not_checked` falls is the mode buying real money coverage. A bare percentage would
+        # hide that the denominator is identical by construction here.
+        keys = sorted({k for k in list(tw) + list(ts) if k.startswith("money_")})
+        print("  -- money_status, same rounds both sides --")
+        for k in keys:
+            print("  %-18s %8d %8d %+8d" % (k.replace("money_", ""), tw[k], ts[k],
+                                            tw[k] - ts[k]))
 
         only_w = collections.Counter()
         only_s = collections.Counter()
