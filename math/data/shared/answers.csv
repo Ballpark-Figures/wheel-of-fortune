@@ -2670,7 +2670,7 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2025-02-20,42,161690,0,Speed-Up,speed_up,WAYD?,MOVING THE NEEDLE,15,prose_matched_board,,M__ING TH_ N___L_,https://andynwof.wordpress.com/2025/02/20/wof-recap-february-20-2025/
 2025-02-20,42,161690,0,EC $100K Bonus Round,bonus,,BRIDGING THE GAP,14,prose_matched_board,,_R_DG_NG T_E G__,https://andynwof.wordpress.com/2025/02/20/wof-recap-february-20-2025/
 2025-02-19,42,161673,0,$1K Tossup,toss_up,PHRASE,LET'S GET TO THE GOOD STUFF,21,prose_matched_board,,_ET'_ _E_ TO _H_ GO_D STUFF,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
-2025-02-19,42,161673,1,$1K Tossup,toss_up,PHRASE,PACK THE BINOCULARS.,17,prose_matched_board,,_A_K __E _I_O___ARS,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
+2025-02-19,42,161673,0,$2K Tossup/Other Themed Category of the Week,toss_up,TRAVEL TIP,PACK THE BINOCULARS.,17,prose_matched_board,,_A_K __E _I_O___ARS,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
 2025-02-19,42,161673,0,Round 1,wheel,PLACES,UNIQUE LOCATIONS,15,prose_matched_board,,_NI__E LOCATIONS,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
 2025-02-19,42,161673,0,Eggland's Best Mystery Round,wheel,BEFORE & AFTER,GRAVY BOAT SKIPPER,16,complete_board,,GRAVY BOAT SKIPPER,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
 2025-02-19,42,161673,0,PP/Express Round,wheel,LIVING THINGS,SPECTACULAR WILDLIFE,19,complete_board,,SPECTACULAR WILDLIFE,https://andynwof.wordpress.com/2025/02/19/wof-recap-february-19-2025/
@@ -14848,11 +14848,13 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2022-05-11,39,101983,2,Triple Toss-Up,toss_up,SHOW BIZ,BACKSTAGE,9,prose_matched_board,,______A_E,https://andynwof.wordpress.com/2022/05/11/wof-recap-may-11-2022/
 2022-05-11,39,101983,0,Speed-Up,speed_up,PHRASE,BILLION WITH A B,13,prose_matched_board,,B_LL__N W_TH _ B,https://andynwof.wordpress.com/2022/05/11/wof-recap-may-11-2022/
 2022-05-11,39,101983,0,MILLION DOLLAR BONUS ROUND #6,bonus,,QUITE AMBITIOUS,14,prose_matched_board,,___TE ____T_O_S,https://andynwof.wordpress.com/2022/05/11/wof-recap-may-11-2022/
+2022-05-10,39,101964,0,T-Mobile $1K Tossup,toss_up,THING,GORGEOUS WEATHER,15,prose_matched_board,,___GEOUS W_ATH_R,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
+2022-05-10,39,101964,0,T-Mobile $2K Tossup,toss_up,EVENT,WINNING A TALENT SHOW,18,prose_matched_board,,W_N_ING A T____T SH_W,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
 2022-05-10,39,101964,0,Round 1,wheel,WAYD?,STEPPING UP MY GAME,16,prose_matched_board,,__EPPING UP MY GAME,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
 2022-05-10,39,101964,0,Eggland's Best Mystery Round,wheel,PHRASE,PRACTICE MAKES PERFECT,20,prose_matched_board,,_RA_TI_E _A_ES _ER_E_T,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
 2022-05-10,39,101964,0,PP/Express Round,wheel,LIVING THINGS,COSTA RICAN WILDLIFE,18,prose_matched_board,,COSTA RICAN _ILDLIFE,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
-2022-05-10,39,101964,2,PP/Express Round,wheel,LIVING THINGS,COLLEGE STUDENT,14,prose_matched_board,,_____GE _______,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
-2022-05-10,39,101964,3,PP/Express Round,wheel,LIVING THINGS,STUDENT DRIVER,13,prose_matched_board,,ST____T DRI___,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
+2022-05-10,39,101964,1,T-Mobile Triple Tossup,toss_up,PERSON,COLLEGE STUDENT,14,prose_matched_board,,_____GE _______,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
+2022-05-10,39,101964,2,T-Mobile Triple Tossup,toss_up,PERSON,STUDENT DRIVER,13,prose_matched_board,,ST____T DRI___,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
 2022-05-10,39,101964,0,$100K Bonus Round,bonus,,OFFICIAL POLICY,14,prose_matched_board,,____C_AL __L_C_,https://andynwof.wordpress.com/2022/05/10/wof-recap-may-10-2022/
 2022-05-09,39,101954,0,$1K Tossup,toss_up,FOOD & DRINK,THE MAIN COURSE,13,prose_matched_board,,_HE M_IN COUR__,https://andynwof.wordpress.com/2022/05/09/wof-recap-may-9-2022/
 2022-05-09,39,101954,0,$2K Tossup,toss_up,EVENT,SURPRISE ENDING,14,prose_matched_board,,_URPR_SE _N_ING,https://andynwof.wordpress.com/2022/05/09/wof-recap-may-9-2022/
@@ -15614,12 +15616,13 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2022-03-09,39,97979,2,Triple Toss-Up,toss_up,THINGS,PINK AND PERIWINKLE.,17,prose_matched_board,,__NK __D _E_I___K_E,https://andynwof.wordpress.com/2022/03/09/wof-recap-march-9-2022/
 2022-03-09,39,97979,0,Round 4,speed_up,FOOD & DRINK,MEATBALL SANDWICH,16,prose_matched_board,,M__T____ S_ND____,https://andynwof.wordpress.com/2022/03/09/wof-recap-march-9-2022/
 2022-03-09,39,97979,0,$100K Bonus Round,bonus,,BOWL OF GOULASH,13,prose_matched_board,,BO_L OF _O_L_S_,https://andynwof.wordpress.com/2022/03/09/wof-recap-march-9-2022/
+2022-03-08,39,97959,0,T-Mobile $1K Tossup,toss_up,EVENT,IMPORTANT MILESTONE,18,prose_matched_board,,I__ORT_NT MILE__O_E,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-08,39,97959,0,Round 1,wheel,SHOW BIZ (biggie alert),WEST SIDE STORY RETURNS TO THE BIG SCREEN,34,prose_matched_board,,_EST SI_E STOR_ RET_RNS TO T_E BIG SCREEN,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-08,39,97959,0,Eggland's Best Mystery Round,wheel,SAME NAME,PARKING & BALD SPOT,15,prose_matched_board,,PARKING & _AL_ SPOT,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-08,39,97959,0,PP/Express Round,wheel,WAYD?,ORDERING A TROPICAL DRINK,22,prose_matched_board,,_RDERING A TR__I_A_ DRINK,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
-2022-03-08,39,97959,1,PP/Express Round,wheel,WAYD?,ROBERT DOWNEY JR.,14,prose_matched_board,,R_BERT __W_E_ _R.,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
-2022-03-08,39,97959,2,PP/Express Round,wheel,WAYD?,ROBERT DE NIRO.,12,prose_matched_board,,___ER_ DE ___O,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
-2022-03-08,39,97959,3,PP/Express Round,wheel,WAYD?,JULIA ROBERTS.,12,prose_matched_board,,___I_ ___E__S,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
+2022-03-08,39,97959,0,T-Mobile Triple Tossup,toss_up,PROPER NAME,ROBERT DOWNEY JR.,14,prose_matched_board,,R_BERT __W_E_ _R.,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
+2022-03-08,39,97959,1,T-Mobile Triple Tossup,toss_up,PROPER NAME,ROBERT DE NIRO.,12,prose_matched_board,,___ER_ DE ___O,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
+2022-03-08,39,97959,2,T-Mobile Triple Tossup,toss_up,PROPER NAME,JULIA ROBERTS.,12,prose_matched_board,,___I_ ___E__S,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-08,39,97959,0,Speed-Up,speed_up,PHRASE,A WIN IS A WIN,10,prose_matched_board,,A W_N _S A W_N,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-08,39,97959,0,$100K Bonus Round,bonus,,I AM VERY OPTIMISTIC,17,prose_matched_board,,I _M _ER_ __TIMISTI_,https://andynwof.wordpress.com/2022/03/08/wof-recap-march-8-2022-happy-birthday-jim-spoilers/
 2022-03-07,39,97937,0,$1K Tossup,toss_up,PHRASE,LOOK WHO'S TALKING,15,prose_matched_board,,LO__ W_O'S TAL_I__,https://andynwof.wordpress.com/2022/03/07/wof-recap-march-7-2022-spoilers/
@@ -15680,12 +15683,14 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2022-03-02,39,97741,1,Triple Tossup,toss_up,FOOD & DRINK,CARAMEL CANDY.,12,prose_matched_board,,_A____L _A_DY,https://andynwof.wordpress.com/2022/03/02/wof-recap-march-2-2022/
 2022-03-02,39,97741,2,Triple Tossup,toss_up,FOOD & DRINK,SUGAR-FREE CANDY.,14,prose_matched_board,,_UG_R–_R_E CAN__,https://andynwof.wordpress.com/2022/03/02/wof-recap-march-2-2022/
 2022-03-02,39,97741,0,Speed-Up,speed_up,PHRASE,THE END OF A PERFECT DAY,19,prose_matched_board,,THE END __ _ _E__E_T D__,https://andynwof.wordpress.com/2022/03/02/wof-recap-march-2-2022/
+2022-03-01,39,97712,0,T-Mobile $1K Tossup,toss_up,WAYD?,BROADENING MY HORIZONS,20,prose_matched_board,,B_O_DENIN_ MY _ORIZONS,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
+2022-03-01,39,97712,0,T-Mobile $2K Tossup,toss_up,PERSON,GENEROUS TIPPER.,14,prose_matched_board,,_ENEROUS TIPPE_,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-03-01,39,97712,0,Round 1,wheel,SAME LETTER,GLOSSY GLEAMING GLAMOROUS,23,prose_matched_board,,G_OSS_ G_EAMI_G G_AMOROUS,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-03-01,39,97712,0,Eggland's Best Mystery Round,wheel,PHRASE,ANOTHER FEATHER IN YOUR CAP,23,prose_matched_board,,ANOTHER FEATHER _N YO_R CAP,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-03-01,39,97712,0,PP/Express Round,wheel,PLACES,LAID-BACK BEACH BARS,17,prose_matched_board,,LAI_–BACK BEACH BARS,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
-2022-03-01,39,97712,1,PP/Express Round,wheel,PLACES,FLY-FISHING.,10,prose_matched_board,,F_Y–_ISHI_G,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
-2022-03-01,39,97712,2,PP/Express Round,wheel,PLACES,DEEP-SEA FISHING.,14,prose_matched_board,,____–__A _______,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
-2022-03-01,39,97712,3,PP/Express Round,wheel,PLACES,PLAYING GO FISH.,13,prose_matched_board,,_LAY__G G_ ___H,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
+2022-03-01,39,97712,0,T-Mobile Triple Tossup,toss_up,FUN & GAMES,FLY-FISHING.,10,prose_matched_board,,F_Y–_ISHI_G,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
+2022-03-01,39,97712,1,T-Mobile Triple Tossup,toss_up,FUN & GAMES,DEEP-SEA FISHING.,14,prose_matched_board,,____–__A _______,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
+2022-03-01,39,97712,2,T-Mobile Triple Tossup,toss_up,FUN & GAMES,PLAYING GO FISH.,13,prose_matched_board,,_LAY__G G_ ___H,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-03-01,39,97712,0,Speed-Up,speed_up,FOOD & DRINK,PEELED CHESTNUTS,15,prose_matched_board,,PEE_E_ CHESTNUTS,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-03-01,39,97712,0,$100K Bonus Round,bonus,,BARKING WATCHDOGS,16,prose_matched_board,,B_R_ING __T____GS,https://andynwof.wordpress.com/2022/03/01/wof-recap-march-1-2022/
 2022-02-28,39,97690,0,$1K Tossup,toss_up,PHRASE,LET'S KICK THINGS OFF,17,prose_matched_board,,___'S K__K T_I___ OF_,https://andynwof.wordpress.com/2022/02/28/wof-recap-february-28-2022/
@@ -15979,12 +15984,13 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2022-02-02,39,95926,2,Triple Tossup,toss_up,AROUND THE HOUSE,MATCHBOOK COLLECTION.,19,prose_matched_board,,M_TC___O_ CO_LE__I_N,https://andynwof.wordpress.com/2022/02/02/wof-recap-february-2-2022/
 2022-02-02,39,95926,0,Speed-Up,speed_up,FUN & GAMES,TAKING THE WATER TAXI,18,prose_matched_board,,TAK_NG THE WATER TA__,https://andynwof.wordpress.com/2022/02/02/wof-recap-february-2-2022/
 2022-02-02,39,95926,0,$100K Bonus Round,bonus,,WAITING FOR YOU,13,prose_matched_board,,_A_T_N_ __R ___,https://andynwof.wordpress.com/2022/02/02/wof-recap-february-2-2022/
+2022-02-01,39,95876,0,T-Mobile $2K Tossup,toss_up,EVENT,ANNUAL CONVENTION.,16,prose_matched_board,,AN___L C_NV__T__N,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-02-01,39,95876,0,Round 1,wheel,SAME LETTER,BOTTLES BUCKETS & BARRELS,21,prose_matched_board,,BOTT_ES BU__ETS & BARRE_S,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-02-01,39,95876,0,Prevagen Mystery Round,wheel,FUN & GAMES,SURFING IN THE PACIFIC OCEAN,24,prose_matched_board,,S_RFIN_ IN __E _A_IFI_ __EAN,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-02-01,39,95876,0,PP/Express Round,wheel,THING,ENDLESS SHADES OF BLUE...,19,prose_matched_board,,EN__ESS SHA_ES OF ___E,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
-2022-02-01,39,95876,1,PP/Express Round,wheel,THING,WHERE ARE WE GOING,15,prose_matched_board,,_____ __E WE G__NG?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
-2022-02-01,39,95876,2,PP/Express Round,wheel,THING,HOW ARE WE GETTING THERE,20,prose_matched_board,,__W A__ _E __TT___ ____E?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
-2022-02-01,39,95876,3,PP/Express Round,wheel,THING,WHAT ARE YOU WAITING FOR,20,prose_matched_board,,____ ___ Y_U __I_I_G F__?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
+2022-02-01,39,95876,0,T-Mobile Triple Tossup,toss_up,PHRASE,WHERE ARE WE GOING,15,prose_matched_board,,_____ __E WE G__NG?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
+2022-02-01,39,95876,1,T-Mobile Triple Tossup,toss_up,PHRASE,HOW ARE WE GETTING THERE,20,prose_matched_board,,__W A__ _E __TT___ ____E?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
+2022-02-01,39,95876,2,T-Mobile Triple Tossup,toss_up,PHRASE,WHAT ARE YOU WAITING FOR,20,prose_matched_board,,____ ___ Y_U __I_I_G F__?,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-02-01,39,95876,0,Speed-Up,speed_up,WAYW?,SEASHELL NECKLACE,16,prose_matched_board,,S__S__LL N___L___,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-02-01,39,95876,0,$100K Bonus Round,bonus,,PACKING MY CLOTHES,16,prose_matched_board,,PA___NG M_ _L_T_ES,https://andynwof.wordpress.com/2022/02/01/wof-recap-february-1-2022/
 2022-01-31,39,95795,0,$1K Toss-Up,toss_up,FOOD & DRINK,A SLICE OF PIZZA,13,prose_matched_board,,_ S___E __ ____A,https://andynwof.wordpress.com/2022/01/31/wof-recap-january-31-2022/
@@ -19521,11 +19527,13 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2021-05-12,38,77832,2,Triple Tossup,toss_up,WAYD?,PUTTING ICING ON THE CAKE,21,prose_matched_board,,PUTTI__ I_I_G _N _HE _A_E,https://andynwof.wordpress.com/2021/05/12/wof-recap-may-12-2021-spoilers/
 2021-05-12,38,77832,0,Speed-Up,speed_up,PHRASE,YOU COULD HAVE FOOLED ME,20,prose_matched_board,,___ ___LD ___E F__LED ME,https://andynwof.wordpress.com/2021/05/12/wof-recap-may-12-2021-spoilers/
 2021-05-12,38,77832,0,$100K Bonus Round,bonus,,PAGEANT JUDGE,12,prose_matched_board,,P_GE_NT ___GE,https://andynwof.wordpress.com/2021/05/12/wof-recap-may-12-2021-spoilers/
+2021-05-11,38,77812,0,T-Mobile $1K Tossup,toss_up,PLACE,ROADSIDE FRUIT STAND,18,prose_matched_board,,R_A_SIDE F__I_ STA_D,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
+2021-05-11,38,77812,0,T-Mobile $2K Tossup,toss_up,WAYD?,TAKING CARE OF BUSINESS,20,prose_matched_board,,T_KING CA_E __ BU___E_S,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
 2021-05-11,38,77812,0,Mystery Round,wheel,FOOD & DRINK,DELICIOUS HOME-COOKED MEAL,23,prose_matched_board,,DEL_C___S __ME–C___ED MEAL,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
 2021-05-11,38,77812,0,PP/Express Round,wheel,FUN & GAMES,WALKING THROUGH A BAMBOO FOREST,27,prose_matched_board,,_A__ING THROUGH A BAMBOO FOREST,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
-2021-05-11,38,77812,1,PP/Express Round,wheel,FUN & GAMES,NEW HAVEN CONNECTICUT.,19,prose_matched_board,,___ _AV_N _O________T,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
-2021-05-11,38,77812,2,PP/Express Round,wheel,FUN & GAMES,NEW BEDFORD MASSACHUSETTS.,23,prose_matched_board,,NEW B_D_ORD MA_S_CH__ET_S,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
-2021-05-11,38,77812,3,PP/Express Round,wheel,FUN & GAMES,NEW DELHI INDIA.,13,prose_matched_board,,NEW DELHI I___A,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
+2021-05-11,38,77812,0,T-Mobile Triple Tossup,toss_up,ON THE MAP,NEW HAVEN CONNECTICUT.,19,prose_matched_board,,___ _AV_N _O________T,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
+2021-05-11,38,77812,1,T-Mobile Triple Tossup,toss_up,ON THE MAP,NEW BEDFORD MASSACHUSETTS.,23,prose_matched_board,,NEW B_D_ORD MA_S_CH__ET_S,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
+2021-05-11,38,77812,2,T-Mobile Triple Tossup,toss_up,ON THE MAP,NEW DELHI INDIA.,13,prose_matched_board,,NEW DELHI I___A,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
 2021-05-11,38,77812,0,Speed-Up,speed_up,PHRASE,IT'S TIME TO GET ORGANIZED,21,prose_matched_board,,_T'S T_ME TO GET O_G_N__E_,https://andynwof.wordpress.com/2021/05/11/wof-recap-may-11-2021-spoilers/
 2021-05-10,38,77798,0,$1K Tossup,toss_up,EVENT,THE PERFECT GETAWAY,17,prose_matched_board,,___ P_R__CT G_T___Y,https://andynwof.wordpress.com/2021/05/10/wof-recap-may-10-2021/
 2021-05-10,38,77798,0,$2K Tossup,toss_up,FOOD & DRINK,FRESH GRAPEFRUIT,15,prose_matched_board,,F__S_ __A_____IT,https://andynwof.wordpress.com/2021/05/10/wof-recap-may-10-2021/
@@ -19785,12 +19793,14 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 2021-04-14,38,77031,2,Triple Tossup,toss_up,PROPER NAME,JESSE JAMES.,10,prose_matched_board,,J_SSE _AMES,https://andynwof.wordpress.com/2021/04/14/wof-recap-april-14-2021/
 2021-04-14,38,77031,0,Speed-Up,speed_up,PHRASE,PLEASE LEAVE A MESSAGE,19,prose_matched_board,,_LE_SE LE__E _ MESS_GE,https://andynwof.wordpress.com/2021/04/14/wof-recap-april-14-2021/
 2021-04-14,38,77031,0,MILLION DOLLAR BONUS ROUND #4,bonus,,CHECKING MY AVAILABILITY,22,prose_matched_board,,_HE___NG __ ____L___L_T_,https://andynwof.wordpress.com/2021/04/14/wof-recap-april-14-2021/
+2021-04-13,38,77007,0,T-Mobile $1K Tossup,toss_up,QUOTATION,UNITED WE STAND,13,prose_matched_board,,_N_TE_ WE S_AN_,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
+2021-04-13,38,77007,0,T-Mobile $2K Tossup,toss_up,PHRASE,AS SOON AS POSSIBLE.,16,prose_matched_board,,A_ S_O_ _S P_SSI___,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-13,38,77007,0,Round 1,wheel,THE 70's,YOU MAKE ME FEEL LIKE DANCING,24,prose_matched_board,,___ MAK_ M_ F__L L_K_ DAN__N_,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-13,38,77007,0,Prevagen Mystery Round,wheel,BEFORE & AFTER (biggie alert),SAVING PRIVATE RYAN REYNOLDS,25,prose_matched_board,,SA_IN_ _RI_ATE R_AN RE_NOLDS,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-13,38,77007,0,PP/Express Round,wheel,PLACES,SPARKLING SWIMMING POOLS,22,prose_matched_board,,S_AR_LING S_I__ING _OOLS,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
-2021-04-13,38,77007,1,PP/Express Round,wheel,PLACES,LOUNGE SINGER.,12,prose_matched_board,,L_U_GE SIN_E_,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
-2021-04-13,38,77007,2,PP/Express Round,wheel,PLACES,OPERA SINGER.,11,prose_matched_board,,__ER_ _I___R,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
-2021-04-13,38,77007,3,PP/Express Round,wheel,PLACES,BACKUP SINGER,12,prose_matched_board,,B__K_P ______,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
+2021-04-13,38,77007,0,T-Mobile Triple Tossup,toss_up,PERSON,LOUNGE SINGER.,12,prose_matched_board,,L_U_GE SIN_E_,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
+2021-04-13,38,77007,1,T-Mobile Triple Tossup,toss_up,PERSON,OPERA SINGER.,11,prose_matched_board,,__ER_ _I___R,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
+2021-04-13,38,77007,2,T-Mobile Triple Tossup,toss_up,PERSON,BACKUP SINGER,12,prose_matched_board,,B__K_P ______,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-13,38,77007,0,Speed-Up,speed_up,THING,PRIZED POSSESSION,16,prose_matched_board,,PRI___ P_SS_SSI_N,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-13,38,77007,0,$100K Bonus Round,bonus,,TAKING PICTURES,14,prose_matched_board,,TAK_N_ P_CT_RES,https://andynwof.wordpress.com/2021/04/13/wof-recap-april-13-2021/
 2021-04-12,38,76978,0,$1K Tossup,toss_up,SONG LYRICS,TO THE GULF STREAM WATERS,21,prose_matched_board,,TO __E _ULF STR_AM __TE_S,https://andynwof.wordpress.com/2021/04/12/wof-recap-april-12-2021/
@@ -21185,7 +21195,7 @@ air_date,season,episode_id,puzzle_idx,round_label,round_type,category,answer,n_l
 ,34,71573,0,Express Round,wheel,EVENT,FINDING A FOUR-LEAF CLOVER,22,prose_matched_board,,FIN_IN_ A FO_R–LEAF CLO_ER,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
 ,34,71573,0,$3K Tossup,toss_up,FOOD & DRINK,BUTTERSCOTCH PUDDING.,19,prose_matched_board,,B___E___OT_H PUD____,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
 ,34,71573,0,Speed-Up,speed_up,AROUND THE HOUSE,WHITE PICKET FENCE,16,prose_matched_board,,_H_T_ P_CK_T __NC_,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
-,34,71573,1,Speed-Up,speed_up,AROUND THE HOUSE,THE WEATHER CHANNEL,17,prose_matched_board,,_HE _EAT_ER _HA__EL,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
+,34,71573,0,$1K Tiebreaking Tossup,toss_up,TV Title,THE WEATHER CHANNEL,17,prose_matched_board,,_HE _EAT_ER _HA__EL,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
 ,34,71573,0,$100K Bonus Round,bonus,,LOCKER KEY,9,prose_matched_board,,LOC_ER _E_,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-2/
 ,34,71556,0,$1K Tossup,toss_up,RHYME TIME,ABSOLUTELY POSITIVELY,20,prose_matched_board,,A_S__UT_LY P_____VEL_,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-1/
 ,34,71556,0,$2K Tossup,toss_up,FUN & GAMES,PLAYING CARDS.,12,prose_matched_board,,PL_YING CA_D_,https://andynwof.wordpress.com/2021/02/19/wof-linked-game-second-chance-promotion-recap-game-1/
