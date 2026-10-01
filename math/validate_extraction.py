@@ -643,7 +643,22 @@ _WEDGE_CASH = {
 # right call is more than should be inferred here -- so a round whose prose FLIPS simply
 # refuses the face value and stays n/a. That costs coverage on flip rounds and never
 # invents money, which is the right way round.
-_MW_FLIP = re.compile(r"goes? for it|went for it|\bflips?\b|\bFLIPS\b|gambl", re.I)
+# "RISKS $N" IS THE RECAPPER'S COMMONEST WAY OF SAYING A MYSTERY WEDGE WAS FLIPPED, and this
+# pattern used to miss it entirely (added 2026-10-01). Measured over the 2,889 rounds mentioning
+# an MW: the detector fired on 845 and was SILENT on 611 more that use `risk(s|ed|ing)` — so it
+# missed about 42% of the flips it exists to find.
+#
+# The construction states the outcome after an ellipsis, which is why it reads as a flip and not
+# a hedge: `one M on MW near $650 and risks $3,400...ZERO` (busted), `...and risks $750...$$$`
+# (won), `...and risks $3,150...sorry` (busted).
+#
+# THE CONSEQUENCE OF MISSING IT WAS A WRONG NUMBER, NOT A GAP. `mw_flip_possible` is consulted
+# only to REFUSE pricing, so a missed flip meant the $1,000 face was applied to a call that paid
+# nothing, and G7 then failed a round that reconciles to the dollar — four of seven MW landings
+# in one shard, each off by exactly $1,000. Over-firing merely refuses to price, which is the
+# safe direction, and that is why a ledger line like `BANKRUPT TRASH (excl. MW risk)` catching
+# here costs nothing.
+_MW_FLIP = re.compile(r"goes? for it|went for it|\bflips?\b|gambl|\brisk(?:s|ed|ing)?\b", re.I)
 # A DECLINE in the same round means two MW landings, so the round-level flip signal cannot
 # be attributed to a particular call and the face/flip choice is refused.
 _MW_DECLINE = re.compile(r"\bdeclines?\b|\bdeclined\b", re.I)
