@@ -532,6 +532,14 @@ identically while this one closes:
 | 17492 | 1 P, residual $1,500 | $500 short | $500 short | **exact** |
 | 24646 | 1 M, residual $1,500 | $500 short | $500 short | **exact** |
 | 1526 | 2 C's, residual $2,000 | $1,000 short | exact too | **exact** |
+| **50940** | **3 T's, stated $2,250 solve** | **$750** | **$2,750** | **$2,250 — exact** |
+
+**ep50940 is the strongest case on file and it arrived 2026-10-01**, because at COUNT 3 all
+three readings diverge, where the count-1 cases above can only rule out two of them together.
+Steph's entire round is the three gift-tag T's plus a four-E purchase, so the equation is
+clean: $1,000 of tag + 3 x $500 of space − $250 of vowel = the stated $2,250, against $750 for
+a flat tag and $2,750 for $1,000 a letter. Recomputed from the extracted calls, not taken on
+the shard's word.
 
 **This also explains data already collected and mislabelled.** The wedge-solving pass over
 the seven earlier runs produced three gift-tag residuals of exactly **$1,500 at count 1** and
