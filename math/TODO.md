@@ -27,15 +27,43 @@ tokens. Found by an extraction shard that noticed G3 and G4 examined **0 of its 
 and went looking for why, then cross-checked its own misses against the inline lines by hand
 and found them agreeing everywhere but one case.
 
-**NOT ATTEMPTED YET, deliberately.** It is six-plus distinct inline formats feeding two gates,
-so it changes gate behaviour across 4,400 episodes, and it wants doing awake and with a
-known-positive test per format rather than improvised. The pieces:
+**STEP 1 AND 2 ARE DONE AND UNWIRED** — `reports/inline_duds.py`, 2026-10-01. It parses all
+nine inline shapes (`DUDS:`, `SOLE DUD`, `QUICK DUDS`, `AIRED DUDS`, `INSTA-DUD(S)`,
+`CRITICAL DUD #N`, `NON-BANKRUPT DUDS`, a trailing aside after an em-dash, and the separate
+`Lee: T (DUD)` call-line shape), passes a known-positive test for each, and passes a negative
+test that `NO DUDS` yields nothing rather than a spurious pair. **It is wired to no gate.**
 
-1. extend `parse_penalty_box` to read the inline forms, keyed per round rather than per episode
-2. a per-format known-positive test, since a parser that silently matches nothing is exactly
-   the failure this project keeps relearning
-3. re-run G3/G4 and report coverage BESIDE pass rate, per era
-4. expect the recall figure to move, and treat a drop as the gate finally doing its job
+**AND THE PLANNED VALIDATION ROUTE DOES NOT EXIST — this is the useful finding.** The intent
+was to check the inline reading against the structured `PENALTY BOX` table wherever both are
+present, so the parser would be validated against something the pipeline already trusts.
+Measured over 2,896 rounds where either source has duds:
+
+| | rounds | |
+|---|---|---|
+| table has duds, inline finds none | **2,862** | **98.8%** |
+| one is a subset of the other | 21 | 0.7% |
+| exact agreement | 10 | 0.3% |
+| conflict | 3 | 0.1% |
+
+**The two formats are mutually exclusive per ROUND.** The recapper uses a table or he uses
+inline lines; he does not do both for the same round, so there are only 31 rounds of genuine
+overlap — far too few to validate a parser that has to serve 4,400 episodes. (The episode-level
+counts look like they overlap because one episode can have a table for some rounds and inline
+lines for others.)
+
+So the remaining work is NOT what I assumed:
+
+3. **find a different oracle.** The honest candidate is the agents' own extracted misses: a
+   round's `miss` calls should match the inline line for that round, and the two readings are
+   independent (one from the prose body, one from a ledger line the extractor is told to use
+   as a cross-check). That makes it the same shape as G3/G4 itself, so it has to be built as
+   the gate rather than before it.
+4. one of the three conflicts is instructive: ep107399's table records `B (both by Jessica)`
+   and `K (all by Tiffany)` — the table's PLAYER field holds prose, not a name — while the
+   inline reading finds nine duds against the table's three. Whether that is the inline parser
+   over-capturing or the table summarising is exactly what step 3 has to settle.
+5. then re-run G3/G4 and report coverage BESIDE pass rate, per era, and expect the recall
+   figure to move. Treat a drop as the gate finally doing its job.
 
 # Wheel of Fortune — data pipeline plan
 
