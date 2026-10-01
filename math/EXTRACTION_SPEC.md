@@ -419,10 +419,26 @@ this is checked rather than trusted.
   | `T for $900` | $900 for the call | `earned` |
   | `3 S's ($600)` | $600 each | `trailing` |
   | **`three $5K C's`** | **$5,000 EACH** | **`trailing`** |
+  | **`T×3 ($1,500)`** | **$1,500 for the THREE** | **`leading`** |
 
   The count-first form runs to **4,180 occurrences corpus-wide**, about one in seven
   value-bearing calls and concentrated in S21-S44, so mis-sorting it would put the
   money wrong by a factor of `count` on every one of them.
+
+  **THE `LETTER×count (figure)` SHAPE IS A TOTAL, AND IT IS THE ONE THIS TABLE USED TO GET
+  BACKWARDS** (added 2026-10-01). Written `R×1 ($700)`, `T×3 ($1,500)`, `N×4 ($2,800)`, it
+  looks like the letter-then-parenthesised-figure forms above and would be read per letter —
+  which is wrong by a factor of `count`. It is **186 calls and S43 ONLY**, a single season's
+  house style, so it is rare but concentrated: an S43 episode using it will have several.
+
+  Three extraction agents reported this independently on different days, each from exact
+  closes, and the space oracle settles it without taking their word: `T×3 ($1,500)` divides
+  to **$500**, a real S43 space, while $1,500 per letter is **not a space in any S43 era**.
+  For `count = 1` the two readings coincide and nothing turns on it.
+
+  **Do not confuse it with `3 S's ($600)`**, which is COUNT-first and per letter (1,343
+  occurrences, S10-S43). The discriminator is which side of the letter the count sits on:
+  count before the letter means per letter, `×count` after it means total.
 
   **Transcribe the stated figure either way — never multiply at extraction.** But
   downstream MUST apply the right convention per `value_form`, or money is wrong by a
