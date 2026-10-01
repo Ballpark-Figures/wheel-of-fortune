@@ -85,16 +85,36 @@ def t_jackpot(d, ctx):
     return n > 0, n
 
 
+# TOP DOLLAR IS USUALLY NAMED AS A LANDMARK, NOT A PAYMENT, and matching it naively
+# wasted most of a 30-episode trial. "the BANKRUPT near TD", "next to TD", "not quite to
+# TD", "still on the wheel" all describe a spin that landed somewhere ELSE, using Top
+# Dollar only to say where on the wheel. Measured on the first td-round4 draw: 19 locator
+# mentions against 15 that might be payments, and several of those 15 were misses ON Top
+# Dollar ("S for sorry on TD") which pay nothing either. Two of fifteen episodes actually
+# priced it.
+#
+# So a locator mention is subtracted rather than counted. A round whose ONLY mention is a
+# locator contributes nothing, which is the honest weight.
+_TD_LOCATOR = re.compile(
+    r"(?:near|next to|beside|by|not quite to|short of|past)\s+(?:the\s+)?"
+    r"(?:TD|top dollar)|(?:TD|top dollar)[^.;!|]{0,20}still on the wheel", re.I)
+_TD_ANY = re.compile(r"\bTD\b|Top Dollar", re.I)
+
+
 def t_td_round4(d, ctx):
-    # Round 4 specifically: the user reports Top Dollar is now $5,000 there and the corpus
-    # holds no Round 4 case at all. Match the LABEL, not a position count, because a round
-    # order with a merged round is not what its labels say.
+    # Round 4 specifically: the user reports Top Dollar is $5,000 there. Match the LABEL,
+    # not a position count, because a round order with a merged round is not what its
+    # labels say.
     n = 0
     for r in _wheel(d):
         lab = r.get("label") or ""
-        if re.search(r"\bRound 4\b|\bRd\.? ?4\b", lab) and re.search(
-                r"\bTD\b|Top Dollar", r.get("body") or "", re.I):
-            n += 1
+        if not re.search(r"\bRound 4\b|\bRd\.? ?4\b", lab):
+            continue
+        body = r.get("body") or ""
+        total = len(_TD_ANY.findall(body))
+        locators = len(_TD_LOCATOR.findall(body))
+        if total - locators > 0:
+            n += total - locators
     return n > 0, n
 
 
