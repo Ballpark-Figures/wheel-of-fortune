@@ -123,6 +123,10 @@ def rounds_for(d, answers, xwords=None):
             "known_answers": got,
             "board_states": r["boards"],
             "prose": r["body"],
+            # Where the SPLITTER admits this body may hold more than one round. Passed to the
+            # extractor because it is the single most useful pointer we can give it: an
+            # absorbed round is almost always sitting under one of these lines.
+            "suspect_headers": r.get("suspect_headers") or [],
         }
         # CROSSWORD WORD SET from the Compendium, only under --compendium and only where
         # the round has neither an answer nor a grid. Those 314 gridless crosswords are
@@ -209,6 +213,13 @@ def main():
                          "progress and success rates tracked separately before and after "
                          "S34, and every trial so far has been S34+, so the older 70%% of "
                          "the corpus has never been measured under the current spec.")
+    ap.add_argument("--whole-episode", action="store_true",
+                    help="give the extractor the WHOLE recap text and let it enumerate the "
+                         "rounds itself, with our splitter's enumeration demoted to a hint "
+                         "it is told to correct. Drops the duplicated per-round `prose`, so "
+                         "it costs 11%% more input text, measured, not 100%%. A reader "
+                         "handed only the slices cannot notice a round the splitter "
+                         "absorbed, because the absorbed round is INSIDE a slice.")
     ap.add_argument("--overlap", type=int, default=0,
                     help="ALSO write shard_overlap.txt naming N episodes to be extracted a "
                          "SECOND time by a different agent. `math/check.py agent-agreement` needs "
@@ -296,13 +307,46 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for d in picked:
+        rounds = rounds_for(d, answers, xwords)
         task = {
             "episode_id": d["id"],
             "air_date": d.get("air_date"),
             "season": d["season"],
             "url": d["url"],
-            "rounds": rounds_for(d, answers, xwords),
+            "rounds": rounds,
         }
+        if args.whole_episode:
+            # THE EXTRACTOR READS THE WHOLE RECAP AND ENUMERATES THE ROUNDS ITSELF, with the
+            # splitter's own enumeration demoted to a HINT it is told to correct.
+            #
+            # The reason this mode exists: a reader handed only the slices CANNOT NOTICE a
+            # round the splitter absorbed, because the absorbed round is inside a slice,
+            # under a heading the reader was never told to treat as a boundary. 262 real
+            # rounds were lost that way, and every fix for it until now was another header
+            # pattern -- which only ever covers the headings already seen.
+            #
+            # MEASURED COST: +11.2% input text, not a doubling, which is what makes it
+            # practical. The per-round bodies sum to 22.06 MB against the full recap's 24.54
+            # MB, so dropping the duplicated `prose` and sending ONE copy of the episode
+            # costs 11% more rather than 100%. The 11% is the material the slices discard --
+            # contestant bios, the intro, inter-round standings -- which is also where an
+            # absorbed round's heading tends to sit.
+            #
+            # An earlier version of this comment claimed 2%, from a measurement that had
+            # silently returned ZERO because the `text` key did not exist on the structure
+            # record yet. Re-measured once it did.
+            task["episode_text"] = d.get("text") or ""
+            for r in rounds:
+                r.pop("prose", None)
+            task["splitter_hint"] = (
+                "`rounds` is what OUR SPLITTER found, and it is a HINT, not the truth. Read "
+                "`episode_text` yourself and report the rounds YOU find, in order, each with "
+                "its heading copied VERBATIM from the page. If a round is missing from the "
+                "hint, include it anyway -- it will be kept. If the hint has a round the "
+                "page does not support, say so in `notes` rather than inventing calls for "
+                "it. `suspect_headers` on a hint round lists lines inside that round's prose "
+                "which look like headings our splitter could not parse; they are the most "
+                "likely place a second round is hiding.")
         p = out / f"task_{d['id']}.json"
         body = json.dumps(task, indent=2, ensure_ascii=False)
         p.write_text(body)
