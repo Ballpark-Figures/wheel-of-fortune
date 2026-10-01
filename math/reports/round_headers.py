@@ -1,13 +1,33 @@
-"""Round headers the slicer does NOT recognise -- silently lost rounds.
+"""Round headers the SPLITTER could not parse -- the places it admits doubt.
 
-A header the slicer misses does not fail loudly. Its text stays glued inside the
-PRECEDING round's body, so the task file has no slot for it, and when an agent
-correctly extracts the round anyway the validator finds no matching label and
-DISCARDS every call in it. That is the priority output of this pipeline vanishing
-without a single gate firing, which is why this audit exists as a standing check.
+A header the splitter misses does not fail loudly. Its text stays glued inside the
+PRECEDING round's body, so the round is absorbed rather than shortened, and no gate can
+fire on a round that never arrives. 262 such rounds were recovered on 2026-10-01 by fixing
+header SHAPES rather than naming sponsors; this report watches for the next one.
 
-Found by the first such case to surface: 'Crossword/Mystery Round' (ep 21949), which
-ROUND_PATTERNS covers only in the other slash order, 'Mystery/Crossword Round'.
+THIS FILE NO LONGER OWNS A DETECTOR. It reads `suspect_headers`, which
+`recap_parse.split_rounds` now attaches to every round, so the report and the pipeline
+cannot disagree about what looks like a header. They did before, and it mattered: this
+report's private copy carried TWO filter bugs, either of which alone hid the single
+commonest absorbed round -- `MILLION DOLLAR BONUS ROUND #3`, 170 occurrences -- from the
+report whose whole purpose was to find it.
+
+  * It tested the splitter's regex against the extracted LABEL rather than the LINE. The
+    label `MILLION DOLLAR BONUS ROUND` matches the bonus pattern; the line `...ROUND #3`
+    does not, because the pattern anchors the whole line. The line is all the splitter sees.
+  * It skipped any label `round_type()` could classify -- which is every one of them, since
+    round_type falls back to a PREFIX match and so answers "bonus" for a line the splitter
+    will not split on.
+
+A detector that cannot see the thing it was built for is worse than no detector, because
+its silence reads as a clean bill of health. Hence one copy, in the module that does the
+splitting.
+
+A line that still classifies to a REAL round type is the urgent case: the splitter is
+absorbing a round it could name. A line classifying "unknown" is usually one of the
+recapper's annotation headings (`SOLE DUD OF THE ROUND`, `SWEEPSTAKES PUZZLE`) and is
+carried deliberately rather than excluded -- an exclusion list is another chance to guess
+wrong and lose a round in silence.
 """
 import collections
 import json
@@ -46,36 +66,43 @@ CANDIDATE = re.compile(
 
 
 def main(path="data/local/andynwof/structure.ndjson"):
-    missed = collections.Counter()
+    real = collections.Counter()
+    ann = collections.Counter()
     eps = collections.defaultdict(set)
-    scanned = 0
+    scanned = rounds = 0
     for raw in open(path):
         ep = json.loads(raw)
         scanned += 1
         for rnd in ep.get("rounds", []):
-            body = rnd.get("body") or ""
-            # Skip the round's OWN header; we only want headers buried in a body.
-            for line in body.split("\n"):
-                m = CANDIDATE.match(line.strip())
-                if not m:
-                    continue
-                label = m.group(1).strip()
-                # Does the real slicer recognise it? If yes, it was a false candidate
-                # (the slicer would have split there and this line would not be here).
-                if RP._ROUND_RE.match(label) or RP._ROUND_RE.match(line.strip()):
-                    continue
-                # NB round_type() returns the truthy string "unknown" for a label it
-                # cannot classify, so testing it for truth skips everything.
-                if RP.round_type(label) != "unknown":
-                    continue
-                missed[label] += 1
-                eps[label].add(ep.get("id"))
-    print("episodes scanned: %d" % scanned)
-    print("distinct UNRECOGNISED header-shaped labels: %d" % len(missed))
-    print("total occurrences: %d\n" % sum(missed.values()))
-    print("%-46s %6s  %s" % ("label", "count", "example episodes"))
-    for label, c in missed.most_common():
-        print("%-46s %6d  %s" % (label[:46], c, sorted(eps[label])[:3]))
+            rounds += 1
+            # Fall back to computing it, so the report still works against a structure file
+            # written before `suspect_headers` existed.
+            for line in (rnd.get("suspect_headers")
+                         if rnd.get("suspect_headers") is not None
+                         else RP.suspect_headers(rnd.get("body") or "")):
+                kind = RP.round_type(line)
+                (real if kind != "unknown" else ann)[(kind, line)] += 1
+                eps[line].add(ep.get("id"))
+
+    print("episodes scanned: %d   rounds: %d" % (scanned, rounds))
+    print("suspect header lines: %d  (%d distinct)"
+          % (sum(real.values()) + sum(ann.values()), len(real) + len(ann)))
+
+    # THE URGENT SET. A line the splitter would not split on, naming a round kind we DO
+    # recognise, is a round being absorbed under a heading we could have parsed.
+    print("\nABSORBING A ROUND IT COULD NAME -- fix these: %d occurrence(s)"
+          % sum(real.values()))
+    if not real:
+        print("  (none)")
+    for (kind, line), c in real.most_common():
+        print("  %5d  %-9s %-52s %s" % (c, kind, line[:52], sorted(eps[line])[:2]))
+
+    print("\nUNCLASSIFIED header-shaped lines -- mostly the recapper's annotation "
+          "headings: %d occurrence(s), %d distinct" % (sum(ann.values()), len(ann)))
+    for (_k, line), c in ann.most_common(25):
+        print("  %5d  %-52s %s" % (c, line[:52], sorted(eps[line])[:2]))
+    if len(ann) > 25:
+        print("  ... and %d more distinct line(s)" % (len(ann) - 25))
     return 0
 
 
