@@ -62,8 +62,28 @@ DOCUMENTED = [
     # changes to them individually, and a single S17-S31 block silently got all
     # three wrong: it kept $700 through S29, missed $650 in S30-S31, and kept $550
     # through S31.
+    # $1,000 WAS RESTORED TO THIS ERA (2026-10-01) after a round priced itself on it and
+    # this table rejected the value. ep112065 (S17) states a $1,000 space, says it is
+    # visible, and its solve closes exactly on it -- and the WoF History Wiki's own Season
+    # 17 layout, which this table claims to transcribe, lists it outright: "Lose a Turn,
+    # $300, $400, $600, Bankrupt, $900, ... $300, $1000, $600, ...", with the note that
+    # "the Bankrupt between the orange $900 and purple $500 was replaced by the sparkly
+    # green $1,000". The recaps call it green too.
+    #
+    # WHY THE TRANSCRIPTION LOST IT, which is the part worth remembering: the era
+    # boundaries in this table are the documented MINIMUM-value changes, because those are
+    # what the source dates precisely. The $1,000 is not a minimum, so nothing in the
+    # bucket structure records its arrival, and it fell out between S16 and S17 unnoticed.
+    # Any space that is neither the minimum nor a top value is exposed to the same gap.
+    #
+    # SCOPED TO THE EVIDENCE: its END is NOT established. S32 retired $300/$350/$400/$450
+    # and no source found says the $1,000 went with them, so it may well survive past S28
+    # -- but that would be inference, and this table gates every derivation, so it is left
+    # out of the later buckets until someone dates its removal. A round in S29+ priced on
+    # $1,000 will still be refused, and that refusal is now a KNOWN gap rather than a
+    # silent one.
     (17, 28, "S17-S28 (4 Oct 1999 - 2011)",
-     [300, 350, 400, 450, 500, 550, 600, 700, 800, 900]),
+     [300, 350, 400, 450, 500, 550, 600, 700, 800, 900, 1000]),
     (29, 29, "S29 ($700 retired for one season)",
      [300, 350, 400, 450, 500, 550, 600, 800, 900]),
     (30, 30, "S30 ($650 returns; $700 back)",
