@@ -283,6 +283,14 @@ def _norm_label(s):
     """
     s = str(s or "")
     s = s.replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'")
+    # CUT AT THE FIRST COLON. `split_rounds` parses `Round 1: FUN & GAMES` into a label and a
+    # separate `category`, so the task's label is the bare `Round 1` -- but an extractor
+    # reading the page copies the heading VERBATIM, category and all, exactly as the spec
+    # tells it to. Without this, 78 of one shard's 90 rounds failed to match and would have
+    # been minted as `round_source: recovered`: a measurement artifact that would have read
+    # as the whole-episode mode discovering 78 new rounds, and would have mislabelled 78
+    # perfectly ordinary rounds as not independently checked.
+    s = s.split(":", 1)[0]
     s = re.sub(r"\s*\([^)]*\)?", " ", s)      # parenthetical aside
     s = re.sub(r"#\s*[\d?]+", " ", s)          # `#6`, `#??`
     s = re.sub(r"[^A-Za-z0-9$]+", " ", s)      # punctuation to space
