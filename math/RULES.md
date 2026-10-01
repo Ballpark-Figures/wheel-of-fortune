@@ -499,27 +499,35 @@ solved, of which 161 (17.5%) were swept by one player.** Pricing those the ordin
 understates each by $4,000, about **$644,000** across the corpus. This is the largest single
 money error found so far.
 
-### SAME LETTER ("SL") BONUS -- UNMODELLED, AND THE OBSERVATIONS DISAGREE (2026-10-01)
+### SAME LETTER ("SL") BONUS = count x the space + $1,000 FLAT — SETTLED (2026-10-01)
 
-There is no `SL` row anywhere in this file, no field in the spec, and `wedge_cash` cannot
-price it -- yet four shards report rounds that will not reconcile without it. **It is NOT
-settled**, because the figures do not agree:
+The bonus is a flat **$1,000 on top of the ordinary spin value**, not instead of it. Five
+figures from four shards, every one resolving to a documented space for its own season once
+the $1,000 is removed:
 
-| episode | prose | implies |
-|---|---|---|
-| 162394, 163412, 97712, 93349 | a bonus beside a call | **flat $1,000** |
-| 167443 | `three B's for $2,500` | $833/letter -- not a space |
-| 169022 | `four S's for $4,200` | $1,050/letter -- not a space |
+| round | season | figure | n | minus $1,000 | per letter | a space that season? |
+|---|---|---|---|---|---|---|
+| 77294 | S38 | $2,650 | 3 | $1,650 | **$550** | yes |
+| 78807 | S38 | $3,800 | 4 | $2,800 | **$700** | yes |
+| 87386 | S39 | $3,100 | 3 | $2,100 | **$700** | yes |
+| 167443 | S43 | $2,500 | 3 | $1,500 | **$500** | yes |
+| 169022 | S43 | $4,200 | 4 | $3,200 | **$800** | yes |
 
-The last two are the informative ones: a non-space per-letter figure means **a spin value and
-a bonus are fused into one written figure** and cannot be separated from the prose alone. So
-the flat-$1,000 reading fits four cases and cannot explain two.
+**THIS CORRECTS AN ENTRY WRITTEN EARLIER THE SAME DAY, AND THE ERROR IS WORTH KEEPING.** The
+first version of this section called the bonus UNSETTLED because the last two rows "give
+non-space per-letter figures -- $833 and $1,050 -- which means a spin value and a bonus are
+fused into one written figure and cannot be separated from the prose alone." The fusion
+diagnosis was right; the model was wrong. I divided the WHOLE figure by the count, which only
+works if the bonus is the payment. Subtract the flat $1,000 FIRST and both of the cases I
+called refutations land on $500 and $800 — real spaces, and the cleanest possible confirmation.
 
-**This terminates in a question, not a row.** It needs either the published rule or enough
-single-unknown rounds to separate the spin from the bonus. Until then an `SL` call stays
-unpriced and its round goes n/a -- which is what currently happens by accident rather than by
-decision.
+So the shape is the same **plate-on-a-space** form as the gift tag, the ½-car plate and the
+named `$10K`: a fixed worth plus the space underneath. That is now five mechanics sharing one
+grammar, which is the thing to reach for first when a new wedge will not price.
 
+**Consequence for the money path:** `wedge_cash` has no `SL` row, so a SAME LETTER round is
+short by exactly $1,000 and G7 fails it. Three shards reported precisely that signature
+(two rounds off by -$1,000 each in one shard alone). The row can now be written.
 
 ### GIFT TAG = $1,000 of tag worth + count x a $500 space — DISCRIMINATED (2026-09-30)
 
