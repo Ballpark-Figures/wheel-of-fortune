@@ -35,6 +35,21 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate_extraction as V  # noqa: E402
 
 COLS = ["air_date", "season", "episode_id", "round_label", "round_type",
+        # WHERE THE ROUND ITSELF CAME FROM -- a THIRD verdict, orthogonal to the two
+        # below, exactly as `money_status` is orthogonal to `verification`.
+        #
+        #   structure  the splitter produced this round, so its answer, boards and
+        #              category are independent of whatever the extractor said.
+        #   recovered  the splitter ABSORBED it into a neighbour and only the extractor
+        #              ever saw it. The calls are real -- that is why they are here
+        #              rather than discarded, as they were until 2026-10-01 -- but the
+        #              round's answer and boards come from the extractor TOO, so every
+        #              gate it passes is self-consistent rather than independently
+        #              checked. Treat it like `money_status: derived`: admissible for
+        #              coverage, not evidence on its own.
+        #
+        # A figure going on screen should restrict to `structure`.
+        "round_source",
         "ordering", "verification", "money_status", "seq", "player", "player_as_written",
         "letter", "value",
         # WHAT THE CALL ACTUALLY CONTRIBUTED, and where that came from.
@@ -537,6 +552,8 @@ def main():
                         "episode_id": eid,
                         "round_label": er.get("label"),
                         "round_type": rnd.get("type"),
+                        "round_source": ("recovered" if rnd.get("_recovered")
+                                         else "structure"),
                         "ordering": er.get("ordering") or "",
                         "verification": status,
                         "money_status": mstat,

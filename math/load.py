@@ -12,6 +12,15 @@ number gets called verified:
   `verification`   the LETTERS and the turn order. `verified_exact` means the board
                    reproduces from the calls and the ordering is exact. It says NOTHING
                    about money.
+  `round_source`  WHERE THE ROUND CAME FROM. `structure` means the splitter produced it,
+                  so its answer and boards are independent of the extractor. `recovered`
+                  means the splitter ABSORBED it into a neighbour and only the extractor
+                  saw it -- the calls are real, but the round's answer and boards came
+                  from the extractor too, so its gates are self-consistent rather than
+                  independently checked. NOT rejected by default, for the same reason
+                  `money_status: derived` is not: unverified is not the same as wrong.
+                  A figure going on screen should restrict to `structure`.
+
   `money_status`   the MONEY, separately. `exact` reconciles against the recap's own
                    total; `unreconciled` was checked and does not add up; `not_checked`
                    could not be examined (about half of all rounds, since many recaps
@@ -76,7 +85,7 @@ def describe(path):
           % (path, len(allr), len(kept), len(allr) - len(kept)))
     print("  rounds %d -> %d kept (%d dropped)"
           % (len(rounds), len(kept_rounds), len(rounds) - len(kept_rounds)))
-    for field in ("verification", "money_status"):
+    for field in ("verification", "money_status", "round_source"):
         seen = {}
         for r in allr:
             seen[r.get(field)] = seen.get(r.get(field), 0) + 1

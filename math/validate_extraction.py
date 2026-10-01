@@ -273,19 +273,66 @@ def torn_continuation(prev_task, rnd):
     return bool(prev_task.get("carried_answer")) or not prev_task.get("known_answers")
 
 
+def _norm_label(s):
+    """A label reduced to what two readers can be expected to agree on.
+
+    The recap heading and the agent's transcription of it differ in ways that carry no
+    meaning -- case, runs of whitespace, curly quotes, a trailing `#6`, a parenthetical
+    aside, trailing punctuation. Matching on the raw string makes each of those a DISCARDED
+    round, which is the pipeline throwing away extraction it already paid for.
+    """
+    s = str(s or "")
+    s = s.replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'")
+    s = re.sub(r"\s*\([^)]*\)?", " ", s)      # parenthetical aside
+    s = re.sub(r"#\s*[\d?]+", " ", s)          # `#6`, `#??`
+    s = re.sub(r"[^A-Za-z0-9$]+", " ", s)      # punctuation to space
+    return " ".join(s.lower().split())
+
+
+def recovered_round(er):
+    """A task-round stand-in for a round the SLICER never produced.
+
+    Built from the agent's OWN output, so every gate it then passes is self-consistent
+    rather than independently checked -- which is exactly why the round carries
+    `round_source: "recovered"` downstream and never silently joins the structural rounds.
+    The alternative, which this replaces, was to DROP the round and every call in it.
+    """
+    return {
+        "label": er.get("label"),
+        "type": er.get("type") or rp.round_type(er.get("label") or ""),
+        "known_answer": er.get("prose_answer") or er.get("answer"),
+        "board_states": er.get("board_states") or [],
+        "crossword_words": er.get("crossword_words"),
+        "prose": er.get("prose") or "",
+        "_recovered": True,
+    }
+
+
 def walk_rounds(task, result):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
     ONE place decides what a torn round's seam carries, because two callers need it
     -- the validator and build_calls -- and a second copy is how they drift apart.
+
+    A ROUND THE TASK FILE HAS NO SLOT FOR IS NEVER DROPPED HERE. It is matched on a
+    normalised label if possible, and otherwise handed back as a RECOVERED round, because
+    the slicer deciding a round does not exist is not evidence that it does not exist --
+    it absorbed 262 real rounds into their neighbours before 2026-10-01.
     """
     by_label = {x["label"]: x for x in task["rounds"]}
+    by_norm = {}
+    for x in task["rounds"]:
+        by_norm.setdefault(_norm_label(x["label"]), x)
     order = [x["label"] for x in task["rounds"]]
     prev_label, prev_hits = None, frozenset()
     for er in result.get("rounds", []):
         rnd = by_label.get(er.get("label"))
         if not rnd:
-            yield None, er, frozenset()
+            rnd = by_norm.get(_norm_label(er.get("label")))
+        if not rnd:
+            # NOT a discard. The agent read prose the slicer handed it and found a round in
+            # there; that is a finding about the SLICER, and the calls are real either way.
+            yield recovered_round(er), er, frozenset()
             continue
         prev_task = None
         if prev_label in order and er.get("label") in order:
@@ -1996,23 +2043,32 @@ def main():
         for rnd, er, carried in walk_rounds(task, r):
             if rnd:
                 seen_labels.add(rnd.get("label"))
-            if not rnd:
-                # SILENT DATA LOSS if left as a bare counter. The agent extracted a
-                # round the task file has no slot for, so every call in it is dropped
-                # -- 18 of them in ep 21949, whose 'Crossword/Mystery Round' header the
-                # slicer did not recognise. Nothing else fires, because no gate can
-                # check a round that never arrives. So it is reported as a FAILURE with
-                # the label, which is what makes it findable in a 6,377-episode run.
-                counts["round_label_not_found"] += 1
+            if rnd.get("_recovered"):
+                # NO LONGER A DISCARD, and the previous behaviour here was the pipeline
+                # throwing away extraction it had already paid for. The agent read prose the
+                # slicer handed it, found a round the slicer had absorbed into a neighbour,
+                # and reported it correctly -- and this branch dropped every call in it.
+                #
+                # It is still a FAILURE row, because a round only the agent can see is a
+                # defect in the SPLITTER and has to be findable in a 6,377-episode run. What
+                # changes is that the calls now survive, carrying `round_source: recovered`
+                # so nothing can mistake a self-consistent round for an independently
+                # checked one.
+                #
+                # The old note told the reader to add a pattern to ROUND_PATTERNS, rebuild
+                # and re-export. That advice was the treadmill: each novel heading bought one
+                # more pattern and the next one still lost its round silently. 262 rounds were
+                # recovered on 2026-10-01 by fixing header SHAPES instead, and `split_rounds`
+                # now reports `suspect_headers` so an unrecognised one is never silent again.
+                counts["slicer_missed_round"] += 1
                 failures.append({
                     "file": p.name, "episode": eid, "round": er.get("label"),
-                    "notes": ["DISCARDED ROUND: the task file has no round labelled %r, "
-                              "so its %d calls are lost. Usually the slicer missed the "
-                              "header -- run math/check.py round-headers, add the pattern to "
-                              "recap_parse.ROUND_PATTERNS, rebuild the structure and "
-                              "re-export."
+                    "notes": ["SLICER MISSED THIS ROUND: the task file has no round labelled "
+                              "%r, and its %d calls are KEPT as round_source=recovered. The "
+                              "splitter absorbed it into a neighbour -- check "
+                              "`suspect_headers` on this episode's rounds, and see "
+                              "math/check.py round-headers."
                               % (er.get("label"), len(er.get("calls") or []))]})
-                continue
             if (eid, er.get("label")) not in counted:
                 counted.add((eid, er.get("label")))
                 counts["rounds"] += 1
@@ -2247,7 +2303,7 @@ def main():
                                            % (sorted(missing), sorted(surplus))]})
 
     print("results files      %d" % len(res))
-    for k in ("episodes", "rounds", "unparseable_output", "round_label_not_found"):
+    for k in ("episodes", "rounds", "unparseable_output", "slicer_missed_round"):
         if counts[k]:
             print("  %-22s %d" % (k, counts[k]))
     # ROUND REPRESENTATION, printed before the gates because a gate rate is meaningless
