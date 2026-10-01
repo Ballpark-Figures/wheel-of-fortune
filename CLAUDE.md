@@ -133,6 +133,45 @@ cross-machine history.
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## THE READER DECIDES WHAT EXISTS; THE REGEX MAY ONLY ADMIT DOUBT
+
+Settled 2026-10-01, after the splitter was found to have silently absorbed **262 real
+rounds** — 214 of them bonus rounds.
+
+- **`recap_parse.split_rounds` cuts a recap at header lines, and a body runs to the next
+  header it RECOGNISES.** So an unrecognised header never produced a short round; it
+  silently extended the round ABOVE it. The lost round reached no task file, so no gate
+  could fire on it and no reader was ever shown it.
+- **A regex may DECLARE DOUBT, never decide.** `split_rounds` now attaches
+  `suspect_headers` to every round: the header-shaped lines inside its body that the
+  splitter could not parse. That flag is passed to the extractor and read by
+  `check.py round-headers`. Absorption is now self-declaring instead of silent.
+- **THE ASYMMETRY THAT DECIDES EVERY TRADE-OFF HERE: an over-split is VISIBLE to whoever
+  reads the round, an absorbed round is INVISIBLE because it never reaches one.** So the
+  splitter errs GENEROUS and the reader prunes. A mid-change attempt to suppress one false
+  split by requiring sponsor words to look like names deleted FIVE real rounds — real
+  sponsors carry lowercase words (`Ticket to Paradise`, `Chock full o'Nuts`, `myQ`) — and
+  was reverted. Trading five real rounds for one spurious one is backwards.
+- **A round the extractor found and the splitter did not is KEPT, never discarded.**
+  `walk_rounds` matches on a normalised label (case, whitespace, curly quotes, a trailing
+  `#6`, a parenthetical) and otherwise returns a RECOVERED round built from the extractor's
+  own output. It still files a failure row, because a round only the extractor can see is a
+  splitter defect, but the calls survive. The old behaviour deleted them.
+- **`round_source` is a THIRD verdict, orthogonal to `verification` and `money_status`.**
+  `structure` = the splitter produced the round, so its answer and boards are independent of
+  the extractor. `recovered` = only the extractor saw it, so every gate it passes is
+  self-consistent rather than independently checked — treat it like `money_status: derived`,
+  admissible for coverage, not evidence alone. **A figure going on screen restricts to
+  `structure`.** Not rejected by default; `load.py` reports it.
+- **`export_for_extraction.py --whole-episode` gives the extractor the WHOLE recap** and
+  demotes the splitter's enumeration to a hint it is told to correct. Measured cost: **+11.2%
+  input text**, not a doubling, because the duplicated per-round `prose` is dropped. Off by
+  default; a NEW run directory, since `snapshot_run.py` refuses a run whose task hashes drift.
+- **Fix header SHAPES, not sponsor NAMES.** The 262 came back from four general relaxations —
+  trailing `#N`, a trailing ` Round`, a trailing parenthetical, and `$`/`,` as sponsor-word
+  characters so the stake may FOLLOW the sponsor. Every per-sponsor pattern added before that
+  covered only the headings already seen, which is why the loss kept recurring.
+
 ## A NEW CHECK IS A REPORT IN `math/reports/`, NEVER A NEW TOP-LEVEL SCRIPT
 `math/` reached **47 Python files**, 18 of which had never been run, because the reflex for
 every question was a fresh `audit_<thing>.py`: write it, quote its number once, abandon it.
