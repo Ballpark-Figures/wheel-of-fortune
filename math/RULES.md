@@ -1235,6 +1235,25 @@ Two things follow, and the second matters more:
    plate-on-a-space mechanism as the ½-car plate — so the 1994–2008 date is probably right
    about the ORIGINAL wedge and wrong to imply nothing called `$10K` appears later.
 
+**RESOLVED 2026-10-01 — THERE ARE TWO MECHANICS SHARING THE NAME `$10K`, and that is why
+the plate-on-a-space form looked contradicted.** Nine observations split with no overlap:
+
+| form | seasons | what the arithmetic gives |
+|---|---|---|
+| the ORIGINAL wedge | S14 x2, S21 x2, S23 x2 | **$10,000 FLAT, with NO space component** |
+| a NAMED plate (`$10K TEXAS`, `$10K TAMPA BAY`) | S35, S43 | **$10,000 + the $500 space beneath it** |
+
+The reason is structural rather than a rule change: **the original wedge OCCUPIES ITS OWN
+SLOT on the wheel, so there is no space under it to pay.** The modern one is a prize plate
+laid OVER an ordinary cash space, which is the same mechanism as the half-car plate and the
+gift tag -- and a plate always pays its own worth PLUS the space it covers.
+
+So a `$10K` call is priced by WHICH mechanic it is, and the discriminator is in the name: a
+bare `$10K` at or before S23 is the wedge and pays $10,000 flat; a `$10K <SPONSOR>` is a
+plate and pays $10,000 plus the space. Six of the flat cases are new (2026-09-30 trials) and
+every one closes to the dollar, so the flat reading is no longer resting on the single
+count-2 case below.
+
 **UPDATE 2026-09-29 — a THIRD observation, at S43, and the pattern is now unmistakable.**
 ep 166520's header announces *"The $10K cash wedge is courtesy of TAMPA BAY"*, and one D on
 it accounts for exactly **$10,500 = $10,000 flat + a $500 space** — the identical

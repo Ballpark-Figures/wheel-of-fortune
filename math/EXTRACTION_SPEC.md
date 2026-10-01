@@ -556,8 +556,13 @@ total, and was right.
      found. A derivation that leans on an UNSETTLED value is not a derivation; leave it.
 3. **The result is admissible.** It must be a real cash space for that season, a documented
    flat wedge worth, **or the PLATE-ON-A-SPACE decomposition** — a documented plate worth
-   plus `count x` a real space, which is the settled form for the gift tag, the ½-car
-   plate and the `$10K` wedge. Record the call's TOTAL in `value_derived` and spell the
+   plus `count x` a real space, which is the settled form for the gift tag and the ½-car
+   plate. **`$10K` IS TWO MECHANICS AND ONLY ONE OF THEM IS A PLATE** (resolved 2026-10-01,
+   nine observations splitting with no overlap): the ORIGINAL wedge, a bare `$10K` at or
+   before S23, occupies its own slot on the wheel and pays **$10,000 FLAT with nothing
+   added**, while a NAMED one (`$10K TEXAS`, `$10K TAMPA BAY`, S35 and S43) is a plate over
+   an ordinary space and pays **$10,000 plus that space**. The discriminator is the sponsor
+   name. Record the call's TOTAL in `value_derived` and spell the
    decomposition out in the derivation. A residual landing on none of these ($833/letter,
    say) means the round is contaminated, usually by a folded prize worth: leave it null.
 4. **`derivation` is REQUIRED and must show the arithmetic**: the stated figure, the priced
