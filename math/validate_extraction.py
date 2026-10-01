@@ -1138,7 +1138,26 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 # positive are NOT thereby correct -- they are merely undetectable this
                 # way, and attributing a worth to its owner needs the prose read, not a
                 # round-level pattern.
-                if amount - _w < 0:
+                # A CASH TOTAL IS ALWAYS A MULTIPLE OF $50, so a fold that leaves one
+                # that is not subtracted the wrong quantity. Every ordinary space is a
+                # multiple of $50, a bought vowel costs $250, the house floor is $1,000 and
+                # every documented wedge worth is round -- so no sequence of legal payments
+                # reaches $6,086 or $7,494.
+                #
+                # This catches four misfires the negative test could not: ep41573 ($6,386
+                # less a "worth $300"), ep175 ($17,875 less $8,065), ep38458 ($22,445 less
+                # $9,370) and ep40026 ($13,964 less $6,470). Against that, the eight folds
+                # it leaves alone all produce round figures -- $24,308 less $5,508 is
+                # $18,800, $9,884 less $8,134 is $1,750 -- which is the signature of the
+                # fold working: an odd stated figure carries a prize worth, and removing
+                # the right worth returns a payable cash total.
+                if (amount - _w) % 50 != 0:
+                    notes.append("G7 n/a: subtracting the prize worth $%d from %s's stated "
+                                 "$%d leaves $%d, which is not a multiple of $50 and so "
+                                 "cannot be a cash total; the worth is not theirs"
+                                 % (_w, who, amount, amount - _w))
+                    _NEGATIVE_FOLD.add(str(who))
+                elif amount - _w < 0:
                     notes.append("G7 n/a: subtracting the prize worth $%d from %s's stated "
                                  "$%d gives a negative, so the worth is not theirs and the "
                                  "figure cannot be reconciled here" % (_w, who, amount))
