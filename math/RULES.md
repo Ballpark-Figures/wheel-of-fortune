@@ -419,7 +419,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
-| **Gift tag** | **UNSETTLED between $1,000 flat and $1,000 per letter** — not priced, and rounds that need it stay `unreconciled` | 8 discriminating | **THE `$1,000 flat` VERDICT IS WITHDRAWN (2026-09-28).** It rested on two same-count rounds, which cannot tell flat from per-letter at all; nine agent observations contradicted it, and the corpus does not settle it either — see below. |
+| **Gift tag** | **$1,000 of tag worth + `count` × a $500 space** | 8 discriminating + 18 exact closes | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row said UNSETTLED for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one of them re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
 | **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
@@ -1174,7 +1174,7 @@ loss is plumbing rather than ignorance:
 | **Free Spin** | 34 | **$0 — it is a token** | settled; 34 rounds voided for a wedge we know pays nothing |
 | **Mystery Wedge** | 31 | $1,000/letter | settled above |
 | **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
-| **Gift tag** | 21 | **NOT PRICED — see the WITHDRAWN section below** | ~~settled (2 exact)~~ **withdrawn 2026-09-28** |
+| **Gift tag** | 21 | **$1,000 worth + `count` × $500 — SETTLED 2026-09-30, but still NOT PRICED** | the value is settled; the *join* is not, because this table has no `worth + count × space` mode and tag rounds number ~5,382. So these 21 rounds stay blocked by PLUMBING now, not by ignorance — which is the distinction this whole table is about |
 | **Jackpot** | 14 | $500/letter | settled above |
 | **SURPRISE** | 14 | unknown | **not investigated** |
 | **Free Play** | 14 | conflicted | see below |
@@ -1213,7 +1213,7 @@ evidence the values are right rather than merely permissive. Per-wedge, after th
 | **Jackpot** | **100%** (3/3) | was 33% until the pot was handled — see below |
 | **Free Spin** | 88% (22/25) | $0, the biggest single unblocker |
 | **Mystery Wedge** | 86% (6/7) | $1,000/letter |
-| **Gift tag** | 67% (6/9) | **STALE — the value this rate measures is withdrawn; see below** |
+| **Gift tag** | 67% (6/9) | **HISTORICAL — this rate measures a value since superseded.** It scored a flat $1,000; the settled rule is $1,000 + `count` × $500, so the 3 failures are expected and the 6 passes are the count-0/count-1 cases where the two readings coincide. Not re-run, because the tag is still not joined |
 
 **THE JACKPOT POT, and why its value was never the problem.** Two rounds failed G7 by
 exactly **-$8,200** and **-$6,100**, and both recaps state the figure outright: *"solved …

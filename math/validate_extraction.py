@@ -689,6 +689,26 @@ _WEDGE_CASH = {
     # about 45%. Neither reading explains most rounds, so joining either is asserting a value
     # the evidence does not support. Those rounds now stay n/a -- coverage lost, correctness
     # kept, which is the trade this table exists to make.
+    #
+    # THAT A/B TESTED TWO MODELS AND THE ANSWER IS A THIRD (measured 2026-10-01). "Flat or
+    # per-letter" was never the question; "what does the tag pay" was, and the plate-on-a-space
+    # shape RULES.md already documents for the 1/2-car plate and the named `$10K` -- a fixed
+    # WORTH plus the space beneath it, times the count -- was never scored. Over all runs:
+    #
+    #     WORTH $1,000 + count x $500   explains 33 of 51      <- eleven at EACH of counts 1,2,3
+    #     PER LETTER $1,000             explains 17 of 51
+    #     FLAT $2,500                   explains 13 of 51
+    #
+    # That is why "both fail about 45%": both of the models tested were wrong. `check.py
+    # wedge-cash` now scores all three and prints the verdict in its default output.
+    #
+    # STILL DELIBERATELY ABSENT, and that is a decision rather than an oversight. Joining it
+    # needs a value SHAPE this table cannot express -- every row here is (amount, mode, season)
+    # and there is no `worth + count x space` mode -- and it would change gate behaviour on
+    # every tag round in the corpus, roughly 5,382 mentions. The 18 of 51 it still does not
+    # explain also need reading first: three observations of $3,500 over three letters fit a
+    # $2,000 tag worth rather than $1,000, so the WORTH may itself vary, and fitting a second
+    # free parameter from 51 residuals is how an overfit becomes a rule.
     # The MILLION DOLLAR WEDGE awards the million-dollar TOKEN, not cash, so it pays
     # nothing per letter -- a mechanical consequence, not just a measurement, and
     # `math/check.py wedge-cash` derives exactly $0 at S30, S34 and S35. (Listed as safe in the

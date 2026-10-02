@@ -98,13 +98,31 @@ was right. But 14 other prize tags derive exactly $0, eight of them on multi-occ
 calls, so the conclusion was wrong from two correct observations. **Had it reported the two
 observations as contradictions, both would have been kept and neither would have misled.**
 
+### THE TWO CLAIMS WE ALREADY HAVE — do not spend a round re-deriving these
+
+**`prize / trip` and `gift tag` are SETTLED. Check `RULES.md`'s wedge table before filing
+against either.** Measured 2026-10-01 across every extraction run to date: **82 of the 208
+contradictions ever filed — 39% — are about those two rules**, 55 episodes across 22 shards on
+the prize wedge alone. Almost none of that was new information. The example below used to
+quote `"prize/trip pays no per-letter cash"` as its rule string, and shards copied it
+verbatim, so the spec's own illustration became the most-filed claim in the corpus.
+
+- **Prize / trip**: `$0` per letter before ~S29, **`$500` PER LETTER from S29**, plus the
+  prize's own worth as a separate quantity. Settled and wired.
+- **Gift tag**: **`$1,000` of tag worth + `count` × a `$500` space.** Settled. Deliberately
+  NOT priced in the validator, so a tag round still reads `unreconciled` — that is expected
+  and is not itself worth a claim.
+
+A genuine contradiction of either is still worth filing. Re-deriving the settled value from
+one round is not, and a `rule` string copied from an example is the tell.
+
 ### Write a `claims.ndjson` beside your results
 
 One JSON object per line, in `<WORKDIR>/results/claims_<agent>.ndjson`. Three kinds:
 
 ```json
 {"kind":"contradiction","episode_id":160876,"round_label":"Mystery Round",
- "rule":"RULES.md wedge table: prize/trip pays no per-letter cash",
+ "rule":"RULES.md wedge table: <quote the row you are contradicting>",
  "observed":"the only unpriced call is one T on the COLLETTE prize wedge",
  "arithmetic":"$550 R + $650 B + $1,300 N pair - $250 E buy = $2,250 against a stated $2,750; gap $500 over one letter",
  "confidence":"certain"}
@@ -815,7 +833,7 @@ Prize wedges, gift tags, Free Spin, Wild Card, Jackpot and Express letters get
 Measured over wheel-round consonant hits that carry no value, 108 of 109 have no
 dollar figure anywhere in the prose. The recapper names the WEDGE instead, and we were
 discarding it. Without it you cannot tell a Top Dollar spin (worth real money) from a
-gift tag (worth no per-letter cash) after the fact.
+gift tag (a $1,000 plate plus the $500 space beneath it) after the fact.
 
 So when a call names a wedge, put it in `wedge`, verbatim and uppercased:
 `"TD"`, `"WC"`, `"MW"`, `"MDW"`, `"JACKPOT"`, `"FS"`, `"FREE PLAY"`, `"EXPRESS"`,
@@ -863,7 +881,8 @@ least sure of, and the spec said nothing.
 
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
-Jackpot accumulates, a prize pays no per-letter cash). `math/RULES.md` has the table;
+Jackpot accumulates, a prize pays $0 per letter before ~S29 and $500 from S29).
+`math/RULES.md` has the table;
 analysis joins it later. Your job is to say what was landed on.
 
 ### Locators are not what was landed on
