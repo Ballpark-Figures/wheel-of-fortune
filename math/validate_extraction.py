@@ -613,7 +613,18 @@ def normalize_wedge(wedge):
         return "EXPRESS"
     if "JACKPOT" in w:
         return "JACKPOT"
-    if "GIFT TAG" in w or w.endswith(" TAG") or w == "TAG":
+    # THE RECAPPER HAS FIVE NAMES FOR THIS ONE WEDGE: `gift tag`, `GT`, `gift card`, `GC`,
+    # and bare `gift`. Only the first three forms were matched, so a tag written `GC` or
+    # `Margaritaville gift card` fell through to the PRIZE fallback and priced at $500 a
+    # letter instead of $1,000 + $500n -- understating it by exactly $1,000, and doing so in
+    # the very rounds whose arithmetic tests the value. Found by an extraction shard on
+    # ep101101, whose round closes only with the tag priced: $800 + $1,500 + $1,000 SL bonus
+    # + $1,000 tag = the stated $4,300.
+    #
+    # `GIFT CARD` is required rather than any `CARD`, because `GAS CARD` is an ordinary prize
+    # and a shopping SPREE is a certificate of varying worth -- neither is this wedge.
+    if ("GIFT TAG" in w or "GIFT CARD" in w or w in ("GT", "GC")
+            or w.endswith(" TAG") or w.endswith(" GT") or w == "TAG"):
         return "GIFT TAG"
     if "MYSTERY" in w or w == "MW":
         return "MYSTERY"
