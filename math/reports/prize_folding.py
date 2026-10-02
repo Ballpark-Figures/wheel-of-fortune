@@ -16,6 +16,26 @@ Exactly one equation can hold:
   FOLDED    new == old + won + worth
   SEPARATE  new == old + won
 Neither holding is reported as UNDECIDED and never forced either way.
+
+ADJUDICATED 2026-10-02, and the answer is ERA-SPLIT:
+
+    S21 onward    FOLDED -- 87 of 88 decided transitions, 98.9%, with the lone exception
+                  worth a read but not enough to move it. SAFE TO RELY ON.
+    S10-S15       GENUINELY MIXED -- 16 folded against 26 separate. NOT a single rule, so
+                  any money claim resting on prize folding in that era is unsafe.
+    S16-S20       ONE decided observation in the whole window. No basis either way.
+
+A HYPOTHESIS TESTED AND REFUTED HERE, so nobody spends the effort again: an extraction shard
+proposed that the early-era mixture is really a consistent rule in disguise -- that the ROUND
+figure excludes the worth while the STANDINGS include it, and that the apparent `SEPARATE`
+cases are ones where the worth is already inside the round figure. If so, the round figure's
+WORDING should predict the verdict: `$N cash & trip` presents one combined figure, `for $N and
+the SURPRISE` presents cash with the prize beside it.
+
+It does not predict it. Crossed against the verdict, S10-S15 splits FOLDED 13 cash-only / 3
+combined and SEPARATE 21 cash-only / 5 combined -- both wordings on both sides, in nearly the
+same ratio. The cross-tab is printed below so the refutation stays visible rather than being
+re-derived.
 """
 import json
 import re
@@ -64,9 +84,15 @@ def last_standings(body):
     return best
 
 
+# One figure presented as cash AND prize together, as against cash with the prize named
+# beside it. See the refuted hypothesis in the module docstring.
+_COMBINED = re.compile(r"\$[\d,]+\s*(?:cash)?\s*(?:&|and)\s*(?!the\b)[A-Za-z]", re.I)
+
+
 def main():
     verdicts = Counter()
     by_season = {}
+    cross = Counter()
     cases = []
     for raw in open(CORPUS):
         ep = json.loads(raw)
@@ -98,6 +124,13 @@ def main():
                     if v != "UNDECIDED":
                         d = by_season.setdefault(season, Counter())
                         d[v] += 1
+                        # The round figure's WORDING, kept so the refuted hypothesis above
+                        # stays testable rather than becoming folklore.
+                        sent = body[max(0, sm.start() - 60):sm.end() + 70]
+                        wording = "COMBINED" if _COMBINED.search(sent) else "CASH_ONLY"
+                        era = ("S10-S15" if (season or 0) <= 15
+                               else "S16-S20" if (season or 0) <= 20 else "S21+")
+                        cross[(era, v, wording)] += 1
                         if len(cases) < 12:
                             cases.append(
                                 "  %-8s ep %-7s S%-3s %-11s %6d + %5d %s %5d = %6d"
@@ -117,6 +150,23 @@ def main():
         for s in sorted(k for k in by_season if k is not None):
             c = by_season[s]
             print("  S%-3s %3d / %-3d" % (s, c["FOLDED"], c["SEPARATE"]))
+    if cross:
+        print("\nERA x VERDICT x ROUND-FIGURE WORDING -- the refuted hypothesis, kept testable.")
+        print("If the wording predicted the verdict, each era would show one wording per row.")
+        print("  %-9s %-9s %-10s %5s" % ("era", "standings", "round fig", "n"))
+        for k in sorted(cross):
+            print("  %-9s %-9s %-10s %5d" % (k[0], k[1], k[2], cross[k]))
+        tot = {}
+        for (era, v, _w), n in cross.items():
+            tot.setdefault(era, Counter())[v] += n
+        print("\n  ADJUDICATION by era:")
+        for era in sorted(tot):
+            f, s = tot[era]["FOLDED"], tot[era]["SEPARATE"]
+            n = f + s
+            verdict = ("FOLDED -- safe to rely on" if n >= 20 and f / n >= 0.95
+                       else "MIXED -- NOT a single rule; do not rely on folding here"
+                       if n >= 20 else "too few decided observations to say anything")
+            print("    %-9s %3d folded / %-3d separate  ->  %s" % (era, f, s, verdict))
     if cases:
         print("\nSample decided cases:")
         print("\n".join(cases))

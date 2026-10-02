@@ -89,6 +89,16 @@ RESOLVED = {
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
         "S30, so a JACKPOT tag at S31+ is an extraction error."),
+    "prize folding into a figure": (
+        "ADJUDICATED 2026-10-02 and the answer is ERA-SPLIT. S21 ONWARD: the standings FOLD "
+        "the prize's worth -- 87 of 88 decided transitions, 98.9%, safe to rely on. S10-S15: "
+        "GENUINELY MIXED, 16 folded against 26 separate, so NOT a single rule and any money "
+        "claim resting on folding in that era is unsafe. S16-S20: one decided observation in "
+        "the whole window, no basis either way. A shard's hypothesis that the mixture is a "
+        "consistent rule in disguise -- round figure excludes the worth, standings include it "
+        "-- was TESTED AND REFUTED: the round figure's wording does not predict the verdict, "
+        "both wordings appear on both sides in nearly the same ratio. The cross-tab is printed "
+        "by `check.py prize-folding` so the refutation stays visible."),
     "house minimum / floor": (
         "THREE separate questions, all three adjudicated. (1) The speed-up RATE floor, "
         "2026-09-28: the `$2,000 S29-S34` figure is WITHDRAWN -- $2,000 occurs nowhere in "
