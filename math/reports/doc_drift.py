@@ -51,6 +51,27 @@ ALIASES = {
 }
 
 
+def claims_value_season(line, since):
+    """False when the row makes a value claim but names no season, for a season-gated wedge.
+
+    None when the question does not apply -- the wedge is not gated, or the row makes no
+    value claim at all.
+    """
+    if not since or "$" not in line:
+        return None
+    # A ROW THAT DEFERS IS NOT MAKING AN INDEPENDENT CLAIM, so it need not repeat the era. The
+    # secondary tables say "settled above" or "see below" precisely to avoid restating a rule in
+    # two places, and flagging them would leave this tripwire with a permanent backlog of eight
+    # findings -- which is how a tripwire gets ignored. A row marked historical or struck
+    # through is likewise describing a superseded value on purpose.
+    low = line.lower()
+    if any(t in low for t in ("settled above", "see below", "see the", "historical",
+                              "superseded", "~~", "refuted")):
+        return None
+    # `S24`, `S24-S30`, `from S24`, `Season 24`, or a bare year that implies the era.
+    return bool(re.search(r"\bS\s?%d\b|\bSeason\s+%d\b" % (since, since), line, re.I))
+
+
 def _rows(path, names):
     """Markdown table rows whose FIRST cell names this wedge."""
     out = []
@@ -97,6 +118,16 @@ def main():
             # tables -- `| Express | 99 | 98 | 100 | 100 | 100 | CURRENT |` is mentions per
             # season, not money -- and reported seven findings out of nine that were noise. A
             # tripwire with that ratio gets ignored, which is the only way it can fail.
+            # THE ERA GATE DRIFTS TOO, AND IT DRIFTED UNSEEN. This report passed clean while
+            # RULES.md said the Jackpot paid $500/letter from S23 and the Wild Card from S33,
+            # when the published boundaries are S24 and S30 -- because only the AMOUNT was
+            # checked. An era gate is half the rule: $500 a letter from the wrong season is a
+            # wrong value on every season in between. So a row making a value claim about a
+            # wedge the code gates by season must NAME that season.
+            if claims_value_season(line, since) is False:
+                print("     RULES.md:%d  does not name the season gate S%s -- %s"
+                      % (ln, since, line.strip()[:88]))
+                findings += 1
             claims_value = "$" in line
             bare = line.replace(",", "")
             missing = [v for v in nums

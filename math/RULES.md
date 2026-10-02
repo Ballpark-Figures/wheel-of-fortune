@@ -388,11 +388,11 @@ is an explicit `solve` outcome and the check becomes trivial.
 
 | Wedge | Era | Rule |
 |---|---|---|
-| **Mystery Wedge** | Round 2 | Take $1,000 face value, or flip for **$10,000 or BANKRUPT** |
+| **Mystery Wedge** | Round 2 | Take the face value — **$500/letter before S22, $1,000 from S22** — or flip for **$10,000 or BANKRUPT** |
 | **Million Dollar Wedge** | R1-R3 | One-peg "ONE MILLION" with **one-peg BANKRUPTs on BOTH sides**. So "MDW's left/right side" in a recap means BANKRUPT. |
 | **Express** | R3, since 2013 | $1,000 per consonant; choose pass or play; while playing, consonants $1,000 and vowels $250 — **but a wrong letter is BANKRUPT**, not merely a lost turn |
 | **Wild Card** | | After a correct letter, call an extra consonant at the same value; or keep it for a 4th bonus-round consonant |
-| **Jackpot** | 1996-09-16 to 2013-06-14 | Starts at $5,000, each spin's value added. To win: land on it, call a correct letter, **and solve, all in the same turn** |
+| **Jackpot** | 1996-09-16 to 2013-06-14 | Starts at $5,000, each spin's value added. **The LETTER pays $0 before S24 and $500 from S24.** To win: land on it, call a correct letter, **and solve, all in the same turn** |
 
 ## Wedge cash values — what is knowable, and what is NOT **[SPEC]**
 
@@ -415,12 +415,12 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Express** | **$1,000 per consonant** during the run | many | confirmed repeatedly by agents |
 | **Free Spin** | none — a token | 3 | confirmed ($0 at S15 ×2, S18) |
 | **Million Dollar Wedge** | **NO per-letter cash** | 2 | S43 only, from the itemised notation |
-| **Wild Card** | **$500 PER LETTER** on the LANDING; the extra consonant separately pays **the space you are on when you spend it** | 7 + 2 + ~25 | **The extra-consonant half is now SETTLED (2026-09-27).** This row was already right and is now confirmed about 25 times over, S27-S43, from self-contained prose closes — see below. |
-| **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
+| **Wild Card** | **$0 per letter before S30; $500 PER LETTER from S30** on the LANDING; the extra consonant separately pays **the space you are on when you spend it** | published + 7 + 2 + ~25 | **ERA-CORRECTED 2026-10-02: the boundary is S30, not S33.** Published: the card *"moved to the green $500 next to top dollar in Season 30, at which point it also began offering $500 per consonant"*; before that it sat on the green $700, then the pink $900, and paid nothing per letter. The code's old `33` was set where our SAMPLE's $500 observations began rather than where the mechanic changed — the note below literally says "against $500 at S33 onward", describing the data and not the rule. Two shards then found $500 a letter at S30 and S32. The extra-consonant half is SETTLED (2026-09-27), confirmed ~25 times over S27-S43. |
+| **Mystery Wedge** | face **$500 PER LETTER before S22; $1,000 PER LETTER from S22**; a flip gives **$10,000 or BANKRUPT** | stated + 4 + 2 | **THE BOUNDARY IS STATED IN THE CORPUS (2026-10-02).** ep62665, the S22 premiere aired 2004-09-06: *"a second gift tag was added on the pink $300 next to the red $900 and the Mystery Wedges **increased from $500 to $1,000**"*. One sentence gives the value on both sides and the season it changed — and it resolves the "$500 at S20" this row used to call UNEXPLAINED, which was never an anomaly but simply the pre-S22 value nothing had looked for. The code gated at 23 with no earlier value, so a pre-boundary Mystery letter blocked its whole round. **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
 | **Gift tag** | **$1,000 of tag worth + `count` × a $500 space, FROM S30** — PUBLISHED, and WIRED 2026-10-02 (`plate` mode) | published + 22 discriminating | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row read as still-open for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
-| **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
+| **Jackpot** | **$0 per letter before S24; $500 PER LETTER from S24** — landing also adds to the pot. DEFUNCT after S30 | published + 3 | **ERA-CORRECTED 2026-10-02.** The wedge arrived 1996-09-16 (S14) with a DIFFERENT rule: a contestant landing on it and calling a letter *"received nothing for the called letter, not even if they solved and won the Jackpot"*. The $500-a-consonant rule begins at **S24**, published. This row said a bare "$500 per letter" and the code gated at **23 with no earlier value**, so every pre-boundary Jackpot letter BLOCKED its whole round instead of pricing at $0 — three shards measured exactly $0 at S15, S16 and S22, each on a round closing to the dollar, and filed it against this row. A round tagged `JACKPOT` at S31+ is an extraction error: Express replaced it, last win 2013-06-10. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
 | **Prize / trip** | **$0 per letter before ~S29; $500 PER LETTER from S29** — plus the prize's own worth, which is a separate quantity | 11 + many | **SETTLED 2026-09-28 and WIRED** (`wedge_cash`, era-gated at 29). Eleven discriminating S13-S26 observations at $0; from S29 proved count-varyingly WITHIN seasons. Corroborated since by four extraction shards at S40-S43 — each of which filed it as a CONTRADICTION of this row, because the row used to say "no per-letter cash" with only a pointer to the resolution 900 lines below. The row now states the rule, so the next reader does not spend the effort again. |
@@ -434,7 +434,7 @@ derived and no round has to reconcile:
 
 | wedge | cells | reading |
 |---|---|---|
-| **Wild Card** | 7 payments, 0 bare | **$500 per letter**, unanimous (`Z×2 (WC + $1,000)`, `F×1 (WC + $500)`, `T×3 (WC + $1,500)`) |
+| **Wild Card** | 7 payments, 0 bare | **$500 per letter from S30** (and $0 before it), unanimous (`Z×2 (WC + $1,000)`, `F×1 (WC + $500)`, `T×3 (WC + $1,500)`) |
 | **Million Dollar Wedge** | 2 bare, 0 payments | **pays nothing** (thin) |
 | **Mystery Wedge** | 3 bare, 0 payments | ~~pays nothing in S43~~ — **REFUTED by the same-season close `S×3 (MW … DECLINES → $3,000)`, see the $1,000 face row above.** A bare cell means the recapper wrote no figure, which is NOT the same as the wedge paying nothing; reading it as a payment of zero is the error this whole table invites. Left reading "unresolved" after the face row had settled it, and a shard duly filed it again |
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
@@ -1220,9 +1220,9 @@ loss is plumbing rather than ignorance:
 |---|---|---|---|
 | **Free Spin** | 34 | **$0 — it is a token** | settled; 34 rounds voided for a wedge we know pays nothing |
 | **Mystery Wedge** | 31 | $1,000/letter | settled above |
-| **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
+| **Wild Card** | 23 | $500/letter landing **from S30**, $0 before | published boundary; was thin at 7 cells, S43 |
 | **Gift tag** | 21 | **$1,000 worth + `count` × $500 from S30 — SETTLED and now JOINED (2026-10-02)** | these 21 rounds are UNBLOCKED. The `plate` mode was added for exactly this shape, and the same mode is available to the ½-car plate and the named `$10K` when their numbers are firm enough. Pre-S30 stays unpriced by the published rule: no per-letter cash existed before Sept 2012 |
-| **Jackpot** | 14 | $500/letter | settled above |
+| **Jackpot** | 14 | **$0/letter before S24, $500 from S24** | settled above; these 14 rounds are UNBLOCKED by the pre-S24 $0 |
 | **SURPRISE** | 14 | **$0 per letter** | **settled** — it awards a PRIZE revealed at the solve, not per-letter cash ("IDed WAYNE GRETZKY for $2,150, the pool table, and the SURPRISE of a luxury trip worth $6,338"), and it is priced $0 in `_WEDGE_CASH`. An S10-S15 mechanic: 721 of its 770 mentions are in those six seasons and nearly every later one is the WORD in a puzzle answer, so a modern round tagged SURPRISE is an extraction error. The prize's WORTH may still fold into the round figure, which is the separate prize-folding question |
 | **Free Play** | 14 | conflicted | see below |
 | **Express** | 9 | $1,000/consonant | lookup only |
@@ -1259,7 +1259,7 @@ evidence the values are right rather than merely permissive. Per-wedge, after th
 |---|---|---|
 | **Jackpot** | **100%** (3/3) | was 33% until the pot was handled — see below |
 | **Free Spin** | 88% (22/25) | $0, the biggest single unblocker |
-| **Mystery Wedge** | 86% (6/7) | $1,000/letter |
+| **Mystery Wedge** | 86% (6/7) | $1,000/letter **from S22** ($500 before) |
 | **Gift tag** | 67% (6/9) | **HISTORICAL — this rate measures a value since superseded.** It scored a flat $1,000; the settled rule is $1,000 + `count` × $500, so the 3 failures are expected and the 6 passes are the count-0/count-1 cases where the two readings coincide. Not re-run, because the tag is still not joined |
 
 **THE JACKPOT POT, and why its value was never the problem.** Two rounds failed G7 by

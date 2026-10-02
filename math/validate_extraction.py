@@ -669,8 +669,32 @@ _WEDGE_CASH = {
     # face value, taken when the contestant DECLINES the flip. A flip that WON states
     # $10,000 outright (so the call carries a value and never reaches here) and a flip
     # that LOST is `outcome: bankrupt` (already 0). So an unpriced MW hit is a decline.
-    "MYSTERY":       (1000, "per_letter", 23),
-    "JACKPOT":       (500,  "per_letter", 23),
+    # $500 PER LETTER BEFORE S22, $1,000 FROM S22 -- and the boundary is STATED IN THE CORPUS,
+    # by the recapper, in the S22 premiere: ep62665, aired 2004-09-06, "a second gift tag was
+    # added on the pink $300 next to the red $900 and the Mystery Wedges INCREASED FROM $500 TO
+    # $1,000". One sentence settles the value on both sides and the season it changed.
+    #
+    # This resolves three separate things that were each recorded as open. The gate was 23, off
+    # by one season. `before` was ABSENT, so a pre-boundary Mystery letter returned
+    # (None, False) and blocked its whole round. And RULES.md's "$500 at S20 stays UNEXPLAINED"
+    # was never an anomaly at all -- it is simply the pre-S22 value, which nothing had looked
+    # for because the row treated the modern figure as the only one.
+    "MYSTERY":       (1000, "per_letter", 22, 500),
+    # $500 PER LETTER FROM S24, AND $0 BEFORE IT -- published, and the corpus agrees on every
+    # observation. The wedge arrived 16 Sep 1996 (S14) with a different rule: a contestant who
+    # landed on it and called a letter "received NOTHING for the called letter, not even if
+    # they solved and won the Jackpot". The $500-a-consonant rule starts at **S24**.
+    #
+    # Two things were wrong here. The boundary said 23, off by one season; and `before` was
+    # ABSENT, so every pre-boundary Jackpot letter returned (None, False) and BLOCKED its whole
+    # round instead of pricing at the $0 the rule gives. Three extraction shards independently
+    # measured exactly $0 at S15, S16 and S22, each with a round closing to the dollar, and
+    # filed it as a contradiction of this row -- they were reading a row whose era gate hid
+    # behind a single number.
+    #
+    # The wedge is DEFUNCT after S30 (replaced by Express in S31; last win 10 Jun 2013), so a
+    # round tagged JACKPOT at S31+ is an extraction error rather than a payment.
+    "JACKPOT":       (500,  "per_letter", 24, 0),
     # The LANDING pays $500 per letter (spending the card later pays the space you are
     # then standing on, which is a different thing and is priced from the call's own
     # value). Was thin at 7 S43-notation cells; `math/check.py wedge-cash` now derives exactly
@@ -686,7 +710,16 @@ _WEDGE_CASH = {
     # different mechanic, a token collected rather than a cash space. `reports/wedge_cash`
     # derives exactly $0 at S25, S28 (twice) and S29, four observations with no exception,
     # against $500 at S33 onward. The fourth element is that earlier-era value.
-    "WC":            (500,  "per_letter", 33, 0),
+    # THE BOUNDARY IS S30, NOT S33 -- published. The Wild Card "moved to the green $500 next to
+    # top dollar in Season 30, at which point it ALSO began offering $500 per consonant"; before
+    # that it sat on the green $700 and then the pink $900 and paid nothing per letter.
+    #
+    # The old 33 was set where our SAMPLE's $500 observations began rather than where the rule
+    # changed, which is the error this table is most prone to: the comment below even says
+    # "against $500 at S33 onward", describing the data and not the mechanic. Two shards then
+    # found $500 a letter at S30 and S32 and filed it against this row, while four other
+    # observations of $0 at S25-S29 stayed consistent either way.
+    "WC":            (500,  "per_letter", 30, 0),
     # GIFT TAG: $1,000 of tag worth + `count` x a $500 space, FROM S30. Joined 2026-10-02.
     #
     # THE MECHANIC IS PUBLISHED AND IT SETTLES BOTH THE VALUE AND THE ERA. The tag is always
