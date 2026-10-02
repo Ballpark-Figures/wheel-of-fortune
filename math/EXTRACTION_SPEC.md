@@ -1205,8 +1205,10 @@ S27-S38, neither exists from S39.
   1990s $10,000 wedge — means a reference to its "left side" / "right side" is a
   `bankrupt`. The $10,000 case reconciles arithmetically against the recaps' own
   BANKRUPT TRASH totals.
-- **Jackpot**: won only by landing on it, calling a correct letter AND solving in the
-  same turn.
+- **Jackpot**: won only by landing on it, calling a correct letter and **SOLVING AS THE VERY
+  NEXT ACTION**. "In the same turn" is not enough, and that wording cost five shards a
+  contradiction each — see RULES.md's `THE JACKPOT MUST BE SOLVED IMMEDIATELY`. One further
+  spin and the pot is forfeit, even though the turn never ended.
 
 ### A round LABEL is not a rule signal — read the prose
 

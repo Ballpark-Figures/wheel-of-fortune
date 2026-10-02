@@ -112,7 +112,13 @@ RESOLVED = {
         "A FLIP is separate and still open -- see TODO.md; three early-era observations have it "
         "paying a PRIZE rather than $10,000."),
     "jackpot": (
-        "2026-10-02: $0/letter before S24 and $500 from S24, PUBLISHED -- the wedge arrived in "
+        "TWO SEPARATE QUESTIONS, both now settled. (A) THE WIN CONDITION, 2026-10-02: the pot "
+        "is won only if the solve is the VERY NEXT ACTION after the Jackpot letter -- 'in the "
+        "same turn' is NOT enough, and that wording cost FIVE shards a contradiction each. "
+        "Comparing the one win against two unclaimed cases shows the discriminator is the ORDER "
+        "of calls, and the pot arithmetic confirms it: ep157015's pot grew $8,550 to $13,150, "
+        "exactly the $600 + $3,500 + $500 of the solver's three post-Jackpot spins. She was "
+        "feeding a pot she could no longer win. (B) THE LETTER VALUE, 2026-10-02: $0/letter  -- the wedge arrived in "
         "1996 where a letter 'received nothing, not even on a winning solve'. The code gated at "
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "

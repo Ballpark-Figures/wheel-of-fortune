@@ -392,7 +392,7 @@ is an explicit `solve` outcome and the check becomes trivial.
 | **Million Dollar Wedge** | R1-R3 | One-peg "ONE MILLION" with **one-peg BANKRUPTs on BOTH sides**. So "MDW's left/right side" in a recap means BANKRUPT. |
 | **Express** | R3, since 2013 | $1,000 per consonant; choose pass or play; while playing, consonants $1,000 and vowels $250 — **but a wrong letter is BANKRUPT**, not merely a lost turn |
 | **Wild Card** | | After a correct letter, call an extra consonant at the same value; or keep it for a 4th bonus-round consonant |
-| **Jackpot** | 1996-09-16 to 2013-06-14 | Starts at $5,000, each spin's value added. **The LETTER pays $0 before S24 and $500 from S24.** To win: land on it, call a correct letter, **and solve, all in the same turn** |
+| **Jackpot** | 1996-09-16 to 2013-06-14 | Starts at $5,000, each spin's value added. **The LETTER pays $0 before S24 and $500 from S24.** To win: land on it, call a correct letter, **and SOLVE AS THE VERY NEXT ACTION** — see the section below; "in the same turn" is NOT enough |
 
 ## Wedge cash values — what is knowable, and what is NOT **[SPEC]**
 
@@ -439,6 +439,36 @@ derived and no round has to reconcile:
 | **Mystery Wedge** | 3 bare, 0 payments | ~~pays nothing in S43~~ — **REFUTED by the same-season close `S×3 (MW … DECLINES → $3,000)`, see the $1,000 face row above.** A bare cell means the recapper wrote no figure, which is NOT the same as the wedge paying nothing; reading it as a payment of zero is the error this whole table invites. Left reading "unresolved" after the face row had settled it, and a shard duly filed it again |
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
+
+### THE JACKPOT MUST BE SOLVED IMMEDIATELY — ONE MORE SPIN AND IT IS FORFEIT
+(2026-10-02, SETTLED)
+
+**FIVE shards each filed a contradiction against the old wording**, which said the pot is won
+by landing on it, calling a correct letter "and solving, all in the same turn". Every one of
+them found a player who did exactly that — landed, called correctly, never ended the turn, and
+solved — with the recap still printing `UNCLAIMED JACKPOT`. A sixth shard found one that DID
+win. Comparing the three cases settles it, because the discriminator is the ORDER of the calls:
+
+| ep | S | the solver's call sequence | outcome |
+|---|---|---|---|
+| **122226** | 19 | `$900 G pair, $600 R, one W on JACKPOT, solve` | **WON** — the Jackpot letter is the LAST call before the solve |
+| 114805 | 18 | `one L on JACKPOT, $1K C pair, two E's, $1,600 K pair, solve` | unclaimed — four more calls first |
+| 157015 | 25 | `P on JACKPOT ($8,550 at the time), $1,200 D pair, 3 C's for $10,500, $1K K pair, solve` | unclaimed — three more calls first |
+
+**So the solve must be the VERY NEXT ACTION after the Jackpot letter.** A further spin forfeits
+the pot even though the turn never ended, which is why "in the same turn" read as satisfied in
+all five filings.
+
+**THE POT ARITHMETIC CONFIRMS IT INDEPENDENTLY, and one shard spotted this.** ep157015's pot
+grows from **$8,550 to $13,150** — exactly **$4,600** — and Carolyn's three post-Jackpot spins
+landed on **$600, $3,500 and $500**, which is $4,600 to the dollar. She was still feeding a pot
+she could no longer win. A rule that let her keep spinning and still collect could not produce
+that arithmetic.
+
+**Consequence for the pipeline:** an `UNCLAIMED JACKPOT` line after an apparently qualifying
+turn is NOT a source defect, and five shards were right to flag the wording rather than the
+recap. Nothing in the money path depends on this — the pot is handled by `jackpot_pot` from the
+prose — but a gate built on the old condition would have convicted the recaps.
 
 ### THE FREE SPIN TOKEN CAME BACK IN S42, AS A BetMGM PROMOTION (2026-10-01)
 
