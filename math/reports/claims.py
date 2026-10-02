@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Every claim an extraction run filed, clustered, with how many INDEPENDENT shards agree.
+
+848 claims across 14 runs is not reviewable one at a time, and reading them in file order
+is how the same observation gets adjudicated five times and a lone real finding gets missed.
+What makes them tractable is that a claim filed ONCE is a lead and the same claim from six
+shards is a finding -- so everything here is counted in distinct EPISODES and distinct
+SHARDS, never in claim rows, which inflate with shard count and with re-reads.
+
+THE FIRST RUN OF THIS REPORT FOUND THAT THE BIGGEST CLUSTER WAS NOT A FINDING AT ALL.
+82 of the 208 contradictions -- 39% -- were about two rules RULES.md had already settled in a
+detailed section while its SUMMARY TABLE and the extraction spec still carried the old value.
+Worse, the spec's worked example of how to FILE a claim used one of those stale rules as its
+`rule` string, so shards copied it verbatim and the illustration became the most-filed claim
+in the corpus. **A cluster's size is evidence about the DOCS as much as about the data**, and
+the tell is a `rule` string repeated word for word across shards that never saw each other.
+
+The clustering is by keyword and so is a judgement encoded in code. It is therefore built to
+be unable to hide anything: every claim lands in exactly one bucket, UNCLUSTERED is a bucket
+like any other, and its contents are printed in full rather than counted. A claim this report
+does not understand must still be visible.
+
+    python3 math/check.py claims
+    python3 math/check.py claims contradiction      one kind
+"""
+import collections
+import json
+import pathlib
+import sys
+
+BASE = pathlib.Path(__file__).resolve().parent.parent
+
+# Ordered: the FIRST pattern whose every term appears in the rule-plus-observation text wins,
+# so a more specific subject is listed before a more general one.
+SUBJECTS = [
+    ("prize/trip per-letter cash",      [("prize", "trip"), ("per-letter", "per letter")]),
+    ("gift tag value",                  [("gift tag",)]),
+    ("house minimum / floor",           [("minimum", "floor")]),
+    ("speed-up rate",                   [("speed-up", "speed up"), ("rate", "$1,")]),
+    ("speed-up vowel charge",           [("speed-up", "speed up"), ("vowel",)]),
+    ("wild card value",                 [("wild card", "wc "),]),
+    ("mystery wedge value",             [("mystery", "mw "), ("wedge", "flip", "decline")]),
+    ("triple toss-up / sweep",          [("toss-up", "tossup", "sweep"), ("triple", "sweep")]),
+    ("top dollar",                      [("top dollar", " td ")]),
+    ("express",                         [("express",)]),
+    ("free play / free spin",           [("free play", "free spin")]),
+    ("1/2 car plate",                   [("car plate", "1/2 car", "half-car")]),
+    ("$10K token",                      [("$10k", "10k wedge")]),
+    ("jackpot",                         [("jackpot",)]),
+    ("prize folding into a figure",     [("fold", "folds", "folding")]),
+    ("at_risk / RULE 2b derivation",    [("at_risk", "rule 2b", "value_derived")]),
+    ("crossword word set",              [("crossword",)]),
+    ("board vs answer",                 [("board",)]),
+    ("bonus round",                     [("bonus",)]),
+]
+
+
+# ADJUDICATIONS, so a settled question stops being re-litigated by its own backlog. Without
+# this the report pools every claim ever filed and a rule corrected days ago keeps showing up
+# as the biggest cluster forever -- which is the same disease as the stale summary row that
+# caused most of these claims: a record with no notion of "already answered".
+#
+# A subject listed here is NOT hidden. It is counted and printed exactly as before, with the
+# verdict beside it, because a NEW claim against a settled rule is still worth seeing -- that
+# is what the `newest run` column is for.
+RESOLVED = {
+    "prize/trip per-letter cash": (
+        "2026-09-28, docs fixed 2026-10-01: $0/letter before ~S29, $500 from S29, WIRED. "
+        "Most of this backlog came from the SPEC'S OWN claim EXAMPLE, which quoted the stale "
+        "row as its `rule` string, so shards copied it verbatim."),
+    "gift tag value": (
+        "2026-09-30: $1,000 worth + count x $500. Summary table said UNSETTLED for a day "
+        "after the section settled it. Deliberately still NOT priced -- see _WEDGE_CASH."),
+    "house minimum / floor": (
+        "the SPEED-UP RATE part, 2026-09-28: the `$2,000 S29-S34` figure is WITHDRAWN; "
+        "$2,000 occurs nowhere in that window and $1,500 is modal. The 'unnecessary house "
+        "minimum' READING is a separate question and is NOT resolved."),
+}
+
+
+def _subject(c):
+    text = ((c.get("rule") or "") + " || " + (c.get("observed") or "")).lower()
+    for name, groups in SUBJECTS:
+        if all(any(t in text for t in grp) for grp in groups):
+            return name
+    return "UNCLUSTERED"
+
+
+def _run_mtime(run):
+    d = BASE / "data" / "local" / "extraction" / run
+    try:
+        return d.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def load():
+    out = []
+    root = BASE / "data" / "local" / "extraction"
+    for run in sorted(root.iterdir()) if root.is_dir() else []:
+        rd = run / "results"
+        if not rd.is_dir():
+            continue
+        for f in sorted(rd.glob("claims_*.ndjson")):
+            shard = "%s/%s" % (run.name, f.stem.replace("claims_", ""))
+            for i, line in enumerate(f.read_text().splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    c = json.loads(line)
+                except Exception:
+                    out.append({"kind": "UNPARSEABLE", "episode_id": None,
+                                "observed": "%s line %d" % (f.name, i),
+                                "confidence": "", "_shard": shard})
+                    continue
+                c["_shard"] = shard
+                out.append(c)
+    return out
+
+
+def main(kind=None):
+    claims = load()
+    print("claims loaded: %d across %d shard(s)"
+          % (len(claims), len({c["_shard"] for c in claims})))
+    bad = [c for c in claims if c.get("kind") == "UNPARSEABLE"]
+    if bad:
+        print("  UNPARSEABLE: %d -- %s" % (len(bad), [c["observed"] for c in bad][:5]))
+    by_kind = collections.Counter(c.get("kind") for c in claims)
+    print("  by kind: %s" % dict(by_kind))
+
+    kinds = [kind] if kind else ["contradiction", "gap", "source_defect"]
+    for k in kinds:
+        sel = [c for c in claims if c.get("kind") == k]
+        if not sel:
+            continue
+        g = collections.defaultdict(lambda: {"eps": set(), "shards": set(),
+                                             "conf": collections.Counter(), "rows": []})
+        for c in sel:
+            d = g[_subject(c)]
+            d["eps"].add(c.get("episode_id"))
+            d["shards"].add(c["_shard"])
+            d["conf"][c.get("confidence")] += 1
+            d["rows"].append(c)
+        print("\n" + "=" * 78)
+        print("%s -- %d claim(s), %d episode(s), %d shard(s)"
+              % (k.upper(), len(sel), len({c.get("episode_id") for c in sel}),
+                 len({c["_shard"] for c in sel})))
+        print("=" * 78)
+        # The NEWEST-RUN column is the automatic guard, and it needs no upkeep: only the most
+        # recent cohort of shards saw the current docs, so a cluster with 60 claims and ZERO
+        # from the newest run is a backlog, while one with claims in the newest run is live.
+        newest = max((c["_shard"].split("/")[0] for c in claims), key=_run_mtime, default="")
+        print("  newest run by mtime: %s -- a cluster with no claims there is BACKLOG\n"
+              % newest)
+        print("  %-34s %5s %6s %7s %7s  %s"
+              % ("subject", "eps", "shards", "claims", newest[:7], "confidence"))
+        for name, d in sorted(g.items(), key=lambda kv: -len(kv[1]["eps"])):
+            fresh = sum(1 for c in d["rows"] if c["_shard"].split("/")[0] == newest)
+            print("  %-34s %5d %6d %7d %7d  %s"
+                  % (name, len(d["eps"]), len(d["shards"]), len(d["rows"]), fresh,
+                     dict(d["conf"])))
+            if name in RESOLVED:
+                print("       ADJUDICATED: %s" % RESOLVED[name])
+        # UNCLUSTERED IS PRINTED IN FULL. A claim the clustering does not understand is
+        # exactly the one most likely to be the real finding, so it is never just a count.
+        unc = g.get("UNCLUSTERED")
+        if unc:
+            print("\n  UNCLUSTERED %s claims, in full (%d):" % (k, len(unc["rows"])))
+            for c in unc["rows"]:
+                print("     ep%-8s %-26r %s"
+                      % (c.get("episode_id"), str(c.get("round_label"))[:26],
+                         str(c.get("observed"))[:120]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:]))
