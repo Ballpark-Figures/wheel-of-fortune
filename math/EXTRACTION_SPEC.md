@@ -699,10 +699,35 @@ total, and was right.
    figure for that player. **NOT `at_risk` and NOT `checkpoint`.**
    An agent argued for admitting `at_risk`, reasonably: unlike a mid-round `checkpoint` it
    is money that existed and was forfeited when somebody else solved, so it looks like it
-   should equal the calls. **Measured, it does not** — admitting it moved rounds out of
-   `exact` and into `unreconciled` in every trial, with `not_checked` unchanged. Those
-   figures are quoted at a moment, not summed over the round. So a round whose only figure
-   is `at_risk` cannot host a derivation, which costs real coverage and is still correct.
+   should equal the calls. **Measured, admitting it moved rounds out of `exact` and into
+   `unreconciled` in every trial**, with `not_checked` unchanged — so the EXCLUSION stands.
+
+   **BUT THE STATED REASON FOR IT WAS WRONG, and six shards were right to keep filing against
+   it (corrected 2026-10-02).** This paragraph used to say those figures are *"quoted at a
+   moment, not summed over the round"*. Measured over every `at_risk` figure in the extracted
+   corpus with a named player and fully priceable calls:
+
+   | kind | an EXACT whole-run sum | not |
+   |---|---|---|
+   | **`at_risk`** | **167 (72.9%)** | 62 |
+   | `checkpoint` | 7 (26%) | 20 |
+
+   So `at_risk` IS summed over the round, most of the time; `checkpoint` genuinely is a moment,
+   and condition 1 was right about it and wrong about the other. **And the misses have ONE
+   cause, not a vague one** — a PRIZE WORTH folded into the figure, which is why the mismatches
+   cluster at +$6,000, +$7,000, +$9,000 and +$10,000:
+
+   | the round | `at_risk` is an exact whole-run sum |
+   |---|---|
+   | **holds no prize** | **106 of 115 — 92.2%** |
+   | holds a prize | 61 of 114 — 53.5% |
+
+   **The opening this leaves, and it is the user's call rather than an agent's.** A prize-free
+   round's `at_risk` is reliable at 92.2%, so condition 1 could admit it there and recover real
+   coverage. The reason it is NOT admitted yet: a RULE 2b derivation is marked
+   `money_status: derived`, which reconciles BY CONSTRUCTION, so the residual ~8% would produce
+   a wrong value that passes its own recompute. Whether 92.2% clears this project's bar for a
+   number that can reach a published figure is a correctness-bar decision, not a measurement.
 2. **Exactly ONE UNKNOWN remains — count unknowns, not calls.** Two unknowns and one
    equation is not a derivation, it is a guess with arithmetic attached, and it is the
    commonest way a wrong value gets adopted here. But note what that does and does not

@@ -89,6 +89,17 @@ RESOLVED = {
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
         "S30, so a JACKPOT tag at S31+ is an extraction error."),
+    "at_risk / RULE 2b derivation": (
+        "ADJUDICATED 2026-10-02: the EXCLUSION stands but its STATED REASON was wrong, and six "
+        "shards were right to keep filing. The spec said at_risk figures are 'quoted at a "
+        "moment, not summed over the round'. Measured: at_risk IS an exact whole-run sum 167 of "
+        "229 times (72.9%), while CHECKPOINT is 7 of 27 (26%) -- so the justification is false "
+        "for one and true for the other, and condition 1 lumped them. The misses have one "
+        "cause: a PRIZE WORTH folded in. Split by that, at_risk is exact 106 of 115 (92.2%) in "
+        "prize-free rounds against 61 of 114 (53.5%) with a prize. The OPENING -- admitting "
+        "at_risk in prize-free rounds -- is left to the user, because a RULE 2b derivation is "
+        "marked `derived` and reconciles by construction, so the residual 8% would pass its own "
+        "recompute with a wrong value."),
     "free play / free spin": (
         "ADJUDICATED 2026-10-02, and they are two separate mechanics. FREE PLAY is priced by "
         "LETTER KIND -- $500 a consonant, $0 a vowel, published and confirmed by six shards. "
