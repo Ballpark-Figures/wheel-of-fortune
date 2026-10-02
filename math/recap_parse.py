@@ -48,15 +48,22 @@ ROUND_PATTERNS = [
     # until a whole-episode extraction read ep97712 and reported three missing rounds. The
     # bonus and wheel patterns have carried `_SPONSOR` all along; the inconsistency was the
     # whole defect.
+    # `Toss[- \t]*Up` and not `Toss[- ]?Up`: the recapper sometimes writes `$1K Toss- Up` with a
+    # hyphen FOLLOWED by a space, and the single-character class could not span both. 14
+    # episodes, each losing a whole toss-up round, and in one of them the lost round was the
+    # episode's FIRST -- so its body was absorbed into the contestant-bio preamble rather than
+    # into a preceding round, and it appeared in no `suspect_headers` either. Found by two
+    # shards independently; the giveaway is that the same episode's other toss-up headings are
+    # spelled normally and were split correctly.
     ("toss_up",   _SPONSOR + r"Fortune Frenzy"),
-    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- ]?Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
-    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- ]?Up"),
+    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- \\t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
+    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- \\t]*Up"),
     # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
     # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
     ("bonus",     r"(?:\$[\d,K]+[ \t]+)?" + _SPONSOR + r"Bonus Round"),
     # A tiebreaker is a real extra round, played when two players finish level.
-    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- ]?Up"),
-    ("speed_up",  r"Tiebreak(?:ing|er) Speed[- ]?Up"),
+    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- \\t]*Up"),
+    ("speed_up",  r"Tiebreak(?:ing|er) Speed[- \\t]*Up"),
     ("wheel",     r"Tiebreak(?:ing|er) Round"),
     # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
     # (mostly S15-S17). It has its own board and answer but NO letter calls, so
@@ -80,7 +87,7 @@ ROUND_PATTERNS = [
     # The toss-up patterns above DO take `_SPONSOR`, because `T-Mobile $1K Tossup` needs a
     # NAME as well as a stake, and there the same measurement came back clean: 21 recovered,
     # zero fabricated.
-    ("speed_up",  r"(?:\$[\d,K]+[ \t]+)?(?:Final |Last )?Speed[- ]?Up(?: Round)?"
+    ("speed_up",  r"(?:\$[\d,K]+[ \t]+)?(?:Final |Last )?Speed[- \\t]*Up(?: Round)?"
                   + r"|(?:\$[\d,K]+[ \t]+)?Spped[- ]?Up"),
     # Mystery rounds carry a SPONSOR prefix that changes every few seasons
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
