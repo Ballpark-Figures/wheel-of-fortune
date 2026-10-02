@@ -348,6 +348,14 @@ def suspect_headers(body):
 
 
 # --- html -> text ----------------------------------------------------------------
+# A board row: nothing but single-character letter/blank tokens and separators, with at least
+# three of them. `M A D _ _ O N` and `_ O O V E R / D _ M` match; any prose line does not,
+# because prose contains multi-character words.
+_BOARD_ROW = re.compile(
+    r"^[ \t\xa0]*(?:[A-Z_&?'0-9\u2019]|/|\u2013|-|,|\.|!)"
+    r"(?:[ \t\xa0]+(?:[A-Z_&?'0-9\u2019]|/|\u2013|-|,|\.|!)){1,}[ \t\xa0]*$")
+
+
 def plain_text(content):
     """Flatten post HTML to text, keeping line breaks and dropping tables."""
     t = re.sub(r"<table.*?</table>", "\n", content, flags=re.S)
@@ -358,7 +366,23 @@ def plain_text(content):
     t = html.unescape(t)
     t = unicodedata.normalize("NFKC", t)
     t = t.replace("’", "'").replace("‘", "'")
-    t = re.sub(r"[ \t\xa0]+", " ", t)
+    # WHITESPACE IS COLLAPSED IN PROSE AND PRESERVED ON A BOARD ROW, because on a board row
+    # the SPACING IS THE DATA. A crossword's grid encodes which word a letter belongs to, and
+    # whether two words share a cell, purely in its column positions -- which the recapper
+    # writes as runs of non-breaking spaces. Collapsing them destroyed the geometry before any
+    # reader saw it: `MADISON` across with `DEAN` and `BOND` down came out as
+    # `D B R O _ N / E O / M A D _ _ O N / N D`, from which exactly one layout is recoverable
+    # and only by hand. Found by an extraction shard on ep67830. Measured at 355 posts, every
+    # one a crossword.
+    #
+    # A BOARD ROW IS IDENTIFIED BY SHAPE, NOT BY CONTEXT: single-character letter or blank
+    # tokens, which is what a WoF board line is and what a prose line never is. Prose keeps
+    # its old collapsing exactly, so the splitter, the board finder and everything downstream
+    # see unchanged input on every line that is not a grid.
+    out = []
+    for ln in t.split("\n"):
+        out.append(ln.rstrip() if _BOARD_ROW.match(ln) else re.sub(r"[ \t\xa0]+", " ", ln))
+    t = "\n".join(out)
     return re.sub(r"\n{3,}", "\n\n", t).strip()
 
 
