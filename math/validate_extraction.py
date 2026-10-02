@@ -613,6 +613,26 @@ def normalize_wedge(wedge):
         return "EXPRESS"
     if "JACKPOT" in w:
         return "JACKPOT"
+    # THE `$10K` TOKEN IS THREE DIFFERENT THINGS and only one is a priceable wedge. Separating
+    # them dissolves the apparent era violations six shards filed:
+    #
+    #   `$10K` bare          the CLASSIC WEDGE, 1994-2008 (S11-S26), $10,000 FLAT for the call
+    #                        regardless of count. Two independent closes: S16 "two L's for $10K
+    #                        wedge" pays $10,000 for the CALL, and S23 "a $10K H pair" closes to
+    #                        the dollar on $10,000 flat at count 2.
+    #   `$10K <PLACE>`       a THEMED-WEEK PRIZE PLATE -- `$10K TEXAS`, `$10K PENSACOLA`,
+    #                        `$10K SLOTS` -- worth $10,000 PLUS the space it sits on, which
+    #                        varies by position. Refused, as Free Spin is.
+    #   `$10K <letter> pair` NOT A WEDGE but RULE 1's count-word TOTAL form. A shard found the
+    #                        discriminator in the recapper's own notation: a real landing is
+    #                        written `on $10K` or `$10K's right side`, a figure as `$10K T
+    #                        pairing`. That is what explains the S28 sighting, nine seasons
+    #                        after the wedge was retired.
+    if w in ("$10K", "10K", "$10,000", "$10K WEDGE", "10K WEDGE"):
+        return "10K"
+    if w.startswith("$10K") or w.startswith("10K"):
+        return "10K PLATE"
+
     # THE RECAPPER HAS FIVE NAMES FOR THIS ONE WEDGE: `gift tag`, `GT`, `gift card`, `GC`,
     # and bare `gift`. Only the first three forms were matched, so a tag written `GC` or
     # `Margaritaville gift card` fell through to the PRIZE fallback and priced at $500 a
@@ -791,6 +811,9 @@ _WEDGE_CASH = {
     # error rather than a wedge. NB the prize's WORTH may still fold into the round figure,
     # which is the open prize-folding question and not settled here.
     "SURPRISE":      (0,    "flat",       None),
+    # $10,000 FLAT for the call, not per letter -- see the three readings in
+    # `normalize_wedge`.
+    "10K":           (10000, "flat",      None),
 }
 
 
@@ -904,6 +927,15 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
     # never reaching here -- which is itself evidence for the plate reading, since there is a
     # figure for the recapper to state. Only THREE calls lose their round's money check, against
     # 115 pre-S25 calls that keep being priced correctly at $0.
+    # The classic wedge is DEFUNCT after S26, so a bare `$10K` outside 1994-2008 is far more
+    # likely a mis-tagged count-word total than a $10,000 payment -- and paying it would be the
+    # largest single per-call error available. Refuse rather than guess.
+    if key == "10K" and season is not None and season > 26:
+        return None, False
+    # The themed-week plate's SPACE varies by position, and two observations cannot build a
+    # table. Same reasoning as Free Spin from S25.
+    if key == "10K PLATE":
+        return None, False
     if key == "FREE SPIN" and season is not None and season >= 25:
         return None, False
     entry = _WEDGE_CASH[key]
