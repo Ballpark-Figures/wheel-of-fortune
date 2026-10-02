@@ -26,6 +26,7 @@ does not understand must still be visible.
 import collections
 import json
 import pathlib
+import re
 import sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
@@ -50,6 +51,16 @@ SUBJECTS = [
     ("jackpot",                         [("jackpot",)]),
     ("prize folding into a figure",     [("fold", "folds", "folding")]),
     ("at_risk / RULE 2b derivation",    [("at_risk", "rule 2b", "value_derived")]),
+    # Carved out of UNCLUSTERED 2026-10-02, after its 75 claims were scanned for recurring
+    # themes. Each of these had several independent finders and was invisible as a cluster.
+    ("DL/TL letter multiplier",         [("dl", "tl", "double letter", "triple letter",
+                                         "multiplier")]),
+    ("bonus envelope / wheel display",  [("envelope", "whee")]),
+    ("team labels as player",           [("team",), ("label", "player", "standings",
+                                                     "initials")]),
+    ("null cycle / INTACT marker",      [("null cycle", "intact", "aired dud")]),
+    ("count-word notation",             [("pairing", "quartet", "quintet", "twin",
+                                         "a pop", "count word")]),
     ("crossword word set",              [("crossword",)]),
     ("board vs answer",                 [("board",)]),
     # BEFORE the generic `bonus round`, or the post-solve CATEGORY bonus lands there purely
@@ -170,10 +181,23 @@ RESOLVED = {
 }
 
 
+def _has(text, term):
+    """Substring match, but WORD-BOUNDED for a short token.
+
+    A two-letter token matched as a bare substring is a disaster: `tl` matches inside
+    "settled" and `dl` inside "oddly", which invented a 27-episode DL/TL cluster out of
+    claims whose only crime was using the word "settled". The real corpus has `DL` and `TL`
+    exactly once each. Anything up to three characters therefore has to stand alone.
+    """
+    if len(term) <= 3:
+        return re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(term), text) is not None
+    return term in text
+
+
 def _subject(c):
     text = ((c.get("rule") or "") + " || " + (c.get("observed") or "")).lower()
     for name, groups in SUBJECTS:
-        if all(any(t in text for t in grp) for grp in groups):
+        if all(any(_has(text, t) for t in grp) for grp in groups):
             return name
     return "UNCLUSTERED"
 
