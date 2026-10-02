@@ -934,6 +934,29 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
         return None, False
     # The themed-week plate's SPACE varies by position, and two observations cannot build a
     # table. Same reasoning as Free Spin from S25.
+    # THE PRE-S30 GIFT TAG IS A FLAT $1,000 CERTIFICATE, folded into the round's figure.
+    # Joined 2026-10-02, and it needed its own branch because the modern row is a `plate`
+    # (worth + count x space) while this era has NO per-letter component at all, exactly as
+    # published: the $500-a-letter rule began in September 2012.
+    #
+    # MEASURED over every pre-S30 gift-tag round in the extracted corpus with a reconcilable
+    # figure, 74 of them, by the residual the tag must supply:
+    #
+    #     count=1  $1,000 x27     count=2  $1,000 x9     count=3  $1,000 x4
+    #     count=4  $1,000 x1      count=5  $1,000 x1
+    #
+    # $1,000 at EVERY count from one to five and never once scaling with it -- 42 observations
+    # against 9 at $0 and ~13 unexplained. Four shards reported the same thing independently,
+    # one of them 6-0 within its own shard.
+    #
+    # The 82% is the FOLDING question, not the value: the $0 cases are rounds where the
+    # certificate stayed outside the recapper's figure. Wiring $1,000 therefore makes those 9
+    # rounds FAIL G7 visibly rather than pass falsely, which is the right direction for an
+    # error -- and it unblocks 42 rounds that were previously n/a, since every pre-S30 tag
+    # round is currently unpriceable and loses its whole money check.
+    if key == "GIFT TAG" and season is not None and season < 30:
+        return 1000, True
+
     if key == "10K PLATE":
         return None, False
     if key == "FREE SPIN" and season is not None and season >= 25:

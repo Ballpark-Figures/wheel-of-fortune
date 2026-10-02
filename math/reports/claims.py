@@ -92,8 +92,13 @@ RESOLVED = {
         "Most of this backlog came from the SPEC'S OWN claim EXAMPLE, which quoted the stale "
         "row as its `rule` string, so shards copied it verbatim."),
     "gift tag value": (
-        "2026-09-30: $1,000 worth + count x $500. Summary table said UNSETTLED for a day "
-        "after the section settled it. Deliberately still NOT priced -- see _WEDGE_CASH."),
+        "FULLY SETTLED AND WIRED IN BOTH ERAS as of 2026-10-02. PRE-S30: a flat $1,000 "
+        "certificate with NO per-letter cash -- published (the $500-a-letter rule began Sept "
+        "2012) and measured at $1,000 for every count from 1 to 5 with no scaling, 42 "
+        "observations against 9 at $0. FROM S30: $1,000 of worth + count x a $500 space, 22 "
+        "discriminating observations. The residual uncertainty in both eras is the FOLDING "
+        "question -- whether the certificate sits inside the recapper's figure -- which runs "
+        "about 82%, and pricing it makes the other 18% fail visibly rather than pass falsely."),
     "wild card value": (
         "2026-10-02: the landing pays $0 before S30 and $500/letter from S30, PUBLISHED -- the "
         "card moved to the green $500 next to top dollar in Season 30 and began paying $500 a "

@@ -419,7 +419,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Mystery Wedge** | face **$500 PER LETTER before S22; $1,000 PER LETTER from S22**; a flip gives **a PRIZE worth about $10,000 before S23, and $10,000 CASH from S23 (2005-10-03) 'almost always'** — or BANKRUPT | stated + 4 + 2 | **THE BOUNDARY IS STATED IN THE CORPUS (2026-10-02).** ep62665, the S22 premiere aired 2004-09-06: *"a second gift tag was added on the pink $300 next to the red $900 and the Mystery Wedges **increased from $500 to $1,000**"*. One sentence gives the value on both sides and the season it changed — and it resolves the "$500 at S20" this row used to call UNEXPLAINED, which was never an anomaly but simply the pre-S22 value nothing had looked for. The code gated at 23 with no earlier value, so a pre-boundary Mystery letter blocked its whole round. **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
-| **Gift tag** | **$1,000 of tag worth + `count` × a $500 space, FROM S30** — PUBLISHED, and WIRED 2026-10-02 (`plate` mode) | published + 22 discriminating | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row read as still-open for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
+| **Gift tag** | **PRE-S30: a flat $1,000 certificate, NO per-letter cash. FROM S30: $1,000 of tag worth + `count` × a $500 space.** Both PUBLISHED, both WIRED 2026-10-02 | published + 22 + 42 | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row read as still-open for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
 | **Jackpot** | **$0 per letter before S24; $500 PER LETTER from S24** — landing also adds to the pot. DEFUNCT after S30 | published + 3 | **ERA-CORRECTED 2026-10-02.** The wedge arrived 1996-09-16 (S14) with a DIFFERENT rule: a contestant landing on it and calling a letter *"received nothing for the called letter, not even if they solved and won the Jackpot"*. The $500-a-consonant rule begins at **S24**, published. This row said a bare "$500 per letter" and the code gated at **23 with no earlier value**, so every pre-boundary Jackpot letter BLOCKED its whole round instead of pricing at $0 — three shards measured exactly $0 at S15, S16 and S22, each on a round closing to the dollar, and filed it against this row. A round tagged `JACKPOT` at S31+ is an extraction error: Express replaced it, last win 2013-06-10. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
@@ -625,6 +625,32 @@ missing was not the value but the BOUNDARY:
 |---|---|---|
 | **S29 and earlier** | the **$1,000 certificate** and **NO per-letter cash** | **deliberately NOT priced** — see below |
 | **S30 onward** | **$1,000 + `count` × $500** | **WIRED** as `("GIFT TAG": ((1000, 500), "plate", 30))` |
+
+**PRE-S30 IS NOW PRICED TOO (2026-10-02), as a FLAT $1,000, and the corpus settles it as
+flatly as the published rule does.** Measured over every pre-S30 gift-tag round with a
+reconcilable figure — 74 of them — by the residual the tag must supply:
+
+| count | residual |
+|---|---|
+| 1 | **$1,000 ×27**, $0 ×4 |
+| 2 | **$1,000 ×9**, $0 ×4 |
+| 3 | **$1,000 ×4** |
+| 4 | **$1,000 ×1** |
+| 5 | **$1,000 ×1** |
+
+**$1,000 at every count from one to five, never once scaling with it** — 42 observations
+against 9 at $0 and ~13 unexplained. Four shards reported it independently, one of them 6-0
+within its own shard. That is exactly the published mechanic: the $500-a-letter rule began in
+September 2012, so before S30 the tag is the certificate and nothing else.
+
+**The 82% is the FOLDING question, not the value.** The nine $0 cases are rounds where the
+certificate stayed outside the recapper's figure. Pricing it at $1,000 makes those nine FAIL G7
+**visibly** rather than pass falsely, which is the right direction for an error — and it
+unblocks 42 rounds that were previously n/a, because an unpriceable tag costs a round its
+entire money check. Measured on the spec1 trial: G7 examined 307 rounds to 320 and passing 255
+to 264.
+
+The paragraph that used to sit here, kept because its reasoning was sound at the time:
 
 **Why pre-S30 stays unpriced, and it is the published rule rather than thin evidence.** Before
 2012 there is no per-letter cash at all and the $1,000 is a CERTIFICATE. Whether a certificate
