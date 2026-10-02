@@ -56,14 +56,24 @@ ROUND_PATTERNS = [
     # shards independently; the giveaway is that the same episode's other toss-up headings are
     # spelled normally and were split correctly.
     ("toss_up",   _SPONSOR + r"Fortune Frenzy"),
-    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- \\t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
-    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- \\t]*Up"),
+    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- \t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
+    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- \t]*Up"),
+    # TWO CLASSES THE NEW CATEGORY-SIDE DETECTOR FOUND, which the keyword detector could not:
+    # `$3K T-U: AROUND THE HOUSE` (the recapper's abbreviation, 7 occurrences) and
+    # `$10K Round: PHRASE` (5). Both were caught by matching the CATEGORY after the colon,
+    # which is the whole argument for a net that shares no vocabulary with the splitter.
+    #
+    # The stake prefix is REQUIRED on the first: a bare `T-U` is far too short to match on.
+    # The second needs its own row because `$10K` is not a FORMAT word, so the generic
+    # sponsor-format-Round pattern cannot reach it.
+    ("toss_up",   r"\$[\d,K]+ T-?U"),
+    ("wheel",     r"\$[\d,K]+ Round"),
     # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
     # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
     ("bonus",     r"(?:\$[\d,K]+[ \t]+)?" + _SPONSOR + r"Bonus Round"),
     # A tiebreaker is a real extra round, played when two players finish level.
-    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- \\t]*Up"),
-    ("speed_up",  r"Tiebreak(?:ing|er) Speed[- \\t]*Up"),
+    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- \t]*Up"),
+    ("speed_up",  r"Tiebreak(?:ing|er) Speed[- \t]*Up"),
     ("wheel",     r"Tiebreak(?:ing|er) Round"),
     # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
     # (mostly S15-S17). It has its own board and answer but NO letter calls, so
@@ -87,7 +97,7 @@ ROUND_PATTERNS = [
     # The toss-up patterns above DO take `_SPONSOR`, because `T-Mobile $1K Tossup` needs a
     # NAME as well as a stake, and there the same measurement came back clean: 21 recovered,
     # zero fabricated.
-    ("speed_up",  r"(?:\$[\d,K]+[ \t]+)?(?:Final |Last )?Speed[- \\t]*Up(?: Round)?"
+    ("speed_up",  r"(?:\$[\d,K]+[ \t]+)?(?:Final |Last )?Speed[- \t]*Up(?: Round)?"
                   + r"|(?:\$[\d,K]+[ \t]+)?Spped[- ]?Up"),
     # Mystery rounds carry a SPONSOR prefix that changes every few seasons
     # (Prevagen, Eggland's Best, AARP, MAGNILIFE, Qunol, Blue-Emu, XL ...), and the
@@ -217,6 +227,110 @@ _SUSPECT_HEAD = re.compile(
     r"(?:[ \t]*[#(:].{0,70})?$")
 
 
+# EVERY CATEGORY THE SPLITTER HAS EVER PARSED, and the point is that this list shares NO
+# VOCABULARY WITH THE ROUND-NAME PATTERNS. `suspect_headers` used to be built from the same
+# keywords as `_ROUND_RE`, so it inherited the splitter's blind spots and failed in exactly
+# the same places -- a safety net that fails identically to the thing it protects is not a
+# net. The miss that proved it: `$1K Toss- Up: PHRASE`, a hyphen followed by a space, which
+# the splitter could not match AND the detector could not see, so a whole round vanished
+# in silence. Keying on the CATEGORY, the other side of the colon, catches that line without
+# knowing anything about hyphens or round names.
+#
+# Harvested from the categories `split_rounds` successfully parsed across the whole corpus,
+# keeping those seen 3 or more times, so it is calibrated by the data rather than typed from
+# memory. Regenerate after a splitter change with:
+#     python3 -c "import json,collections; ..." over data/local/andynwof/structure.ndjson
+# counting `rounds[].category`. A category appearing here does not make a line a round -- it
+# makes it WORTH A READER'S ATTENTION, which is all `suspect_headers` ever claims.
+_CATEGORIES = frozenset((
+    '$1K SLOGAN', "(70'S) SONG LYRICS", "(70'S) SONG TITLE", "(80'S) SONG LYRICS",
+    "(80'S) SONG TITLE", '(MOVIE) TITLE', "80'S FUN & GAMES", "80'S MOVIE TITLE",
+    "80'S SONG LYRICS", "80'S TV TITLE", "80'S WAYW?", "A NUMBER'S GAME", 'A NUMBERS GAME',
+    'ACT YOUR AGE', 'ALL ABOARD!', 'AMERICANA', 'ANOTHER PHRASE', 'AROUND THE HOUSE',
+    'AROUND THE HOUSE (PRIZE PUZZLE)', 'ARTIST/SONG', 'AUTHOR/TITLE', 'BACK IN THE DAY',
+    'BEFORE & AFTER', 'BEFORE & AFTER (BIGGIE ALERT)', 'BEFORE & AFTER (PRIZE PUZZLE)',
+    'BEFORE & AFTER (TOP LINE NOT USED)', 'BEFORE & AFTER AGAIN', 'BEFORE AND AFTER',
+    'BEST SELLER', 'BIRDBRAIN', 'BLANK', 'BODY TEMPERATURE', 'CATCH ME IF YOU CAN!',
+    'CATEGORY', 'CHARACTER', 'CHARACTERS', 'CHECK THE CALENDAR', 'CHITCHAT', 'CLASSIC TV',
+    'CLASSIC TV (PUZZLER)', 'CLUE', 'COLLEGE LIFE', 'COLORFUL LANGUAGE', 'DO YOU READ ME?',
+    'ECALP', 'EMIT EMYHR', 'ESARHP', 'EVENT', 'EVENT (PRIZE PUZZLE)', 'EVENT (PUZZLER)',
+    'EVENTS', 'EVENTS (PRIZE PUZZLE)', 'FAMILY', 'FAMOUS DUO', 'FICTIONAL CHARACTER',
+    'FICTIONAL CHARACTER (PRIZE PUZZLE)', 'FICTIONAL CHARACTER (PUZZLER)',
+    'FICTIONAL CHARACTERS', 'FICTIONAL CHARACTERS (PUZZLER)', 'FICTIONAL FAMILY',
+    'FICTIONAL PLACE', 'FILL IN THE BLANK', 'FILL IN THE NUMBER', 'FOOD & DRINK',
+    'FOOD & DRINK (BIGGIE ALERT)', 'FOOD & DRINK (PRIZE PUZZLE)',
+    'FOOD & DRINK (TOP LINE NOT USED)', 'FOOD & DRINK! 😋', 'FOOD AND DRINK',
+    'FOOD AND DRINK (PRIZE PUZZLE)', 'FOOD FOR THOUGHT', 'FUN & GAMES',
+    'FUN & GAMES (PRIZE PUZZLE)', 'FUN AND GAMES', 'FUN AND GAMES (PRIZE PUZZLE)', 'GNIHT',
+    'GNIHT GNIVIL', 'GUILTY PLEASURE', 'HAPPY HOUR', 'HEADLINE', 'HEADLINE (PUZZLER)',
+    'HUMAN OR ANIMAL?', 'HUSBAND & WIFE', 'HUSBAND AND WIFE', "I'M PUZZLED", 'IN THE KITCHEN',
+    'JUST DESSERTS', 'KNIRD & DOOF', 'LANDMARK', 'LANDMARK (PRIZE PUZZLE)',
+    'LANDMARK (PUZZLER)', 'LANDMARKS', "LIFE'S A BEACH", 'LIVE IT UP!', 'LIVING THING',
+    'LIVING THING (PRIZE PUZZLE)', 'LIVING THINGS', 'LIVING THINGS (PRIZE PUZZLE)',
+    'MEET & GREET', 'MEGAWORD', 'MOST LIKELY TO', 'MOST LIKELY TO...', 'MOVIE QUOTE',
+    'MOVIE TITLE', 'MOVIE TITLE (PRIZE PUZZLE)', 'NEVER HAVE I EVER', 'NEXT LINE PLEASE',
+    'NICKNAME', 'OCCUPATION', 'OCCUPATION (PRIZE PUZZLE)', 'OCCUPATION (PUZZLER)',
+    'OCCUPATIONS', 'OLD SCHOOL', 'ON MY PLAYLIST', 'ON THE COURT', 'ON THE MAP',
+    'ON THE MAP (ONE-WORDY ALERT)', 'ON THE MAP (PRIZE PUZZLE)', 'ON THE MAP (PUZZLER)',
+    'ON THE MENU', 'ON THE MENU (PRIZE PUZZLE)', 'OPPOSITES ATTRACT', 'PAM EHT NO', 'PEOPLE',
+    'PEOPLE (PRIZE PUZZLE)', 'PEOPLE (PUZZLER)', 'PEOPLE (TM)', 'PERSON',
+    'PERSON (PRIZE PUZZLE)', 'PERSON (PUZZLER)', 'PERSON/TITLE', 'PET LIFE', 'PET PEEVE',
+    'PHRASE', 'PHRASE (BIG PUZZLE ALERT)', 'PHRASE (BIGGIE ALERT)', 'PHRASE (PRIZE PUZZLE)',
+    'PHRASE (PUZZLER)', 'PHRASE (RED LETTER PUZZLE)', 'PHRASE (THREE-LINER ALERT)',
+    'PHRASE (TOP LINE NOT USED)', 'PHRASE (W/ A ! AT THE END)', 'PHRASE (W/ A ? AT THE END)',
+    'PHRASE (W/ AN ! AT THE END)', 'PHRASE AGAIN', 'PICK A CARD, ANY CARD', 'PLACE',
+    'PLACE (PRIZE PUZZLE)', 'PLACE (PUZZLER)', 'PLACES', 'PLACES (PRIZE PUZZLE)',
+    'PROPER NAME', 'PROPER NAME (PRIZE PUZZLE)', 'PROPER NAME (PUZZLER)', 'PROPER NAMES',
+    'QUOTATION', 'QUOTATION (BIGGIE ALERT)', 'QUOTATION (PRIZE PUZZLE)',
+    'QUOTATION (PUZZLER)', 'RETFA & EROFEB', 'RHYME TIME', 'RHYME TIME (BIG PUZZLE ALERT)',
+    'RHYME TIME (BIGGIE ALERT)', 'RHYME TIME (PRIZE PUZZLE)', 'RHYME TIME (PUZZLER)',
+    'RISKY BUSINESS', 'ROCK ON!', 'SAME LETTER', 'SAME LETTER (BIGGIE ALERT)', 'SAME NAME',
+    'SAME NAME (TOP LINE NOT USED)', 'SAY CHEESE!', 'SEMAG & NUF', 'SGNIHT', 'SHOW BIZ',
+    'SHOW BIZ (PRIZE PUZZLE)', 'SHOW BIZ (PUZZLER)', 'SHOW ME A SIGN', 'SHOW ME THE MONEY',
+    'SHOWBIZ', 'SLANG', 'SLOGAN', 'SMALL TALK', 'SONG & ARTIST', 'SONG AND ARTIST',
+    'SONG LYRICS', 'SONG LYRICS (BIGGIE ALERT)', 'SONG LYRICS (PRIZE PUZZLE)', 'SONG TITLE',
+    'SONG TITLE (PRIZE PUZZLE)', 'SONG/ARTIST', 'SONG/ARTIST (PRIZE PUZZLE)', 'STAR & ROLE',
+    'STAR & ROLE (PRIZE PUZZLE)', 'STAR & ROLE (PUZZLER)', 'STAR AND ROLE', 'STARS & ROLES',
+    'TECH TALK', "THE 20'S", "THE 30'S", "THE 50'S", "THE 60'S", "THE 60'S (PUZZLER)",
+    "THE 70'S", "THE 70'S (PUZZLER)", 'THE 70S', "THE 80'S", "THE 80'S (PUZZLER)", 'THE 80S',
+    "THE 90'S", 'THE NEXT 50 YEARS', 'THE OFFICE', 'THING', 'THING (PRIZE PUZZLE)',
+    'THING (PUZZLER)', 'THING (RED LETTER PUZZLE)', 'THINGS', 'THINGS (PRIZE PUZZLE)',
+    'TITLE', 'TITLE (PRIZE PUZZLE)', 'TITLE (PUZZLER)', 'TITLE/AUTHOR', 'TITLES', 'TNEVE',
+    'TRAVEL TIPS', 'TV QUOTE', 'TV TITLE', 'UP IN THE AIR', 'WAYD?', 'WAYD? (PRIZE PUZZLE)',
+    'WAYW?', 'WE ARE FAMILY', 'WEATHER REPORT', 'WHAT ARE YOU DOING?',
+    'WHAT ARE YOU DOING? (PRIZE PUZZLE)', 'WHAT ARE YOU WEARING?', 'WHAT THE FUN!',
+    'WHAT TIME IS IT?', "WHAT'S THAT SONG?", 'WHERE ARE WE?', 'WHERE ON EARTH?',
+    'WHO ARE THEY?', 'WHO IS IT?', 'WHO SAID IT?', 'WHO WINS?', 'WORDPLAY', 'WORKING OUT',
+    'WTII?', 'ZIB WOHS',
+))
+
+# `<round name>: <CATEGORY>` where the tail is a category we know. The head is bounded and the
+# obvious annotation heads are excluded, because `Gift Tag: NOVICA`, `MY RATING: 10!` and
+# `BANKRUPT TRASH: NONE!` have the same shape and are not rounds.
+_CAT_TAIL = re.compile(r"^(.{2,56}?):\s*(.{1,34})$")
+_NOT_A_ROUND_HEAD = frozenset((
+    "category", "cat", "bonus category", "prize", "my rating", "my grade",
+    "bankrupt trash", "featured prize", "featured trip", "featured ss", "gift tag",
+))
+
+
+def _category_header(s):
+    """True when `s` reads as `<something>: <A CATEGORY WE KNOW>`.
+
+    The SECOND, INDEPENDENT test behind `suspect_headers`, deliberately keyed on the far side
+    of the colon so that it cannot share `_ROUND_RE`'s assumptions about how a round's NAME is
+    spelled. It is what makes the net stop failing wherever the splitter fails.
+    """
+    m = _CAT_TAIL.match(s)
+    if not m:
+        return False
+    head, tail = m.group(1).strip(), m.group(2).strip().upper()
+    if tail not in _CATEGORIES:
+        return False
+    low = head.lower()
+    return not any(low == h or low.endswith(h) for h in _NOT_A_ROUND_HEAD)
+
+
 def suspect_headers(body):
     """Header-shaped lines inside `body` that `split_rounds` did NOT split on.
 
@@ -226,7 +340,9 @@ def suspect_headers(body):
     out = []
     for line in (body or "").split("\n"):
         s = line.strip()
-        if _SUSPECT_HEAD.match(s) and not _ROUND_RE.match(s):
+        if _ROUND_RE.match(s):
+            continue
+        if _SUSPECT_HEAD.match(s) or _category_header(s):
             out.append(s)
     return out
 
