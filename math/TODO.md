@@ -1,4 +1,4 @@
-## THE GIFT TAG VALUE IS SETTLED BUT NOT JOINED — AND THE JOIN IS THE USER'S CALL (2026-10-01)
+## ~~THE GIFT TAG VALUE IS SETTLED BUT NOT JOINED~~ — **DONE 2026-10-02, and the three blockers dissolved rather than being worked through**
 
 **Value: `$1,000` of tag worth + `count` × a `$500` space.** Established by a count-3
 discriminating case and a seven-case linear series, and independently confirmed since by the
@@ -19,10 +19,22 @@ Three things stand in the way, and none of them is the value:
    three letters, which fits a **$2,000** tag worth rather than $1,000 — so the WORTH may itself
    vary, and fitting a second free parameter from 51 residuals is how an overfit becomes a rule.
 
-**So the queue item is: read those 18, then decide whether to add the mode.** Not "join it and
-see". What is already done is the measurement and the doc correction — the summary row said
-UNSETTLED for a day after the section settled it, which cost 27 episodes of claims across 17
-shards, every one re-deriving the same answer.
+**RESOLVED, and not by working through the list above — by one search.** The mechanic is
+PUBLISHED: the tag is always worth $1,000, and it began awarding $500 per letter in September
+2012, i.e. S30. So blocker 3 was the wrong question — the 18 unexplained observations are not
+counter-examples to the value, they are rounds with a SECOND unpriced call pooling two payments
+into one residual, plus the pre-S30 era where no per-letter cash existed at all. Blocker 1 was
+real and is fixed: `_WEDGE_CASH` now has a `plate` mode, available to the ½-car plate and the
+named `$10K` too. Blocker 2 was priced rather than feared: on tag-ONLY rounds at S30+, 53 of 65
+figures close, 82% against 87% for G7 corpus-wide.
+
+**What is genuinely still open is the $1,000 WORTH, not the $500 rate.** Eight of the twelve
+remaining failures are exactly ±$1,000, four each way — the certificate folding into the stated
+figure in some rounds and not others. That is the prize-folding question, which has its own
+entry, and it is NOT fixed by dropping the worth: 53 of the 65 figures close with it.
+
+**The lesson worth keeping: this was a published fact about the show, and we spent days fitting
+residuals to it.** Before deriving a rule from the corpus, search for it.
 
 ## A MYSTERY-WEDGE FLIP HAS NO FIELD, SO ITS MONEY CANNOT BE RECOVERED (2026-10-01)
 
