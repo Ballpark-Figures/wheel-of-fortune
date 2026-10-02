@@ -1,44 +1,44 @@
 {
-  "puzzles_seen": 51442,
-  "answers_recovered": 48092,
-  "unique_answers": 36095,
+  "puzzles_seen": 51435,
+  "answers_recovered": 48081,
+  "unique_answers": 36077,
   "recovery_pct": 93.5,
   "stats": {
-    "prose_matched_board": 47122,
-    "ambiguous_prose": 1713,
-    "answer_not_recoverable": 1181,
-    "complete_board": 970,
-    "round_without_board": 888,
+    "prose_matched_board": 47112,
+    "ambiguous_prose": 1714,
+    "answer_not_recoverable": 1184,
+    "complete_board": 969,
+    "round_without_board": 895,
     "crossword_no_single_answer": 456
   },
   "by_round_type": {
     "toss_up": {
-      "puzzles": 17527,
-      "answer": 16874,
-      "unrecoverable": 321,
-      "ambiguous": 332
+      "puzzles": 17693,
+      "answer": 17027,
+      "unrecoverable": 329,
+      "ambiguous": 337
     },
     "wheel": {
-      "puzzles": 21654,
-      "answer": 20476,
-      "ambiguous": 160,
-      "unrecoverable": 562
+      "puzzles": 21460,
+      "answer": 20293,
+      "ambiguous": 155,
+      "unrecoverable": 556
     },
     "speed_up": {
-      "puzzles": 6047,
-      "answer": 5686,
-      "unrecoverable": 176,
-      "ambiguous": 185
+      "puzzles": 5853,
+      "answer": 5525,
+      "unrecoverable": 171,
+      "ambiguous": 157
     },
     "bonus": {
-      "puzzles": 6203,
-      "answer": 5045,
-      "unrecoverable": 122,
-      "ambiguous": 1036
+      "puzzles": 6419,
+      "answer": 5226,
+      "unrecoverable": 128,
+      "ambiguous": 1065
     },
     "puzzler": {
-      "puzzles": 11,
-      "answer": 11
+      "puzzles": 10,
+      "answer": 10
     }
   }
 }
