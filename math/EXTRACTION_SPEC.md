@@ -671,6 +671,34 @@ with its own category, answer and board — the task file's `known_answers` carr
 question with an answer. Record the Puzzler as its own round when the page gives it a heading,
 and use `category_bonus` only for a question asked about the round just solved.
 
+### HOW FAR TO TRUST A PRINTED BOARD — measured, and it depends on the ROUND TYPE
+
+All six shards of the 2026-10-02 run filed a board defect of the same shape: **the board lights
+one occurrence of a letter and blanks another**, which a physical board cannot do, since
+revealing a letter reveals every cell of it at once. Counted over every round carrying two or
+more boards:
+
+| round type | rounds | boards with an impossible reveal | |
+|---|---|---|---|
+| **`toss_up`** | 2,888 | **1,118 — 38.7%** | **EXPECTED, NOT A DEFECT** |
+| `wheel` | 1,868 | 38 — 2.0% | a real transcription slip |
+| `speed_up` | 2,382 | 17 — 0.7% | " |
+| `bonus` | 5,819 | 1 — 0.0% | " |
+
+**A TOSS-UP BOARD REVEALS INDIVIDUAL CELLS IN RANDOM ORDER, not every occurrence of a letter at
+once.** So the same letter lit in one word and blank in another is normal there and must never
+be filed as a defect. One shard filed exactly that, then checked five more toss-up boards,
+found the same pattern in every one with cell counts matching the answers, and **retracted its
+own claim** — which is the right sequence and is why this is written down.
+
+**On a wheel, speed-up or bonus round the board is trustworthy 98–100% of the time**, so an
+impossible reveal there IS worth a `source_defect`. Thirteen of the sixteen such rounds in the
+trial still PASSED G1 and none failed, because the extractors transcribed the answer-consistent
+reading and noted the defect — so this is the system working, not a gap.
+
+**For anyone building a board check: exclude `toss_up` or it will convict 1,118 correct
+rounds.** G1 is already safe, because a toss-up carries no `calls` and goes n/a.
+
 ### `stated_totals` — transcribe the recap's own arithmetic so it can check yours
 
 The recaps constantly state what a round was worth: `solve for $14,450`, `lost

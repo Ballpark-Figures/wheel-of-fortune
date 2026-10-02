@@ -135,6 +135,17 @@ RESOLVED = {
         "$1,000 at S13, $2,000 at S14, $3,000 at S16-S23. It can be answered by someone OTHER "
         "than the solver. It sits OUTSIDE the round's call arithmetic, so it must never go in "
         "`stated_totals`. Record it in the new round-level `category_bonus` field."),
+    "board vs answer": (
+        "ADJUDICATED 2026-10-02 and NOTHING TO FIX -- this is the system working. All six "
+        "shards filed the same shape, a board lighting one occurrence of a letter and blanking "
+        "another, which a physical board cannot do. Measured by round type: a TOSS-UP does it "
+        "38.7% of the time (1,118 of 2,888) and that is EXPECTED, because a toss-up reveals "
+        "single CELLS in random order -- one shard filed it, checked five more, and retracted. "
+        "On wheel/speed-up/bonus rounds the board is trustworthy 98-100% (38, 17 and 1 cases), "
+        "so an impossible reveal there IS a real source defect. Of the 16 flagged rounds in the "
+        "trial, 13 PASSED G1 and none failed: the extractors transcribed the answer-consistent "
+        "reading and noted the defect, which is exactly right. Any future board check must "
+        "exclude toss-ups or it convicts 1,118 correct rounds."),
     "floor vs a prize-taking solve": (
         "ADJUDICATED and GENERALISED 2026-10-02: the floor does not reach a solve where THE "
         "SOLVER takes ANY prize, not just a Prize Puzzle. Measured over every round whose prose "
