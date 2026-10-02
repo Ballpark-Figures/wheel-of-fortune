@@ -525,6 +525,39 @@ cannot read it safely either — the validator's `_FLOOR_STATED` returns the fig
 AS the floor, so merely teaching it the word `bonus` would make a `$50 bonus` round's floor
 $50. You are reading the sentence; record what it says and let the arithmetic confirm it.
 
+### `flip` — did the contestant FLIP the Mystery Wedge, and what happened?
+
+**This is the one field whose absence makes a settled value unusable.** The Mystery Wedge's
+value is known — face $500/letter before S22 and $1,000 from S22, or a FLIP — but nothing in
+the call schema said whether a flip HAPPENED, so a winning flip and a declined face are
+indistinguishable downstream and `wedge_cash` refuses to price either. A settled VALUE is not
+an ATTRIBUTABLE one.
+
+On the CALL that landed on the wedge:
+
+```json
+{"player": "Lee", "letter": "S", "count": 3, "outcome": "hit",
+ "wedge": "MW", "flip": "won"}
+```
+
+`flip` is exactly one of:
+
+| value | meaning |
+|---|---|
+| `"declined"` | kept the face value — the common case, and what an unmarked MW hit used to be assumed to be |
+| `"won"` | flipped and the reverse was the prize |
+| `"lost"` | flipped and the reverse was BANKRUPT — the call's `outcome` is then `bankrupt`, and `flip` says WHY |
+| `null` | the prose does not say. **Use this freely; it is the honest answer and it is not a defect.** |
+
+**WHAT A WON FLIP PAYS IS ERA-DEPENDENT, so do NOT fill in a figure.** Published: the Mystery
+Round debuted 2002-09-02 (S20) and *"the prize was often in the $10,000 RANGE ... frequently a
+compact car such as a Chevrolet Aveo, or $10,000 in credit to a merchant"*; from **2005-10-03**
+— the start of S23 — *"it has almost always been"* **$10,000 cash**. So before S23 a won flip is
+a PRIZE, not cash, and three shard observations bear that out: a $14,070 Honda Civic DX at S20,
+a $10,000 amazon.com spree at S21, and a $13,210 Toyota Yaris at S24 — the last one inside the
+"almost always" exception. Record the prize in `prize_item`/`prize_figure` as you would any
+other, and let analysis join the era.
+
 ### `category_bonus` — the SECOND question some categories carry
 
 A handful of categories ask a FOLLOW-UP question after the puzzle is solved, worth a fixed

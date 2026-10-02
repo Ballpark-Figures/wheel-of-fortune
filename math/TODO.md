@@ -73,7 +73,34 @@ entry, and it is NOT fixed by dropping the worth: 53 of the 65 figures close wit
 **The lesson worth keeping: this was a published fact about the show, and we spent days fitting
 residuals to it.** Before deriving a rule from the corpus, search for it.
 
-## A MYSTERY-WEDGE FLIP HAS NO FIELD, SO ITS MONEY CANNOT BE RECOVERED (2026-10-01)
+## ~~A MYSTERY-WEDGE FLIP HAS NO FIELD~~ — **FIELD ADDED, AND THE REWARD IS ERA-DEPENDENT**
+(2026-10-02)
+
+**The field exists now: `flip` on the call, one of `declined | won | lost | null`.** See
+EXTRACTION_SPEC. That removes the blocker named below — a winning flip and a declined face are
+no longer indistinguishable, so the settled face value becomes attributable.
+
+**AND THE OTHER HALF OF THE QUESTION IS ANSWERED, PUBLISHED.** What a won flip PAYS is era
+dependent, which is why "a flip gives $10,000" was never safe to wire:
+
+| era | a won flip pays |
+|---|---|
+| S20 to S22 | **a PRIZE in the $10,000 range** — *"frequently a compact car such as a Chevrolet Aveo, or $10,000 in credit to a merchant"* |
+| **S23 onward** (from 2005-10-03) | **$10,000 CASH**, *"almost always"* — so an occasional prize remains |
+
+Three shard observations land exactly on that: a **$14,070 Honda Civic DX** at S20, a **$10,000
+amazon.com spree** at S21, and a **$13,210 Toyota Yaris** at S24 — the last inside the "almost
+always" exception, which is why the published wording matters.
+
+**Still NOT priced in `wedge_cash`, deliberately.** The field makes a flip visible; it does not
+make the amount knowable, because before S23 the reward is a prize whose worth the recap states
+separately, and after S23 it is usually but not always $10,000. The next step is a measurement
+over rounds that now CARRY `flip: "won"`, which needs an extraction run under the new spec
+rather than another guess.
+
+### The original entry, kept because its reasoning is why this took so long
+
+
 
 `EXTRACTION_SPEC.md` says only *"Mystery Wedge: $1,000 face, or a flip giving $10,000 or
 BANKRUPT"*. It does not say whether the $10,000 is FLAT or per letter, whether it REPLACES the
