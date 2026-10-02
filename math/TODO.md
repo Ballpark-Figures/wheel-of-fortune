@@ -1,4 +1,4 @@
-## RED LETTER PUZZLE: A SECOND "BOARD" THAT IS NOT A BOARD (2026-10-02)
+## ~~RED LETTER PUZZLE: A SECOND "BOARD" THAT IS NOT A BOARD~~ — **MEASURED 2026-10-02 as `check.py board-states`**
 
 Two shards independently flagged it, in S11 episodes. `RED LETTER PUZZLE` is an S10-S12 format
 (25 rounds total: S10 ×3, S11 ×6, S12 ×12, then 4 strays at S23/S30/S35/S37 which are probably
@@ -10,13 +10,30 @@ board position and `find_board_blocks` therefore stores it as a second entry in
 `board_states` — so read as a puzzle state it makes letters appear to UN-REVEAL themselves,
 and a board-coverage gate would convict a correct round of a dozen unexplained reveals.
 
-**Not fixed, and deliberately not, because the cost of getting it wrong is asymmetric.** 25
-rounds is a rounding error, the eras involved are barely extracted, and a filter keyed on
-"RED LETTER" would be the kind of narrow lexical patch this project has repeatedly regretted.
-What is wanted is the general question — *when is a printed block NOT a board state?* — which
-also covers the bonus-round envelope displays, the `WHEEL` letter grid of the 1992-1998 bonus
-wheel, and the home-viewer sweepstakes boards. Worth one pass over all of those together
-rather than four patches.
+**ASKED AS THE GENERAL QUESTION INSTEAD, and it found more than the four classes.** The test
+needs no vocabulary: successive boards in a single-puzzle round are the SAME puzzle filling in,
+so they must share a CELL STRUCTURE — the same word lengths in the same order, differing only
+in which cells are revealed. A round whose boards disagree on that is holding something else.
+
+Over 10,097 single-puzzle rounds carrying two or more boards, **576 disagree**, and they sort
+into five causes rather than one:
+
+| n | cause | actionable? |
+|---|---|---|
+| 304 | a format that legitimately carries TWO puzzles (`PUZZLER`, the modern `$200K Toss-Up Bonus Round`, `RED LETTER`) | no — expected |
+| 80 | the same, unlabelled, in the S16-S17 Puzzler era | no — expected |
+| 78 | a board TYPO: one puzzle, word count intact, a cell or two adrift | `board-typos` territory |
+| **65** | **TWO different puzzles under one round record** | **YES — read these** |
+| 49 | a crossword grid, whose rows differ in length by nature | no — expected |
+
+**Multi-puzzle round TYPES are excluded up front**, because a Triple Toss-Up or Fortune Frenzy
+holding three puzzles is correct — 1,379 of them, which is why the naive version of this test
+looks alarming at 1,958.
+
+**The 65 are the absorption signature seen from the other side:** the splitter kept ONE round
+where the page had two, so one record carries `SA_RINA _AR_ENTER ANTS` and `F_N C_M_S F_RST`
+together. Still unread, and that is the remaining queue item — but it is now a named, counted,
+reviewable set rather than four separate patches waiting to be written.
 
 ## ~~THE GIFT TAG VALUE IS SETTLED BUT NOT JOINED~~ — **DONE 2026-10-02, and the three blockers dissolved rather than being worked through**
 

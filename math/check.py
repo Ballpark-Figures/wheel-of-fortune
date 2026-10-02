@@ -54,6 +54,11 @@ REPORTS = {
     # lead, the same claim from six shards is a finding, and row counts inflate with both.
     # 39% of every contradiction ever filed was a doc disagreeing with the code or with
     # itself. This asks the question that would have caught all of them.
+    # Four separate not-a-board reports were each inviting their own narrow patch. This asks
+    # the general question -- are this round's boards states of ONE puzzle? -- and finds all
+    # four plus two classes nobody had named.
+    "board-states": ("board_states", "conflicts", [],
+                     "boards that are not successive states of one puzzle"),
     "doc-drift": ("doc_drift", "conflicts", [],
                   "does what the docs say about each wedge match what the code prices"),
     "claims": ("claims", "conflicts", [],
