@@ -1124,6 +1124,48 @@ must never be read as a solve top-up.
 > corpus has carried the disproof the whole time in a column no one grouped by.
 
 
+### THE CATEGORY BONUS IS A REAL MECHANIC WITH AN ERA SERIES, AND IT CAN GO TO A NON-SOLVER
+(2026-10-02 — six shards, four of them finding it independently)
+
+**What it is, in the recapper's own words rather than inferred from a standings delta.** A
+handful of categories carry a SECOND question, asked after the puzzle is solved, worth a fixed
+amount:
+
+| category | the follow-up | quoted |
+|---|---|---|
+| `QUOTATION` | name the source | *"recited ... for $2,100 and **got the $3K bonus** for knowing that line was from 'The Wizard of Oz'"* |
+| `WHO SAID IT?` | name the speaker | *"Pat hilariously thought Madonna said it"* |
+| `WHERE ARE WE?` | name the place | *"was incorrect on the **bonus answer** w/ Hollywood"* |
+| `CLUE` | name what the puzzle points to | *"he had **no clue** on the CAPRICORN SYMBOL"* |
+| also | `PUZZLER`, `SLOGAN`, `FILL IN THE NUMBER`, `NEXT LINE PLEASE` | |
+
+**THE VALUE IS AN ERA SERIES, not one figure** — which is why it read as "an unnamed $3,000
+bonus" for so long. Each point below comes from a round whose own calls close to the dollar
+BEFORE the bonus, so the bonus is the whole of the standings delta:
+
+| era | bonus | evidence |
+|---|---|---|
+| S10, S11 | **$500** | two shards, independently, with negative controls in the same episodes |
+| S13 | **$1,000** | previously recorded |
+| S14 | **$2,000** | one won, one lost, same shard |
+| S16-S23 | **$3,000** | previously recorded, plus an S17 case STATING the figure and an S20 and S22 case |
+
+**IT CAN BE ANSWERED BY SOMEONE OTHER THAN THE SOLVER, and nothing documented that.** Two
+shards: at S11 the solver *"had no clue on the CAPRICORN SYMBOL"* so another contestant
+answered and took **$500** — her printed standings read exactly `$500` although she banked
+nothing on the wheel all game; and at S13 a solver named the wrong speaker in `WHO SAID IT?`
+and a *different* player gained exactly $500 with no call or solve of his own.
+
+**IT SITS OUTSIDE THE ROUND'S CALL ARITHMETIC**, which is the operationally important part:
+every observed round reconciles exactly WITHOUT it, and the bonus appears only in the
+standings. So it must never be folded into `stated_totals` — doing so breaks a round that is
+otherwise correct. Several shards noted they deliberately kept it out for that reason.
+
+**Negative controls, which is what makes this a mechanic rather than a coincidence:** the same
+categories appear with the bonus NOT won and the standings add nothing — S10 and S11 in one
+shard, S25's `NEXT LINE PLEASE` in another (*"he had no guess for the next line"*, solve equals
+calls to the dollar), S16's `WHERE ARE WE?` and S23's `SLOGAN` in a third.
+
 ### AN UNNAMED $3,000 BONUS, OBSERVED BUT NOT CONFIRMED **[OBSERVATION, NOT [SPEC]]**
 
 Two agents independently found the same figure in different episodes and different

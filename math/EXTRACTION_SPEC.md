@@ -525,6 +525,36 @@ cannot read it safely either — the validator's `_FLOOR_STATED` returns the fig
 AS the floor, so merely teaching it the word `bonus` would make a `$50 bonus` round's floor
 $50. You are reading the sentence; record what it says and let the arithmetic confirm it.
 
+### `category_bonus` — the SECOND question some categories carry
+
+A handful of categories ask a FOLLOW-UP question after the puzzle is solved, worth a fixed
+amount: `QUOTATION` (name the source), `WHO SAID IT?` (name the speaker), `WHERE ARE WE?`
+(name the place), `CLUE` (name what the puzzle points to), and also `PUZZLER`, `SLOGAN`,
+`FILL IN THE NUMBER`, `NEXT LINE PLEASE`. Six shards found it on 2026-10-02 and there was
+nowhere to put it, so it was being recorded in free-text notes or dropped.
+
+Record it on the ROUND:
+
+```json
+"category_bonus": {"player": "Maria", "amount": 500, "won": true}
+```
+
+- **`player` is whoever ANSWERED IT, which need NOT be the solver.** At S11 a solver *"had no
+  clue on the CAPRICORN SYMBOL"* and another contestant answered and took $500 — her standings
+  read exactly `$500` although she banked nothing on the wheel all game. Use `null` when the
+  recap does not say who.
+- **`won: false` with `amount: null` when it was attempted and missed** — *"was incorrect on
+  the bonus answer w/ Hollywood"*. That is a real observation and the negative controls are
+  what make the mechanic provable, so do not omit them.
+- **`amount` is TRANSCRIBED, never inferred from a standings delta.** Leave it `null` if the
+  recap states no figure. The observed series is $500 at S10-S11, $1,000 at S13, $2,000 at
+  S14 and $3,000 at S16-S23, but that is for ANALYSIS to join — not for you to fill in.
+
+**IT DOES NOT GO IN `stated_totals`, AND THIS IS THE PART THAT MATTERS.** Every round observed
+with one reconciles EXACTLY WITHOUT the bonus; it appears only in the standings. Folding it
+into the round's figures breaks a round that is otherwise correct, and several shards reported
+deliberately keeping it out for exactly that reason.
+
 ### `stated_totals` — transcribe the recap's own arithmetic so it can check yours
 
 The recaps constantly state what a round was worth: `solve for $14,450`, `lost
