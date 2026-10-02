@@ -52,6 +52,10 @@ REPORTS = {
     # recap. Reported per arm, because the hard cases and a fair sample are different sets.
     # Counted in distinct EPISODES and SHARDS, never claim rows: a claim filed once is a
     # lead, the same claim from six shards is a finding, and row counts inflate with both.
+    # 39% of every contradiction ever filed was a doc disagreeing with the code or with
+    # itself. This asks the question that would have caught all of them.
+    "doc-drift": ("doc_drift", "conflicts", [],
+                  "does what the docs say about each wedge match what the code prices"),
     "claims": ("claims", "conflicts", [],
                "every claim a run filed, clustered, with how many shards agree"),
     "mode-compare": ("mode_compare", "conflicts", ["we1", "s34run", "we1"],

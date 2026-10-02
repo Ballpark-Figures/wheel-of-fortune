@@ -436,7 +436,7 @@ derived and no round has to reconcile:
 |---|---|---|
 | **Wild Card** | 7 payments, 0 bare | **$500 per letter**, unanimous (`Z×2 (WC + $1,000)`, `F×1 (WC + $500)`, `T×3 (WC + $1,500)`) |
 | **Million Dollar Wedge** | 2 bare, 0 payments | **pays nothing** (thin) |
-| **Mystery Wedge** | 3 bare, 0 payments | pays nothing in S43 (thin; contradicts the $1,000 face row above — unresolved) |
+| **Mystery Wedge** | 3 bare, 0 payments | ~~pays nothing in S43~~ — **REFUTED by the same-season close `S×3 (MW … DECLINES → $3,000)`, see the $1,000 face row above.** A bare cell means the recapper wrote no figure, which is NOT the same as the wedge paying nothing; reading it as a payment of zero is the error this whole table invites. Left reading "unresolved" after the face row had settled it, and a shard duly filed it again |
 | **Express** | 2 bare, 0 payments | ~~pays nothing on the LANDING~~ — **REFUTED, see below** |
 | Top Dollar, Jackpot, Free Play | 0 cells | no evidence either way |
 
@@ -1099,7 +1099,8 @@ Settle it after the full extraction, where the standings deltas can be counted i
 
 **Do not fill a value for the NO rows.** Top Dollar needs the round number and the
 era, the Jackpot needs the running total at that moment, and a prize pays nothing per
-letter at all. Recording a guess there would be inventing a number, which is exactly
+letter **before ~S29 and $500 per letter from S29** (settled 2026-09-28 and wired, so this
+sentence is about the pre-S29 era only). Recording a guess there would be inventing a number, which is exactly
 what the transcription rule exists to prevent. Record the `wedge`; let analysis join
 the fixed ones and leave the rest explicitly unknown.
 
@@ -1176,7 +1177,7 @@ loss is plumbing rather than ignorance:
 | **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
 | **Gift tag** | 21 | **$1,000 worth + `count` × $500 — SETTLED 2026-09-30, but still NOT PRICED** | the value is settled; the *join* is not, because this table has no `worth + count × space` mode and tag rounds number ~5,382. So these 21 rounds stay blocked by PLUMBING now, not by ignorance — which is the distinction this whole table is about |
 | **Jackpot** | 14 | $500/letter | settled above |
-| **SURPRISE** | 14 | unknown | **not investigated** |
+| **SURPRISE** | 14 | **$0 per letter** | **settled** — it awards a PRIZE revealed at the solve, not per-letter cash ("IDed WAYNE GRETZKY for $2,150, the pool table, and the SURPRISE of a luxury trip worth $6,338"), and it is priced $0 in `_WEDGE_CASH`. An S10-S15 mechanic: 721 of its 770 mentions are in those six seasons and nearly every later one is the WORD in a puzzle answer, so a modern round tagged SURPRISE is an extraction error. The prize's WORTH may still fold into the round figure, which is the separate prize-folding question |
 | **Free Play** | 14 | conflicted | see below |
 | **Express** | 9 | $1,000/consonant | lookup only |
 | **MDW** | 8 | $0 per letter | thin (2 cells) |
