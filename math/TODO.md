@@ -1,3 +1,23 @@
+## RED LETTER PUZZLE: A SECOND "BOARD" THAT IS NOT A BOARD (2026-10-02)
+
+Two shards independently flagged it, in S11 episodes. `RED LETTER PUZZLE` is an S10-S12 format
+(25 rounds total: S10 ×3, S11 ×6, S12 ×12, then 4 strays at S23/S30/S35/S37 which are probably
+the phrase used in prose). After the solve the solver is shown a SUBSET of the puzzle's letters
+highlighted in red and must unscramble them into a word for **$1,000 more**.
+
+**THE HAZARD IS NOT THE MECHANIC, IT IS THE DISPLAY.** The red-letter extract is printed in
+board position and `find_board_blocks` therefore stores it as a second entry in
+`board_states` — so read as a puzzle state it makes letters appear to UN-REVEAL themselves,
+and a board-coverage gate would convict a correct round of a dozen unexplained reveals.
+
+**Not fixed, and deliberately not, because the cost of getting it wrong is asymmetric.** 25
+rounds is a rounding error, the eras involved are barely extracted, and a filter keyed on
+"RED LETTER" would be the kind of narrow lexical patch this project has repeatedly regretted.
+What is wanted is the general question — *when is a printed block NOT a board state?* — which
+also covers the bonus-round envelope displays, the `WHEEL` letter grid of the 1992-1998 bonus
+wheel, and the home-viewer sweepstakes boards. Worth one pass over all of those together
+rather than four patches.
+
 ## ~~THE GIFT TAG VALUE IS SETTLED BUT NOT JOINED~~ — **DONE 2026-10-02, and the three blockers dissolved rather than being worked through**
 
 **Value: `$1,000` of tag worth + `count` × a `$500` space.** Established by a count-3
