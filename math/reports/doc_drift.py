@@ -48,6 +48,8 @@ ALIASES = {
     "EXPRESS": ("Express",),
     "JACKPOT": ("Jackpot",),
     "SURPRISE": ("SURPRISE", "Surprise"),
+    "10K": ("$10K (bare)", "$10K"),
+    "10K PLATE": ("$10K (bare)", "$10K"),
 }
 
 
