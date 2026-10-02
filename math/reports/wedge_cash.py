@@ -48,31 +48,61 @@ def wedge_of(c):
     return key
 
 
-def _flat_or_per(by_n):
-    """FLAT or PER LETTER, scored by how many observations each best value explains.
+# The three shapes a wedge's cash value can take in this game. The third one is not an
+# embellishment: it is the PLATE-ON-A-SPACE grammar RULES.md already documents for the
+# 1/2-car plate and the named `$10K` -- a fixed worth, PLUS the space it is sitting on, times
+# the letter count.
+#
+# IT WAS MISSING HERE, AND ITS ABSENCE PRODUCED A WRONG VERDICT ON THE GIFT TAG for days.
+# With only flat and per-letter in the model space this function reported "PER LETTER $1000,
+# explains 17 of 51" -- and the omitted third shape explains 33 of the same 51, with eleven
+# observations at EACH of counts 1, 2 and 3. Worse, the caller DROPS any gap that does not
+# divide evenly by the letter count, which is exactly what this shape produces ($2,500 over
+# three letters is $833.33 a letter), so the discriminating evidence was being discarded as
+# contamination before it could be scored. A model space that cannot express the right answer
+# returns a confident wrong one, and nothing about the output said so.
+#
+# This is the bound-is-part-of-the-objective failure in miniature: the question was never
+# "flat or per-letter", it was "what does this wedge pay", and only the first was ever asked.
+def _shape_verdict(by_n):
+    """FLAT, PER LETTER, or WORTH + count x SPACE -- scored by observations explained.
 
     Deliberately NOT all-or-nothing. Every gap here is a DERIVED residual and inherits
     every assumption in its round, so one contaminated round would veto a rule that
-    twenty clean ones support. Each hypothesis is therefore fitted at its own best
-    value -- the flat amount, or the per-letter rate -- and scored by the count it
-    explains exactly; the verdict goes to whichever explains strictly more, and only
-    when the wedge was seen at two or more letter counts.
+    twenty clean ones support. Each hypothesis is fitted at its own best parameters and
+    scored by the count it explains EXACTLY; the verdict goes to whichever explains
+    strictly more, and only when the wedge was seen at two or more letter counts.
     """
     obs = [(n, g) for n in by_n for g in by_n[n]]
     if len({n for n, _ in obs}) < 2:
         return "cannot discriminate -- only one letter count observed"
+    tot = len(obs)
     flat_v, flat_hits = collections.Counter(g for _, g in obs).most_common(1)[0]
     per = collections.Counter(g // n for n, g in obs if g % n == 0)
     per_v, per_hits = per.most_common(1)[0] if per else (None, 0)
-    tot = len(obs)
-    if flat_hits == per_hits:
-        return ("both fit equally -- flat $%s and $%s/letter each explain %d of %d"
-                % (flat_v, per_v, flat_hits, tot))
-    if flat_hits > per_hits:
-        return ("FLAT $%d -- explains %d of %d; best per-letter ($%s) explains %d"
-                % (flat_v, flat_hits, tot, per_v, per_hits))
-    return ("PER LETTER $%d -- explains %d of %d; best flat ($%d) explains %d"
-            % (per_v, per_hits, tot, flat_v, flat_hits))
+    # WORTH + count x SPACE. Both parameters are swept over the wheel's real cash spaces
+    # rather than fitted freely, so the winner has to be a value the wheel actually carries
+    # -- the same admissibility test the rest of this pipeline uses. A free fit over two
+    # parameters would explain almost anything.
+    SPACES = (300, 400, 500, 550, 600, 650, 700, 800, 850, 900, 1000)
+    WORTHS = (500, 1000, 2000, 2500, 5000, 10000)
+    best = (0, None, None)
+    for w in WORTHS:
+        for sp in SPACES:
+            hits = sum(1 for n, g in obs if g == w + sp * n)
+            if hits > best[0]:
+                best = (hits, w, sp)
+    plate_hits, plate_w, plate_sp = best
+    ranked = sorted((
+        (flat_hits, "FLAT $%s" % flat_v),
+        (per_hits, "PER LETTER $%s" % per_v),
+        (plate_hits, "WORTH $%s + count x $%s" % (plate_w, plate_sp)),
+    ), reverse=True)
+    (h1, n1), (h2, n2), (h3, n3) = ranked
+    if h1 == h2:
+        return ("AMBIGUOUS -- %s and %s each explain %d of %d" % (n1, n2, h1, tot))
+    return ("%s -- explains %d of %d; then %s (%d), %s (%d)"
+            % (n1, h1, tot, n2, h2, n3, h3))
 
 
 def main():
@@ -225,6 +255,23 @@ def main():
             if adjusted[w] else ""))
         print("   values seen: %s" % ", ".join(
             "$%d x%d" % (v, c) for v, c in sorted(allv.items())))
+        # THE VERDICT BELONGS IN THE DEFAULT OUTPUT, not behind `--raw`. It is the
+        # CONCLUSION of this report, and it was reachable only through a flag nobody passes
+        # -- so the gift tag's verdict changed from "PER LETTER $1000" to "WORTH $1000 +
+        # count x $500" and no ordinary run of this report would have shown it.
+        #
+        # The denominator differs from the `n=` above ON PURPOSE and both are printed. This
+        # line's n counts EVERY observation; the `n=` above counts only those whose gap
+        # divides evenly by the letter count, because that is what a per-letter view can
+        # use. For the gift tag those are 51 and 35 -- so the summary above is silently
+        # missing a third of the evidence, and the missing third is precisely the part that
+        # refutes a per-letter reading.
+        by_n_all = collections.defaultdict(list)
+        for _s, n_, g_ in raw.get(w, []):
+            by_n_all[n_].append(g_)
+        if by_n_all:
+            print("   SHAPE over all %d observation(s): %s"
+                  % (sum(len(v) for v in by_n_all.values()), _shape_verdict(by_n_all)))
         for s in sorted(per_season, key=lambda x: int(x) if str(x).isdigit() else 0):
             print("     S%-3s %s" % (s, sorted(per_season[s])))
         print()
@@ -246,7 +293,7 @@ def main():
                 gaps = collections.Counter(by_n[n_])
                 print("     count=%-2d  gaps: %s" % (
                     n_, ", ".join("$%d x%d" % (g, c) for g, c in sorted(gaps.items()))))
-            print("     VERDICT: %s" % _flat_or_per(by_n))
+            print("     VERDICT: %s" % _shape_verdict(by_n))
             # PER-SEASON, because an ERA SPLIT is invisible in the pooled view and the
             # pooled view is what made the gift tag look self-contradictory: three count-2
             # residuals of $2,000 and three of $1,000 read as noise when pooled, and as two
