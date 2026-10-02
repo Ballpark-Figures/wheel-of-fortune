@@ -180,7 +180,7 @@ stop having their floors wrong by $1,000 whenever the recapper does not happen t
 
 ## TOP ITEM (2026-10-01): THE MISS ORACLE RUNS ON 31% OF THE CORPUS AND THE DATA IS IN 92%
 
-**Misses are this project's stated priority, and the only INDEPENDENT check on them —
+**Misses are one important field among several — NOT the dominant one (user, 2026-10-02) — and the only INDEPENDENT check on them —
 G3/G4, the penalty-box recall gates — cannot run on two thirds of the corpus.** Not because
 the information is absent, but because `recap_parse.parse_penalty_box` reads only a TABLE
 headed `PENALTY BOX`, while most eras print the same thing INLINE in each round's prose:

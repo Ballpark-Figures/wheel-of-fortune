@@ -110,6 +110,27 @@ def main():
     print("=" * 78)
     print("GATE COVERAGE -- a pass rate says nothing about the rounds a gate SKIPS")
     print("=" * 78)
+    # WHY a gate is thin matters more than THAT it is, and a bare "<- thin" on every low row
+    # says they share a cause when they do not. Three different reasons, and only one is a
+    # defect worth acting on:
+    #
+    #   SOURCE LIMIT   the recaps do not print what the gate needs. G8 needs a standings line
+    #                  after the round and only 66% of wheel rounds have one, so its ceiling is
+    #                  structural at ~25% and no amount of extraction moves it.
+    #   RARE EVENT     the gate guards a phenomenon that is genuinely uncommon. G11 watches for
+    #                  a call invented from a "left behind" aside, which occurs in 50 of 48,968
+    #                  rounds corpus-wide -- 0.1% -- so 0% coverage in an 880-episode sample is
+    #                  EXPECTED, not a broken gate. Its narrow pattern also catches only about
+    #                  1 in 8 of the phrasings: 399 rounds carry one of its phrases loosely.
+    #   NOT WIRED      the check exists but nothing calls it. That is the actionable kind.
+    WHY_THIN = {
+        "G8": "SOURCE LIMIT -- needs a standings line the recaps often do not print; "
+              "structural ceiling ~25%",
+        "G9": "SOURCE LIMIT -- needs a token whose provenance the prose states",
+        "G10": "RARE EVENT -- only a round holding an inline speed-up can be examined",
+        "G11": "RARE EVENT -- the aside it guards occurs in 50 of 48,968 rounds (0.1%); "
+               "0% here is expected, and its pattern sees ~1 of 8 phrasings",
+    }
     print("  gate  examined    n/a   coverage   pass")
     for g in GATES:
         p, fl, na = counts[(g, "pass")], counts[(g, "FAIL")], counts[(g, "na")]
@@ -121,6 +142,8 @@ def main():
               % (g, ex, na, cov,
                  "%5.1f%%" % (100.0 * p / ex) if ex else "    --",
                  "   <- thin" if cov < 40 else ""))
+        if cov < 40 and g in WHY_THIN:
+            print("          %s" % WHY_THIN[g])
 
     print()
     print("=" * 78)

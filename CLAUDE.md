@@ -133,6 +133,32 @@ cross-machine history.
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## MISSES ARE IMPORTANT, NOT DOMINANT — the video is about the SHOW, not one field
+
+**Corrected by the user 2026-10-02, in these words: "I want to be clear that misses are not
+significantly more important than other aspects of the show or anything, but they are indeed
+important."**
+
+Earlier notes and run briefs said "with MISSES the priority", and that framing had started to
+steer real decisions — it was the stated reason for recommending that a miss gate be wired
+before anything else, and for reporting miss recall as *the* trust number while money,
+toss-ups, bonus rounds and board state got a line each. Misses are one important field among
+several.
+
+- **Weight the work by what is WEAKEST, not by what was once called the priority.** Toss-ups
+  and bonus rounds are 43% of all rounds and were skipped entirely until recently; pre-S34
+  seasons are sampled at ~6%; several gates have examined almost nothing. Those compete with
+  the miss gate on merit.
+- **A trust summary names more than one number.** "Misses are 99.4% recalled" is not a
+  statement about the corpus; it is a statement about one field over the 30% of rounds where
+  an independent check exists.
+- **A run brief should not rank the fields for the extractor** beyond what the extraction
+  genuinely needs — "record every miss, never drop one" is a fidelity instruction and is
+  fine; "misses matter more than hits for this analysis" is an editorial claim the agent
+  invented and should not be repeating to shards.
+- This does NOT demote the miss gate. The ~70% of rounds with no independent miss check is
+  still a real hole; it is one hole among several rather than the hole.
+
 ## THE READER DECIDES WHAT EXISTS; THE REGEX MAY ONLY ADMIT DOUBT
 
 Settled 2026-10-01, after the splitter was found to have silently absorbed **262 real
