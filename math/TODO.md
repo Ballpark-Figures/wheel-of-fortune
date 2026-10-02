@@ -194,6 +194,31 @@ Measured over all 6,394 episodes:
 | S10-S26 | 3,096 | 35.7% | 93.2% |
 | **S27-S38** | **2,317** | **0.0%** | **99.1%** |
 | S39-S44 | 981 | 89.3% | 74.1% |
+
+### AND THE LEDGER IS NOT ALWAYS A COMPLETE LIST — which qualifies the recall figure
+(found by two shards independently, 2026-10-02, and MEASURED)
+
+**"My extracted misses equal the DUDS line" is only a completeness check when the DUDS line
+is complete, and two of its headings say outright that it is not:**
+
+| heading | occurrences | what it excludes |
+|---|---|---|
+| `AIRED DUDS` / `SOLE AIRED DUD` | **251**, across **265 episodes** | duds that were CUT from the broadcast |
+| `NON-BANKRUPT DUDS` / `SOLE NON-BANKRUPT DUD` | **66** | duds that caused a Bankrupt |
+
+That is **6.1% of the 4,338 ledger-bearing episodes** for the AIRED form alone, and those
+rounds routinely carry a null-cycle marker too — the recapper is telling us calls are missing.
+**So the 99.4% miss-recall figure is recall against a list that is itself partial in those
+rounds**, and agreement there proves consistency rather than completeness. It does not make
+the figure wrong; it makes it a statement about a smaller thing than it sounds like.
+
+**The heading vocabulary is also wider than `reports/inline_duds.py` models.** Measured:
+`DUDS` 6,105, `SOLE DUD` 4,929, `INSTA-DUD` 248, `AIRED DUDS` 184, `SOLE CRITICAL DUD` 124,
+`SOLE AIRED DUD` 67, `SOLE DUD BEFORE FS` 48, `SOLE NON-BANKRUPT DUD` 40, `QUICK DUD` 38,
+`DUDS IN S-U` 31, `DUDS BEFORE FS` 28, `SOLE DUD (BEFORE FS)` 28, `NON-BANKRUPT DUDS` 26,
+`SOLE DUD OF THE ROUND` 21 — at least 14 forms. Any gate built on this must parse the
+QUALIFIER as well as the letters, because `AIRED` and `NON-BANKRUPT` change what a match
+MEANS.
 | **total** | **6,394** | **31.0%** | **92.4%** |
 
 **S27-S38 is 36% of the corpus with ZERO penalty boxes and a 99.1% inline rate.** So for
