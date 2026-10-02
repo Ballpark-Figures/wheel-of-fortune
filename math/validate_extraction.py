@@ -948,8 +948,7 @@ def _call_money(c, rate=None, season=None, prose=None):
     # adds nothing itself. Leaving it out made every round unreconcilable, since every
     # round has one and a solve carries no value -- G7 reported n/a on all 139 rounds
     # of the first batch that exercised it.
-    if out in ("bankrupt", "lose_a_turn", "repeat", "timeout", "gap", "wrong_solve",
-               "solve"):
+    if out in ("bankrupt", "lose_a_turn", "timeout", "gap", "wrong_solve", "solve"):
         return 0, True                       # these bank nothing on their own
     wedge = (c.get("wedge") or "").strip().upper()
     # THE SPEED-UP TEST HAS TO COME BEFORE THE VOWEL BRANCHES, and it did not.
@@ -969,6 +968,21 @@ def _call_money(c, rate=None, season=None, prose=None):
     free_vowel = in_speed_up or "FREE PLAY" in wedge
     if out == "buy_vowel_hit":
         return (0 if free_vowel else -250), True
+    # A REPEAT COSTS NOTHING ON A CONSONANT AND $250 ON A VOWEL, because buying a vowel is a
+    # PURCHASE and you paid for it whether or not it was already up there. Three shards found
+    # this independently with exact closes, and it measures cleanly over the whole extracted
+    # corpus: of the player figures in a round where that player repeated a letter, NINE close
+    # only with the vowel repeat charged and ZERO close only at $0, with 19 consonant-repeat
+    # cases agreeing either way as a control.
+    #
+    # `count` is 0 on a repeat by spec, which is right -- a repeat reveals nothing -- and is
+    # why this has to be a FLAT charge rather than a per-letter one. The free-vowel conditions
+    # apply exactly as they do to a purchase: a Speed-Up or FREE PLAY vowel costs nothing.
+    if out == "repeat":
+        L = str(c.get("letter") or "").upper()
+        if L in "AEIOU" and not c.get("value"):
+            return (0 if free_vowel else -250), True
+        return 0, True
     if out == "miss":
         L = str(c.get("letter") or "").upper()
         if L in "AEIOU" and not c.get("value"):

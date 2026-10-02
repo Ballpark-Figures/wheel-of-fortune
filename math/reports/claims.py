@@ -37,6 +37,7 @@ SUBJECTS = [
     ("gift tag value",                  [("gift tag",)]),
     ("house minimum / floor",           [("minimum", "floor")]),
     ("speed-up rate",                   [("speed-up", "speed up"), ("rate", "$1,")]),
+    ("repeated vowel charge",           [("repeat", "repeated"), ("vowel",)]),
     ("speed-up vowel charge",           [("speed-up", "speed up"), ("vowel",)]),
     ("wild card value",                 [("wild card", "wc "),]),
     ("mystery wedge value",             [("mystery", "mw "), ("wedge", "flip", "decline")]),
@@ -89,6 +90,14 @@ RESOLVED = {
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
         "S30, so a JACKPOT tag at S31+ is an extraction error."),
+    "repeated vowel charge": (
+        "ADJUDICATED and WIRED 2026-10-02: a repeated VOWEL still costs $250, a repeated "
+        "CONSONANT costs nothing. Buying a vowel is a purchase and the contestant paid whether "
+        "or not the letter was already up. Measured over the extracted corpus: NINE player "
+        "figures close only with the vowel repeat charged and ZERO close only at $0, with 19 "
+        "consonant-repeat cases agreeing either way as a control. It was invisible because "
+        "`count: 0` on a repeat left nothing distinguishing a vowel repeat from a consonant "
+        "one."),
     "at_risk / RULE 2b derivation": (
         "ADJUDICATED 2026-10-02: the EXCLUSION stands but its STATED REASON was wrong, and six "
         "shards were right to keep filing. The spec said at_risk figures are 'quoted at a "

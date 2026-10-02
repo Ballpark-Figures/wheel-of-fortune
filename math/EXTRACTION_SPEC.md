@@ -75,6 +75,18 @@ nothing, and a nonzero count beside a `trailing` figure makes downstream multipl
 money that was never paid. Put the letter's real count in a `note` if it is interesting.
 Two agents chose 0 and both asked for this ruling.
 
+**A REPEATED VOWEL STILL COSTS $250; a repeated CONSONANT costs nothing.** Buying a vowel is a
+PURCHASE and the contestant paid whether or not the letter was already up. `count: 0` is still
+right — a repeat reveals nothing — which is exactly why the charge is FLAT rather than
+per-letter, and why it was invisible for so long: with `count: 0` and no value, nothing in the
+schema distinguished a vowel repeat from a consonant one. Three shards found it independently
+with exact closes, and it measures cleanly over the whole extracted corpus: of the player
+figures in a round where that player repeated a letter, **nine close only with the vowel repeat
+charged and zero close only at $0**, with 19 consonant-repeat cases agreeing either way as a
+control. The free-vowel conditions apply as they do to a purchase: a Speed-Up or FREE PLAY
+vowel costs nothing. **You do not record the charge — the validator applies it. Just record the
+`repeat` with its letter.**
+
 `timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
 the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
