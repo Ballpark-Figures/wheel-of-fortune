@@ -193,6 +193,22 @@ rounds** — 214 of them bonus rounds.
   demotes the splitter's enumeration to a hint it is told to correct. Measured cost: **+11.2%
   input text**, not a doubling, because the duplicated per-round `prose` is dropped. Off by
   default; a NEW run directory, since `snapshot_run.py` refuses a run whose task hashes drift.
+- **A SAFETY NET MUST NOT SHARE VOCABULARY WITH THE THING IT PROTECTS** (2026-10-02). The
+  `suspect_headers` detector was built from the same keyword patterns as the splitter, so it
+  inherited the same blind spots and failed in exactly the same places. `$1K Toss- Up` — a
+  hyphen followed by a space — was invisible to BOTH, so a whole round vanished in silence,
+  and in one episode it was the FIRST round and got absorbed into the contestant bios.
+  - **The fix is a second test keyed on a DIFFERENT axis**, not a wider version of the same
+    one: the detector now also matches `<anything>: <A CATEGORY WE KNOW>`, i.e. the far side
+    of the colon. It catches the hyphen case while knowing nothing about hyphens, and it
+    immediately found two more real round classes (`$3K T-U`, `$10K Round`).
+  - The category list is harvested from what the splitter has successfully parsed, so it is
+    calibrated by the data rather than typed from memory — but the property that matters is
+    that it shares no vocabulary with `_ROUND_RE`.
+  - **The tell, generally: if the net and the thing it guards would fail on the same input,
+    it is not a net.** Ask what axis the net is measuring and whether it is the same axis.
+  - A corollary already applied: a class that occurs ONCE stays flagged rather than
+    patterned. The net catching it IS the win; a pattern per occurrence is the treadmill.
 - **MEASURED VERDICT ON `--whole-episode`, 66 episodes, 2026-10-01.** All 66 had already been
   extracted in sliced mode, so every difference is the mode and not the sample. Two arms:
   **46 hard** (the splitter had absorbed a round there, or flags a suspect line) and **20
