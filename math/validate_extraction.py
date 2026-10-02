@@ -1184,15 +1184,35 @@ def house_minimum_applied(prose):
 # rounds use this exact construction. Other pot phrasings (330 rounds) are NOT parsed here
 # -- a Jackpot round whose pot we cannot read stays n/a, which is the honest answer.
 _POT = re.compile(r"including\s+an?\s+\$([\d,]+K?)\s*pot", re.I)
+# THE POT IS STATED SEPARATELY ABOUT THREE TIMES IN FOUR, and until 2026-10-02 every one of
+# those rounds went n/a. Counted corpus-wide: `and a $7,750 pot` / `plus an $8,500 pot` appears
+# 112 times against 36 for `(including an $8,200 pot)`. Only the second form means the pot is
+# INSIDE the stated figure and has to be subtracted before the calls can be checked; the first
+# means the figure is the round money and the pot sits beside it, so nothing is subtracted and
+# the round is perfectly checkable. `_POT_VAGUE` was catching the separate form and sending
+# all 112 to n/a with a note saying the figure was unreadable -- it was readable, just not
+# inside the total. Two shards reported the same thing from the other side: they kept the pot
+# out so that G7 would reconcile, and said the money was then uncaptured.
+_POT_SEPARATE = re.compile(r"(?:and|plus)\s+(?:an?\s+)?\$[\d,]+K?\s*pot", re.I)
 _POT_VAGUE = re.compile(r"\$[\d,]+K?\s*(?:pot\b|[Jj]ackpot\b)|\bpot\b", re.I)
 
 
 def jackpot_pot(prose):
-    """The stated pot a won Jackpot paid, or None. `False` means one exists unreadably."""
+    """What to SUBTRACT from a won Jackpot round's stated total.
+
+    A figure when the pot is stated as INSIDE the total (`including an $8,200 pot`).
+    **0** when a pot is stated but OUTSIDE it (`and a $7,750 pot`) -- readable, nothing to
+    subtract, round checkable. `False` when a pot is mentioned unreadably, which is the only
+    case that should cost the round its money check. `None` when there is no pot at all.
+    """
     m = _POT.search(prose or "")
     if m:
         return _num(m.group(1).replace("K", "000") if m.group(1).upper().endswith("K")
                     else m.group(1))
+    # 0, not False: the pot exists and is READABLE but sits OUTSIDE the stated figure, so
+    # nothing is subtracted and the round stays checkable.
+    if _POT_SEPARATE.search(prose or ""):
+        return 0
     return False if _POT_VAGUE.search(prose or "") else None
 
 

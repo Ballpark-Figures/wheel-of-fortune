@@ -689,6 +689,7 @@ $3,800`, `she banks $4,700`. **Record those figures**, on the round:
 | `at_risk` | round money that existed and was **FORFEITED** because somebody else solved, e.g. `($16,850 at risk)`. Not money anyone kept |
 | `checkpoint` | a **PARTIAL** running total quoted mid-round — `Current Bank: $2,300` — covering only the calls SO FAR, whatever happened afterwards |
 | `round` | any other round figure the recap states and none of the above fits |
+| `jackpot_pot` | a WON Jackpot pot the recap states SEPARATELY from the solve figure — real money the player kept, which used to be dropped. Not for an `UNCLAIMED`/`STOPPED AT` pot, which has no owner |
 
 **`checkpoint` EXISTS BECAUSE `at_risk` WAS SELF-CONTRADICTORY FOR ONE REAL CASE, and two
 agents hit it independently.** `Current Bank: $2,300` is quoted as a player boards the Express
@@ -734,7 +735,23 @@ and report a defect that is not one:
 
 - **A counterfactual** — "could've had $11,250 *had she hopped on*". Nobody held it.
 - **A pot, not a player's money** — `UNCLAIMED JACKPOT: $9,550`, `JACKPOT STOPPED AT:
-  $10,900`. It has no owner, and a Jackpot a player DID win is already their `solve`.
+  $10,900`. An unclaimed pot has no owner, so it never goes in `stated_totals`.
+- **A WON pot is SEPARATE from the solve figure about three times in four, and the recapper's
+  wording says which.** This bullet used to read *"a Jackpot a player DID win is already their
+  `solve`"*, which two shards contradicted with standings arithmetic — and counting the
+  notations corpus-wide settles it:
+
+  | wording | n | what it means |
+  |---|---|---|
+  | `and a $7,750 pot`, `plus an $8,500 pot` | **112** | the pot is **NOT** in the figure |
+  | `for $9,350 (including an $8,200 pot)` | 36 | the pot **IS** in the figure |
+
+  So: when the pot is stated SEPARATELY, put the SOLVE figure in `stated_totals` as the round
+  money and record the pot as its own entry with `kind: "jackpot_pot"` — it is real money the
+  player kept and leaving it out loses it. When the wording says *including*, the figure already
+  contains it and a second entry would double-count. **Both shards that hit this kept the pot
+  out entirely so that G7 would still reconcile, and said so — the right instinct, but the money
+  was then uncaptured.**
 
 Put either in the round `note`; both are worth having, neither is a round total. (Agents
 filed these under `round` with a `null` player and flagged them for a ruling — this is it.)
