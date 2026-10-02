@@ -71,6 +71,24 @@ RESOLVED = {
     "gift tag value": (
         "2026-09-30: $1,000 worth + count x $500. Summary table said UNSETTLED for a day "
         "after the section settled it. Deliberately still NOT priced -- see _WEDGE_CASH."),
+    "wild card value": (
+        "2026-10-02: the landing pays $0 before S30 and $500/letter from S30, PUBLISHED -- the "
+        "card moved to the green $500 next to top dollar in Season 30 and began paying $500 a "
+        "consonant then. The code's old boundary of 33 was set where our SAMPLE first showed "
+        "$500, not where the mechanic changed. The extra consonant pays the space you are "
+        "standing on when you spend it, settled separately."),
+    "mystery wedge value": (
+        "2026-10-02: $500/letter before S22 and $1,000 from S22, STATED BY THE RECAPPER in the "
+        "S22 premiere, ep62665 -- 'the Mystery Wedges increased from $500 to $1,000'. That also "
+        "resolves the '$500 at S20' long filed as unexplained: it is simply the pre-S22 value. "
+        "A FLIP is separate and still open -- see TODO.md; three early-era observations have it "
+        "paying a PRIZE rather than $10,000."),
+    "jackpot": (
+        "2026-10-02: $0/letter before S24 and $500 from S24, PUBLISHED -- the wedge arrived in "
+        "1996 where a letter 'received nothing, not even on a winning solve'. The code gated at "
+        "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
+        "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
+        "S30, so a JACKPOT tag at S31+ is an extraction error."),
     "house minimum / floor": (
         "THREE separate questions, all three adjudicated. (1) The speed-up RATE floor, "
         "2026-09-28: the `$2,000 S29-S34` figure is WITHDRAWN -- $2,000 occurs nowhere in "
@@ -78,7 +96,11 @@ RESOLVED = {
         "the floor WAS applied -- EXTRACTION_SPEC, settled at n=5 after being wrong twice in "
         "opposite directions, and the claims in this cluster are what settled it. (3) The "
         "floor applies to CASH solves and not to a prize solve. What remains unknown is only "
-        "WHY the recapper calls an applied floor 'unnecessary', and no gate depends on it."),
+        "WHY the recapper calls an applied floor 'unnecessary', and no gate depends on it. "
+        "(4) ADDED 2026-10-02: the TEAM doubling applies from S23 only, not in every era -- "
+        "`$2,000` appears 165 times in the corpus and never before S23, `$500` 132 times and "
+        "never after S22, and two shards found two-person teams paid the plain era floor at "
+        "S14 and S16."),
 }
 
 
