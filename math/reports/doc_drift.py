@@ -73,10 +73,17 @@ def main():
     print("wedges the CODE prices, against what the DOCS say about them\n")
     for key, spec_tuple in sorted(V._WEDGE_CASH.items()):
         amount, mode, since = spec_tuple[0], spec_tuple[1], spec_tuple[2]
+        # A `plate` row's amount is the pair (worth, space), so BOTH numbers have to appear
+        # in the docs row -- a row naming only one of them is describing half the rule. This
+        # report RAISED rather than reporting when the gift tag was wired, because it formatted
+        # the amount with %d; an exception in a check is itself a finding, which is why
+        # check.py keeps going and prints it.
+        nums = list(amount) if isinstance(amount, tuple) else [amount]
         names = ALIASES.get(key, (key,))
         rows = _rows(rules, names)
-        print("%-11s code: $%s %s%s   (%d doc row(s))"
-              % (key, amount, mode, " from S%s" % since if since else "", len(rows)))
+        print("%-11s code: %s %s%s   (%d doc row(s))"
+              % (key, " + ".join("$%s" % v for v in nums), mode,
+                 " from S%s" % since if since else "", len(rows)))
         if not rows:
             print("     NO DOC ROW -- the pipeline prices a wedge the tables never mention")
             findings += 1
@@ -91,17 +98,17 @@ def main():
             # season, not money -- and reported seven findings out of nine that were noise. A
             # tripwire with that ratio gets ignored, which is the only way it can fail.
             claims_value = "$" in line
-            has_num = (not claims_value) or (amount == 0)
-            if claims_value and amount:
-                has_num = (("%d" % amount) in line.replace(",", "")
-                           or "{:,}".format(amount) in line)
+            bare = line.replace(",", "")
+            missing = [v for v in nums
+                       if v and ("%d" % v) not in bare and "{:,}".format(v) not in line]
+            has_num = (not claims_value) or not missing
             doubt = [w for w in UNSURE if w in low]
             # A struck-through or explicitly REFUTED cell is a CORRECTED row, not a drifting
             # one -- that is what a good correction looks like and it must not be flagged.
             corrected = "refuted" in low or "~~" in line
             if not has_num:
-                print("     RULES.md:%d  does NOT contain $%s -- %s"
-                      % (ln, amount, line.strip()[:96]))
+                print("     RULES.md:%d  does NOT contain %s -- %s"
+                      % (ln, " and ".join("$%s" % v for v in missing), line.strip()[:92]))
                 findings += 1
             if doubt and not corrected:
                 print("     RULES.md:%d  says %s for a wedge the code PRICES -- %s"

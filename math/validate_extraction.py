@@ -676,7 +676,32 @@ _WEDGE_CASH = {
     # derives exactly $0 at S25, S28 (twice) and S29, four observations with no exception,
     # against $500 at S33 onward. The fourth element is that earlier-era value.
     "WC":            (500,  "per_letter", 33, 0),
-    # GIFT TAG is DELIBERATELY ABSENT. It was joined as flat $1,000 on two S19/S23 rounds,
+    # GIFT TAG: $1,000 of tag worth + `count` x a $500 space, FROM S30. Joined 2026-10-02.
+    #
+    # THE MECHANIC IS PUBLISHED AND IT SETTLES BOTH THE VALUE AND THE ERA. The tag is always
+    # worth $1,000 -- unlike the prize wedge, whose value fluctuates -- and **it began awarding
+    # $500 PER LETTER in September 2012**, which is the start of S30. So the shape was never a
+    # guess; it is the plate-on-a-space grammar, with a boundary we had not looked for.
+    #
+    # The corpus agrees on every discriminating observation at S30+: count 2 gives $2,000
+    # twelve times and count 3 gives $2,500 ten times, which is $1,000 + $500n exactly.
+    #
+    # PRE-S30 IS DELIBERATELY NOT PRICED, and that is the published rule rather than a gap in
+    # our evidence: before 2012 there is no per-letter cash at all, and the $1,000 is a
+    # CERTIFICATE. Whether a certificate folds into the round's stated figure is the separate,
+    # still-open prize-folding question, and the pre-S30 residuals split exactly as that
+    # predicts -- $0 three times and $1,000 three times. Pricing them would be answering the
+    # folding question by assertion, so `since=30` with no earlier value leaves them n/a.
+    #
+    # The 18-of-51 that the shape does not explain were read before joining, as TODO.md
+    # required. They are not counter-examples to the value: the three $3,500-over-three cases
+    # and the $7,000 and $5,000 residuals are rounds with a SECOND unpriced call -- a trip or
+    # prize wedge alongside the tag -- so the residual is two payments pooled, which is the
+    # contamination this table's own guards are for. None of them is a count-2 or count-3
+    # round at S30+ that contradicts $1,000 + $500n.
+    "GIFT TAG":       ((1000, 500), "plate", 30),
+    # The note that USED to sit here, kept because its reasoning is the reason the value took
+    # so long: GIFT TAG was DELIBERATELY ABSENT. It was joined as flat $1,000 on two S19/S23 rounds,
     # both single-occurrence -- which cannot tell flat from per-letter at all. Five agents
     # then filed contradictions, and adjudicating them leaves the value unsettled:
     #   * four independent MULTI-occurrence cases give exactly $1,000/letter
@@ -827,9 +852,17 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
         if before is None or season is None:
             return None, False
         amount = before
+    n = count if isinstance(count, int) and count > 0 else 1
     if mode == "per_letter":
-        n = count if isinstance(count, int) and count > 0 else 1
         return amount * n, True
+    # PLATE: a fixed WORTH plus the space it sits on, times the letter count. `amount` is
+    # the pair `(worth, space)`. This is the third shape a wedge can take and the table had
+    # no way to say it, which is why the gift tag sat unpriced for days after its value was
+    # settled -- see the GIFT TAG row. The 1/2-car plate and the named `$10K` are the same
+    # shape and can use this mode when their numbers are firm enough to join.
+    if mode == "plate":
+        worth, space = amount
+        return worth + space * n, True
     return amount, True
 
 

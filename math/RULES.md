@@ -419,7 +419,7 @@ the recapper writes the wedge instead. The spin still landed on something, so th
 | **Mystery Wedge** | face **$1,000 PER LETTER**; a flip gives **$10,000 or BANKRUPT** | 4 + 2 | **SETTLED for the modern era** by the published rule plus two independent checks: a structured `N x2 value=2000` call, and an S43 prose close `S×3 (MW … DECLINES → $3,000)`. The S43 "pays nothing" cells are refuted by that same-season close. **$500 at S20 and the S20 prize flip stay unexplained**, both outside the S34+ window. |
 | **Free Play** | **$500 per CONSONANT, $0 per vowel**; a miss does not lose the turn | 4 discriminating | **SETTLED 2026-09-28** — see below |
 | **½-car plate** | sits on a **$500** space | 2 | thin — two shortfalls, one over a single H and one over two S's |
-| **Gift tag** | **$1,000 of tag worth + `count` × a $500 space** | 8 discriminating + 18 exact closes | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row said UNSETTLED for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one of them re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
+| **Gift tag** | **$1,000 of tag worth + `count` × a $500 space, FROM S30** — PUBLISHED, and WIRED 2026-10-02 (`plate` mode) | published + 22 discriminating | **SETTLED 2026-09-30 — see "GIFT TAG = $1,000 of tag worth + count x a $500 space" below.** This row read as still-open for a day after the section below settled it, and that cost **27 episodes of claims across many shards**, every one re-deriving the same answer, because an extraction agent reads this TABLE and not a section 160 lines down. Both candidates the old row named ($1,000 flat, $1,000 per letter) give $1,000 at count 1 and leave those rounds exactly $500 short; three-letter tags closing at $2,500 refute flat outright. |
 | **Jackpot** | **$500 per letter**; landing also adds $500 to the pot | 2 + 2 | **SETTLED** by the published rule ($500/consonant, pot starts at $5,000, each spin's value added) plus two clean structured calls at $500. The $0 at S14 predates the mechanic's 1996 start. The pot's running total stays unknowable from the recaps. |
 | **Top Dollar** | **the era's highest ordinary cash space** — not a special payout | 1 | **RESOLVED AS A CATEGORY ERROR (2026-09-27).** TD is not a mechanic; it is the biggest cash value on the wheel that round, which is why recaps write `two TD C's`, `a TD N`, `usually a good idea to use the WC on top dollar`. It sat UNSETTLED because this table filed it as a wedge needing its own payout rule. Its value comes from the cash-space table, and it varies by ROUND as well as era — which is why agents got $3,500 at S40 R2-3 and $4,000 at S42 R2 and neither was wrong. |
 | **DOUBLE PLAY** | **DOUBLES the spin it is spent on** | 115 rounds | **RESOLVED, and S13 ONLY (2026-09-27).** All 115 DP rounds in the corpus are S13, none anywhere else, so it is far outside the S34+ window. Won by calling a letter on a **red/blue** space, then spent to double a later spin: `used DP right away…$300 x 2`, `used DP…$600 x 2 and one N`. The agent's `$400 doubled across two letters` fits. |
@@ -580,6 +580,52 @@ grammar, which is the thing to reach for first when a new wedge will not price.
 **Consequence for the money path:** `wedge_cash` has no `SL` row, so a SAME LETTER round is
 short by exactly $1,000 and G7 fails it. Three shards reported precisely that signature
 (two rounds off by -$1,000 each in one shard alone). The row can now be written.
+
+### THE GIFT TAG MECHANIC IS PUBLISHED, AND IT HAS AN ERA BOUNDARY WE NEVER LOOKED FOR
+(2026-10-02 — WIRED)
+
+**We spent days deriving this from residuals and one search settles it.** The published
+mechanic: the Gift Tag is **always worth $1,000** — unlike the prize wedge, whose value
+fluctuates — and **it began awarding $500 PER LETTER in September 2012**, which is the start of
+**S30**. It is removed from the wheel after Round 3 if unclaimed, so a tag in Round 4+ is an
+extraction error.
+
+So the shape was never a guess, it is the plate-on-a-space grammar, and the thing we were
+missing was not the value but the BOUNDARY:
+
+| era | the tag pays | status |
+|---|---|---|
+| **S29 and earlier** | the **$1,000 certificate** and **NO per-letter cash** | **deliberately NOT priced** — see below |
+| **S30 onward** | **$1,000 + `count` × $500** | **WIRED** as `("GIFT TAG": ((1000, 500), "plate", 30))` |
+
+**Why pre-S30 stays unpriced, and it is the published rule rather than thin evidence.** Before
+2012 there is no per-letter cash at all and the $1,000 is a CERTIFICATE. Whether a certificate
+folds into the round's stated figure is the separate, still-open prize-folding question — and
+the pre-S30 residuals split exactly as that predicts: **$0 three times and $1,000 three times**.
+Pricing them either way would be answering the folding question by assertion.
+
+**MEASURED AFTER WIRING, on the 300-episode S34+ run.** The honest figure is the one for rounds
+where the tag is the ONLY wedge, because a round holding a trip or a Mystery Wedge as well fails
+for reasons that are not the tag's:
+
+| | |
+|---|---|
+| S30+ figures on **tag-ONLY** rounds | **53 close, 12 do not — 82% pass**, against 87% for G7 corpus-wide |
+| G7 rounds examined | 1,025 → **1,055** (+30 unblocked) |
+| G7 rounds passing | 911 → **926** (+15) |
+| figures failing on rounds that ALSO hold another wedge | 36, **not attributable to the tag** |
+
+**The +15 pass / +15 fail split on the newly-unblocked rounds is not a quality loss, and
+checking that was the point.** Those 15 failures are Mystery Wedge flips at −$10,000 (six) and
+trip worths between −$6,000 and −$8,000 — rounds that were ALREADY unreconcilable and whose
+other defect the tag block had been MASKING as `n/a`. Making them visible is the improvement.
+
+**WHAT STILL VARIES, and it is the worth rather than the rate.** Eight of the twelve tag-only
+failures are exactly **±$1,000** — four short and four over — which is the $1,000 certificate
+folding into the stated figure in some rounds and not others. The **$500 per letter is solid**;
+the worth is the open part, and it is the prize-folding question wearing a different hat. Do not
+"fix" it by dropping the worth: 53 of the 65 figures close WITH it, so removing it would be
+wrong far more often than right.
 
 ### GIFT TAG = $1,000 of tag worth + count x a $500 space — DISCRIMINATED (2026-09-30)
 
@@ -1175,7 +1221,7 @@ loss is plumbing rather than ignorance:
 | **Free Spin** | 34 | **$0 — it is a token** | settled; 34 rounds voided for a wedge we know pays nothing |
 | **Mystery Wedge** | 31 | $1,000/letter | settled above |
 | **Wild Card** | 23 | $500/letter landing | thin (7 cells, S43) |
-| **Gift tag** | 21 | **$1,000 worth + `count` × $500 — SETTLED 2026-09-30, but still NOT PRICED** | the value is settled; the *join* is not, because this table has no `worth + count × space` mode and tag rounds number ~5,382. So these 21 rounds stay blocked by PLUMBING now, not by ignorance — which is the distinction this whole table is about |
+| **Gift tag** | 21 | **$1,000 worth + `count` × $500 from S30 — SETTLED and now JOINED (2026-10-02)** | these 21 rounds are UNBLOCKED. The `plate` mode was added for exactly this shape, and the same mode is available to the ½-car plate and the named `$10K` when their numbers are firm enough. Pre-S30 stays unpriced by the published rule: no per-letter cash existed before Sept 2012 |
 | **Jackpot** | 14 | $500/letter | settled above |
 | **SURPRISE** | 14 | **$0 per letter** | **settled** — it awards a PRIZE revealed at the solve, not per-letter cash ("IDed WAYNE GRETZKY for $2,150, the pool table, and the SURPRISE of a luxury trip worth $6,338"), and it is priced $0 in `_WEDGE_CASH`. An S10-S15 mechanic: 721 of its 770 mentions are in those six seasons and nearly every later one is the WORD in a puzzle answer, so a modern round tagged SURPRISE is an extraction error. The prize's WORTH may still fold into the round figure, which is the separate prize-folding question |
 | **Free Play** | 14 | conflicted | see below |
