@@ -1068,7 +1068,22 @@ def house_floor(season, prose=None, team=False):
     # `the team minimum` states no figure, so the era table has to supply it -- times the
     # team size, since the floor is per contestant. Three of the five settled cases print
     # no figure at all, which is exactly why this branch is needed.
-    if team or (prose and _TEAM_MIN.search(prose)):
+    # THE TEAM MULTIPLIER APPLIES FROM S23 ONLY, which is where the era base becomes $1,000.
+    # It used to apply in every era, and two shards caught that independently: a two-person
+    # team at S14 was paid exactly "the $500 minimum" and another at S16 the same, each with
+    # standings rising by exactly the ERA floor rather than twice it, while a second S16 team
+    # round paid $650 and was never lifted to $1,000 at all.
+    #
+    # The corpus settles the boundary on its own terms. Counting every floor figure the
+    # recapper STATES: `$2,000` appears 165 times and NEVER before S23, and `$500` appears 132
+    # times and never after S22. A clean break, landing exactly on the era boundary already in
+    # `_FLOOR_ERAS` -- so the doubling arrived with the $1,000 base rather than being a
+    # separate rule, and the modern $2,000 team floor is that base times two.
+    #
+    # RESIDUAL, and it is small: six stated `$1,000` floors sit at S20 and S22, which could be
+    # a doubled $500 team floor in the old era or an early use of the modern figure. They are
+    # unaffected here, because a STATED figure is returned above and never reaches this branch.
+    if (team or (prose and _TEAM_MIN.search(prose))) and season >= 23:
         return base * _TEAM_SIZE
     return base
 

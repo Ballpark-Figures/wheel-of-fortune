@@ -1017,7 +1017,29 @@ $1,000 from S23, and the corpus's own named figures switch at exactly S23 — th
 mention is S22 and the first $1,000 mentions are S20/S22 stragglers then S23 proper. Two
 sources that could disagree and do not.
 
-#### `$2,000` IS THE TEAM FLOOR — $1,000 PER CONTESTANT **[SPEC, settled 2026-09-29]**
+#### `$2,000` IS THE TEAM FLOOR — $1,000 PER CONTESTANT, **FROM S23 ONLY** **[SPEC, settled 2026-09-29; era-bounded 2026-10-02]**
+
+**THE DOUBLING IS NOT UNIVERSAL, and the code applied it in every era until 2026-10-02.** Two
+shards caught it independently in the pre-S23 window: a two-person team at **S14** was paid
+exactly *"the $500 minimum"*, and another at **S16** the same, each with standings rising by the
+ERA floor rather than twice it — and a second S16 team round was paid $650 and never lifted to
+$1,000 at all.
+
+**The corpus settles the boundary on its own terms.** Counting every floor figure the recapper
+STATES across all 6,394 episodes: **`$2,000` appears 165 times and NEVER before S23**, while
+**`$500` appears 132 times and never after S22**. A clean break, landing exactly on the era
+boundary already in `_FLOOR_ERAS` — so the doubling arrived *with* the $1,000 base rather than
+being a separate rule, and the modern team floor is simply that base times two.
+
+Team weeks themselves are NOT era-limited: the standings-name detector finds 11 to 35 of them
+in every season from S10 to S43, so the absence of `$2,000` before S23 is about the FLOOR and
+not about the format.
+
+**Residual, and it is small:** six stated `$1,000` floors sit at S20 and S22, which could be a
+doubled $500 team floor in the old era or an early use of the modern figure. They are unaffected
+by the gate, because a STATED figure is always preferred over the era lookup.
+
+
 
 **The hypothesis below was right, and the recapper names the mechanic outright:** ep 31740
 reads *"N&A then decide to take the **team minimum**"*. Five independent cases in one
