@@ -558,7 +558,7 @@ On the CALL that landed on the wedge:
 |---|---|
 | `"declined"` | kept the face value — the common case, and what an unmarked MW hit used to be assumed to be |
 | `"won"` | flipped and the reverse was the prize |
-| `"lost"` | flipped and the reverse was BANKRUPT — the call's `outcome` is then `bankrupt`, and `flip` says WHY |
+| `"lost"` | flipped and the reverse was BANKRUPT. **The lettered call KEEPS `outcome: "hit"` and a SEPARATE `bankrupt` entry follows it**, per RULE 1's two-entry ruling — which this row used to contradict, as two shards pointed out. `flip: "lost"` goes on the LETTERED call, the one that landed on the wedge. Merging them would delete a hit that the final board shows lit |
 | `null` | the prose does not say. **Use this freely; it is the honest answer and it is not a defect.** |
 
 **WHAT A WON FLIP PAYS IS ERA-DEPENDENT, so do NOT fill in a figure.** Published: the Mystery
@@ -567,38 +567,83 @@ compact car such as a Chevrolet Aveo, or $10,000 in credit to a merchant"*; from
 — the start of S23 — *"it has almost always been"* **$10,000 cash**. So before S23 a won flip is
 a PRIZE, not cash, and three shard observations bear that out: a $14,070 Honda Civic DX at S20,
 a $10,000 amazon.com spree at S21, and a $13,210 Toyota Yaris at S24 — the last one inside the
-"almost always" exception. Record the prize in `prize_item`/`prize_figure` as you would any
-other, and let analysis join the era.
+"almost always" exception.
 
-### `category_bonus` — the SECOND question some categories carry
+**RECORD THE PRIZE ON THE ROUND, as `prize_item` and `prize_figure`** (`prize_figure: null`
+when the page states no worth).
 
-A handful of categories ask a FOLLOW-UP question after the puzzle is solved, worth a fixed
-amount: `QUOTATION` (name the source), `WHO SAID IT?` (name the speaker), `WHERE ARE WE?`
-(name the place), `CLUE` (name what the puzzle points to), and also `PUZZLER`, `SLOGAN`,
-`FILL IN THE NUMBER`, `NEXT LINE PLEASE`. Six shards found it on 2026-10-02 and there was
-nowhere to put it, so it was being recorded in free-text notes or dropped.
+**That instruction was WRONG as first written and FIVE of six shards caught it.** It said to use
+`prize_item`/`prize_figure` "as you would any other" — and those fields existed ONLY on the
+bonus-round schema, so there was nowhere on a wheel round to put them. Shards variously put
+them on the call, on the round, or in a free-text note and flagged that they had invented the
+placement, which is exactly the right behaviour. **The ROUND is now the sanctioned home.**
 
-Record it on the ROUND:
+**And it is not only for flips.** The same hole affects every prize wedge, gift tag and ½-car
+plate, whose stated worths are routinely REQUIRED to reconcile a `lost`, `at_risk` or `solve`
+figure — one shard listed three such figures ($4,480, $10,999, $28,450) that cannot be checked
+without them. A worth you leave out is money the dataset cannot recover.
+
+### `category_bonus` — the SECOND question some rounds carry
+
+**REDESIGNED 2026-10-02 after two shards faulted the first version for four different reasons.**
+It was a single object `{player, amount, won}` on a round whose category was one of eight named
+ones, and the spec claimed the bonus always sits OUTSIDE the round's arithmetic. All of that was
+too narrow. What the pages actually show:
 
 ```json
-"category_bonus": {"player": "Maria", "amount": 500, "won": true}
+"category_bonus": {
+  "question": "name the year",
+  "folded_into_round_figure": false,
+  "attempts": [
+    {"player": "Eirik", "said": "1997", "won": false},
+    {"player": "Michele", "said": "1999", "won": false},
+    {"player": "Mark", "said": "1996", "won": true, "amount": 1000}
+  ]
+}
 ```
 
-- **`player` is whoever ANSWERED IT, which need NOT be the solver.** At S11 a solver *"had no
-  clue on the CAPRICORN SYMBOL"* and another contestant answered and took $500 — her standings
-  read exactly `$500` although she banked nothing on the wheel all game. Use `null` when the
-  recap does not say who.
-- **`won: false` with `amount: null` when it was attempted and missed** — *"was incorrect on
-  the bonus answer w/ Hollywood"*. That is a real observation and the negative controls are
-  what make the mechanic provable, so do not omit them.
-- **`amount` is TRANSCRIBED, never inferred from a standings delta.** Leave it `null` if the
-  recap states no figure. The observed series is $500 at S10-S11, $1,000 at S13, $2,000 at
-  S14 and $3,000 at S16-S23, but that is for ANALYSIS to join — not for you to fill in.
+- **`attempts` IS A LIST, because several contestants can try in turn.** Two instances, both at
+  three attempts: an S13 `CLUE` round where the solver and a second player missed the year and a
+  **third** player took it, and an S10 `CLUE` round where all three failed. The old single object
+  forced a choice between recording the winner and discarding two negative controls, or recording
+  a miss and discarding the payout.
+- **`amount` goes on the WINNING attempt only**, transcribed, `null` if unstated.
+- **IT IS NOT CATEGORY-BOUND.** An S10 round with category `PLACE` carries *"a $1K surprise
+  bonus question on what's the capital of that state…and she's right w/ Austin"*. The eight
+  categories in the old list are where it is COMMON, not where it is possible — so judge from
+  the prose, never from the category, and `question` records what was actually asked.
+- **`folded_into_round_figure` EXISTS BECAUSE THE OLD SPEC WAS WRONG.** It said *"every round
+  observed with one reconciles EXACTLY WITHOUT the bonus; it appears only in the standings"*.
+  An S16 episode refutes that in two rounds at once: calls of $2,500 against a stated
+  `"his total for that round was $5,500"` and $1,900 against `"for $3,900 in that round alone"`
+  — short by exactly $3,000 and $2,000 — with the standings confirming both stated figures and
+  the episode's other four closes exact. So set the flag TRUE when the round's own figure
+  already contains the bonus, and in that case **do** put the figure in `stated_totals` as
+  written; set it FALSE (the common case) when the bonus appears only in the standings, and keep
+  it out.
+- **THERE ARE THREE STATES, NOT TWO, AND THE THIRD IS THE COMMONEST.** Two shards independently
+  reported that the first version could not express it:
+  - **asked and won** — an attempt with `won: true`;
+  - **asked and missed** — an attempt with `won: false`. Only use this when the prose actually
+    narrates an attempt;
+  - **the category carries a bonus, the source says NOTHING, and the standings prove none was
+    paid.** Record `"category_bonus": {"asked": false}` with no `attempts`. Do NOT use
+    `won: false` for it — that asserts an attempt the page never states. This is the shape of
+    two of three bonus-category rounds in one shard, and the standings evidence is often sharp:
+    a round closing exactly with the solver's standings equal to the round figure proves no
+    bonus was paid.
+  The recapper naming the source HIMSELF — *"She recited … from The Wizard of Oz"* — is not a
+  contestant answering, so it is not an attempt either. And the recapper naming the source himself — *"She recited … from The
+  Wizard of Oz"* — is not a contestant answering, so it is not an attempt.
 
-**IT DOES NOT GO IN `stated_totals`, AND THIS IS THE PART THAT MATTERS.** Every round observed
-with one reconciles EXACTLY WITHOUT the bonus; it appears only in the standings. Folding it
-into the round's figures breaks a round that is otherwise correct, and several shards reported
-deliberately keeping it out for exactly that reason.
+**The value is an ERA SERIES and it is wider than first recorded**: $500 at S10-S11, **$1,000
+also seen at S10**, $1,000 at S13, $2,000 at S14, $3,000 at S16-S23. Transcribe; never infer
+from a standings delta.
+
+**THE `PUZZLER` IS A DIFFERENT THING AND DOES NOT BELONG HERE.** It is a whole second PUZZLE
+with its own category, answer and board — the task file's `known_answers` carries it — not a
+question with an answer. Record the Puzzler as its own round when the page gives it a heading,
+and use `category_bonus` only for a question asked about the round just solved.
 
 ### `stated_totals` — transcribe the recap's own arithmetic so it can check yours
 
