@@ -854,13 +854,27 @@ def _call_money(c, rate=None, season=None, prose=None):
                "solve"):
         return 0, True                       # these bank nothing on their own
     wedge = (c.get("wedge") or "").strip().upper()
-    # A vowel. Bought ones cost $250; a Speed-Up or FREE PLAY vowel is free (RULE 4).
+    # THE SPEED-UP TEST HAS TO COME BEFORE THE VOWEL BRANCHES, and it did not.
+    #
+    # RULE 4 says a Speed-Up vowel is FREE, and this function's own docstring said so three
+    # lines up -- but both vowel branches below charged -$250 unless the wedge was FREE PLAY,
+    # with no notion of the phase at all. So every vowel in a speed-up was billed, hit or
+    # miss, and the round failed G7 by exactly $250 per vowel. Found by an extraction shard on
+    # ep97712: a solve stated at $4,800 is three scoring consonants at the $1,600 final-spin
+    # rate, the player's A is a dud, and the validator computed $4,550.
+    #
+    # The condition is the SAME one the consonant branch already uses further down, which is
+    # the tell that this was an oversight rather than a decision: a rate exists for the round
+    # and this call is not explicitly in a wheel phase.
+    phase = (c.get("phase") or "").strip().lower().replace("-", "_")
+    in_speed_up = bool(rate) and phase != "wheel"
+    free_vowel = in_speed_up or "FREE PLAY" in wedge
     if out == "buy_vowel_hit":
-        return (0 if "FREE PLAY" in wedge else -250), True
+        return (0 if free_vowel else -250), True
     if out == "miss":
         L = str(c.get("letter") or "").upper()
         if L in "AEIOU" and not c.get("value"):
-            return (0 if "FREE PLAY" in wedge else -250), True
+            return (0 if free_vowel else -250), True
         return 0, True                       # a consonant miss costs nothing
     if out is None or out not in OUTCOMES:
         # A malformed call must not price silently. Every branch above handles a KNOWN
@@ -877,7 +891,6 @@ def _call_money(c, rate=None, season=None, prose=None):
     # made G7 fail rounds that reconcile perfectly by hand. A call marked `phase: "wheel"`
     # is therefore treated as unpriced; absent `phase` the old behaviour stands, which
     # keeps every pure speed-up byte-identical.
-    phase = (c.get("phase") or "").strip().lower().replace("-", "_")
     rate_here = None if phase == "wheel" else rate
     if v is None and rate_here and str(c.get("letter") or "").upper() not in "AEIOU":
         return rate_here * (n if isinstance(n, int) and n > 0 else 1), True

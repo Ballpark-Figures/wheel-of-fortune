@@ -72,9 +72,13 @@ RESOLVED = {
         "2026-09-30: $1,000 worth + count x $500. Summary table said UNSETTLED for a day "
         "after the section settled it. Deliberately still NOT priced -- see _WEDGE_CASH."),
     "house minimum / floor": (
-        "the SPEED-UP RATE part, 2026-09-28: the `$2,000 S29-S34` figure is WITHDRAWN; "
-        "$2,000 occurs nowhere in that window and $1,500 is modal. The 'unnecessary house "
-        "minimum' READING is a separate question and is NOT resolved."),
+        "THREE separate questions, all three adjudicated. (1) The speed-up RATE floor, "
+        "2026-09-28: the `$2,000 S29-S34` figure is WITHDRAWN -- $2,000 occurs nowhere in "
+        "that window, $1,500 is modal. (2) 'unnecessary house minimum' marks a round where "
+        "the floor WAS applied -- EXTRACTION_SPEC, settled at n=5 after being wrong twice in "
+        "opposite directions, and the claims in this cluster are what settled it. (3) The "
+        "floor applies to CASH solves and not to a prize solve. What remains unknown is only "
+        "WHY the recapper calls an applied floor 'unnecessary', and no gate depends on it."),
 }
 
 
