@@ -928,9 +928,42 @@ _TRAILING_FILLER = re.compile(
 
 
 def strip_trailing_filler(body):
-    """A round's prose with any appended nostalgia puzzle removed."""
-    m = _TRAILING_FILLER.search(body or "")
-    return body[:m.start()] if m else body
+    """A round's prose with any appended nostalgia or home-viewer puzzle removed.
+
+    TWO CUTS, and the second one needs no sponsor vocabulary at all.
+
+    The keyword list above enumerates home-viewer puzzle names, and its own comment explains
+    why it cannot generalise to `<words> Puzzle`: `Prize Puzzle` and `Cashpot Puzzle` are real
+    rounds. Enumerating sponsors is the treadmill, and it duly missed a family -- `pogo Instant
+    Solve`, `Holland America Puzzle of the Night`, `LG Instant Solve`, `Chumba Casino Instant
+    Solve`, `Dot Com Puzzle of the Night` -- whose printed BOARDS were therefore attributed to
+    the round above, so that round's board set held two different puzzles.
+
+    The second cut uses `_category_header`: a line whose colon-tail is a CATEGORY WE KNOW means
+    a new PUZZLE starts there. That is exactly the right cut point for board extraction, and it
+    distinguishes precisely the thing a keyword list cannot -- a ledger line like
+    `DUDS BEFORE SPEED-UP: T (Nicole), L (Ellen), N (Jeff)` has a tail that is not a category,
+    so it is left alone and the round keeps its dud list and standings.
+
+    A body never contains its OWN header (`split_rounds` consumes it), and any header the
+    splitter recognised became a boundary. So a category-tailed line INSIDE a body is a
+    home-viewer puzzle, an archival puzzle, or a round the splitter missed -- and in all three
+    cases the boards after it are not this round's.
+    """
+    body = body or ""
+    cut = len(body)
+    m = _TRAILING_FILLER.search(body)
+    if m:
+        cut = m.start()
+    pos = 0
+    for line in body.split("\n"):
+        if pos >= cut:
+            break
+        if _category_header(line.strip()):
+            cut = pos
+            break
+        pos += len(line) + 1
+    return body[:cut]
 
 
 def answer_candidates(body, boards, max_join=3):
