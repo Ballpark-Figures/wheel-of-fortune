@@ -885,6 +885,27 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
         # Using this rule needs the flip outcome per CALL, which is a spec change asking
         # agents to emit it -- not a pricing change in this function.
         return None, False
+    # FREE SPIN IS TWO DIFFERENT THINGS AND THE TABLE CAN ONLY SAY ONE, so the later era is
+    # REFUSED rather than priced wrongly (2026-10-02).
+    #
+    # The ORIGINAL token (1974-2009) was its own wedge and the landing paid NOTHING for the
+    # letter: confirmed at S11, S14, S15 twice, S18 and S24 -- six observations, each a round
+    # closing to the dollar. The $0 row is right there and stays.
+    #
+    # From about S25 it is a PLATE ON A CASH SPACE, so a landing pays that space per letter AND
+    # hands over the token. Two shards found it stated outright -- `F for FS + $300` at S25 and
+    # `picks up that Free SPIN + $300 w/ the R` at S26 -- and RULES.md records the S42 BetMGM
+    # revival sitting "on $500 three spaces left". The SPACE therefore VARIES by era and by
+    # position, and two observations ($300, $500) with a seventeen-season gap cannot build a
+    # table. Pricing it at $0 understates every such landing by the space beneath it.
+    #
+    # So the honest answer is to refuse. It costs almost nothing: of the 21 S25+ Free Spin calls
+    # in the extracted data, EIGHTEEN carry a stated figure and are priced from the prose,
+    # never reaching here -- which is itself evidence for the plate reading, since there is a
+    # figure for the recapper to state. Only THREE calls lose their round's money check, against
+    # 115 pre-S25 calls that keep being priced correctly at $0.
+    if key == "FREE SPIN" and season is not None and season >= 25:
+        return None, False
     entry = _WEDGE_CASH[key]
     amount, mode, since = entry[0], entry[1], entry[2]
     before = entry[3] if len(entry) > 3 else None

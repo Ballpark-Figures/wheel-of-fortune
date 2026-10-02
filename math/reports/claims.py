@@ -89,6 +89,13 @@ RESOLVED = {
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
         "S30, so a JACKPOT tag at S31+ is an extraction error."),
+    "free play / free spin": (
+        "ADJUDICATED 2026-10-02, and they are two separate mechanics. FREE PLAY is priced by "
+        "LETTER KIND -- $500 a consonant, $0 a vowel, published and confirmed by six shards. "
+        "FREE SPIN is ERA-SPLIT: $0 per letter before S25, where the token is its own wedge "
+        "(confirmed at S11, S14, S15 twice, S18, S24), and REFUSED from S25, where it becomes "
+        "a PLATE on a cash space whose value varies -- $300 stated at S25 and S26, $500 at the "
+        "S42 revival. Refusing costs 3 calls: 18 of the 21 S25+ calls carry a stated figure."),
     "prize folding into a figure": (
         "ADJUDICATED 2026-10-02 and the answer is ERA-SPLIT. S21 ONWARD: the standings FOLD "
         "the prize's worth -- 87 of 88 decided transitions, 98.9%, safe to rely on. S10-S15: "
