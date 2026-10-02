@@ -386,7 +386,33 @@ extract the calls normally, and say in the round `note` that no word set was rec
 gates that need an answer will go n/a by themselves.
 
 
-#### THE FLOOR DOES NOT REACH A PRIZE PUZZLE SOLVE
+#### THE FLOOR DOES NOT REACH A SOLVE WHERE THE SOLVER TAKES A PRIZE — ANY PRIZE
+(generalised 2026-10-02; it used to say "a PRIZE PUZZLE solve")
+
+**The exception is about the PRIZE, not about the round's format.** Two shards filed it three
+times independently, each fully pinned by the standings: an S22 team solved a *Jackpot* Round
+with $0 of cash — their only call was on a Hawaii prize wedge — and were credited no floor at
+all; an S24 solver took $150 of cash plus a trip off a prize wedge in an *ordinary* round and
+the standings add exactly $150, leaving no room for an $850 top-up; and a third of the same
+shape. None of those is a Prize Puzzle, so the narrow wording could not account for them.
+
+**MEASURED over every round in the extracted corpus whose prose says a minimum applied —
+i.e. where the floor DEMONSTRABLY fired: the solver had taken a prize in 3 of 182 cases (2%).**
+179 of 182 floor-firing rounds have a prize-free solver. Together with the 13-of-16 Prize Puzzle
+figure already recorded, the rule is the general one.
+
+**The three exceptions are named rather than explained away** — ep491 (S29), ep96865 (S39) and
+ep1644 (S30), all Mystery Rounds, two of them involving a ½-car plate. Worth a read; not enough
+to move the rule.
+
+**What this does NOT say, and the distinction cost a wrong measurement before it was spotted:**
+"a prize somewhere in the round" is not the test — a prize in ANOTHER player's hands occurs in
+38 of those 191 rounds and does not stop the solver's floor. It is the SOLVER's own prize that
+suppresses it. Nor is a sub-floor solve by itself evidence: 80% of no-prize sub-floor solves
+show no floor either, because the floor is not an automatic top-up — it fires only where the
+recap says so.
+
+
 
 A Prize Puzzle solver is paid their calls **plus the prize**, with NO $1,000 top-up. Confirmed
 against the standings on **13 of 16** post-S23 cases, **0** the other way, and discriminated by

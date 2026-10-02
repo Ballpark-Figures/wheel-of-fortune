@@ -130,6 +130,16 @@ RESOLVED = {
         "$1,000 at S13, $2,000 at S14, $3,000 at S16-S23. It can be answered by someone OTHER "
         "than the solver. It sits OUTSIDE the round's call arithmetic, so it must never go in "
         "`stated_totals`. Record it in the new round-level `category_bonus` field."),
+    "floor vs a prize-taking solve": (
+        "ADJUDICATED and GENERALISED 2026-10-02: the floor does not reach a solve where THE "
+        "SOLVER takes ANY prize, not just a Prize Puzzle. Measured over every round whose prose "
+        "says a minimum applied -- i.e. where the floor demonstrably fired -- the solver had "
+        "taken a prize in 3 of 182 (2%). Two shards filed the general case three times, each "
+        "pinned by standings, in Jackpot and ordinary rounds. Note two things the measurement "
+        "had to be corrected for: a prize in ANOTHER player's hands does not suppress it (38 of "
+        "191), and a sub-floor solve is not evidence by itself, since 80% of no-prize sub-floor "
+        "solves show no floor either -- the floor is not automatic, it fires where the recap "
+        "says so."),
     "repeated vowel charge": (
         "ADJUDICATED and WIRED 2026-10-02: a repeated VOWEL still costs $250, a repeated "
         "CONSONANT costs nothing. Buying a vowel is a purchase and the contestant paid whether "
