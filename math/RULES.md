@@ -581,6 +581,34 @@ grammar, which is the thing to reach for first when a new wedge will not price.
 short by exactly $1,000 and G7 fails it. Three shards reported precisely that signature
 (two rounds off by -$1,000 each in one shard alone). The row can now be written.
 
+#### FIVE MORE CONFIRMATIONS, AND FOUR "NO RULE COVERS THIS" CLAIMS THAT WERE ARITHMETIC ORDER
+(2026-10-02)
+
+Checked against the per-season space table, every figure decomposes once the $1,000 is removed
+FIRST — which is exactly the step the claims skipped:
+
+| ep | S | figure | n | the shard's per-letter | minus $1,000, per letter | a real space? |
+|---|---|---|---|---|---|---|
+| 143625 | 41 | $11,000 | 4 | $2,750 | **$2,500** | yes |
+| 146723 | 41 | $2,950 | 3 | $983.33 | **$650** | yes |
+| 147884 | 41 | $3,100 | 3 | $1,033.33 | **$700** | yes |
+| 167443 | 41 | $2,500 | 3 | $833.33 | **$500** | yes |
+| 66066 | 38 | $5,000 | 5 | $1,000 | **$800** | yes |
+| **149263** | **41** | **$3,250** | **4** | — | **$562.50** | **NO — the one real anomaly** |
+
+So four claims filed as "no rule covers what a SAME LETTER bonus is worth" are the rule WORKING;
+their arithmetic divided by the count before subtracting the flat bonus, which is the single
+mistake this section exists to prevent. **ep149263 is the only genuine exception** and is left
+open rather than explained away: $3,250 over four G's in GALAXIES GADGETS GIZMOS, where the
+count is verifiably 4 and no reading lands on an S41 space.
+
+**THE REMAINING LIVE QUESTION IS NOTATION, NOT VALUE.** Whether a stated SL figure ALREADY
+contains the $1,000 varies: ep66066's *"the SL Bonus of five C's for $5K"* is a TOTAL that
+includes it, while ep31608's *"the SL bonus of three $700 B's"* states a PER-LETTER rate to
+which it must be added. `value_form` already carries exactly that distinction, so the money
+path needs the bonus added once per SL call whose form is per-letter and not at all when the
+form is total — which is implementable, and is what the unwritten `SL` row should do.
+
 ### THE GIFT TAG MECHANIC IS PUBLISHED, AND IT HAS AN ERA BOUNDARY WE NEVER LOOKED FOR
 (2026-10-02 — WIRED)
 

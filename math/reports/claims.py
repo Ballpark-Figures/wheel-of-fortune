@@ -52,6 +52,17 @@ SUBJECTS = [
     ("at_risk / RULE 2b derivation",    [("at_risk", "rule 2b", "value_derived")]),
     ("crossword word set",              [("crossword",)]),
     ("board vs answer",                 [("board",)]),
+    # BEFORE the generic `bonus round`, or the post-solve CATEGORY bonus lands there purely
+    # because its claims contain the word "bonus" -- which hid 20-odd already-addressed claims
+    # inside the second-biggest open cluster and made it look like the bonus ROUND was the
+    # problem. The tell was that the cluster's recurring terms were `category`, `puzzler`,
+    # `answer` and `solve`, none of which belong to a bonus round.
+    ("category/clue bonus answer",      [("bonus",), ("category", "clue", "puzzler",
+                                                      "bonus answer", "bonus question",
+                                                      "who said", "quotation", "slogan",
+                                                      "next line", "where are we",
+                                                      "fill in the")]),
+    ("SAME LETTER bonus",               [("bonus",), ("same letter", "sl bonus", " sl ")]),
     ("bonus round",                     [("bonus",)]),
 ]
 
@@ -90,6 +101,24 @@ RESOLVED = {
         "23 with NO earlier value, so a pre-boundary letter blocked its whole round rather than "
         "pricing at $0, which is what three shards measured at S15, S16 and S22. Defunct after "
         "S30, so a JACKPOT tag at S31+ is an extraction error."),
+    "SAME LETTER bonus": (
+        "ADJUDICATED 2026-10-02: the value is SETTLED at `count x the space + $1,000 FLAT`, and "
+        "FOUR of the claims filed as 'no rule covers this' are the rule WORKING -- their "
+        "arithmetic divided by the count BEFORE subtracting the flat bonus, which is the one "
+        "mistake the rule exists to prevent. Checked against the per-season space table, five "
+        "of six figures decompose exactly to a real space once $1,000 is removed first. "
+        "ep149263 is the single genuine exception, $3,250 over four G's, and is left open. The "
+        "live question is NOTATION, not value: whether a stated figure already contains the "
+        "$1,000 varies, and `value_form` already carries that distinction -- add the bonus once "
+        "per SL call whose form is per-letter, not at all when it is a total."),
+    "category/clue bonus answer": (
+        "ADJUDICATED 2026-10-02 and a FIELD ADDED. A handful of categories carry a SECOND "
+        "question asked after the solve -- QUOTATION, WHO SAID IT, WHERE ARE WE, CLUE, plus "
+        "PUZZLER, SLOGAN, FILL IN THE NUMBER, NEXT LINE PLEASE. The value is an ERA SERIES, "
+        "which is why it read for so long as 'an unnamed $3,000 bonus': $500 at S10-S11, "
+        "$1,000 at S13, $2,000 at S14, $3,000 at S16-S23. It can be answered by someone OTHER "
+        "than the solver. It sits OUTSIDE the round's call arithmetic, so it must never go in "
+        "`stated_totals`. Record it in the new round-level `category_bonus` field."),
     "repeated vowel charge": (
         "ADJUDICATED and WIRED 2026-10-02: a repeated VOWEL still costs $250, a repeated "
         "CONSONANT costs nothing. Buying a vowel is a purchase and the contestant paid whether "
