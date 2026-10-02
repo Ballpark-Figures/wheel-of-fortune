@@ -1,3 +1,29 @@
+## THE GIFT TAG VALUE IS SETTLED BUT NOT JOINED — AND THE JOIN IS THE USER'S CALL (2026-10-01)
+
+**Value: `$1,000` of tag worth + `count` × a `$500` space.** Established by a count-3
+discriminating case and a seven-case linear series, and independently confirmed since by the
+`wedge-cash` shape test over every run: it explains **33 of 51** observations, with eleven at
+EACH of counts 1, 2 and 3, against 17 for per-letter `$1,000` and 13 for flat.
+
+**It is still deliberately absent from `_WEDGE_CASH`, and that is a decision, not an oversight.**
+Three things stand in the way, and none of them is the value:
+
+1. **The table cannot express the shape.** Every row is `(amount, mode, season)` with `mode` in
+   `flat | per_letter`. This needs a third mode, `worth + count × space` — the same shape the
+   ½-car plate and the named `$10K` need, so the mode is worth adding once for all three rather
+   than three times.
+2. **It would move gate behaviour on roughly 5,382 tag mentions.** Every one currently reads
+   `unreconciled` and would start being priced. That is a large, one-way change to the money
+   figures, and the corpus has 21 rounds blocked on it in the sampled runs alone.
+3. **The 18 of 51 it does NOT explain need reading first.** Three of them are `$3,500` over
+   three letters, which fits a **$2,000** tag worth rather than $1,000 — so the WORTH may itself
+   vary, and fitting a second free parameter from 51 residuals is how an overfit becomes a rule.
+
+**So the queue item is: read those 18, then decide whether to add the mode.** Not "join it and
+see". What is already done is the measurement and the doc correction — the summary row said
+UNSETTLED for a day after the section settled it, which cost 27 episodes of claims across 17
+shards, every one re-deriving the same answer.
+
 ## A MYSTERY-WEDGE FLIP HAS NO FIELD, SO ITS MONEY CANNOT BE RECOVERED (2026-10-01)
 
 `EXTRACTION_SPEC.md` says only *"Mystery Wedge: $1,000 face, or a flip giving $10,000 or
