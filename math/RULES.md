@@ -1,3 +1,36 @@
+## `cov2`: THE S32 SAME LETTER BOUNDARY IS NOW BRACKETED FROM BOTH SIDES (2026-10-03)
+
+One shard's three episodes were selected on an earlier shard's insight — that only two of the
+three SL notations can ever discriminate the rule — and all three of its SAME LETTER rounds
+discriminated, in notation form 2 (a per-letter rate):
+
+| ep | S | the page writes | what closes | the competing reading |
+|---|---|---|---|---|
+| 126 | **32** | `the SL Bonus of four $3,500 P's` | $900 + 4 x $3,500 - $500 of vowels = $14,400, and the stated solve is **$15,400** | NO bonus gives $14,400 — short by exactly $1,000. Standings confirm: $5,650 + $15,400 = the printed $21,050 |
+| 430 | **29** | `the SL of three $500 W's` | $800 + $550 + 3 x $500 - $750 = the stated **$2,100** | the modern flat $1,000 gives $3,100 |
+| 1484 | **30** | `the SL of four $900 F's` | $500 + $500 + 4 x $900 - $250 = the stated **$4,350 lost**, and `BANKRUPT TRASH (excluding cardboard): $4,350` is a second oracle on the same figure | adding $1,000 gives $5,350 |
+
+**So the bonus exists at S32 and does not at S29 or S30, each pinned by an exact close.** The
+S32 case is also the first non-zero `sl_bonus` any extraction has produced.
+
+### ½-CAR PLATE: a COUNT-4 close separates per-letter from flat for the first time
+
+RULES.md calls that row **thin** — "two shortfalls, one over a single H and one over two
+S's". A count-1 or count-2 observation cannot separate `count x $500` from a flat payment.
+**ep430's Jackpot Round can:** $300 T + the plate − 3 x $250 of vowels = the stated $1,550
+forces **$2,000 over four letters**. A flat $1,000 worth gives $550, a flat $500 gives $50,
+and $0 per letter gives −$450, which is impossible. Confirmed again at count 1 in ep1484.
+
+### Two more where the COUNT is what does the work
+
+- **FREE PLAY = $500 per CONSONANT**, ep430 at **count 3**: $0 gives $19,400, a flat $500
+  gives $19,900, and 3 x $500 gives the stated $20,900. Count 3 separates flat from
+  per-letter, which a single consonant never can.
+- **The prize/trip wedge pays $500 per letter from S29**, ep1484 at **count 5**: $0 gives
+  $8,550 and flat $500 gives $8,850 against a stated $11,050. Filed as a confirmation and
+  NOT a claim, per the note that this row and the gift tag are 39% of all contradictions
+  ever filed.
+
 ## THE `cov1` TRIAL — DISCRIMINATING CLOSES, NOT JUST CONFIRMATIONS (2026-10-03)
 
 This trial asked each shard a question earlier trials did not: **did the round DISCRIMINATE the

@@ -153,7 +153,18 @@ RULES = [
          strict=r"1[/⁄]2\s*-?\s*[A-Z]{2,}|½\s*[A-Z]{2,}",
          wedges=("1/2 CAR", "HALF CAR")),
     Rule("same_letter", "SAME LETTER -- category from S28, flat $1,000 bonus from S32",
-         "prose", r"\bSAME LETTER\b|\bSL\b", strict=r"\bSL\b|\bSAME LETTER\b",
+         # STRICT TARGETS ONLY THE NOTATIONS THAT CAN DISCRIMINATE, which a shard worked out
+         # and which matters more than it sounds. Form 1 -- `the SL Bonus of five C's for
+         # $5K` -- states a TOTAL that already contains the bonus, so the arithmetic is
+         # byte-identical whether or not the rule exists and the round can NEVER confirm it.
+         # Only form 2 (`the SL bonus of three $700 B's`, a per-letter rate) and form 3
+         # (`for $1,800 + $1K`, the bonus stated beside the figure) can.
+         # MEASURED over S32+: 149 rounds use form 1, 84 use form 2 and 6 use form 3, with
+         # 71 fresh episodes carrying a discriminating one. A selector keyed on SAME LETTER
+         # generally would have spent a trial on rounds that cannot settle anything.
+         "prose", r"\bSAME LETTER\b|\bSL\b",
+         strict=r"\b(?:SL|SAME LETTER)\b[^.\n]{0,40}?\$[\d,]+K?\s+[A-Z]'s"
+                r"|\b(?:SL|SAME LETTER)\b[^.\n]{0,60}?\+\s*\$[\d,]+K?",
          boundaries=(28, 32), wedges=()),
     Rule("surprise", "SURPRISE awards a PRIZE, not per-letter cash",
          "prose", r"\bSURPRISE\b", strict=r"\bSURPRISE\b", wedges=("SURPRISE",)),
@@ -325,8 +336,10 @@ EXERCISE = {
     "prize_folding":      lambda er: _wheelish(er) and _priced_prize(er),
     "prize_wedge":        lambda er: _wheelish(er) and (
                                      bool(er.get("prizes")) or er.get("prize_figure")),
-    "same_letter":        lambda er: any(c.get("sl_bonus") is not None
-                                         for c in _calls(er)),
+    # THE KEY'S PRESENCE, not a non-None value. The spec now requires `sl_bonus: 0` on a
+    # pre-S32 SAME LETTER round precisely so this predicate can see it; testing for a
+    # truthy value would miss the entire no-bonus era again.
+    "same_letter":        lambda er: any("sl_bonus" in c for c in _calls(er)),
     "triple_sweep":       lambda er: len(er.get("puzzles") or []) >= 3,
     # READS `wild_card_pick`, NOT A CALL. A bonus round's `calls` is `[]` by schema, so the
     # previous predicate -- a token_used on a call -- could never fire. A shard measured it:
@@ -401,17 +414,34 @@ def _alt_flip_pays_face(er):
     return out
 
 
-def _alt_no_sl_bonus(er):
-    """The competing reading for SAME LETTER: there is no $1,000 bonus."""
+def _alt_sl_bonus(er):
+    """The competing reading for SAME LETTER, and it RUNS BOTH WAYS by era.
+
+    Post-S32 the rule says a $1,000 bonus applies, so the alternative REMOVES it. Pre-S32 the
+    rule says there is NO bonus, so the alternative is that one applied after all -- which
+    means ADDING $1,000, not stripping a field that is already absent.
+
+    The first version only stripped, which made the pre-S32 half of the rule structurally
+    untestable: on a round asserting `sl_bonus: 0` the strip is a no-op, the round closes
+    identically either way, and two exact discriminating closes at S29 and S30 scored nothing
+    while the table reported the rule UNTESTED. A shard diagnosed it from the source.
+    """
     out = dict(er)
-    out["calls"] = [{k: v for k, v in c.items() if k != "sl_bonus"}
-                    for c in er.get("calls") or []]
+    calls = []
+    for c in er.get("calls") or []:
+        if "sl_bonus" not in c:
+            calls.append(c)
+        elif V._num(c.get("sl_bonus")):
+            calls.append({k: v for k, v in c.items() if k != "sl_bonus"})
+        else:
+            calls.append(dict(c, sl_bonus=1000))      # pre-S32: suppose it HAD applied
+    out["calls"] = calls
     return out
 
 
 ALT_ROUND = {
     "mw_flip":     _alt_flip_pays_face,
-    "same_letter": _alt_no_sl_bonus,
+    "same_letter": _alt_sl_bonus,
 }
 
 

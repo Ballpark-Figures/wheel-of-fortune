@@ -1152,8 +1152,20 @@ are THREE notations and `value_form` can only see two of them:
 
 **The third form is the whole reason this is a field.** A letters-only total looks identical to
 a bonus-inclusive one, so nothing downstream can distinguish them from the numbers; only the
-`+ $1K` wording does, and three rounds in the corpus use it. Omit `sl_bonus` entirely on a
-pre-S32 round and on any round that is not SAME LETTER.
+`+ $1K` wording does, and three rounds in the corpus use it. **ON A PRE-S32 SAME LETTER ROUND, WRITE `sl_bonus: 0` — DO NOT OMIT IT.** Omit the field
+only on a round that is not SAME LETTER at all.
+
+**TWO INDEPENDENT REASONS, one from a shard and one from the machinery.** A shard pointed out
+that an omitted field is **indistinguishable from an extractor that never considered it**: a
+correct pre-S32 extraction and a negligent one were byte-identical, which is intolerable for
+a field this new. And the coverage report could not see the pre-S32 half of the rule AT ALL,
+because its carrier predicate looked for `sl_bonus` and its competing reading worked by
+STRIPPING it — on a round that omits the field, the first finds nothing and the second is a
+no-op. So two exact discriminating closes at S29 and S30 counted for nothing, and
+`same_letter` read UNTESTED while the evidence existed.
+
+A `0` says "I applied the S32 boundary and assert no bonus here", which is a claim that can
+be checked. An absence says nothing.
 
 **THAT LAST CLAUSE IS DOING REAL WORK, AND A SHARD PROVED IT.** An S33 BEFORE & AFTER round
 carries the aside *"(too bad this doesn't give her the SL Bonus)"* — a COUNTERFACTUAL about a
