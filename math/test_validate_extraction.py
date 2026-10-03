@@ -202,5 +202,39 @@ check_is("spending a token proves possession",
              {"player": "Ann", "letter": "F", "outcome": "hit", "token_used": "WC"}]})),
          {"ann": {"WC"}})
 
+# A CATEGORY BONUS FOLDED INTO THE ROUND FIGURE. These three exist because the only real
+# instance in the corpus is n/a for an unrelated reason (it is a `gapped` round), so the
+# fix would otherwise ship unverified -- and the negative controls are the point: a fix
+# that excuses a round unconditionally would pass the first check alone.
+def _folded(fold, attempt):
+    rnd = {"type": "wheel", "label": "Mystery Round", "known_answer": None,
+           "prose": "that's another $4,750 for her", "board_states": []}
+    er = {"label": "Mystery Round", "ordering": "exact",
+          "calls": [{"player": "Jodi", "letter": "T", "value": 1750,
+                     "value_form": "leading", "count": 1, "outcome": "hit",
+                     "penalty_waived": False},
+                    {"player": "Jodi", "letter": None, "value": None,
+                     "value_form": None, "count": 0, "outcome": "solve",
+                     "penalty_waived": False}],
+          "stated_totals": [{"player": "Jodi", "kind": "solve", "amount": 4750}],
+          "category_bonus": {"question": "where was the show set",
+                             "folded_into_round_figure": fold,
+                             "attempts": [attempt]}}
+    return _g7(rnd, er, [], season=22)
+
+_PAID = {"player": "Jodi", "said": "Iowa", "correct": True, "paid": True, "amount": 3000}
+check_is("a bonus folded into the figure reconciles", _folded(True, _PAID), True)
+check_is("the same round UNfolded still fails by the bonus",
+         _folded(False, _PAID), False)
+# Results written before the 2026-10-03 `won` -> `correct`/`paid` split must keep working,
+# or every existing run silently loses its bonuses.
+check_is("the legacy `won` key is still read",
+         _folded(True, {"player": "Jodi", "said": "Iowa", "won": True,
+                        "amount": 3000}), True)
+# An unpaid attempt contributes nothing, however the figure is flagged.
+check_is("a MISSED bonus is not subtracted",
+         _folded(True, {"player": "Jodi", "said": "Iowa", "correct": False,
+                        "paid": False, "amount": None}), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

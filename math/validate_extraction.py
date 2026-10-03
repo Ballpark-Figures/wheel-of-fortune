@@ -1363,6 +1363,38 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
     # and every shard that met one settled it by ARITHMETIC, which is the thing the agent
     # can do and a regex cannot. Adding a sixth wording row would have been the next patch
     # on a treadmill with no end.
+    # A CATEGORY BONUS FOLDED INTO THE ROUND FIGURE IS NOT LETTER MONEY EITHER.
+    #
+    # `category_bonus.folded_into_round_figure` is the agent's statement that the round's
+    # own stated figure ALREADY CONTAINS the bonus -- `that's another $4,750 for her` where
+    # $1,750 is calls and $3,000 is the bonus. Nothing read that field, so the figure was
+    # compared against the calls alone and failed by exactly the bonus. That failure is
+    # worse than a bare n/a: the residual is a round number, so `identity.py` classifies it
+    # as "wheel-payment shaped" and the round reads as a DROPPED CALL -- precisely the
+    # misattribution that report's own docstring warns about.
+    #
+    # Measured: 1 folded round in the corpus so far, already n/a for being gapped, so this
+    # is LATENT rather than live -- but it is 1 of 46 category bonuses, and the full run
+    # carries thousands of them.
+    #
+    # Subtracting it is also what CHECKS the amount, which is the better answer to a
+    # shard's request for an `amount_derived` field: with the bonus named, the round either
+    # closes or it does not, so a wrong bonus FAILS instead of excusing the round. An
+    # inferred amount with nothing to contradict it is what the standings-delta prohibition
+    # exists to prevent.
+    bonus_by_player = collections.defaultdict(int)
+    _cb = extracted.get("category_bonus")
+    if isinstance(_cb, dict) and _cb.get("folded_into_round_figure") is True:
+        for att in _cb.get("attempts") or []:
+            # `paid` is the current field; `won` is what results written before the
+            # 2026-10-03 split used. Read BOTH, or every existing run silently loses its
+            # bonuses the moment the vocabulary changed.
+            took = att.get("paid")
+            if took is None:
+                took = att.get("won")
+            amt = _num(att.get("amount"))
+            if took and amt and att.get("player"):
+                bonus_by_player[str(att["player"])] += amt
     pot = 0
     agent_pot = [e for e in stated if e.get("kind") == "jackpot_pot"]
     has_jackpot_call = any((c.get("wedge") or "").strip().upper() == "JACKPOT"
@@ -1529,6 +1561,10 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
         # figure the calls are compared against rather than added to the calls.
         if pot and any(e.get("kind") == "solve" for e in entries):
             amount -= pot
+        # Same shape as the pot: a bonus the figure already contains is not letter money,
+        # so remove it from the figure rather than crediting it to the calls.
+        if bonus_by_player.get(who):
+            amount -= bonus_by_player[who]
         # THE FOLD IS MARKED BY THE WORDING, and the wording is what to test.
         #
         # An unconditional subtraction was tried and made money WORSE (see below). An
