@@ -44,6 +44,38 @@ have deleted three board cells that the final board proves were lit.
    n/a: the residual is a round number, so `identity.py` reads it as a DROPPED CALL.
 3. **A mistyped lowercase board cell lost its whole board line**, so a two-line toss-up board
    kept only its second half — and that half carries the reveal level a buzz is measured at.
+4. **THE BIGGEST ONE, AND IT WAS INVISIBLE: a whole-episode run's rounds carry NO `prose`, so
+   FOUR prose-dependent G7 rules were silently dead — in exactly the mode the full run uses.**
+   A whole-episode task file gives the agent `episode_text` and each round only structural
+   hints, while `_g7` reads `rnd.get("prose")` for the Jackpot pot, the house floor, the prize
+   fold and `wedge_cash`'s prose argument. Measured: 4 of 36 runs have no round-level prose on
+   ANY round (`era1`, `fix1`, `spec1`, `we1` — 2,377 rounds), and those four are precisely the
+   whole-episode runs; every other run has it everywhere. Fixed by supplying the round's own
+   body from `structure.ndjson`, which the validator already loads. **Deliberately NOT
+   `episode_text`** — `house_minimum_applied` searching a whole episode would fire the floor
+   for every round in it. G7 on fix1 went 81% to 86%, and G11 went from examining NOTHING to
+   2 of 2, which is the known-positive proof since G11 has no other input.
+5. **The prize fold now reads the agent's `prizes` list** rather than a round-level `worth $N`
+   pattern whose own comment admitted it mis-attributes a worth "whenever the prize was
+   somebody else's, or nobody's". Only `state: "won"` counts. This takes effect on the full
+   run: today's results predate the field.
+
+### The measured state of `fix1` after every fix
+
+| gate | pass | of what it EXAMINES |
+|---|---|---|
+| G1 boards | 339/339 (100%) | 57% |
+| G2 turns | 263/263 (100%) | 44% |
+| G3 / G4 penalty box | 44/44, 116/116 (100%) | 100% |
+| G6 hit counts (CALLS, not rounds) | 2618/2620 (99%) | 100% |
+| **G7 money** | **281/326 (86%)** | **55%** |
+| G12 value_form | 220/222 (99%) | 38% |
+
+**Of G7's 35 genuine reconciliation failures, 21 are on episodes the extracting shard ITSELF
+filed a claim on** — the system working rather than a money problem. Of the remaining 14, one
+is off by exactly $1,000 and is the SL-bonus case a shard predicted outright before the rule
+was wired; three large negatives ($9,000, $6,000, $5,000) are unfolded prize worths, which the
+`prizes` wiring addresses on re-extraction.
 
 ## WHERE THIS LEAVES THE FULL RUN
 
