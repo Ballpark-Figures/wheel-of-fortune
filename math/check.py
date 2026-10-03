@@ -83,6 +83,8 @@ REPORTS = {
                         "answers that contradict the board the recap printed"),
     "bonus-sources": ("bonus_sources", "conflicts", [],
                       "the two independent bonus-pick sources against each other"),
+    "answer-vs-compendium": ("answer_vs_compendium", "conflicts", [],
+        "do our puzzle answers match the Compendium's transcription"),
     "bonus-answers": ("bonus_answers", "conflicts", [],
                       "bonus answers against the second source, and where ours is wrong"),
     "crossword-sets": ("crossword_sets", "conflicts",
