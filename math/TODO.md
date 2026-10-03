@@ -1,3 +1,52 @@
+## THE FULL RUN NEEDS ONE DESIGN DECISION: HOW MUCH OF IT IS READ TWICE (2026-10-03)
+
+Settled in conversation: **the LLM will eventually read everything.** That has a consequence
+for how effort should be spent, and I had it wrong.
+
+**THE DETERMINISTIC HEURISTIC EXTRACTORS ARE SCAFFOLDING, NOT DATA.** The toss-up player
+(roster intersection) and the Triple Toss-Up puzzle grouping (`group_boards` bucketing by
+board LENGTH) are guesses from proximity and structure. Measuring their error rates — 3.5% on
+the event count, 0.6% on the person — is useful only for deciding whether to trust them IN
+THE MEANTIME. Polishing them is work on something being replaced. **Stop cross-checking them
+and stop improving them.**
+
+**THE INVARIANT-BACKED DETERMINISTIC WORK IS DIFFERENT AND SURVIVES**, because it is what
+will CHECK the LLM rather than compete with it: the answer corpus (accepted only when the
+printed board reproduces), the penalty-box ledger, the bonus pick arithmetic, the standings.
+The line to hold is INVARIANT vs HEURISTIC, not deterministic vs LLM.
+
+### What would check a full run, measured from the corpus
+
+| check | unit | coverage | the oracle |
+|---|---|---|---|
+| G3/G4 misses | episode | **99.1%** | the recap's own DUDS ledger — unlocked 2026-10-03, was 31% |
+| G8/G9 state & tokens | episode | 96.8% | the standings line |
+| G1/G6 hits & counts | wheel round | 93.3% | the answer, via board reproduction |
+| G2 turn transitions | wheel round | 100% | the wheel's own control rule |
+| G7 money | wheel round | ~56% | a figure the recap printed |
+| bonus picks | bonus round | 82.1% | the board arithmetic (blind to duds) |
+| **toss-up buzzes** | toss-up round | **NONE** | **no invariant exists — a second LLM read is the only check** |
+
+**Toss-ups are 14,975 rounds, 30.5% of the corpus, and nothing but LLM-vs-LLM agreement will
+ever check them.** Two readers on the same episodes agreed 100% on letters over 17 rounds,
+which is encouraging and is also a sample of 17.
+
+### So the decision, and it is the user's
+
+How many episodes does the full run read TWICE? The overlap sizes the precision of the only
+toss-up check there will be:
+
+| margin on the agreement rate | toss-up rounds needed | episodes double-read | share of 6,394 |
+|---|---|---|---|
+| ±2.0% | 234 | 100 | 1.6% |
+| **±1.0%** | 936 | **400** | **6.3%** |
+| ±0.5% | 3,746 | 1,599 | 25.0% |
+
+**My recommendation is ±1%, i.e. ~400 episodes read twice, a 6.3% overlap.** The same overlap
+simultaneously double-checks every other field, so its cost is shared rather than spent on
+toss-ups alone — and without it the corpus ships with 30% of its rounds resting on one reading
+and no way to say how good that reading is.
+
 ## TWO PROCESS HAZARDS A SHARD CAUGHT IN ME, NOT IN THE PIPELINE (2026-10-03)
 
 **1. I EDITED `EXTRACTION_SPEC.md` AND `RULES.md` WHILE A TRIAL WAS RUNNING, AND THE DRIFT
