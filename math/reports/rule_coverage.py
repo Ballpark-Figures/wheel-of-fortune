@@ -438,6 +438,38 @@ def _force_wedge(key, price):
         V.wedge_cash = orig
 
 
+@contextlib.contextmanager
+def _no_floor():
+    """Price the round as if NO house minimum existed.
+
+    The competing reading for all three floor rules at once: a round that closes WITH the
+    floor in the arithmetic and fails without it is discriminating evidence that the floor
+    fired and at what value. Patches the function, not a table, for the same reason the
+    wedge force does -- the floor is computed, not looked up.
+
+    A KNOWN LIMITATION, measured rather than suspected: of 11 rounds carrying a
+    `floor_topup`, 4 close as wired and ALL FOUR still close with the floor removed, because
+    without it the round simply falls through to ordinary reconciliation and that also
+    passes. So the floor is not load-bearing in any round we currently hold, and all three
+    floor rules honestly read UNTESTED. A sharper alternative would be the floor firing at a
+    DIFFERENT value -- $500 instead of $1,000, or the team $2,000 -- which is worth building
+    once a trial supplies a round where the floor actually decides the arithmetic.
+    """
+    orig = V.house_floor
+    V.house_floor = lambda *a, **k: None
+    try:
+        yield
+    finally:
+        V.house_floor = orig
+
+
+ALT_CTX = {
+    "house_floor": _no_floor,
+    "team_floor": _no_floor,
+    "floor_vs_prize": _no_floor,
+}
+
+
 def _closes(rnd, er, season, team=False):
     """Does G7 reconcile this round? True / False / None for n-a."""
     try:
@@ -450,10 +482,14 @@ def discriminates(rule, rnd, er, season, team=False):
     """True when the round closes as wired and FAILS under the competing reading."""
     spec = ALT.get(rule.key)
     alt_round = ALT_ROUND.get(rule.key)
-    if spec is None and alt_round is None:
+    alt_ctx = ALT_CTX.get(rule.key)
+    if spec is None and alt_round is None and alt_ctx is None:
         return None
     if _closes(rnd, er, season, team) is not True:
         return False
+    if alt_ctx is not None:
+        with alt_ctx():
+            return _closes(rnd, er, season, team) is not True
     if alt_round is not None:
         return _closes(rnd, alt_round(er), season, team) is not True
     key, price = spec
@@ -731,7 +767,8 @@ def main():
         unmet = [b for b in rule.boundaries
                  if not (any(x < b for x in dis_seasons) and any(x >= b for x in dis_seasons))]
         if verdict is None:
-            if ALT.get(rule.key) is None and ALT_ROUND.get(rule.key) is None:
+            if (ALT.get(rule.key) is None and ALT_ROUND.get(rule.key) is None
+                    and ALT_CTX.get(rule.key) is None):
                 verdict = "no discriminator"
             elif discrim == 0:
                 verdict = "UNTESTED"
