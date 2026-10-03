@@ -1,3 +1,83 @@
+## THE RULE COVERAGE LEDGER (2026-10-03) — PHASE 1 OF THE OVERNIGHT GOAL, DONE
+
+`python3 math/check.py rule-coverage`. One row per rule, carrying how often the mechanic
+fires corpus-wide, how many extracted rounds EXERCISE it, how many DISCRIMINATE it (the
+arithmetic closes as wired and FAILS under the competing reading), the seasons that
+discriminating evidence spans, and a verdict. **This exists because "the rules held" and "the
+rules are covered" are different claims**, and conflating them is what made a readiness report
+premature: SAME LETTER held in every trial for weeks on evidence drawn entirely from S38+.
+
+### The verdicts as of tonight, over 28 rules
+
+| verdict | n | which |
+|---|---|---|
+| **CONFIRMED** | 5 | mystery_face, ten_k, express, surprise, mdw |
+| **ERA-SKEWED** | 3 | wild_card (S30), jackpot_letter (S24), free_spin (S25/S42) |
+| UNTESTED | 1 | top_dollar — 125 rounds exercise it, **0 discriminate** |
+| detector too narrow | 10 | candidate counts understated, no verdict blocked |
+| no discriminator yet | 3 | same_letter, jackpot_pot, wc_bonus_consonant |
+| prose-silent | 4 | the agent reads it off arithmetic; not a detector bug |
+| PARKED (rare) | 1 | the S43 multiplier wedge, 5 rounds |
+
+**THE THREE ERA-SKEWED ROWS ARE THE HEADLINE: they are the SAME LETTER failure mode in three
+more rules**, each with plenty of discriminating cases and all of them on one side of a
+boundary. The floor of 20 corpus rounds parks exactly ONE rule, so coverage is not being
+narrowed to make the table look good.
+
+### Four things it got wrong before it got them right, all worth keeping
+
+1. **A detector must not share vocabulary with the pricing it checks**, so these read raw
+   prose and never call `normalize_wedge`.
+2. **A round-type rule keys on the LABEL, a mechanic rule on the PROSE.** `Triple Toss-Up` is
+   in 1,349 round labels and 81 bodies; a body-only detector reports 39 and looks plausible.
+3. **Known positives are harvested from the EXTRACTIONS, never from the detector** — a
+   positive taken from the detector's own output is circular. The gate then CLASSIFIES rather
+   than refuses, because an agent recording a mechanic the prose never names (`the residual
+   here is exactly +$1,000`) is not a detector bug and must never be "fixed".
+4. **Discrimination had to be forced through `wedge_cash`, not `_WEDGE_CASH`.** Several rules
+   are explicit era branches that return before any table lookup, so patching the table left
+   both readings identical and reported `gift_tag discrim eras S30-S40` — which reads exactly
+   like the era skew the report exists to find. Fixing it moved gift_tag to 92 cases spanning
+   S17-S40 and mystery_face from ERA-SKEWED to CONFIRMED.
+
+### It found a real validator bug on its first run
+
+**`is_team_episode` was unconditionally False, so the $2,000 team floor from S23 had never
+been applied** — the helper reads the STANDINGS roster and the validator was calling it with
+TASK rounds, which carry none. 663 episodes are team episodes by structure (10.4% of the
+corpus, 4,975 rounds). Fixed from the structure file; currently INERT across all 746 team
+rounds in the runs, so it ships with four tests instead.
+
+**A key-by-key audit would NOT have found this.** The validator does not read a missing KEY
+here, it calls a HELPER with an object lacking the key that helper needs — so the earlier
+`rnd.get(...)` sweep reported the missing `prose` as the only member of its class. It was the
+only member of the class I checked.
+
+### The ledger SELECTS the trial, which retires `arms.json`
+
+`--select N` emits fresh episodes (never extracted — note 6,377 episodes have TASK files but
+only 1,099 have ever been extracted, so "has a task file" is not freshness) chosen by greedy
+set cover over the unconfirmed rules, using each rule's STRICT pattern because an
+over-generous selector is exactly what made `arms.json` useless. For an ERA-SKEWED rule the
+target is the side of the boundary with NO evidence. **15 episodes cover all 21 unconfirmed
+rules at 3+ apiece**, against a quota rather than one each, because CONFIRMED needs three.
+
+## MYSTERY WEDGE FACE: THE FLAT READING IS EXCLUDED, 35 TO 0 (2026-10-03)
+
+Investigating four unclaimed G7 failures where the MW over-credits, the obvious hypothesis was
+that the face is a FLAT $1,000 for the landing rather than $1,000 PER LETTER — ep584 has a
+declined flip on a 3-letter landing credited $3,000.
+
+**Tested over all 192 MW rounds with a multi-letter landing, where the two readings differ:
+35 close under PER-LETTER and fail under FLAT, and ZERO close under FLAT and fail under
+per-letter.** 62 close under both and are evidence for neither.
+
+So per-letter is right and the over-crediting has another cause. Worth recording for two
+reasons: the hypothesis was mine and the data refused it, and it means `mystery_face`'s
+CONFIRMED verdict is STRONGER than the ledger states — it beats the $500/letter era
+alternative *and* the flat one. **A rule can have more than one competing reading and the
+ledger tests only the one named in `ALT`.**
+
 ## THE `fix1` TRIAL (2026-10-03) — six shards, 79 episodes, and the four rule changes HELD
 
 The trial existed to break the four era-boundary corrections and the three redesigned fields,
