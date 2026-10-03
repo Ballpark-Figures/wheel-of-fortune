@@ -1,3 +1,33 @@
+## TWO PROCESS HAZARDS A SHARD CAUGHT IN ME, NOT IN THE PIPELINE (2026-10-03)
+
+**1. I EDITED `EXTRACTION_SPEC.md` AND `RULES.md` WHILE A TRIAL WAS RUNNING, AND THE DRIFT
+GUARD CANNOT SEE IT.** A shard checked its own manifest and found the pinned spec hashes no
+longer match the files on disk, while **all 16 task hashes verified intact** — so
+`snapshot_run.py`'s guard, which keys on task hashes, PASSES while the spec the shards were
+reading has moved underneath them. Six shards in that trial may have read up to three
+different versions of the spec.
+
+Nothing in that trial is known to be wrong because of it, and the edits were additive. But the
+run is no longer reproducible against a single spec, and **a shard had to tell me that** —
+which is the part worth fixing. Either hold spec edits until a trial lands, or have the guard
+compare the spec hashes it already records and SAY when they differ.
+
+**2. MY OWN SELECTOR MADE THE `arms.json` MISTAKE I HAD JUST CLAIMED TO FIX.** I told three
+shards their episodes were team weeks. **None of the three was** — all S26 solo shows — so the
+`team` field got no data and three episodes' targeting was wasted.
+
+The cause is exactly the one the ledger's docstring warns about: I wrote `team_floor`'s strict
+pattern as a regex over ROUND TEXT, and **`the [A-Z][a-z]+s` matched "the vowels" while `&`
+matched "Spa & Salon Wish gift tag"**. A team week is named by its STANDINGS ROSTER and by
+nothing else in a round, and I had already built and validated `is_team_episode` for exactly
+that purpose EARLIER THE SAME DAY, then did not use it. Rules now carry an optional
+`episode_filter` and `team_floor` uses that function; it now selects `Blasingames / Holzbergs
+/ T & B` and `Ochsners / Peterses / Tabers` rather than three solo shows.
+
+**The general lesson, and it is the one worth keeping: when a selector needs an EPISODE-level
+fact, a round-level regex will find a lookalike rather than nothing.** A zero would have been
+honest; a false positive spent a third of a trial.
+
 ## THE RULE COVERAGE LEDGER (2026-10-03) — PHASE 1 OF THE OVERNIGHT GOAL, DONE
 
 `python3 math/check.py rule-coverage`. One row per rule, carrying how often the mechanic

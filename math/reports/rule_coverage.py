@@ -55,6 +55,7 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 import validate_extraction as V  # noqa: E402
+import recap_parse as rp  # noqa: E402
 
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 RUNS = BASE / "data" / "local" / "extraction"
@@ -71,7 +72,8 @@ class Rule:
     """One rule, its detector, and what would confirm it."""
 
     def __init__(self, key, heading, where, loose, strict=None, family=None,
-                 boundaries=(), wedges=(), exercise=None, note=""):
+                 boundaries=(), wedges=(), exercise=None, episode_filter=None,
+                 note=""):
         self.key = key
         self.heading = heading
         self.where = where              # "prose" | "label"
@@ -93,6 +95,13 @@ class Rule:
         # For a rule that is not a wedge at all (a floor, a bonus, a round type), a
         # predicate over the EXTRACTED round saying whether it invokes the rule.
         self.exercise = exercise
+        # SOME RULES ARE EPISODE-LEVEL AND NO ROUND PATTERN CAN SEE THEM. A team week is
+        # named by its STANDINGS ROSTER, not by any phrase in a round -- so a regex that
+        # tries is the arms.json failure all over again. Mine was: `the [A-Z][a-z]+s`
+        # matched "the vowels" and `&` matched "Spa & Salon Wish gift tag", so three SOLO
+        # episodes were selected as team weeks and a shard had to tell me. A predicate over
+        # the episode's STRUCTURE rounds is the honest instrument.
+        self.episode_filter = episode_filter
         self.note = note
 
     def text(self, rnd):
@@ -185,12 +194,12 @@ RULES = [
          "prose", r"house minimum|\bminimum\b", strict=r"house minimum",
          wedges=()),
     Rule("team_floor", "$2,000 IS THE TEAM FLOOR -- $1,000 per contestant, FROM S23",
-         # `$2,000 minimum` appears too rarely to select on, and a team week is named by
-         # its ROSTER rather than any phrase -- so strict asks for a floor mention in a
-         # round whose standings carry a team-shaped name.
+         # STRICT asks only for a floor; TEAM-NESS comes from `episode_filter`, because it
+         # is a property of the EPISODE's roster and no round pattern can see it. The
+         # version this replaces tried, and matched "the vowels" and "Spa & Salon Wish".
          "prose", r"\$2,000 minimum|\bteam\b|couples|family",
-         strict=r"(?:minimum|\$[\d,]+ bonus)(?s:.*)(?:&|\bthe [A-Z][a-z]+s\b)"
-                r"|(?:&|\bthe [A-Z][a-z]+s\b)(?s:.*)(?:minimum|\$[\d,]+ bonus)",
+         strict=r"minimum|for an? \$[\d,]+ bonus",
+         episode_filter=lambda rounds: rp.is_team_episode(rounds),
          boundaries=(23,), wedges=()),
     Rule("category_bonus", "THE CATEGORY BONUS -- a real mechanic with an ERA SERIES",
          # `a surprise question on what show`, and `the $2K bonus for saying Place` -- the
@@ -691,6 +700,11 @@ def select(rows, struct, results, limit, per_rule=DISCRIM_MIN):
     # episode -> the needy rules its rounds strictly exercise, in the era we want
     cover = collections.defaultdict(set)
     season_of = {}
+    # Rounds grouped by episode, so an episode-level filter can be applied once.
+    by_ep = collections.defaultdict(list)
+    for season, eid, r in struct:
+        by_ep[eid].append(r)
+    ep_ok = {}
     for season, eid, r in struct:
         if eid in seen_eps or season is None:
             continue          # a FRESH episode, or the trial re-reads what we have
@@ -700,6 +714,16 @@ def select(rows, struct, results, limit, per_rule=DISCRIM_MIN):
                 continue
             if side == "from" and not season >= b:
                 continue
+            if rule.episode_filter is not None:
+                ok = ep_ok.get((key, eid))
+                if ok is None:
+                    try:
+                        ok = bool(rule.episode_filter(by_ep[eid]))
+                    except Exception:
+                        ok = False
+                    ep_ok[(key, eid)] = ok
+                if not ok:
+                    continue
             if rule.detects(r, strict=True):
                 cover[eid].add(key)
     # AIM FOR `per_rule` EPISODES PER NEEDY RULE, NOT ONE. CONFIRMED requires at least
