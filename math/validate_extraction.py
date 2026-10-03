@@ -334,6 +334,77 @@ def recovered_round(er):
     }
 
 
+# A note's SIGNATURE: the note with every episode-specific token removed, so two reports
+# of the same underlying cause collapse to one row. MOVED HERE VERBATIM from
+# reports/gate_coverage.py, which now imports it -- a report may depend on this module,
+# not the reverse, and a second copy is how the crossword detector came to exist in three
+# versions that disagreed.
+_STRIP = (
+    (re.compile(r"\$[\d,]+"), "$N"),
+    (re.compile(r"\b\d+\b"), "N"),
+    (re.compile(r"'[^']*'"), "'X'"),
+    (re.compile(r'"[^"]*"'), "'X'"),
+    (re.compile(r"\[[^\]]*\]"), "[X]"),
+    (re.compile(r"\b[A-Z][a-z]+(?: & [A-Z][a-z]+)?:"), "WHO:"),
+)
+
+
+def note_signature(note):
+    s = note
+    for rx, rep in _STRIP:
+        s = rx.sub(rep, s)
+    return re.sub(r"\s+", " ", s).strip()[:150]
+
+
+# An n/a note names the blocked PLAYER with no trailing colon -- `G7 n/a: Thomas has 2
+# figures ...` -- which `_STRIP`'s `WHO:` pattern does not reach, so one reason would
+# otherwise split into a bucket per contestant. Scoped to this caller on purpose:
+# `note_signature` stays byte-identical for gate_coverage's FAIL clustering.
+# A player is named two ways in an n/a note and BOTH have to go, or one reason splits
+# into a bucket per contestant.
+#
+#   LEADING   `G7 n/a: Thomas has 2 figures ...`
+#   POSSESSIVE `... subtracting the prize worth $7,759 from Steve's stated $18,359 ...`
+#
+# A TEAM is written with single INITIALS here -- `D & C`, `L & A`, `S & D` (see the
+# roster note in recap_parse) -- so `[A-Z][a-z]+` alone misses it, which is what the
+# test caught. The leading form requires a following verb so that a reason legitimately
+# starting with a capitalised word is not mistaken for a name.
+_NA_VERB = r"(?=\s+(?:has|have|is|are|was|were|carries|carry|solved|banked)\b)"
+_NA_WHO = re.compile(r"(n/a: )[A-Z][a-z]*(?:\s*&\s*[A-Z][a-z]*)*" + _NA_VERB)
+_NA_POSS = re.compile(r"\b[A-Z][a-z]+'s\b")
+
+
+def na_signature(note):
+    """Why a gate could not examine a round, normalised so the reasons can be counted.
+
+    WHY THIS EXISTS: every gate counted its n/a total (`G7_na` was 1,411 of 2,466 rounds)
+    and NOTHING recorded the REASON, so "we cannot check 57% of rounds" could not be split
+    into "the recap prints no total" (a source limit, nothing to do) and "a wedge value we
+    have not settled" (ours, and fixable). Answering that for one run took a throwaway
+    script; it is now a number every run produces.
+    """
+    s = _NA_POSS.sub("WHO's", _NA_WHO.sub(r"\1WHO", note))
+    # A TEAM takes a plural verb for the SAME reason, so `WHO have` would be a second
+    # bucket for one cause. Canonicalise it.
+    s = s.replace("WHO have ", "WHO has ")
+    return note_signature(s)
+
+
+def classify_note(note):
+    """"FAIL" | "na" | "note" -- which of the three a gate note actually is.
+
+    `failures` held all three and was then TRUNCATED TO 80 ROWS, so the worklist was
+    mostly not failures: of 80 stored rows for a 300-episode run, 50 were n/a and 33 were
+    informational. Separating them is what makes the list workable at census scale.
+    """
+    if " n/a" in note:
+        return "na"
+    if " note:" in note or " note " in note:
+        return "note"
+    return "FAIL"
+
+
 def walk_rounds(task, result):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -1362,6 +1433,14 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
     _NEGATIVE_FOLD = set()      # players whose fold was refused (see below)
     stated = extracted.get("stated_totals")
     if not stated:
+        # THE DOMINANT n/a AND IT USED TO BE SILENT. 1,282 of 2,466 rounds in one
+        # 300-episode run reach here -- the recap simply prints no figure to reconcile
+        # against -- and with no note the biggest single reason the money cannot be
+        # checked was invisible in every run, inferable only from the ABSENCE of a note.
+        # It is a SOURCE limit, not something we can fix, and saying so is the point:
+        # it is what separates the ceiling from the backlog.
+        notes.append("G7 n/a: the recap prints no total for this round, so there is "
+                     "nothing to reconcile the calls against")
         return None
     # A CONTINUATION's stated total spans BOTH halves of a torn puzzle.
     #
@@ -2427,6 +2506,8 @@ def main():
     counts = collections.Counter()
     per_agent = collections.defaultdict(collections.Counter)
     failures = []
+    na_rows = []                 # rounds a gate could not examine, plus commentary
+    na_reasons = collections.Counter()   # WHY, normalised -- the diagnostic nothing kept
     # Shared across result files so an episode extracted by TWO agents (see `--overlap`)
     # contributes its rounds to the representation count exactly once.
     counted_rounds = {}
@@ -2680,9 +2761,25 @@ def main():
                 else:
                     counts[gate + "_FAIL"] += 1
                     per_agent[agent][gate + "_FAIL"] += 1
+            # THREE KINDS OF NOTE, AND THEY ARE NOT ONE WORKLIST. A FAIL is a defect to
+            # fix; an n/a is a round a gate could not examine, and the REASON is the most
+            # useful diagnostic the pipeline produces; a `note` is commentary. All three
+            # used to land in `failures`, which was then cut to 80 rows -- so for a
+            # 300-episode run the stored worklist was 50 n/a rows, 33 notes and whatever
+            # real failures fit in the remainder.
             if notes:
-                failures.append({"file": p.name, "episode": eid,
-                                 "round": er.get("label"), "notes": notes[:4]})
+                kinds = collections.Counter(classify_note(n) for n in notes)
+                for n in notes:
+                    if classify_note(n) == "na":
+                        na_reasons[na_signature(n)] += 1
+                if kinds["FAIL"]:
+                    failures.append({
+                        "file": p.name, "episode": eid, "round": er.get("label"),
+                        "notes": [n for n in notes if classify_note(n) == "FAIL"][:4]})
+                if kinds["na"] or kinds["note"]:
+                    na_rows.append({
+                        "file": p.name, "episode": eid, "round": er.get("label"),
+                        "notes": [n for n in notes if classify_note(n) != "FAIL"][:4]})
 
         # THE OTHER DIRECTION OF THE SAME HOLE. Above, a round the agent returned that the
         # task has no slot for is reported as a discarded round. The MIRROR case -- a round
@@ -2865,11 +2962,34 @@ def main():
         print("\nper agent (a systematically confused agent shows up here):")
         for a, c in sorted(per_agent.items()):
             print("  %-18s %s" % (a, "  ".join("%s=%d" % kv for kv in sorted(c.items()))))
+    # WHY A GATE COULD NOT EXAMINE A ROUND. Every `G*_na` total was already reported and
+    # the REASON was kept nowhere, so "we cannot check 57% of rounds" could not be split
+    # into a source limit and something we can fix. The rate carries its denominator in
+    # the same string on purpose: a printout that CAN emit a bare percentage eventually
+    # will, and that is how 86.7% of FIGURES got quoted as if it were of ROUNDS.
+    if na_reasons:
+        tot_na = sum(na_reasons.values())
+        print("\nwhy a gate could not examine a round (%d n/a note(s) over %d round(s)):"
+              % (tot_na, counts["rounds"]))
+        for sig, n in na_reasons.most_common(15):
+            print("  %5d  (%4.1f%% of %d n/a)  %s" % (n, 100.0 * n / tot_na, tot_na, sig))
+        if len(na_reasons) > 15:
+            print("  ... %d more reason(s); all of them are in _validation.json"
+                  % (len(na_reasons) - 15))
+
     out = pathlib.Path(args.results) / "_validation.json"
+    # NOT TRUNCATED. `failures[:80]` made the worklist a sample: for a 300-episode run the
+    # 80 stored rows were 50 n/a, 33 commentary and the few real failures that fit, and
+    # `reports/gate_coverage.py` clusters from this list, so it was clustering a sample and
+    # reporting it as the set. At census scale that is the difference between a worklist
+    # and an anecdote.
     out.write_text(json.dumps({"counts": dict(counts),
                                "per_agent": {k: dict(v) for k, v in per_agent.items()},
-                               "failures": failures[:80]}, indent=2))
-    print("\n-> %s" % out)
+                               "na_reasons": dict(na_reasons.most_common()),
+                               "failures": failures,
+                               "na_rows": na_rows}, indent=2))
+    print("\n-> %s  (%d failure row(s), %d n/a row(s), %d distinct n/a reason(s))"
+          % (out, len(failures), len(na_rows), len(na_reasons)))
     if failures:
         print("\nfirst few failures:")
         for f in failures[:5]:

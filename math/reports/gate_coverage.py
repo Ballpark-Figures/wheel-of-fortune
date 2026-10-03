@@ -26,28 +26,20 @@ import argparse
 import collections
 import json
 import pathlib
-import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import validate_extraction as V  # noqa: E402
 
 GATES = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10",
          "G11", "G12")
 
 # A failure's SIGNATURE: the note with every episode-specific token removed, so two
-# reports of the same underlying cause collapse to one row.
-_STRIP = (
-    (re.compile(r"\$[\d,]+"), "$N"),
-    (re.compile(r"\b\d+\b"), "N"),
-    (re.compile(r"'[^']*'"), "'X'"),
-    (re.compile(r'"[^"]*"'), "'X'"),
-    (re.compile(r"\[[^\]]*\]"), "[X]"),
-    (re.compile(r"\b[A-Z][a-z]+(?: & [A-Z][a-z]+)?:"), "WHO:"),
-)
-
-
-def signature(note):
-    s = note
-    for rx, rep in _STRIP:
-        s = rx.sub(rep, s)
-    return re.sub(r"\s+", " ", s).strip()[:150]
+# reports of the same underlying cause collapse to one row. The patterns and the function
+# now live in `validate_extraction` because the validator needs the same normalisation to
+# count n/a REASONS, and two copies of a clusterer is how the crossword detector came to
+# exist in three versions that disagreed (782 rounds vs 765). Behaviour here is unchanged.
+signature = V.note_signature
 
 
 def main():
