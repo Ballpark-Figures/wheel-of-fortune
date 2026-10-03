@@ -312,5 +312,33 @@ check_is("before S23 a team is paid the plain era floor",
          house_floor(16, "the house minimum", team=True)
          == house_floor(16, "the house minimum", team=False), True)
 
+# A MYSTERY-WEDGE FLIP, priced from the CALL's own `flip` field. wedge_cash used to refuse
+# the wedge whenever the PROSE mentioned flipping, because round-level prose cannot say which
+# call the flip belongs to nor whether it won -- and pricing it that way invented $10,000 in
+# ep468. The `flip` field makes it attributable, so the refusal now applies only when the call
+# does NOT carry one. That last clause is what these tests exist to pin.
+from validate_extraction import wedge_cash  # noqa: E402
+
+_FLIPPY = "he goes for it and flips the Mystery Wedge"
+check_is("a WON flip pays $10,000 flat from S23",
+         wedge_cash("MW", 1, 38, _FLIPPY, flip="won"), (10000, True))
+check_is("the count does NOT multiply it",
+         wedge_cash("MW", 3, 38, _FLIPPY, flip="won"), (10000, True))
+# Before S23 a won flip paid a PRIZE, so there is no cash to credit -- crediting $10,000
+# there would invent money, and crediting the face would too.
+check_is("before S23 a won flip pays no CASH",
+         wedge_cash("MW", 1, 21, _FLIPPY, flip="won"), (0, True))
+check_is("a LOST flip earns nothing; the separate bankrupt carries the loss",
+         wedge_cash("MW", 2, 38, _FLIPPY, flip="lost"), (0, True))
+# A DECLINED flip keeps the FACE, so it must fall through to the ordinary era value.
+check_is("a DECLINED flip keeps the era face, per letter",
+         wedge_cash("MW", 2, 38, _FLIPPY, flip="declined"), (2000, True))
+# THE PROTECTION: no `flip` on the call means unattributable, so still REFUSED. ep468 is a
+# single MW hit whose prose trips the regex and which closes with the wedge paying nothing.
+check_is("prose mentioning a flip with NO flip field is still refused",
+         wedge_cash("MW", 1, 38, _FLIPPY), (None, False))
+check_is("and with no flip prose at all the face applies as before",
+         wedge_cash("MW", 2, 38, "an ordinary round"), (2000, True))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

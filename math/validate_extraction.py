@@ -876,7 +876,7 @@ def mw_flip_possible(prose):
     return bool(_MW_FLIP.search(prose or ""))
 
 
-def wedge_cash(wedge, count, season=None, prose=None, letter=None):
+def wedge_cash(wedge, count, season=None, prose=None, letter=None, flip=None):
     """(amount, True) if the rules price this wedge letter, else (None, False)."""
     key = normalize_wedge(wedge)
     # FREE PLAY is priced by LETTER KIND, which is why it looked unresolvable. This file
@@ -911,7 +911,32 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None):
             count if isinstance(count, int) and count > 0 else 1), True
     if key not in _WEDGE_CASH:
         return None, False
-    if key == "MYSTERY" and mw_flip_possible(prose):
+    if key == "MYSTERY" and flip:
+        # THE FLIP IS NOW ATTRIBUTABLE, WHICH IS THE ONE THING THE REFUSAL BELOW WAS WAITING
+        # FOR. Its comment ends "Using this rule needs the flip outcome per CALL, which is a
+        # spec change asking agents to emit it" -- and that spec change has since happened:
+        # `flip` is on the call and carries won / lost / declined.
+        #
+        # The ep468 protection is PRESERVED EXACTLY, because this branch fires only when the
+        # CALL says so. That round trips the prose regex, carries no `flip`, and closes with
+        # the wedge paying $0 -- so it still falls through to the refusal below and still
+        # goes n/a rather than having $10,000 invented in it.
+        if flip == "won":
+            # $10,000 FLAT from S23 (RULES.md, by count-varying derivation). BEFORE S23 a won
+            # flip paid a PRIZE, not cash, and the worth belongs in the round's `prizes` --
+            # so there is no per-letter cash to return and the round must not be credited.
+            if season is None:
+                return None, False
+            return (10000, True) if season >= 23 else (0, True)
+        if flip == "lost":
+            # The flip busted. The lettered hit stands (the board proves it) but earns
+            # nothing, and the separate `bankrupt` entry carries the loss.
+            return 0, True
+        # `declined` kept the FACE, so it wants the ordinary era value below -- but it must
+        # SKIP the prose-based refusal on the way, which otherwise catches it again and
+        # returns unpriceable. (A test caught exactly that: the first version used a bare
+        # `pass` and a declined flip came back (None, False).)
+    if key == "MYSTERY" and not flip and mw_flip_possible(prose):
         # STILL REFUSED, and this was TESTED rather than assumed.
         #
         # The flip's VALUE is settled: $10,000 FLAT, by count-varying derivation (the same
@@ -1092,7 +1117,8 @@ def _call_money(c, rate=None, season=None, prose=None):
         # (see `_WEDGE_CASH`). Where the value is unsettled or thin we still refuse:
         # counting it as zero would silently understate the total and turn an honest n/a
         # into a false failure, which is the worse error.
-        amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"))
+        amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"),
+                             flip=c.get("flip"))
         if ok:
             return amt, True
         return 0, False
