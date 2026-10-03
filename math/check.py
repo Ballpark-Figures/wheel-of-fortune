@@ -52,6 +52,8 @@ REPORTS = {
                       "set each rule WRONG -- would the coverage report even notice?"),
     "round-starter": ("round_starter", "rules", [],
                       "who starts each round -- the check RULES.md deferred to QA"),
+    "data-quality": ("data_quality", "coverage", [],
+                     "ONE TABLE: what we have, what is CHECKED, and how much was right"),
     # ---- where are we wrong, or unsure? -----------------------------------------------
     # Not a defect hunt: a MODE comparison. Two runs over the SAME episodes, differing only
     # in who decides which rounds exist -- our splitter, or the extractor reading the whole
