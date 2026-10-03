@@ -1,3 +1,70 @@
+## THE `fix1` TRIAL (2026-10-03) — six shards, 79 episodes, and the four rule changes HELD
+
+The trial existed to break the four era-boundary corrections and the three redesigned fields,
+on 79 episodes none of them had seen. **All six shards reported, and not one claim was filed
+against any of the four rules.** The confirmations, pooled:
+
+| rule | confirmations | the decisive case |
+|---|---|---|
+| pot stated SEPARATELY | ~18 exact closes, both wordings | an S15 round where $12,150 of pot sits against a $100 round figure |
+| Jackpot solved as the VERY NEXT action | ~26 instances, both directions, **zero defects** | several the OLD "same turn" wording would have convicted; one where the next action WAS a solve and was WRONG |
+| floor does not reach a prize-taking solve | ~15, with negative controls | an ORDINARY round (no Prize Puzzle) paying $100 against an S17 $500 floor |
+| pre-S30 gift tag = flat $1,000 | ~22 across S14-S29 | **six** tag letters paying $0 cash, which refutes per-letter outright rather than coinciding |
+
+**Three fields were redesigned and all three fitted**, including every `category_bonus` state
+and `flip: "lost"` keeping its hit — which one shard showed was *necessary*, since merging would
+have deleted three board cells that the final board proves were lit.
+
+### What the trial changed — and TWO of them were bugs in my own text
+
+- **The floor exception's heading was too loose.** `THE SOLVER TAKES A PRIZE — ANY PRIZE` reads
+  as covering a prize the solver merely HOLDS, and a shard found a solver paid the full floor
+  while holding a prize won a round earlier. **The test is the prize taken ON THAT SOLVE.**
+- **The Express section contradicted RULE 4.** It said to record a crash as `bankrupt`, NOT
+  `miss` — one entry, DELETING a real miss, which is the headline metric. RULE 4 had always
+  said two. RULE 4 wins.
+- `prizes` is now a LIST with a five-value `state` (five of six shards hit the list; four
+  raised the state, and one said outright that shards would diverge without a ruling).
+- A bonus's `stake` is separate from whether it `paid`, after three shards filed the same gap.
+- `second_puzzle` gives the unheaded PUZZLER a home, and **three shards independently pinned its
+  payout at a flat $3,000** with a negative control (a missed Puzzler adding nothing).
+- A buzz can `timeout`, which is not a wrong guess — it is nobody guessing.
+- **The SAME LETTER bonus starts at S32**, the category at S28, and the notation question is
+  closed. See RULES.md; a shard's S28 counter-case started it and was correct.
+
+### THREE VALIDATOR BUGS THE TRIAL EXPOSED, all now fixed and tested
+
+1. **A separate Jackpot pot made its own round n/a — 15 of 15, measured.** The pot entry fell
+   into the per-player comparison, gave the player two kinds, failed the partition test and
+   voided the round. **14 now close exactly**; the last is an unrelated documented case. And the
+   validator no longer reads the POT'S WORDING at all: the agent already decided it, and the
+   wordings do not end (five found, plus 119 corpus instances of a `for a $N pot` phrasing of
+   which several are NEGATIVE — a pot FORFEITED, which no pattern separates from a win).
+2. **A category bonus folded into the round figure failed G7 by exactly the bonus.** Worse than
+   n/a: the residual is a round number, so `identity.py` reads it as a DROPPED CALL.
+3. **A mistyped lowercase board cell lost its whole board line**, so a two-line toss-up board
+   kept only its second half — and that half carries the reveal level a buzz is measured at.
+
+## WHERE THIS LEAVES THE FULL RUN
+
+**Six shards found no defect in any rule, and every gap they raised was an EXPRESSIVENESS limit
+in a field rather than a wrong value** — which is the signal the rules have stopped moving. The
+three validator bugs were found by the trial and are fixed; the remaining shard findings are
+recorded above or in RULES.md.
+
+**NEXT STEPS, in order:**
+
+1. **`build_structure.py` needs re-running** for the lowercase-board-cell fix to reach the data.
+   It is deterministic and costs no tokens, but it REWRITES `structure.ndjson`, which every
+   existing run's task files were exported from — so it is a decision about run comparability,
+   not a free refresh. The user's call.
+2. **The full 6,377-episode run**, which is the user's spend decision and has always been.
+3. Smaller items the shards raised that are recorded but not acted on: a player who bankrupts
+   and RETURNS in the same round (the stated figures each cover only part of their calls); a
+   solve figure that folds a prize worth, which a naive consumer will read as a defect; and the
+   `arms.json` selector for the trial scaffolding, which three shards reported picks episodes
+   with no category bonus at all.
+
 ## ~~RED LETTER PUZZLE: A SECOND "BOARD" THAT IS NOT A BOARD~~ — **MEASURED 2026-10-02 as `check.py board-states`**
 
 Two shards independently flagged it, in S11 episodes. `RED LETTER PUZZLE` is an S10-S12 format
