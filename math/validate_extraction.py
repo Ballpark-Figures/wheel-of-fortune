@@ -2311,6 +2311,18 @@ def main():
 
     pb, pb_pairs = {}, {}
     stands, round_order = {}, {}
+    # A WHOLE-EPISODE run's task rounds carry NO `prose`, and every prose-dependent rule
+    # in G7 was therefore silently inert there -- the Jackpot pot, the house floor, the
+    # prize fold, and the prose argument to `wedge_cash`. MEASURED: 4 of 36 runs
+    # (`era1`, `fix1`, `spec1`, `we1` -- 2,377 rounds) have no round-level prose at all,
+    # and those four are exactly the whole-episode runs, which is the mode the FULL RUN
+    # uses. ep46597's Jackpot Round failed G7 by exactly its $10,350 pot for this reason.
+    #
+    # The round's OWN body is the right source and it is already in hand here. NOT the
+    # task's `episode_text`: `house_minimum_applied` searching a whole episode would fire
+    # the floor for EVERY round in it, which is a far worse error than the one being
+    # fixed.
+    prose_by_round = {}
     for line in pathlib.Path(args.structure).open(encoding="utf-8"):
         d = json.loads(line)
         if d["penalty_box"]:
@@ -2327,8 +2339,11 @@ def main():
         # satisfy by agreeing with itself, exactly like the penalty box above.
         stands[d["id"]] = {}
         order = []
+        prose_by_round[str(d["id"])] = {}
         for r in d["rounds"]:
             order.append((r["label"], r["type"]))
+            if r.get("body"):
+                prose_by_round[str(d["id"])].setdefault(r["label"], r["body"])
             st = rp.parse_standings(r["body"] or "")
             if st:
                 stands[d["id"]][r["label"]] = st
@@ -2401,7 +2416,15 @@ def main():
         # round: it reads every round's standings, so computing it inside the loop would be
         # quadratic in the episode's round count for an answer that cannot change.
         _team_ep = rp.is_team_episode(task.get("rounds"))
+        _prose_here = prose_by_round.get(str(eid)) or {}
         for rnd, er, carried in walk_rounds(task, r):
+            # Supply the round's own body where the task file carries none (a
+            # whole-episode run). Only ever FILLS a missing value, so a run whose tasks
+            # already hold `prose` is byte-identical.
+            if rnd is not None and not (rnd.get("prose") or "").strip():
+                _p = _prose_here.get(rnd.get("label"))
+                if _p:
+                    rnd["prose"] = _p
             if rnd:
                 seen_labels.add(rnd.get("label"))
             if rnd.get("_recovered"):
