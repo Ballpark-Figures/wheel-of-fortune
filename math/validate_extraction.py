@@ -2762,8 +2762,19 @@ def main():
             if surplus and not missing:
                 counts["G3_surplus_only"] += 1
             if not missing:
+                # ONE increment. `bucket` IS "G3" whenever `abstained` is false, so the
+                # second line below used to add to `counts["G3_pass"]` a SECOND time --
+                # doubling every pass while `G3_FAIL` counted once. Since the printed rate
+                # is pass/(pass+fail), that INFLATED the headline miss-recall figure
+                # whenever anything failed (9 pass + 1 fail printed 18/19 = 94% instead of
+                # 90%) and inflated its coverage too, and the wrong number was written into
+                # `_validation.json`. A shard caught it by noticing that the summary line
+                # said 6/6 where its own per-agent line said 3.
+                #
+                # The abstained case needs no special term here: it routes to
+                # `G3abs_pass` through `bucket`, which is what the old `if not abstained`
+                # was reaching for.
                 counts[bucket + "_pass"] += 1
-                counts["G3_pass"] += 1 if not abstained else 0
                 per_agent[agent]["G3_pass"] += 1
             elif abstained:
                 counts["G3abs_FAIL"] += 1
