@@ -286,5 +286,31 @@ check_is("a worth won by SOMEONE ELSE is not credited",
 check_is("with no prizes list the prose path is unchanged",
          _fold([], "Ann solves for $8,000 cash & a trip worth $7,000"), True)
 
+import recap_parse as rp  # noqa: E402
+from validate_extraction import house_floor  # noqa: E402
+
+# TEAM DETECTION reads the STANDINGS roster, which lives on a STRUCTURE round and never on
+# a task round -- so is_team_episode(task["rounds"]) was unconditionally False and the
+# $2,000 team floor from S23 was never applied. These exist because the fix is currently
+# INERT: measured across all 746 team rounds in the extracted runs, not one changes verdict,
+# so nothing in the data would catch a regression.
+# A REAL standings line from ep39356, whose contestants are literally S&W, J&C and the
+# Laminacks. Copied verbatim rather than invented: the first version of this fixture made
+# the format up and the test failed for that reason alone.
+_TEAM_STRUCT = [{"label": "Round 1", "type": "wheel",
+                 "body": "S&W: $3K/J&C: $23,300 cash & trips WC/Laminacks: $5K"}]
+check_is("a roster of team names is a team episode",
+         rp.is_team_episode(_TEAM_STRUCT), True)
+check_is("a task round carries no standings, so it cannot decide team-ness",
+         rp.is_team_episode([{"label": "Round 1", "type": "wheel"}]), False)
+# And the floor itself must differ, or sourcing team-ness correctly would buy nothing.
+check_is("the S23+ team floor doubles the era floor",
+         (house_floor(24, "the house minimum", team=True),
+          house_floor(24, "the house minimum", team=False)), (2000, 1000))
+# Before S23 it must NOT double -- two shards found two-person teams paid the plain floor.
+check_is("before S23 a team is paid the plain era floor",
+         house_floor(16, "the house minimum", team=True)
+         == house_floor(16, "the house minimum", team=False), True)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

@@ -2351,6 +2351,24 @@ def main():
     # the floor for EVERY round in it, which is a far worse error than the one being
     # fixed.
     prose_by_round = {}
+    # TEAM-NESS MUST COME FROM THE STRUCTURE, NOT THE TASK FILE, and this was wrong in
+    # exactly the way the missing `prose` was.
+    #
+    # `is_team_episode` reads the STANDINGS roster, and a task round carries no standings --
+    # so `is_team_episode(task["rounds"])` saw an empty roster and returned False for EVERY
+    # episode, in every run. The $2,000 team floor from S23 was therefore never applied.
+    # MEASURED: 663 episodes are team episodes by structure (10.4% of the corpus, 4,975
+    # rounds), and 1,448 team-episode task files sit in the runs already validated.
+    #
+    # Found while validating the rule-coverage ledger's discrimination test against a known
+    # positive: ep39356's gift-tag round would not close, and the reason was its solve being
+    # lifted to the TEAM floor of $2,000 rather than $1,000. Its contestants are literally
+    # named `S&W`, `J&C` and `Laminacks`.
+    #
+    # NB a NARROWER check than the prose one would not have caught this: the validator does
+    # not read a missing KEY here, it calls a HELPER with an object lacking the key the
+    # helper needs. A key-by-key audit of `rnd.get(...)` reports nothing.
+    team_by_episode = {}
     for line in pathlib.Path(args.structure).open(encoding="utf-8"):
         d = json.loads(line)
         if d["penalty_box"]:
@@ -2367,6 +2385,7 @@ def main():
         # satisfy by agreeing with itself, exactly like the penalty box above.
         stands[d["id"]] = {}
         order = []
+        team_by_episode[str(d["id"])] = rp.is_team_episode(d["rounds"])
         prose_by_round[str(d["id"])] = {}
         for r in d["rounds"]:
             order.append((r["label"], r["type"]))
@@ -2443,7 +2462,11 @@ def main():
         # TEAM-NESS IS AN EPISODE PROPERTY, so it is derived ONCE here rather than per
         # round: it reads every round's standings, so computing it inside the loop would be
         # quadratic in the episode's round count for an answer that cannot change.
-        _team_ep = rp.is_team_episode(task.get("rounds"))
+        # From the STRUCTURE (see team_by_episode above). The task-round form it replaced
+        # was unconditionally False.
+        _team_ep = team_by_episode.get(str(eid))
+        if _team_ep is None:
+            _team_ep = rp.is_team_episode(task.get("rounds"))
         _prose_here = prose_by_round.get(str(eid)) or {}
         for rnd, er, carried in walk_rounds(task, r):
             # Supply the round's own body where the task file carries none (a
