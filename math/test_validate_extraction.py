@@ -236,5 +236,27 @@ check_is("a MISSED bonus is not subtracted",
          _folded(True, {"player": "Jodi", "said": "Iowa", "correct": False,
                         "paid": False, "amount": None}), False)
 
+# THE SAME LETTER BONUS, in all three notations RULES.md records. The agent supplies
+# `sl_bonus` because `value_form` can only distinguish two of the three -- a letters-only
+# total looks identical to a bonus-inclusive one.
+def _sl(**kw):
+    c = {"player": "A", "letter": "B", "outcome": "hit", "count": 3}
+    c.update(kw)
+    return _call_money(c, season=38)[0]
+
+check_is("a bonus-INCLUSIVE total is not double-counted",
+         _sl(value=5000, value_form="leading", count=5, sl_bonus=0), 5000)
+check_is("a PER-LETTER rate gets the bonus once (ep31608's S39 row)",
+         _sl(value=700, value_form="trailing", sl_bonus=1000), 3100)
+check_is("a letters-only total with the bonus stated BESIDE it",
+         _sl(value=1800, value_form="leading", sl_bonus=1000), 2800)
+# The negative controls matter more than the positives: a round with no `sl_bonus` must
+# price byte-identically to before, or every existing run's money moves. And 41 measured
+# pre-S32 rounds need NO bonus, so it must never be applied by default.
+check_is("no sl_bonus leaves a trailing call unchanged",
+         _sl(value=700, value_form="trailing"), 2100)
+check_is("no sl_bonus leaves a leading call unchanged",
+         _sl(value=1800, value_form="leading"), 1800)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

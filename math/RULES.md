@@ -632,12 +632,55 @@ mistake this section exists to prevent. **ep149263 is the only genuine exception
 open rather than explained away: $3,250 over four G's in GALAXIES GADGETS GIZMOS, where the
 count is verifiably 4 and no reading lands on an S41 space.
 
-**THE REMAINING LIVE QUESTION IS NOTATION, NOT VALUE.** Whether a stated SL figure ALREADY
-contains the $1,000 varies: ep66066's *"the SL Bonus of five C's for $5K"* is a TOTAL that
-includes it, while ep31608's *"the SL bonus of three $700 B's"* states a PER-LETTER rate to
-which it must be added. `value_form` already carries exactly that distinction, so the money
-path needs the bonus added once per SL call whose form is per-letter and not at all when the
-form is total — which is implementable, and is what the unwritten `SL` row should do.
+#### THE BONUS HAS AN ERA BOUNDARY AT **S32**, AND THE CATEGORY DEBUTED AT **S28**
+(2026-10-03 — settled, and it closes the notation question below)
+
+**A shard reported SAME LETTER failing at S28** — *"Four $800 L's (the SL)"* closing with no
+$1,000 — against a rule whose every observation was S38+. It was right, and the boundary is
+sharp. **Three independent lines of evidence agree:**
+
+1. **The recapper states the debut outright.** S28: *"Two new categories made their debut —
+   SAME LETTER and WHAT'S THAT SONG"*. The only earlier mention in the whole corpus is an S24
+   aside, *"too bad SAME LETTER wasn't around back then"* — the recapper confirming its
+   absence. (Three apparent S12/S17 hits are the ordinary English phrase "the same letter",
+   caught only by a case-insensitive probe.)
+2. **The WORDING shifts at S32.** `SL Bonus` appears **zero** times in S28–S31 across 123
+   mentions, and from S32 it appears and dominates (S32: 20 against 8 bare). The early form is
+   always *"the SL of three B's"*; the later one *"the SL Bonus of four T's"*. The word arrives
+   with the thing.
+3. **THE ARITHMETIC, which decides it.** Every stated SL total with a known count, tested
+   against that season's own documented spaces:
+
+| era | needs NO bonus | NEEDS $1,000 | ambiguous |
+|---|---|---|---|
+| **S28–S31** | **41** | **0** | 7 |
+| **S32+** | 3 → **0** (see below) | **108 → 111** | 23 |
+
+**The three S32+ apparent counter-cases are not counter-cases, and checking them is what makes
+this 111 of 111.** In all three the recapper writes the bonus SEPARATELY and the probe read
+only the first figure: `three M's for $1,650 + $1K`, `SL of three B's for $1,800 + $1K`, and
+`the SL of four B's for $2,600 plus the $1K bonus`. The $1,000 is present in every one.
+
+**So: S28–S31 SAME LETTER is a CATEGORY WITH NO BONUS. From S32 it pays a flat $1,000.** A
+pre-S32 round must NOT have the bonus added, which is the direction that would silently
+overstate 41 measured rounds.
+
+#### THE NOTATION QUESTION IS ANSWERED — THERE ARE THREE FORMS, NOT TWO
+
+This section used to say the live question was notation, with `value_form` carrying the
+distinction. There are **three** forms, and the third is why the agent must record the bonus
+rather than the money path deriving it from `value_form`:
+
+| the page writes | the stated figure is | the bonus |
+|---|---|---|
+| `the SL Bonus of five C's for $5K` | the TOTAL, bonus included | already in the figure — add nothing |
+| `the SL bonus of three $700 B's` | a PER-LETTER rate | add $1,000 once |
+| `SL of three B's for $1,800 + $1K` | letters only, bonus stated **beside** it | add $1,000 once |
+
+`value_form` separates the first two and **cannot see the third** — a letters-only total looks
+exactly like a bonus-inclusive one. Only the wording distinguishes them, so the agent records
+it (`sl_bonus` on the call, see EXTRACTION_SPEC.md) and the money path reads that, exactly as
+it now does for the Jackpot pot and a folded category bonus.
 
 ### THE GIFT TAG MECHANIC IS PUBLISHED, AND IT HAS AN ERA BOUNDARY WE NEVER LOOKED FOR
 (2026-10-02 — WIRED)

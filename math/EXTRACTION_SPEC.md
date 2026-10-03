@@ -1057,6 +1057,28 @@ with a lot on the table, and 529 rounds carry one with no Express involved. Only
 explicitly ON the Express (`CRITICAL DUD of P on EXPRESS`) is the bankrupting kind. If the
 prose leaves it ambiguous whether the player was still aboard, say so in the round `note`.
 
+#### THE SAME LETTER (`SL`) BONUS — RECORD IT AS `sl_bonus` ON THE CALL
+
+A SAME LETTER round pays a flat **$1,000** on top of the ordinary spin value, **from S32
+onward**. Before S32 SAME LETTER is a category with NO bonus (RULES.md has the evidence: 41
+measured pre-S32 rounds need no bonus and none needs one; the recapper names the category's
+S28 debut himself).
+
+**Put `sl_bonus: 1000` on the SL call when the bonus is NOT already inside the figure you
+transcribed, and `sl_bonus: 0` when it is.** You are the only one who can tell, because there
+are THREE notations and `value_form` can only see two of them:
+
+| the page writes | `value` / `value_form` | `sl_bonus` |
+|---|---|---|
+| `the SL Bonus of five C's for $5K` | 5000, `leading` (the total) | **0** — already in |
+| `the SL bonus of three $700 B's` | 700, `trailing` (per letter) | **1000** |
+| `SL of three B's for $1,800 + $1K` | 1800, `leading` | **1000** — stated beside it |
+
+**The third form is the whole reason this is a field.** A letters-only total looks identical to
+a bonus-inclusive one, so nothing downstream can distinguish them from the numbers; only the
+`+ $1K` wording does, and three rounds in the corpus use it. Omit `sl_bonus` entirely on a
+pre-S32 round and on any round that is not SAME LETTER.
+
 #### ONE FIGURE GOVERNING TWO SEPARATE CALLS
 
 Two shards met this in different wordings and neither had a rule to point at:

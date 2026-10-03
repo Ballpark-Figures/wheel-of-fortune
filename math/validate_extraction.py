@@ -1096,8 +1096,18 @@ def _call_money(c, rate=None, season=None, prose=None):
         if ok:
             return amt, True
         return 0, False
+    # THE SAME LETTER BONUS IS MONEY THE CALL EARNED BEYOND ITS LETTERS, and only the
+    # AGENT can say whether the transcribed figure already contains it -- there are three
+    # notations and `value_form` sees two (RULES.md, SAME LETTER). So read `sl_bonus`
+    # rather than deriving it: same architecture as the Jackpot pot and a folded category
+    # bonus, for the same reason.
+    #
+    # It is added AFTER the per-letter multiplication below, never multiplied by the count:
+    # the bonus is flat, and 41 measured pre-S32 rounds need NO bonus at all, so a money
+    # path that applied it per letter or applied it early would overstate both eras.
+    bonus = _num(c.get("sl_bonus")) or 0
     if c.get("value_form") == "trailing":
-        return v * (n if isinstance(n, int) and n > 0 else 1), True
+        return v * (n if isinstance(n, int) and n > 0 else 1) + bonus, True
     if c.get("value_form") == "running_total":
         # A speed-up parenthetical is the player's RUNNING TOTAL, not this call's earnings
         # (`Olga: Two N's ($3K)` then `Olga: Two T's ($6K)` -- the second contains the
@@ -1105,7 +1115,7 @@ def _call_money(c, rate=None, season=None, prose=None):
         # earned. The call's own value is not recoverable from one row, so the round is
         # refused rather than inflated. Rare -- 2 calls across the five trials.
         return 0, False
-    return v, True                           # leading / earned are the call's TOTAL
+    return v + bonus, True                   # leading / earned are the call's TOTAL
 
 
 # The HOUSE MINIMUM: a solver whose calls earned less than the round floor is topped up
