@@ -1588,8 +1588,36 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
         # would mislead anything built on it. `python3 math/check.py prize-folding` prints
         # the per-season table.
         #
+        # THE AGENT'S `prizes` LIST IS THE BETTER WITNESS, SO TRY IT FIRST.
+        #
+        # The prose pattern below has a documented misfire its own comment names: "the
+        # single `worth $N` in the round is subtracted from whichever figure carries the
+        # `cash &` construction -- which is wrong whenever the prize was somebody else's,
+        # or nobody's", and it concludes that "attributing a worth to its owner needs the
+        # prose read, not a round-level pattern". The agent IS the prose read, and
+        # `prizes` now carries `figure`, `player` and `state` (EXTRACTION_SPEC.md), so the
+        # owner is stated rather than guessed.
+        #
+        # ONLY a prize this player actually BANKED can be inside their figure, which is
+        # what `state: "won"` means. A `missed`, `forfeited`, `bankrupted` or `offered`
+        # prize is nobody's money -- and crediting one is the error the `state` ruling
+        # exists to prevent.
+        #
+        # The `cash &` wording test still gates it, because WHETHER the worth sits inside
+        # the figure is the still-era-split prize-folding question and `prizes` does not
+        # answer that. This changes WHOSE worth and HOW MUCH, not whether to fold.
+        _agent_worth = 0
+        for _pz in (extracted.get("prizes") or []):
+            if not isinstance(_pz, dict) or _pz.get("state") != "won":
+                continue
+            if str(_pz.get("player") or "") != str(who):
+                continue
+            _f = _num(_pz.get("figure"))
+            if _f:
+                _agent_worth += _f
         # So subtract only when THIS player's figure is written that way.
-        _worths = re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
+        _worths = ["{:,}".format(_agent_worth)] if _agent_worth else \
+            re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
         if len(_worths) == 1:
             _amt_txt = "{:,}".format(int(amount)) if float(amount).is_integer() else None
             if _amt_txt and re.search(r"\$%s[^.\n]{0,12}cash\s*&" % re.escape(_amt_txt),

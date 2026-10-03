@@ -258,5 +258,33 @@ check_is("no sl_bonus leaves a trailing call unchanged",
 check_is("no sl_bonus leaves a leading call unchanged",
          _sl(value=1800, value_form="leading"), 1800)
 
+# THE AGENT'S `prizes` LIST AS THE FOLD'S WITNESS. The prose pattern it replaces had a
+# documented misfire -- it subtracted the round's single `worth $N` from whoever's figure
+# carried the `cash &` wording, even when the prize was someone else's or nobody's. These
+# four pin both directions.
+def _fold(prizes, prose="Ann solves for $8,000 cash & a trip"):
+    rnd = {"type": "wheel", "label": "PP Round", "prose": prose,
+           "known_answer": None, "board_states": []}
+    er = {"label": "PP Round", "ordering": "exact",
+          "calls": [{"player": "Ann", "letter": "T", "value": 1000,
+                     "value_form": "leading", "count": 1, "outcome": "hit",
+                     "penalty_waived": False},
+                    {"player": "Ann", "letter": None, "value": None,
+                     "value_form": None, "count": 0, "outcome": "solve",
+                     "penalty_waived": False}],
+          "stated_totals": [{"player": "Ann", "kind": "solve", "amount": 8000}],
+          "prizes": prizes}
+    return _g7(rnd, er, [], season=38)
+
+_TRIP = {"item": "trip", "figure": 7000, "player": "Ann", "state": "won"}
+check_is("a prize this player WON folds out of their figure", _fold([_TRIP]), True)
+# The negative controls are the point: a worth nobody banked must never be credited.
+check_is("a MISSED landing's worth is not credited",
+         _fold([dict(_TRIP, state="missed")]), False)
+check_is("a worth won by SOMEONE ELSE is not credited",
+         _fold([dict(_TRIP, player="Bob")]), False)
+check_is("with no prizes list the prose path is unchanged",
+         _fold([], "Ann solves for $8,000 cash & a trip worth $7,000"), True)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
