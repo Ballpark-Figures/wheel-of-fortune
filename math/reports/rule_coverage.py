@@ -46,6 +46,7 @@ useless. So each rule carries both, and the selector uses `strict`.
 """
 import argparse
 import collections
+import contextlib
 import json
 import pathlib
 import re
@@ -53,6 +54,8 @@ import sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
+import validate_extraction as V  # noqa: E402
+
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 RUNS = BASE / "data" / "local" / "extraction"
 
@@ -273,6 +276,79 @@ for _r in RULES:
         _r.exercise = EXERCISE[_r.key]
 
 
+# THE COMPETING READING. A round is DISCRIMINATING only if the arithmetic closes under the
+# rule's value and FAILS under the alternative -- a round that closes under both is evidence
+# for neither, and counting those is how a rule reads settled on nothing.
+#
+# THE ALTERNATIVE IS FORCED BY PATCHING `wedge_cash` ITSELF, NOT `_WEDGE_CASH`.
+#
+# The first version patched the table, and it SILENTLY MEASURED THE WRONG THING. Several
+# rules are implemented as explicit era branches that return BEFORE any table lookup --
+# `if key == "GIFT TAG" and season < 30: return 1000, True` is one, and 10K, 10K PLATE and
+# FREE SPIN are others. Patching the table cannot reach those, so both readings priced
+# identically and every pre-S30 gift-tag round came back NOT DISCRIMINATING. The report then
+# said `gift_tag ... discrim eras S30-S40`, which reads exactly like the era skew this
+# report exists to find -- while four shards had reported dollar-exact pre-S30 cases that
+# same day. A measurement is only evidence of what it actually measured.
+#
+# Each entry is (wedge key as `normalize_wedge` spells it, price(count) -> dollars).
+ALT = {
+    "gift_tag":       ("GIFT TAG",  lambda n: 500 * (n or 1)),
+    "wild_card":      ("WC",        lambda n: 0),
+    "jackpot_letter": ("JACKPOT",   lambda n: 0),
+    "mystery_face":   ("MYSTERY",   lambda n: 500 * (n or 1)),
+    "ten_k":          ("10K",       lambda n: 10000 * (n or 1)),
+    "express":        ("EXPRESS",   lambda n: 500 * (n or 1)),
+    "half_car":       ("1/2 CAR",   lambda n: 0),
+    "mdw":            ("MDW",       lambda n: 500 * (n or 1)),
+    "surprise":       ("SURPRISE",  lambda n: 500 * (n or 1)),
+    "free_play":      ("FREE PLAY", lambda n: 0),
+    "free_spin":      ("FREE SPIN", lambda n: 500 * (n or 1)),
+    "top_dollar":     ("TD",        lambda n: 0),
+}
+
+
+@contextlib.contextmanager
+def _force_wedge(key, price):
+    """Price ONE wedge by `price(count)` through every code path in `wedge_cash`.
+
+    Wraps the function rather than the table precisely because the era branches bypass the
+    table -- see the note above.
+    """
+    orig = V.wedge_cash
+
+    def patched(wedge, count, season=None, prose=None, letter=None):
+        if V.normalize_wedge(wedge) == key:
+            return price(count), True
+        return orig(wedge, count, season, prose, letter)
+
+    V.wedge_cash = patched
+    try:
+        yield
+    finally:
+        V.wedge_cash = orig
+
+
+def _closes(rnd, er, season, team=False):
+    """Does G7 reconcile this round? True / False / None for n-a."""
+    try:
+        return V._g7(rnd, er, [], season=season, team=team)
+    except Exception:
+        return None
+
+
+def discriminates(rule, rnd, er, season, team=False):
+    """True when the round closes as wired and FAILS under the competing reading."""
+    spec = ALT.get(rule.key)
+    if spec is None:
+        return None
+    if _closes(rnd, er, season, team) is not True:
+        return False
+    key, price = spec
+    with _force_wedge(key, price):
+        return _closes(rnd, er, season, team) is not True
+
+
 def load_structure():
     """[(season, episode_id, round)] for every round in the corpus."""
     out = []
@@ -284,17 +360,39 @@ def load_structure():
     return out
 
 
-def load_results():
-    """(episode_id, label) -> extracted round, pooled over every run."""
+def load_results(team_by_episode=None):
+    """(episode_id, label) -> (extracted round, task round, season, team).
+
+    Carries the TASK round and the episode's season and team flag, because the
+    discrimination test re-prices the round and `_g7` needs all three. Pooled over every
+    run, first writer wins, so an episode extracted twice contributes once.
+    """
     out = {}
     for rd in sorted(RUNS.glob("*/results")):
+        tasks = {}
+        for tp in (rd.parent / "tasks").glob("task_*.json"):
+            try:
+                d = json.loads(tp.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                continue
+            tasks[str(d.get("episode_id"))] = d
         for rp in rd.glob("*_task_*.json"):
             try:
                 res = json.loads(rp.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 continue
+            eid = str(res.get("episode_id"))
+            task = tasks.get(eid)
+            if task is None:
+                continue
+            season = V._num(task.get("season"))
+            team = bool((team_by_episode or {}).get(eid))
+            trounds = {r.get("label"): r for r in (task.get("rounds") or [])}
             for er in res.get("rounds") or []:
-                out.setdefault((str(res.get("episode_id")), er.get("label")), er)
+                key = (eid, er.get("label"))
+                if key in out:
+                    continue
+                out[key] = (er, trounds.get(er.get("label")), season, team)
     return out
 
 
@@ -318,7 +416,11 @@ def main():
     args = ap.parse_args()
 
     struct = load_structure()
-    results = load_results()
+    team_by_episode = {}
+    for line in STRUCT.open(encoding="utf-8"):
+        d = json.loads(line)
+        team_by_episode[str(d.get("id"))] = V.rp.is_team_episode(d.get("rounds"))
+    results = load_results(team_by_episode)
     # episode_id -> season, so an extracted round can be placed in an era.
     season_of = {}
     rounds_by_key = {}
@@ -351,9 +453,11 @@ def main():
 
         # EXERCISED, and the KNOWN-POSITIVE GATE on two independent axes.
         exercised = 0
+        discrim = 0
         ex_seasons = set()
+        dis_seasons = set()
         missed_by_detector = []
-        for (eid, label), er in results.items():
+        for (eid, label), (er, task_rnd, season, team) in results.items():
             if rule.exercise is not None:
                 try:
                     hit = bool(rule.exercise(er))
@@ -368,6 +472,15 @@ def main():
             s = season_of.get(eid)
             if s is not None:
                 ex_seasons.add(s)
+            # DISCRIMINATING: closes as wired AND fails under the competing reading. Only
+            # asked of rounds that exercise the rule -- a round that never invokes it cannot
+            # discriminate it.
+            if task_rnd is not None:
+                d = discriminates(rule, task_rnd, er, season, team)
+                if d:
+                    discrim += 1
+                    if s is not None:
+                        dis_seasons.add(s)
             # The agent says this mechanic is here. Does the PROSE detector agree?
             sr = rounds_by_key.get((eid, label))
             if sr and not rule.detects(sr[1]):
@@ -393,18 +506,34 @@ def main():
             verdict = "PARKED (rare)"
         elif silent:
             verdict = "prose-silent x%d" % len(silent)
+        # THE ERA TEST. A rule with a stated boundary needs discriminating evidence on BOTH
+        # sides of it, or it is ERA-SKEWED however many cases it has. This is the whole
+        # reason the report exists: SAME LETTER had six confirmations and all of them after
+        # its own boundary.
+        unmet = [b for b in rule.boundaries
+                 if not (any(x < b for x in dis_seasons) and any(x >= b for x in dis_seasons))]
+        if verdict is None:
+            if ALT.get(rule.key) is None:
+                verdict = "no discriminator"
+            elif discrim == 0:
+                verdict = "UNTESTED"
+            elif discrim < DISCRIM_MIN:
+                verdict = "THIN (%d)" % discrim
+            elif unmet:
+                verdict = "ERA-SKEWED (%s)" % ",".join("S%d" % b for b in unmet)
+            else:
+                verdict = "CONFIRMED"
         rows.append((rule, cand, sorted(cand_seasons), exercised, sorted(ex_seasons),
-                     len(strict_rounds), verdict))
+                     discrim, sorted(dis_seasons), len(strict_rounds), verdict))
 
-    print("%-20s %7s %-10s %7s %-10s %6s  %s"
-          % ("rule", "cand", "cand eras", "exerc", "exerc eras", "strict", "verdict"))
+    print("%-20s %7s %7s %7s %-11s %s"
+          % ("rule", "cand", "exerc", "discrim", "discrim eras", "verdict"))
     print("-" * 78)
-    for rule, cand, cs, exercised, es, nstrict, verdict in rows:
+    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict in rows:
         def span(ss):
             return "S%d-S%d" % (ss[0], ss[-1]) if ss else "-"
-        print("%-20s %7d %-10s %7d %-10s %6d  %s"
-              % (rule.key, cand, span(cs), exercised, span(es), nstrict,
-                 verdict or ""))
+        print("%-20s %7d %7d %7d %-11s %s"
+              % (rule.key, cand, exercised, discrim, span(ds), verdict or ""))
 
     if broken:
         print("\n" + "=" * 78)
