@@ -1,3 +1,55 @@
+## THE `cov1` TRIAL — DISCRIMINATING CLOSES, NOT JUST CONFIRMATIONS (2026-10-03)
+
+This trial asked each shard a question earlier trials did not: **did the round DISCRIMINATE the
+rule** — close under it and FAIL under the competing reading — or merely stay consistent with it?
+A round that closes under both readings is evidence for neither, and counting those is how a rule
+comes to read settled on nothing. What follows is only the discriminating half.
+
+### New era-boundary evidence, on the side that was missing
+
+| rule | new evidence | the competing reading, and what it gives |
+|---|---|---|
+| **Wild Card landing = $0 before S30** | S27, one R on the WC inside a stated `$11,000` at risk | $500/letter gives $11,500. **This is the pre-S30 side the ledger had no discriminating case for** |
+| **The house floor is $500 at S14-S22** | S16, a solver whose only call is a `$350 F` and who "solved for the $500 minimum", standings exactly $500 | the modern $1,000 floor gives $1,000; no floor gives $350. Only $500 closes |
+| **Free Spin wedge = $0/letter before S25** | S16, **count 3** (`three T's for Free SPIN`) inside a stated `$6,250 cash & photograph` | $500/letter gives $7,750, the era's $300 minimum gives $7,150, a flat $1,000 gives $7,250. **Only $0 closes**, and count 3 separates flat from per-letter |
+| **Triple Toss-Up sweep = $10,000 from S39** | S41, a sweep taking standings $2,000 to $12,000 with two Bankrupts the page confirms took $0 | the pre-S39 3 x $2,000 gives $8,000 |
+| **The bare `$10K` wedge is FLAT at or before S23** | S15 (`a $10K M pair`, stated $10,850) and S16 (`$10K N quartet`, stated $11,300), both exact | per-letter gives $20,850 and $40,000+; a plate-over-a-space reading adds count x a space. **First corpus arithmetic on this half of the 2026-10-01 split** |
+| **The prize/trip wedge pays $0/letter before ~S29 and $500 from S29** | six closes across S16, S27, S41, on BOTH sides | the wrong side is off by count x $500 every time. Filed as confirmations, NOT claims -- this rule and the gift tag are 39% of all contradictions ever filed |
+| **The Jackpot letter pays $0 before S24** | S15, **count 4** (`four P's on Jackpot`) inside a stated $1,100 solve | $500/letter gives $3,100 |
+
+### The PUZZLER's figure is now STATED, not only inferred
+
+The S16 flat $3,000 was pinned three times by standings deltas. A shard found a page that
+**writes the number**: *"they did credit Andy the $3K and so he had the $4,900 thus far"*, with
+$1,900 + $3,000 = the printed $4,900. The recapper's own framing elsewhere is *"nearly double
+that money"*, which invites a doubling reading — and a doubling of $1,900 gives $5,700, so the
+stated figure **excludes the doubling outright.** See the Puzzler era table above for the S15
+debut at $2,000.
+
+### A vowel is charged PER LETTER PURCHASED, and the spec had not said so
+
+`one I, two O's, two A's, and three E's` is **four** purchases, not one and not eight. A shard
+measured this as the most-repeated discrimination in its set: **7 closes where treating a clause
+as one purchase breaks the round** (a stated $7,350 becomes $8,100), against **9** separately
+excluding the per-occurrence reading (a stated $11,000 becomes $10,250). Now stated in
+EXTRACTION_SPEC.md RULE 4; it had only ever given the one-letter-many-occurrences case.
+
+### A third line type folds a prize worth: the episode `BANKRUPT TRASH` ledger
+
+Round figures fold a prize worth in every era sampled, and standings fold from S21. A shard
+found the episode-level ledger doing it too, at S16: `$3,250 + $600 = $3,850` of cash, and
+$3,850 + a $3,000 photograph = the printed `BANKRUPT TRASH: $6,850 cash & The Doors photograph`,
+exact. **Anything reading that ledger as banked cash is wrong by the worth.**
+
+### An S15 standings line folds a worth while naming NO prize
+
+Filed as a contradiction, and it matters because the prize-fold guard keys on the `cash &`
+wording. An S15 standings figure moves $3,150 to $25,892, a delta of $22,742 = $1,100 of cash +
+a $9,292 package + a $12,350 pot — **in a bare figure naming no prize at all**, while the same
+standings block gives the other player the named form (`Deb: $11,042 cash & spa`). So it is an
+inconsistency inside one episode rather than an era notation, but a reader applying the wording
+test will read $22,742 as cash.
+
 # Wheel of Fortune — the actual rules, by era
 
 > ## NO `[SPEC]` CLAIM WITHOUT A SOURCE OR A MEASUREMENT, RECORDED BESIDE IT
@@ -1264,7 +1316,15 @@ amount:
 | `WHO SAID IT?` | name the speaker | *"Pat hilariously thought Madonna said it"* |
 | `WHERE ARE WE?` | name the place | *"was incorrect on the **bonus answer** w/ Hollywood"* |
 | `CLUE` | name what the puzzle points to | *"he had **no clue** on the CAPRICORN SYMBOL"* |
-| also | `PUZZLER`, `SLOGAN`, `FILL IN THE NUMBER`, `NEXT LINE PLEASE` | |
+| also | `SLOGAN`, `FILL IN THE NUMBER`, `NEXT LINE PLEASE` | |
+
+**`PUZZLER` WAS IN THIS LIST AND IS NOT A CATEGORY BONUS — REMOVED 2026-10-03.** It is a whole
+SECOND PUZZLE with its own category, answer and board, not a question asked about the round just
+solved, and `EXTRACTION_SPEC.md` gives it its own field (`second_puzzle`). A shard found the
+contradiction and named exactly why it was dangerous: **both documents predict the same $3,000 at
+S16, so a shard reading this table first would file a Puzzler as a `category_bonus` and nothing
+in the arithmetic would catch it.** Two mechanics agreeing on a number is the worst kind of
+disagreement to leave standing.
 
 **THE VALUE IS AN ERA SERIES, not one figure** — which is why it read as "an unnamed $3,000
 bonus" for so long. Each point below comes from a round whose own calls close to the dollar
@@ -1304,7 +1364,21 @@ figure includes.**
   botched the numeral gained exactly her solve and no more.
 - Say-the-extra-thing categories, two S21 rounds: `ALI BABA AND THE ## THIEVES` (+$3,000
   over a solve that otherwise reconciles exactly) and `NEXT LINE PLEASE` (same).
-- The PUZZLER bonus, separately, also measures $3,000 in S16-S17 from two standings jumps.
+- The PUZZLER bonus is a SEPARATE mechanic (see above) and has its own era series, below.
+
+#### THE PUZZLER'S OWN FIGURE: $2,000 AT ITS S15 DEBUT, $3,000 FROM S16 (2026-10-03)
+
+The table above previously jumped from S14 `$2,000` to S16-S23 `$3,000` with **no S15 row**, and
+a shard supplied it from the Puzzler's own debut — which the page announces as a debut:
+
+| season | figure | evidence |
+|---|---|---|
+| **S15** | **$2,000** | ep57438, *"this was the debut of a feature called the Puzzler. She had a chance to win **$2K** more"*. STATED on the page. The attempt FAILED, and the negative control is exact: the player's $11,042 standings is her $5,250 solve + a $5,792 prize worth, so **$0 was paid** |
+| **S16** | **$3,000** | ep110362, pinned by standings to the dollar: $1,900 + $1,100 + **$3,000** = the stated `$6K`, nothing else earned. A doubling of the round figure pays $2,200 and gives $5,200, so **the doubling reading is excluded** |
+| S16-S17 | $3,000 | the two earlier standings jumps, plus a third at S17 (ep111757) |
+
+**So the step is between S15 and S16**, and the S16-S23 figure the spec states survives
+untouched. The S16 case is the first pinning *at S16 itself* rather than inferred from S17.
 
 #### UPDATE 2026-09-28 — the central objection is GONE: a recap states the figure outright
 

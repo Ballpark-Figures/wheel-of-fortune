@@ -621,6 +621,28 @@ downstream"*:
 | `missed` | landed on it and the letter MISSED, so it was never collected | NO |
 | `offered` | announced on the wheel and never landed on at all | NO |
 
+**AN `offered` PRIZE OFTEN BELONGS TO THE EPISODE RATHER THAN TO ANY ROUND, and `prizes` is
+round-level — so say which round you attached it to and why.** A shard found both halves of
+this. Two prizes were announced between the `$2K Tossup` and `Round 1` with no round attached
+at all. Worse, the announcement position is a WEAK signal in the early era: in another episode
+the BEAUTY card is announced after Round 1 and is actually landed on **two rounds later**, in
+the Jackpot Round, because **an unwon prize wedge stays on the wheel**. So an `offered` row
+keyed to where it was announced can be right about the episode and wrong about the round.
+
+**THE RULE, now that two shards have placed these differently and both said so:**
+
+1. **A prize that was LANDED ON belongs to the round where the LANDING happened**, never to the
+   round whose announcement preceded it. One episode announces a trip and a gift tag before the
+   Jackpot Round and both are landed on in *later* rounds; another announces a prize after Round
+   1 and it is landed on two rounds later, **because an unwon prize wedge stays on the wheel.**
+2. **A prize never landed on (`offered`) has no landing round**, so attach it to the round the
+   announcement precedes, and say in that round's `note` that the attachment is positional.
+3. **An `offered` row never implies the prize was in play in that round**, and nothing downstream
+   may read it that way.
+
+An episode-level home for an offer would be better than rule 2 and does not exist yet; until it
+does, rule 2 at least makes two shards agree.
+
 **THIS IS A RULING, NOT A SUGGESTION.** Four shards raised it independently, one adopted
 exactly this convention unprompted and said plainly that *"other shards will pick differently
 unless the spec rules on it"* — so the spec is ruling. The failure it prevents is concrete: a
@@ -736,8 +758,39 @@ round:**
 
 ```json
 "second_puzzle": {"category": "THINGS", "answer": "ICE RINK", "board": "I _ _ / R I _ _",
-                  "player": "Andi", "won": true, "amount": 3000}
+                  "player": "Andi", "was_solver": true,
+                  "won": true, "stake": 3000, "amount": 3000}
 ```
+
+**`stake` IS SEPARATE FROM `amount`, FOR THE REASON `category_bonus` NEEDED THE SAME SPLIT.**
+A shard met the Puzzler's DEBUT at S15 — *"She had a chance to win **$2K** more by solving this
+PERSON… She blanked out on BRIDESMAID"* — where the page STATES the stake and the attempt
+FAILED, so `amount` (what was handed over) is `null` and a stated figure had nowhere to go. That
+is the identical hole three shards filed against `category_bonus.amount`; it is fixed here the
+same way. `stake` is what it was worth however it ended; `amount` is what was paid.
+
+**`was_solver` exists because `player` alone cannot say it.** RULES.md records a *category*
+bonus answered by a NON-solver twice (S11 and S13). Both Puzzlers measured so far went to the
+solver, but if one ever does not, the distinction is load-bearing and unrecoverable afterwards.
+
+**IT ALSO TAKES AN `attempts` LIST, THE SAME SHAPE `category_bonus` HAS, AND TWO SHARDS ASKED
+FOR IT INDEPENDENTLY.** One Puzzler has a wrong guess AND an adjudication **reversed on air**:
+the contestant said `LOLLIPOP`, then `LOLLIPOPS`; the producers first ruled it out — *"it's only
+one guess a puzzle, and that LOLLIPOP w/o the S before the correct answer is not acceptable"* —
+and after the break Pat ruled the rulebook does not prohibit multiple guesses and the $3,000 was
+credited. A bare `won: true` is right about the money and **silently discards both the wrong
+guess and the fact that the ruling changed.**
+
+```json
+"second_puzzle": {"category": "THINGS", "answer": "LOLLIPOPS", "board": "____IP_P_",
+                  "player": "Andy", "was_solver": true, "stake": 3000, "amount": 3000,
+                  "attempts": [{"said": "LOLLIPOP", "correct": false, "paid": false},
+                               {"said": "LOLLIPOPS", "correct": true, "paid": true}]}
+```
+
+Use `attempts` whenever the page quotes what was said; keep `won` for the outcome of the whole
+thing. Where an on-air ruling was reversed, say so in the round `note` — there is no field for a
+rulebook argument and there should not be.
 
 This used to say "record it as its own round when the page gives it a heading" — and a shard
 found that **neither of its two Puzzlers was headed**. Both are introduced mid-paragraph
@@ -1079,6 +1132,12 @@ a bonus-inclusive one, so nothing downstream can distinguish them from the numbe
 `+ $1K` wording does, and three rounds in the corpus use it. Omit `sl_bonus` entirely on a
 pre-S32 round and on any round that is not SAME LETTER.
 
+**THAT LAST CLAUSE IS DOING REAL WORK, AND A SHARD PROVED IT.** An S33 BEFORE & AFTER round
+carries the aside *"(too bad this doesn't give her the SL Bonus)"* — a COUNTERFACTUAL about a
+bonus that did NOT apply. Anything pattern-matching the string `SL Bonus` would have stamped
+`sl_bonus: 1000` onto that call and inflated the round by $1,000; it closes exactly without one.
+Judge from whether the round IS a SAME LETTER round, never from the phrase appearing.
+
 #### ONE FIGURE GOVERNING TWO SEPARATE CALLS
 
 Two shards met this in different wordings and neither had a rule to point at:
@@ -1312,6 +1371,14 @@ S27-S38, neither exists from S39.
 ## RULE 4 — vowels and wedges
 
 - A vowel costs a flat **$250** in wheel rounds, **including during an Express run**.
+- **PER VOWEL LETTER PURCHASED, AND SEVERAL LETTERS NAMED IN ONE CLAUSE ARE SEVERAL PURCHASES.**
+  `one I, two O's, two A's, and three E's` is **FOUR** purchases at $250, not one, and not eight.
+  A shard measured this as the most-repeated discrimination in its whole episode set — **7 closes
+  where the one-purchase-per-clause reading breaks the round**, e.g. a stated $7,350 that the
+  clause reading makes $8,100. The per-OCCURRENCE reading is wrong in the other direction and is
+  separately excluded 9 times over, e.g. a stated $11,000 that per-occurrence makes $10,250.
+  The spec previously gave only the one-letter-many-occurrences case and left the several-letters
+  case to be inferred.
   A vowel that hit is `buy_vowel_hit`; a bought vowel not in the puzzle is `miss`.
   **A vowel that MISSES was still bought, so it still costs $250.** Rounds close to the
   dollar only with the failed buy charged; deducting only on `buy_vowel_hit`
@@ -1365,6 +1432,21 @@ A shard reported that a quoted wrong answer on a wheel round *"has nowhere to go
 one contestant said `DREAMING ON THE SEASHORE` against `DREAMING OF`. The toss-up `buzz` schema
 has had `said` from the start; a wheel `call` with `outcome: "wrong_solve"` takes **the same
 field, with the same meaning**: what they actually said, `null` when not recoverable.
+
+**IT MAY BE A LIST, BECAUSE ONE SENTENCE CAN QUOTE TWO WRONG ANSWERS.** `Andy: T (got the
+number wrong w/ THE FOUR SENSES and THE SIXTH)` is one correct letter and **two** quoted wrong
+answers. A shard had to emit two separate `wrong_solve` calls to keep both, which preserves the
+guesses — dropping one is the deletion this spec calls the costliest error — but asserts two
+solve windows where the page describes one. So `said` on a call accepts **either a string or a
+list of strings**, matching the bonus round's `said`, and one `wrong_solve` carries them all.
+
+**THE STRING IS SOMETIMES A FRAGMENT OF THE *RIGHT* ANSWER, NOT A WRONG ONE.** A shard recorded
+`said: "SOMEONE"` from *"all he said was the first word of SOMEONE…"*, and flagged the
+consequence: a consumer screening `said` for near-misses sees a string that is **correct as far
+as it goes**. Record it anyway — a one-word attempt against a board reading `S_M__N_ __S ___N
+SL___IN_ IN M_ ___` is a legible failure — but know that `said` holds two kinds of thing: a
+wrong answer, and an answer that stopped. The same applies to a bonus round quoting only the
+top word.
 
 It is worth the field for the reason `said` earns its place everywhere else: a wrong answer must
 still FIT the board it was said against, so the string is what separates a real wrong solve from
@@ -1652,6 +1734,11 @@ A toss-up is a race: the board reveals letter by letter and contestants buzz in.
 ```
 
 - `outcome` is `correct_buzz`, `wrong_buzz` or **`timeout`**.
+- **MARK `timeout` AS `inferred` ONLY WHEN YOU READ IT OUT OF SOMETHING ELSE.** Where the page
+  says it outright — *"she got buzzed out on what to do next"*, *"Q times out"* — the outcome is
+  TRANSCRIBED and takes no `inferred`. Where you are deducing it from a comment, as in the
+  worked example below of a correct answer given after the buzzer, it is inferred. A shard
+  flagged that the spec's only example was the second kind while its own case was the first.
 - **`timeout` IS A THIRD OUTCOME AND IT IS NOT A WRONG BUZZ.** Two shards hit it, three
   instances (*"Q times out"*, plus two in one episode), and both had to force it into
   `wrong_buzz` with `said: null` — which asserts a wrong answer where the contestant gave
