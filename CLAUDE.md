@@ -414,6 +414,69 @@ measurement existed; nobody could find it.
   nearly answers it, EXTEND that report (§ Reuse over reinvention in the shared rules).
 - Old names are mapped to new ones in `reports/__init__.py`, so a grep for
   `audit_gate_coverage.py` in an older commit or doc still lands somewhere useful.
+## NOTHING CHECKS THE CHECKER — SO A NUMBER COMES FROM A REGISTERED REPORT, NEVER A FRESH SCRIPT
+
+**Written 2026-10-03 after the user asked, fairly, "how do you keep giving me this many wrong
+numbers?"** The answer was four mechanisms, and this section exists so the next session does
+not rediscover them. The gates check the LLM. **NOTHING checks the gates, the reports or the
+probes** — so a defect in the measurement layer does not crash, it emits a plausible figure.
+
+The actual damage, all of it reported to the user as fact before being caught:
+
+| reported | true | mechanism |
+|---|---|---|
+| gift_tag 235 rounds | 95 | a TypeError swallowed into `None`; `None is not True` made `discriminates()` return True **unconditionally** |
+| G3 158/159 | 79/80 | one counter incremented in two places |
+| coverage 117% | — | gates counting rounds, calls and episodes stacked under one denominator |
+| agent cost 2.5B, then 14B tokens | unmeasured | measured all subagents, then analysis agents mistaken for extractors |
+| money 86.7% | 33.6% of rounds | of FIGURES EXAMINED, quoted as if of rounds |
+| miss recall 90.4% | 97.4% | pooled 27 stale `_validation.json` files across a dozen code versions |
+| no-pair-repeat "guarantee" | 2 of 9 pairs survived | asserted in code, `--help` AND this file before any test ran |
+
+### The four mechanisms, because the fix differs per mechanism
+
+1. **Code nothing can contradict.** The shared rules already say *"TELL: you are about to add
+   a feature to code that nothing can contradict. Build the differential test FIRST."* That
+   rule was read as being about SOLVERS. **A report is the same thing.** So is a probe, a
+   counter and a cost script.
+2. **One quantity living in several places, and whichever was touched last gets quoted.**
+   Bonus coverage was 10.6% (LLM runs) and 95.3% (deterministic file); money was 86.7% (of
+   figures) and 33.6% (of rounds). Both members of each pair are true and answer different
+   questions. Nothing declares which is canonical, so every answer re-derives from whatever
+   is nearest — and re-derivation is where the drift enters.
+3. **Measuring something that is not a measurement.** The house minimum is PUBLISHED; it was
+   derived from the mode of 1,044 prose mentions and came out $2,000 against a real $1,000
+   from S23. The "70% of rounds have no miss witness" repeated for weeks as a property of the
+   SOURCE was a property of ONE FUNCTION that read only HTML tables.
+4. **THE ERRORS SKEWED OPTIMISTIC, AND THAT IS NOT CHANCE.** A figure that looked good stopped
+   being interrogated; a figure that looked bad got its cause hunted down. So the residual
+   error in anything reported is biased toward making the data look MORE trustworthy than it
+   is — the only direction that costs the user anything.
+
+### The five rules that follow
+
+- **A NUMBER REPORTED TO THE USER COMES FROM A REGISTERED REPORT** (`math/reports/` + a row in
+  `check.py`'s `REPORTS`), not from a script written minutes earlier. A scratchpad probe may
+  INVESTIGATE; the moment its output would be quoted, it becomes a report. (The money-n/a
+  split was measured in scratchpad and then promoted for exactly this reason — it is
+  `check.py money-gaps`.)
+- **EVERY RATE PRINTS ITS DENOMINATOR INSIDE THE SAME STRING**, so copying cannot separate
+  them. A printout that CAN emit a bare `100%` eventually will.
+- **A PROBE GETS A KNOWN-POSITIVE BEFORE IT GETS QUOTED**, and the best known-positive is an
+  existing total it must reproduce. The money-n/a probe is trusted because its `not_checked`
+  came to 1,400, matching `build_calls` exactly; the cost figures are not trusted because
+  nothing of the kind was available.
+- **ONE CANONICAL PLACE PER QUANTITY.** If two numbers answer "how much money do we have",
+  the report names both and says which is which, every time, in the output itself.
+- **WHEN THE NUMBER IS GOOD, GO FIND THE DENOMINATOR BEFORE TYPING IT.** This is the cheapest
+  of the five and the one that catches mechanism 4.
+
+**Why the existing rules did not prevent any of this:** nearly all of them are phrased as a
+TELL to notice in the moment, and noticing requires recognising the situation as an instance.
+A report is not a solver, a chat message is not a printout, a coverage figure is not a pass
+rate. **The recognition step failed, not the rule** — which is why this section leads with the
+table rather than with a principle.
+
 
 ## Gameplay layout
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
