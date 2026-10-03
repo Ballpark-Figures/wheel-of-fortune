@@ -174,7 +174,12 @@ RULES = [
          "prose", r"house minimum|\bminimum\b", strict=r"house minimum",
          wedges=()),
     Rule("team_floor", "$2,000 IS THE TEAM FLOOR -- $1,000 per contestant, FROM S23",
-         "prose", r"\$2,000 minimum|team|couples|family", strict=r"\$2,000 minimum",
+         # `$2,000 minimum` appears too rarely to select on, and a team week is named by
+         # its ROSTER rather than any phrase -- so strict asks for a floor mention in a
+         # round whose standings carry a team-shaped name.
+         "prose", r"\$2,000 minimum|\bteam\b|couples|family",
+         strict=r"(?:minimum|\$[\d,]+ bonus)(?s:.*)(?:&|\bthe [A-Z][a-z]+s\b)"
+                r"|(?:&|\bthe [A-Z][a-z]+s\b)(?s:.*)(?:minimum|\$[\d,]+ bonus)",
          boundaries=(23,), wedges=()),
     Rule("category_bonus", "THE CATEGORY BONUS -- a real mechanic with an ERA SERIES",
          # `a surprise question on what show`, and `the $2K bonus for saying Place` -- the
@@ -456,10 +461,94 @@ def agent_wedges(er):
     return got
 
 
+def needs(rows):
+    """Rule -> the era the next trial should target, for every rule still unconfirmed.
+
+    For ERA-SKEWED that is the side of the boundary with NO discriminating evidence, which
+    is the whole point: a rule with six confirmations all after its own boundary is exactly
+    how SAME LETTER read as settled while failing at S28. For UNTESTED or THIN it is the
+    thinnest-evidence era, which in this corpus is nearly always pre-S34 (~6% sampled).
+    """
+    out = {}
+    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict in rows:
+        if verdict == "CONFIRMED" or verdict.startswith(("PARKED", "WEAK")):
+            continue
+        want = None
+        if verdict.startswith("ERA-SKEWED"):
+            # The missing side of each unmet boundary.
+            for b in rule.boundaries:
+                lo = any(x < b for x in ds)
+                hi = any(x >= b for x in ds)
+                if not lo:
+                    want = ("before", b)
+                    break
+                if not hi:
+                    want = ("from", b)
+                    break
+        if want is None:
+            # The thinnest-evidence era is pre-S34 (~6% sampled) -- but ONLY where the
+            # mechanic exists there. Triple Toss-Up first appears at S37, so targeting
+            # "before S34" sent the selector after an empty set and the rule read as
+            # uncoverable. Fall back to the mechanic's own earliest era.
+            if cs and min(cs) >= 34:
+                want = ("from", min(cs))
+            else:
+                want = ("before", 34)
+        out[rule.key] = (rule, want, verdict)
+    return out
+
+
+def select(rows, struct, results, limit, per_rule=DISCRIM_MIN):
+    """Episodes that exercise the most unconfirmed rules, greedily, newest-thinnest first.
+
+    PRECISION MATTERS HERE AND NOWHERE ELSE: this uses each rule's `strict` detector, never
+    `loose`. An over-generous selector is exactly what made arms.json useless -- three
+    shards reported that every one of their "category bonus stated" episodes carried no
+    category bonus at all.
+    """
+    need = needs(rows)
+    seen_eps = {eid for eid, _lab in results}
+    # episode -> the needy rules its rounds strictly exercise, in the era we want
+    cover = collections.defaultdict(set)
+    season_of = {}
+    for season, eid, r in struct:
+        if eid in seen_eps or season is None:
+            continue          # a FRESH episode, or the trial re-reads what we have
+        season_of[eid] = season
+        for key, (rule, (side, b), _v) in need.items():
+            if side == "before" and not season < b:
+                continue
+            if side == "from" and not season >= b:
+                continue
+            if rule.detects(r, strict=True):
+                cover[eid].add(key)
+    # AIM FOR `per_rule` EPISODES PER NEEDY RULE, NOT ONE. CONFIRMED requires at least
+    # DISCRIM_MIN discriminating cases, and a round that exercises a rule discriminates it
+    # only sometimes -- so a one-episode-per-rule selection cannot confirm anything, however
+    # good its coverage looks. Greedy on the rules still short of their quota.
+    picked = []
+    hits = collections.Counter()
+    while len(picked) < limit and cover:
+        def gain_of(e):
+            return sum(1 for k in cover[e] if hits[k] < per_rule)
+        best = max(cover, key=lambda e: (gain_of(e), -season_of[e]))
+        if gain_of(best) == 0:
+            break
+        new = sorted(k for k in cover[best] if hits[k] < per_rule)
+        for k in cover[best]:
+            hits[k] += 1
+        picked.append((best, season_of[best], new))
+        del cover[best]
+    covered = {k for k in need if hits[k] >= 1}
+    return picked, need, covered, hits
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--show", type=int, default=6,
                     help="how many broken-detector examples to print")
+    ap.add_argument("--select", type=int, default=0, metavar="N",
+                    help="also emit N fresh episodes that exercise the unconfirmed rules")
     args = ap.parse_args()
 
     struct = load_structure()
@@ -606,6 +695,42 @@ def main():
                 print("     %-13s ep%-8s S%-4s %s" % (kind, eid, s, label))
             if len(miss) > args.show:
                 print("     ... and %d more" % (len(miss) - args.show))
+
+    # ---- the frequency distribution the COMMON floor is drawn on
+    print("\n" + "=" * 78)
+    print("HOW COMMON IS EACH MECHANIC -- what the floor of %d excludes" % COMMON_FLOOR)
+    print("=" * 78)
+    buckets = [("10,000+", 10000, 10 ** 9), ("1,000-9,999", 1000, 10000),
+               ("100-999", 100, 1000), ("20-99", COMMON_FLOOR, 100),
+               ("under %d (PARKED)" % COMMON_FLOOR, 0, COMMON_FLOOR)]
+    for name, lo, hi in buckets:
+        here = sorted(r.key for r, c, *_ in rows if lo <= c < hi)
+        print("  %-22s %2d  %s" % (name, len(here), ", ".join(here) or "-"))
+
+    counts = collections.Counter(v.split(" ")[0] for *_x, v in
+                                 [(r, v) for r, _c, _cs, _e, _es, _d, _ds, _n, v in rows])
+    print("\n  verdicts: " + ", ".join("%s=%d" % kv for kv in sorted(counts.items())))
+
+    if args.select:
+        picked, need, covered, hits = select(rows, struct, results, args.select)
+        print("\n" + "=" * 78)
+        print("NEXT TRIAL -- %d fresh episodes, chosen to exercise what is NOT confirmed"
+              % len(picked))
+        print("=" * 78)
+        for key, (rule, (side, b), v) in sorted(need.items()):
+            got = hits.get(key, 0)
+            mark = ("%d episode(s)" % got) if got >= DISCRIM_MIN else (
+                   "ONLY %d -- short of %d" % (got, DISCRIM_MIN) if got
+                   else "NO FRESH EPISODE FOUND")
+            print("  %-20s %-22s target: %-6s S%-3d  %s"
+                  % (key, v, side, b, mark))
+        print()
+        for eid, season, gain in picked:
+            print("  ep%-9s S%-4d %s" % (eid, season, ", ".join(gain)))
+        short = [k for k in need if hits.get(k, 0) < DISCRIM_MIN]
+        print("\n  %d of %d needy rules reach %d+ episodes; %d still short: %s"
+              % (len(need) - len(short), len(need), DISCRIM_MIN, len(short),
+                 ", ".join(sorted(short)) or "-"))
 
     nodet = [r for r, *_ in rows if r.loose is None]
     print("\n%d rule(s) in the table, %d with no detector, %d detector(s) refused."
