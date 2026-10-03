@@ -278,11 +278,22 @@ def _wheelish(er):
 
 
 def _priced_prize(er):
-    """A prize whose WORTH the page states -- the only kind a folding rule can test."""
+    """A prize WON, whose worth the page states -- the only kind a folding rule can test.
+
+    `state` IS REQUIRED HERE, and leaving it out was a bug a shard caught: an `offered`
+    prize -- announced on the wheel, never landed on -- carries a `figure`, so a round that
+    won nothing counted as exercising `prize_folding` and `prize_wedge`. Nothing folds when
+    nothing was won. A legacy row with no `state` is still accepted, since the field is new
+    and most existing results predate it.
+    """
     if V._num(er.get("prize_figure")):
         return True
-    return any(isinstance(p, dict) and V._num(p.get("figure"))
-               for p in (er.get("prizes") or []))
+    for p in (er.get("prizes") or []):
+        if not isinstance(p, dict) or not V._num(p.get("figure")):
+            continue
+        if p.get("state") in (None, "won"):
+            return True
+    return False
 
 
 def _kind(er, kind):
@@ -317,9 +328,12 @@ EXERCISE = {
     "same_letter":        lambda er: any(c.get("sl_bonus") is not None
                                          for c in _calls(er)),
     "triple_sweep":       lambda er: len(er.get("puzzles") or []) >= 3,
-    "wc_bonus_consonant": lambda er: er.get("type") == "bonus" and any(
-                                         "WC" in (c.get("token_used") or "").upper()
-                                         for c in _calls(er)),
+    # READS `wild_card_pick`, NOT A CALL. A bonus round's `calls` is `[]` by schema, so the
+    # previous predicate -- a token_used on a call -- could never fire. A shard measured it:
+    # ZERO hits across all 736 bonus rounds ever extracted, while 58 of them carry
+    # `wild_card_pick`. The rule would have read UNTESTED forever.
+    "wc_bonus_consonant": lambda er: bool(er.get("wild_card_pick")) or
+                                     len(er.get("picks") or []) >= 5,
     "multiplier":         lambda er: any(c.get("multiplier") for c in _calls(er)),
     "team_floor":         lambda er: er.get("floor_topup") is not None,
 }
@@ -426,10 +440,13 @@ def _force_wedge(key, price):
     orig = V.wedge_cash
     match = key if callable(key) else (lambda raw: V.normalize_wedge(raw) == key)
 
-    def patched(wedge, count, season=None, prose=None, letter=None):
+    def patched(wedge, count, *a, **kw):
+        # *a/**kw ON PURPOSE. The first version mirrored `wedge_cash`'s parameters by hand,
+        # and the moment that function gained a `flip` argument every patched call raised
+        # TypeError -- see `_closes`. A wrapper must never restate the signature it wraps.
         if match(wedge):
             return price(count), True
-        return orig(wedge, count, season, prose, letter)
+        return orig(wedge, count, *a, **kw)
 
     V.wedge_cash = patched
     try:
@@ -470,12 +487,42 @@ ALT_CTX = {
 }
 
 
+CRASHES = []
+
+
+class _Crash:
+    """A G7 call that RAISED. Distinct from n/a on purpose -- see `_closes`."""
+
+    def __repr__(self):
+        return "CRASH"
+
+
+CRASH = _Crash()
+
+
 def _closes(rnd, er, season, team=False):
-    """Does G7 reconcile this round? True / False / None for n-a."""
+    """Does G7 reconcile this round? True / False / None for n-a / CRASH if it raised.
+
+    CRASH IS A SEPARATE VALUE BECAUSE SWALLOWING IT TO `None` MADE A BUG READ AS EVIDENCE,
+    AND THAT IS THE WORST THING THIS REPORT COULD DO.
+
+    The first version returned `None` on any exception. `discriminates` then asked whether
+    the alternative reading "is not True" -- and `None is not True`, so **every** rule came
+    back DISCRIMINATING on **every** round where the call raised. A shard caught it: the
+    patched wrapper's hand-written signature lost the `flip` argument the day `wedge_cash`
+    gained one, so the patch raised on every call, and the report's discrimination counts
+    roughly doubled overnight on nothing at all. 4 of 9 ALT cases in that shard's three
+    episodes were false positives.
+
+    So a crash is now its own value, `discriminates` refuses to score it, and the count is
+    printed in the header. A report that cannot tell a crash from a finding is worse than no
+    report.
+    """
     try:
         return V._g7(rnd, er, [], season=season, team=team)
-    except Exception:
-        return None
+    except Exception as exc:
+        CRASHES.append("%s %s: %s" % (rnd.get("label"), type(exc).__name__, exc))
+        return CRASH
 
 
 def discriminates(rule, rnd, er, season, team=False):
@@ -489,12 +536,19 @@ def discriminates(rule, rnd, er, season, team=False):
         return False
     if alt_ctx is not None:
         with alt_ctx():
-            return _closes(rnd, er, season, team) is not True
-    if alt_round is not None:
-        return _closes(rnd, alt_round(er), season, team) is not True
-    key, price = spec
-    with _force_wedge(key, price):
-        return _closes(rnd, er, season, team) is not True
+            alt = _closes(rnd, er, season, team)
+    elif alt_round is not None:
+        alt = _closes(rnd, alt_round(er), season, team)
+    else:
+        key, price = spec
+        with _force_wedge(key, price):
+            alt = _closes(rnd, er, season, team)
+    # A CRASH IS NOT EVIDENCE. `None` (an honest n-a under the alternative) still counts as
+    # the alternative failing, because a reading that makes the round uncheckable is a
+    # reading the arithmetic does not support. A raised exception says nothing at all.
+    if alt is CRASH:
+        return None
+    return alt is not True
 
 
 def load_structure():
@@ -668,6 +722,14 @@ def main():
     print("  CONFIRMED needs:      >=%d discriminating cases, both sides of every boundary"
           % DISCRIM_MIN)
     print("  COMMON floor:         a mechanic in >=%d corpus rounds" % COMMON_FLOOR)
+    if CRASHES:
+        print("\n  !! %d G7 CALL(S) RAISED. A crash is NOT a finding and is not scored;"
+              % len(CRASHES))
+        print("     every one of these is a bug in this report or in the validator:")
+        for c in CRASHES[:5]:
+            print("       %s" % c[:88])
+        if len(CRASHES) > 5:
+            print("       ... and %d more" % (len(CRASHES) - 5))
     _bad = _check_alt_keys()
     if _bad:
         print("\n  !! DEAD ALT KEY(S) -- these force nothing, so their rules CANNOT")

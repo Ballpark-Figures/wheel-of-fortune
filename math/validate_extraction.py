@@ -2578,7 +2578,21 @@ def main():
             order = [lbl for lbl, _ in round_order.get(eid, [])]
             types = dict(round_order.get(eid, []))
             prev_stand = None
-            lbl = er.get("label")
+            # NORMALISE BEFORE LOOKING UP, because the spec TELLS the extractor to copy the
+            # heading VERBATIM, category and all -- and `order`/`stands` are keyed on the
+            # SPLITTER's shorter labels. Comparing raw strings therefore punished a shard for
+            # obeying the spec, and silently: the round simply found no standings, so G8 and
+            # G9 went n/a with no failure row. `_norm_label` exists for exactly this and was
+            # applied in `walk_rounds` but not here.
+            #
+            # MEASURED: 130 of 8,804 extracted rounds match only after normalisation, and
+            # they are concentrated in the shards that followed the verbatim instruction --
+            # one shard measured G8 0/0 and G9 0/0 across its 25 rounds with verbatim labels,
+            # against G8 1/1 and G9 4/4 with the labels truncated at the first colon, nothing
+            # else moving.
+            _norm_order = {_norm_label(l): l for l in order}
+            _lbl_raw = er.get("label")
+            lbl = _norm_order.get(_norm_label(_lbl_raw), _lbl_raw) if _lbl_raw else _lbl_raw
             if lbl in order:
                 i = order.index(lbl)
                 if i > 0 and types.get(order[i - 1]) in ("wheel", "speed_up"):
