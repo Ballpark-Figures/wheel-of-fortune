@@ -418,10 +418,23 @@ _BOARD_BULLET = re.compile(r"^\s*[•▪◦·]\s*")
 
 def looks_like_board_line(line):
     s = _BOARD_BULLET.sub("", line.strip())
-    if len(s) < 3 or not _BOARD_LINE.match(s):
-        return False
     toks = s.split()
-    if not toks or len(toks) < 2:
+    if len(s) < 3 or not toks or len(toks) < 2:
+        return False
+    # A MISTYPED CELL IS LOWERCASE, and it used to lose the whole line.
+    #
+    # `_BOARD_LINE` admits no lowercase, so ep66852's `_ _ _ p - _ _ A` -- the DEEP-SEA
+    # half of DEEP-SEA DIVER, with a lowercase p for the revealed P -- failed, and the
+    # round's `board_states` kept only the DIVER line. A shard found it. That half of a
+    # board carries the reveal level a toss-up buzz is measured at, so it is not cosmetic.
+    #
+    # Tolerate lowercase ONLY in a WHOLE SINGLE-CHARACTER token, never inside a word.
+    # MEASURED over all 142,567 lines that pass the single-token test below: widening the
+    # character class outright gains the real board but also admits two LEDGER lines,
+    # `M & A girls: N` and `M & A boys: P`. The per-token form gains exactly ONE line --
+    # the real board -- loses none, and rejects both. `letters()` and `_canon()` both
+    # uppercase, so the lowercase cell reads as revealed downstream.
+    if not _BOARD_LINE.match(" ".join(t.upper() if len(t) == 1 else t for t in toks)):
         return False
     # board lines are spaced out one glyph at a time
     return sum(len(t) == 1 for t in toks) / len(toks) >= 0.8

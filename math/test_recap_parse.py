@@ -15,6 +15,7 @@ from recap_parse import (
     board_matches,
     find_board_blocks,
     gate,
+    looks_like_board_line,
     parse_penalty_box,
     reveal,
     revealed_count,
@@ -214,6 +215,21 @@ check("a played Blast From The Past segment is kept",
       strip_trailing_filler("Jean solves BLAST FROM THE PAST for $4,900 tonight"))
 check("nothing to strip leaves the body alone",
       strip_trailing_filler("ordinary round prose") == "ordinary round prose")
+
+# A MISTYPED LOWERCASE CELL must not lose its board line. ep66852's $2K Toss-Up prints
+# DEEP-SEA DIVER as two lines and the first reads `_ _ _ p - _ _ A`, so the whole line
+# failed an uppercase-only test and the round kept only `D _ V E _`. That half carries
+# the reveal level a toss-up buzz is measured at.
+#
+# The negative controls are why the rule is PER-TOKEN rather than a wider character
+# class: measured over all 142,567 lines that pass the single-token test, widening the
+# class outright gains the real board AND admits these two ledger lines.
+check("a lowercase cell keeps its board line",
+      find_board_blocks("_ _ _ p \u2013 _ _ A\nD _ V E _\nMarcus buzzes in.")
+      == ["___p\u2013__A D_VE_"])
+check("a ledger line with a lowercase WORD is not a board",
+      not looks_like_board_line("M & A girls: N")
+      and not looks_like_board_line("M & A boys: P"))
 
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 
