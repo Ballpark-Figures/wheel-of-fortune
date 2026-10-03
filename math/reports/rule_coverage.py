@@ -109,8 +109,9 @@ class Rule:
 # ---------------------------------------------------------------------------
 RULES = [
     Rule("gift_tag", "GIFT TAG -- flat $1,000 pre-S30; $1,000 + count x $500 from S30",
-         "prose", r"gift tag|gift card|gift certificate|\bGT\b|\bGC\b",
-         strict=r"gift tag|gift card|gift certificate",
+         # `hayneedle.com gift an M` and `Beef Bucks credit card` are both real.
+         "prose", r"gift tag|gift ?card|gift certificate|credit card|\bgift\b|\bGT\b|\bGC\b",
+         strict=r"gift tag|gift ?card|gift certificate",
          family=r"\btag\b|\bcard\b|certificate|spree|\bgift\b", boundaries=(30,),
          wedges=("GIFT TAG",)),
     Rule("wild_card", "WILD CARD -- $0/letter before S30, $500/letter from S30",
@@ -123,7 +124,10 @@ RULES = [
          "prose", r"\bMystery Wedge\b|\bMW\b", strict=r"\bMystery Wedge\b|\bMW\b",
          boundaries=(22,), wedges=("MW", "MYSTERY")),
     Rule("mw_flip", "A WON MYSTERY-WEDGE FLIP PAYS $10,000 FLAT (a PRIZE before S23)",
-         "prose", r"\bflip\b|flips it|turns it over|gamble", strict=r"\bflip",
+         # The recapper's flip vocabulary is RISK and DECLINE far more often than
+         # "flip": `risked her`, `before he risk`, `before she declines`.
+         "prose", r"\bflip|flips it|turns it over|gambl|\brisk|declin",
+         strict=r"\bflip|gambl|\brisk(?:s|ed|ing)?\b|declin",
          boundaries=(23,), wedges=("MW", "MYSTERY")),
     Rule("free_play", "FREE PLAY -- $500 a consonant, $0 a vowel",
          "prose", r"\bFree Play\b|\bFP\b", strict=r"\bFree Play\b",
@@ -143,7 +147,10 @@ RULES = [
          strict=r"PRIZE ON THE WHEEL|prize wedge", boundaries=(29,),
          wedges=("PRIZE",)),
     Rule("half_car", "THE 1/2 CAR PLATE sits on a $500 space",
-         "prose", r"1/2 CAR|½ CAR|half car", strict=r"1/2 CAR|½ CAR",
+         # `1⁄2-CAR` uses the FRACTION SLASH U+2044, and `1/2 KIA` names the brand
+         # instead of the word CAR -- two spellings an ASCII `1/2 CAR` cannot reach.
+         "prose", r"1[/⁄½]\s*2?\s*-?\s*[A-Z]{2,}|½|half car|1/2",
+         strict=r"1[/⁄]2\s*-?\s*[A-Z]{2,}|½\s*[A-Z]{2,}",
          wedges=("1/2 CAR", "HALF CAR")),
     Rule("same_letter", "SAME LETTER -- category from S28, flat $1,000 bonus from S32",
          "prose", r"\bSAME LETTER\b|\bSL\b", strict=r"\bSL\b|\bSAME LETTER\b",
@@ -157,7 +164,11 @@ RULES = [
          "prose", r"\(DL\)|\(TL\)|double letter|triple letter",
          strict=r"\(DL\)|\(TL\)", wedges=("DL", "TL")),
     Rule("house_floor", "THE HOUSE MINIMUM -- a solve is topped up to a floor",
-         "prose", r"house minimum|\bminimum\b", strict=r"house minimum|\bminimum\b",
+         # `for a $150 bonus` IS the top-up, which RULES.md documents outright ("THE
+         # HOUSE-MINIMUM TOP-UP IS OFTEN WRITTEN `a $N bonus`, AND THE FIGURE IS THE
+         # DELTA"). A detector keyed only on "minimum" misses every round that uses it.
+         "prose", r"house minimum|\bminimum\b|for an? \$[\d,]+ bonus",
+         strict=r"house minimum|\bminimum\b|for an? \$[\d,]+ bonus",
          boundaries=(23,), wedges=()),
     Rule("floor_vs_prize", "THE FLOOR DOES NOT REACH A SOLVE THAT DELIVERS A PRIZE",
          "prose", r"house minimum|\bminimum\b", strict=r"house minimum",
@@ -166,8 +177,10 @@ RULES = [
          "prose", r"\$2,000 minimum|team|couples|family", strict=r"\$2,000 minimum",
          boundaries=(23,), wedges=()),
     Rule("category_bonus", "THE CATEGORY BONUS -- a real mechanic with an ERA SERIES",
-         "prose", r"bonus (?:question|answer)|surprise \$?\d*K? ?bonus",
-         strict=r"bonus (?:question|answer)", boundaries=(13, 14, 16, 24),
+         # `a surprise question on what show`, and `the $2K bonus for saying Place` -- the
+         # figure-first form, which is how the recapper usually writes a paid one.
+         "prose", r"bonus (?:question|answer)|surprise question|\$[\d,]+K? bonus",
+         strict=r"bonus (?:question|answer)|surprise question|\$[\d,]+K? bonus", boundaries=(13, 14, 16, 24),
          wedges=()),
     Rule("triple_sweep", "A TRIPLE TOSS-UP SWEEP pays $10,000 FROM S39; 3 x $2,000 before",
          "label", r"Triple Toss-?\s?Up", strict=r"Triple Toss-?\s?Up",
@@ -177,7 +190,9 @@ RULES = [
     Rule("jackpot_pot", "THE JACKPOT MUST BE SOLVED IMMEDIATELY or the pot is forfeit",
          "prose", r"\bpot\b", strict=r"\$[\d,]+K?\s*pot", wedges=("JACKPOT",)),
     Rule("vowel_cost", "A VOWEL COSTS $250, free in a speed-up and on FREE PLAY",
-         "prose", r"buys?\b|vowel", strict=r"\bbuys\b", wedges=()),
+         # The recapper often writes the CHARGE rather than the word -- `-$250`, or a bare
+         # `two A's` inside a run -- so the purchase vocabulary alone under-detects.
+         "prose", r"buys?\b|vowel|-\$250|\(\s*-\$", strict=r"\bbuys\b|-\$250", wedges=()),
     Rule("count_form", "THE `$N (count X's)` FORM IS PER LETTER",
          "prose", r"\$[\d,]+K?\s*\(\s*\w+\s+[A-Z]'s", strict=r"\$[\d,]+K?\s*\(\s*\w+\s+[A-Z]'s",
          wedges=()),
@@ -188,7 +203,11 @@ RULES = [
          "prose", r"\bWild Card\b|\bWC\b", strict=r"\bWC\b.*bonus|bonus.*\bWC\b",
          wedges=("WC",)),
     Rule("speed_up_rate", "THE SPEED-UP RATE -- the final spin plus the bonus",
-         "prose", r"Final Spin|final spin|per consonant", strict=r"[Ff]inal [Ss]pin",
+         # A round whose TYPE is already speed_up needs no "final spin" phrase; only a
+         # wheel round converting mid-way announces it. Keying on the phrase alone
+         # reported 60 phantom gaps, every one an ordinary Speed-Up.
+         "prose", r"Final Spin|final spin|per consonant|[Ss]peed-?\s?[Uu]p",
+         strict=r"[Ff]inal [Ss]pin|per consonant",
          wedges=()),
 ]
 
@@ -244,15 +263,42 @@ def _flip(er):
     return any((c.get("flip") or "") in ("won", "lost", "declined") for c in _calls(er))
 
 
+def _wheelish(er):
+    """A wheel or speed-up round -- never a toss-up or bonus round."""
+    t = (er.get("type") or "").strip().lower()
+    if t:
+        return t in ("wheel", "speed_up")
+    # No type recorded: a bonus round is the one that names bonus in its label.
+    return "bonus" not in (er.get("label") or "").lower()
+
+
+def _priced_prize(er):
+    """A prize whose WORTH the page states -- the only kind a folding rule can test."""
+    if V._num(er.get("prize_figure")):
+        return True
+    return any(isinstance(p, dict) and V._num(p.get("figure"))
+               for p in (er.get("prizes") or []))
+
+
 def _kind(er, kind):
     return any(e.get("kind") == kind for e in (er.get("stated_totals") or []))
 
+
+# Rules whose EXERCISE the extraction cannot pin, so the count is a proxy and a gap
+# computed from it is noise rather than a finding.
+WEAK_EXERCISE = {"count_form"}
 
 EXERCISE = {
     "mw_flip":            _flip,
     "jackpot_pot":        lambda er: _kind(er, "jackpot_pot"),
     "house_floor":        lambda er: er.get("floor_topup") is not None,
-    "floor_vs_prize":     lambda er: bool(er.get("prizes")) or er.get("prize_figure"),
+    # WHEEL ROUNDS ONLY. A bonus round carries prize fields and is not a prize wedge,
+    # and not scoping these invented 199 and 148 phantom detector gaps respectively --
+    # every one of them a `$100K Bonus Round`.
+    # A WORTH IS REQUIRED, not merely a prize. A trip the page never prices cannot
+    # exercise a rule about whether a WORTH folds, and counting it did -- which produced
+    # 56 and 35 "detector gaps" that were really rounds with nothing to fold.
+    "floor_vs_prize":     lambda er: _wheelish(er) and _priced_prize(er),
     "category_bonus":     lambda er: isinstance(er.get("category_bonus"), dict),
     "puzzler":            lambda er: bool(er.get("second_puzzle")),
     "speed_up_rate":      lambda er: er.get("speed_up_rate") is not None,
@@ -260,8 +306,9 @@ EXERCISE = {
                                          for c in _calls(er)),
     "vowel_cost":         lambda er: any(c.get("outcome") == "buy_vowel_hit"
                                          for c in _calls(er)),
-    "prize_folding":      lambda er: bool(er.get("prizes")) or er.get("prize_figure"),
-    "prize_wedge":        lambda er: bool(er.get("prizes")) or er.get("prize_figure"),
+    "prize_folding":      lambda er: _wheelish(er) and _priced_prize(er),
+    "prize_wedge":        lambda er: _wheelish(er) and (
+                                     bool(er.get("prizes")) or er.get("prize_figure")),
     "same_letter":        lambda er: any(c.get("sl_bonus") is not None
                                          for c in _calls(er)),
     "triple_sweep":       lambda er: len(er.get("puzzles") or []) >= 3,
@@ -494,10 +541,19 @@ def main():
                         else "PROSE-SILENT")
                 missed_by_detector.append((eid, label, s, kind))
 
+        if rule.key in WEAK_EXERCISE:
+            # The extraction records no field that pins this rule, so `exercised` is a
+            # PROXY and a detector gap computed from it means nothing. Say so rather than
+            # report a number that reads like a finding. `count_form` is the clear case:
+            # the rule is about the `$N (count X's)` NOTATION, and all the extraction keeps
+            # is `value_form: "trailing"`, which every per-letter figure carries.
+            missed_by_detector = []
         fixable = [m for m in missed_by_detector if m[3] == "FIXABLE"]
         silent = [m for m in missed_by_detector if m[3] == "PROSE-SILENT"]
         verdict = None
-        if rule.loose is None:
+        if rule.key in WEAK_EXERCISE:
+            verdict = "WEAK SIGNAL (proxy)"
+        elif rule.loose is None:
             verdict = "NO DETECTOR"
         elif fixable:
             verdict = "DETECTOR GAP (%d)" % len(fixable)
