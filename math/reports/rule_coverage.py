@@ -374,6 +374,33 @@ ALT = {
 }
 
 
+# A SECOND FORM OF ALTERNATIVE, for a rule that is a FIELD rather than a wedge value. The
+# `_force_wedge` route can only reprice a wedge, so a rule carried by `flip` or `sl_bonus` had
+# no discriminator at all and read as "no discriminator" however much evidence existed. These
+# return a MODIFIED round under the competing reading; the round discriminates when it closes
+# as recorded and fails as modified.
+def _alt_flip_pays_face(er):
+    """The competing reading for a WON flip: it pays the era FACE, not $10,000 flat."""
+    out = dict(er)
+    out["calls"] = [dict(c, flip="declined") if c.get("flip") == "won" else c
+                    for c in er.get("calls") or []]
+    return out
+
+
+def _alt_no_sl_bonus(er):
+    """The competing reading for SAME LETTER: there is no $1,000 bonus."""
+    out = dict(er)
+    out["calls"] = [{k: v for k, v in c.items() if k != "sl_bonus"}
+                    for c in er.get("calls") or []]
+    return out
+
+
+ALT_ROUND = {
+    "mw_flip":     _alt_flip_pays_face,
+    "same_letter": _alt_no_sl_bonus,
+}
+
+
 def _check_alt_keys():
     """Every string matcher must survive `normalize_wedge`, or it forces nothing.
 
@@ -422,10 +449,13 @@ def _closes(rnd, er, season, team=False):
 def discriminates(rule, rnd, er, season, team=False):
     """True when the round closes as wired and FAILS under the competing reading."""
     spec = ALT.get(rule.key)
-    if spec is None:
+    alt_round = ALT_ROUND.get(rule.key)
+    if spec is None and alt_round is None:
         return None
     if _closes(rnd, er, season, team) is not True:
         return False
+    if alt_round is not None:
+        return _closes(rnd, alt_round(er), season, team) is not True
     key, price = spec
     with _force_wedge(key, price):
         return _closes(rnd, er, season, team) is not True
@@ -500,7 +530,7 @@ def needs(rows):
     thinnest-evidence era, which in this corpus is nearly always pre-S34 (~6% sampled).
     """
     out = {}
-    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict in rows:
+    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict, note in rows:
         if verdict == "CONFIRMED" or verdict.startswith(("PARKED", "WEAK")):
             continue
         want = None
@@ -676,18 +706,24 @@ def main():
             missed_by_detector = []
         fixable = [m for m in missed_by_detector if m[3] == "FIXABLE"]
         silent = [m for m in missed_by_detector if m[3] == "PROSE-SILENT"]
+        # THE VERDICT ANSWERS ONE QUESTION ONLY: is the rule CONFIRMED. A narrow detector
+        # or a prose-silent round is a caveat on the CANDIDATE COUNT and must not mask it --
+        # the first version put them first in the precedence, so `gift_tag`, with 235
+        # discriminating cases spanning S17-S41, reported "DETECTOR GAP (6)" and read as
+        # unconfirmed. Detector health is now its own column.
+        note = ""
+        if fixable:
+            note = "detector -%d" % len(fixable)
+            broken.append((rule, missed_by_detector))
+        elif silent:
+            note = "prose-silent %d" % len(silent)
         verdict = None
         if rule.key in WEAK_EXERCISE:
             verdict = "WEAK SIGNAL (proxy)"
         elif rule.loose is None:
             verdict = "NO DETECTOR"
-        elif fixable:
-            verdict = "DETECTOR GAP (%d)" % len(fixable)
-            broken.append((rule, missed_by_detector))
         elif cand < COMMON_FLOOR:
             verdict = "PARKED (rare)"
-        elif silent:
-            verdict = "prose-silent x%d" % len(silent)
         # THE ERA TEST. A rule with a stated boundary needs discriminating evidence on BOTH
         # sides of it, or it is ERA-SKEWED however many cases it has. This is the whole
         # reason the report exists: SAME LETTER had six confirmations and all of them after
@@ -695,7 +731,7 @@ def main():
         unmet = [b for b in rule.boundaries
                  if not (any(x < b for x in dis_seasons) and any(x >= b for x in dis_seasons))]
         if verdict is None:
-            if ALT.get(rule.key) is None:
+            if ALT.get(rule.key) is None and ALT_ROUND.get(rule.key) is None:
                 verdict = "no discriminator"
             elif discrim == 0:
                 verdict = "UNTESTED"
@@ -706,16 +742,16 @@ def main():
             else:
                 verdict = "CONFIRMED"
         rows.append((rule, cand, sorted(cand_seasons), exercised, sorted(ex_seasons),
-                     discrim, sorted(dis_seasons), len(strict_rounds), verdict))
+                     discrim, sorted(dis_seasons), len(strict_rounds), verdict, note))
 
-    print("%-20s %7s %7s %7s %-11s %s"
-          % ("rule", "cand", "exerc", "discrim", "discrim eras", "verdict"))
+    print("%-19s %6s %6s %6s %-11s %-21s %s"
+          % ("rule", "cand", "exerc", "discr", "discrim eras", "verdict", "detector"))
     print("-" * 78)
-    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict in rows:
+    for rule, cand, cs, exercised, es, discrim, ds, nstrict, verdict, note in rows:
         def span(ss):
             return "S%d-S%d" % (ss[0], ss[-1]) if ss else "-"
-        print("%-20s %7d %7d %7d %-11s %s"
-              % (rule.key, cand, exercised, discrim, span(ds), verdict or ""))
+        print("%-19s %6d %6d %6d %-11s %-21s %s"
+              % (rule.key, cand, exercised, discrim, span(ds), verdict or "", note))
 
     if broken:
         print("\n" + "=" * 78)
@@ -744,8 +780,8 @@ def main():
         here = sorted(r.key for r, c, *_ in rows if lo <= c < hi)
         print("  %-22s %2d  %s" % (name, len(here), ", ".join(here) or "-"))
 
-    counts = collections.Counter(v.split(" ")[0] for *_x, v in
-                                 [(r, v) for r, _c, _cs, _e, _es, _d, _ds, _n, v in rows])
+    counts = collections.Counter(
+        v.split(" ")[0] for _r, _c, _cs, _e, _es, _d, _ds, _n, v, _note in rows)
     print("\n  verdicts: " + ", ".join("%s=%d" % kv for kv in sorted(counts.items())))
 
     if args.select:
