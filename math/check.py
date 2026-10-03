@@ -46,6 +46,8 @@ REPORTS = {
                        "every notation the recapper uses for a wedge, and how often"),
     "prize-folding": ("prize_folding", "rules", [],
                       "does a prize FOLD into the round figure or sit beside it, by season"),
+    "rule-coverage": ("rule_coverage", "rules", [],
+                      "is each rule CONFIRMED, and in which ERAS -- readiness as a number"),
     # ---- where are we wrong, or unsure? -----------------------------------------------
     # Not a defect hunt: a MODE comparison. Two runs over the SAME episodes, differing only
     # in who decides which rounds exist -- our splitter, or the extractor reading the whole
