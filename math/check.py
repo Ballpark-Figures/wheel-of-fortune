@@ -102,6 +102,8 @@ REPORTS = {
              "every gap sorted IN THERE / DERIVABLE / UNRECOVERABLE"),
     "gate-coverage": ("gate_coverage", "coverage", [str(d) for d in RUN_DIRS],
         "pass rate BESIDE coverage, plus defect clusters"),
+    "money-gaps": ("money_gaps", "coverage", [str(d) for d in RUN_DIRS],
+        "is an unpriced round a SOURCE ceiling or OUR backlog"),
     "sufficiency": ("sufficiency", "coverage",
                     [["--run", str(d)] for d in RUN_DIRS],
                     "is the extraction enough to ANSWER the strategy question"),
