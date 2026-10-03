@@ -77,6 +77,7 @@ def structure(post):
         penalty = rp.parse_penalty_box(g)
         if penalty:
             break
+    penalty_source = "table" if penalty else None
 
     rounds = []
     for r in rp.split_rounds(text):
@@ -123,7 +124,18 @@ def structure(post):
             r["label"] = "%s #%d" % (lab, seen[lab])
         else:
             seen[lab] = 1
-    return rounds, penalty, text
+    # THE INLINE LEDGER, where no table exists. Here rather than in main() because it is
+    # parsed PER ROUND and so needs `rounds`, which exist by now.
+    #
+    # This is the largest single gain in independent checking available to the project.
+    # MEASURED over 6,394 episodes: 1,982 (31.0%) have a parsed table and 4,357 (68.1%)
+    # print an inline ledger that nothing read, leaving only 55 (0.9%) with no miss ledger
+    # at all. The "~70% of rounds have no independent miss check" figure, repeated in these
+    # docs for weeks as a property of the SOURCE, was a property of this parser.
+    if penalty is None:
+        penalty = rp.parse_inline_penalty_box(rounds)
+        penalty_source = "inline" if penalty else None
+    return rounds, penalty, penalty_source, text
 
 
 def main():
@@ -141,6 +153,7 @@ def main():
     per_season = collections.defaultdict(lambda: collections.Counter())
     round_types = collections.Counter()
     n_recaps = n_with_penalty = n_with_rounds = 0
+    n_penalty_by_source = collections.Counter()
     boards_total = rounds_total = 0
 
     with OUT_NDJSON.open("w", encoding="utf-8") as fh:
@@ -157,12 +170,13 @@ def main():
                     continue
 
                 n_recaps += 1
-                rounds, penalty, text = structure(post)
+                rounds, penalty, penalty_source, text = structure(post)
                 bucket = per_season[season]
                 bucket["recaps"] += 1
                 if penalty:
                     n_with_penalty += 1
                     bucket["with_penalty_box"] += 1
+                    n_penalty_by_source[penalty_source] += 1
                 if rounds:
                     n_with_rounds += 1
                     bucket["with_rounds"] += 1
@@ -182,6 +196,10 @@ def main():
                     "url": post["URL"],
                     "rounds": rounds,
                     "penalty_box": penalty,
+                    # WHICH parser produced it, because the two are not equally strong: a
+                    # table is tabulated per round by the recapper, an inline line is prose.
+                    # Anything weighing the oracle should be able to tell them apart.
+                    "penalty_box_source": penalty_source,
                     # THE WHOLE RECAP, as one string. Kept because the slicer must stop
                     # being the thing that decides which rounds exist: a reader handed
                     # only the slices can never notice a round the slicer absorbed, which
@@ -221,6 +239,9 @@ def main():
     print(f"\nsyndicated recaps    {n_recaps}")
     print(f"  with rounds        {n_with_rounds} ({100*n_with_rounds//max(n_recaps,1)}%)")
     print(f"  with penalty box   {n_with_penalty} ({100*n_with_penalty//max(n_recaps,1)}%)")
+    for _src in ("table", "inline"):
+        _n = n_penalty_by_source[_src]
+        print(f"    from the {_src:<7} {_n} ({100*_n//max(n_recaps,1)}%)")
     print(f"rounds               {rounds_total}  (avg {rounds_total/max(n_recaps,1):.1f}/recap)")
     for k, v in round_types.most_common():
         print(f"  {k:<14} {v}")

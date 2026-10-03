@@ -668,6 +668,83 @@ def parse_penalty_box(grid):
     return out
 
 
+# --- the INLINE penalty box ------------------------------------------------------
+#
+# THE MISS ORACLE WAS NEVER A SOURCE LIMIT. IT WAS A PARSER GAP, AND IT COST 68% OF THE
+# CORPUS ITS ONLY INDEPENDENT CHECK ON MISSES.
+#
+# `parse_penalty_box` reads an HTML TABLE whose first cell says PENALTY BOX. Most episodes
+# do not use one -- they print the same ledger INLINE, per round, as `DUDS: N (Steve), I
+# (Tammy)`. MEASURED over all 6,394 episodes: 1,982 (31.0%) have a parsed table, **4,357
+# (68.1%) print a real inline ledger that nothing read**, and only 55 (0.9%) print no miss
+# ledger at all. So "~70% of rounds have no independent miss check" -- repeated in this
+# project's docs for weeks as a property of the SOURCE -- was a property of this parser.
+#
+# The two formats are almost perfectly MUTUALLY EXCLUSIVE: exactly ONE episode carries both,
+# so the two parsers cannot be cross-validated against each other and G3/G4 are the check.
+#
+# CASE-SENSITIVE ON PURPOSE, AND THIS IS THE WHOLE TRAP. A case-insensitive `LaTs?` matches
+# the "Lat" of **Lateefah, Latisha and Latanya** -- contestant names -- which manufactured
+# 5,820 phantom ledger lines on the first attempt. The recapper writes `DUD`/`DUDS`, `LaT`
+# and `DQ` in exactly those casings, so the pattern requires them.
+_LEDGER_HEAD = re.compile(
+    r"^[ \t]*((?:SOLE|AIRED|CRITICAL|NON-?BANKRUPT)?[ \t]*"
+    r"(?:DUDS?|LaTs?|DQs?)(?:[ \t]+[A-Z][A-Za-z\- ]{0,18})?)[ \t]*:[ \t]*(.+)$", re.M)
+# `I (Tammy)`, and a RUN of letters sharing one parenthesis: `Y, R (both by M & H)` is TWO
+# duds, not one. Requiring each letter to carry its own parens dropped the Y silently.
+_LEDGER_PAIR = re.compile(r"((?:\b[A-Z]\b[ \t]*,[ \t]*)*\b[A-Z]\b)[ \t]*\(([^)]+)\)")
+# The parenthesis is not always a bare name. `both by M & H`, `all by Jasmin`, `Hollie
+# before S-U`, `Annie in S-U` all appear, and the qualifier wrecks `first_name` -- which is
+# how a dud came to be attributed to a player called `h`.
+_LEDGER_WHO = re.compile(r"^(?:both|all|each)?[ \t]*(?:by[ \t]+)?(.*?)"
+                         r"(?:[ \t]+(?:before|after|in|during|on)\b.*)?$", re.I)
+
+
+def _ledger_who(raw):
+    """The player out of a parenthesis that may carry a qualifier."""
+    m = _LEDGER_WHO.match((raw or "").strip())
+    who = (m.group(1) if m else raw or "").strip(" ,.;")
+    return who or (raw or "").strip()
+
+
+def parse_inline_penalty_box(rounds):
+    """{round_label: {'duds': [(letter, player)], 'lats': [...], 'dqs': [...]}} or None.
+
+    Same shape as `parse_penalty_box`, so G3 and G4 need no change to consume it.
+
+    A LETTER IS ONLY EVER TAKEN FROM A `LETTER (player)` PAIR. Three real shapes would
+    otherwise poison the oracle, and a WRONG dud is worse than a missing one because it
+    fails a correct extraction:
+      * `LaTs: 2 (Steve)` is a COUNT in the parens position, not a letter;
+      * `SOLE LaT: Althea` names a player and no letter at all;
+      * `SOLE DQ: Lizanne's T repeat` is a description, and its `T` is not a dud.
+    So `dqs` and `lats` keep the raw text and only a DUD head contributes letters.
+    """
+    out = {}
+    for r in rounds or []:
+        label = r.get("label")
+        if not label:
+            continue
+        rec = {}
+        for m in _LEDGER_HEAD.finditer(r.get("body") or ""):
+            head, val = m.group(1).strip().upper(), m.group(2).strip()
+            if "DUD" in head:
+                pairs = []
+                for letters, who in _LEDGER_PAIR.findall(val):
+                    # A run sharing one parenthesis is several duds by the same player.
+                    for l in re.findall(r"\b([A-Z])\b", letters):
+                        pairs.append((l.upper(), _ledger_who(who)))
+                if pairs:
+                    rec.setdefault("duds", []).extend(pairs)
+            elif "LAT" in head:
+                rec.setdefault("lats", []).append(val)
+            elif "DQ" in head:
+                rec.setdefault("dqs", []).append(val)
+        if rec:
+            out[label] = rec
+    return out or None
+
+
 # A TEAM EPISODE, derived from the STANDINGS rather than from prose (2026-10-01).
 #
 # WHY THIS IS NOT A PROSE PATTERN. The house minimum is per CONTESTANT, so a two-person

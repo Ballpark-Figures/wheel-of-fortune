@@ -16,6 +16,7 @@ from recap_parse import (
     find_board_blocks,
     gate,
     looks_like_board_line,
+    parse_inline_penalty_box,
     parse_penalty_box,
     reveal,
     revealed_count,
@@ -224,6 +225,37 @@ check("nothing to strip leaves the body alone",
 # The negative controls are why the rule is PER-TOKEN rather than a wider character
 # class: measured over all 142,567 lines that pass the single-token test, widening the
 # class outright gains the real board AND admits these two ledger lines.
+# THE INLINE PENALTY BOX. 68.1% of episodes print this ledger and nothing read it, so the
+# independent miss oracle covered 31% of the corpus and was documented as a SOURCE limit.
+# The negative controls carry most of the weight here: a WRONG dud fails a CORRECT
+# extraction, which is worse than a missing one.
+def _pb(body):
+    return parse_inline_penalty_box([{"label": "R1", "body": body}])
+
+check("a DUDS line yields letter/player pairs",
+      _pb("DUDS: N (Steve), I (Tammy)")
+      == {"R1": {"duds": [("N", "Steve"), ("I", "Tammy")]}})
+# `Y, R (both by M & H)` is TWO duds. Requiring each letter to own its parens dropped the Y.
+check("letters sharing one parenthesis are several duds",
+      _pb("DUDS: Y, R (both by M & H)")
+      == {"R1": {"duds": [("Y", "M & H"), ("R", "M & H")]}})
+# A qualifier in the parens wrecked first_name -- one dud was attributed to a player "h".
+check("a qualifier is stripped from the player",
+      _pb("DUDS: E (Hollie before S-U), S (Annie in S-U)")
+      == {"R1": {"duds": [("E", "Hollie"), ("S", "Annie")]}})
+# NEGATIVE CONTROLS.
+check("a LaTs COUNT is not a dud letter",
+      _pb("LaTs: 2 (Steve)") == {"R1": {"lats": ["2 (Steve)"]}})
+check("a DQ description's letter is not a dud",
+      _pb("SOLE DQ: Lizanne's T repeat") == {"R1": {"dqs": ["Lizanne's T repeat"]}})
+check("BANKRUPT TRASH is a money line, not a ledger", _pb("BANKRUPT TRASH: $4,300") is None)
+# The case-sensitivity trap: a loose LaTs? matches the Lat of these three real contestants,
+# which manufactured 5,820 phantom ledger lines on the first attempt.
+check("a contestant named Lateefah/Latisha/Latanya is not a ledger head",
+      _pb("Lateefah: $2,700 T trio") is None
+      and _pb("Latisha: T for turnover") is None
+      and _pb("Latanya: $600 T, four E's") is None)
+
 check("a lowercase cell keeps its board line",
       find_board_blocks("_ _ _ p \u2013 _ _ A\nD _ V E _\nMarcus buzzes in.")
       == ["___p\u2013__A D_VE_"])

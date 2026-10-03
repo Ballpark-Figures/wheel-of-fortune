@@ -158,6 +158,19 @@ several.
   invented and should not be repeating to shards.
 - This does NOT demote the miss gate. The ~70% of rounds with no independent miss check is
   still a real hole; it is one hole among several rather than the hole.
+- **CORRECTION 2026-10-03: THAT ~70% WAS NEVER A SOURCE LIMIT. IT WAS A PARSER GAP, AND IT
+  IS NOW CLOSED.** `parse_penalty_box` read an HTML TABLE; most episodes print the same
+  ledger INLINE per round (`DUDS: N (Steve), I (Tammy)`). Measured over all 6,394 episodes:
+  1,982 (31.0%) had a parsed table, **4,357 (68.1%) printed a real inline ledger that
+  nothing read**, and only 55 (0.9%) print no miss ledger at all.
+  `recap_parse.parse_inline_penalty_box` now reads it, and the oracle covers **99% of
+  episodes**. On one trial run G3 went from 44 to 158 rounds examined and G4 from 116 to
+  445, both holding a **99% pass rate** — which is the evidence the parser is right, since
+  a wrong dud FAILS a correct extraction rather than passing quietly.
+  - **The lesson is about where to look, not about misses.** A coverage figure quoted for
+    weeks as a property of the SOURCE was a property of one function. The number was real;
+    its CAUSE was never opened. **Before recording any coverage ceiling as a source limit,
+    open the parser.**
 
 ## THE READER DECIDES WHAT EXISTS; THE REGEX MAY ONLY ADMIT DOUBT
 
