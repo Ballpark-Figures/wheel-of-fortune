@@ -107,6 +107,45 @@ cross-machine history.
 - Raw corpus -> `math/data/local/` (regenerable, gitignored). Derived results and
   coverage reports -> `math/data/shared/` (committed).
 
+## THE NUMBERS ARE THE LLM'S. THE DETERMINISTIC LAYER ONLY CHECKS — IT NEVER REPORTS
+
+**The user's words, 2026-10-03: "I only ever want to get numbers from the LLM trials. That is
+the thing that I thought you had been giving me the whole time. Those are the only things that
+I care about."**
+
+Said after a recap handed them three "open decisions" that were ALL artifacts of
+pattern-matching code: a bonus-outcome coverage/precision trade (24.6% vs 42%), 1,714 puzzles
+where a candidate matcher declined to choose between two board-consistent answers, and a
+toss-up actor rule built on roster intersection. **None of those are data.** An LLM reading the
+surrounding prose resolves all three, and the user had asked for the LLM to read these recaps
+from the beginning.
+
+- **A FIELD PRODUCED BY DETERMINISTIC CODE IS NOT DATA AND IS NEVER REPORTED.** Not as
+  coverage, not as a percentage, not as an interim while the LLM catches up, and above all not
+  as a DECISION for the user to make about precision versus coverage. If a regex produced the
+  value, it is scaffolding, and scaffolding has no coverage figure worth the user's attention.
+- **THE DETERMINISTIC LAYER HAS EXACTLY TWO LEGITIMATE JOBS, AND BOTH STAY.**
+  1. **It CHECKS the LLM** — apply the LLM's calls to the LLM's answer and demand that the
+     board the recap PRINTED reproduces exactly; reconcile against the printed penalty box;
+     sum against the printed total. These are closed loops over facts the recap happens to
+     state twice. **An LLM cannot replace them, because the LLM is the thing being checked** —
+     a second reader of the same prose returns a verdict correlated with its own errors.
+  2. **It PREPARES INPUT** — splitting, the task files, the export. See "THE READER DECIDES
+     WHAT EXISTS", and note `--whole-episode` exists precisely so the splitter's enumeration
+     is a correctable hint rather than a decision.
+- **SO EVERY RATE REPORTED IS A RATE OVER LLM OUTPUT.** "Miss recall 97.4%" is the LLM's calls
+  against the recap's printed ledger: reportable. "Bonus picks 95.3%" is a board-solving
+  script's own recall: NOT reportable, and quoting it beside the gate numbers is what made the
+  trials look far more complete than they were.
+- **THE TELL: you are about to quote a coverage figure whose denominator is the whole
+  6,394-episode corpus.** No LLM has read the whole corpus, so no LLM number can span it. A
+  corpus-wide percentage is a deterministic percentage, every single time.
+- **Corollary for the toss-up and bonus-pick cross-checks already recorded below:** their value
+  was diagnostic — they proved the deterministic method is biased (names a loser as the winner)
+  and blind (cannot see a dud pick). That is an argument for the LLM reading every round, not a
+  reason to keep the deterministic field. Read those two sections as post-mortems on retired
+  scaffolding.
+
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
   `from load import load_calls; df = load_calls(path)` — it drops the known-bad rounds by
