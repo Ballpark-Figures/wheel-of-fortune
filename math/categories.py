@@ -100,7 +100,14 @@ def norm_category(s):
 
 
 def load_compendium(path=COMPENDIUM):
-    """{air_date: [{rd, puzzle, category}]} -- or {} if the CSV is not on this machine."""
+    """{air_date: [{rd, puzzle, category, clue}]} -- or {} if the CSV is not here.
+
+    `CLUE/BONUS` is a SEPARATE FIELD and it matters: for a CROSSWORD round the category is
+    `CROSSWORD` and the clue is the topical string (`GRADUATION DAY`), populated on 783 of
+    783 crossword rows and 73 of 73 `BLANK` rows. The recap's heading prints the CLUE where
+    a category goes, which is why the two sources looked like they disagreed about the
+    category when they were actually reporting two different fields.
+    """
     if not path.exists():
         return {}
     by_date = collections.defaultdict(list)
@@ -113,6 +120,7 @@ def load_compendium(path=COMPENDIUM):
                 "rd": (row.get("RD") or "").strip().upper(),
                 "puzzle": norm_puzzle(row.get("PUZZLE")),
                 "category": cat,
+                "clue": (row.get("CLUE/BONUS") or "").strip(),
             })
     return dict(by_date)
 
@@ -137,15 +145,20 @@ def our_answers(path=ANSWERS):
 
 
 def build(struct=STRUCT, answers=ANSWERS, compendium=COMPENDIUM):
-    """(entries, conflicts, coverage) -- the category for every round we can name one for.
+    """(entries, conflicts, coverage) -- every round's category, clue, and both raws.
 
-    Preference, highest first:
-      recap            the round's own heading. Always wins; see the CROSSWORD note above.
-      compendium_answer  our ANSWER matches a Compendium puzzle on the same air date. Exact
-                         string match, so it pins the row rather than guessing at it.
-      compendium_br      a BONUS round, and the date has exactly ONE `BR` row. The bonus
-                         body prints no answer often enough that the answer join alone
-                         leaves most of them empty.
+    EVERY entry carries `recap_category` and `compendium_category` whenever each source has
+    one, so nothing is ever discarded by the choice of which to display. `category` is the
+    one to use; `clue` is the Compendium's separate clue field.
+
+    Three joins, strongest first:
+      answer    our ANSWER matches a Compendium puzzle on the same air date, exactly.
+      bonus_br  a bonus round, and the date has exactly one `BR` row.
+      slot      the Nth wheel-or-speed-up round of the episode against the Compendium's
+                `R<N>`. POSITIONAL, so it is only accepted when the counts match AND every
+                pair where we already have an answer agrees -- which makes it verified
+                rather than assumed. It exists for CROSSWORD rounds, which have a word SET
+                instead of an answer and so can never match on puzzle text.
     """
     comp = load_compendium(compendium)
     ans = our_answers(answers)
@@ -157,6 +170,33 @@ def build(struct=STRUCT, answers=ANSWERS, compendium=COMPENDIUM):
         eid = d["id"]
         date = (d.get("air_date") or "")[:10]
         rows = comp.get(date, [])
+
+        # --- the verified slot alignment, computed once per episode -------------------
+        ours_r = [r for r in d["rounds"] if (r.get("type") or "") in ("wheel", "speed_up")]
+        comp_r = [r for r in rows if re.fullmatch(r"R\d+", r["rd"])]
+        comp_r.sort(key=lambda r: int(r["rd"][1:]))
+        slot = {}
+        if comp_r and len(ours_r) == len(comp_r):
+            agree = True
+            checked = 0
+            for mine, theirs in zip(ours_r, comp_r):
+                got = ans.get((eid, mine.get("label") or ""))
+                a = norm_puzzle(got[0][1]) if got else ""
+                if a:
+                    checked += 1
+                    if a != theirs["puzzle"]:
+                        agree = False
+                        break
+            if agree and checked:
+                slot = {id(m): t for m, t in zip(ours_r, comp_r)}
+                cov["_slot"]["verified_episodes"] += 1
+            elif not agree:
+                cov["_slot"]["answers_disagree"] += 1
+            else:
+                cov["_slot"]["no_answer_to_verify_with"] += 1
+        elif comp_r:
+            cov["_slot"]["round_count_differs"] += 1
+
         for rnd in d["rounds"]:
             label = rnd.get("label") or ""
             rtype = rnd.get("type") or "unknown"
@@ -166,42 +206,64 @@ def build(struct=STRUCT, answers=ANSWERS, compendium=COMPENDIUM):
             for idx, answer, _ac in puzzles:
                 key = (eid, label, idx)
                 hit = None
+                how = None
                 na = norm_puzzle(answer)
                 if na:
-                    matches = [r for r in rows if r["puzzle"] == na]
-                    if len(matches) == 1:
-                        hit = matches[0]
+                    m = [r for r in rows if r["puzzle"] == na]
+                    if len(m) == 1:
+                        hit, how = m[0], "compendium_answer"
                 if hit is None and rtype == "bonus":
                     br = [r for r in rows if r["rd"].startswith("BR")]
                     if len(br) == 1:
-                        hit = br[0]
+                        hit, how = br[0], "compendium_br"
+                if hit is None and id(rnd) in slot and idx == 0:
+                    hit, how = slot[id(rnd)], "compendium_slot"
 
+                e = {}
                 if recap_cat:
-                    same = hit and norm_category(hit["category"]) == norm_category(recap_cat)
-                    if same and hit["category"] != recap_cat:
-                        # ONE category, two spellings. Take the canonical one, keep ours.
-                        entries[key] = {"category": hit["category"],
-                                        "source": "compendium_canonical",
-                                        "recap_raw": recap_cat}
+                    e["recap_category"] = recap_cat
+                if hit:
+                    e["compendium_category"] = hit["category"]
+                    if hit["clue"]:
+                        e["clue"] = hit["clue"]
+
+                if recap_cat and hit:
+                    same = norm_category(hit["category"]) == norm_category(recap_cat)
+                    clue_match = (hit["clue"]
+                                  and norm_category(hit["clue"]) == norm_category(recap_cat))
+                    if clue_match:
+                        # THE RECAP PRINTED THE CLUE AS ITS CATEGORY. Not a conflict: the
+                        # two sources are reporting different fields, and the Compendium
+                        # separates them properly.
+                        e.update(category=hit["category"], source="compendium_over_clue")
+                        cov[rtype]["over_clue"] += 1
+                    elif same and hit["category"] != recap_cat:
+                        e.update(category=hit["category"], source="compendium_canonical")
                         cov[rtype]["canonical"] += 1
-                    else:
-                        entries[key] = {"category": recap_cat, "source": "recap"}
+                    elif same:
+                        e.update(category=recap_cat, source="recap")
                         cov[rtype]["recap"] += 1
-                    if hit and not same:
+                    else:
+                        e.update(category=recap_cat, source="recap")
+                        cov[rtype]["recap"] += 1
                         conflicts.append({
                             "episode_id": eid, "round_label": label, "puzzle_idx": idx,
                             "round_type": rtype, "recap": recap_cat,
-                            "compendium": hit["category"], "answer": answer})
+                            "compendium": hit["category"], "clue": hit["clue"],
+                            "joined_by": how, "answer": answer})
                         cov[rtype]["_conflict"] += 1
-                    elif hit:
+                    if same or clue_match:
                         cov[rtype]["_agree"] += 1
+                elif recap_cat:
+                    e.update(category=recap_cat, source="recap")
+                    cov[rtype]["recap"] += 1
                 elif hit:
-                    src = ("compendium_br" if hit["rd"].startswith("BR")
-                           and not na else "compendium_answer")
-                    entries[key] = {"category": hit["category"], "source": src}
-                    cov[rtype][src] += 1
+                    e.update(category=hit["category"], source=how)
+                    cov[rtype][how] += 1
                 else:
                     cov[rtype]["none"] += 1
+                    continue
+                entries[key] = e
     return entries, conflicts, cov
 
 
@@ -218,8 +280,7 @@ def load_categories(path=OUT):
             "%s is missing -- run `python3 math/categories.py` to build it. It is "
             "gitignored and local to this machine by design." % p)
     blob = json.loads(p.read_text())
-    return {(e["episode_id"], e["round_label"], e["puzzle_idx"]):
-            {"category": e["category"], "source": e["source"]}
+    return {(e["episode_id"], e["round_label"], e["puzzle_idx"]): e
             for e in blob["entries"]}
 
 
@@ -238,21 +299,29 @@ def main():
 
     # EXPLICIT keys, because summing every counter folded `_agree`/`_conflict` into the
     # denominator and printed 56.4% for a 99.6% fill.
-    NAMED = ("recap", "canonical", "compendium_answer", "compendium_br")
+    NAMED = ("recap", "canonical", "over_clue", "compendium_answer",
+             "compendium_br", "compendium_slot")
     named = sum(sum(c[k] for k in NAMED) for c in cov.values())
     tot = named + sum(c["none"] for c in cov.values())
     print("CATEGORY COVERAGE -- %d of %d puzzle-rounds named (%.1f%%)"
           % (named, tot, 100.0 * named / tot))
-    print("  %-9s %7s %9s %8s %7s %6s   %s"
-          % ("type", "recap", "canonical", "comp_ans", "comp_BR", "none", "both present"))
+    print("  %-9s %7s %9s %9s %8s %7s %6s   %s"
+          % ("type", "recap", "canonical", "over_clue", "comp_ans", "comp_BR+slot",
+             "none", "both present"))
     for rtype, c in sorted(cov.items(), key=lambda kv: -sum(kv[1][k] for k in NAMED)):
-        agree, conf = c["_agree"] + c["canonical"], c["_conflict"]
+        if rtype.startswith("_"):
+            continue
+        agree, conf = c["_agree"], c["_conflict"]
         both = agree + conf
-        xc = ("%d/%d same category (%.1f%%)"
+        xc = ("%d/%d same field (%.1f%%)"
               % (agree, both, 100.0 * agree / both)) if both else "--"
-        print("  %-9s %7d %9d %8d %7d %6d   %s"
-              % (rtype, c["recap"], c["canonical"], c["compendium_answer"],
-                 c["compendium_br"], c["none"], xc))
+        print("  %-9s %7d %9d %9d %8d %12d %6d   %s"
+              % (rtype, c["recap"], c["canonical"], c["over_clue"], c["compendium_answer"],
+                 c["compendium_br"] + c["compendium_slot"], c["none"], xc))
+    sl = cov["_slot"]
+    if sl:
+        print("\n  slot alignment (the positional join, per EPISODE): %s"
+              % "  ".join("%s=%d" % kv for kv in sorted(sl.items())))
     print("\n  %d conflict(s) recorded, never resolved -- two sources disagreeing convicts"
           % len(conflicts))
     print("  neither. See `conflicts` in the sidecar.")

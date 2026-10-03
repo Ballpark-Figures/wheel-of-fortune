@@ -108,18 +108,37 @@ cross-machine history.
   - **The Compendium CSV on disk closes it: 7,316 bonus categories, S1–S44, and 97.1% of
     ours join on air date.** With the speed-up gap (every one of the 556 is a torn round
     whose heading and boards landed in different structure rounds), the reachable total is
-    **51,770 of 51,996 puzzle-rounds, 99.6%**.
+    **51,772 of 51,996 puzzle-rounds, 99.6%**.
+  - **THREE JOINS, strongest first** (`categories.build`): exact puzzle-text match on the
+    same air date; a bonus round against the date's single `BR` row; and a POSITIONAL
+    `slot` join of the Nth wheel-or-speed-up round against the Compendium's `R<N>`, which
+    exists only because a CROSSWORD round has a word SET instead of an answer and so can
+    never match on puzzle text. **The slot join is accepted only when the round counts
+    match AND every pair where we already have an answer agrees** — verified on 4,604
+    episodes, with 799 where the answers disagree and 794 where the counts differ, all
+    reported rather than forced.
   - **88% of recap-vs-Compendium "conflicts" are NOTATION, and the recap is the one
     abbreviating** — `WAYD?` for `WHAT ARE YOU DOING?` (1,792 rounds), `BEFORE AND AFTER`
     for `BEFORE & AFTER`, `THE 80's` for `THE 80'S`, and a trailing `(PRIZE PUZZLE)` /
     `(PUZZLER)` that is the round FORMAT and already lives in `format`. So where both name
     the same category the **Compendium's spelling is the canonical one and is what gets
     used** (5,426 rounds upgraded); the recap's raw string is kept in `recap_raw`.
-  - **ONE EXCEPTION, and it is why the recap can never simply be overwritten:** for a
-    CROSSWORD round the Compendium's CATEGORY is the FORMAT (`CROSSWORD`) where the recap's
-    heading gives the topical `GRADUATION DAY`. A blanket preference would have discarded
-    the better value.
-  - **The 722 that survive normalisation (1.4%) KEEP THE RECAP'S VALUE and are recorded,
+  - **THE CROSSWORD CASE IS NOT A DISAGREEMENT — IT IS TWO DIFFERENT FIELDS, and I got
+    this wrong first.** I recorded it as "the Compendium gives the FORMAT where the recap
+    gives the topical category, so the recap must win". Wrong. The Compendium row reads
+    `PUZZLE=DIPLOMA PARTY GOWN CAP | CAT=CROSSWORD | CLUE=GRADUATION DAY` — there is a
+    separate **`CLUE/BONUS`** column, populated on **783 of 783** crossword rows and 73 of
+    73 `BLANK` rows. The category IS `CROSSWORD`; `GRADUATION DAY` is the **CLUE**, and the
+    recap's heading prints the clue where a category goes.
+    - So the entry stores **all three**: `category` (`CROSSWORD`), `clue`
+      (`GRADUATION DAY`), `recap_category` (what the recap printed). 650 wheel rounds are
+      this case, `source: compendium_over_clue`, and they are NOT counted as conflicts.
+    - **EVERY entry carries `recap_category` and `compendium_category` whenever each source
+      has one** (41,233 of them), so nothing is ever lost to the choice of which to display.
+    - The lesson generalises: **before calling two sources contradictory, check whether they
+      are answering the same question.** A whole column of the Compendium was invisible to
+      me, and its absence turned a clean field separation into a fake 650-round conflict.
+  - **The 758 that survive normalisation (1.5%) KEEP THE RECAP'S VALUE and are recorded,
     never resolved** — a disagreement between two sources convicts neither. Many are
     Puzzler rounds where the two sources describe different puzzles, i.e. a join artifact.
   - **It is a SIDECAR at `data/local/categories.json`, gitignored** (the user's decision:

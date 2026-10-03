@@ -22,7 +22,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import categories as C  # noqa: E402
 
-SOURCES = ("recap", "compendium_canonical", "compendium_answer", "compendium_br")
+SOURCES = ("recap", "compendium_canonical", "compendium_over_clue",
+           "compendium_answer", "compendium_br", "compendium_slot")
 
 
 def main():
@@ -55,14 +56,25 @@ def main():
     for s in sorted(extra):
         print("    %-22s %6d  <- UNKNOWN SOURCE, not in this report's list" % (s, by_src[s]))
 
+    with_clue = sum(1 for e in blob["entries"] if e.get("clue"))
+    both = sum(1 for e in blob["entries"]
+               if e.get("recap_category") and e.get("compendium_category"))
+    print("\n  %d entries carry BOTH sources' raw values (`recap_category` and"
+          % both)
+    print("  `compendium_category`), so nothing is lost to the choice of which to show.")
+    print("  %d carry a separate `clue` -- the Compendium's CLUE/BONUS field." % with_clue)
+    print("  A CROSSWORD round is the case that needs all three: category=CROSSWORD,")
+    print("  clue=the topical string, recap_category=what the recap printed as a category.")
+
     comp = sum(by_src[s] for s in SOURCES if s.startswith("compendium"))
     print("\n  %d (%.1f%%) come from the Compendium rather than the recaps."
           % (comp, 100.0 * comp / named))
-    print("  Of those, %d are a canonical SPELLING of a category the recap also had"
+    print("  %d are a canonical SPELLING of a category the recap also had (`WAYD?` ->"
           % by_src["compendium_canonical"])
-    print("  (`WAYD?` -> `WHAT ARE YOU DOING?`), and %d are rounds the recaps name no"
-          % (comp - by_src["compendium_canonical"]))
-    print("  category for at all -- almost entirely the bonus round.")
+    print("  `WHAT ARE YOU DOING?`); %d are rounds where the recap printed the CLUE as"
+          % by_src["compendium_over_clue"])
+    print("  its category; the rest are rounds the recaps name no category for at all,")
+    print("  almost entirely the bonus round.")
 
     print("\n  %d conflict(s): both sources name a category and they are NOT the same"
           % len(conflicts))

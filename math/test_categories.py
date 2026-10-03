@@ -49,8 +49,16 @@ def main():
     differ("FILL IN THE BLANK", "BLANK", "a shorter name is not the same name")
     differ("THE 60's", "THE SIXTIES", "a spelled-out decade is left as a conflict")
     differ("SONG & ARTIST", "SONG/ARTIST", "a slash is not an ampersand")
-    differ("CROSSWORD", "GRADUATION DAY", "format vs topic -- the recap's must win")
+    differ("CROSSWORD", "GRADUATION DAY", "a category and a clue are not one category")
     differ("OCCUPATION", "PHRASE", "a Puzzler join artifact stays visible")
+
+    # --- THE CLUE IS A SEPARATE FIELD, and the recap prints it where a category goes.
+    # `CLUE/BONUS` is populated on 783 of 783 Compendium CROSSWORD rows, so a recap value
+    # matching the clue is not a disagreement -- the two sources are reporting different
+    # fields. build() keys that decision on exactly this predicate.
+    same("GRADUATION DAY", "Graduation Day", "a clue matches case-insensitively")
+    differ("GRADUATION DAY", "CROSSWORD", "the clue must not be mistaken for the category")
+    same("FILL IN THE BLANK", "FILL IN THE BLANK", "a category equals itself")
 
     # --- display is never the normalised form ---------------------------------------
     assert norm_category("WHAT ARE YOU DOING?") == "WHAT ARE YOU DOING", \
