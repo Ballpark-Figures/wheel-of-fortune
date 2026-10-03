@@ -168,6 +168,29 @@ def rounds_for(d, answers, xwords=None):
     return out
 
 
+def transpose_shards(arm_a):
+    """Arm B's shards from arm A's: the COLUMNS of the grid whose ROWS are arm A.
+
+    Two episodes share a row and a column only if they are the same episode, so no pair
+    read together in arm A is read together again in arm B. A shared shard is shared
+    context, and that is the only independence a same-model, same-spec pair of readers
+    has -- so it is worth a guarantee rather than a shuffle that usually works. (A first
+    attempt strided over a DIFFERENTLY ORDERED list and left 2 of 9 pairs intact.)
+
+    Rows may be ragged (the last arm-A shard is short), so a column takes only the rows
+    long enough to have that index; every episode still appears exactly once.
+    """
+    if not arm_a:
+        return []
+    width = max(len(row) for row in arm_a)
+    cols = []
+    for j in range(width):
+        col = [row[j] for row in arm_a if j < len(row)]
+        if col:
+            cols.append(col)
+    return cols
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40)
@@ -230,8 +253,22 @@ def main():
                          "episodes with a SPEED-UP, because a speed-up rotates after every "
                          "call so G2's turn accounting cannot run there, and 48%% of "
                          "speed-up misses currently have no witness at all.")
+    ap.add_argument("--overlap-transpose", action="store_true",
+                    help="write arm B's shards as the TRANSPOSE of arm A's, so a census "
+                         "double read is runnable and no pair of episodes read together in "
+                         "arm A is read together again in arm B. Needs --shard and an "
+                         "--overlap covering every exported episode. Removes shared-context "
+                         "correlation and nothing else: both arms are the same model under "
+                         "the same spec, so agreement still bounds accuracy from above "
+                         "rather than measuring it (CLAUDE.md, 'A DOUBLE READ MEASURES "
+                         "REPRODUCIBILITY').")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
+    if args.overlap_transpose and not (args.overlap and args.shard):
+        sys.exit("--overlap-transpose needs both --overlap and --shard: arm B is built by\n"
+                 "transposing arm A, so there must be an arm A grid to transpose")
+
+
 
     # A round can legitimately hold SEVERAL puzzles -- a Puzzler bonus after the main
     # solve (306 rounds in S16-S17), a Triple Toss-Up, a Fortune Frenzy. Keying one
@@ -353,6 +390,16 @@ def main():
         written.append(p.name)
         shas[p.name] = hashlib.sha256(body.encode("utf-8")).hexdigest()
 
+    # ARM A's shards: contiguous blocks of the task list.
+    arm_a = []
+    if args.shard:
+        per = (len(written) + args.shard - 1) // args.shard
+        for i in range(args.shard):
+            chunk = written[i * per:(i + 1) * per]
+            if chunk:
+                arm_a.append(chunk)
+                (out / f"shard_{i+1}.txt").write_text("\n".join(chunk))
+
     # OVERLAP: name the episodes worth a second independent reading. Chosen for SPEED-UPS,
     # where the turn-accounting gate cannot run and misses are least witnessed.
     if args.overlap:
@@ -363,12 +410,33 @@ def main():
         (out / "shard_overlap.txt").write_text("\n".join(chosen))
         print("overlap: %d episode(s) for a SECOND agent -> shard_overlap.txt" % len(chosen))
 
-    if args.shard:
-        per = (len(written) + args.shard - 1) // args.shard
-        for i in range(args.shard):
-            chunk = written[i * per:(i + 1) * per]
-            if chunk:
-                (out / f"shard_{i+1}.txt").write_text("\n".join(chunk))
+    # ARM B, for a CENSUS double read: the TRANSPOSE of arm A's grid. Arm A's shards are
+    # the ROWS of a (shards x shard_size) grid; arm B takes the COLUMNS. Two episodes
+    # share a row and a column only if they are the SAME episode, so NO PAIR that was read
+    # together in arm A is read together again in arm B -- which is the whole point, since
+    # a shared shard is shared context.
+    #
+    # This is a GUARANTEE and it is tested (test_export_overlap.py). A first attempt strided
+    # over the speed-up-RANKED list instead, which is a different ordering than arm A's
+    # grid, and 2 of 9 co-shard pairs survived into arm B. Striding only works over the
+    # SAME ordering the rows were cut from.
+    #
+    # It removes shared-context correlation and NOTHING ELSE. Both arms are the same model
+    # under the same spec, so their errors still correlate and agreement remains an UPPER
+    # BOUND on accuracy -- see CLAUDE.md, "A DOUBLE READ MEASURES REPRODUCIBILITY".
+    if args.overlap_transpose:
+        if len(chosen) != len(written):
+            sys.exit("--overlap-transpose needs --overlap to cover EVERY exported episode "
+                     "(got %d of %d): the transpose is only a guarantee over the full grid"
+                     % (len(chosen), len(written)))
+        arm_b = transpose_shards(arm_a)
+        for j, col in enumerate(arm_b):
+            (out / f"shard_overlap_{j+1}.txt").write_text("\n".join(col))
+        print("arm B: %d shards, the TRANSPOSE of arm A's %d (shard_overlap_N.txt) -- "
+              "no pair of episodes repeats" % (len(arm_b), len(arm_a)))
+
+
+
     # PROVENANCE. An extraction run costs hours and cannot be reproduced -- the agents
     # are stochastic -- so a result has to stay joinable to the exact input that
     # produced it. `answers.csv` changed three times in one day, and a later re-export
@@ -384,6 +452,7 @@ def main():
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "forced_episodes": sorted(forced_ids) or None,
          "overlap": args.overlap or None,
+         "overlap_transpose": args.overlap_transpose or None,
          "seed": args.seed, "exported_utc": _now(),
          "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
                     "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),

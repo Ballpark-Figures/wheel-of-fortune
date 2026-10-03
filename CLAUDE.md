@@ -172,8 +172,21 @@ they agree while both being wrong. So:
   because the penalty box, `BANKRUPT TRASH` and the standings lines sit OUTSIDE the round bodies.
   A reader handed one slice cannot use the recap's own money oracles; a reader handed the episode
   can. Cost is +11.2% input text.
-- **Independence then comes only from shard composition and the readers not seeing each other's
-  output.** That is weak independence and is exactly why the first bullet binds.
+- **Independence comes only from shard COMPOSITION and the readers not seeing each other's
+  output**, so composition is worth a guarantee rather than a shuffle. `export_for_extraction
+  --overlap-transpose` treats arm A's shards as the ROWS of a grid and gives arm B the
+  COLUMNS: two episodes share a row and a column only if they are the same episode, so **no
+  pair read together in arm A is read together again in arm B.** Tested in
+  `math/test_export_overlap.py`, which also asserts the check can still catch the broken
+  version.
+  - **The broken version is the lesson.** The first attempt strided over the speed-up-RANKED
+    list — a different ordering than arm A's grid — and left **2 of 9 co-shard pairs intact**.
+    It looked right, it usually separated the pairs, and the guarantee had already been
+    written into the code comment, the `--help` text and this file before anything tested it.
+    A nine-episode smoke export disproved it in one read. **A property stated as a guarantee
+    needs a test that can fail, and striding over a reordered list is not a transpose.**
+  - Even with zero repeated pairs this is WEAK independence — same model, same spec — which is
+    exactly why the first bullet binds.
 
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
