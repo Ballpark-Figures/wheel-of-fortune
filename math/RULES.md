@@ -436,6 +436,35 @@ conclusion is that this cannot be checked with regex-level parsing — identifyi
 SOLVED from prose is too noisy. **Defer it to post-extraction QA**, where the solver
 is an explicit `solve` outcome and the check becomes trivial.
 
+### THE DEFERRED CHECK HAS NOW BEEN RUN, AND THE 1990s ROW ABOVE IS WRONG
+(2026-10-03 — `python3 math/check.py round-starter`)
+
+The condition the deferral named now holds: a solver is an explicit `solve` call. Run over
+every extracted episode — **1,109 episodes, 3,595 round transitions**, with 24 episodes
+dropped because their within-round rotations contradict each other and so cannot fix a seat
+order:
+
+| era | rotate from the **WINNER** | rotate from the **STARTER** |
+|---|---|---|
+| **1990s (S10-S23)** | 373/1046 — **36%** | 962/1102 — **87%** |
+| modern (S24+) | 843/2466 — **34%** | 2008/2493 — **81%** |
+
+**The STARTER formulation wins in BOTH eras, including the one this section assigns to the
+WINNER, and it wins there by 87% against 36%.** A shard found it first, reporting 9 of 9 for
+STARTER across three S16 episodes and flagging the row as simply wrong; this is the same
+result over a thousand times the data.
+
+**Why the original test read as chance is now clear, and it is not a new lesson:** the three
+formulations were tested with a solver identified by regex. The measurement was real; it was
+a measurement of the *parser*, not of the rule.
+
+**WHAT IS NOT SETTLED: the residual.** 87% is not 100%, and 13% of 1,102 transitions is 140
+cases. Three causes are plausible and this report cannot separate them — a mis-derived seat
+order, a player re-entering after a Bankrupt (which breaks the rotation the seat order is
+read from), and a genuine exception. **Do not restate the rule as absolute on this evidence.**
+What IS settled is the comparison: STARTER beats WINNER by about 50 points in both eras, so
+the era split this section claims does not exist.
+
 ## Special wedges **[SPEC]**
 
 | Wedge | Era | Rule |

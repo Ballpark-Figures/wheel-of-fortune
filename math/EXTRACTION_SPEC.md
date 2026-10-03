@@ -716,6 +716,17 @@ too narrow. What the pages actually show:
   recorded `false` (money being what downstream consumes), flagged the gap, and said correctly
   that this is **a fourth state, not a variant of the three**. `paid: true` with
   `correct: false` should not occur; if a page shows it, flag it rather than smoothing it.
+- **AN ATTEMPT WHERE NOTHING WAS SAID TAKES `said: null` AND `blank: true`.** A shard met
+  *"blanked on MAD HATTER"* -- asked, and gave no answer -- and pointed out that `said: null,
+  correct: false` is **indistinguishable from a wrong guess the page did not quote**. For a
+  corpus about guessing behaviour those are different events, and the buzz schema already
+  draws the same line with `timeout`. So mark the blank.
+- **`correct: true, paid: false` HAS TWO DIFFERENT CAUSES AND BOTH ARE REAL.** The example
+  above is a host RULING. A shard found the other: *"she said the right one of San Diego too
+  late"* -- a `WHERE ARE WE?` round where the answer was right and the CLOCK beat it, pinned
+  by standings leaving no room for the payout. That is the first page-sourced instance of the
+  fourth state outside the spec's own example, and it arrived by a mechanism the example does
+  not mention. Record the cause in the attempt's note; never fold it into `correct: false`.
 - **`amount` goes on the PAID attempt only** — what was actually handed over, transcribed,
   `null` if unstated. It is usually equal to `stake`; where they differ, both are real.
 - **IT IS NOT CATEGORY-BOUND.** An S10 round with category `PLACE` carries *"a $1K surprise
@@ -752,6 +763,18 @@ from a standings delta.
 **THE `PUZZLER` IS A DIFFERENT THING AND DOES NOT BELONG HERE.** It is a whole second PUZZLE
 with its own category, answer and board — the task file's `known_answers` carries it — not a
 question with an answer.
+
+**BUT THEY CAN BE THE SAME EVENT, AND REMOVING `PUZZLER` FROM THE CATEGORY LIST DID NOT CLOSE
+THAT.** A shard found a `QUOTATION` round whose category bonus IS "name the source" — asked,
+on a board, as a Puzzler. Both readings pay $3,000 at S16, so **no arithmetic downstream can
+catch a wrong choice**, which is the exact hazard the category-list removal was meant to end.
+
+**THE TEST IS STRUCTURAL, NOT SEMANTIC: does the thing have its OWN CATEGORY AND ITS OWN
+ANSWER STRING?** A Puzzler does — a second puzzle with a second board. A category bonus is a
+question ABOUT the round just solved and has no category of its own. Where a page genuinely
+does both at once, record `second_puzzle` (a board is the stronger evidence) and note in the
+round that the same event would also read as a category bonus. **Never record both** — that
+pays $3,000 twice.
 
 **IT NEEDS A HOME WHETHER OR NOT THE PAGE HEADS IT, so record it as `second_puzzle` on the
 round:**
@@ -1137,6 +1160,26 @@ carries the aside *"(too bad this doesn't give her the SL Bonus)"* — a COUNTER
 bonus that did NOT apply. Anything pattern-matching the string `SL Bonus` would have stamped
 `sl_bonus: 1000` onto that call and inflated the round by $1,000; it closes exactly without one.
 Judge from whether the round IS a SAME LETTER round, never from the phrase appearing.
+
+#### A SOLVE FIGURE SPANNING A WHEEL FRAGMENT AND ITS SPEED-UP CONTINUATION
+
+One puzzle, two page headings (`Round 4` then `SPEED-UP`), linked by `carried_answer` — and a
+single stated solve figure covering BOTH halves. **Three instances across two trials**, e.g.
+`$1,000 = $700` of wheel calls `+ $300` of speed-up, and `$1,950 = $1,050 + $900`.
+
+**PUT THE WHOLE FIGURE ON THE SECOND ROUND — the one the solve happened in — AND SAY IN ITS
+`stated_totals` NOTE THAT IT SPANS BOTH, NAMING THE SPLIT.** Nothing else is honest: on the
+speed-up alone it is over by the wheel half, on the wheel round alone it is over by the
+speed-up half, and splitting it invents two figures the page never wrote.
+
+**KEEP THEM AS TWO ROUNDS, matching the page's headings**, because the headings are what the
+splitter and every join key on. A shard flagged that the `carried_answer` passage and the
+two-phase passage point different ways here: `carried_answer` is the one that applies, since
+two-phase describes a SINGLE heading whose round converts mid-way, a different shape.
+
+**A CONSUMER MUST KNOW THE CONSEQUENCE:** the wheel round then states no figure of its own and
+goes unchecked, while the speed-up's figure will not reconcile against speed-up calls alone.
+That is the source's shape, not a defect.
 
 #### ONE FIGURE GOVERNING TWO SEPARATE CALLS
 
