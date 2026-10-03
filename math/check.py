@@ -56,6 +56,8 @@ REPORTS = {
                      "ONE TABLE: what we have, what is CHECKED, and how much was right"),
     "bonus-picks": ("bonus_picks", "conflicts", [],
                     "board-solved bonus picks against an independent read of the prose"),
+    "tossup-cross": ("tossup_cross", "conflicts", [],
+                     "toss-up buzzers: the roster method against a prose read"),
     # ---- where are we wrong, or unsure? -----------------------------------------------
     # Not a defect hunt: a MODE comparison. Two runs over the SAME episodes, differing only
     # in who decides which rounds exist -- our splitter, or the extractor reading the whole

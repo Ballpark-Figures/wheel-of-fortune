@@ -155,6 +155,40 @@ the bonus round, the deterministic file alone understates misses; it is sound fo
 CALLED and unsound for what was MISSED. (The 5.3% is over the LLM-extracted subset, which was
 selected for money-rule coverage rather than at random, so it is not a corpus estimate.)
 
+## THE TOSS-UP BUZZER IS 97.5% RIGHT, AND ITS ERRORS NAME A LOSER AS THE WINNER
+(2026-10-03, `python3 math/check.py tossup-cross`)
+
+`tossups_coverage.json` said there was **no independent oracle** for a toss-up buzz — the
+penalty box records zero DQs under a toss-up label — which left 12,077 rounds, 81% of all
+toss-ups, as the largest wholly unchecked block in the corpus. **There is one after all, and
+it is the same trick that worked for the bonus picks:** the deterministic extractor
+intersects a segment's capitalised tokens with the episode ROSTER, while the LLM reads who
+the sentence says solved it. Different methods, same page.
+
+Measured over the 1,426 rounds both have read: **97.5% agree on every correct buzzer**, 1.4%
+are the documented `group_boards` collapse (a Triple Toss-Up whose puzzles share a letter
+count, so one is LOST rather than misattributed), and **1.1% genuinely name a different
+person.**
+
+**THE 1.1% IS NOT NOISE — IT IS A SYSTEMATIC FAILURE MODE, AND IT POINTS THE WORST WAY.** The
+roster rule assumes the one roster name in the segment IS the actor, and often it is not:
+
+- *"Cynthia spots a PEACEFUL SWAN… wrong adjective. A GRACEFUL SWAN triples up Rufus's
+  dough"* — the named player **lost** the buzz;
+- *"C&F take too long on the last word, so Laura steals it for her team"* — the named team
+  **failed**;
+- *"Joanna ties Robin for second w/ SCULPTURE GARDEN"* — Robin is who the solver **tied with**.
+
+All three were read by hand and **in all three the prose is right.** So the error is biased
+toward recording a LOSER as the WINNER, which inverts the statistic a buzz is collected for.
+Three cases price the problem; they do not settle the rate.
+
+**CONSEQUENCE FOR USE: a per-player toss-up win count from `tossups_andynwof.csv` alone
+carries that bias.** Prefer the LLM's buzzer where both exist, and treat a toss-up round whose
+segment names more than one roster member as suspect. Note also that a two-word first name
+(`Anna Lisa`, `Beth Anne` against a roster holding `Lisa`, `Anne`) is NOT a conflict, and a
+comparison that keys on the first token alone manufactures about 1% of false ones.
+
 ## MISSES ARE IMPORTANT, NOT DOMINANT — the video is about the SHOW, not one field
 
 **Corrected by the user 2026-10-02, in these words: "I want to be clear that misses are not
