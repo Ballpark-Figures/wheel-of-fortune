@@ -262,6 +262,43 @@ they agree while both being wrong. So:
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## OUR ANSWERS NOW HAVE AN EXTERNAL CHECK — 98.11%, AND A DISAGREEMENT DOES NOT INDICT US
+(2026-10-03, `python3 math/check.py answer-vs-compendium`)
+
+`answer-vs-board` compares an answer against the board the SAME recap printed. That is
+internal consistency: it catches an answer that cannot have produced the board, and it can
+never catch a recap that printed a wrong puzzle consistently. **The Compendium is a second,
+independent transcription of the same puzzles, so it is the first external check the answers
+have ever had.**
+
+Pairing is positional — the Nth wheel-or-speed-up round against the Compendium's `R<N>` on
+the same air date, only where the counts match (5,403 of 6,394 episodes align). **The
+alignment is self-confirming: 98% of pairs agree character-for-character once punctuation is
+set aside, which a wrong alignment could not produce.**
+
+| over 21,460 round pairs | |
+|---|---|
+| identical, character for character | 20,523 (95.63%) |
+| identical once punctuation is set aside | 518 (2.41%) |
+| **differ in actual WORDS** | **405 (1.89%)** |
+
+- **THE 405 ARE A WORKLIST, NOT AN ERROR RATE — and reading ten of them is why.** At least
+  two are **Compendium typos** (`FIDDLESTCKS` for FIDDLESTICKS, `CHCOLATES` for CHOCOLATES)
+  and several are dropped articles on their side (`WIN BEST PICTURE AT OSCARS` for
+  `... AT THE OSCARS`). Others are genuine content splits where neither source is obviously
+  right (`CASTLES AND CATHEDRALS` vs `PALACES AND CATHEDRALS`, `TINY UMBRELLA` vs `PINK
+  UMBRELLA`, `OCTOBERFEST` vs `OKTOBERFEST`).
+- **OUR SIDE CARRIES A GUARANTEE THEIRS DOES NOT:** an answer is only accepted if the letters
+  called, applied to it, reproduce the board the recap printed. So where the two differ, ours
+  is the one with a structural reason to be right. That is an argument about PROVENANCE, not
+  a proof about any individual puzzle.
+- **Ten hand-read cases PRICE this and do not SETTLE it.** The split between "their typo",
+  "our transcription" and "genuinely contested" over all 405 is unmeasured.
+- **Punctuation is transcription style, not puzzle content.** Comparing with it in makes one
+  puzzle look like two: `&` vs the word `AND`, a colon in `SPIDER-MAN: BRAND NEW DAY`, an
+  en-dash where the other has a hyphen, a trailing `!`. 518 pairs (2.41%) are exactly this.
+  A comparison of puzzle TEXT must strip to letters and digits first.
+
 ## THE BONUS PICKS ARE ACCURATE AND INCOMPLETE, AND THE GAP IS EXACTLY THE WRONG GUESSES
 (2026-10-03, `python3 math/check.py bonus-picks`)
 
