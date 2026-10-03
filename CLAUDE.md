@@ -133,6 +133,28 @@ cross-machine history.
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## THE BONUS PICKS ARE ACCURATE AND INCOMPLETE, AND THE GAP IS EXACTLY THE WRONG GUESSES
+(2026-10-03, `python3 math/check.py bonus-picks`)
+
+`bonus_picks_andynwof.csv` holds 5,788 rows and its own `method` column says
+`board_invariant` for 5,720 of them — **the picks were SOLVED from the printed board.** Two
+consequences, and the second is the one that matters for analysis.
+
+- **CHECKING THEM AGAINST THE BOARD IS CIRCULAR.** It restates the derivation. The same trap
+  as asking whether an ANSWER agrees with the board that accepted it, which `data-quality`
+  now refuses to print a number for.
+- **THE BOARD IS STRUCTURALLY BLIND TO A DUD PICK.** A letter that does not occur in the
+  answer reveals nothing, so the board method cannot recover it. The independent check is
+  the LLM pass, which reads the PROSE: measured over 567 rounds where both exist, the two
+  agree on **every letter the board can see with no contradiction anywhere**, and the prose
+  additionally recovers a dud pick in **30 of 567 rounds (5.3%)**.
+
+**So do not describe the picks as "95% accurate" — they are accurate and INCOMPLETE, and the
+missing letters are precisely the wrong guesses.** For any figure about guessing behaviour in
+the bonus round, the deterministic file alone understates misses; it is sound for what was
+CALLED and unsound for what was MISSED. (The 5.3% is over the LLM-extracted subset, which was
+selected for money-rule coverage rather than at random, so it is not a corpus estimate.)
+
 ## MISSES ARE IMPORTANT, NOT DOMINANT — the video is about the SHOW, not one field
 
 **Corrected by the user 2026-10-02, in these words: "I want to be clear that misses are not
