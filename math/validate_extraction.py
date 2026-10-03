@@ -455,6 +455,28 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     answer = (rnd.get("known_answer") or rnd.get("carried_answer")
               or extracted.get("prose_answer"))
     boards = rnd.get("board_states") or []
+    # A `second_puzzle` (an unheaded PUZZLER played inside this round -- see
+    # EXTRACTION_SPEC.md) has ITS OWN board, printed among this round's boards. Those
+    # cells belong to a DIFFERENT answer, so leaving them in makes the round answerable
+    # for letters it never called.
+    #
+    # CAUGHT BY A SHARD BEFORE IT COULD BITE, and it is a bug the `second_puzzle` field
+    # itself introduced: with an answer, `pick_board` already filters by letter count and
+    # the puzzler's board loses. But the NO-ANSWER crossword branch below takes the
+    # most-revealed board of ALL of them, so a puzzler board that happens to be more
+    # revealed would be compared against the round's calls -- one shard's example lights
+    # an I and a W that its round legitimately never called. Measured at the time of
+    # writing: 2 rounds carry a `second_puzzle` and BOTH have an answer, so this was
+    # latent rather than live -- but ~10 more episodes are known to hold one, and a
+    # crossword round IS the no-answer case.
+    sp = (extracted.get("second_puzzle") or {}) if extracted else {}
+    sp_board = (sp.get("board") or "").strip()
+    if sp_board:
+        kept = [b for b in boards if (b or "").strip() != sp_board]
+        if len(kept) != len(boards):
+            notes.append("G1 note: excluded the second_puzzle's own board from this "
+                         "round's board set (it belongs to a different answer)")
+            boards = kept
     # A round can hold SEVERAL puzzles, so boards[-1] is not necessarily the board for
     # THIS answer -- it may be a later puzzle entirely, or a gag re-display. Pick the
     # board whose letter count matches the answer, most-revealed first; if none
@@ -1324,10 +1346,30 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                      "stated total covers BOTH halves while only this half's calls are "
                      "available here")
         return None
-    # A won Jackpot's stated total INCLUDES the pot, which the letters did not earn.
+    # A won Jackpot's stated total MAY include the pot, which the letters did not earn.
+    #
+    # THE AGENT ALREADY DECIDED THIS AND THE DECISION IS RECORDED -- read it, do not
+    # re-derive it from the prose. A `kind: "jackpot_pot"` entry in `stated_totals` means
+    # the recap stated the pot SEPARATELY from the solve figure, so the solve figure is
+    # letter money alone and there is nothing to subtract.
+    #
+    # WHY THIS REPLACED A PROSE PATTERN, which is the more important half. `jackpot_pot`
+    # below reads the wording, and the wordings do not end: three shards turned up
+    # `and a $N pot`, `plus an $N pot`, `including an $N pot`, `for an $N pot` (where the
+    # pot IS the whole figure) and `to take away an $11,050 pot for a total of $14,200`.
+    # Worse, the corpus has 119 instances of a `for a $N pot` phrasing of which several are
+    # NEGATIVE -- `he can't do it for a $6,600 pot`, `They're unable to solve for an $8,550
+    # pot` -- describing a pot that was FORFEITED. No pattern separates those from a win,
+    # and every shard that met one settled it by ARITHMETIC, which is the thing the agent
+    # can do and a regex cannot. Adding a sixth wording row would have been the next patch
+    # on a treadmill with no end.
     pot = 0
-    if any((c.get("wedge") or "").strip().upper() == "JACKPOT"
-           for c in extracted.get("calls") or []):
+    agent_pot = [e for e in stated if e.get("kind") == "jackpot_pot"]
+    has_jackpot_call = any((c.get("wedge") or "").strip().upper() == "JACKPOT"
+                           for c in extracted.get("calls") or [])
+    if agent_pot:
+        pass          # stated separately: the solve figure carries no pot. pot stays 0.
+    elif has_jackpot_call:
         got = jackpot_pot(rnd.get("prose"))
         if got is False:
             notes.append("G7 n/a: this Jackpot round mentions a pot whose figure the "
@@ -1444,6 +1486,18 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
         # to 56.6, rand1 64.6 to 63.8, rand2 60.2 to 59.4, pre34 48.6 to 47.7, xword 69.5
         # to 68.3) with `not_checked` unchanged, so the figures genuinely do not reconcile.
         # The comment below was right and the reasoning that looked better was wrong.
+        if entry.get("kind") == "jackpot_pot":
+            # POT MONEY, NOT LETTER MONEY. The pot is paid for WINNING the Jackpot, not
+            # for any call, so comparing it against the calls is a category error -- and
+            # leaving it in `groups` was worse than wrong, it was LOSSY: the player then
+            # held two kinds (`solve` + `jackpot_pot`), failed the PARTITION test below,
+            # and the whole round went n/a. MEASURED before the fix: 15 of 15 rounds
+            # carrying one returned n/a for exactly that reason, every one of which the
+            # extracting shard reported as closing to the dollar.
+            #
+            # The pot is still CHECKED, just not here -- `pot` above uses this entry's
+            # existence to decide whether the solve figure contains it.
+            continue
         if entry.get("kind") in ("at_risk", "checkpoint"):
             # Both are PARTIAL and neither can be checked against the whole round.
             # `at_risk` is money forfeited when somebody else solved; `checkpoint` is a

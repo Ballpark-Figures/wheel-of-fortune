@@ -386,8 +386,17 @@ extract the calls normally, and say in the round `note` that no word set was rec
 gates that need an answer will go n/a by themselves.
 
 
-#### THE FLOOR DOES NOT REACH A SOLVE WHERE THE SOLVER TAKES A PRIZE — ANY PRIZE
-(generalised 2026-10-02; it used to say "a PRIZE PUZZLE solve")
+#### THE FLOOR DOES NOT REACH A SOLVE WHERE THE SOLVE ITSELF DELIVERS A PRIZE
+(generalised 2026-10-02 from "a PRIZE PUZZLE solve"; **narrowed again 2026-10-03** from
+"THE SOLVER TAKES A PRIZE — ANY PRIZE", which was too loose — see the correction below)
+
+**THE TEST IS THE PRIZE TAKEN *ON THAT SOLVE*, NOT A PRIZE THE SOLVER HAPPENS TO HOLD.** A
+shard filed this as certain and it is right: at ep146784 Casey solves the Mystery Round *"for
+the house minimum"* on $600 of calls **while already holding a Greenbrier tour he won in Round
+1** — and he was paid the full $1,000. A prize already banked from an earlier round does not
+suppress the floor, because the floor tops up what THIS round paid. "ANY PRIZE" was meant to
+widen the rule past the Prize Puzzle FORMAT; read literally it widened it past the round, which
+is a different and wrong claim.
 
 **The exception is about the PRIZE, not about the round's format.** Two shards filed it three
 times independently, each fully pinned by the standings: an S22 team solved a *Jackpot* Round
@@ -595,8 +604,42 @@ a PRIZE, not cash, and three shard observations bear that out: a $14,070 Honda C
 a $10,000 amazon.com spree at S21, and a $13,210 Toyota Yaris at S24 — the last one inside the
 "almost always" exception.
 
-**RECORD THE PRIZE ON THE ROUND, as `prize_item` and `prize_figure`** (`prize_figure: null`
-when the page states no worth).
+**RECORD PRIZES ON THE ROUND, as a LIST:
+`prizes: [{"item": ..., "figure": ..., "player": ..., "state": ...}]`**
+(`figure: null` when the page states no worth; `player` when it is clear whose it was).
+
+**`state` IS REQUIRED AND HAS FIVE VALUES**, because "a prize was in this round" and "a player
+banked a prize" are different facts and the money depends on which. One shard enumerated all
+five from its own thirteen episodes and noted that today they are *"all five indistinguishable
+downstream"*:
+
+| `state` | what happened | does the worth count? |
+|---|---|---|
+| `won` | landed on it, letter HIT, and kept the round | YES — it is in that player's total |
+| `forfeited` | won it, then lost the round to another player | NO, and it is nobody's |
+| `bankrupted` | won it, then lost it to a Bankrupt | NO |
+| `missed` | landed on it and the letter MISSED, so it was never collected | NO |
+| `offered` | announced on the wheel and never landed on at all | NO |
+
+**THIS IS A RULING, NOT A SUGGESTION.** Four shards raised it independently, one adopted
+exactly this convention unprompted and said plainly that *"other shards will pick differently
+unless the spec rules on it"* — so the spec is ruling. The failure it prevents is concrete: a
+`figure` recorded on a `missed` landing **invites crediting money nobody won**, which one shard
+found four times in thirteen episodes. Note `offered` matters more than it looks — two shards
+reported gift tags and a Ford Ranger that were *announced and never landed on*, and a reader
+who treats an `offered` row as money will credit a prize that was never in play.
+
+**A WON FLIP FROM S23 ON IS CASH, NOT A PRIZE — DO NOT PUT IT IN `prizes`.** A shard flagged
+that it recorded `prize_figure: 10000` for an S27 *"the $10K's there!"* and that a money path
+pricing `flip: "won"` at $10,000 **and** reading the prize worth would **double-count**. So:
+`flip: "won"` carries the $10,000 by itself from S23; `prizes` is for the pre-S23 era where a
+won flip paid an actual prize (a car, a shopping spree), and there the worth is load-bearing.
+
+**IT IS A LIST BECAUSE ONE ROUND CAN HOLD TWO PRIZES THAT BOTH MATTER**, which a shard hit three
+times in fifty wheel rounds: a Vegas trip worth $5,800 lost to a Bankrupt *and* a $5,400
+ST. MAARTEN won in the same round; a $8,575 SURPRISE cruise *and* a $4,965 Spain trip on one
+player's calls, where the page's own `$27,490 cash & trips` needs both; and a gift tag beside a
+Prize Puzzle trip. A singular pair forced one of each pair into a free-text note.
 
 **That instruction was WRONG as first written and FIVE of six shards caught it.** It said to use
 `prize_item`/`prize_figure` "as you would any other" — and those fields existed ONLY on the
@@ -628,12 +671,31 @@ too narrow. What the pages actually show:
 }
 ```
 
-- **`attempts` IS A LIST, because several contestants can try in turn.** Two instances, both at
+- **`attempts` IS A LIST — for TWO reasons, and a shard found the second one.** Several
+  contestants can try in turn, which is what the list was designed for; but it is also ONE
+  contestant guessing repeatedly, which the original rationale would not have predicted. A shard
+  met five attempts by a single player (Pluto, *"The moon?"*, Mars, Saturn, Mercury) and noted
+  the stated reason *"would not have predicted it"*. Both shapes use the same list. Two instances, both at
   three attempts: an S13 `CLUE` round where the solver and a second player missed the year and a
   **third** player took it, and an S10 `CLUE` round where all three failed. The old single object
   forced a choice between recording the winner and discarding two negative controls, or recording
   a miss and discarding the payout.
-- **`amount` goes on the WINNING attempt only**, transcribed, `null` if unstated.
+- **THE BONUS'S STAKE AND WHETHER IT PAID ARE SEPARATE FACTS — `stake` ON THE BONUS,
+  `paid` ON THE ATTEMPT.** `amount` used to be defined as winning-attempt-only, and **three
+  shards filed the same gap**: a bonus whose value the prose STATES but whose attempt FAILED had
+  nowhere to put the figure — *"She flubbed the $3K bonus answer"*, *"the $2K bonus"* on a failed
+  attempt. One shard measured the cost: across four bonus rounds the field captured the value
+  **once**. So write `"stake": 3000` on the `category_bonus` object (what it was worth, however
+  it ended), and `"paid": true/false` on the attempt.
+- **`correct` AND `paid` ARE ALSO SEPARATE, because an answer can be RIGHT and earn NOTHING.**
+  A shard hit it squarely: after five guesses a contestant says `Mercury`, which is right, and
+  Pat's reply is *"Yes! She doesn't get anything for that!"*. Under a single `won` flag, `true`
+  asserts a payout that did not happen and `false` denies a right answer — so that shard
+  recorded `false` (money being what downstream consumes), flagged the gap, and said correctly
+  that this is **a fourth state, not a variant of the three**. `paid: true` with
+  `correct: false` should not occur; if a page shows it, flag it rather than smoothing it.
+- **`amount` goes on the PAID attempt only** — what was actually handed over, transcribed,
+  `null` if unstated. It is usually equal to `stake`; where they differ, both are real.
 - **IT IS NOT CATEGORY-BOUND.** An S10 round with category `PLACE` carries *"a $1K surprise
   bonus question on what's the capital of that state…and she's right w/ Austin"*. The eight
   categories in the old list are where it is COMMON, not where it is possible — so judge from
@@ -649,18 +711,17 @@ too narrow. What the pages actually show:
   it out.
 - **THERE ARE THREE STATES, NOT TWO, AND THE THIRD IS THE COMMONEST.** Two shards independently
   reported that the first version could not express it:
-  - **asked and won** — an attempt with `won: true`;
-  - **asked and missed** — an attempt with `won: false`. Only use this when the prose actually
+  - **asked and won** — an attempt with `correct: true, paid: true`;
+  - **asked and missed** — an attempt with `correct: false`. Only use this when the prose actually
     narrates an attempt;
   - **the category carries a bonus, the source says NOTHING, and the standings prove none was
     paid.** Record `"category_bonus": {"asked": false}` with no `attempts`. Do NOT use
-    `won: false` for it — that asserts an attempt the page never states. This is the shape of
+    `correct: false` for it — that asserts an attempt the page never states. This is the shape of
     two of three bonus-category rounds in one shard, and the standings evidence is often sharp:
     a round closing exactly with the solver's standings equal to the round figure proves no
     bonus was paid.
   The recapper naming the source HIMSELF — *"She recited … from The Wizard of Oz"* — is not a
-  contestant answering, so it is not an attempt either. And the recapper naming the source himself — *"She recited … from The
-  Wizard of Oz"* — is not a contestant answering, so it is not an attempt.
+  contestant answering, so it is not an attempt either.
 
 **The value is an ERA SERIES and it is wider than first recorded**: $500 at S10-S11, **$1,000
 also seen at S10**, $1,000 at S13, $2,000 at S14, $3,000 at S16-S23. Transcribe; never infer
@@ -668,8 +729,38 @@ from a standings delta.
 
 **THE `PUZZLER` IS A DIFFERENT THING AND DOES NOT BELONG HERE.** It is a whole second PUZZLE
 with its own category, answer and board — the task file's `known_answers` carries it — not a
-question with an answer. Record the Puzzler as its own round when the page gives it a heading,
-and use `category_bonus` only for a question asked about the round just solved.
+question with an answer.
+
+**IT NEEDS A HOME WHETHER OR NOT THE PAGE HEADS IT, so record it as `second_puzzle` on the
+round:**
+
+```json
+"second_puzzle": {"category": "THINGS", "answer": "ICE RINK", "board": "I _ _ / R I _ _",
+                  "player": "Andi", "won": true, "amount": 3000}
+```
+
+This used to say "record it as its own round when the page gives it a heading" — and a shard
+found that **neither of its two Puzzlers was headed**. Both are introduced mid-paragraph
+(*"To nearly double that money, here's THINGS…"*), so there was no home at all, and in one of
+them the Puzzler **was won and paid $3,000** — a real payout lost rather than just a board.
+**THE PAYOUT IS A FLAT $3,000, AND THREE SHARDS PINNED IT INDEPENDENTLY.** It is not a
+doubling, which the "nearly double their money" phrasing invites:
+
+- one episode's solver banks a stated $1,600, the next standings read $4,600, and nothing else
+  was earned — **$3,000 exactly**, where a doubling would have paid $3,200;
+- another closes to the dollar at a stated $3,400 with next standings of $6,400 — again
+  **$3,000**, and the same *"to nearly double his money"* wording;
+- a third round's own figure happened to BE $3,000, so a doubling and a flat $3,000 predict the
+  same $6,000 — which is why the first two cases are the ones that decide it.
+
+**And there is a clean negative control:** a fourth episode's Puzzler was MISSED, and that
+player's standings are exactly their two solve figures with nothing added.
+
+$3,000 is also RULES.md's S16-S23 figure, so the corpus and the era table agree. **Still
+TRANSCRIBE rather than assume** — `amount: null` where the page states nothing, because a
+standings delta is evidence for the rule, not a figure to write into a round
+(§ never infer a payout from a standings delta).
+`amount` is still TRANSCRIBED, `null` when the page states none.
 
 ### HOW FAR TO TRUST A PRINTED BOARD — measured, and it depends on the ROUND TYPE
 
@@ -939,20 +1030,47 @@ to the dollar, with the vowels free.
 `speed_up_rate` null** — do NOT derive it from the landed spin by adding $1,000 yourself.
 That is a rule, not a transcription, and RULES.md applies it downstream.
 
-#### A MISS ABOARD THE EXPRESS IS A `bankrupt`, NOT A `miss`
+#### A MISS ABOARD THE EXPRESS IS A `bankrupt` **AS WELL AS** A `miss` — TWO ENTRIES
 
 Landing on Express and choosing to play pays $1,000 per consonant — but a wrong letter while
 aboard **BANKRUPTS** the player rather than merely ending the turn. The recapper says so:
 *"one G on EXPRESS but SURPRISINGLY DECLINES, C for CRITICAL DUD (that would've resulted in
 a BANKRUPT had he went on)"*.
 
-So record the terminating call as `outcome: "bankrupt"`, not `"miss"` — a `miss` leaves the
-Express run's money standing and overstates the player by the whole run.
+**RECORD TWO ENTRIES: the `miss` as called, then a separate `bankrupt` with `letter: null`.**
+A lone `miss` leaves the Express run's money standing and overstates the player by the whole
+run — but a lone `bankrupt` DELETES A REAL MISS, and misses are the headline metric this corpus
+exists to measure. Two entries are the only form that keeps both facts.
+
+**THIS SECTION USED TO SAY `bankrupt`, NOT `miss` — ONE entry — AND THAT CONTRADICTED RULE 4**,
+which has always said to *"record `bankrupt` after the miss only when the run was already
+underway"*. A shard found the contradiction, chose two entries, and gave the right reason:
+deleting a miss is the costliest error this spec names. **RULE 4 wins, and it is now the only
+statement.** It is also the same shape as the `flip: "lost"` ruling — a lettered call plus a
+separate bankrupt — which five shards have now validated with no friction.
+
+**RULE 4's other half still holds: a wrong letter on the LANDING CALL ITSELF is an ordinary
+miss with no bankrupt**, because the contestant never chose to play the run.
 
 **`CRITICAL DUD` on its own does NOT mean this.** It is the recapper's phrase for any dud
 with a lot on the table, and 529 rounds carry one with no Express involved. Only a dud
 explicitly ON the Express (`CRITICAL DUD of P on EXPRESS`) is the bankrupting kind. If the
 prose leaves it ambiguous whether the player was still aboard, say so in the round `note`.
+
+#### ONE FIGURE GOVERNING TWO SEPARATE CALLS
+
+Two shards met this in different wordings and neither had a rule to point at:
+`lights up $1,800 worth of two D's and two N's` (one figure, two letters, four occurrences) and
+`a $450 N and L singles` (one figure, two letters, one occurrence each).
+
+**Record the calls SEPARATELY, as the page's letters dictate, and put the whole stated figure on
+the FIRST of them with `value_form: "leading"` — then say so in the call note.** Splitting the
+figure between them invents a per-call value the page never stated; one shard checked and found
+that splitting `a $450 N and L singles` leaves its round **$225 short**, so the joint reading is
+the one the arithmetic supports.
+
+Where one of the two calls is also a wedge landing whose value a rule supplies, leave that call's
+`value` null and let the rule price it — the round then closes once rather than twice.
 
 #### A MISSED `stated_totals` COSTS THE ROUND ITS MONEY CHECK ENTIRELY
 
@@ -1218,6 +1336,18 @@ Puzzle firing. The label names the round's SLOT in the show, not what happened o
 wheel. So never apply Express pricing, or any other rule, because of what a round is
 called — apply it because the prose says the spin landed there. (Nothing downstream
 currently keys behaviour off these labels, and it should stay that way.)
+
+#### A WRONG SOLVE CARRIES `said`, ON A WHEEL ROUND TOO
+
+A shard reported that a quoted wrong answer on a wheel round *"has nowhere to go but a note"* —
+one contestant said `DREAMING ON THE SEASHORE` against `DREAMING OF`. The toss-up `buzz` schema
+has had `said` from the start; a wheel `call` with `outcome: "wrong_solve"` takes **the same
+field, with the same meaning**: what they actually said, `null` when not recoverable.
+
+It is worth the field for the reason `said` earns its place everywhere else: a wrong answer must
+still FIT the board it was said against, so the string is what separates a real wrong solve from
+a misparse — and a near-miss like `DREAMING ON THE SEASHORE` is exactly the kind of guess a
+strategy question is about.
 
 ## RULE 4b — ALWAYS record who solved **(required, not optional)**
 
@@ -1499,7 +1629,17 @@ A toss-up is a race: the board reveals letter by letter and contestants buzz in.
     "board_before": "_EMONS _ND LIM_S"}]}
 ```
 
-- `outcome` is `correct_buzz` or `wrong_buzz`.
+- `outcome` is `correct_buzz`, `wrong_buzz` or **`timeout`**.
+- **`timeout` IS A THIRD OUTCOME AND IT IS NOT A WRONG BUZZ.** Two shards hit it, three
+  instances (*"Q times out"*, plus two in one episode), and both had to force it into
+  `wrong_buzz` with `said: null` — which asserts a wrong answer where the contestant gave
+  **no** answer. For a corpus whose headline metric is misses, those are different events:
+  a wrong buzz is a wrong guess, a timeout is nobody guessing. `said` is always `null`.
+- **`team` — on a TEAM week, `player` names the INDIVIDUAL who buzzed and `team` names the
+  side that banked it.** A shard found that wheel calls use the standings' team label
+  (`J & C`) while toss-up buzzes name the person, *"so the two cannot be joined"* — the
+  bonus schema already carries both fields and the buzz schema carried neither. Same field
+  on a wheel `call` where the two differ. Where there is no team week, omit it.
 - `said` is what they actually said, `null` when not recoverable. On a CORRECT buzz it is
   just the answer again and carries no information — that is expected.
 - **`board_before` is the board AS PRINTED at that buzz. Never reconstruct it.** The
@@ -1544,6 +1684,42 @@ Some recaps carry a "Classic Bonus Puzzle" from a much older episode, with its o
 picks, board and outcome. **It is not a round of the episode you are reading.** Do not emit
 a round for it; note it and move on. Nothing in the task shape can hold a round belonging
 to a different episode.
+
+### A `Preview Puzzle` — HEADED, with a board and an answer, and NO PLAY
+
+Some recaps open with `Preview Puzzle: THING`, a board and `A: CINNAMON`. There is no
+contestant, no call, no buzz, no money and no standings effect — it is the show's teaser.
+**Emit no round for it; note it and move on.**
+
+**FOUR shards met one and all four did exactly this without being told**, each flagging that
+they had invented the ruling. That unanimity is why it is now written down rather than left to
+judgement: the heading looks exactly like a round heading, so a shard that guessed the other way
+would emit a round with no player and no calls, and a round with no calls is indistinguishable
+downstream from a round the extraction FAILED on.
+
+Note the contrast with a round whose play the recapper merely CUT — that is a real round, and it
+takes `ordering: "gapped"`. The preview puzzle was never played at all.
+
+### A PLAYER WHO BANKRUPTS AND THEN COMES BACK IN THE SAME ROUND
+
+A shard met this four times, and once with the same player doing it twice — three separate runs
+in one round. **Record every call in the one round, in order, exactly as played.** What makes it
+worth a rule is the money: that player's `lost` and `solve` figures each cover only PART of
+their calls, with the Bankrupt resetting the ledger in between, and **nothing in the round marks
+where the reset falls** — so a consumer summing a player's whole run in that round gets a figure
+matching neither.
+
+So when a player's stated figure covers only one of several runs, **say which calls it covers in
+the `stated_totals` note.** The calls are not ambiguous; only the figure's scope is.
+
+### A SOLVE FIGURE THAT FOLDS THE PRIZE WORTH IN
+
+`for $10,698 cash & Greenbrier tour` is a single stated figure containing $1,000 of cash and a
+$9,698 prize. Record it **as stated**, with the worth in `prizes` beside it — that is what makes
+it checkable. Two shards noted the consequence and it is worth stating plainly: **a consumer
+reconciling $10,698 against the calls alone will report a defect that is not one.** The round is
+fine; the figure simply is not a letters-only total. The `cash & <prize>` wording is the tell,
+and the `prizes` list is what closes it.
 
 ## Reporting back
 
