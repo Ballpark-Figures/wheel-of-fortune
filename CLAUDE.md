@@ -100,6 +100,35 @@ cross-machine history.
     TITLES, which is exactly why they look like coverage. **I recorded "Wayback is a
     dead end" on that basis and it was wrong** — I had tested a thread and generalised
     to the whole domain without checking `/page/`, which is where the data actually is.
+- **CATEGORIES: `categories.py` + `check.py categories`, and the RECAP IS NOT THE BEST
+  SOURCE FOR THE NAME.** Measured 2026-10-03 over all 49,032 rounds. The recaps carry a
+  category for **100% of wheel rounds (21,901) and 100% of toss-ups (14,975)**, 90.4% of
+  speed-ups, and **0% of the 6,368 BONUS rounds** — a bonus body prints a prize, a wheel
+  landing, boards, letters and an answer, and no category, in every single case.
+  - **The Compendium CSV on disk closes it: 7,316 bonus categories, S1–S44, and 97.1% of
+    ours join on air date.** With the speed-up gap (every one of the 556 is a torn round
+    whose heading and boards landed in different structure rounds), the reachable total is
+    **51,770 of 51,996 puzzle-rounds, 99.6%**.
+  - **88% of recap-vs-Compendium "conflicts" are NOTATION, and the recap is the one
+    abbreviating** — `WAYD?` for `WHAT ARE YOU DOING?` (1,792 rounds), `BEFORE AND AFTER`
+    for `BEFORE & AFTER`, `THE 80's` for `THE 80'S`, and a trailing `(PRIZE PUZZLE)` /
+    `(PUZZLER)` that is the round FORMAT and already lives in `format`. So where both name
+    the same category the **Compendium's spelling is the canonical one and is what gets
+    used** (5,426 rounds upgraded); the recap's raw string is kept in `recap_raw`.
+  - **ONE EXCEPTION, and it is why the recap can never simply be overwritten:** for a
+    CROSSWORD round the Compendium's CATEGORY is the FORMAT (`CROSSWORD`) where the recap's
+    heading gives the topical `GRADUATION DAY`. A blanket preference would have discarded
+    the better value.
+  - **The 722 that survive normalisation (1.4%) KEEP THE RECAP'S VALUE and are recorded,
+    never resolved** — a disagreement between two sources convicts neither. Many are
+    Puzzler rounds where the two sources describe different puzzles, i.e. a join artifact.
+  - **It is a SIDECAR at `data/local/categories.json`, gitignored** (the user's decision:
+    use the names here, hold off committing the results). It deliberately does NOT write
+    into `structure.ndjson` or `data/shared/answers.csv`, because
+    `export_for_extraction.py:121` copies a round's `category` into the task file — filling
+    the structure would change every task hash AND hand the reader an unverifiable value to
+    reason from. `load_categories()` RAISES when the sidecar is absent rather than returning
+    `{}`, because an empty mapping reads exactly like "no categories exist".
 - **Every puzzle passes a completeness GATE before it counts** (`recap_parse.gate`):
   the parsed letter calls, applied to the answer, must exactly reproduce the board
   state the recap printed, and must agree with the penalty box. A puzzle that fails
