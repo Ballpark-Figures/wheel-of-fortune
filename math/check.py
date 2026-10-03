@@ -48,6 +48,8 @@ REPORTS = {
                       "does a prize FOLD into the round figure or sit beside it, by season"),
     "rule-coverage": ("rule_coverage", "rules", [],
                       "is each rule CONFIRMED, and in which ERAS -- readiness as a number"),
+    "rule-mutation": ("rule_mutation", "rules", [],
+                      "set each rule WRONG -- would the coverage report even notice?"),
     # ---- where are we wrong, or unsure? -----------------------------------------------
     # Not a defect hunt: a MODE comparison. Two runs over the SAME episodes, differing only
     # in who decides which rounds exist -- our splitter, or the extractor reading the whole
