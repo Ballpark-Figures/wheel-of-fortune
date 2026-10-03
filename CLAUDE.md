@@ -146,6 +146,35 @@ from the beginning.
   reason to keep the deterministic field. Read those two sections as post-mortems on retired
   scaffolding.
 
+### A DOUBLE READ MEASURES REPRODUCIBILITY. IT IS AN UPPER BOUND ON ACCURACY, NEVER ACCURACY
+
+The user chose (2026-10-03) to double-read the WHOLE corpus rather than a 400-episode sample,
+and the reason is sound: **a sample gives the RATE, a census gives the ROUNDS.** Every toss-up
+round then carries either "two readers agreed" or "flagged, they disagreed", which converts the
+largest permanently-uncheckable block in the corpus — 14,975 toss-up rounds with no printed
+fact stated twice — into a checked one.
+
+**But name what the number is before it goes anywhere.** Two reads by the SAME model under the
+SAME spec have correlated errors: a passage that misleads one reader misleads the other, and
+they agree while both being wrong. So:
+
+- **"The readers agreed on 99% of rounds" means 99% REPRODUCIBLE, not 99% CORRECT.** It bounds
+  accuracy from above and says nothing about the floor. Report it in those words.
+- **A DISAGREEMENT, by contrast, is hard evidence**: it convicts one reader without saying
+  which (see the toss-up cross-check below, where reading three disagreements by hand showed
+  the prose was right all three times). So the census's real product is the FLAGGED SET — a
+  worklist of rounds known to be contestable — not the headline percentage.
+- **Where a printed fact exists, the gates remain the stronger check** and the double read adds
+  little: a round whose board reproduces and whose ledger reconciles is already pinned. The
+  double read earns its cost on the fields with NO oracle — toss-up buzzers above all.
+- **Mode: run BOTH arms `--whole-episode`.** Measured 2026-10-01 on a 20-episode control: rounds,
+  calls and misses were IDENTICAL to sliced, and 3 rounds of 164 additionally reconciled `exact`
+  because the penalty box, `BANKRUPT TRASH` and the standings lines sit OUTSIDE the round bodies.
+  A reader handed one slice cannot use the recap's own money oracles; a reader handed the episode
+  can. Cost is +11.2% input text.
+- **Independence then comes only from shard composition and the readers not seeing each other's
+  output.** That is weak independence and is exactly why the first bullet binds.
+
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
   `from load import load_calls; df = load_calls(path)` — it drops the known-bad rounds by
