@@ -72,7 +72,7 @@ def main():
     args = ap.parse_args()
 
     d = pathlib.Path(args.transcripts)
-    files = sorted(d.glob("*.output"))
+    files = sorted(p for p in d.iterdir() if p.suffix in (".output", ".jsonl"))
     if args.only:
         want = set(args.only)
         files = [f for f in files if f.stem in want]
