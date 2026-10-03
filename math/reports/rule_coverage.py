@@ -343,21 +343,50 @@ for _r in RULES:
 # report exists to find -- while four shards had reported dollar-exact pre-S30 cases that
 # same day. A measurement is only evidence of what it actually measured.
 #
-# Each entry is (wedge key as `normalize_wedge` spells it, price(count) -> dollars).
+# Each entry is (matcher, price(count) -> dollars). The matcher is either a key as
+# `normalize_wedge` SPELLS IT, or a callable over the RAW wedge string for a mechanic the
+# normaliser does not recognise at all.
+#
+# A WRONG KEY HERE IS SILENT AND LOOKS LIKE A FINDING, which is why `_check_alt_keys` below
+# refuses to let one pass. Two of the twelve were wrong on the first writing: `TD`, because
+# `normalize_wedge("TD")` returns "TOP DOLLAR", and `1/2 CAR`, which it does not recognise at
+# all -- it returns None for `1/2 CAR` (282 calls), `1/2 KIA` (30) and `1/2-CAR` (2). Both
+# forced NOTHING, so both rules reported zero discriminating cases, and `top_dollar` read as
+# the table's one UNTESTED rule on the strength of a typo.
+def _is_half_car(raw):
+    u = (raw or "").upper().replace("\u2044", "/")
+    return "1/2" in u or "\u00bd" in u
+
+
 ALT = {
-    "gift_tag":       ("GIFT TAG",  lambda n: 500 * (n or 1)),
-    "wild_card":      ("WC",        lambda n: 0),
-    "jackpot_letter": ("JACKPOT",   lambda n: 0),
-    "mystery_face":   ("MYSTERY",   lambda n: 500 * (n or 1)),
-    "ten_k":          ("10K",       lambda n: 10000 * (n or 1)),
-    "express":        ("EXPRESS",   lambda n: 500 * (n or 1)),
-    "half_car":       ("1/2 CAR",   lambda n: 0),
-    "mdw":            ("MDW",       lambda n: 500 * (n or 1)),
-    "surprise":       ("SURPRISE",  lambda n: 500 * (n or 1)),
-    "free_play":      ("FREE PLAY", lambda n: 0),
-    "free_spin":      ("FREE SPIN", lambda n: 500 * (n or 1)),
-    "top_dollar":     ("TD",        lambda n: 0),
+    "gift_tag":       ("GIFT TAG",    lambda n: 500 * (n or 1)),
+    "wild_card":      ("WC",          lambda n: 0),
+    "jackpot_letter": ("JACKPOT",     lambda n: 0),
+    "mystery_face":   ("MYSTERY",     lambda n: 500 * (n or 1)),
+    "ten_k":          ("10K",         lambda n: 10000 * (n or 1)),
+    "express":        ("EXPRESS",     lambda n: 500 * (n or 1)),
+    "half_car":       (_is_half_car,  lambda n: 0),
+    "mdw":            ("MDW",         lambda n: 500 * (n or 1)),
+    "surprise":       ("SURPRISE",    lambda n: 500 * (n or 1)),
+    "free_play":      ("FREE PLAY",   lambda n: 0),
+    "free_spin":      ("FREE SPIN",   lambda n: 500 * (n or 1)),
+    "top_dollar":     ("TOP DOLLAR",  lambda n: 0),
 }
+
+
+def _check_alt_keys():
+    """Every string matcher must survive `normalize_wedge`, or it forces nothing.
+
+    Reported, never raised: a broken key must be visible in the output rather than kill the
+    whole report, and an exception in a check is itself a finding (see check.py).
+    """
+    bad = []
+    for rule_key, (matcher, _p) in sorted(ALT.items()):
+        if callable(matcher):
+            continue
+        if V.normalize_wedge(matcher) != matcher:
+            bad.append((rule_key, matcher, V.normalize_wedge(matcher)))
+    return bad
 
 
 @contextlib.contextmanager
@@ -368,9 +397,10 @@ def _force_wedge(key, price):
     table -- see the note above.
     """
     orig = V.wedge_cash
+    match = key if callable(key) else (lambda raw: V.normalize_wedge(raw) == key)
 
     def patched(wedge, count, season=None, prose=None, letter=None):
-        if V.normalize_wedge(wedge) == key:
+        if match(wedge):
             return price(count), True
         return orig(wedge, count, season, prose, letter)
 
@@ -571,7 +601,14 @@ def main():
     print("  extracted rounds:     %d  (pooled over every run)" % len(results))
     print("  CONFIRMED needs:      >=%d discriminating cases, both sides of every boundary"
           % DISCRIM_MIN)
-    print("  COMMON floor:         a mechanic in >=%d corpus rounds\n" % COMMON_FLOOR)
+    print("  COMMON floor:         a mechanic in >=%d corpus rounds" % COMMON_FLOOR)
+    _bad = _check_alt_keys()
+    if _bad:
+        print("\n  !! DEAD ALT KEY(S) -- these force nothing, so their rules CANNOT")
+        print("     discriminate and will read as UNTESTED for no real reason:")
+        for rk, got, norm in _bad:
+            print("       %-18s %r normalises to %r" % (rk, got, norm))
+    print()
 
     rows = []
     broken = []
