@@ -1123,6 +1123,16 @@ states the rate outright and the extraction simply missed the wording.
 | **`… has spun / spins / spun $1,600 per consonant`** | **9%** | **1600 — the form that was being MISSED.** ANY verb form of *spin*: `has spun` is 183 rounds and the PRESENT tense `spins` another 22, and an earlier version of this table listed only `has spun`, so those 22 stayed unpriced. Match on `per consonant`, not on the verb. |
 | `$1,600's the last Final Spin of the week` | 1% | 1600 |
 | `final spin` … `$1,600` | 5% | 1600 |
+| **`$6K FS` / `$1,500 FS`** | — | **the RATE. `FS` HERE MEANS FINAL SPIN, NOT FREE SPIN.** |
+
+**THE `FS` COLLISION, and it costs a whole round each time.** `"FS"` is also this spec's
+wedge/token code for the **Free Spin** (see the `wedge` and `token_used` lists), so `$1,500 FS`
+can be recorded as a wedge landing instead of the speed-up rate — and with no rate, every call
+in a pure speed-up is `value: null` by design, so the entire round's money is lost. Disambiguate
+by POSITION: a cash figure immediately before `FS`, in a speed-up, is the RATE; a bare `FS`
+beside a letter call is the wedge. Two independent exact closes from one census1 shard:
+ep22023 (S34) `$6K FS` closes at 3 × $6,000 = $18,000, and ep483 (S29) `$1,500 FS` at
+4 × $1,500 = $6,000.
 
 Two rounds confirm the missed form exactly: ep160876 (S42) `has spun $1,600 per consonant`
 with four scoring consonants solves for $6,400, and ep146386 (S41) likewise — 4 x $1,600,
