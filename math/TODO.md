@@ -1,3 +1,72 @@
+## PRIORITIES AFTER THE FIRST 320 EPISODES (2026-10-04) — WRITTEN DOWN BECAUSE IT WAS THE ONE THING ONLY A CONVERSATION HELD
+
+Twelve shards filed roughly 70 claims on 2026-10-03/04 and every one is on disk, clustered by
+`check.py claims` with its adjudication history. **What was NOT recoverable was the ranking**,
+so here it is. The ordering is by what it buys, not by how interesting it is.
+
+### FREE AND DETERMINISTIC — do all of this before spending a token on extraction
+
+1. **FILL THE 183 MISSING TRIPLE TOSS-UP ANSWERS FROM THE COMPENDIUM.** 168 of 1,341 Triple
+   Toss-Up rounds (12.5%) hold fewer than three answers in `answers.csv` — 153 have two, 15
+   have one. **The Compendium has `TT1`, `TT2` and `TT3` for all 1,348 of its dates**, so
+   every missing puzzle is joinable by the same date join `categories.py` already uses. This
+   is the single biggest free win: toss-ups are the least-checked round type precisely because
+   they have no money oracle, and an answer is what lets G1 and G6 run at all.
+2. **CORRECT THE 6 ANSWERS THAT ARE A WRONG SOLVE.** `prose_matched_board` cannot tell a wrong
+   solve from the real answer when both fit the board. Each one makes every letter gate fail a
+   CORRECT extraction. The `ANSWER CONFLICT` note now names them when a reader disagrees; the
+   fix is upstream in `answers.csv`.
+3. **PRICE BIG MONEY AND RED-LETTER, now that both rules are published and in the spec.**
+   `_WEDGE_CASH` still omits them, so 205 + 26 rounds stay unpriceable for no reason.
+4. **CONFIRM OR KILL THE MULTIPLIER NOTATION HYPOTHESIS** — that a pre-S43 `xN multiplier` is
+   a `$N00` space with the letter count as the multiplier. ONE round's arithmetic settles it;
+   20 rounds depend on it, and it must not be priced on a pattern alone.
+5. **Validate all 320 and run `check.py all`** at every batch boundary. Cheap, and it is the
+   only thing that keeps the trust numbers honest as the corpus grows.
+
+### RULE QUESTIONS THAT ARE REAL, ranked by how much they move
+- **The S13 category bonus pays `$500`, not the series' `$1,000` — TWO INDEPENDENT SHARDS**
+  (r04 ep62093, c11 ep56922), each pinned by standings. This is the strongest convergent
+  claim in the batch and the series row should probably change.
+- **The prize-wedge `~S29` boundary is wrong, and `~` was always the tell.** r03 showed a
+  mid-S29 round where `$500`/letter is arithmetically impossible while confirming `$0` before
+  and `$500` at S34. The boundary is likely S30, which would match the Wild Card's correction
+  from S33 to S30.
+- **The Jackpot `$500`-from-S24 half was settled on 2 observations and now has ~5**, all from
+  shards (S24 exact, S25 twice, S30). `RULES.md` still carries it as an open question; it is
+  closer to settled than that row admits.
+- **A DECLINED Express landing still paid `$1,000`/consonant** (c13, count-2 close). Both the
+  spec and `RULES.md` tie the money to CHOOSING to play. One clean observation, needs a second.
+- **Nothing prices a Wild Card that is SPENT**, only one that is landed on. c15 found a round
+  closing only if the spend pays the preceding spin per letter, with a `$0` landing confirmed
+  in the same episode — so the two are demonstrably different quantities.
+
+### SOURCE DEFECTS: A PATTERN, NOT A LIST
+Individually these are shrugs; together they are a finding. **Boards drawn with the wrong cell
+count turned up three times in eight episodes in one shard and repeatedly elsewhere** — a
+transcription habit rather than isolated slips. Same for ledgers naming the wrong player
+(`SOLE LaT: Sheila` against a narrated `David`) and impossible reveals (a letter lit at one
+occurrence and blank at another). **They matter because each can convict a CORRECT extraction**,
+which is why `board-typos`, `answer-vs-board` and `board-states` exist. Work them as clusters
+through those reports, never one claim at a time.
+
+### ALREADY ADJUDICATED — do not re-derive, and tell shards so
+Gift tag (era-split, spec was stale and is now fixed), prize folding by wording (REFUTED,
+cross-tab in `check.py prize-folding`), the stated `$1,000` floors at S20/S22 (known residual,
+a stated figure always wins), `DOUBLE PLAY` (deliberately unpriced), MDW landing (`$0`,
+confirmed twice). **Roughly a third of all contradictions ever filed are re-derivations of
+settled values**, and the cause is almost always a doc that states a rule without its era
+boundary.
+
+### THE TWO DECISIONS THAT ARE THE USER'S
+1. **Census or sample.** Both arms need ~554M fresh tokens against ~273M spent on the whole
+   project to date. A ~1,000-episode sample is ~44M, with a 400-episode double-read subset for
+   the toss-up agreement at about ±1%. The census only ever looked affordable because of a cost
+   figure that was wrong by 40x.
+2. **Whether the four Social Distancing fan games count as "the show."** Already dropped by
+   default as `load.FAN_GAMES`, separate from the test recaps, so it is a flag either way.
+
+
 ## THE FULL RUN NEEDS ONE DESIGN DECISION: HOW MUCH OF IT IS READ TWICE (2026-10-03)
 
 Settled in conversation: **the LLM will eventually read everything.** That has a consequence
