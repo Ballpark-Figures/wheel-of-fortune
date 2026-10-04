@@ -527,9 +527,8 @@ and writes `sample1000_armA_N.txt` (720 unread, 73 shards) and `sample1000_armB_
 together, `resume_*` groups included — the bare grid repeated 4 pairs. 3 of the 279 read
 are test recaps, so the sample holds 996 real episodes.
 
-**ARM A RAN 2026-10-04: 989 of 1,000 now read** (710 new, shards `a01`–`a73`, results
-`a<NN>_task_<EP>.json`). Missing: shard `a02` (10 episodes), whose dispatch the permission
-classifier DENIED and which was left for the user. Cost: harness `subagent_tokens` of
+**ARM A RAN 2026-10-04: 999 of 1,000 now read** (the 1 unread is a non-broadcast test recap, skipped by design; shard `a02` was re-run after the classifier first denied it) (710 new, shards `a01`–`a73`, results
+`a<NN>_task_<EP>.json`). Cost: harness `subagent_tokens` of
 241K–339K per shard, **~30K per episode** (not the 44K planning figure), ~21M in all.
 Gates over the 710 new episodes match the earlier 279 (G1 99.1% of 2,964 rounds, G4 97.9%
 of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episodes,
@@ -541,7 +540,15 @@ of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episo
   vowel charged $250 (2); the splitter's `holds_both_phases` missing on ~15 wheel-then-speed-up
   rounds; and hint `known_answer`s that are a contestant's WRONG guess (3, toss-up and wheel).
 - 10 hit calls in 3 gridless-crossword rounds carry `count: 0` for unknown (a21 ×2, a54);
-  the brief now says `null`. Validated at
+  the brief now says `null`.
+- **Fixed after the run (2026-10-04):** `Dot Com Puzzle of the Night` now splits; the two-phase
+  hint misses 13 reader-marked rounds of 4,111, was 32 (`check.py phase-flag`); a caps run after
+  a miss verb is no longer an answer candidate (a guess introduced by `said` still gets through
+  — `said` also introduces right answers). Prize-wedge S29 boundary KEPT on measurement
+  (`check.py prize-boundary`: 11 vs 2) though the published date is S30; bare `$10K` is flat
+  through S26; Free Play vowel stays free.
+- **Re-running `--plan-sample` REWRITES the shard files**, renumbering what is still unread from
+  `_1`. A dispatch that names an old shard number then finds no file — it cost one empty agent. Validated at
 160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
 of the 47% it can examine, **one splitter miss in 1,223 rounds**, and every shard reporting
 the splitter hint matched exactly.
