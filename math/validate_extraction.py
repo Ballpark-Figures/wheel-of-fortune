@@ -459,6 +459,13 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
         L = c.get("letter")
         if L is not None and not re.fullmatch(r"[A-Z]", str(L)):
             notes.append("bad letter " + repr(L))
+        # A HIT WITH `count: 0` ASSERTS THE LETTER IS NOT IN THE PUZZLE, and readers wrote it to
+        # mean "unknown" in gridless crossword rounds (10 calls, 3 rounds in census1,
+        # 2026-10-04), where the prose names a letter but not its cells. The money path prices
+        # it as one occurrence, so the damage is to anything SUMMING counts. Reported, never
+        # rewritten: the value is the reader's, and the spec's unknown is `null`.
+        if c.get("outcome") in ("hit", "buy_vowel_hit") and c.get("count") == 0:
+            notes.append("hit with count 0 (unknown is null) on %s" % L)
 
     g1 = None
     # G1 COMPARES THE BOARD AGAINST `calls`, SO IT CANNOT RUN ON A BONUS OR TOSS-UP ROUND —
