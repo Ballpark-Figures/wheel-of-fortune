@@ -38,11 +38,12 @@ same ratio. The cross-tab is printed below so the refutation stays visible rathe
 re-derived.
 """
 import json
+import pathlib
 import re
 import sys
 from collections import Counter
 
-CORPUS = "data/local/andynwof/structure.ndjson"
+CORPUS = str(pathlib.Path(__file__).resolve().parent.parent / "data" / "local" / "andynwof" / "structure.ndjson")
 MONEY = r"\$([\d,]+(?:\.\d+)?|\d+(?:\.\d+)?K)"
 
 

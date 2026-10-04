@@ -48,7 +48,7 @@ MONEY = re.compile(r"\$[\d,]+")
 SOLVE = re.compile(r"(?:solve[sd]?|reads|IDed|named)[^.$\n]{0,90}?for \$", re.I)
 
 
-def main(path="data/local/andynwof/structure.ndjson"):
+def main(path=str(pathlib.Path(__file__).resolve().parent.parent / "data" / "local" / "andynwof" / "structure.ndjson")):
     v = collections.Counter()
     by_season = collections.Counter()
     for raw in open(path):

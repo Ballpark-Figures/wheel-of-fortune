@@ -74,7 +74,7 @@ def main():
     # AGREEMENT against the structured table, where both exist.
     agree = collections.Counter()
     disagree = []
-    for line in pathlib.Path("data/local/andynwof/structure.ndjson").open(encoding="utf-8"):
+    for line in (pathlib.Path(__file__).resolve().parent.parent / "data" / "local" / "andynwof" / "structure.ndjson").open(encoding="utf-8"):
         if not line.strip():
             continue
         d = json.loads(line)

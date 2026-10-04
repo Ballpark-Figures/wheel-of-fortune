@@ -30,6 +30,7 @@ carried deliberately rather than excluded -- an exclusion list is another chance
 wrong and lose a round in silence.
 """
 import collections
+import pathlib
 import json
 import re
 import sys
@@ -65,7 +66,7 @@ CANDIDATE = re.compile(
     r"\s*(?:#\s*\d+)?\s*(?::\s*.*)?$", re.I)
 
 
-def main(path="data/local/andynwof/structure.ndjson"):
+def main(path=str(pathlib.Path(__file__).resolve().parent.parent / "data" / "local" / "andynwof" / "structure.ndjson")):
     real = collections.Counter()
     ann = collections.Counter()
     eps = collections.defaultdict(set)
