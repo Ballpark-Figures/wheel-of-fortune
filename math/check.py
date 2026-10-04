@@ -44,6 +44,8 @@ REPORTS = {
         "derive each wedge's cash value from the money gaps it leaves"),
     "wedge-notation": ("wedge_notation", "rules", [],
                        "every notation the recapper uses for a wedge, and how often"),
+    "singles": ("singles", "rules", [],
+                "'$X A and B singles': G7 under the joint vs per-letter reading"),
     "prize-folding": ("prize_folding", "rules", [],
                       "does a prize FOLD into the round figure or sit beside it, by season"),
     "rule-coverage": ("rule_coverage", "rules", [],

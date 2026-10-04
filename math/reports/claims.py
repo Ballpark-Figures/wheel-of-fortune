@@ -34,6 +34,7 @@ BASE = pathlib.Path(__file__).resolve().parent.parent
 # Ordered: the FIRST pattern whose every term appears in the rule-plus-observation text wins,
 # so a more specific subject is listed before a more general one.
 SUBJECTS = [
+    ("'$X A and B singles' reading",    [("singles",)]),
     ("prize/trip per-letter cash",      [("prize", "trip"), ("per-letter", "per letter")]),
     ("gift tag value",                  [("gift tag",)]),
     ("house minimum / floor",           [("minimum", "floor")]),
@@ -174,6 +175,13 @@ RESOLVED = {
         "191), and a sub-floor solve is not evidence by itself, since 80% of no-prize sub-floor "
         "solves show no floor either -- the floor is not automatic, it fires where the recap "
         "says so."),
+    "'$X A and B singles' reading": (
+        "ADJUDICATED 2026-10-04 and the SPEC WAS WRONG: '$X A and B singles' is PER LETTER, "
+        "each call worth $X -- two consonants called separately take two spins. Over the 43 "
+        "extracted rounds with this wording, G7 reconciles 34 per-letter against 22 joint; 15 "
+        "close ONLY per-letter and 3 only jointly (two Prize Puzzle solves, one Crossword; check.py singles). '$X worth of two "
+        "D's and two N's' stays ONE total. EXTRACTION_SPEC, ONE FIGURE GOVERNING TWO SEPARATE "
+        "CALLS."),
     "repeated vowel charge": (
         "ADJUDICATED and WIRED 2026-10-02: a repeated VOWEL still costs $250, a repeated "
         "CONSONANT costs nothing. Buying a vowel is a purchase and the contestant paid whether "

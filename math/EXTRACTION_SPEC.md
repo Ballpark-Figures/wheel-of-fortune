@@ -1312,15 +1312,23 @@ That is the source's shape, not a defect.
 
 #### ONE FIGURE GOVERNING TWO SEPARATE CALLS
 
-Two shards met this in different wordings and neither had a rule to point at:
-`lights up $1,800 worth of two D's and two N's` (one figure, two letters, four occurrences) and
-`a $450 N and L singles` (one figure, two letters, one occurrence each).
+**TWO WORDINGS, AND THEY MEAN OPPOSITE THINGS.** (Corrected 2026-10-04. This section used to
+treat both as one joint figure, and six census1 claims across five episodes contradicted it.)
 
-**Record the calls SEPARATELY, as the page's letters dictate, and put the whole stated figure on
-the FIRST of them with `value_form: "leading"` — then say so in the call note.** Splitting the
-figure between them invents a per-call value the page never stated; one shard checked and found
-that splitting `a $450 N and L singles` leaves its round **$225 short**, so the joint reading is
-the one the arithmetic supports.
+1. **`$X <A> and <B> singles` is PER LETTER: EACH call is worth `$X`.** `$500 G and L singles`
+   is two spins that both landed on $500 — two consonants called separately take two spins, and
+   the recapper groups them because the value repeats. Record both calls with `value: X`.
+   Measured over the 43 extracted rounds carrying this wording (`check.py singles`, G7 on each reading):
+   the per-letter reading reconciles **34**, the joint reading **22**; **15** rounds close ONLY
+   per-letter and **3** only jointly — two Prize Puzzle solves, where the prize and the floor
+   muddy the stated figure, and one Crossword round. Readers had already been recording it per-letter in most of them.
+2. **`$X worth of <two D's and two N's>` is ONE TOTAL** across the calls it names. Record the
+   calls SEPARATELY, as the page's letters dictate, put the whole stated figure on the FIRST
+   with `value_form: "leading"`, and say so in the call note. Splitting the figure between them
+   invents a per-call value the page never stated.
+
+If a round's arithmetic contradicts the reading its wording gets here, transcribe what the page
+says, note the contradiction, and file a claim — do not silently switch readings.
 
 Where one of the two calls is also a wedge landing whose value a rule supplies, leave that call's
 `value` null and let the rule price it — the round then closes once rather than twice.
