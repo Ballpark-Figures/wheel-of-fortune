@@ -754,6 +754,28 @@ too narrow. What the pages actually show:
   correct: false` is **indistinguishable from a wrong guess the page did not quote**. For a
   corpus about guessing behaviour those are different events, and the buzz schema already
   draws the same line with `timeout`. So mark the blank.
+
+### `blank: true` APPLIES EVERYWHERE A PLAYER CAN BE ASKED AND SAY NOTHING
+
+**Extended 2026-10-03, the user's decision, after census1 shards hit the same wall twice
+more.** `said: null` means *"we cannot recover what was said"*, so without a separate flag a
+player who **produced no answer** is byte-identical to one whose wrong guess the page simply
+did not quote. Those are different events, and the difference is the whole point of a corpus
+about guessing. So `blank: true` is valid on **all three**:
+
+| where | the case that forced it |
+|---|---|
+| `category_bonus` attempt | *"blanked on MAD HATTER"* — the original |
+| **`bonus` round** | *"STILL BLANKS OUT"* — asked, gave nothing. A shard borrowed `blank` here and **correctly flagged the placement as its own invention**; it is now sanctioned. |
+| **a `buzz`** | the clock beat a **PARTIAL** answer, so `timeout` forces `said: null` and DELETES the partial, while `wrong_buzz` asserts a wrong guess that was never made. Record the partial in `said` and set `blank: false`; use `blank: true` only when nothing at all was produced. |
+
+- **It is BACKWARDS-COMPATIBLE: omitting `blank` still means "unknown"**, which is exactly
+  what every round extracted before this change meant. Nothing needs re-reading.
+- **`blank: true` with a non-null `said` is a contradiction** — if a string was recorded,
+  something was said. Flag it rather than emitting it.
+- **Do NOT use it for a player who never acted at all.** A contestant who did not buzz is
+  not a blank; emit no event. The distinction is whether they were ON the hook: asked and
+  silent is a `blank`, never asked is nothing.
 - **`correct: true, paid: false` HAS TWO DIFFERENT CAUSES AND BOTH ARE REAL.** The example
   above is a host RULING. A shard found the other: *"she said the right one of San Diego too
   late"* -- a `WHERE ARE WE?` round where the answer was right and the CLOCK beat it, pinned
