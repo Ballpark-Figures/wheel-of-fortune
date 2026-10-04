@@ -152,6 +152,29 @@ verbatim, so the spec's own illustration became the most-filed claim in the corp
     both eras, so a shard reading this file for a pre-S30 episode was told the wrong rule.
     Two census1 shards filed it as a contradiction at S17–S23 and were RIGHT to.
 
+- **Big Money wedge — PUBLISHED (looked up 2026-10-03).** A Mystery-Round wedge whose screen
+  cycles **$5,000 / $7,500 / $25,000 plus a LOSE A TURN and a BANKRUPT face**. The cash values
+  are paid **FLAT, not multiplied by the letter count**, and once any of them is claimed the
+  space pays **`$1,000` per letter for the rest of the round**. 205 rounds corpus-wide, 77 of
+  them at S25.
+  - **So `LaT via BM` and `BANKRUPT via BM` are the wedge working as designed, not a
+    landmark.** A shard reasoned that a LOSE A TURN is its own wheel space so `BM` had to be
+    only the nearby landmark, and left `wedge` empty; the published rule says the wedge
+    CONTAINS those faces, so `wedge: "BM"` belongs on the call.
+- **Red-Letter Puzzle — PUBLISHED (looked up 2026-10-03).** Ran from **late 1993 to
+  1995-02-08**. Red letters inside a solved answer spell a short word (4–7 letters); after the
+  solve the contestant had five seconds to unscramble them for **an extra `$1,000`**, with the
+  rest of the board's letters switched off. 26 rounds carry the phrase, 20 of them at S10–S12,
+  which is the aired window; the 6 later ones are references rather than the mechanic.
+- **"Multiplier" is TWO DIFFERENT THINGS and only one is a wedge.** The **S43 DraftKings Casino
+  Multiplier Tournament** is a real promotion (random multipliers up to 5x, plus 2x/3x/4x in
+  the Bonus Round) and accounts for 11 of the 31 rounds mentioning it. The other 20, at
+  S28/S29/S31/S36, look like the recapper's own NOTATION rather than a wedge — `two T's for an
+  x7 multiplier`, `three R's for a x6 multiplier`, where x*N* reads as a `$N00` space and the
+  "multiplier" is the letter COUNT multiplying it. **That reading is a HYPOTHESIS and is NOT
+  confirmed** — it needs one round's arithmetic to close on it before anything prices it. Until
+  then treat a pre-S43 `xN multiplier` as an unpriced landing and say so in the note.
+
 **EVERY ONE OF THOSE IS ERA-SPLIT, and this corpus runs S10–S44.** A rule quoted here without
 its boundary is the single most expensive defect in this file: `RULES.md` records that one
 stale wedge row "cost 27 episodes of claims across many shards, every one re-deriving the same
