@@ -206,10 +206,153 @@ def independent_shards(items, per, n_shards):
     return [groups[k] for k in sorted(groups)]
 
 
+def co_read_pairs(groups):
+    """Every unordered pair of episodes that share a group (a shard = shared context)."""
+    out = set()
+    for g in groups:
+        g = sorted(g)
+        for i in range(len(g)):
+            for j in range(i + 1, len(g)):
+                out.add((g[i], g[j]))
+    return out
+
+
+def sample_plan(files, rows, resumes, read, excluded, sample, double, per):
+    """Turn an existing census export into a SAMPLE: its first `sample` shuffle positions,
+    with the first `double` of them read a second time.
+
+    The export's task list is a seeded shuffle and arm A's rows are contiguous blocks of
+    it, so any PREFIX is a uniform random sample and every episode already read inside it
+    counts. Nothing is re-exported, so no task hash moves.
+
+    `rows` are arm A's original shards and `resumes` the groups stalled episodes were
+    re-read in; together with the new groups this returns, they are what was ACTUALLY
+    read together. Arm B is `independent_shards` over the double-read prefix, which
+    guarantees no repeat against the ROWS only -- so the resumes and the regrouped
+    leftovers are checked here, and the plan refuses rather than ship a repeated pair.
+
+    Returns (arm_a_todo, arm_b). Excluded (non-broadcast) episodes are dropped from both:
+    they are dropped at load time anyway, so reading them buys nothing.
+    """
+    prefix = files[:sample]
+    in_prefix = set(prefix)
+    arm_b = [[x for x in g if x not in excluded]
+             for g in independent_shards(prefix[:double], per, max(1, double // per))]
+    arm_b = [g for g in arm_b if g]
+
+    # The resume groups already put episodes from DIFFERENT rows together, which the grid
+    # cannot know about (census1: 4 such pairs land together again in arm B). Repair by
+    # swapping one member of each repeated pair with an episode in another arm B shard,
+    # accepting a swap only if it creates no new repeat on either side.
+    resumed = {x for g in resumes for x in g}
+    done_pairs = co_read_pairs(
+        [[x for x in row if x in read and x not in resumed] for row in rows]
+        + [list(g) for g in resumes])
+    partners = collections.defaultdict(set)
+    for a, b in done_pairs:
+        partners[a].add(b)
+        partners[b].add(a)
+    clash = lambda x, g: any(y in partners[x] for y in g if y != x)
+    for g in arm_b:
+        for x in list(g):
+            if x not in g or not clash(x, g):
+                continue
+            for h in arm_b:
+                if h is g:
+                    continue
+                y = next((y for y in h if not clash(y, [z for z in g if z != x])
+                          and not clash(x, [z for z in h if z != y])), None)
+                if y is not None:
+                    g[g.index(x)], h[h.index(y)] = y, x
+                    break
+    b_key = {x: k for k, g in enumerate(arm_b) for x in g}
+
+    todo, leftovers = [], []
+    for row in rows:
+        row = [x for x in row if x in in_prefix]
+        if not row:
+            continue
+        if not any(x in read or x in resumed for x in row):
+            todo.append([x for x in row if x not in excluded])   # untouched: keep the row
+        else:
+            leftovers += [x for x in row if x not in read and x not in excluded]
+    # Stalled episodes get NEW partners, so choose partners arm B never pairs them with.
+    regrouped = []
+    for x in leftovers:
+        for g in regrouped:
+            if len(g) < per and (x not in b_key or all(b_key.get(y) != b_key[x] for y in g)):
+                g.append(x)
+                break
+        else:
+            regrouped.append([x])
+    todo = [g for g in todo if g] + regrouped
+
+    # What arm A actually read together: the rows (for episodes read in their row), the
+    # resume groups, and the new todo groups.
+    row_read = [[x for x in row if x in in_prefix and x not in resumed and (x in read)]
+                for row in rows]
+    actual_a = row_read + [list(g) for g in resumes] + todo
+    repeat = co_read_pairs(actual_a) & co_read_pairs(arm_b)
+    if repeat:
+        sys.exit("sample plan refused: %d pair(s) would be read together in BOTH arms, "
+                 "e.g. %s" % (len(repeat), sorted(repeat)[:3]))
+    planned = {x for g in todo for x in g}
+    assert planned.isdisjoint(read), "the plan re-reads an arm A episode"
+    assert planned | (read & in_prefix) | (excluded & in_prefix) >= in_prefix, \
+        "the plan leaves a prefix episode neither read nor planned nor excluded"
+    return todo, arm_b
+
+
+def write_sample_plan(run, sample, double):
+    """--plan-sample: write the shard lists for `sample_plan` beside an existing run."""
+    from load import NON_BROADCAST, FAN_GAMES
+    run = pathlib.Path(run)
+    tasks = run / "tasks"
+    files = json.loads((tasks / "manifest.json").read_text())["files"]
+    num = lambda p: int(re.search(r"_(\d+)\.txt$", p.name).group(1))
+    rows = [p.read_text().split() for p in sorted(tasks.glob("shard_[0-9]*.txt"), key=num)]
+    resumes = [p.read_text().split() for p in sorted(tasks.glob("resume_*.txt"), key=num)]
+    per = len(rows[0])
+    if double % per or double > sample:
+        sys.exit("--double must be a multiple of the shard size (%d) and at most --sample"
+                 % per)
+    read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
+            for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    todo, arm_b = sample_plan(files, rows, resumes, read, excluded, sample, double, per)
+
+    tag = "sample%d" % sample
+    for old in tasks.glob(tag + "_arm*.txt"):
+        old.unlink()
+    for k, g in enumerate(todo, 1):
+        (tasks / ("%s_armA_%d.txt" % (tag, k))).write_text("\n".join(g) + "\n")
+    for k, g in enumerate(arm_b, 1):
+        (tasks / ("%s_armB_%d.txt" % (tag, k))).write_text("\n".join(g) + "\n")
+    prefix = set(files[:sample])
+    n_read = len(read & prefix)
+    n_exc = len((excluded & prefix) - read)
+    n_todo = sum(map(len, todo))
+    n_b = sum(map(len, arm_b))
+    print("%s over %s: first %d of %d shuffle positions" % (tag, run.name, sample, len(files)))
+    print("  arm A: %d already read, %d non-broadcast skipped, %d TO READ in %d shard(s) "
+          "(%s_armA_N.txt)" % (n_read, n_exc, n_todo, len(todo), tag))
+    print("  arm B: %d episodes (first %d positions, non-broadcast skipped) in %d shard(s) "
+          "(%s_armB_N.txt), no pair repeats arm A's actual co-reading"
+          % (n_b, double, len(arm_b), tag))
+    print("  total episodes still to read: %d" % (n_todo + n_b))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--plan-sample", metavar="RUN_DIR", default=None,
+                    help="export NOTHING: turn an existing run into a sample of its first "
+                         "--sample shuffle positions, --double of them read twice. Writes "
+                         "sample<N>_armA_K.txt (what is still unread) and sample<N>_armB_K.txt "
+                         "into RUN_DIR/tasks. Episodes already read count toward the sample.")
+    ap.add_argument("--sample", type=int, default=1000)
+    ap.add_argument("--double", type=int, default=400)
     ap.add_argument("--require-penalty-box", action="store_true",
                     help="only episodes with the independent miss ledger")
     ap.add_argument("--seed", type=int, default=0)
@@ -279,6 +422,10 @@ def main():
                          "REPRODUCIBILITY').")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
+    if args.plan_sample:
+        return write_sample_plan(args.plan_sample, args.sample, args.double)
+    if not args.out:
+        ap.error("--out is required unless --plan-sample is given")
     if args.overlap_independent and not (args.overlap and args.shard):
         sys.exit("--overlap-independent needs both --overlap and --shard: arm B is\n"
                  "derived from arm A's grid, so there must be an arm A grid")

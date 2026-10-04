@@ -12,7 +12,7 @@ usually separated the pairs, and left 2 of 9 intact. "Usually" is not a check.
 import itertools
 import sys
 
-from export_for_extraction import independent_shards
+from export_for_extraction import independent_shards, sample_plan
 
 
 def pairs(shards):
@@ -85,6 +85,22 @@ def main():
         sys.exit("FAIL: the known-bad striding was not caught -- the test proves nothing")
     print("known-bad striding is caught (%d repeated pair(s))"
           % len(pairs(arm_a) & pairs(bad)))
+
+    # SAMPLE PLAN: a resume group joins episodes from different rows, which the grid
+    # cannot see. Items 0 and 19 sit at (0,0) and (1,9), both arm B key 0, so the bare
+    # grid pairs them -- confirm that first, or the case would not exercise the repair.
+    items = [f"task_{i}.json" for i in range(60)]
+    rows = blocks(items, 6)
+    resume = [items[0], items[19]]
+    read = set(items[1:10]) | set(resume)
+    if (items[0], items[19]) not in pairs(independent_shards(items[:40], 10, 4)):
+        sys.exit("FAIL: the resume case does not collide on the bare grid -- it proves nothing")
+    todo, arm_b = sample_plan(items, rows, [resume], read, {items[55]}, 60, 40, 10)
+    assert (items[0], items[19]) not in pairs(arm_b), "the resume pair repeats in arm B"
+    planned = [x for g in todo for x in g]
+    assert sorted(planned) == sorted(set(items) - read - {items[55]}), "arm A todo is wrong"
+    assert items[55] not in {x for g in arm_b for x in g} | set(planned), "excluded was planned"
+    print("sample plan: resume pair repaired out of arm B, todo covers the prefix")
 
     print("\nOK")
 
