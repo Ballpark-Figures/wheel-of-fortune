@@ -64,6 +64,13 @@ def main():
     ap.add_argument("--rate-out", type=float, default=None)
     ap.add_argument("--rate-cache-read", type=float, default=None)
     ap.add_argument("--rate-cache-write", type=float, default=None)
+    ap.add_argument("--shard-sizes", nargs="*", type=int, default=None,
+                    help="project the project-wide cost for these EPISODES-PER-SHARD "
+                         "values. Context is re-read every turn and GROWS as a shard "
+                         "works, so cost is roughly quadratic in shard size and the "
+                         "size is the single biggest lever on the bill. Measured on "
+                         "census1 shard c01: 113,446 tokens on turn 1, 855,638 on turn "
+                         "152, 7.5x over 45 episodes.")
     ap.add_argument("--per-turn", action="store_true",
                     help="print each turn's context size instead of a total. This is what "
                          "identifies WHERE the money goes: a flat profile means the fixed "
@@ -129,6 +136,27 @@ def main():
                 "{:,}".format(turns[0]), "{:,}".format(turns[-1]),
                 turns[-1] / max(turns[0], 1)))
             print("   profile: %s" % ", ".join("{:,}".format(t) for t in turns))
+            if args.shard_sizes:
+                fit = project_shard_sizes(turns, args.episodes, args.project,
+                                          args.shard_sizes)
+                if fit:
+                    base, slope, tpe, rows = fit
+                    print("\n   FITTED from this shard: %s tokens of fixed context on turn"
+                          % "{:,}".format(int(base)))
+                    print("   one, +%s per episode accumulated, %.1f turns per episode."
+                          % ("{:,}".format(int(slope)), tpe))
+                    print("   Context is re-read EVERY turn, so cost is QUADRATIC in shard"
+                          " size.\n")
+                    print("   %10s %16s %18s %9s"
+                          % ("eps/shard", "tokens/episode", "total for %d eps" % args.project,
+                             "shards"))
+                    for n, per_ep, total, nshards in rows:
+                        print("   %10d %16s %18s %9d"
+                              % (n, "{:,}".format(int(per_ep)),
+                                 "{:,}".format(int(total)), nshards))
+                    print("\n   Fitted from ONE shard of %d episodes, so the coefficients"
+                          % args.episodes)
+                    print("   are a single sample. The RISING shape is the robust part.")
             print()
         return 0
 
@@ -172,6 +200,33 @@ def main():
             print("\n  no rates supplied, so no dollar figure -- pass --rate-in, "
                   "--rate-out and --rate-cache-read to price it.")
     return 0
+
+
+def project_shard_sizes(turns, episodes, project, sizes):
+    """Fit context = base + slope*episode from a measured turn profile, then integrate.
+
+    THE MODEL, stated so it can be argued with: context is re-read in full every turn, it
+    grows linearly as the shard accumulates task files and its own results, and a shard
+    takes a roughly constant number of turns per episode. So the cost of an N-episode
+    shard is sum over its turns of (base + slope * episodes_so_far), which is linear in
+    the base and QUADRATIC in N.
+
+    Fitted from ONE shard of 45 episodes, so the two rates are a single sample. The shape
+    -- rising, not flat -- is the robust part; the exact coefficients are not.
+    """
+    if len(turns) < 2 or not episodes:
+        return None
+    base = turns[0]
+    slope = (turns[-1] - turns[0]) / float(episodes)      # tokens of context per episode
+    tpe = len(turns) / float(episodes)                    # turns per episode
+    out = []
+    for n in sizes:
+        if n < 1:
+            continue
+        # per-episode cost in an n-episode shard: tpe * (base + slope * mean position)
+        per_ep = tpe * (base + slope * (n + 1) / 2.0)
+        out.append((n, per_ep, per_ep * project, int(round(project / float(n)))))
+    return base, slope, tpe, out
 
 
 if __name__ == "__main__":
