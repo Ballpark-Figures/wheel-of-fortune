@@ -6,14 +6,14 @@
   "agreement_pct": 93.2,
   "disagreements": 116,
   "disagreement_kinds": {
-    "unexplained": 98,
+    "unexplained": 97,
     "consecutive_date_swap": 11,
-    "date_misalignment": 7
+    "date_misalignment": 8
   },
   "adjudication": {
-    "both consistent with the board": 68,
+    "both consistent with the board": 69,
+    "puzzles differ, dates not comparable": 8,
     "andynwof correct": 8,
-    "puzzles differ, dates not comparable": 7,
     "angelfire correct": 3,
     "neither consistent with the board": 1
   },
@@ -390,9 +390,9 @@
       "date": "2007-01-08",
       "angelfire": "CMWA",
       "andynwof": "DMCA",
-      "kind": "unexplained",
+      "kind": "date_misalignment",
       "puzzle": "PEAK HOURS",
-      "verdict": ""
+      "verdict": "puzzles differ, dates not comparable"
     },
     {
       "date": "2007-02-07",
@@ -664,7 +664,7 @@
       "andynwof": "HFDA",
       "kind": "unexplained",
       "puzzle": "YOUTH OF TODAY",
-      "verdict": ""
+      "verdict": "both consistent with the board"
     },
     {
       "date": "2011-06-01",

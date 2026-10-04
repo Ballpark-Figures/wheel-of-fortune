@@ -44,6 +44,8 @@ REPORTS = {
         "derive each wedge's cash value from the money gaps it leaves"),
     "wedge-notation": ("wedge_notation", "rules", [],
                        "every notation the recapper uses for a wedge, and how often"),
+    "phase-flag": ("phase_flag", "coverage", [],
+                   "splitter's two-phase hint vs the phases census1 readers marked"),
     "singles": ("singles", "rules", [],
                 "'$X A and B singles': G7 under the joint vs per-letter reading"),
     "prize-folding": ("prize_folding", "rules", [],

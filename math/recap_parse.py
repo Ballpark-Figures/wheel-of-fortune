@@ -115,6 +115,12 @@ ROUND_PATTERNS = [
     ("wheel",     r"(?:Mystery\s*/\s*)?Crossword Round"),
     ("wheel",     r"Big Money Round"),
     ("wheel",     r"Cashpot Puzzle"),
+    # S17's `Dot Com Puzzle of the Night: THING` is a PLAYED wheel round, not a home-viewer
+    # puzzle -- all 10 corpus occurrences (2026-10-04) open with named callers and letter
+    # calls, and census1 readers recovered three of them from inside the Jackpot Round they
+    # had been absorbed into, one closing to the dollar. The `strip_trailing_filler`
+    # docstring had listed it among the sponsor puzzles nobody plays; that was wrong.
+    ("wheel",     r"Dot Com Puzzle of the Night"),
     ("wheel",     r"(?:XL\s+)?(?:PP\s*/?\s*)?Express Round"),
     ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
@@ -1026,7 +1032,7 @@ def strip_trailing_filler(body):
     why it cannot generalise to `<words> Puzzle`: `Prize Puzzle` and `Cashpot Puzzle` are real
     rounds. Enumerating sponsors is the treadmill, and it duly missed a family -- `pogo Instant
     Solve`, `Holland America Puzzle of the Night`, `LG Instant Solve`, `Chumba Casino Instant
-    Solve`, `Dot Com Puzzle of the Night` -- whose printed BOARDS were therefore attributed to
+    Solve` -- whose printed BOARDS were therefore attributed to
     the round above, so that round's board set held two different puzzles.
 
     The second cut uses `_category_header`: a line whose colon-tail is a CATEGORY WE KNOW means
@@ -1056,6 +1062,21 @@ def strip_trailing_filler(body):
     return body[:cut]
 
 
+# A CONTESTANT'S WRONG GUESS IS PRINTED IN CAPS RIGHT BESIDE THE ANSWER, and it fits the
+# board, because the board is blank exactly where the guess is wrong. census1 readers found
+# three such hint answers in 710 episodes (2026-10-04): `Fawn misses w/ GETTING WARPED UP`
+# for WARMED, `she just missed w/ TARI SPELLING BEE` for TORI, and `blows the $6,100 solve
+# by one letter with ... "THE FEAR"` for BEAR. A run introduced by a miss cue is never a
+# candidate. Where the right answer is not printed at all (TORI), the round then gets NO
+# answer, which a reader fills, rather than a wrong one that every gate would trust.
+_WRONG_GUESS_CUE = re.compile(
+    r"(?:\bmiss(?:es|ed)?|\bblows|\bblew|\bwhiffs?|\bbotch(?:es|ed)?|\bflubs?)\b"
+    r"(?:(?!\bw/|\bwith\b)[^.\n]){0,45}?(?:\bw/|\bwith)\s+[\"\u201c']?(?:[A-Z][\w\-']*[ \t]+){0,4}[\"\u201c']?$",
+    re.I)
+# NOT `answer of` / `guess of`: tried and measured, they caught `the RIGHT answer of PIZZA
+# PARLOR` and dropped ~100 correct answers. Only a MISS verb marks a guess as wrong.
+
+
 def answer_candidates(body, boards, max_join=3):
     """Caps runs in the prose, plus short joins of adjacent runs.
 
@@ -1070,12 +1091,15 @@ def answer_candidates(body, boards, max_join=3):
         if not (ln.strip() and
                 sum(len(t) == 1 for t in ln.split()) / max(len(ln.split()), 1) >= 0.8)
     )
-    runs = []
+    runs, guesses = [], set()
     for rx in (_CAPS_RUN_NARROW, _CAPS_RUN_WIDE):
         for m in rx.finditer(prose):
             t = m.group(0).strip().strip(",;:")
-            if t and t not in runs:
+            if _WRONG_GUESS_CUE.search(prose[max(0, m.start() - 120):m.start()]):
+                guesses.add(t)
+            elif t and t not in runs:
                 runs.append(t)
+    runs = [t for t in runs if t not in guesses]
     out = list(runs)
     for n in range(2, max_join + 1):
         for i in range(len(runs) - n + 1):
@@ -1168,7 +1192,21 @@ _SU_HANDOFF = re.compile(
     # round holding both phases, it is high precision, and an agent proposed it after the
     # prose detector missed its round for the fifth time. 216 rounds carry it.
     r"DUDS?\s+BEFORE\s+(?:FS|S-?U|SPEED)|DUDS?\s+IN\s+S-?U|"
-    r"before\s+speed-?up\)", re.I | re.M)
+    r"before\s+speed-?up\)|"
+    # THE BELL AND THE FINAL SPIN, which is how the recapper most often marks the handoff and
+    # which none of the above matched. Measured 2026-10-04 against the phase marks census1
+    # readers put on 4,100 rounds: the detector missed 32 two-phase rounds, and their
+    # handoffs read `the S-U signal`, `we hear the S-U Bell`, `time for S-U Mode`, `we
+    # mercifully went into S-U`, `time's running short...`, `a $1,500 Final Spin`, `just as
+    # the Speed-Up bell sounded`, `shift into Speed-Up`. For a SPEED_UP-typed round these
+    # still need a wheel call BEFORE the marker (below).
+    r"(?:S-?U|Speed-?Up)\s+(?:signal|bells?)|hear(?:d)?\s+the\s+bells?|"
+    r"\binto\s+(?:the\s+)?(?:S-?U|Speed-?Up)\b|"
+    r"time'?s\s+running\s+(?:short|out)", re.I | re.M)
+# `Final Spin` marks the handoff ONLY in a WHEEL-typed round. In a speed_up-typed one it is
+# how the recapper OPENS a pure speed-up (`it's a $6K Final Spin!`), and adding it to the
+# shared pattern took false flags from 7 to 52 against census1's reader phase marks.
+_SU_HANDOFF_WHEEL = re.compile(r"\bfinal\s+spin\b", re.I)
 # The bare RATE statement, which EVERY ordinary speed-up makes. On its own it says
 # nothing about a transition; it only locates one when something precedes it.
 # Words can sit between "consonants" and "were worth" -- `Consonants in SPEED-UP were
@@ -1268,6 +1306,7 @@ def mark_mixed_phases(rounds):
         body = r.get("body") or r.get("prose") or ""
         handoff = _SU_HANDOFF.search(body)
         if t == "wheel":
+            handoff = handoff or _SU_HANDOFF_WHEEL.search(body)
             if not handoff:
                 continue
         else:

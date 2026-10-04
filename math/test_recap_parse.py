@@ -148,6 +148,19 @@ check("leading I actually matches its board",
       board_matches("I _EED __RE _AND__DT_", "I NEED MORE BANDWIDTH"))
 check("the bare run is still offered too",
       "NEED MORE BANDWIDTH" in answer_candidates(_lead_body, []))
+# A contestant's WRONG guess, introduced by a miss verb, is never a candidate. Each case is
+# a real recap a census1 reader caught carrying the guess as the round's answer.
+check("a missed guess is not a candidate",
+      answer_candidates("Fawn misses w/ GETTING WARPED UP and we have a Triple Stumper", []) == [])
+check("a blown guess is dropped and the real solve kept",
+      answer_candidates("he blows the $6,100 solve by one letter with EMMY-WINNING SERIES "
+                        "“THE FEAR”, as Brenda solves EMMY-WINNING SERIES "
+                        "“THE BEAR” for", [])[:1] == ["THE BEAR"])
+check("the cue stops at the first w/, so the next solver's answer survives",
+      "ARCHAEOLOGIST" in answer_candidates(
+          "Stella blows it w/ ARCHITECT, while Josh is two for two w/ ARCHAEOLOGIST.", []))
+check("'the right answer of' is NOT a miss cue",
+      "PIZZA PARLOR" in answer_candidates("He says the right answer of PIZZA PARLOR at the buzzer", []))
 # It must not manufacture a prefix where the prose shows none.
 check("no prefix invented",
       not any(c.startswith("I ") for c in
