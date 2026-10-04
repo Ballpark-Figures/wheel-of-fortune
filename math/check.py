@@ -46,6 +46,8 @@ REPORTS = {
                        "every notation the recapper uses for a wedge, and how often"),
     "phase-flag": ("phase_flag", "coverage", [],
                    "splitter's two-phase hint vs the phases census1 readers marked"),
+    "prize-boundary": ("prize_boundary", "rules", [],
+                       "prize-wedge letter: G7 at $0 vs $500 per letter, S28-S31"),
     "singles": ("singles", "rules", [],
                 "'$X A and B singles': G7 under the joint vs per-letter reading"),
     "prize-folding": ("prize_folding", "rules", [],

@@ -46,7 +46,7 @@ comes to read settled on nothing. What follows is only the discriminating half.
 | **The house floor is $500 at S14-S22** | S16, a solver whose only call is a `$350 F` and who "solved for the $500 minimum", standings exactly $500 | the modern $1,000 floor gives $1,000; no floor gives $350. Only $500 closes |
 | **Free Spin wedge = $0/letter before S25** | S16, **count 3** (`three T's for Free SPIN`) inside a stated `$6,250 cash & photograph` | $500/letter gives $7,750, the era's $300 minimum gives $7,150, a flat $1,000 gives $7,250. **Only $0 closes**, and count 3 separates flat from per-letter |
 | **Triple Toss-Up sweep = $10,000 from S39** | S41, a sweep taking standings $2,000 to $12,000 with two Bankrupts the page confirms took $0 | the pre-S39 3 x $2,000 gives $8,000 |
-| **The bare `$10K` wedge is FLAT at or before S23** | S15 (`a $10K M pair`, stated $10,850) and S16 (`$10K N quartet`, stated $11,300), both exact | per-letter gives $20,850 and $40,000+; a plate-over-a-space reading adds count x a space. **First corpus arithmetic on this half of the 2026-10-01 split** |
+| **The bare `$10K` wedge is FLAT through S26** (it ran 1996-2008; census1 readers closed it flat at S24 twice and S25, 2026-10-04 -- "at or before S23" was where the evidence ENDED, not the wedge) | S15 (`a $10K M pair`, stated $10,850) and S16 (`$10K N quartet`, stated $11,300), both exact | per-letter gives $20,850 and $40,000+; a plate-over-a-space reading adds count x a space. **First corpus arithmetic on this half of the 2026-10-01 split** |
 | **The prize/trip wedge pays $0/letter before ~S29 and $500 from S29** | six closes across S16, S27, S41, on BOTH sides | the wrong side is off by count x $500 every time. Filed as confirmations, NOT claims -- this rule and the gift tag are 39% of all contradictions ever filed |
 | **The Jackpot letter pays $0 before S24** | S15, **count 4** (`four P's on Jackpot`) inside a stated $1,100 solve | $500/letter gives $3,100 |
 
@@ -1773,7 +1773,7 @@ laid OVER an ordinary cash space, which is the same mechanism as the half-car pl
 gift tag -- and a plate always pays its own worth PLUS the space it covers.
 
 So a `$10K` call is priced by WHICH mechanic it is, and the discriminator is in the name: a
-bare `$10K` at or before S23 is the wedge and pays $10,000 flat; a `$10K <SPONSOR>` is a
+bare `$10K` through S26 is the wedge and pays $10,000 flat; a `$10K <SPONSOR>` is a
 plate and pays $10,000 plus the space. Six of the flat cases are new (2026-09-30 trials) and
 every one closes to the dollar, so the flat reading is no longer resting on the single
 count-2 case below.

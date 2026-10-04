@@ -91,7 +91,8 @@ RESOLVED = {
     "prize/trip per-letter cash": (
         "2026-09-28, docs fixed 2026-10-01: $0/letter before ~S29, $500 from S29, WIRED. "
         "Most of this backlog came from the SPEC'S OWN claim EXAMPLE, which quoted the stale "
-        "row as its `rule` string, so shards copied it verbatim."),
+        "row as its `rule` string, so shards copied it verbatim."
+        " RE-MEASURED 2026-10-04 after five census1 shards filed S29 prize letters closing at $0, and the published date (fandom wiki) is Sept 2012 = S30. check.py prize-boundary prices every S28-S31 prize round both ways: S29 closes ONLY at $500 in 11 rounds and ONLY at $0 in 2 (of 61); S28 is 2 vs 0 the other way. So the S29 boundary STANDS and the published date is a season late; the $0 closes are the exceptions, not the rule."),
     "gift tag value": (
         "FULLY SETTLED AND WIRED IN BOTH ERAS as of 2026-10-02. PRE-S30: a flat $1,000 "
         "certificate with NO per-letter cash -- published (the $500-a-letter rule began Sept "
@@ -201,13 +202,20 @@ RESOLVED = {
         "at_risk in prize-free rounds -- is left to the user, because a RULE 2b derivation is "
         "marked `derived` and reconciles by construction, so the residual 8% would pass its own "
         "recompute with a wrong value."),
+    "$10K token": (
+        "ADJUDICATED 2026-10-04: the bare $10K wedge ran 1996-2008 (published), and the code "
+        "already pays it $10,000 FLAT through S26. Census1 readers who closed it flat at S24 "
+        "(twice) and S25 were RIGHT; what they contradicted was the BRIEF's 'at or before "
+        "S23', which was where the evidence ended, not the wedge. Brief and RULES.md wording "
+        "corrected."),
     "free play / free spin": (
         "ADJUDICATED 2026-10-02, and they are two separate mechanics. FREE PLAY is priced by "
         "LETTER KIND -- $500 a consonant, $0 a vowel, published and confirmed by six shards. "
         "FREE SPIN is ERA-SPLIT: $0 per letter before S25, where the token is its own wedge "
         "(confirmed at S11, S14, S15 twice, S18, S24), and REFUSED from S25, where it becomes "
         "a PLATE on a cash space whose value varies -- $300 stated at S25 and S26, $500 at the "
-        "S42 revival. Refusing costs 3 calls: 18 of the 21 S25+ calls carry a stated figure."),
+        "S42 revival. Refusing costs 3 calls: 18 of the 21 S25+ calls carry a stated figure."
+        " 2026-10-04: two census1 shards closed a Free Play VOWEL only at a $250 charge (ep9089, ep73520). The published rule is that the vowel is FREE, which the code applies; two closes against a published rule are filed as source anomalies, not a rule change."),
     "prize folding into a figure": (
         "ADJUDICATED 2026-10-02 and the answer is ERA-SPLIT. S21 ONWARD: the standings FOLD "
         "the prize's worth -- 87 of 88 decided transitions, 98.9%, safe to rely on. S10-S15: "
