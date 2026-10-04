@@ -470,6 +470,50 @@ rounds** — 214 of them bonus rounds.
   characters so the stake may FOLLOW the sponsor. Every per-sponsor pattern added before that
   covered only the headings already seen, which is why the loss kept recurring.
 
+## EXTRACTION COST IS QUADRATIC IN SHARD SIZE — SMALL SHARDS, NOT BIG ONES
+(2026-10-03, measured on `census1` shard `c01`: `python3 math/measure_agent_cost.py
+--only agent-<id> --episodes 45 --project 6377 --per-turn --shard-sizes 5 10 20 80`)
+
+**One shard, one subagent, 45 episodes, 72.0M tokens — 65.6M of it cache reads.** That is
+**1.6M tokens PER EPISODE**, and the shape is the finding:
+
+```
+context re-read per turn:  113,446 on turn 1  ->  855,638 on turn 152   (x7.5)
+```
+
+**Every episode's task file and every result the agent writes stays in its context and is
+re-read on every subsequent turn.** So a shard's cost is the integral of a RISING line, not
+a fixed overhead spread thinner. Fitted: 113,446 of fixed context, **+16,493 per accumulated
+episode**, 3.4 turns per episode — which predicts 1.66M/episode at n=45 against 1.60M
+measured, a 4% fit.
+
+| episodes per shard | tokens/episode | ONE arm (6,377 eps) | shards |
+|---|---|---|---|
+| 5 | 550K | 3.5B | 1,275 |
+| 10 | 690K | **4.4B** | 638 |
+| 20 | 968K | 6.2B | 319 |
+| 80 | 2.64M | **16.8B** | 80 |
+
+- **THE EARLIER REASONING WAS BACKWARDS AND IT WAS MINE.** I had argued that larger shards
+  amortise the ~124K of fixed documents (`EXTRACTION_SPEC.md` + `RULES.md` ≈ 66K, the
+  CLAUDE.md stack ≈ 58K) across more episodes, and exported `census1` at **80 episodes per
+  shard** on that basis. Accumulation dominates amortisation by a wide margin: going 80 to
+  10 cuts one arm from 16.8B to 4.4B, a **4x** saving.
+- **THE STALL AND THE COST ARE THE SAME FINDING.** `c01` died after 45 of 80 episodes
+  ("no progress for 600s") with its per-turn context at 856K and still climbing. An
+  80-episode shard is not merely expensive, it is **not viable** — which is why the failure
+  is evidence rather than bad luck.
+- **A FAILED SHARD IS NOT A LOST SHARD.** All 45 results it wrote are valid and validate
+  cleanly. Re-dispatch only the missing episodes; never re-run a whole shard for its tail.
+- **The fixed 113K is itself a lever and ~58K of it is the CLAUDE.md stack**, which an
+  extraction shard does not need. If a shard can be run without it the floor drops roughly
+  28% further. Unverified — flagged, not fixed.
+- **Fitted from ONE shard, so the two coefficients are a single sample.** The RISING SHAPE
+  is the robust part; 16,493/episode is not.
+- **Tokens are not dollars here** (Max plan, see the billing note in the private rules) —
+  the cost of volume is THROTTLING. For scale, one long main session consumed 2.67B, so a
+  both-arms census at 10/shard (~8.8B) is several times that.
+
 ## A NEW CHECK IS A REPORT IN `math/reports/`, NEVER A NEW TOP-LEVEL SCRIPT
 `math/` reached **47 Python files**, 18 of which had never been run, because the reflex for
 every question was a fresh `audit_<thing>.py`: write it, quote its number once, abandon it.
