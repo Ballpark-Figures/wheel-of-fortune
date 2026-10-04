@@ -168,27 +168,42 @@ def rounds_for(d, answers, xwords=None):
     return out
 
 
-def transpose_shards(arm_a):
-    """Arm B's shards from arm A's: the COLUMNS of the grid whose ROWS are arm A.
+def independent_shards(items, per, n_shards):
+    """Arm B: the same episodes, same shard SIZE, no pair read together in arm A.
 
-    Two episodes share a row and a column only if they are the same episode, so no pair
-    read together in arm A is read together again in arm B. A shared shard is shared
-    context, and that is the only independence a same-model, same-spec pair of readers
-    has -- so it is worth a guarantee rather than a shuffle that usually works. (A first
-    attempt strided over a DIFFERENTLY ORDERED list and left 2 of 9 pairs intact.)
+    Index each episode as (a, b) with `a, b = divmod(i, per)`, so arm A -- contiguous
+    blocks of `per` -- is exactly "group by a". Arm B groups by **(a + b) mod n_shards**.
 
-    Rows may be ragged (the last arm-A shard is short), so a column takes only the rows
-    long enough to have that index; every episode still appears exactly once.
+    WHY IT IS A GUARANTEE: two episodes share an arm-A shard iff a1 == a2, and an arm-B
+    shard iff a1 + b1 == a2 + b2 (mod n_shards). If a1 == a2 and b1 != b2 then the arm-B
+    keys differ, provided `per <= n_shards` -- which holds whenever the corpus is split
+    into at least as many shards as there are episodes in one. So NO PAIR read together
+    in arm A is read together again in arm B.
+
+    WHY NOT A TRANSPOSE, which was the first implementation: transposing couples the two
+    arms' SHAPES. Arm A at 638 shards of 10 transposes to arm B at 10 shards of 638, and
+    a 638-episode shard cannot run -- measured on census1 c01, per-turn context climbs
+    16,493 tokens per accumulated episode and an 80-episode shard already stalled at
+    856K. This construction keeps BOTH arms at the same shard size.
+
+    A shard is shared CONTEXT, so this is the only independence a same-model, same-spec
+    pair of readers has. It is not accuracy: see "A DOUBLE READ MEASURES REPRODUCIBILITY"
+    in wheel-of-fortune/CLAUDE.md.
     """
-    if not arm_a:
+    if not items or per < 1 or n_shards < 1:
         return []
-    width = max(len(row) for row in arm_a)
-    cols = []
-    for j in range(width):
-        col = [row[j] for row in arm_a if j < len(row)]
-        if col:
-            cols.append(col)
-    return cols
+    # THE PRECONDITION IS `per <= n_shards`, and the modulus enforces it rather than
+    # trusting it: with a smaller modulus two episodes in one arm-A shard can wrap onto
+    # the same arm-B key (at n=10 in 3 shards, `per` is 4 and episodes 0 and 3 collide --
+    # caught by test_export_overlap.py, not by inspection). Taking max() keeps the
+    # no-repeat guarantee unconditional; the exporter separately REFUSES the shapes where
+    # holding it would force a lopsided arm B.
+    mod = max(per, n_shards)
+    groups = {}
+    for i, name in enumerate(items):
+        a, b = divmod(i, per)
+        groups.setdefault((a + b) % mod, []).append(name)
+    return [groups[k] for k in sorted(groups)]
 
 
 def main():
@@ -253,7 +268,7 @@ def main():
                          "episodes with a SPEED-UP, because a speed-up rotates after every "
                          "call so G2's turn accounting cannot run there, and 48%% of "
                          "speed-up misses currently have no witness at all.")
-    ap.add_argument("--overlap-transpose", action="store_true",
+    ap.add_argument("--overlap-independent", action="store_true",
                     help="write arm B's shards as the TRANSPOSE of arm A's, so a census "
                          "double read is runnable and no pair of episodes read together in "
                          "arm A is read together again in arm B. Needs --shard and an "
@@ -264,9 +279,9 @@ def main():
                          "REPRODUCIBILITY').")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
-    if args.overlap_transpose and not (args.overlap and args.shard):
-        sys.exit("--overlap-transpose needs both --overlap and --shard: arm B is built by\n"
-                 "transposing arm A, so there must be an arm A grid to transpose")
+    if args.overlap_independent and not (args.overlap and args.shard):
+        sys.exit("--overlap-independent needs both --overlap and --shard: arm B is\n"
+                 "derived from arm A's grid, so there must be an arm A grid")
 
 
 
@@ -424,18 +439,23 @@ def main():
     # It removes shared-context correlation and NOTHING ELSE. Both arms are the same model
     # under the same spec, so their errors still correlate and agreement remains an UPPER
     # BOUND on accuracy -- see CLAUDE.md, "A DOUBLE READ MEASURES REPRODUCIBILITY".
-    if args.overlap_transpose:
+    if args.overlap_independent:
         if len(chosen) != len(written):
-            sys.exit("--overlap-transpose needs --overlap to cover EVERY exported episode "
-                     "(got %d of %d): the transpose is only a guarantee over the full grid"
-                     % (len(chosen), len(written)))
-        arm_b = transpose_shards(arm_a)
-        for j, col in enumerate(arm_b):
-            (out / f"shard_overlap_{j+1}.txt").write_text("\n".join(col))
-        print("arm B: %d shards, the TRANSPOSE of arm A's %d (shard_overlap_N.txt) -- "
-              "no pair of episodes repeats" % (len(arm_b), len(arm_a)))
-
-
+            sys.exit("--overlap-independent needs --overlap to cover EVERY exported "
+                     "episode (got %d of %d): the no-repeat property is only a guarantee "
+                     "over the full set" % (len(chosen), len(written)))
+        per = (len(written) + args.shard - 1) // args.shard
+        if per > len(arm_a):
+            sys.exit("--overlap-independent refused: %d episodes per shard against only "
+                     "%d shards. Both arms cannot be this size at once -- arm B would "
+                     "come out lopsided, and a large shard is the one thing that is "
+                     "measurably unaffordable (context grows per accumulated episode). "
+                     "Use more, smaller shards." % (per, len(arm_a)))
+        arm_b = independent_shards(written, per, len(arm_a))
+        for j, grp in enumerate(arm_b):
+            (out / f"shard_overlap_{j+1}.txt").write_text("\n".join(grp))
+        print("arm B: %d shards of <=%d (shard_overlap_N.txt) -- same size as arm A's %d, "
+              "no pair of episodes repeats" % (len(arm_b), per, len(arm_a)))
 
     # PROVENANCE. An extraction run costs hours and cannot be reproduced -- the agents
     # are stochastic -- so a result has to stay joinable to the exact input that
@@ -452,7 +472,7 @@ def main():
          "label_matches": args.label_matches, "prose_matches": args.prose_matches,
          "forced_episodes": sorted(forced_ids) or None,
          "overlap": args.overlap or None,
-         "overlap_transpose": args.overlap_transpose or None,
+         "overlap_independent": args.overlap_independent or None,
          "seed": args.seed, "exported_utc": _now(),
          "inputs": {"answers.csv": _sha(ANSWERS), "structure.ndjson": _sha(SRC),
                     "EXTRACTION_SPEC.md": _sha(BASE / "EXTRACTION_SPEC.md"),

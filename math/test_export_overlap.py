@@ -12,7 +12,7 @@ usually separated the pairs, and left 2 of 9 intact. "Usually" is not a check.
 import itertools
 import sys
 
-from export_for_extraction import transpose_shards
+from export_for_extraction import independent_shards
 
 
 def pairs(shards):
@@ -33,7 +33,21 @@ def blocks(items, n_shards):
 def check(n_items, n_shards):
     items = [f"task_{i}.json" for i in range(n_items)]
     arm_a = blocks(items, n_shards)
-    arm_b = transpose_shards(arm_a)
+    per = (n_items + n_shards - 1) // n_shards
+    arm_b = independent_shards(items, per, len(arm_a))
+
+    # BOTH ARMS MUST BE RUNNABLE, which the earlier transpose did not guarantee: it made
+    # arm B's shard size equal arm A's shard COUNT, so 638 shards of 10 became 10 shards
+    # of 638. Cost per episode rises with shard size (measured: +16,493 tokens of context
+    # per accumulated episode), so a lopsided arm B is unaffordable, not just untidy.
+    biggest_a = max(len(x) for x in arm_a)
+    biggest_b = max(len(x) for x in arm_b)
+    # Equal sizes are only ACHIEVABLE when per <= the shard count; the exporter refuses
+    # the rest outright. The no-pair-repeat assertion below holds either way.
+    if per <= len(arm_a):
+        assert biggest_b <= biggest_a, (
+        "arm B shard of %d against arm A's %d at n=%d shards=%d -- the arms are not the "
+            "same size" % (biggest_b, biggest_a, n_items, n_shards))
 
     flat_a = [x for s in arm_a for x in s]
     flat_b = [x for s in arm_b for x in s]
@@ -51,19 +65,22 @@ def check(n_items, n_shards):
 
 def main():
     # The 9/3 shape is the one that caught the strided version.
-    shapes = [(9, 3), (10, 3), (6377, 200), (6377, 64), (100, 7), (5, 5), (7, 1), (1, 1)]
+    # 6377/638 is the real census shape: 638 shards of 10, BOTH arms.
+    shapes = [(9, 3), (10, 3), (6377, 638), (6377, 319), (6377, 1276), (6377, 200),
+              (100, 7), (5, 5), (7, 1), (1, 1)]
     for n, s in shapes:
         rows, cols = check(n, s)
         print("n=%-5d shards=%-4d -> arm A %d x arm B %d, no pair repeats" % (n, s, rows, cols))
 
-    assert transpose_shards([]) == [], "empty grid should give no arm B"
+    assert independent_shards([], 1, 1) == [], "no items should give no arm B"
+    assert independent_shards(["a"], 0, 1) == [], "a zero shard size is refused"
 
     # The test must be able to FAIL: a grid transposed against a DIFFERENT ordering is
     # the bug that shipped, so confirm this check actually catches it.
     items = [f"task_{i}.json" for i in range(9)]
     arm_a = blocks(items, 3)
     shuffled = [items[i] for i in (2, 4, 0, 8, 5, 1, 6, 3, 7)]
-    bad = [shuffled[i::3] for i in range(3)]
+    bad = [shuffled[i::3] for i in range(3)]      # a stride over a RE-ORDERED list
     if not (pairs(arm_a) & pairs(bad)):
         sys.exit("FAIL: the known-bad striding was not caught -- the test proves nothing")
     print("known-bad striding is caught (%d repeated pair(s))"
