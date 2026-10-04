@@ -525,6 +525,24 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     # recapper mistyped.
     answer = (rnd.get("known_answer") or rnd.get("carried_answer")
               or extracted.get("prose_answer"))
+    # WHEN BOTH SOURCES NAME AN ANSWER AND THEY DIFFER, SAY SO. `known_answer` wins the
+    # `or` above, so a WRONG value in `answers.csv` silently overrides the reader's
+    # correction and then fails a CORRECT extraction -- the failure looks like an
+    # extraction defect and is not one. Measured 2026-10-03: 6 of 48,081 answers are a
+    # solve the prose marks as WRONG, every one produced by `prose_matched_board`, which
+    # cannot tell a wrong solve from the real one when both fit the board. ep39665's page
+    # says it outright: "Jean is incorrect w/ MUSEUMS AND BALLPARKS; even though this
+    # answer fits" -- the real answer is MUSEUMS AND GALLERIES, same cell count.
+    #
+    # This changes NO verdict. It only converts a mysterious G1/G6 failure into a
+    # diagnosed one, and a disagreement between two sources convicts neither.
+    _theirs = (rnd.get("known_answer") or "").strip().upper()
+    _reader = (extracted.get("prose_answer") or "").strip().upper()
+    if _theirs and _reader and _theirs.rstrip(".!?") != _reader.rstrip(".!?"):
+        notes.append("ANSWER CONFLICT: answers.csv says %r, the reader read %r. The csv "
+                     "value is the one used above, so if it is the wrong solve every "
+                     "letter gate below is failing a correct extraction."
+                     % (rnd.get("known_answer"), extracted.get("prose_answer")))
     boards = rnd.get("board_states") or []
     # A `second_puzzle` (an unheaded PUZZLER played inside this round -- see
     # EXTRACTION_SPEC.md) has ITS OWN board, printed among this round's boards. Those
