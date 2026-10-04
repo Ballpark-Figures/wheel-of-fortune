@@ -525,7 +525,23 @@ position-driven and the 279 remain a random sample). Whole-episode mode, shards 
 and writes `sample1000_armA_N.txt` (720 unread, 73 shards) and `sample1000_armB_N.txt`
 (397, 40 shards) into `census1/tasks/`. Arm B is repaired against what arm A ACTUALLY read
 together, `resume_*` groups included — the bare grid repeated 4 pairs. 3 of the 279 read
-are test recaps, so the sample holds 996 real episodes. Validated at
+are test recaps, so the sample holds 996 real episodes.
+
+**ARM A RAN 2026-10-04: 989 of 1,000 now read** (710 new, shards `a01`–`a73`, results
+`a<NN>_task_<EP>.json`). Missing: shard `a02` (10 episodes), whose dispatch the permission
+classifier DENIED and which was left for the user. Cost: harness `subagent_tokens` of
+241K–339K per shard, **~30K per episode** (not the 44K planning figure), ~21M in all.
+Gates over the 710 new episodes match the earlier 279 (G1 99.1% of 2,964 rounds, G4 97.9%
+of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episodes,
+`sample1000_armB_*`) has NOT run.
+- **Readers recovered 7+ rounds the splitter swallowed**, three of them `Dot Com Puzzle of
+  the Night` (S17) folded into the Jackpot Round — a splitter class to add.
+- **Repeated reader findings to adjudicate** (claims files hold the detail): an S29 prize
+  wedge closing at $0/letter (5 shards); a bare `$10K` paying flat at S24–S25 (3); a Free Play
+  vowel charged $250 (2); the splitter's `holds_both_phases` missing on ~15 wheel-then-speed-up
+  rounds; and hint `known_answer`s that are a contestant's WRONG guess (3, toss-up and wheel).
+- 10 hit calls in 3 gridless-crossword rounds carry `count: 0` for unknown (a21 ×2, a54);
+  the brief now says `null`. Validated at
 160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
 of the 47% it can examine, **one splitter miss in 1,223 rounds**, and every shard reporting
 the splitter hint matched exactly.
