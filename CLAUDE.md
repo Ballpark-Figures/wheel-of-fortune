@@ -515,7 +515,17 @@ CLAUDE.md plus `check.py` plus the data, context loss costs nothing; this sectio
 of making that true.)
 
 ### What has been read
-**`census1`, 320 episodes of 6,377**, whole-episode mode, in shards of ~10. Validated at
+**`census1`, 279 episodes of 6,377** (corrected 2026-10-04 from "320": shards 1–32 cover
+shuffle positions 0–319, and 41 of those never finished — all of them in within-shard
+slots 6–9 of shards 17–32, the same recap length as the ones that did, so the gap is
+position-driven and the 279 remain a random sample). Whole-episode mode, shards of ~10.
+
+**The sample plan exists and spends nothing:** `export_for_extraction.py --plan-sample
+<run> --sample 1000 --double 400` treats the shuffle's first 1,000 positions as the sample
+and writes `sample1000_armA_N.txt` (720 unread, 73 shards) and `sample1000_armB_N.txt`
+(397, 40 shards) into `census1/tasks/`. Arm B is repaired against what arm A ACTUALLY read
+together, `resume_*` groups included — the bare grid repeated 4 pairs. 3 of the 279 read
+are test recaps, so the sample holds 996 real episodes. Validated at
 160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
 of the 47% it can examine, **one splitter miss in 1,223 rounds**, and every shard reporting
 the splitter hint matched exactly.
