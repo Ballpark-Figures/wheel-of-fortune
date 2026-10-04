@@ -656,10 +656,25 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
 
     # G6: a hit's `count` is the letter's true occurrence count in the answer, which
     # is DETERMINISTIC. A mismatch therefore does not mean a miscount -- it means the
-    # ANSWER attached to this round is probably wrong. Measured at 99% agreement, and
-    # every single disagreement traced to one round carrying a duplicate-label answer
-    # (GOOD MORNING AMERICA attached to a FILL IN THE BLANK puzzle). This gate catches
-    # that class of upstream bug for free.
+    # ANSWER attached to this round is probably wrong. Measured at 99% agreement.
+    #
+    # FOUR CAUSES NOW, not the one this comment used to claim. It said "every single
+    # disagreement traced to one round carrying a duplicate-label answer", and census1
+    # found three more upstream shapes on 2026-10-03:
+    #   * a DUPLICATE-LABEL answer (GOOD MORNING AMERICA on a FILL IN THE BLANK puzzle);
+    #   * a WRONG SOLVE recorded as the answer -- `prose_matched_board` cannot tell one
+    #     from the real answer when both fit the board. 6 of 48,081 (ep39665's
+    #     `MUSEUMS AND BALLPARKS` against the real `MUSEUMS AND GALLERIES`);
+    #   * a TRUNCATED answer (`BATHTUB, GIN` for `BATHTUB, GIN & FLAPPERS`);
+    #   * a genuine RECAPPER MISCOUNT, where the answer is confirmed by the board AND the
+    #     money and the prose's count word is simply wrong. Two shards found four.
+    # The first three are OURS and the fourth is the source's, so a G6 failure is a
+    # worklist item rather than a verdict on the extraction. The `ANSWER CONFLICT` note
+    # above distinguishes the middle two when a reader supplied a different answer.
+    #
+    # A `repeat` is NOT count-checked -- the loop below skips every outcome outside
+    # HIT_LIKE -- which is deliberate: a repeat of a DUD is a real event (three found in
+    # ten episodes) and its letter is legitimately absent from the answer.
     if answer:
         A_up = answer.upper()
         for c in calls:
