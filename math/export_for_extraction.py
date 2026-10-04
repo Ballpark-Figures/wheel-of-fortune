@@ -413,7 +413,12 @@ def main():
             chunk = written[i * per:(i + 1) * per]
             if chunk:
                 arm_a.append(chunk)
-                (out / f"shard_{i+1}.txt").write_text("\n".join(chunk))
+                # Trailing newline on purpose: without it `cat shard_*.txt` fuses the last
+                # id of one file to the first of the next, silently turning two
+                # episodes into one garbage token. That produced a wrong
+                # coverage count (73 where the answer was 80) before anyone
+                # noticed the files were being concatenated at all.
+                (out / f"shard_{i+1}.txt").write_text("\n".join(chunk) + "\n")
 
     # OVERLAP: name the episodes worth a second independent reading. Chosen for SPEED-UPS,
     # where the turn-accounting gate cannot run and misses are least witnessed.
@@ -422,7 +427,7 @@ def main():
             return sum(1 for r in d["rounds"] if r["type"] == "speed_up")
         ranked = sorted(picked, key=lambda d: (-su_rounds(d), d["id"]))
         chosen = [f"task_{d['id']}.json" for d in ranked[:args.overlap]]
-        (out / "shard_overlap.txt").write_text("\n".join(chosen))
+        (out / "shard_overlap.txt").write_text("\n".join(chosen) + "\n")
         print("overlap: %d episode(s) for a SECOND agent -> shard_overlap.txt" % len(chosen))
 
     # ARM B, for a CENSUS double read: the TRANSPOSE of arm A's grid. Arm A's shards are
@@ -453,7 +458,7 @@ def main():
                      "Use more, smaller shards." % (per, len(arm_a)))
         arm_b = independent_shards(written, per, len(arm_a))
         for j, grp in enumerate(arm_b):
-            (out / f"shard_overlap_{j+1}.txt").write_text("\n".join(grp))
+            (out / f"shard_overlap_{j+1}.txt").write_text("\n".join(grp) + "\n")
         print("arm B: %d shards of <=%d (shard_overlap_N.txt) -- same size as arm A's %d, "
               "no pair of episodes repeats" % (len(arm_b), per, len(arm_a)))
 

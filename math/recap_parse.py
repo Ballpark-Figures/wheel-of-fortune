@@ -1114,28 +1114,6 @@ def looks_like_speed_up(body):
 # The explicit HAND-OFF wording, where a round's puzzle passes into speed-up mode
 # partway through. Includes a bare `SPEED-UP` at the END of a call line, which is how
 # the recapper marks it inline: `Marc: $1,200 S pair, 2 I's, $300 P, SPEED-UP`.
-_SU_HANDOFF = re.compile(
-    r"board for (?:the )?S-?U(?: mode)?|(?:S-?U|Speed-?Up)\s+mode|S-?U time|"
-    r"shifted into S-?U|(?:go(?:es)?|went|going) into (?:the )?S(?:peed)?-?Up|"
-    r"time for the (?:final |last )?(?:S-?U|Speed-?Up)|"
-    r"(?:S-?U|Speed-?Up)\s+time|"
-    # "are EACH worth", "were now worth" -- words sit between the verb and `worth`.
-    r"(?:remaining|leftover|last)\s+consonants?\s+(?:were|was|are|is)\s+"
-    r"(?:\w+\s+){0,2}worth|"
-    r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$|"
-    # The recapper sometimes SPLITS HIS OWN DUDS LINE BY PHASE -- `SOLE DUD BEFORE FS: L
-    # (Michelle)` next to `SOLE DUD IN S-U: D (Darryl)`, or `DUDS (only the first one was
-    # called before speed-up)`. That is about as explicit as the source ever gets about a
-    # round holding both phases, it is high precision, and an agent proposed it after the
-    # prose detector missed its round for the fifth time. 216 rounds carry it.
-    r"DUDS?\s+BEFORE\s+(?:FS|S-?U|SPEED)|DUDS?\s+IN\s+S-?U|"
-    r"before\s+speed-?up\)", re.I | re.M)
-# The bare RATE statement, which EVERY ordinary speed-up makes. On its own it says
-# nothing about a transition; it only locates one when something precedes it.
-# Words can sit between "consonants" and "were worth" -- `Consonants in SPEED-UP were
-# worth $1,500`. Requiring them adjacent missed 23 two-phase rounds outright, since the
-# marker was never found at all.
-_SU_RATE = re.compile(r"consonants?\b[^.\n]{0,26}?(?:were|was|are|is)\s+worth", re.I)
 # A FOURTH phrasing-independent attempt was tried on 2026-09-29 and ABANDONED, like the
 # three before it. Four agents each found a `Round 4` typed `speed_up` that holds a wheel
 # phase and carries no flag (eps 149264, 152399, 160534, 166405), and every one announces
@@ -1175,7 +1153,13 @@ _SU_HANDOFF = re.compile(
     r"time for the (?:final |last )?(?:S-?U|Speed-?Up)|"
     r"(?:S-?U|Speed-?Up)\s+time|"
     # "are EACH worth", "were now worth" -- words sit between the verb and `worth`.
-    r"(?:remaining|leftover|last)\s+consonants?\s+(?:were|was|are|is)\s+"
+    # WORDS MAY SIT BETWEEN `consonants` AND THE VERB, and requiring adjacency here cost
+    # a real round: ep37687 Round 4 announces its handoff as `the leftover consonants in
+    # S-U are worth $1,500 each`, where `in S-U` blocks the match. `_SU_RATE` below already
+    # allows 26 characters there, but it is only consulted for a SPEED_UP-typed round and
+    # this one is typed `wheel`, so the looser clause never reached it. Found by a census1
+    # shard reading the prose, which is the fifth phrasing a reader has caught here.
+    r"(?:remaining|leftover|last)\s+consonants?\b[^.\n]{0,26}?(?:were|was|are|is)\s+"
     r"(?:\w+\s+){0,2}worth|"
     r",\s*SPEED-?UP\b|\bSPEED-?UP\s*$|"
     # The recapper sometimes SPLITS HIS OWN DUDS LINE BY PHASE -- `SOLE DUD BEFORE FS: L
