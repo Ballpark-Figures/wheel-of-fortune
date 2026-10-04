@@ -100,7 +100,8 @@ RESOLVED = {
         "observations against 9 at $0. FROM S30: $1,000 of worth + count x a $500 space, 22 "
         "discriminating observations. The residual uncertainty in both eras is the FOLDING "
         "question -- whether the certificate sits inside the recapper's figure -- which runs "
-        "about 82%, and pricing it makes the other 18% fail visibly rather than pass falsely."),
+        "about 82%, and pricing it makes the other 18% fail visibly rather than pass falsely."
+        " REVIEWED 2026-10-04 (census1 sample, 14 new): nothing overturns it. One recap STATES a $1,200 tag (ep40839, S22) -- a stated worth, which like a stated floor wins over the default; the rest are the open folding question or a count-word notation case clustered here because a tag sat in the round (ep74642, ep831)."),
     "wild card value": (
         "2026-10-02: the landing pays $0 before S30 and $500/letter from S30, PUBLISHED -- the "
         "card moved to the green $500 next to top dollar in Season 30 and began paying $500 a "
@@ -190,7 +191,8 @@ RESOLVED = {
         "figures close only with the vowel repeat charged and ZERO close only at $0, with 19 "
         "consonant-repeat cases agreeing either way as a control. It was invisible because "
         "`count: 0` on a repeat left nothing distinguishing a vowel repeat from a consonant "
-        "one."),
+        "one."
+        " REVIEWED 2026-10-04: one clean census1 close with NO charge (ep134387) against the 9-to-0 measurement; ep84787 was filed by its own reader as a possible snapshot. The rule stands."),
     "at_risk / RULE 2b derivation": (
         "ADJUDICATED 2026-10-02: the EXCLUSION stands but its STATED REASON was wrong, and six "
         "shards were right to keep filing. The spec said at_risk figures are 'quoted at a "
