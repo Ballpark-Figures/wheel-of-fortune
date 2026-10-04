@@ -262,6 +262,44 @@ they agree while both being wrong. So:
 - `python3 math/load.py <csv>` prints what a load keeps and drops, so the filter is never
   invisible.
 
+## NINE EPISODES IN THE CORPUS ARE FICTION, AND THEY PASS EVERY GATE
+(2026-10-03, found by census1 shard c15 reading ep51825 and confirmed by a corpus sweep)
+
+**`andynwof.wordpress.com` hosts TEST RECAPS — invented episodes the site's contributors
+wrote to try out a new editor — and they sit in `structure.ndjson` alongside real ones.**
+ep51825 opens *"Skipps Largo w/ another test recap on the Blocks Editor"*, the recapper
+appears as a contestant, and it closes *"Even though this isn't real"*.
+
+**THE DANGEROUS PART IS THAT THEY ARE INTERNALLY CONSISTENT.** ep51825's `GT` and
+`BANKRUPT TRASH` lines both close to the dollar, so **every money gate passes on it** while
+it carries zero information about the show. A record that fails is harmless; a fabricated
+record that reconciles is not.
+
+| | |
+|---|---|
+| episodes self-declaring as a test recap | **9** |
+| rounds of fabricated gameplay they carry | **75** |
+| episodes with BOTH `air_date` and `season` null | **20** — the 9 are a subset |
+
+The nine: **38590, 47669, 49956, 51213, 51341, 51825, 54634, 58159, 108654.** Every one has
+`air_date` and `season` null, which is also why **no era-split money rule can be applied to
+them at all** — and nearly every money rule in this corpus is era-split.
+
+- **THE OTHER 11 BOTH-NULL EPISODES ARE UNEXAMINED.** They may be real episodes with missing
+  metadata or more fiction that does not announce itself. `air_date`/`season` both null is the
+  SUSPECT POOL, not the verdict.
+- **A `test recap` text match is NOT the test — it has a 25% false-positive rate.** Three real
+  episodes matched: ep72185 (S38) and ep48620 (S37) merely *reference* someone's test recap,
+  and ep101766 (S39) says a contestant's wrong answer *"isn't even real"*. All three carry a
+  real air date and season, which is what separates them.
+- **Exclusion is the user's call and is NOT yet wired.** The project's own convention is to
+  LABEL and let `load.py` drop by default (§ "Using the extracted data"), which is what
+  `verification`, `money_status` and `round_source` all do. Until that exists, any aggregate
+  over the corpus silently includes 75 invented rounds.
+- The lesson generalises past this corpus: **a source can contain records that are about the
+  source rather than about the world**, and internal-consistency checks cannot see them
+  because they are consistent on purpose.
+
 ## OUR ANSWERS NOW HAVE AN EXTERNAL CHECK — 98.11%, AND A DISAGREEMENT DOES NOT INDICT US
 (2026-10-03, `python3 math/check.py answer-vs-compendium`)
 
