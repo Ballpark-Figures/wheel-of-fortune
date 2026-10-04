@@ -125,9 +125,15 @@ verbatim, so the spec's own illustration became the most-filed claim in the corp
   is stated outright in the corpus (ep62665, the S22 premiere: *"the Mystery Wedges increased
   from $500 to $1,000"*). A flip is a separate question and is NOT settled.
 - **Wild Card landing**: `$0` before S30, **`$500` per letter from S30**.
-- **Jackpot letter**: `$0` per letter, and the pot is won only if the solve is **the very next
-  action** after the Jackpot letter — "in the same turn" is NOT enough, and that wording cost
-  five shards a contradiction each.
+- **Jackpot letter**: **`$0` before S24, `$500` PER LETTER from S24**; the landing also adds
+  to the pot, and the wedge is DEFUNCT after S30, so a `JACKPOT` tag at S31+ is an extraction
+  error. The `$500` half is THIN — `RULES.md` carries an open-question section saying it was
+  marked settled on 2 observations — so a close either way is still worth filing. The pot is
+  won only if the solve is **the very next action** after the Jackpot letter; "in the same
+  turn" is NOT enough, and that wording cost five shards a contradiction each.
+  - Written here as a bare `$0` for one commit, with no boundary — **the same missing-era
+    defect this section was just fixed for, reintroduced while fixing it.** A census1 shard
+    produced three exact closes at `$500` (S25, S25, S30) within the hour.
 - **House floor**: **`$500` before S23, `$1,000` from S23**; the TEAM doubling applies from
   S23 only. The floor does not apply to a solve that delivers a prize.
 
