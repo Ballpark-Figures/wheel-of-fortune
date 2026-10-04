@@ -184,6 +184,35 @@ the table these were adjudicated into.
 A genuine contradiction of either is still worth filing. Re-deriving the settled value from
 one round is not, and a `rule` string copied from an example is the tell.
 
+### THREE MORE THINGS ALREADY SETTLED THAT SHARDS KEEP RE-DERIVING
+
+Promoted here from a run brief on 2026-10-04 because **the brief lives under `data/local/`
+and is therefore GITIGNORED** — these three rules survived the session but not the machine,
+which is the wrong shape for a rule.
+
+- **The "prize folding depends on the WORDING" hypothesis is REFUTED.** It is tempting and
+  it is wrong: a round figure written `for $N cash & <prize>` does NOT fold more often than
+  `for $N and the <prize>`. Measured corpus-wide, S21+ shows **38 folded with `CASH_ONLY`
+  wording against 49 folded with `COMBINED`** — both wordings on both sides.
+  `check.py prize-folding` prints the cross-tab precisely so the refutation stays visible.
+  What IS true: **S21+ folds** (87 of 88 decided transitions), **S10–S15 is genuinely MIXED**
+  (16 folded / 26 separate, so no single rule and no money claim should rest on folding
+  there), and S16–S20 has ONE decided observation in the whole window.
+- **`DOUBLE PLAY` doubles the preceding spin and is DELIBERATELY left unpriced**, so its
+  round reads `money_status: not_checked`. That is the CORRECT outcome and not worth a claim.
+  Transcribe the figure the page states, verbatim — for `$200 x 2` that is the stated `$200`
+  — and describe the doubling in the call `note`, since no field carries it. **Do not
+  silently double it yourself: an invented number is worse than an n/a round.** S13 only,
+  115 rounds corpus-wide.
+- **`BANKRUPT TRASH` IS A USEFUL ORACLE WITH KNOWN OMISSIONS.** Shards correctly use the
+  episode's aggregate to pin Bankrupt figures the prose never states — but two shards
+  independently found it **short by exactly one Bankrupt's holdings** (ep113285 by $350,
+  ep496 by $50), with the stated total equalling the sum of the OTHER Bankrupts. So before
+  deriving from it, check it accounts for every Bankrupt the prose narrates; if it does not,
+  say so in the note and leave the figure unstated rather than deriving a wrong one.
+
+
+
 ### Write a `claims.ndjson` beside your results
 
 One JSON object per line, in `<WORKDIR>/results/claims_<agent>.ndjson`. Three kinds:
