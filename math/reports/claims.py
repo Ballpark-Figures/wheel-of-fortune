@@ -92,7 +92,8 @@ RESOLVED = {
         "2026-09-28, docs fixed 2026-10-01: $0/letter before ~S29, $500 from S29, WIRED. "
         "Most of this backlog came from the SPEC'S OWN claim EXAMPLE, which quoted the stale "
         "row as its `rule` string, so shards copied it verbatim."
-        " RE-MEASURED 2026-10-04 after five census1 shards filed S29 prize letters closing at $0, and the published date (fandom wiki) is Sept 2012 = S30. check.py prize-boundary prices every S28-S31 prize round both ways: S29 closes ONLY at $500 in 11 rounds and ONLY at $0 in 2 (of 61); S28 is 2 vs 0 the other way. So the S29 boundary STANDS and the published date is a season late; the $0 closes are the exceptions, not the rule."),
+        " RE-MEASURED 2026-10-04 after five census1 shards filed S29 prize letters closing at $0, and the published date (fandom wiki) is Sept 2012 = S30. check.py prize-boundary prices every S28-S31 prize round both ways: S29 closes ONLY at $500 in 11 rounds and ONLY at $0 in 2 (of 61); S28 is 2 vs 0 the other way. So the S29 boundary STANDS and the published date is a season late; the $0 closes are the exceptions, not the rule."
+        " SETTLED BY THE USER 2026-10-04: trust the extracted rounds over the published date -- the boundary is S29."),
     "gift tag value": (
         "FULLY SETTLED AND WIRED IN BOTH ERAS as of 2026-10-02. PRE-S30: a flat $1,000 "
         "certificate with NO per-letter cash -- published (the $500-a-letter rule began Sept "
