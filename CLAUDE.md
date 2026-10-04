@@ -470,49 +470,60 @@ rounds** — 214 of them bonus rounds.
   characters so the stake may FOLLOW the sponsor. Every per-sponsor pattern added before that
   covered only the headings already seen, which is why the loss kept recurring.
 
-## EXTRACTION COST IS QUADRATIC IN SHARD SIZE — SMALL SHARDS, NOT BIG ONES
-(2026-10-03, measured on `census1` shard `c01`: `python3 math/measure_agent_cost.py
---only agent-<id> --episodes 45 --project 6377 --per-turn --shard-sizes 5 10 20 80`)
+## SHARD SIZE DECIDES WHETHER A SHARD FINISHES. IT BARELY DECIDES THE COST
+(2026-10-03. **This section replaces a wrong one I committed an hour earlier**, which
+claimed 1.6M tokens per episode and projected 4.4–16.8 BILLION for one arm. Both figures
+were ~40x too high. Keeping the correction visible because the error is instructive.)
 
-**One shard, one subagent, 45 episodes, 72.0M tokens — 65.6M of it cache reads.** That is
-**1.6M tokens PER EPISODE**, and the shape is the finding:
+### The cost, authoritatively
 
-```
-context re-read per turn:  113,446 on turn 1  ->  855,638 on turn 152   (x7.5)
-```
+**The authoritative figure is the harness's own `subagent_tokens`, in the task completion
+notification. Nothing computed from a transcript beats it.** Measured on `census1` shard
+`r04`, 8 episodes, whole-episode mode:
 
-**Every episode's task file and every result the agent writes stays in its context and is
-re-read on every subsequent turn.** So a shard's cost is the integral of a RISING line, not
-a fixed overhead spread thinner. Fitted: 113,446 of fixed context, **+16,493 per accumulated
-episode**, 3.4 turns per episode — which predicts 1.66M/episode at n=45 against 1.60M
-measured, a 4% fit.
+| | |
+|---|---|
+| harness `subagent_tokens` | **358,564** |
+| `measure_agent_cost.py`'s folded sum | 14,333,518 |
+| ratio | **40x** |
 
-| episodes per shard | tokens/episode | ONE arm (6,377 eps) | shards |
+**≈45K tokens per episode**, so one arm of 6,377 is ~**286M** and a both-arms census is
+~**572M** — not the 8.8B I reported. For scale, one long main session here consumed 2.67B,
+so the whole double read is a fraction of a single long session.
+
+### WHY I GOT IT WRONG, FOUR TIMES RUNNING
+
+`measure_agent_cost.py` summed `cache_read_input_tokens` into an `ALL TOKENS` line, and
+**cache reads are the SAME fixed context re-read on every turn** — `r04`'s 61 turns each
+re-read ~113K–356K, which the sum counted 61 times. **The tool's own docstring already
+warned that folding them in "would overstate the run's cost several times over", and I
+quoted the folded line anyway.** The output now refuses to print it as a cost.
+- A per-turn context size of 855,638 does NOT mean 855,638 tokens were spent that turn.
+- **The known-positive existed and arrived too late**: the harness reports real usage on
+  completion. Any cost claim must be held against it BEFORE being repeated. Earlier
+  attempts at this number produced 2.5B and 14B against a ~240M forecast; the forecast was
+  closer than any of my measurements.
+
+### What shard size DOES decide: whether the shard survives
+
+Context genuinely grows as a shard works, and that is real and measured:
+
+| shard | episodes | per-turn context, first -> last | outcome |
 |---|---|---|---|
-| 5 | 550K | 3.5B | 1,275 |
-| 10 | 690K | **4.4B** | 638 |
-| 20 | 968K | 6.2B | 319 |
-| 80 | 2.64M | **16.8B** | 80 |
+| `c01` | 80 assigned | 113,446 -> 855,638 (x7.5 over 45) | **STALLED at 45/80** |
+| `r04` | 8 assigned | 113,415 -> 355,753 (x3.1) | **8/8, 28 min, 61 turns** |
 
-- **THE EARLIER REASONING WAS BACKWARDS AND IT WAS MINE.** I had argued that larger shards
-  amortise the ~124K of fixed documents (`EXTRACTION_SPEC.md` + `RULES.md` ≈ 66K, the
-  CLAUDE.md stack ≈ 58K) across more episodes, and exported `census1` at **80 episodes per
-  shard** on that basis. Accumulation dominates amortisation by a wide margin: going 80 to
-  10 cuts one arm from 16.8B to 4.4B, a **4x** saving.
-- **THE STALL AND THE COST ARE THE SAME FINDING.** `c01` died after 45 of 80 episodes
-  ("no progress for 600s") with its per-turn context at 856K and still climbing. An
-  80-episode shard is not merely expensive, it is **not viable** — which is why the failure
-  is evidence rather than bad luck.
-- **A FAILED SHARD IS NOT A LOST SHARD.** All 45 results it wrote are valid and validate
-  cleanly. Re-dispatch only the missing episodes; never re-run a whole shard for its tail.
-- **The fixed 113K is itself a lever and ~58K of it is the CLAUDE.md stack**, which an
-  extraction shard does not need. If a shard can be run without it the floor drops roughly
-  28% further. Unverified — flagged, not fixed.
-- **Fitted from ONE shard, so the two coefficients are a single sample.** The RISING SHAPE
-  is the robust part; 16,493/episode is not.
-- **Tokens are not dollars here** (Max plan, see the billing note in the private rules) —
-  the cost of volume is THROTTLING. For scale, one long main session consumed 2.67B, so a
-  both-arms census at 10/shard (~8.8B) is several times that.
+- **So keep shards SMALL — around 10 episodes — for VIABILITY, not for cost.** An
+  80-episode shard died with its context still climbing; a 9-episode shard finished every
+  episode. That conclusion survives the cost correction intact.
+- **A FAILED SHARD IS NOT A LOST SHARD.** All 45 results `c01` wrote are valid and
+  validate cleanly. Re-dispatch only the missing episodes.
+- **Wall clock, not tokens, is the real budget.** `r04` took 28 minutes for 8 episodes,
+  7.6 turns each. 638 shards per arm at ~30 min is ~300 agent-hours per arm, so the run is
+  paced by how many shards run concurrently, not by the token count.
+- Fitted coefficients from one shard are a single sample; the RISING SHAPE is the robust
+  part, and it varied a lot between the two shards measured (+16,493 vs +30,292 per
+  episode).
 
 ## A NEW CHECK IS A REPORT IN `math/reports/`, NEVER A NEW TOP-LEVEL SCRIPT
 `math/` reached **47 Python files**, 18 of which had never been run, because the reflex for

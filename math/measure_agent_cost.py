@@ -11,6 +11,26 @@ property of this repo, so a hardcoded rate would be a stale number wearing the a
 of a computed one. Pass --rate-in / --rate-out / --rate-cache-read (dollars per million)
 to get a dollar figure, and the rates you used are printed beside it.
 
+**THE AUTHORITATIVE FIGURE IS THE HARNESS'S OWN `subagent_tokens`, NOT ANYTHING HERE.**
+Measured on census1 shard r04, 8 episodes: this tool summed 14,333,518 tokens while the
+harness reported **358,564** for the same shard -- a **40x** overstatement, because the sum
+folds in `cache_read_input_tokens`, which is the SAME fixed context re-read on all 61 turns.
+A per-turn context size of 855,638 does not mean 855,638 tokens were spent that turn.
+
+So: read the completion notification's `<usage><subagent_tokens>` for cost, and use this
+tool for the SHAPE -- how context grows across a shard, which is what decides whether a
+shard can finish at all. The two questions are different and only the second one lives here.
+
+**THE AUTHORITATIVE COST IS THE HARNESS'S OWN `subagent_tokens`, NOT ANYTHING HERE.**
+Measured on census1 shard r04, 8 episodes: this tool's sum came to 14,333,518 tokens while
+the task notification reported **358,564** for the same shard -- a **40x** overstatement,
+all of it `cache_read_input_tokens`, the same fixed context re-read across 61 turns. A
+per-turn context of 855,638 does NOT mean 855,638 tokens were spent that turn.
+
+Read the completion notification for cost. Use this tool for the SHAPE -- how context grows
+as a shard works, which is what decides whether a shard can finish at all. Those are two
+different questions and only the second one lives here.
+
 Cache reads are counted and reported SEPARATELY rather than folded into input, because
 they dominate: every agent re-reads EXTRACTION_SPEC.md and RULES.md, which is most of its
 input, and those tokens are billed at a fraction of the input rate. Folding them together
@@ -164,8 +184,13 @@ def main():
     for k in FIELDS:
         print("  %-30s %12s" % (k, "{:,}".format(totals[k])))
     grand = sum(totals[k] for k in FIELDS)
-    print("  %-30s %12s" % ("ALL TOKENS", "{:,}".format(grand)))
-    print("\n  per episode: %s tokens" % "{:,.0f}".format(grand / max(args.episodes, 1)))
+    print("  %-30s %12s   <- NOT A COST" % ("(sum of the above)", "{:,}".format(grand)))
+    print("\n  THE SUM ABOVE IS NOT WHAT THE RUN COST. It folds in cache reads, which are")
+    print("  the SAME fixed context re-read on every turn. Measured on census1 shard r04,")
+    print("  8 episodes: this sum came to 14,333,518 while the harness reported 358,564")
+    print("  for the same shard -- 40x. **The authoritative figure is `subagent_tokens` in")
+    print("  the task completion notification.** Use this tool for the context-growth")
+    print("  SHAPE, which decides whether a shard can finish; not for the bill.")
 
     print("\nper transcript:")
     for name, sub in sorted(per_file.items(), key=lambda kv: -sum(kv[1].values())):
@@ -181,8 +206,8 @@ def main():
         proj = {k: totals[k] * scale for k in FIELDS}
         for k in FIELDS:
             print("  %-30s %12s" % (k, "{:,.0f}".format(proj[k])))
-        print("  %-30s %12s" % ("ALL TOKENS",
-                                "{:,.0f}".format(sum(proj.values()))))
+        print("  %-30s %12s   <- NOT A COST, see above"
+              % ("(sum of the above)", "{:,.0f}".format(sum(proj.values()))))
         rates = {"input_tokens": args.rate_in, "output_tokens": args.rate_out,
                  "cache_read_input_tokens": args.rate_cache_read,
                  "cache_creation_input_tokens": args.rate_cache_write}
