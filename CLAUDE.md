@@ -508,6 +508,55 @@ rounds** — 214 of them bonus rounds.
   characters so the stake may FOLLOW the sponsor. Every per-sponsor pattern added before that
   covered only the headings already seen, which is why the loss kept recurring.
 
+## WHERE THE RUN STANDS, AND WHY IT IS A SAMPLE AND NOT A CENSUS
+(2026-10-04. Written because this state existed only in one long conversation, which is
+exactly the thing that does not survive. If a fresh session can reproduce today from
+CLAUDE.md plus `check.py` plus the data, context loss costs nothing; this section is part
+of making that true.)
+
+### What has been read
+**`census1`, 320 episodes of 6,377**, whole-episode mode, in shards of ~10. Validated at
+160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
+of the 47% it can examine, **one splitter miss in 1,223 rounds**, and every shard reporting
+the splitter hint matched exactly.
+
+### THE BUDGET, WHICH IS THE BINDING CONSTRAINT
+- **Measured cost: ~44,000 fresh tokens per episode**, stable across eight shards
+  (410K–488K each for 10 episodes, the harness's own `subagent_tokens`).
+- **Finishing both arms needs ~554M fresh. The whole project to date is ~273M.** So a census
+  costs about twice everything ever spent here, and it does not fit.
+- **A SAMPLE IS THE ANSWER AND WAS THE ORIGINAL PLAN.** ~1,000 episodes is ~44M, with a
+  400-episode double-read subset giving the toss-up agreement to about ±1%. That is ~8% of
+  the census cost. **The census only ever looked affordable because of a cost figure that
+  was wrong by 40x** (see "SHARD SIZE DECIDES WHETHER A SHARD FINISHES").
+- **The main session is not cheap either**: 9,367 turns and 4.88B tokens of cache reads
+  against 2.83B for all 240 subagents combined. The private rules already name the lever —
+  SESSION LENGTH, not avoiding subagents.
+
+### Decisions the user settled on 2026-10-03/04
+- **Non-broadcast episodes: LABEL and drop by default**, not delete. Done, `load.py`.
+  The Social Distancing fan games are a SEPARATE list because whether they count as the show
+  is still open.
+- **`blank: true` extended to buzzes and bonus rounds.** Done.
+- **Look the rules up before adjudicating them.** Done for Big Money and Red-Letter, both
+  published; Multiplier split into a documented S43 promo and an unconfirmed notation.
+- **Arm B waits until arm A is well along**, because the spec changed seven times in one day
+  off reader findings and an independent second read is worth nothing if it inherits them.
+
+### STILL UNRECORDED ELSEWHERE — pick these up first
+- **168 of 1,341 Triple Toss-Up rounds (12.5%) are missing at least one answer** in
+  `answers.csv`: 153 have two of three, 15 have one. ~183 puzzles with no answer oracle. The
+  validator's `prose_answer` fallback recovers them when a reader supplies one, so this is a
+  deterministic-extractor gap rather than a data loss.
+- **`BRIEF.md` LIVES UNDER `data/local/` AND IS THEREFORE GITIGNORED**, yet it accumulated
+  real rules: the refuted prize-folding hypothesis and what replaces it, the `DOUBLE PLAY`
+  transcription ruling, and the `BANKRUPT TRASH`-has-omissions caution. **Those three exist
+  nowhere committed.** A run brief holding rules that survive the session but not the machine
+  is the wrong shape; the durable half belongs in `EXTRACTION_SPEC.md`.
+- Four event types shards hit that the schema still cannot express or price: a Wild Card that
+  is SPENT rather than landed on, and a letter on an MDW landing (both RULE gaps, not schema
+  ones). The two schema gaps were closed by extending `blank`.
+
 ## SHARD SIZE DECIDES WHETHER A SHARD FINISHES. IT BARELY DECIDES THE COST
 (2026-10-03. **This section replaces a wrong one I committed an hour earlier**, which
 claimed 1.6M tokens per episode and projected 4.4–16.8 BILLION for one arm. Both figures
