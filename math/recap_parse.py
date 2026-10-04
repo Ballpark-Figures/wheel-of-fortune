@@ -57,7 +57,8 @@ ROUND_PATTERNS = [
     # spelled normally and were split correctly.
     ("toss_up",   _SPONSOR + r"Fortune Frenzy"),
     ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- \t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
-    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss[- \t]*Up"),
+    # `Toss?`: the recapper's `$3K Tos-Up` typo absorbed a whole round (ep68318, census1).
+    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss?[- \t]*Up"),
     # TWO CLASSES THE NEW CATEGORY-SIDE DETECTOR FOUND, which the keyword detector could not:
     # `$3K T-U: AROUND THE HOUSE` (the recapper's abbreviation, 7 occurrences) and
     # `$10K Round: PHRASE` (5). Both were caught by matching the CATEGORY after the colon,
@@ -67,12 +68,16 @@ ROUND_PATTERNS = [
     # The second needs its own row because `$10K` is not a FORMAT word, so the generic
     # sponsor-format-Round pattern cannot reach it.
     ("toss_up",   r"\$[\d,K]+ T-?U"),
-    ("wheel",     r"\$[\d,K]+ Round"),
+    # `PP/$10K Round: PHRASE` -- a Prize Puzzle on the $10K round, absorbed into a toss-up
+    # (ep84340, census1).
+    ("wheel",     r"(?:PP\s*/\s*)?\$[\d,K]+ Round"),
     # A sponsor or a stake can prefix the bonus round the same way it prefixes a wheel
     # round -- `Sony Card Bonus Round`, `Million Dollar Bonus Round`.
     ("bonus",     r"(?:\$[\d,K]+[ \t]+)?" + _SPONSOR + r"Bonus Round"),
     # A tiebreaker is a real extra round, played when two players finish level.
-    ("toss_up",   r"Tiebreak(?:ing|er) Toss[- \t]*Up"),
+    # A stake may lead and `T-U` may abbreviate: `$1K Tiebreaker T-U: OCCUPATION` was absorbed
+    # into the Speed-Up above it (ep10072, census1).
+    ("toss_up",   r"(?:\$[\d,K]+[ \t]+)?Tiebreak(?:ing|er) (?:Toss[- \t]*Up|T-?U\b)"),
     ("speed_up",  r"Tiebreak(?:ing|er) Speed[- \t]*Up"),
     ("wheel",     r"Tiebreak(?:ing|er) Round"),
     # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
@@ -124,7 +129,8 @@ ROUND_PATTERNS = [
     ("wheel",     r"(?:XL\s+)?(?:PP\s*/?\s*)?Express Round"),
     ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
-    ("wheel",     r"(?:XL\s+)?Round \d+"),
+    # `Round ?\d`: `Round1: THING (PRIZE PUZZLE)` had no space and was absorbed (ep64010).
+    ("wheel",     r"(?:XL\s+)?Round ?\d+"),
     # A GENERAL form for the sponsored and slash-combined wheel rounds, added because
     # the specific patterns above missed 164 rounds whose headers sit INLINE in the
     # previous round's body -- and a missed header does not fail loudly. The text
