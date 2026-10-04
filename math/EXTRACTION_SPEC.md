@@ -121,9 +121,29 @@ verbatim, so the spec's own illustration became the most-filed claim in the corp
 
 - **Prize / trip**: `$0` per letter before ~S29, **`$500` PER LETTER from S29**, plus the
   prize's own worth as a separate quantity. Settled and wired.
-- **Gift tag**: **`$1,000` of tag worth + `count` × a `$500` space.** Settled. Deliberately
-  NOT priced in the validator, so a tag round still reads `unreconciled` — that is expected
-  and is not itself worth a claim.
+- **Mystery Wedge face**: **`$500` PER LETTER before S22, `$1,000` from S22** — the boundary
+  is stated outright in the corpus (ep62665, the S22 premiere: *"the Mystery Wedges increased
+  from $500 to $1,000"*). A flip is a separate question and is NOT settled.
+- **Wild Card landing**: `$0` before S30, **`$500` per letter from S30**.
+- **Jackpot letter**: `$0` per letter, and the pot is won only if the solve is **the very next
+  action** after the Jackpot letter — "in the same turn" is NOT enough, and that wording cost
+  five shards a contradiction each.
+- **House floor**: **`$500` before S23, `$1,000` from S23**; the TEAM doubling applies from
+  S23 only. The floor does not apply to a solve that delivers a prize.
+
+- **Gift tag — ERA-SPLIT, and this line used to omit the boundary.** **PRE-S30: a flat
+  `$1,000` certificate with NO per-letter cash. FROM S30: `$1,000` of tag worth + `count` ×
+  a `$500` space.** Both published, both wired. Deliberately NOT priced in the validator, so
+  a tag round still reads `unreconciled` — that is expected and is not itself worth a claim.
+  - The S30+ half alone sat here labelled "Settled" while `RULES.md`'s wedge table carried
+    both eras, so a shard reading this file for a pre-S30 episode was told the wrong rule.
+    Two census1 shards filed it as a contradiction at S17–S23 and were RIGHT to.
+
+**EVERY ONE OF THOSE IS ERA-SPLIT, and this corpus runs S10–S44.** A rule quoted here without
+its boundary is the single most expensive defect in this file: `RULES.md` records that one
+stale wedge row "cost 27 episodes of claims across many shards, every one re-deriving the same
+answer". If a value here disagrees with `RULES.md`'s wedge table, **`RULES.md` wins** — it is
+the table these were adjudicated into.
 
 A genuine contradiction of either is still worth filing. Re-deriving the settled value from
 one round is not, and a `rule` string copied from an example is the tell.
