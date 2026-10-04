@@ -134,8 +134,15 @@ verbatim, so the spec's own illustration became the most-filed claim in the corp
   - Written here as a bare `$0` for one commit, with no boundary — **the same missing-era
     defect this section was just fixed for, reintroduced while fixing it.** A census1 shard
     produced three exact closes at `$500` (S25, S25, S30) within the hour.
-- **House floor**: **`$500` before S23, `$1,000` from S23**; the TEAM doubling applies from
-  S23 only. The floor does not apply to a solve that delivers a prize.
+- **House floor**: **`$500` before S23, `$1,000` from S23**; the TEAM doubling to `$2,000`
+  applies from S23 only. The floor does not apply to a solve that delivers a prize.
+  - **A STATED figure ALWAYS beats the era lookup — transcribe it and do not "correct" it.**
+    `RULES.md` records **six stated `$1,000` floors at S20 and S22**, which may be a doubled
+    `$500` team floor in the old era or an early use of the modern figure; it is an open
+    residual and the gate is unaffected because a stated figure wins. A census1 shard made
+    it seven (ep72739, an S22 two-person FAMILY WEEK stating `bumped to the $1K house
+    minimum`), so **this is a KNOWN residual, not a new finding** — record the figure and
+    skip the claim unless you can discriminate the two readings.
 
 - **Gift tag — ERA-SPLIT, and this line used to omit the boundary.** **PRE-S30: a flat
   `$1,000` certificate with NO per-letter cash. FROM S30: `$1,000` of tag worth + `count` ×
