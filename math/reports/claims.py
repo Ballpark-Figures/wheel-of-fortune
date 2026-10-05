@@ -211,6 +211,11 @@ RESOLVED = {
         "(twice) and S25 were RIGHT; what they contradicted was the BRIEF's 'at or before "
         "S23', which was where the evidence ended, not the wedge. Brief and RULES.md wording "
         "corrected."),
+    "triple toss-up / sweep": (
+        "ADJUDICATED 2026-10-04: ALREADY SETTLED in RULES.md -- a sweep pays $10,000 from S39 "
+        "(3 x $2,000 + a $4,000 bonus), 3 x $2,000 before. Published (wheeloffortunehistory "
+        "fandom, Toss-Ups) and matched by the census1 S41-S42 closes. Filed as a gap only because "
+        "the run brief did not state it."),
     "free play / free spin": (
         "ADJUDICATED 2026-10-02, and they are two separate mechanics. FREE PLAY is priced by "
         "LETTER KIND -- $500 a consonant, $0 a vowel, published and confirmed by six shards. "
