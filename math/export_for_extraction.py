@@ -339,6 +339,58 @@ def write_recent_plan(run, per=10):
              dated[0][0] if dated else "-", dated[-1][0] if dated else "-", len(undated)))
 
 
+def write_dispatch(run, prefix, n_shards, per=10):
+    """--dispatch: FREEZE the next batch -- the newest unread episodes, `n_shards` x `per` --
+    as `tasks/<prefix><NN>.txt` (one per shard, named as the shard is) plus
+    `tasks/dispatch_<prefix>.json` ({shard: [task files]}).
+
+    WHY IT EXISTS (2026-10-07): progress was tracked by counting completion notices, a shard
+    that had finished was reported as still running for ~50 minutes, and re-running
+    --plan-recent renumbered the `recent_armA_<K>` lists under a live batch. These files are
+    written once and never rewritten, so `check.py run-status` can compare them with the
+    results on disk -- the disk is the record of what is done, not the notifications.
+
+    Episodes already listed in an EARLIER dispatch and still unread are NOT re-dispatched
+    (they may be in flight); their count is printed so a stalled shard stays visible.
+    """
+    from load import NON_BROADCAST, FAN_GAMES
+    run = pathlib.Path(run)
+    tasks = run / "tasks"
+    manifest = tasks / ("dispatch_%s.json" % prefix)
+    if manifest.exists():
+        sys.exit("refusing: %s already exists -- a dispatch is never rewritten; pick a new "
+                 "prefix" % manifest.name)
+    files = json.loads((tasks / "manifest.json").read_text())["files"]
+    read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
+            for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    in_flight = set()
+    for old in tasks.glob("dispatch_*.json"):
+        for eps in json.loads(old.read_text()).values():
+            in_flight |= set(eps) - read
+    todo = []
+    for f in files:
+        if f in read or f in excluded or f in in_flight:
+            continue
+        t = json.loads((tasks / f).read_text())
+        todo.append((t.get("air_date") or "", f))
+    dated = sorted((x for x in todo if x[0]), reverse=True)
+    undated = sorted((x for x in todo if not x[0]), key=lambda x: int(re.sub(r"\D", "", x[1])))
+    order = [f for _, f in dated + undated][:n_shards * per]
+    shards = {}
+    for k in range(0, len(order), per):
+        name = "%s%02d" % (prefix, k // per + 1)
+        shards[name] = order[k:k + per]
+        (tasks / (name + ".txt")).write_text("\n".join(shards[name]) + "\n")
+    manifest.write_text(json.dumps(shards, indent=1) + "\n")
+    print("dispatch %s: %d shard(s), %d episodes, %s to %s; %d unread episode(s) from earlier "
+          "dispatches left out as possibly in flight -> %s"
+          % (prefix, len(shards), len(order),
+             dated[0][0] if dated else "-",
+             min(d for d, f in dated if f in set(order)) if dated else "-",
+             len(in_flight), manifest.name))
+
+
 def write_sample_plan(run, sample, double):
     """--plan-sample: write the shard lists for `sample_plan` beside an existing run."""
     from load import NON_BROADCAST, FAN_GAMES
@@ -390,6 +442,11 @@ def main():
     ap.add_argument("--plan-recent", metavar="RUN_DIR", default=None,
                     help="export NOTHING: every unread episode of RUN_DIR, newest air date "
                          "first, as RUN_DIR/tasks/recent_armA_K.txt shards of 10. NOT random.")
+    ap.add_argument("--dispatch", nargs=3, metavar=("RUN_DIR", "PREFIX", "N_SHARDS"),
+                    default=None,
+                    help="export NOTHING: freeze the next N_SHARDS x 10 newest unread episodes "
+                         "as RUN_DIR/tasks/<PREFIX><NN>.txt + dispatch_<PREFIX>.json, never "
+                         "rewritten. Check progress with `check.py run-status`.")
     ap.add_argument("--sample", type=int, default=1000)
     ap.add_argument("--double", type=int, default=400)
     ap.add_argument("--require-penalty-box", action="store_true",
@@ -461,6 +518,8 @@ def main():
                          "REPRODUCIBILITY').")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
+    if args.dispatch:
+        return write_dispatch(args.dispatch[0], args.dispatch[1], int(args.dispatch[2]))
     if args.plan_recent:
         return write_recent_plan(args.plan_recent)
     if args.plan_sample:

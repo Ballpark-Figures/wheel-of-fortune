@@ -44,6 +44,8 @@ REPORTS = {
         "derive each wedge's cash value from the money gaps it leaves"),
     "wedge-notation": ("wedge_notation", "rules", [],
                        "every notation the recapper uses for a wedge, and how often"),
+    "run-status": ("run_status", "coverage", [],
+                   "dispatched shards done/partial/empty, from the results on disk"),
     "phase-flag": ("phase_flag", "coverage", [],
                    "splitter's two-phase hint vs the phases census1 readers marked"),
     "prize-boundary": ("prize_boundary", "rules", [],

@@ -559,6 +559,14 @@ of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episo
     $1,000/letter (5 exact); a letter on an MDW landing pays $0 (~10 closes); the S43 Year of
     Fun wedge (a recap calls it a $1K plate on a $500 space, but one close needs $7,000 for 4
     letters); the S42 Bragging Rights Round 1 Jackpot ($0 start, +$500 per spin).
+- **DISPATCH A BATCH WITH `--dispatch <run> <prefix> <N>`, AND ASK THE DISK WHAT IS DONE.**
+  (2026-10-07: a finished shard was reported to the user as "still running" for ~50 minutes,
+  because progress was tracked by tallying completion notices and the tally slipped.)
+  `--dispatch` freezes the batch as `tasks/<prefix><NN>.txt` + `dispatch_<prefix>.json`,
+  never rewritten, so a live batch's lists cannot be renumbered under it. **Before telling
+  the user anything is running or done, run `python3 math/check.py run-status`** — it counts
+  each shard's saved results against its frozen list. A notice is a prompt to check, never
+  the record.
 - **Re-running `--plan-sample` REWRITES the shard files**, renumbering what is still unread from
   `_1`. A dispatch that names an old shard number then finds no file — it cost one empty agent. Validated at
 160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
