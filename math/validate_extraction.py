@@ -3107,8 +3107,31 @@ def main():
         if eid in pb_pairs and not any(x.get("unclear") for x in r.get("rounds", [])):
             # G4: every penalty-box (letter, player) record must be reproduced.
             callers = {who for _, who in all_miss_pairs}
+            # A TEAM CAN HAVE TWO NAMES. Team weeks' penalty boxes say `guys`, `men` or
+            # `Shari & Amber` where the standings -- and so the readers -- use another label,
+            # which failed 35 of n8's 904 G4 calls on names alone. An unknown box name is
+            # aliased to a caller only on EVIDENCE: it must carry at least TWO dud letters,
+            # every one of them missed by the SAME single caller, and no other alias may
+            # claim that caller. One letter is not enough -- it would let any unknown name
+            # pass on the letter alone, which is G3's job, not G4's. (2026-10-07)
+            _alias = {}
+            _by_name = collections.defaultdict(set)
+            for _l, _n in pb_pairs[eid]:
+                if resolve_name(_n, callers) not in callers:
+                    _by_name[_n].add(_l)
+            for _n, _ls in _by_name.items():
+                if len(_ls) < 2:
+                    continue
+                _cands = None
+                for _l in _ls:
+                    _who = {w for l2, w in all_miss_pairs if l2 == _l}
+                    _cands = _who if _cands is None else _cands & _who
+                if _cands and len(_cands) == 1:
+                    _alias[_n] = next(iter(_cands))
+            _claimed = collections.Counter(_alias.values())
+            _alias = {k: v for k, v in _alias.items() if _claimed[v] == 1}
             for pair in pb_pairs[eid]:
-                pair = (pair[0], resolve_name(pair[1], callers))
+                pair = (pair[0], _alias.get(pair[1]) or resolve_name(pair[1], callers))
                 if pair in all_miss_pairs:
                     counts["G4_pass"] += 1
                     per_agent[agent]["G4_pass"] += 1
