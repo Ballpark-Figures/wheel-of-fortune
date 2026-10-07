@@ -460,5 +460,17 @@ check_is("a same-week worth closes a figure for a player holding an unpriced pri
 _sw["prizes"] = []
 check_is("...but not for a player holding no prize", _g7({}, _sw, [], season=33), False)
 
+# `xN up`: the player's round money is multiplied by N.
+from validate_extraction import mark_bank_multipliers
+_bx = {"calls": [{"player": "A", "letter": "T", "outcome": "hit", "count": 1, "value": 700,
+                  "value_form": "leading"},
+                 {"player": "A", "letter": "Y", "outcome": "hit", "count": 3,
+                  "note": "'three Y's to x4 up'"}]}
+mark_bank_multipliers(_bx, 32)
+check_is("'x4 up' after $700 prices the call at $2,100", _call_money(_bx["calls"][1], season=32), (2100, True))
+_by = {"calls": [{"player": "A", "letter": "Y", "outcome": "hit", "count": 3, "note": "'x4 up'"}]}
+mark_bank_multipliers(_by, 32)
+check_is("...and with no money before it, stays unpriced", _call_money(_by["calls"][0], season=32), (0, False))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

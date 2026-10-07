@@ -569,6 +569,54 @@ def same_week_worths(eid):
     return _WEEK_WORTHS.get(str(eid), frozenset())
 
 
+_BANK_X = re.compile(r"\bx\s?(\d+)\s*up\b|\b(double|triple|quadruple|quintuple)s?\s+up\b", re.I)
+_BANK_X_WORD = {"double": 2, "triple": 3, "quadruple": 4, "quintuple": 5}
+
+
+def mark_bank_multipliers(er, season=None, prose=None):
+    """Price an `xN up` call: the player's round money is MULTIPLIED by N.
+
+    Recaps write `three Y's to x4 up` / `two R's to double up` with no figure: the letters
+    took the player's money so far to N times itself (a reader's note: "`x4 up` reads as
+    quadrupling their $700"). Tested on census1 (2026-10-07) against the alternatives:
+    5 rounds close only as bank x N, 0 only at $500 a letter, 3 either way; the
+    letter-count reading cannot be priced at all.
+
+    The reader's `bank_multiplier` field is preferred; for rounds read before it existed,
+    the same reading is taken from the reader's own note. The value is (N - 1) x the
+    player's money since their last bankrupt, accepted only when it splits into a
+    plausible per-letter wheel value; otherwise the call stays unpriced.
+    """
+    calls = er.get("calls") or []
+    rate = _num(er.get("speed_up_rate"))
+    for i, c in enumerate(calls):
+        if (c.get("value") is not None or c.get("value_derived") or (c.get("wedge") or "").strip()
+                or c.get("outcome") != "hit"):
+            continue
+        n = _num(c.get("bank_multiplier"))
+        if not n:
+            m = _BANK_X.search(c.get("note") or "")
+            if not m:
+                continue
+            n = int(m.group(1)) if m.group(1) else _BANK_X_WORD[m.group(2).lower()]
+        prior = 0
+        for p in calls[:i]:
+            if str(p.get("player")) != str(c.get("player")):
+                continue
+            if p.get("outcome") == "bankrupt":
+                prior = 0
+                continue
+            amt, ok = _call_money(p, rate, season, prose)
+            if not ok:
+                prior = None
+                break
+            prior += amt
+        cnt = c.get("count") if isinstance(c.get("count"), int) and c.get("count") > 0 else 1
+        v = (n - 1) * prior if prior else None
+        if v and v % cnt == 0 and 100 <= v // cnt <= 5000 and (v // cnt) % 50 == 0:
+            c["_bank_x_value"] = int(v)
+
+
 def walk_rounds(task, result, structure=None):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -609,6 +657,7 @@ def walk_rounds(task, result, structure=None):
                 rnd["prose"] = _p
         mark_express_runs(er)
         er["_week_worths"] = same_week_worths(task.get("episode_id"))
+        mark_bank_multipliers(er, _num(task.get("season")), rnd.get("prose"))
         for c in er.get("calls") or []:
             if rnd["label"] in round_no:
                 c["_round_no"] = round_no[rnd["label"]]
@@ -1428,6 +1477,8 @@ def _call_money(c, rate=None, season=None, prose=None):
         return rate_here * (n if isinstance(n, int) and n > 0 else 1), True
     if v is None and rate_here:
         return 0, True                       # a Speed-Up vowel is free
+    if v is None and c.get("_bank_x_value"):
+        return c["_bank_x_value"] + _slb, True          # see `mark_bank_multipliers`
     if v is None and c.get("_express_run"):
         # An Express RUN consonant: $1,000 per occurrence (RULES.md, EXPRESS [SPEC]). See
         # `mark_express_runs` for why the wedge is not on the call itself.
