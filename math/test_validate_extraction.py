@@ -390,5 +390,22 @@ check_is("...and a wrong solve still fails",
 check_is("...and a lost figure matching no stretch still fails",
          g7(_bk, [{"player": "A", "kind": "lost", "amount": 2000}])[0], False)
 
+from validate_extraction import _round_numbers, top_dollar
+check_is("a stated round number wins over position",
+         _round_numbers({"rounds": [{"label": "T-U", "type": "tossup"},
+                                    {"label": "Round 3", "type": "wheel"},
+                                    {"label": "Mystery Round", "type": "wheel"}]}),
+         {"Round 3": 3, "Mystery Round": 2})
+check_is("Top Dollar R1 / R3 / R4 at S40", [top_dollar(1, 40), top_dollar(3, 40), top_dollar(4, 40)],
+         [2500, 3500, 5000])
+check_is("Top Dollar before S18 is not priced", top_dollar(2, 17), None)
+check_is("a TD call prices at its round's value",
+         _call_money({"player": "A", "letter": "S", "outcome": "hit", "count": 2,
+                      "wedge": "TD", "_round_no": 2}, season=41), (7000, True))
+check_is("EC is $1,000 a letter", _call_money({"player": "A", "letter": "S", "outcome": "hit",
+         "count": 2, "wedge": "EC"}, season=43), (2000, True))
+check_is("HOME pays nothing per letter", _call_money({"player": "A", "letter": "S",
+         "outcome": "hit", "count": 2, "wedge": "HOME"}, season=40), (0, True))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

@@ -444,6 +444,36 @@ def mark_express_runs(er):
             c["_express_crash"] = True
 
 
+def _round_numbers(task):
+    """{task round label: its round number in the episode} for wheel and speed-up rounds.
+
+    A label that STATES a number (`Round 4`) wins; otherwise the round's position among the
+    episode's wheel/speed-up rounds. Measured over census1's tasks (2026-10-07): the position
+    agrees with the stated number on 17,491 of 17,575 labelled rounds (99.5%); the 84 that
+    disagree are early recaps that skip a round, which is why the stated number wins.
+    Needed for Top Dollar, whose value depends on the round.
+    """
+    out, k = {}, 0
+    for x in task["rounds"]:
+        if x.get("type") not in ("wheel", "speed_up"):
+            continue
+        k += 1
+        m = re.search(r"\bround (\d)\b", x["label"], re.I)
+        out[x["label"]] = int(m.group(1)) if m else k
+    return out
+
+
+def top_dollar(round_no, season):
+    """Top Dollar per letter, or None. PUBLISHED (wheeloffortunehistory.fandom.com, Season
+    18 timeline): from S18, $2,500 in Round 1, $3,500 in Rounds 2-3 and $5,000 from Round
+    4 on -- "the current wheel" still has it. RULES.md had solved the same figures from 15
+    rounds' own totals before this was wired. Before S18 the values differ and are not
+    looked up, so those stay unpriced."""
+    if not round_no or not season or season < 18:
+        return None
+    return 2500 if round_no == 1 else 3500 if round_no <= 3 else 5000
+
+
 def walk_rounds(task, result):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -460,6 +490,7 @@ def walk_rounds(task, result):
     for x in task["rounds"]:
         by_norm.setdefault(_norm_label(x["label"]), x)
     order = [x["label"] for x in task["rounds"]]
+    round_no = _round_numbers(task)
     prev_label, prev_hits = None, frozenset()
     for er in result.get("rounds", []):
         rnd = by_label.get(er.get("label"))
@@ -477,6 +508,9 @@ def walk_rounds(task, result):
                 prev_task = by_label.get(prev_label)
         carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
         mark_express_runs(er)
+        for c in er.get("calls") or []:
+            if rnd["label"] in round_no:
+                c["_round_no"] = round_no[rnd["label"]]
         yield rnd, er, carried
         prev_label = er.get("label")
         prev_hits = frozenset(
@@ -830,6 +864,19 @@ def normalize_wedge(wedge):
         return "SURPRISE"
     if "DOUBLE PLAY" in w or w == "DP":
         return "DOUBLE PLAY"
+    # Three cash wedges that fell through to "prize" and were priced at $500 a letter.
+    # Each priced both ways over census1 (2026-10-07, `check.py wedge-residuals`):
+    # EC / EXPEDITION CRUISE close only at $1,000 in 13 rounds and only at $500 in 0 (the
+    # published rule: National Geographic Expeditions wedges on purple $500 spaces, "calling
+    # a consonant earns $1,000 per consonant", S41); DJ only at $1,000 in 4, only at $500
+    # in 0; HOME only at $0 in 6, only at $500 in 0. EXACT names only: a bare substring
+    # would catch prize names that merely contain the word.
+    if w in ("EC", "EXPEDITION CRUISE", "EXPEDITION CRUISE WEDGE", "CRUISE (EC)"):
+        return "EXPEDITION CRUISE"
+    if w == "DJ":
+        return "DJ"
+    if w == "HOME":
+        return "HOME"
     return None            # a prize name, a locator, or a wedge we do not price
 
 
@@ -988,6 +1035,9 @@ _WEDGE_CASH = {
     # $10,000 FLAT for the call, not per letter -- see the three readings in
     # `normalize_wedge`.
     "10K":           (10000, "flat",      None),
+    "EXPEDITION CRUISE": (1000, "per_letter", None),
+    "DJ":            (1000, "per_letter", None),
+    "HOME":          (0,    "flat",       None),
 }
 
 
@@ -1275,6 +1325,10 @@ def _call_money(c, rate=None, season=None, prose=None):
         # (see `_WEDGE_CASH`). Where the value is unsettled or thin we still refuse:
         # counting it as zero would silently understate the total and turn an honest n/a
         # into a false failure, which is the worse error.
+        if normalize_wedge(wedge) == "TOP DOLLAR":
+            td = top_dollar(c.get("_round_no"), season)
+            if td is not None:
+                return td * (n if isinstance(n, int) and n > 0 else 1), True
         amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"),
                              flip=c.get("flip"))
         if ok:
