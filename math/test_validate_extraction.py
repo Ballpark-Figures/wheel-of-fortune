@@ -435,5 +435,12 @@ check_is("a $10K plate at S35 is $10,000 plus the $500 space per letter",
          wedge_cash("$10K PRIZE", 2, 35), (11000, True))
 check_is("...and stays unpriced outside S34-S36", wedge_cash("$10K PRIZE", 2, 40), (None, False))
 
+# A SHOPPING SPREE's published worth folds when the reader recorded none ($6,000 S33-S36).
+_ss = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "wedge": "SS"},
+                 {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "solve", "amount": 6500}]}
+check_is("a S34 spree solve carrying its $6,000 worth closes", _g7({}, _ss, [], season=34), True)
+check_is("...but not at S41, where no worth is wired", _g7({}, _ss, [], season=41), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

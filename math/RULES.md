@@ -2219,3 +2219,9 @@ field, not a better prompt.
   `prize_fill.py` (~0.31M tokens): all 18 came back with no printed worth -- the signal was
   another player's prize, a round total, or a lower bound ("worth over $8K"). Do not re-read
   for these again.
+- **Shopping-spree worth folds by season** (published: $6,000 S33-S34, $7,000 S38; census1:
+  18 figures short by exactly $6,000 in S33-S36, 8 by $7,000 in S37-S40). Tried in G7's fold
+  fallback only when the reader recorded no worth, exact match only. census1 G7 9,500 to
+  9,527. The S34 `$7,500` Sears Secret Santa (3 rounds) is unpublished and stays open.
+- **G4 aliases a team's second name** (`guys`, `boys`, initials, a family name) only from
+  evidence: two or more duds, all missed by one caller. 27 aliases in census1, all read.

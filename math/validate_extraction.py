@@ -2157,6 +2157,19 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _folds.add(_gone)
                 if _won and _kinds & {"solve", "round", None}:
                     _folds.add(_won + _gone)
+            # A SHOPPING SPREE'S WORTH IS PUBLISHED BY SEASON, and recaps fold it without
+            # printing it: $6,000 in S33-S34 (wheeloffortunehistory season timelines, "a
+            # $6,000 ... shopping spree") and $7,000 in S38 ("the Prize was a $7,000 shopping
+            # spree"). census1 agrees exactly: 18 failing figures short by $6,000 in S33-S36,
+            # 8 short by $7,000 in S37-S40. Tried only when the reader recorded no worth for
+            # the spree, and only as an exact match, like every fold here. (2026-10-07)
+            if not _won and not _gone and season:
+                _spree = any(str(c.get("player") or "") == str(who)
+                             and re.search(r"\bSS\b|SPREE", (c.get("wedge") or "").upper())
+                             for c in extracted.get("calls") or [])
+                _sw = 6000 if 33 <= season <= 36 else 7000 if 37 <= season <= 40 else None
+                if _spree and _sw:
+                    _folds.add(_sw)
             _hit = next((w for w in sorted(_folds) if got + w == amount), None)
             if _hit is not None:
                 notes.append("G7 note: %s's figure carries $%d of prize worth (from the "
