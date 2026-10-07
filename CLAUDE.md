@@ -547,6 +547,18 @@ of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episo
   — `said` also introduces right answers). Prize-wedge S29 boundary KEPT on measurement
   (`check.py prize-boundary`: 11 vs 2) though the published date is S30; bare `$10K` is flat
   through S26; Free Play vowel stays free.
+- **NEWEST-FIRST BLOCK, started 2026-10-06 (the user's call; NOT random — figures about the
+  whole show still come from the 1,000-episode sample).** `export_for_extraction.py
+  --plan-recent <run>` writes every unread episode, newest air date first, as
+  `tasks/recent_armA_<K>.txt` (10 each) and RE-PLANS from what is read, so always run it
+  just before dispatching. Batch 1 = shards `n101`–`n130`, 300 episodes, S42–S44 (back to
+  2024-10-10), ~290K tokens per shard; gates G1 99.8% of 1,165 rounds, G4 99.3% of 1,496
+  calls, G7 90.4% of 1,073 rounds with a figure. **1,299 episodes read in all; 5,065 unread.**
+  Name the next batch `n2NN`. A session runs at most 20 subagents at once.
+  - Rules the batch surfaced, unadjudicated: the S42–S43 EC expedition wedge closes at
+    $1,000/letter (5 exact); a letter on an MDW landing pays $0 (~10 closes); the S43 Year of
+    Fun wedge (a recap calls it a $1K plate on a $500 space, but one close needs $7,000 for 4
+    letters); the S42 Bragging Rights Round 1 Jackpot ($0 start, +$500 per spin).
 - **Re-running `--plan-sample` REWRITES the shard files**, renumbering what is still unread from
   `_1`. A dispatch that names an old shard number then finds no file — it cost one empty agent. Validated at
 160: six letter gates between 97% and 99.8% over 1,223 rounds, money reconciling on 89.4%
