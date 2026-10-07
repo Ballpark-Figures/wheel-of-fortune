@@ -422,7 +422,8 @@ def mark_express_runs(er):
     Idempotent: safe when a round is walked more than once.
     """
     aboard = None
-    for c in er.get("calls") or []:
+    calls = er.get("calls") or []
+    for i, c in enumerate(calls):
         w = (c.get("wedge") or "").strip()
         if w:
             aboard = c.get("player") if normalize_wedge(w) == "EXPRESS" else None
@@ -430,8 +431,17 @@ def mark_express_runs(er):
         if aboard is None or c.get("spun") is not False or c.get("player") != aboard:
             aboard = None
             continue
-        if c.get("outcome") in HIT_LIKE and str(c.get("letter") or "").upper() not in "AEIOU":
+        vowel = str(c.get("letter") or "").upper() in "AEIOU"
+        if c.get("outcome") in HIT_LIKE and not vowel:
             c["_express_run"] = True
+        # THE VOWEL THAT CRASHES THE EXPRESS IS NOT CHARGED against the money it destroys.
+        # The recap's "lost $X" is the bank BEFORE that vowel: priced both ways over census1
+        # (2026-10-07), 12 vowel-crash rounds close only with it free and 2 only with it
+        # charged. The bankrupt zeroes the player either way, so this moves no end balance.
+        nxt = calls[i + 1] if i + 1 < len(calls) else {}
+        if (c.get("outcome") == "miss" and vowel and nxt.get("outcome") == "bankrupt"
+                and nxt.get("player") in (None, aboard)):
+            c["_express_crash"] = True
 
 
 def walk_rounds(task, result):
@@ -1227,6 +1237,8 @@ def _call_money(c, rate=None, season=None, prose=None):
         if L in "AEIOU" and not c.get("value"):
             return (0 if free_vowel else -250), True
         return 0, True
+    if out == "miss" and c.get("_express_crash"):
+        return 0, True                       # see `mark_express_runs`
     if out == "miss":
         L = str(c.get("letter") or "").upper()
         if L in "AEIOU" and not c.get("value"):
@@ -1944,6 +1956,43 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                          "$%d), and the stated $%d matches" % (floor, got, amount))
             _rec("house minimum explains it", got)
             continue
+        if got != amount and not continues_fragment:
+            # A BANKRUPT SPLITS A PLAYER'S ROUND, and the figures describe the pieces.
+            #
+            # `got` sums ALL of the player's calls, but a `lost` figure is only the money
+            # the bankrupt destroyed and a `solve` only what was earned after it. So a
+            # player who bankrupts and plays on can never close against the whole sum:
+            # ep31612 Dan lost $2,750 on the Express, which his calls up to the crash
+            # match exactly, then earned $1,450 more -- and failed by exactly $1,450.
+            # Found reading the 24 unreconciled Express rounds (2026-10-07), 10 of which
+            # are this shape; it is not Express-specific.
+            #
+            # A RESCUE ONLY: it runs after the whole-round comparison fails and can turn a
+            # failure into a close, never the reverse. A `lost` figure must equal some
+            # stretch ending at one of THIS player's bankrupts (with several, the recap
+            # rarely says which it quotes); a `solve` must equal the stretch after the
+            # last one. Stretches with no figure stay unchecked.
+            _segs, _cur = [], 0
+            for c in extracted.get("calls") or []:
+                if not c.get("player") or str(c["player"]) != str(who):
+                    continue
+                if c.get("outcome") == "bankrupt":
+                    _segs.append(_cur)
+                    _cur = 0
+                    continue
+                _cur += _call_money(c, rate, season, rnd.get("prose"))[0]
+            if _segs:
+                _lost = [e["amount"] for e in entries if e.get("kind") == "lost"]
+                _solve = amount - sum(_lost)
+                _ok = (all(x in _segs for x in _lost)
+                       and (not any(e.get("kind") == "solve" for e in entries)
+                            or _solve == _cur))
+                if _ok:
+                    notes.append("G7 note: %s's figures close once the round is split at "
+                                 "their bankrupt(s): stretches %s, then %d"
+                                 % (who, _segs, _cur))
+                    _rec("closes, split at a bankrupt", got)
+                    continue
         if got != amount:
             # A SPEED-UP CONTINUING A FRAGMENT states a figure covering BOTH rounds. The
             # final spin was called mid-puzzle, so the wheel half sits in the previous

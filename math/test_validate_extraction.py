@@ -362,5 +362,33 @@ check_is("a spun call by another player is not in the run",
 check_is("a spun:false call with no landing before it is not priced",
          _call_money(_xc[5], season=41), (0, False))
 
+_xb = {"calls": [
+    {"player": "A", "letter": "T", "outcome": "hit", "count": 1, "wedge": "EXPRESS"},
+    {"player": "A", "letter": "O", "outcome": "miss", "count": 0, "spun": False},
+    {"player": "A", "letter": None, "outcome": "bankrupt", "count": 0},
+    {"player": "B", "letter": "O", "outcome": "miss", "count": 0}]}
+mark_express_runs(_xb)
+check_is("the vowel that crashes the Express is not charged",
+         _call_money(_xb["calls"][1], season=41), (0, True))
+check_is("an ordinary vowel miss still costs $250",
+         _call_money(_xb["calls"][3], season=41), (-250, True))
+
+# A BANKRUPT SPLITS THE ROUND: a `lost` figure is the stretch ending at the bankrupt, a
+# `solve` the stretch after it. ep31612's shape: lost $2,750, then $1,450 more earned.
+_bk = [money(letter="S", value=1000, value_form="leading"),
+       money(letter="T", value=1750, value_form="leading"),
+       {"player": "A", "outcome": "bankrupt", "letter": None},
+       money(letter="L", value=1450, value_form="leading")]
+check_is("a lost figure closes against the stretch before the bankrupt",
+         g7(_bk, [{"player": "A", "kind": "lost", "amount": 2750}])[0], True)
+check_is("lost + solve close against their own stretches",
+         g7(_bk, [{"player": "A", "kind": "lost", "amount": 2750},
+                  {"player": "A", "kind": "solve", "amount": 1450}])[0], True)
+check_is("...and a wrong solve still fails",
+         g7(_bk, [{"player": "A", "kind": "lost", "amount": 2750},
+                  {"player": "A", "kind": "solve", "amount": 1500}])[0], False)
+check_is("...and a lost figure matching no stretch still fails",
+         g7(_bk, [{"player": "A", "kind": "lost", "amount": 2000}])[0], False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
