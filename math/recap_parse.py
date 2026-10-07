@@ -708,7 +708,10 @@ _LEDGER_PAIR = re.compile(r"((?:\b[A-Z]\b[ \t]*,[ \t]*)*\b[A-Z]\b)[ \t]*\(([^)]+
 # The parenthesis is not always a bare name. `both by M & H`, `all by Jasmin`, `Hollie
 # before S-U`, `Annie in S-U` all appear, and the qualifier wrecks `first_name` -- which is
 # how a dud came to be attributed to a player called `h`.
-_LEDGER_WHO = re.compile(r"^(?:both|all|each)?[ \t]*(?:by[ \t]+)?(.*?)"
+# The qualifier words need a WORD BOUNDARY: without one, `all` ate the start of `Allison`
+# (leaving `ison`), `Allens` (`ens`) and `Bothwell` (`well`) -- 10 census1 G4 failures
+# blamed on players who do not exist. Found 2026-10-07.
+_LEDGER_WHO = re.compile(r"^(?:(?:both|all|each)\b[ \t]*)?(?:by\b[ \t]+)?(.*?)"
                          r"(?:[ \t]+(?:before|after|in|during|on)\b.*)?$", re.I)
 
 

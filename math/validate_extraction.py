@@ -40,6 +40,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import recap_parse as rp  # noqa: E402
@@ -55,11 +56,21 @@ HIT_LIKE = {"hit", "buy_vowel_hit"}
 
 def first_name(n):
     """Compare players by first name; recaps vary between forms."""
-    n = (n or "").strip().lower()
-    if not n:
+    # Accents FOLD rather than vanish: stripping non-ASCII turned `André` into `andr`.
+    n = unicodedata.normalize("NFKD", (n or "").strip().lower())
+    n = "".join(ch for ch in n if not unicodedata.combining(ch))
+    # `B & B` and `B&B` are one team label; split on spaces they were `b` and `bb`.
+    n = re.sub(r"\s*&\s*", "&", n)
+    # A penalty-box cell can carry a qualifier or an article before the name: `both by
+    # doreen`, `all by jerry`, `the girls`, `the hesses`. Only `both` was handled, so
+    # `all by Jerry` was a player called `all` and every `the <team>` one called `the` --
+    # 14 census1 G4 failures. Drop those words, then take the first that remains.
+    words = [w for w in n.split() if w]
+    while len(words) > 1 and words[0] in ("both", "all", "each", "by", "the"):
+        words = words[1:]
+    if not words:
         return ""
-    # a penalty-box cell can read "both by doreen" -- take the last word then
-    return re.sub(r"[^a-z]", "", n.split()[-1] if n.startswith("both") else n.split()[0])
+    return re.sub(r"[^a-z]", "", words[0])
 
 
 # Letters that spell the SAME sound, so swapping one for the other is a spelling of one
