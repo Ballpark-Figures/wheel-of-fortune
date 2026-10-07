@@ -472,5 +472,16 @@ _by = {"calls": [{"player": "A", "letter": "Y", "outcome": "hit", "count": 3, "n
 mark_bank_multipliers(_by, 32)
 check_is("...and with no money before it, stays unpriced", _call_money(_by["calls"][0], season=32), (0, False))
 
+# G8: the solver may bank a won prize's worth, or be lifted to the house minimum.
+from validate_extraction import _g8
+_g8r = {"calls": [{"player": "Ann", "letter": "S", "outcome": "hit", "count": 1, "value": 1250,
+                   "value_form": "leading"}, {"player": "Ann", "outcome": "solve", "letter": None}],
+        "prizes": [{"player": "Ann", "state": "won", "figure": 6000}]}
+_b = [{"player": "Ann", "cash": 1000}, {"player": "Bo", "cash": 500}]
+check_is("G8: a won trip folded into the standings closes",
+         _g8(_b, [{"player": "Ann", "cash": 8250}, {"player": "Bo", "cash": 500}], _g8r, [], season=35), True)
+check_is("G8: ...but a gain matching nothing still fails",
+         _g8(_b, [{"player": "Ann", "cash": 8000}, {"player": "Bo", "cash": 500}], _g8r, [], season=35), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

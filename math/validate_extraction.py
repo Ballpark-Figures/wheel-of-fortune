@@ -2761,6 +2761,24 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
         checked += 1
         delta = now - before[who]
         want = money.get(who, 0) if who == who_solved else 0
+        if delta != want and who == who_solved:
+            # THE SOLVER CAN BANK MORE THAN THE CALLS, in two documented ways, and G7 already
+            # accepts both: a prize won on the solve is folded into the standings cash (from
+            # S22, RULES.md), and a short solve is lifted to the house minimum. Tried only
+            # after the plain comparison fails, exact match only -- census1 batch n10 failed
+            # G8 mostly on Prize Puzzle trips (`banked +7,250, the calls say +1,250`).
+            figs = [int(_num(pz.get("figure"))) for pz in (extracted.get("prizes") or [])
+                    if isinstance(pz, dict) and pz.get("state") == "won"
+                    and first_name(str(pz.get("player") or "")) == who and _num(pz.get("figure"))][:4]
+            alts = {sum(f for i, f in enumerate(figs) if m >> i & 1) for m in range(1, 1 << len(figs))}
+            if extracted.get("prizes") and not figs and any(
+                    isinstance(pz, dict) and pz.get("state") == "won"
+                    and first_name(str(pz.get("player") or "")) == who
+                    for pz in extracted.get("prizes")):
+                alts |= set(extracted.get("_week_worths") or ())
+            fl = house_floor(season, None)
+            if delta in {want + a for a in alts} or (fl and want < fl and delta in (fl, 2 * fl)):
+                continue
         if delta != want:
             ok = False
             notes.append("G8 %s banked %+d but the calls say %+d" % (who, delta, want))

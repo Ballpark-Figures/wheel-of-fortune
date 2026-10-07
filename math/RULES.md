@@ -2237,3 +2237,11 @@ field, not a better prompt.
   worth (not a multiple of $1,000) that a reader recorded in another episode of the same
   Mon-Fri week. Measured: 23 of 183 such figures match vs 1 of 183 no-prize controls; round
   worths matched the control 3 times and are excluded. census1 G7 10,310 to 10,333.
+- **G8 gives the solver the same two allowances as G7** (2026-10-07): a won prize's worth
+  folded into the standings (any combination of the reader's recorded worths, or a specific
+  same-week worth), and a lift to the house minimum (or the team minimum) when the calls fall
+  short. On failure only, exact match only. census1 G8 2,593 to 2,687 of 2,766.
+- **`xN up` is the player's round money multiplied by N** (5 rounds only that way, 0 at $500
+  a letter). Priced from the reader's `bank_multiplier`, or its note for older rounds.
+- **Splitter:** a colonless all-caps category after a normally cased heading is a heading
+  (`Speed-Up SONG TITLE`); all-caps lines such as `SPEED-UP MODE` are not.
