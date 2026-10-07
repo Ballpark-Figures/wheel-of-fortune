@@ -2227,6 +2227,13 @@ def round_money(extracted, season=None, prose=None):
         if not ok:
             return None
         if c.get("player"):
+            # A BANKRUPT ZEROES THE PLAYER'S ROUND MONEY, so what they bank at the solve is
+            # only what they earned after their last one. Summing straight through made G8
+            # expect a bankrupt-then-solve player to bank money the wheel took (census1
+            # shard n918, ep340, 2026-10-07). G8 is this function's only caller.
+            if c.get("outcome") == "bankrupt":
+                out[first_name(str(c["player"]))] = 0
+                continue
             out[first_name(str(c["player"]))] += amt
     return out
 

@@ -2225,3 +2225,10 @@ field, not a better prompt.
   9,527. The S34 `$7,500` Sears Secret Santa (3 rounds) is unpublished and stays open.
 - **G4 aliases a team's second name** (`guys`, `boys`, initials, a family name) only from
   evidence: two or more duds, all missed by one caller. 27 aliases in census1, all read.
+- **½ CAR plate: no change needed** (2026-10-07). It is priced at $500 a letter by the prize
+  fallback from S29 and closes 508 of 563 census1 player figures; the failures are the CAR's
+  own worth (~$14,690-$15,000) folded in when a player completes the car, not a letter value.
+- **G7 also accepts two minority notations on failure, exact match only:** a gift tag's
+  $1,000 left out of the figure (71 figures) and a charged Express crash vowel (2).
+- **G8 counts only what a player earned after their last bankrupt** (`round_money` resets at
+  a bankrupt): 18 rounds fixed, none newly failing.
