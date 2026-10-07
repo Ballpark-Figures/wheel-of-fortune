@@ -474,7 +474,39 @@ def top_dollar(round_no, season):
     return 2500 if round_no == 1 else 3500 if round_no <= 3 else 5000
 
 
-def walk_rounds(task, result):
+_ROUND_PROSE = {}   # {structure path: {episode id: {round label: body}}}
+_STRUCTURE_DEFAULT = (pathlib.Path(__file__).resolve().parent / "data" / "local"
+                      / "andynwof" / "structure.ndjson")
+
+
+def round_prose(eid, label, structure=None):
+    """The splitter's body for one round, from structure.ndjson, or None.
+
+    A WHOLE-EPISODE task carries no per-round `prose` (all 49,032 census1 task rounds are
+    empty), so every prose-keyed rule -- the house minimum, the Jackpot pot, a `cash &` fold,
+    a Mystery Wedge flip -- read "" there. The validator's main loop backfilled it from the
+    structure, but `walk_rounds`' other callers (`build_calls`, `check.py money-gaps`,
+    `wedge-residuals`) did not, so the same round was priced two ways. Found 2026-10-07.
+    Now the backfill lives HERE, in the one walk every caller shares.
+    """
+    path = str(structure or _STRUCTURE_DEFAULT)
+    if path not in _ROUND_PROSE:
+        m = {}
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for line in fh:
+                    d = json.loads(line)
+                    per = m.setdefault(str(d["id"]), {})
+                    for r in d.get("rounds") or []:
+                        if r.get("body"):
+                            per.setdefault(r["label"], r["body"])
+        except OSError:
+            pass
+        _ROUND_PROSE[path] = m
+    return _ROUND_PROSE[path].get(str(eid), {}).get(label)
+
+
+def walk_rounds(task, result, structure=None):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
     ONE place decides what a torn round's seam carries, because two callers need it
@@ -507,6 +539,11 @@ def walk_rounds(task, result):
             if order.index(er["label"]) == order.index(prev_label) + 1:
                 prev_task = by_label.get(prev_label)
         carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
+        # Only ever FILLS a missing value, so a task that carries `prose` is unchanged.
+        if not (rnd.get("prose") or "").strip():
+            _p = round_prose(task.get("episode_id"), rnd.get("label"), structure)
+            if _p:
+                rnd["prose"] = _p
         mark_express_runs(er)
         for c in er.get("calls") or []:
             if rnd["label"] in round_no:
@@ -1111,6 +1148,15 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None, flip=None):
             return None, False
         return (500 if season >= 29 else 0) * (
             count if isinstance(count, int) and count > 0 else 1), True
+    # A NAMED $10K PLATE ($10K PRIZE, $10K TEXAS, $10K SLOTS) is a $10,000 plate on a
+    # $500 space. Priced both ways over census1 (2026-10-07): 7 rounds close only at
+    # $10,000 + $500 a letter and 0 only at a flat $10,000, all S34-S36 -- the seasons it
+    # is wired for. Elsewhere the space beneath it is not measured, so it stays unpriced.
+    if key == "10K PLATE":
+        if season is not None and 34 <= season <= 36:
+            n = count if isinstance(count, int) and count > 0 else 1
+            return 10000 + 500 * n, True
+        return None, False
     if key not in _WEDGE_CASH:
         return None, False
     if key == "MYSTERY" and flip:
@@ -1206,8 +1252,6 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None, flip=None):
     if key == "GIFT TAG" and season is not None and season < 30:
         return 1000, True
 
-    if key == "10K PLATE":
-        return None, False
     if key == "FREE SPIN" and season is not None and season >= 25:
         return None, False
     entry = _WEDGE_CASH[key]
@@ -1246,8 +1290,14 @@ def _call_money(c, rate=None, season=None, prose=None):
     # A DERIVED value prices the call, but only once `_g7` has RECOMPUTED it -- see the
     # check there. It is kept separate from `value` so that nothing can mistake a solved
     # term for a transcribed figure, which is the whole point of RULE 2.
+    # `sl_bonus` means "the Same Letter bonus is NOT inside this call's figure" (spec), so
+    # it is added on EVERY pricing path. It used to be read only on the stated-value path,
+    # so a bonus on a derived, wedge-priced, Top Dollar or Express-run call was dropped and
+    # the round failed by exactly $1,000 -- reported by three census1 shards in batch n7
+    # (2026-10-07). A reader who folded the bonus into the figure writes `sl_bonus: 0`.
+    _slb = _num(c.get("sl_bonus")) or 0
     if c.get("value_derived") and _num(c.get("value_derived")) is not None:
-        return _num(c["value_derived"]), True
+        return _num(c["value_derived"]) + _slb, True
     # `solve` belongs here: solving banks the money the LETTER CALLS already earned and
     # adds nothing itself. Leaving it out made every round unreconcilable, since every
     # round has one and a solve carries no value -- G7 reported n/a on all 139 rounds
@@ -1317,7 +1367,7 @@ def _call_money(c, rate=None, season=None, prose=None):
     if v is None and c.get("_express_run"):
         # An Express RUN consonant: $1,000 per occurrence (RULES.md, EXPRESS [SPEC]). See
         # `mark_express_runs` for why the wedge is not on the call itself.
-        return 1000 * (n if isinstance(n, int) and n > 0 else 1), True
+        return 1000 * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
     if v is None:
         # A hit with no figure earned SOMETHING the recap did not write -- a prize,
         # gift tag, Jackpot, Wild Card or Top Dollar. Where RULES.md SETTLES the wedge's
@@ -1328,11 +1378,11 @@ def _call_money(c, rate=None, season=None, prose=None):
         if normalize_wedge(wedge) == "TOP DOLLAR":
             td = top_dollar(c.get("_round_no"), season)
             if td is not None:
-                return td * (n if isinstance(n, int) and n > 0 else 1), True
+                return td * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
         amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"),
                              flip=c.get("flip"))
         if ok:
-            return amt, True
+            return amt + _slb, True
         return 0, False
     # THE SAME LETTER BONUS IS MONEY THE CALL EARNED BEYOND ITS LETTERS, and only the
     # AGENT can say whether the transcribed figure already contains it -- there are three
@@ -1996,16 +2046,32 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
         # A `floor_topup` is only honoured when it RECONCILES: calls + top-up must equal
         # the floor. That makes the field self-checking -- a mistaken figure fails the round
         # instead of excusing it.
-        if (_topup is not None and floor is not None and got is not None
-                and got + _topup != floor):
+        #
+        # THE TOP-UP IS THE SOLVER'S, AND IT TOPS UP WHAT THEY HELD AT THE SOLVE: their
+        # calls since their last bankrupt, not every call in the round. Checking it against
+        # every player with a figure refused it whenever a NON-solver came first, and
+        # checking it against the whole sum refused it whenever the solver had bankrupted
+        # and come back -- both reported by census1 shard n703 (2026-10-07).
+        _post = 0
+        for _c in extracted.get("calls") or []:
+            if not _c.get("player") or str(_c["player"]) != str(who):
+                continue
+            if _c.get("outcome") == "bankrupt":
+                _post = 0
+                continue
+            _post += _call_money(_c, rate, season, rnd.get("prose"))[0]
+        _solver = any(e.get("kind") == "solve" for e in entries)
+        if (_solver and _topup is not None and floor is not None and got is not None
+                and _post + _topup != floor):
             notes.append("G7 %s: floor_topup %s does not reconcile -- calls $%d plus the "
                          "top-up is not the $%d floor, so the field is refused"
-                         % (who, _topup, got, floor))
+                         % (who, _topup, _post, floor))
             _topup = None
             floor = house_floor(season, rnd.get("prose"), team=team) if hm and not str(hm).startswith("floor_topup") else None
-        if (floor is not None and got != amount
-                and any(e.get("kind") == "solve" for e in entries)
-                and amount == max(got, floor)):
+        if (floor is not None and got != amount and _solver
+                and (amount == max(got, floor)
+                     or (set(e.get("kind") for e in entries) == {"solve"}
+                         and amount == max(_post, floor)))):
             notes.append("G7 note: solve lifted to the $%d house minimum (calls earned "
                          "$%d), and the stated $%d matches" % (floor, got, amount))
             _rec("house minimum explains it", got)
@@ -2040,7 +2106,8 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _solve = amount - sum(_lost)
                 _ok = (all(x in _segs for x in _lost)
                        and (not any(e.get("kind") == "solve" for e in entries)
-                            or _solve == _cur))
+                            or _solve == _cur
+                            or (floor is not None and _solve == max(_cur, floor))))
                 if _ok:
                     notes.append("G7 note: %s's figures close once the round is split at "
                                  "their bankrupt(s): stretches %s, then %d"
@@ -2787,15 +2854,9 @@ def main():
         _team_ep = team_by_episode.get(str(eid))
         if _team_ep is None:
             _team_ep = rp.is_team_episode(task.get("rounds"))
-        _prose_here = prose_by_round.get(str(eid)) or {}
-        for rnd, er, carried in walk_rounds(task, r):
-            # Supply the round's own body where the task file carries none (a
-            # whole-episode run). Only ever FILLS a missing value, so a run whose tasks
-            # already hold `prose` is byte-identical.
-            if rnd is not None and not (rnd.get("prose") or "").strip():
-                _p = _prose_here.get(rnd.get("label"))
-                if _p:
-                    rnd["prose"] = _p
+        # `walk_rounds` supplies each round's body where the task carries none (a
+        # whole-episode run) -- see `round_prose`.
+        for rnd, er, carried in walk_rounds(task, r, structure=args.structure):
             if rnd:
                 seen_labels.add(rnd.get("label"))
             if rnd.get("_recovered"):

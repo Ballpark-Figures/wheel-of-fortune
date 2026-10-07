@@ -423,5 +423,17 @@ check_is("a bankrupted prize does not fold into a SOLVE figure",
          g7(_pz, [{"player": "A", "kind": "solve", "amount": 9500}],
             prizes=[{"player": "A", "figure": 8000, "state": "bankrupted"}])[0], False)
 
+# A SAME LETTER BONUS on a wedge-priced call is added (it used to be dropped).
+check_is("sl_bonus is added to an Express-run consonant",
+         _call_money({"player": "A", "letter": "S", "outcome": "hit", "count": 1,
+                      "_express_run": True, "sl_bonus": 1000}, season=40), (2000, True))
+check_is("sl_bonus is added to a derived value",
+         _call_money({"player": "A", "letter": "S", "outcome": "hit", "count": 1,
+                      "value_derived": 700, "sl_bonus": 1000}, season=40), (1700, True))
+
+check_is("a $10K plate at S35 is $10,000 plus the $500 space per letter",
+         wedge_cash("$10K PRIZE", 2, 35), (11000, True))
+check_is("...and stays unpriced outside S34-S36", wedge_cash("$10K PRIZE", 2, 40), (None, False))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
