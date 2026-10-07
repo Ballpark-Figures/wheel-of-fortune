@@ -2212,3 +2212,10 @@ field, not a better prompt.
   worths are printed in the recap, so the match is not circular.
 - **Still open:** YEAR OF FUN (S43, 13 rounds, does not separate), DOUBLE PLAY (S13, needs the
   spin it doubled), and the pre-S30 gift tag, whose $1,000 is in 150 figures and left out of 18.
+- **A prize recorded with no worth is a SOURCE limit, not a reading gap (measured 2026-10-07).**
+  Of 174 failing census1 figures whose player holds a prize with no `figure`, 135 sit in
+  rounds whose text has neither a worth nor the gap amount. The 18 with the strongest
+  signal (positive gap, and "worth" or the gap amount in the round text) were re-read by
+  `prize_fill.py` (~0.31M tokens): all 18 came back with no printed worth -- the signal was
+  another player's prize, a round total, or a lower bound ("worth over $8K"). Do not re-read
+  for these again.
