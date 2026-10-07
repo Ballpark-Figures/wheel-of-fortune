@@ -2194,3 +2194,21 @@ words in any order, adding/subtracting/repeating nothing — including "and".
 SET.** That is why `known_answer` is null for them and why the membership checks
 cannot run. Pilot agents correctly refused to guess. Fixing this needs a word-set
 field, not a better prompt.
+
+## WIRED 2026-10-07 from census1 measurements (`check.py wedge-residuals`, `money-gaps`)
+
+- **Top Dollar = $2,500 R1, $3,500 R2-3, $5,000 R4+, from S18** (published, Season 18
+  timeline; matches the 15-round derivation above). Round number = the label's stated number,
+  else the round's position among wheel/speed-up rounds (they agree on 99.5% of 17,575
+  labelled rounds). Pre-S18 Top Dollar stays unpriced.
+- **EC / EXPEDITION CRUISE $1,000 per consonant** (published S41; 13 close only at $1,000, 0
+  only at $500). **DJ $1,000** (4 vs 0). **HOME $0** (6 vs 0). Exact names only.
+- **The Express crash vowel is free** against the lost figure (12 vs 2).
+- **G7 retries a failing figure two ways, exact match only:** split at the player's
+  bankrupts (a `lost` figure = a stretch ending at one of them, a `solve` = the stretch after
+  the last), and with the player's PRIZE WORTH folded in (a won prize into a solve/round
+  figure, a bankrupted one into a lost figure). The fold is recapper notation: 1,673 figures
+  with a won prize close as cash only, 280 close only with the worth, and 277 of those 280
+  worths are printed in the recap, so the match is not circular.
+- **Still open:** YEAR OF FUN (S43, 13 rounds, does not separate), DOUBLE PLAY (S13, needs the
+  spin it doubled), and the pre-S30 gift tag, whose $1,000 is in 150 figures and left out of 18.

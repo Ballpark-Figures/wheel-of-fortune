@@ -407,5 +407,21 @@ check_is("EC is $1,000 a letter", _call_money({"player": "A", "letter": "S", "ou
 check_is("HOME pays nothing per letter", _call_money({"player": "A", "letter": "S",
          "outcome": "hit", "count": 2, "wedge": "HOME"}, season=40), (0, True))
 
+# A FIGURE MAY CARRY A PRIZE'S WORTH, per the reader's `prizes`.
+_pz = [money(letter="S", value=1500, value_form="leading"),
+       {"player": "A", "outcome": "solve", "letter": None}]
+check_is("a solve figure carrying a won prize's worth closes",
+         g7(_pz, [{"player": "A", "kind": "solve", "amount": 9500}],
+            prizes=[{"player": "A", "figure": 8000, "state": "won"}])[0], True)
+check_is("...but not with a prize someone ELSE won",
+         g7(_pz, [{"player": "A", "kind": "solve", "amount": 9500}],
+            prizes=[{"player": "B", "figure": 8000, "state": "won"}])[0], False)
+check_is("...nor a MISSED prize",
+         g7(_pz, [{"player": "A", "kind": "solve", "amount": 9500}],
+            prizes=[{"player": "A", "figure": 8000, "state": "missed"}])[0], False)
+check_is("a bankrupted prize does not fold into a SOLVE figure",
+         g7(_pz, [{"player": "A", "kind": "solve", "amount": 9500}],
+            prizes=[{"player": "A", "figure": 8000, "state": "bankrupted"}])[0], False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

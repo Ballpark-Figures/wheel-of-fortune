@@ -2047,6 +2047,41 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                                  % (who, _segs, _cur))
                     _rec("closes, split at a bankrupt", got)
                     continue
+            # A FIGURE MAY CARRY THE PLAYER'S PRIZE WORTH, and the reader's `prizes` says which.
+            #
+            # Most round figures are cash only: 1,673 census1 figures whose player WON a
+            # prize with a stated figure close without it. But 280 fail by EXACTLY the
+            # worth of a prize the reader recorded for that player -- 177 won (against
+            # solve figures), 101 bankrupted away (against `lost` figures: RULES.md's
+            # "`lost $7,300 cash & SS` = $300 + a $7,000 certificate"). And 277 of those
+            # 280 worths are PRINTED in the recap text, so the match is not circular: the
+            # reader transcribed the worth, it did not back it out of the gap. Measured
+            # 2026-10-07. The fold is the recapper's notation, varying round to round, which
+            # is why this is a second reading tried on failure and never applied blind.
+            #
+            # A won prize can sit in a solve or round figure; a bankrupted one only in a
+            # `lost` figure. Exact equality only.
+            _won = sum(_num(p.get("figure")) or 0 for p in (extracted.get("prizes") or [])
+                       if isinstance(p, dict) and str(p.get("player") or "") == str(who)
+                       and p.get("state") == "won")
+            _gone = sum(_num(p.get("figure")) or 0 for p in (extracted.get("prizes") or [])
+                        if isinstance(p, dict) and str(p.get("player") or "") == str(who)
+                        and p.get("state") == "bankrupted")
+            _kinds = {e.get("kind") for e in entries}
+            _folds = set()
+            if _won and _kinds & {"solve", "round", None}:
+                _folds.add(_won)
+            if _gone and "lost" in _kinds:
+                _folds.add(_gone)
+                if _won and _kinds & {"solve", "round", None}:
+                    _folds.add(_won + _gone)
+            _hit = next((w for w in sorted(_folds) if got + w == amount), None)
+            if _hit is not None:
+                notes.append("G7 note: %s's figure carries $%d of prize worth (from the "
+                             "reader's `prizes`); calls $%d + $%d = the stated $%d"
+                             % (who, _hit, got, _hit, amount))
+                _rec("closes, prize worth folded into the figure", got)
+                continue
         if got != amount:
             # A SPEED-UP CONTINUING A FRAGMENT states a figure covering BOTH rounds. The
             # final spin was called mid-puzzle, so the wheel half sits in the previous
