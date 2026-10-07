@@ -553,7 +553,7 @@ of 3,717 calls, G7 89.5% of 2,542 rounds with a stated figure). Arm B (397 episo
   `tasks/recent_armA_<K>.txt` (10 each) and RE-PLANS from what is read, so always run it
   just before dispatching. Batch 1 = shards `n101`–`n130`, 300 episodes, S42–S44 (back to
   2024-10-10), ~290K tokens per shard; gates G1 99.8% of 1,165 rounds, G4 99.3% of 1,496
-  calls, G7 90.4% of 1,073 rounds with a figure. **Batch 2 (2026-10-07) = `n201`–`n220`, 200 episodes back to 2023-04-19 (S40-S41); G1 99.6% of 784 rounds, G4 99.1% of 964 calls. 1,499 episodes read in all; 4,865 unread.** Next batch: `n3NN`.
+  calls, G7 90.4% of 1,073 rounds with a figure. **Batch 2 (2026-10-07) = `n201`–`n220`, 200 episodes back to 2023-04-19 (S40-S41); G1 99.6% of 784 rounds, G4 99.1% of 964 calls. 1,499 episodes read in all; 4,865 unread.** Batch 3 (2026-10-07) = `n301`-`n320` via `--dispatch`, 200 episodes back to 2022-02-15 (S39-S40); G1 99.9% of 756 rounds, G4 99.3% of 986 calls. **1,699 read in all.** Next batch: `--dispatch <run> n4 20`.
   Name the next batch `n2NN`. A session runs at most 20 subagents at once.
   - Rules the batch surfaced, unadjudicated: the S42–S43 EC expedition wedge closes at
     $1,000/letter (5 exact); a letter on an MDW landing pays $0 (~10 closes); the S43 Year of
