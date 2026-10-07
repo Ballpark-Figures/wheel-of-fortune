@@ -303,6 +303,42 @@ def sample_plan(files, rows, resumes, read, excluded, sample, double, per):
     return todo, arm_b
 
 
+def write_recent_plan(run, per=10):
+    """--plan-recent: every UNREAD episode of a run, NEWEST AIR DATE FIRST, in shards of
+    `per`, written as `recent_armA_<N>.txt`. Re-running it re-plans from what is read now,
+    so an interrupted shard's leftovers simply reappear.
+
+    NOT A RANDOM SAMPLE: a figure about the whole show still comes from the shuffle-prefix
+    sample (`--plan-sample`); this block only adds coverage, newest seasons first.
+    Episodes with no air date go LAST, ordered by id, since date order cannot place them.
+    """
+    from load import NON_BROADCAST, FAN_GAMES
+    run = pathlib.Path(run)
+    tasks = run / "tasks"
+    files = json.loads((tasks / "manifest.json").read_text())["files"]
+    read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
+            for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    todo = []
+    for f in files:
+        if f in read or f in excluded:
+            continue
+        t = json.loads((tasks / f).read_text())
+        todo.append((t.get("air_date") or "", f))
+    dated = sorted((x for x in todo if x[0]), reverse=True)
+    undated = sorted((x for x in todo if not x[0]), key=lambda x: int(re.sub(r"\D", "", x[1])))
+    order = [f for _, f in dated + undated]
+    for old in tasks.glob("recent_armA_*.txt"):
+        old.unlink()
+    for k in range(0, len(order), per):
+        (tasks / ("recent_armA_%d.txt" % (k // per + 1))).write_text("\n".join(order[k:k + per]) + "\n")
+    print("recent plan over %s: %d unread episodes (%d read, %d non-broadcast skipped), "
+          "%d shard(s) of <=%d, newest first: %s to %s; %d with no air date last"
+          % (run.name, len(order), len(read), len(excluded & set(files)),
+             (len(order) + per - 1) // per, per,
+             dated[0][0] if dated else "-", dated[-1][0] if dated else "-", len(undated)))
+
+
 def write_sample_plan(run, sample, double):
     """--plan-sample: write the shard lists for `sample_plan` beside an existing run."""
     from load import NON_BROADCAST, FAN_GAMES
@@ -351,6 +387,9 @@ def main():
                          "--sample shuffle positions, --double of them read twice. Writes "
                          "sample<N>_armA_K.txt (what is still unread) and sample<N>_armB_K.txt "
                          "into RUN_DIR/tasks. Episodes already read count toward the sample.")
+    ap.add_argument("--plan-recent", metavar="RUN_DIR", default=None,
+                    help="export NOTHING: every unread episode of RUN_DIR, newest air date "
+                         "first, as RUN_DIR/tasks/recent_armA_K.txt shards of 10. NOT random.")
     ap.add_argument("--sample", type=int, default=1000)
     ap.add_argument("--double", type=int, default=400)
     ap.add_argument("--require-penalty-box", action="store_true",
@@ -422,6 +461,8 @@ def main():
                          "REPRODUCIBILITY').")
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
+    if args.plan_recent:
+        return write_recent_plan(args.plan_recent)
     if args.plan_sample:
         return write_sample_plan(args.plan_sample, args.sample, args.double)
     if not args.out:
