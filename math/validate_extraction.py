@@ -517,6 +517,58 @@ def round_prose(eid, label, structure=None):
     return _ROUND_PROSE[path].get(str(eid), {}).get(label)
 
 
+_WEEK_WORTHS = None    # {episode id: frozenset of specific worths from same-week siblings}
+
+
+def same_week_worths(eid):
+    """Prize worths readers recorded in OTHER episodes aired the same Mon-Fri week.
+
+    WHY: a week's prize (a trip, a car) often has its worth printed in one recap and folded
+    into another recap's figure without being printed there -- ep64's $7,901 closes with the
+    $6,051 trip printed only in ep67. Measured over census1 (2026-10-07): of 183 failing
+    figures whose player holds a prize with no worth, 23 have a gap equal to a SPECIFIC
+    same-week worth (not a multiple of $1,000), against 1 of 183 control figures with no
+    prize. ROUND worths ($5,000, $6,000) matched the control 3 times, so they are excluded.
+
+    Only figures a READER recorded are used, so the number is still the LLM's; this joins
+    them across episodes. Built once per process from every extraction run on disk, so
+    every caller of `walk_rounds` sees the same index.
+    """
+    global _WEEK_WORTHS
+    if _WEEK_WORTHS is None:
+        import datetime
+        base = pathlib.Path(__file__).resolve().parent / "data" / "local" / "extraction"
+        dates, figs = {}, collections.defaultdict(set)
+        for res in base.glob("*/results/*_task_*.json"):
+            m = re.search(r"_task_(\d+)\.json$", res.name)
+            if not m:
+                continue
+            ep = m.group(1)
+            if ep not in dates:
+                try:
+                    d = json.load(open(res.parent.parent / "tasks" / f"task_{ep}.json")).get("air_date")
+                    t = datetime.date.fromisoformat(d)
+                    dates[ep] = (t - datetime.timedelta(days=t.weekday())).isoformat()
+                except (OSError, ValueError, TypeError):
+                    dates[ep] = None
+            try:
+                r = json.load(open(res))
+            except (OSError, ValueError):
+                continue
+            for rd in r.get("rounds", []):
+                for pz in rd.get("prizes") or []:
+                    f = _num(pz.get("figure")) if isinstance(pz, dict) else None
+                    if f and f % 1000 and pz.get("figure_source") != "same_week":
+                        figs[ep].add(int(f))
+        by_week = collections.defaultdict(set)
+        for ep, wk in dates.items():
+            if wk:
+                by_week[wk].add(ep)
+        _WEEK_WORTHS = {ep: frozenset(f for sib in by_week[wk] if sib != ep for f in figs[sib])
+                        for ep, wk in dates.items() if wk}
+    return _WEEK_WORTHS.get(str(eid), frozenset())
+
+
 def walk_rounds(task, result, structure=None):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -556,6 +608,7 @@ def walk_rounds(task, result, structure=None):
             if _p:
                 rnd["prose"] = _p
         mark_express_runs(er)
+        er["_week_worths"] = same_week_worths(task.get("episode_id"))
         for c in er.get("calls") or []:
             if rnd["label"] in round_no:
                 c["_round_no"] = round_no[rnd["label"]]
@@ -2184,6 +2237,12 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _folds.add(-1000 * _tags)
             if any(c.get("_express_crash") for c in _mine_calls):
                 _folds.add(-250)
+            # A SAME-WEEK WORTH, for a player holding a prize with no worth recorded -- see
+            # `same_week_worths`. Specific worths only; exact match only.
+            _pz_mine = [pz for pz in (extracted.get("prizes") or []) if isinstance(pz, dict)
+                        and str(pz.get("player") or "") == str(who)]
+            if _pz_mine and not any(_num(pz.get("figure")) for pz in _pz_mine):
+                _folds |= set(extracted.get("_week_worths") or ())
             _hit = next((w for w in sorted(_folds) if got + w == amount), None)
             if _hit is not None:
                 notes.append("G7 note: %s's figure differs from the calls by $%d, which a "

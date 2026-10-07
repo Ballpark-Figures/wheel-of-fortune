@@ -2232,3 +2232,8 @@ field, not a better prompt.
   $1,000 left out of the figure (71 figures) and a charged Express crash vowel (2).
 - **G8 counts only what a player earned after their last bankrupt** (`round_money` resets at
   a bankrupt): 18 rounds fixed, none newly failing.
+- **A same-week prize worth may fold into a figure** (2026-10-07). For a player holding a
+  prize with no worth recorded, G7 also tries, on failure and exact match only, a SPECIFIC
+  worth (not a multiple of $1,000) that a reader recorded in another episode of the same
+  Mon-Fri week. Measured: 23 of 183 such figures match vs 1 of 183 no-prize controls; round
+  worths matched the control 3 times and are excluded. census1 G7 10,310 to 10,333.

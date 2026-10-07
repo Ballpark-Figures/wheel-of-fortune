@@ -450,5 +450,15 @@ check_is("a solve figure that leaves the gift tag's $1,000 out closes", _g7({}, 
 _gt["stated_totals"][0]["amount"] = 700
 check_is("...but a figure off by something else still fails", _g7({}, _gt, [], season=40), False)
 
+# A SAME-WEEK worth folds only for a player holding a prize with no worth recorded.
+_sw = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "value": 900,
+                  "value_form": "leading"}, {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "solve", "amount": 6951}],
+       "prizes": [{"player": "A", "state": "won", "figure": None}], "_week_worths": {6051}}
+check_is("a same-week worth closes a figure for a player holding an unpriced prize",
+         _g7({}, _sw, [], season=33), True)
+_sw["prizes"] = []
+check_is("...but not for a player holding no prize", _g7({}, _sw, [], season=33), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
