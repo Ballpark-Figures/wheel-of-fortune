@@ -1924,7 +1924,11 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _agent_worth += _f
         # So subtract only when THIS player's figure is written that way.
         _worths = ["{:,}".format(_agent_worth)] if _agent_worth else \
-            re.findall(r"worth \$([\d,]+)", rnd.get("prose") or "")
+            re.findall(r"worth \$([\d,]+)(?![\d,]*\s*cash\b)", rnd.get("prose") or "")
+        # `worth $N cash & GT` is the ROUND FIGURE described, not a prize's worth: read as
+        # one, it was subtracted from the player's own $N and the calls were checked
+        # against $0 (census1 shard n805, ep12952, 2026-10-07). A worth followed by
+        # `cash` is therefore not a prize worth.
         if len(_worths) == 1:
             _amt_txt = "{:,}".format(int(amount)) if float(amount).is_integer() else None
             if _amt_txt and re.search(r"\$%s[^.\n]{0,12}cash\s*&" % re.escape(_amt_txt),
