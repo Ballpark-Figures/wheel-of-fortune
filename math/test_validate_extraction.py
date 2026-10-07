@@ -442,5 +442,13 @@ _ss = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "w
 check_is("a S34 spree solve carrying its $6,000 worth closes", _g7({}, _ss, [], season=34), True)
 check_is("...but not at S41, where no worth is wired", _g7({}, _ss, [], season=41), False)
 
+# The two minority notations: a gift tag's $1,000 left out of the figure; a charged crash vowel.
+_gt = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "wedge": "GIFT TAG"},
+                 {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "solve", "amount": 500}]}
+check_is("a solve figure that leaves the gift tag's $1,000 out closes", _g7({}, _gt, [], season=40), True)
+_gt["stated_totals"][0]["amount"] = 700
+check_is("...but a figure off by something else still fails", _g7({}, _gt, [], season=40), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

@@ -2170,10 +2170,25 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _sw = 6000 if 33 <= season <= 36 else 7000 if 37 <= season <= 40 else None
                 if _spree and _sw:
                     _folds.add(_sw)
+            # TWO NOTATIONS RECAPPERS WRITE BOTH WAYS, tried the same way (on failure, exact
+            # match only). A gift tag's $1,000 is sometimes LEFT OUT of a cash figure
+            # (`$5,650 & Barnie's lost`) though the tag is priced into the calls; and the
+            # Express crash vowel, priced free (12 rounds to 2), is sometimes charged. Each
+            # reading is the minority one, so it never replaces the rule -- it only stops a
+            # correctly extracted round from failing on the recapper's choice. (2026-10-07)
+            _mine_calls = [c for c in extracted.get("calls") or []
+                           if str(c.get("player") or "") == str(who)]
+            _tags = sum(1 for c in _mine_calls if normalize_wedge(c.get("wedge")) == "GIFT TAG"
+                        and c.get("outcome") in HIT_LIKE)
+            if _tags:
+                _folds.add(-1000 * _tags)
+            if any(c.get("_express_crash") for c in _mine_calls):
+                _folds.add(-250)
             _hit = next((w for w in sorted(_folds) if got + w == amount), None)
             if _hit is not None:
-                notes.append("G7 note: %s's figure carries $%d of prize worth (from the "
-                             "reader's `prizes`); calls $%d + $%d = the stated $%d"
+                notes.append("G7 note: %s's figure differs from the calls by $%d, which a "
+                             "notation the recap uses explains (a prize worth folded in, a gift "
+                             "tag left out, or a charged crash vowel); calls $%d + $%d = $%d"
                              % (who, _hit, got, _hit, amount))
                 _rec("closes, prize worth folded into the figure", got)
                 continue
