@@ -179,9 +179,35 @@ _ROUND_RE = re.compile(
     + r"(?:\s+Round)?(?:\s*/\s*[A-Za-z0-9 '&.\-]{2,40})?"
     + r"(?:\s*#\s*[\d?]+)?(?:\s+of\s+[A-Za-z0-9 ']{2,24})?"
     + r"(?:\s*\([^)\n]{0,60}\)?)?"
-    + r")\s*(?::\s*(.+?))?\s*$",
+    # The category may follow with NO colon when it is all capitals (`Speed-Up SONG TITLE`,
+    # `Round 5 THING`): 4 such headings in the whole corpus, all real rounds, one of which
+    # was folded into the toss-up above it (ep773, census1 n1008, 2026-10-07). The capitals
+    # lookahead is what keeps an ordinary prose line from splitting -- and it is scoped
+    # case-SENSITIVE (`(?-i:...)`), because the pattern is compiled with re.I and an
+    # unscoped capitals test silently matched `Speed-Up was quick today`.
+    + r")\s*(?:(?::\s*|[ \t]+(?=(?-i:[A-Z0-9][A-Z0-9 '\u2019&?!.,\-/]{2,60})\s*$))(.+?))?\s*$",
     re.M | re.I,
 )
+
+
+def _is_header(m):
+    """Accept a `_ROUND_RE` match as a heading. ONE place for both the splitter and the
+    doubt detector, so they cannot disagree about what a heading is.
+
+    The colonless form (`Speed-Up SONG TITLE`) is accepted only when the heading WORD has
+    lowercase in it. Measured 2026-10-07 over 6,377 census1 episodes: the 4 real colonless
+    headings are all normally cased, while the 48 all-capitals lines the same shape caught
+    were not headings -- `SPEED-UP MODE` marks the switch to the speed-up INSIDE Round 4 in
+    an older recap style, and `SPEED-UP AT A CRITICAL TIME` is shouted prose.
+    """
+    if not m:
+        return False
+    if m.group(2) is None:
+        return True
+    after = m.string[m.end(1):m.end(1) + 3].lstrip(" \t")
+    if after.startswith(":"):
+        return True
+    return any(ch.islower() for ch in m.group(1))
 
 
 def round_type(label):
@@ -352,7 +378,7 @@ def suspect_headers(body):
     out = []
     for line in (body or "").split("\n"):
         s = line.strip()
-        if _ROUND_RE.match(s):
+        if _is_header(_ROUND_RE.match(s)):
             continue
         if _SUSPECT_HEAD.match(s) or _category_header(s):
             out.append(s)
@@ -871,7 +897,7 @@ def split_rounds(text):
     `body` is the prose for that round — the raw material a later extraction pass
     reads to recover the ordered letter calls.
     """
-    marks = list(_ROUND_RE.finditer(text))
+    marks = [m for m in _ROUND_RE.finditer(text) if _is_header(m)]
     out = []
     for i, m in enumerate(marks):
         end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
