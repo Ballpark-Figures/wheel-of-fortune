@@ -340,5 +340,27 @@ check_is("prose mentioning a flip with NO flip field is still refused",
 check_is("and with no flip prose at all the face applies as before",
          wedge_cash("MW", 2, 38, "an ordinary round"), (2000, True))
 
+# AN EXPRESS RUN: the landing carries EXPRESS, the rest of the run is `spun: false` with no
+# wedge (spec). Run consonants price at $1,000/occurrence; a vowel stays -$250; a spun call,
+# or another player, ends the run.
+from validate_extraction import mark_express_runs
+_xr = {"calls": [
+    {"player": "A", "letter": "T", "outcome": "hit", "count": 2, "wedge": "EXPRESS"},
+    {"player": "A", "letter": "S", "outcome": "hit", "count": 3, "spun": False},
+    {"player": "A", "letter": "E", "outcome": "buy_vowel_hit", "count": 1, "spun": False},
+    {"player": "A", "letter": "R", "outcome": "hit", "count": 1, "spun": False},
+    {"player": "B", "letter": "N", "outcome": "hit", "count": 1},
+    {"player": "B", "letter": "L", "outcome": "hit", "count": 1, "spun": False}]}
+mark_express_runs(_xr)
+_xc = _xr["calls"]
+check_is("an Express-run consonant prices at $1,000 a letter",
+         _call_money(_xc[1], season=41), (3000, True))
+check_is("a later run consonant too", _call_money(_xc[3], season=41), (1000, True))
+check_is("a run vowel is still bought at $250", _call_money(_xc[2], season=41), (-250, True))
+check_is("a spun call by another player is not in the run",
+         _call_money(_xc[4], season=41), (0, False))
+check_is("a spun:false call with no landing before it is not priced",
+         _call_money(_xc[5], season=41), (0, False))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

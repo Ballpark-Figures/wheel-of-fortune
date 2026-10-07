@@ -405,6 +405,35 @@ def classify_note(note):
     return "FAIL"
 
 
+def mark_express_runs(er):
+    """Flag the consonant hits of an Express RUN so `_call_money` can price them.
+
+    The spec (EXTRACTION_SPEC, "AN EXPRESS-RUN CALL INVOLVED NO SPIN") has readers put
+    `EXPRESS` on the LANDING call only and mark the rest of the run `spun: false`, so wedge
+    statistics do not count spins that never happened. But `_call_money` prices one call at
+    a time and only knew wedges, so every run call after the landing came back UNPRICED and
+    voided its player's money. MEASURED 2026-10-07 over census1: 1,146 such calls, every one
+    `spun: false` directly after the SAME player's EXPRESS landing -- the single largest
+    "a wedge value we have not settled" cause in `check.py money-gaps`, and entirely ours.
+
+    A run is: an EXPRESS-wedge call, then consecutive `spun: false` calls by the same player.
+    Anything else -- a spin, another player, a wedge -- ends it. The flag is a private key
+    (`_express_run`), never a written `wedge`, so the spin statistics stay honest.
+    Idempotent: safe when a round is walked more than once.
+    """
+    aboard = None
+    for c in er.get("calls") or []:
+        w = (c.get("wedge") or "").strip()
+        if w:
+            aboard = c.get("player") if normalize_wedge(w) == "EXPRESS" else None
+            continue
+        if aboard is None or c.get("spun") is not False or c.get("player") != aboard:
+            aboard = None
+            continue
+        if c.get("outcome") in HIT_LIKE and str(c.get("letter") or "").upper() not in "AEIOU":
+            c["_express_run"] = True
+
+
 def walk_rounds(task, result):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -427,6 +456,7 @@ def walk_rounds(task, result):
         if not rnd:
             rnd = by_norm.get(_norm_label(er.get("label")))
         if not rnd:
+            mark_express_runs(er)
             # NOT a discard. The agent read prose the slicer handed it and found a round in
             # there; that is a finding about the SLICER, and the calls are real either way.
             yield recovered_round(er), er, frozenset()
@@ -436,6 +466,7 @@ def walk_rounds(task, result):
             if order.index(er["label"]) == order.index(prev_label) + 1:
                 prev_task = by_label.get(prev_label)
         carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
+        mark_express_runs(er)
         yield rnd, er, carried
         prev_label = er.get("label")
         prev_hits = frozenset(
@@ -1221,6 +1252,10 @@ def _call_money(c, rate=None, season=None, prose=None):
         return rate_here * (n if isinstance(n, int) and n > 0 else 1), True
     if v is None and rate_here:
         return 0, True                       # a Speed-Up vowel is free
+    if v is None and c.get("_express_run"):
+        # An Express RUN consonant: $1,000 per occurrence (RULES.md, EXPRESS [SPEC]). See
+        # `mark_express_runs` for why the wedge is not on the call itself.
+        return 1000 * (n if isinstance(n, int) and n > 0 else 1), True
     if v is None:
         # A hit with no figure earned SOMETHING the recap did not write -- a prize,
         # gift tag, Jackpot, Wild Card or Top Dollar. Where RULES.md SETTLES the wedge's

@@ -2032,6 +2032,11 @@ S41-S43 episodes**.
   *"one G on EXPRESS but SURPRISINGLY DECLINES (huh?!), C for CRITICAL DUD (that would've
   resulted in a BANKRUPT had he went on)"*. So an Express run that busts DESTROYS the
   round's money for that player, and recording it as an ordinary `miss` overstates them.
+- **RUN CALLS ARE PRICED FROM `spun: false`, not from a wedge (wired 2026-10-07).** The spec
+  puts `EXPRESS` on the landing only; until `validate_extraction.mark_express_runs` existed the
+  validator could not see the rest of the run, so 1,146 census1 run consonants were UNPRICED and
+  voided their rounds. Wiring it moved 172 rounds out of `not_checked` (150 to `exact`, 2 to
+  `derived`, 20 to `unreconciled`) -- `check.py money-gaps`.
 - **`CRITICAL DUD` alone is NOT an Express bust** — it is the recapper's term for any dud
   with a lot on the table (529 rounds have one with no Express in sight). Only
   `CRITICAL DUD … on EXPRESS` is the bust.

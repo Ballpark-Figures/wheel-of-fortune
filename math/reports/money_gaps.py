@@ -95,6 +95,7 @@ def one_run(run):
     mstat = collections.Counter()
     sides = collections.Counter()
     reasons = collections.Counter()
+    unpriced = collections.defaultdict(lambda: {"rounds": set(), "seasons": set()})
     seen = set()
     for p in sorted((run / "results").glob("*_task_*.json")):
         try:
@@ -129,6 +130,19 @@ def one_run(run):
                 continue
             side, label = bucket(V.na_signature(na[0]))
             sides[side] += 1
+            if label == "a wedge value we have not settled":
+                prose = rnd.get("prose") or ""
+                _num_rate = V._num(er.get("speed_up_rate"))
+                for c in er.get("calls") or []:
+                    w = (c.get("wedge") or "").strip()
+                    _, ok = V._call_money(c, _num_rate, season, prose)
+                    if not ok:
+                        u = unpriced[(" ".join(w.upper().split())[:40] if w else
+                                      "(no wedge) outcome=%s value=%r"
+                                      % (c.get("outcome"), c.get("value")))]
+                        u["rounds"].add(key)
+                        if season:
+                            u["seasons"].add(season)
             reasons[(side, label)] += 1
 
     rounds = sum(mstat.values())
@@ -167,6 +181,13 @@ def one_run(run):
         if sides[side] or side != "UNCLASSIFIED":
             print("    %-14s %5d  (%4.1f%% of %d n/a)"
                   % (side, sides[side], 100.0 * sides[side] / na, na))
+    if unpriced:
+        print("\n  WHICH WEDGES block the %d 'not settled' rounds (a round can hold several):"
+              % reasons[("OURS", "a wedge value we have not settled")])
+        for w, u in sorted(unpriced.items(), key=lambda kv: -len(kv[1]["rounds"]))[:25]:
+            ss = sorted(u["seasons"])
+            print("    %4d round(s)  S%s-S%s  %s" % (len(u["rounds"]), ss[0] if ss else "?",
+                                                    ss[-1] if ss else "?", w))
     print("\n  SOURCE is the ceiling -- the recap does not carry what a reconciliation")
     print("  needs. OURS is the backlog. UNCLASSIFIED is a reason this report has never")
     print("  seen and must be sorted before either number is quoted.")
