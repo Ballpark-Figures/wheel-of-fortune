@@ -2204,12 +2204,22 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                         and p.get("state") == "bankrupted")
             _kinds = {e.get("kind") for e in entries}
             _folds = set()
-            if _won and _kinds & {"solve", "round", None}:
-                _folds.add(_won)
-            if _gone and "lost" in _kinds:
-                _folds.add(_gone)
-                if _won and _kinds & {"solve", "round", None}:
-                    _folds.add(_won + _gone)
+
+            # EVERY COMBINATION, not only the total: a recap can fold one prize and leave
+            # another out -- ep732's $27,850 holds a $15K car but not the same player's $6,499
+            # trip (census1 shard n1007, 2026-10-07). Capped at 4 prizes (15 sums).
+            def _subsets(state):
+                figs = [int(_num(p.get("figure"))) for p in (extracted.get("prizes") or [])
+                        if isinstance(p, dict) and str(p.get("player") or "") == str(who)
+                        and p.get("state") == state and _num(p.get("figure"))][:4]
+                out = set()
+                for mask in range(1, 1 << len(figs)):
+                    out.add(sum(f for i, f in enumerate(figs) if mask >> i & 1))
+                return out
+            _won_sums = _subsets("won") if _kinds & {"solve", "round", None} else set()
+            _gone_sums = _subsets("bankrupted") if "lost" in _kinds else set()
+            _folds |= _won_sums | _gone_sums
+            _folds |= {a + b for a in _won_sums for b in _gone_sums}
             # A SHOPPING SPREE'S WORTH IS PUBLISHED BY SEASON, and recaps fold it without
             # printing it: $6,000 in S33-S34 (wheeloffortunehistory season timelines, "a
             # $6,000 ... shopping spree") and $7,000 in S38 ("the Prize was a $7,000 shopping
