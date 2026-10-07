@@ -73,6 +73,9 @@ NON_BROADCAST = {
     9908,
     # site announcements, 0 rounds each (harmless, listed for completeness)
     31533, 58508, 121321, 172640,
+    # a recap of a DIFFERENT show, "25 Words or Less" (May 16, 2024), found by census1
+    # shard n203 on 2026-10-07; the only one in the corpus by title search
+    152186,
 }
 
 # SEPARATE on purpose, because it is a CONTENT call and not a data one: the "WoF Social
