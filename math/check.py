@@ -44,6 +44,8 @@ REPORTS = {
         "derive each wedge's cash value from the money gaps it leaves"),
     "wedge-notation": ("wedge_notation", "rules", [],
                        "every notation the recapper uses for a wedge, and how often"),
+    "wrong-answers": ("wrong_answers", "coverage", [],
+                      "contestants' wrong answers recorded, with text, per round type"),
     "run-status": ("run_status", "coverage", [],
                    "dispatched shards done/partial/empty, from the results on disk"),
     "phase-flag": ("phase_flag", "coverage", [],
