@@ -569,7 +569,10 @@ def same_week_worths(eid):
     return _WEEK_WORTHS.get(str(eid), frozenset())
 
 
-_BANK_X = re.compile(r"\bx\s?(\d+)\s*up\b|\b(double|triple|quadruple|quintuple)s?\s+up\b", re.I)
+# `xN multiplier` is the same notation (census1 n1205, n1216: x7 and x10 close only as the
+# bank multiplied); the S43 DraftKings MULTIPLIER is a named WEDGE and is skipped below.
+_BANK_X = re.compile(r"\bx\s?(\d+)\s*(?:up|multiplier)\b"
+                     r"|\b(double|triple|quadruple|quintuple)s?\s+up\b", re.I)
 _BANK_X_WORD = {"double": 2, "triple": 3, "quadruple": 4, "quintuple": 5}
 
 
