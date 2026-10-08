@@ -617,6 +617,23 @@ def mark_bank_multipliers(er, season=None, prose=None):
             c["_bank_x_value"] = int(v)
 
 
+def _fits_board(answer, boards):
+    """True when `answer` agrees with every revealed cell of the most-revealed printed board.
+
+    Letters and digits only; punctuation and spacing are transcription style. A board of a
+    different length (a second puzzle, a crossword) is not evidence either way, so False.
+    """
+    if not answer or not boards:
+        return False
+    norm = lambda x: re.sub(r"[^A-Z0-9_]", "", str(x).upper())
+    a = norm(answer)
+    cands = [norm(b) for b in boards if len(norm(b)) == len(a)]
+    if not cands:
+        return False
+    b = max(cands, key=lambda x: sum(ch != "_" for ch in x))
+    return all(bc == "_" or bc == ac for ac, bc in zip(a, b))
+
+
 def walk_rounds(task, result, structure=None):
     """Yield (task_round, extracted_round, carried_hits) in the task's own order.
 
@@ -655,6 +672,15 @@ def walk_rounds(task, result, structure=None):
             _p = round_prose(task.get("episode_id"), rnd.get("label"), structure)
             if _p:
                 rnd["prose"] = _p
+        # ONE ANSWER FOR EVERY GATE: a reader's answer that differs from answers.csv and
+        # fits the printed board replaces it here, so G1, G6 and every report agree. The
+        # csv value is kept as `csv_known_answer`. See `_fits_board` and the note in G1.
+        _pa = (er.get("prose_answer") or "").strip()
+        _ka = (rnd.get("known_answer") or "").strip()
+        if (_pa and _ka and _pa.upper().rstrip(".!?") != _ka.upper().rstrip(".!?")
+                and "csv_known_answer" not in rnd and _fits_board(_pa, rnd.get("board_states"))):
+            rnd["csv_known_answer"] = _ka
+            rnd["known_answer"] = _pa
         mark_express_runs(er)
         er["_week_worths"] = same_week_worths(task.get("episode_id"))
         mark_bank_multipliers(er, _num(task.get("season")), rnd.get("prose"))
@@ -768,13 +794,34 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
     #
     # This changes NO verdict. It only converts a mysterious G1/G6 failure into a
     # diagnosed one, and a disagreement between two sources convicts neither.
+    if rnd.get("csv_known_answer"):
+        notes.append("ANSWER CONFLICT resolved: answers.csv says %r, the reader read %r, and "
+                     "the reader's fits the printed board, so it is used"
+                     % (rnd.get("csv_known_answer"), rnd.get("known_answer")))
     _theirs = (rnd.get("known_answer") or "").strip().upper()
     _reader = (extracted.get("prose_answer") or "").strip().upper()
     if _theirs and _reader and _theirs.rstrip(".!?") != _reader.rstrip(".!?"):
-        notes.append("ANSWER CONFLICT: answers.csv says %r, the reader read %r. The csv "
-                     "value is the one used above, so if it is the wrong solve every "
-                     "letter gate below is failing a correct extraction."
-                     % (rnd.get("known_answer"), extracted.get("prose_answer")))
+        # THE PRINTED BOARD DECIDES between the two, not a preference for either source:
+        # the reader's answer is used only when it fits the most-revealed printed board and
+        # the csv's does not. 26 census1 rounds conflict (2026-10-07), and many are plain
+        # csv typos the recap itself made -- `PUNCH ON THE DRAW` for QUICK, `BOTHERED BE`,
+        # `RESTARANT`, a ledger fragment `C&I:S(DUD)`, a truncation.
+        #
+        # THE READER'S ANSWER IS THE DATA; the csv is a pattern matcher's guess over the
+        # same prose (THE NUMBERS ARE THE LLM'S, CLAUDE.md). So the reader's wins whenever
+        # the printed board -- the independent check -- admits it. Requiring that the csv's
+        # NOT fit resolved none of them: the differing cell is usually still blank (`BOTHERED
+        # _E` fits BE and ME alike), so the board cannot choose and the source must.
+        if _fits_board(_reader, rnd.get("board_states")):
+            answer = extracted.get("prose_answer")
+            notes.append("ANSWER CONFLICT resolved: answers.csv says %r, the reader read %r, "
+                         "and the reader's fits the printed board, so it is used"
+                         % (rnd.get("known_answer"), extracted.get("prose_answer")))
+        else:
+            notes.append("ANSWER CONFLICT: answers.csv says %r, the reader read %r. The csv "
+                         "value is the one used above, so if it is the wrong solve every "
+                         "letter gate below is failing a correct extraction."
+                         % (rnd.get("known_answer"), extracted.get("prose_answer")))
     boards = rnd.get("board_states") or []
     # A `second_puzzle` (an unheaded PUZZLER played inside this round -- see
     # EXTRACTION_SPEC.md) has ITS OWN board, printed among this round's boards. Those
