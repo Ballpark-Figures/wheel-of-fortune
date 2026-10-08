@@ -119,8 +119,10 @@ the prize wedge alone. Almost none of that was new information. The example belo
 quote `"prize/trip pays no per-letter cash"` as its rule string, and shards copied it
 verbatim, so the spec's own illustration became the most-filed claim in the corpus.
 
-- **Prize / trip**: `$0` per letter before ~S29, **`$500` PER LETTER from S29**, plus the
-  prize's own worth as a separate quantity. Settled and wired.
+- **Prize / trip**: `$0` per letter before S30, **`$500` PER LETTER from S30** (published;
+  re-measured 2026-10-07, 46 rounds to 0 and 38 to 0), plus the prize's own worth as a
+  separate quantity. **The 1/2 CAR / 1/2 KIA plates are different: `$500` per letter from
+  S29**, the season they arrived (40 rounds to 3). Settled and wired.
 - **Mystery Wedge face**: **`$500` PER LETTER before S22, `$1,000` from S22** — the boundary
   is stated outright in the corpus (ep62665, the S22 premiere: *"the Mystery Wedges increased
   from $500 to $1,000"*). A flip is a separate question and is NOT settled.
@@ -1476,7 +1478,7 @@ least sure of, and the spec said nothing.
 
 **Transcribe only — still never infer a value from the wedge.** Several wedges have a
 fixed amount and several genuinely do not (Top Dollar varies by round AND era, the
-Jackpot accumulates, a prize pays $0 per letter before ~S29 and $500 from S29).
+Jackpot accumulates, a prize pays $0 per letter before S30 and $500 from S30; a 1/2 CAR/KIA plate $500 from S29).
 `math/RULES.md` has the table;
 analysis joins it later. Your job is to say what was landed on.
 
