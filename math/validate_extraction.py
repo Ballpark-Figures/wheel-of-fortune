@@ -2354,6 +2354,16 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _folds.add(-1000 * _tags)
             if any(c.get("_express_crash") for c in _mine_calls):
                 _folds.add(-250)
+            # THE S29 SEARS SECRET SANTA CERTIFICATE is a $5,000 gift card that readers record
+            # as an ordinary GIFT TAG (priced at the pre-S30 flat $1,000), naming Sears only in
+            # the note. Tested 2026-10-07: 4 rounds close only with it at $5,000, 1 only at
+            # $1,000 -- so it is a fallback reading (+$4,000 per such call), not a reprice.
+            _sears = sum(1 for c in _mine_calls if season == 29
+                         and normalize_wedge(c.get("wedge")) == "GIFT TAG"
+                         and c.get("outcome") in HIT_LIKE
+                         and re.search(r"SEARS|SECRET SANTA", c.get("note") or "", re.I))
+            if _sears:
+                _folds.add(4000 * _sears)
             # A SAME-WEEK WORTH, for a player holding a prize with no worth recorded -- see
             # `same_week_worths`. Specific worths only; exact match only.
             _pz_mine = [pz for pz in (extracted.get("prizes") or []) if isinstance(pz, dict)
