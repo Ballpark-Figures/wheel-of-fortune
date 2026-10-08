@@ -1259,7 +1259,16 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None, flip=None):
         # reasons this does not touch.
         if season is None:
             return None, False
-        return (500 if season >= 29 else 0) * (
+        # TWO RULES, NOT ONE (re-measured 2026-10-07 over every census1 round, S27-S31).
+        # The S29 boundary above was measured with the 1/2 CAR / 1/2 KIA plates mixed in,
+        # because they normalise to "prize" too. Separated: trips, sprees and other prizes
+        # close only at $0 in 46 S27-S29 rounds and only at $500 in 0, then only at $500 in
+        # 38 S30 rounds -- the PUBLISHED S30 change. The plates, which arrived in S29, close
+        # only at $500 in 40 S29 rounds against 3 at $0. So: plates $500 from S29, every
+        # other prize $500 from S30.
+        plate = bool(re.search(r"1/2|\u00bd|HALF", (wedge or "").upper()))
+        start = 29 if plate else 30
+        return (500 if season >= start else 0) * (
             count if isinstance(count, int) and count > 0 else 1), True
     # A NAMED $10K PLATE ($10K PRIZE, $10K TEXAS, $10K SLOTS) is a $10,000 plate on a
     # $500 space. Priced both ways over census1 (2026-10-07): 7 rounds close only at

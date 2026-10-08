@@ -483,5 +483,10 @@ check_is("G8: a won trip folded into the standings closes",
 check_is("G8: ...but a gain matching nothing still fails",
          _g8(_b, [{"player": "Ann", "cash": 8000}, {"player": "Bo", "cash": 500}], _g8r, [], season=35), False)
 
+# Prize wedges pay $500 a letter from S30; the 1/2 CAR / 1/2 KIA plates from S29.
+check_is("a trip letter at S29 pays $0", wedge_cash("HAWAII", 2, 29), (0, True))
+check_is("a trip letter at S30 pays $500", wedge_cash("HAWAII", 2, 30), (1000, True))
+check_is("a 1/2 CAR letter at S29 pays $500", wedge_cash("1/2 CAR", 2, 29), (1000, True))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

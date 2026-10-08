@@ -2245,3 +2245,9 @@ field, not a better prompt.
   a letter). Priced from the reader's `bank_multiplier`, or its note for older rounds.
 - **Splitter:** a colonless all-caps category after a normally cased heading is a heading
   (`Speed-Up SONG TITLE`); all-caps lines such as `SPEED-UP MODE` are not.
+- **PRIZE WEDGE $500 A LETTER FROM S30, NOT S29; THE 1/2 CAR/KIA PLATES FROM S29**
+  (2026-10-07). The S29 boundary kept earlier was measured with the plates mixed in, since
+  both normalise to "prize". Separated over every round read: prizes close only at $0 in 46
+  S27-S29 rounds and only at $500 in 0, then only at $500 in 38 at S30 -- the published S30
+  change. Plates close only at $500 in 40 S29 rounds against 3 at $0. Fixed 48 G7 rounds,
+  none newly failing. ~12 n11 shards filed the S29 contradiction independently.
