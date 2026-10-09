@@ -167,6 +167,53 @@ def resolve_name(name, candidates):
     return name
 
 
+STAGE_COLOURS = ("red", "yellow", "blue")   # stage order; control passes in this order
+
+
+def colour_key(n):
+    """`red`/`yellow`/`blue` for a box name that names a team by its colour, else None.
+    Takes a `first_name` key, so `yellow girls` and `red boys` arrive as `yellow`/`red`."""
+    m = re.fullmatch(r"(red|yellow|blue)s?", n or "")
+    return m.group(1) if m else None
+
+
+def team_colour_alias(result, callers):
+    """({colour: caller}, error-or-None) from a reader's `team_colours`.
+
+    Some team weeks' penalty boxes name teams by COLOUR (`yellows`, `red boys`) while the
+    standings, and so the readers, use names. Nothing in the structure records which team
+    stood where, so the reader records it (`team_colours`) from what the recap says,
+    including what the turn order implies: control passes red -> yellow -> blue.
+
+    CHECKED before use, against a fact the reader read SEPARATELY: the contestants are
+    introduced starting with the first toss-up's winner and then in that same cyclic order
+    (the user's rule, 2026-10-09). So when the reader also gives `intro_order`, the colours
+    must be a rotation of it. A map that is not a bijection onto the callers, or not a
+    rotation of the intro order, is an error and is NOT used.
+    """
+    tc = result.get("team_colours")
+    if not isinstance(tc, dict) or not tc:
+        return {}, None
+    m = {}
+    for col, team in tc.items():
+        col = (col or "").strip().lower()
+        if col not in STAGE_COLOURS or not team:
+            return {}, "G4 team_colours has a key that is not red/yellow/blue: %r" % (tc,)
+        m[col] = resolve_name(first_name(team), callers)
+    if len(set(m.values())) != len(m):
+        return {}, "G4 team_colours gives two colours one team: %r" % (tc,)
+    intro = [resolve_name(first_name(t), callers) for t in result.get("intro_order") or []]
+    if len(intro) == 3 and len(m) == 3 and set(intro) == set(m.values()):
+        by_team = {t: c for c, t in m.items()}
+        cols = [by_team[t] for t in intro]
+        i = STAGE_COLOURS.index(cols[0])
+        if cols != [STAGE_COLOURS[(i + k) % 3] for k in range(3)]:
+            return {}, ("G4 team_colours %r is not a rotation of intro_order %r -- teams are "
+                        "introduced from the toss-up winner going red, yellow, blue"
+                        % (tc, result.get("intro_order")))
+    return m, None
+
+
 def letters(s):
     return set(re.findall(r"[A-Z]", (s or "").upper()))
 
@@ -3422,6 +3469,16 @@ def main():
                     _alias[_n] = next(iter(_cands))
             _claimed = collections.Counter(_alias.values())
             _alias = {k: v for k, v in _alias.items() if _claimed[v] == 1}
+            # A box naming teams by COLOUR (`yellows`, `red boys`) is translated through the
+            # reader's `team_colours`, which takes precedence over the evidence alias above.
+            _cmap, _cerr = team_colour_alias(r, callers)
+            if _cerr:
+                counts["G4_FAIL"] += 1
+                per_agent[agent]["G4_FAIL"] += 1
+                failures.append({"file": p.name, "episode": eid, "notes": [_cerr]})
+            for _l, _n in pb_pairs[eid]:
+                if colour_key(_n) in _cmap:
+                    _alias[_n] = _cmap[colour_key(_n)]
             for pair in pb_pairs[eid]:
                 pair = (pair[0], _alias.get(pair[1]) or resolve_name(pair[1], callers))
                 if pair in all_miss_pairs:

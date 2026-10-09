@@ -507,6 +507,21 @@ check_is("a short form resolves to its one long form",
 check_is("...and stays unresolved when two names extend it",
          resolve_name("chris", {"christina", "christian"}), "chris")
 
+# Colour-named teams (ep1406): the reader's map is used only if it is a rotation of the
+# intro order, which runs from the toss-up winner in stage order red, yellow, blue.
+from validate_extraction import team_colour_alias, colour_key
+_callers = {first_name(x) for x in ("C&M", "C&B", "Boys")}
+_ok = {"team_colours": {"red": "Boys", "yellow": "C&M", "blue": "C&B"},
+       "intro_order": ["C&M", "C&B", "Boys"]}
+check_is("a colour map that rotates the intro order is used",
+         team_colour_alias(_ok, _callers)[0][colour_key(first_name("yellow girls"))],
+         first_name("C&M"))
+_bad = {"team_colours": {"red": "C&B", "yellow": "C&M", "blue": "Boys"},
+        "intro_order": ["C&M", "C&B", "Boys"]}
+check_is("...one that does not is refused", team_colour_alias(_bad, _callers)[0], {})
+check_is("`reds` and `red boys` are both red",
+         (colour_key(first_name("reds")), colour_key(first_name("red boys"))), ("red", "red"))
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "

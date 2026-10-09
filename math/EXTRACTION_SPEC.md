@@ -65,6 +65,20 @@ agents do get killed mid-run and a written file survives.
     "count": 0, "outcome": "bankrupt", "penalty_waived": false}]}]}
 ```
 
+**TEAMS NAMED BY COLOUR: `team_colours` and `intro_order` (episode level, 2026-10-09).**
+Some team weeks' recaps (S26) call teams `the yellow girls`, `reds`, `blue` where the
+standings use names. When they do, add two top-level fields beside `rounds`:
+`"team_colours": {"red": "Boys", "yellow": "C&M", "blue": "C&B"}` and
+`"intro_order": ["C&M", "C&B", "Boys"]`, using the SAME labels as your calls' `player`.
+- **Stage order is red, yellow, blue, and control passes in that order**, so the team that
+  plays right after red is yellow, and so on. Use any colour the recap names, and the turn
+  order around it, to pin each team's colour.
+- **`intro_order` is the order the recap introduces the teams**, which starts with the first
+  toss-up's winner and then goes round in that same red, yellow, blue order. Record it as
+  printed; the validator checks that your colours are a rotation of it and REFUSES a map that
+  is not.
+- Omit both when the recap never uses colours. Never guess a colour no evidence pins.
+
 `outcome` is EXACTLY one of:
 `hit`, `miss`, `bankrupt`, `lose_a_turn`, `solve`, `wrong_solve`, `repeat`,
 `buy_vowel_hit`, `timeout`, `gap`.
