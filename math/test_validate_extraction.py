@@ -488,5 +488,31 @@ check_is("a trip letter at S29 pays $0", wedge_cash("HAWAII", 2, 29), (0, True))
 check_is("a trip letter at S30 pays $500", wedge_cash("HAWAII", 2, 30), (1000, True))
 check_is("a 1/2 CAR letter at S29 pays $500", wedge_cash("1/2 CAR", 2, 29), (1000, True))
 
+# G4 team labels: one pair in either order is one name; full names match initials only
+# when unique; two DIFFERENT teams sharing initials are never merged (ep19728).
+from validate_extraction import first_name, resolve_name, _su_rate
+check_is("Christina/Maria and Maria/Christina are one team",
+         first_name("Christina/Maria"), first_name("Maria/Christina"))
+check_is("J&L and L&J are one team", first_name("J&L"), first_name("L&J"))
+check_is("Casey & Jordan and Chris & Jamie stay two teams",
+         first_name("Casey & Jordan") != first_name("Chris & Jamie"), True)
+check_is("a box's full names resolve to the reader's initials",
+         resolve_name(first_name("Andrew & Kristin"), {first_name("A&K"), first_name("Volpes")}),
+         first_name("A&K"))
+check_is("...but not when two teams share those initials",
+         resolve_name(first_name("Casey & Jordan"), {first_name("C&J"), first_name("Chris & Jamie")}),
+         first_name("Casey & Jordan"))
+check_is("a short form resolves to its one long form",
+         resolve_name("matt", {"matthew", "kristin"}), "matthew")
+check_is("...and stays unresolved when two names extend it",
+         resolve_name("chris", {"christina", "christian"}), "chris")
+
+# G10: a Free Play rule explanation is not a speed-up rate (ep1220).
+check_is("Free Play's '$500 each' is not a speed-up rate",
+         _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
+                  "worth $500 each) or solve."), None)
+check_is("...while a real rate statement still is",
+         _su_rate("Final spin: consonants are worth $900") is not None, True)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

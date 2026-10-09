@@ -65,11 +65,21 @@ def first_name(n):
     # doreen`, `all by jerry`, `the girls`, `the hesses`. Only `both` was handled, so
     # `all by Jerry` was a player called `all` and every `the <team>` one called `the` --
     # 14 census1 G4 failures. Drop those words, then take the first that remains.
+    # A TWO-PERSON TEAM HAS SEVERAL LABELS FOR ONE PAIR: the penalty box writes
+    # `Christina/Maria` or `Maria/Christina` where a reader writes `C&M` or `M&C`
+    # (S26 team weeks; 9 of census1 n14's 28 G4 failures). So a two-part label keeps
+    # its parts, in SORTED order, joined by `&`: either order of one pair is then one
+    # name, and `resolve_name` matches full names to initials. NOT reduced to initials
+    # here -- that merged DIFFERENT teams, ep19728's `Casey & Jordan` and `Chris & Jamie`.
+    n = n.replace("/", "&")
     words = [w for w in n.split() if w]
     while len(words) > 1 and words[0] in ("both", "all", "each", "by", "the"):
         words = words[1:]
     if not words:
         return ""
+    parts = [re.sub(r"[^a-z]", "", p) for p in words[0].split("&")]
+    if len(parts) == 2 and all(parts):
+        return "&".join(sorted(parts))
     return re.sub(r"[^a-z]", "", words[0])
 
 
@@ -134,7 +144,27 @@ def resolve_name(name, candidates):
     if not name or name in candidates:
         return name
     close = [c for c in candidates if c and _spelling_variant(name, c)]
-    return close[0] if len(close) == 1 else name
+    if len(close) == 1:
+        return close[0]
+    # A TEAM'S FULL NAMES against its INITIALS: `christina&maria` is `c&m`. Accepted only
+    # when exactly one candidate matches, so two teams sharing initials stay unresolved.
+    if "&" in name:
+        def _initials(x):
+            return "&".join(sorted(p[0] for p in x.split("&") if p))
+        teams = [c for c in candidates if c and "&" in c and c != name
+                 and _initials(c) == _initials(name)]
+        if len(teams) == 1 and (all(len(p) == 1 for p in teams[0].split("&"))
+                                or all(len(p) == 1 for p in name.split("&"))):
+            return teams[0]
+    # A SHORT FORM: the box writes `Matt` for the reader's `Matthew` (census1 ep1237).
+    # Accepted only when exactly ONE candidate extends it (or is extended by it), at 3+
+    # letters, so `Chris` beside a Christina and a Christian stays unresolved.
+    if len(name) >= 3 and "&" not in name:
+        short = [c for c in candidates if c and len(c) >= 3 and c != name and "&" not in c
+                 and (c.startswith(name) or name.startswith(c))]
+        if len(short) == 1:
+            return short[0]
+    return name
 
 
 def letters(s):
@@ -2499,6 +2529,19 @@ _SU_HANDOFF = re.compile(
 # one would fail nearly every speed-up in the corpus. It only implies a transition in a
 # round typed `wheel`, which has no business stating a per-consonant rate at all.
 _SU_RATE = re.compile(r"[Cc]onsonants (?:were|are) worth", re.I)
+# ...unless it is the recap EXPLAINING the Free Play wedge, whose rules carry the same
+# words: "he/she may call any letter (including vowels; consonants are worth $500 each)"
+# (ep1220, S27 -- the wedge's debut season). That is a wedge rule, not a speed-up rate,
+# and it failed G10 on a Jackpot Round with no speed-up in it. (census1 n1402, 2026-10-09)
+_FREE_PLAY_NEAR = re.compile(r"free\s*play", re.I)
+
+
+def _su_rate(prose):
+    """The first `_SU_RATE` match that is not part of a Free Play explanation, or None."""
+    for m in _SU_RATE.finditer(prose):
+        if not _FREE_PLAY_NEAR.search(prose[max(0, m.start() - 300):m.start()]):
+            return m
+    return None
 
 
 class _StructuralSentinel:
@@ -2533,8 +2576,7 @@ def _g10(rnd, extracted, notes):
     if rtype not in ("wheel", "speed_up"):
         return None
     prose = rnd.get("prose") or ""
-    mark = _SU_HANDOFF.search(prose) or (_SU_RATE.search(prose) if rtype == "wheel"
-                                         else None)
+    mark = _SU_HANDOFF.search(prose) or (_su_rate(prose) if rtype == "wheel" else None)
     calls = extracted.get("calls") or []
     # A STRUCTURAL trigger, independent of how the recapper phrased anything. In a PURE
     # speed-up the rate is stated once for the round and every call carries `value: null`

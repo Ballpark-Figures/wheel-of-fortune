@@ -350,6 +350,11 @@ position.**
 | count as a WORD after the letter | `$1,800 S trio`, `$5K T pair` | a TOTAL for the call | `"leading"` |
 | count in PARENTHESES after the figure | `$550 (2 T's)`, `$900 (5 N's)` | PER LETTER | `"trailing"` |
 | letter first, figure in parentheses | `T ($900)` | PER LETTER | `"trailing"` |
+| a token plus a figure, `w/` the letters | `Free SPIN + $600 w/ two M's` (S26) | a TOTAL for the call | `"leading"`, `wedge: "FS"` |
+
+The `Free SPIN + $X w/ N letters` row is settled by census1 n14 (2026-10-09): three
+readers found it independently, ep1241's Mystery Round and ep1355 close ONLY with $X
+for all the letters together, and ep1246 Round 1 is impossible read per letter.
 
 The word form is confirmed as a TOTAL by two discriminating closes an agent found in this
 random sample: `$5K T pair` in ep 112500 (S17) overshoots by exactly $5,000 read per
