@@ -1506,14 +1506,17 @@ def _call_money(c, rate=None, season=None, prose=None):
     # apply exactly as they do to a purchase: a Speed-Up or FREE PLAY vowel costs nothing.
     if out == "repeat":
         L = str(c.get("letter") or "").upper()
-        if L in "AEIOU" and not c.get("value"):
+        # `L in "AEIOU"` is True for an EMPTY letter, so a null-letter repeat or miss was
+        # charged as a vowel (census1 shard n1311, 2026-10-09). A null letter is UNKNOWN: it
+        # is priced as a consonant here, and G7 tries the vowel charge as an alternative.
+        if len(L) == 1 and L in "AEIOU" and not c.get("value"):
             return (0 if free_vowel else -250), True
         return 0, True
     if out == "miss" and c.get("_express_crash"):
         return 0, True                       # see `mark_express_runs`
     if out == "miss":
         L = str(c.get("letter") or "").upper()
-        if L in "AEIOU" and not c.get("value"):
+        if len(L) == 1 and L in "AEIOU" and not c.get("value"):
             return (0 if free_vowel else -250), True
         return 0, True                       # a consonant miss costs nothing
     if out is None or out not in OUTCOMES:
@@ -2357,6 +2360,11 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                 _folds.add(-1000 * _tags)
             if any(c.get("_express_crash") for c in _mine_calls):
                 _folds.add(-250)
+            # A miss whose letter is unknown may have been a bought vowel (see `_call_money`).
+            _nullmiss = sum(1 for c in _mine_calls if c.get("outcome") in ("miss", "repeat")
+                            and not str(c.get("letter") or "").strip() and not c.get("value"))
+            if _nullmiss:
+                _folds |= {-250 * k for k in range(1, _nullmiss + 1)}
             # THE S29 SEARS SECRET SANTA CERTIFICATE is a $5,000 gift card that readers record
             # as an ordinary GIFT TAG (priced at the pre-S30 flat $1,000), naming Sears only in
             # the note. Tested 2026-10-07: 4 rounds close only with it at $5,000, 1 only at
