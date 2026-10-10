@@ -764,6 +764,18 @@ table rather than with a principle.
 ## Style
 - Uses `bpkfigures` style + the local `config.py` for colors/fonts.
 
+## THE MONEY HEADLINE IS `check.py round-coverage`, OVER EVERY MONEY ROUND
+(The user's choice, 2026-10-10.) For weeks the money figure was reported as "96%", which was
+96% of the 44% of rounds the check could examine. The one money number to quote is the
+report's HEADLINE line: **a money value for every call**, over ALL wheel + speed-up rounds,
+always WITH its parts. At 4,099 episodes: 15,685 of 17,617 (89.0%) = 78.8% confirmed by a
+printed figure + 3.5% worked out + 6.8% complete-but-unconfirmed; 3.0% do not add up, 8.0%
+incomplete. Letters from the same report: the board confirms 16,906 of 17,617 (96.0%).
+- **Never quote G7's own pass rate as the money figure.** It is a rate over the rounds G7
+  could examine, and dropping that denominator is exactly how the 96% happened.
+- Toss-ups and bonus rounds are excluded ONLY because they carry no running money.
+- A figure going ON SCREEN still restricts to the confirmed set.
+
 ## `money_status` has FOUR useful tiers, and `derived` is not `exact`
 The filtering convention above lists `exact | unreconciled | not_checked | known_wrong`.
 There is now a fifth value between the first and third:

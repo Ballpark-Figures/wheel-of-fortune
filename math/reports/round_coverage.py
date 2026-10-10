@@ -155,6 +155,19 @@ def main(argv=None):
     for k, c in part.most_common():
         print("    %s  %s" % (pct(c, n), k))
 
+    # THE HEADLINE THE USER CHOSE (2026-10-10): a money value for every call, over every
+    # money round -- always printed WITH its three parts, so "confirmed" cannot be lost
+    # inside it the way "96%" lost its denominator.
+    conf = mb["CONFIRMED by a printed figure (round total or standings)"]
+    work = mb["worked out (agrees, but a value was solved from the same total)"]
+    have = conf + work + len(full)
+    print("\nHEADLINE  money value for every call: %d of %d money rounds (%.1f%%) = "
+          "%.1f%% confirmed + %.1f%% worked out + %.1f%% complete-but-unconfirmed; "
+          "%.1f%% do not add up, %.1f%% incomplete"
+          % (have, n, 100.0 * have / n, 100.0 * conf / n, 100.0 * work / n,
+             100.0 * len(full) / n, 100.0 * mb["checked and does NOT add up"] / n,
+             100.0 * (len(un) - len(full)) / n))
+
     print("\nLETTERS -- every money round, one verdict each")
     lb = collections.Counter(letters_bucket(r) for r in money)
     for k, c in lb.most_common():
