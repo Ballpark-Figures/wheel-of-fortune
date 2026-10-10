@@ -132,6 +132,29 @@ def main(argv=None):
     gapped = sum(1 for r in un if r.get("ordering") == "gapped")
     print("    (of the unchecked, %d are rounds where the recap skipped play)" % gapped)
 
+    # UNCHECKED IS NOT THE SAME AS INCOMPLETE. A round whose every scoring call carries a
+    # money value, with no skipped play and no unattributed letter, has all its money --
+    # it just has no printed figure to confirm it against. (The user, 2026-10-10.)
+    def complete(r):
+        return (not r.get("unpriced_calls") and not r.get("gap_markers")
+                and not r.get("null_player_hits") and r.get("ordering") != "gapped")
+    full = [r for r in un if complete(r)]
+    print("\n  of the %d UNCHECKED, how complete is the money we hold?" % len(un))
+    print("    %s  every call has a value, no skipped play -- complete, just unconfirmed"
+          % pct(len(full), n))
+    part = collections.Counter()
+    for r in un:
+        if complete(r):
+            continue
+        if r.get("ordering") == "gapped" or r.get("gap_markers"):
+            part["the recap skipped play, so calls are missing"] += 1
+        elif r.get("null_player_hits"):
+            part["a letter the board shows has no caller, so its money has no owner"] += 1
+        else:
+            part["every call is present but at least one has no money value"] += 1
+    for k, c in part.most_common():
+        print("    %s  %s" % (pct(c, n), k))
+
     print("\nLETTERS -- every money round, one verdict each")
     lb = collections.Counter(letters_bucket(r) for r in money)
     for k, c in lb.most_common():
