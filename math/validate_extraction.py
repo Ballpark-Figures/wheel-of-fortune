@@ -3140,6 +3140,7 @@ def main():
     counts = collections.Counter()
     per_agent = collections.defaultdict(collections.Counter)
     failures = []
+    round_rows = []              # one status row per round -> _round_status.ndjson
     na_rows = []                 # rounds a gate could not examine, plus commentary
     na_reasons = collections.Counter()   # WHY, normalised -- the diagnostic nothing kept
     # Shared across result files so an episode extracted by TWO agents (see `--overlap`)
@@ -3389,6 +3390,51 @@ def main():
                 else:
                     counts[gate + "_FAIL"] += 1
                     per_agent[agent][gate + "_FAIL"] += 1
+            # ONE ROW PER ROUND, so a coverage figure can be taken over ANY population
+            # (money rounds only, an era, a round type) without re-deriving the gates. The
+            # pooled counters above cannot answer "of all money rounds, how many..." --
+            # which is exactly the question the 96%-of-44% headline hid (2026-10-10).
+            def _first(gate, kind):
+                for n in notes:
+                    if n.startswith(gate) and classify_note(n) == kind:
+                        return na_signature(n) if kind == "na" else n[:160]
+                return None
+            _rate = _num(er.get("speed_up_rate"))
+            _prose = rnd.get("prose") or ""
+            _season = _num(task.get("season"))
+            _g6p = _g6f = 0
+            if ans_g6:
+                for c in (er.get("calls") or []):
+                    L, cnt = c.get("letter"), c.get("count")
+                    if (c.get("outcome") in HIT_LIKE and L and isinstance(cnt, int)
+                            and cnt > 0):
+                        if cnt == ans_g6.upper().count(str(L).upper()):
+                            _g6p += 1
+                        else:
+                            _g6f += 1
+            round_rows.append({
+                "file": p.name, "episode": eid, "label": er.get("label"),
+                "type": rnd.get("type"), "season": _season,
+                "ordering": er.get("ordering"),
+                "recovered": bool(rnd.get("_recovered")),
+                "g1": g1, "g1_na": _first("G1", "na"),
+                "g6_pass": _g6p, "g6_fail": _g6f, "has_answer": bool(ans_g6),
+                "g7": g7, "g7_na": _first("G7", "na"), "g7_fail": _first("G7", "FAIL"),
+                "g8": g8, "g8_na": _first("G8", "na"),
+                "standings_here": bool(ep_stand.get(lbl)),
+                "standings_before": bool(prev_stand),
+                "stated_totals": len(er.get("stated_totals") or []),
+                "unpriced_calls": sum(1 for c in (er.get("calls") or [])
+                                      if c.get("outcome") in HIT_LIKE
+                                      and not _call_money(c, _rate, _season, _prose)[1]),
+                "derived_calls": sum(1 for c in (er.get("calls") or [])
+                                     if c.get("value_derived") not in (None, "", False)),
+                "gap_markers": sum(1 for c in (er.get("calls") or [])
+                                   if c.get("outcome") == "gap"),
+                "null_player_hits": sum(1 for c in (er.get("calls") or [])
+                                        if c.get("outcome") in HIT_LIKE
+                                        and not c.get("player")),
+            })
             # THREE KINDS OF NOTE, AND THEY ARE NOT ONE WORKLIST. A FAIL is a defect to
             # fix; an n/a is a round a gate could not examine, and the REASON is the most
             # useful diagnostic the pipeline produces; a `note` is commentary. All three
@@ -3651,6 +3697,9 @@ def main():
                                "na_rows": na_rows}, indent=2))
     print("\n-> %s  (%d failure row(s), %d n/a row(s), %d distinct n/a reason(s))"
           % (out, len(failures), len(na_rows), len(na_reasons)))
+    rs = pathlib.Path(args.results) / "_round_status.ndjson"
+    rs.write_text("".join(json.dumps(r) + "\n" for r in round_rows))
+    print("-> %s  (%d round row(s))" % (rs, len(round_rows)))
     if failures:
         print("\nfirst few failures:")
         for f in failures[:5]:
