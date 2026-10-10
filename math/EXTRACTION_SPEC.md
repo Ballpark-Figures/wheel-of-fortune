@@ -364,11 +364,14 @@ position.**
 | count as a WORD after the letter | `$1,800 S trio`, `$5K T pair` | a TOTAL for the call | `"leading"` |
 | count in PARENTHESES after the figure | `$550 (2 T's)`, `$900 (5 N's)` | PER LETTER | `"trailing"` |
 | letter first, figure in parentheses | `T ($900)` | PER LETTER | `"trailing"` |
-| a token plus a figure, `w/` the letters | `Free SPIN + $600 w/ two M's` (S26) | a TOTAL for the call | `"leading"`, `wedge: "FS"` |
+| a token plus a figure, `w/` the letters | `Free SPIN + $600 w/ two M's` (S25-S26) | AMBIGUOUS — the round's stated figure decides | `"leading"` if a total, `"trailing"` if per letter; `wedge: "FS"` |
 
-The `Free SPIN + $X w/ N letters` row is settled by census1 n14 (2026-10-09): three
-readers found it independently, ep1241's Mystery Round and ep1355 close ONLY with $X
-for all the letters together, and ep1246 Round 1 is impossible read per letter.
+**The `Free SPIN + $X w/ N letters` form has NO fixed meaning.** census1 n14 found three
+rounds closing only as a TOTAL (ep1241 Mystery, ep1355, and ep1246 Round 1, impossible per
+letter), and this row briefly said "total". n15 then found ep156915's `2 K's for FS + $300`
+closing only PER LETTER beside ep156867's `2 S's for FS + $600` closing only as a total.
+So use the round's stated figure to choose, say which closed in the call's `note`, and
+leave `value_form` null when nothing decides it. (Corrected 2026-10-10.)
 
 The word form is confirmed as a TOTAL by two discriminating closes an agent found in this
 random sample: `$5K T pair` in ep 112500 (S17) overshoots by exactly $5,000 read per
