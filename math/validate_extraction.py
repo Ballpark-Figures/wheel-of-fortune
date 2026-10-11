@@ -1712,7 +1712,14 @@ _HOUSE_MIN = re.compile(r"(?:\$[\d,]+K?\s*)?house\s+minimum"
                         # branch above saw it. Settled 2026-09-29: it is the per-contestant
                         # floor, and a recap names the mechanic outright ("N&A then decide
                         # to take the team minimum"). Three of five cases discriminate.
-                        r"|team\s+minimum", re.I)
+                        r"|team\s+minimum"
+                        # `bumped to the $2K minimum`, `w/ the $2K minimum they just won`,
+                        # `lifted to the $1K minimum` -- a named floor amount after to/with,
+                        # which census1 n15 readers found missed (2026-10-11).
+                        # Only a real floor amount: `w/ the $1,500 minimum` (S34, eps 31098,
+                        # 31141, 31358) is a speed-up figure, not the house floor.
+                        r"|(?:to|with|w/)\s+(?:the\s+|a\s+)?"
+                        r"\$(?:200|500|1,?000|1K|2,?000|2K)\s*minimum", re.I)
 # A TEAM week doubles the floor, because it is per CONTESTANT. Every team week observed in
 # the corpus is TWO people (couples, best friends), so 2 is the multiplier -- stated here as
 # an assumption rather than buried, since a three-person team would break it silently.
@@ -2917,11 +2924,11 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
     """
     # Same floor as G7: a solve lifted to the house minimum banks MORE than the calls
     # earned, by design, so the delta cannot be expected to equal the round's money.
+    # A floor lift used to make G8 n/a outright. It predates the solver fallback below,
+    # which accepts a delta equal to the floor, so it threw away checks that pass: four
+    # census1 rounds the n15 house-minimum wording fix reached had passed G8 before it
+    # (2026-10-11). The floor the recap names now feeds that fallback instead.
     hm = house_minimum_applied((rnd or {}).get("prose"))
-    if hm:
-        notes.append("G8 n/a: the solve was lifted to the house minimum (%r), so the "
-                     "banked delta exceeds the calls by the top-up" % hm[:70])
-        return None
     if not prev_stand or not stand:
         return None
     calls = extracted.get("calls") or []
@@ -2981,8 +2988,13 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
                     and first_name(str(pz.get("player") or "")) == who
                     for pz in extracted.get("prizes")):
                 alts |= set(extracted.get("_week_worths") or ())
-            fl = house_floor(season, None)
-            if delta in {want + a for a in alts} or (fl and want < fl and delta in (fl, 2 * fl)):
+            # The floor the recap NAMES wins over the era table, as in G7 (`house_floor`).
+            fl = house_floor(season, (rnd or {}).get("prose") if hm else None)
+            # A TEAM floor is twice the single floor, and a team solving for $1,200-$1,900
+            # is lifted to it too -- so each floor is tested against its own threshold
+            # (census1 eps 35127, 33954 failed when only `want < fl` was allowed).
+            if delta in {want + a for a in alts} or (fl and any(
+                    want < f and delta == f for f in (fl, 2 * fl))):
                 continue
         if delta != want:
             ok = False

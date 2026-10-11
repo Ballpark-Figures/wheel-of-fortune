@@ -548,6 +548,23 @@ check_is("a derived prize worth marks the round derived",
 check_is("...a printed one does not",
          has_derived({"calls": [], "prizes": [{"figure": 4000}]}), False)
 
+# House-minimum wordings census1 n15 readers found missed; a non-floor amount is not one.
+from validate_extraction import house_minimum_applied
+check_is("'bumped to the $2K minimum' is a floor lift",
+         bool(house_minimum_applied("solved for $1K bumped to the $2K minimum")), True)
+check_is("'w/ the $2K minimum they just won' is a floor lift",
+         bool(house_minimum_applied("a SHARK TANK TOP w/ the $2K minimum they just won")), True)
+check_is("'w/ the $1,500 minimum' is not (no era has a $1,500 floor)",
+         house_minimum_applied("We end the week w/ the $1,500 minimum"), None)
+# G8: a team lifted to the $2,000 floor from a $1,900 solve banks $2,000.
+_tm = {"calls": [{"player": "L&Y", "letter": "T", "outcome": "hit", "count": 1,
+                  "value": 1900, "value_form": "leading"},
+                 {"player": "L&Y", "outcome": "solve", "letter": None}]}
+check_is("G8: a team lifted from $1,900 to the $2K floor passes",
+         _g8([{"player": "L&Y", "cash": 0}, {"player": "Bros", "cash": 0}],
+             [{"player": "L&Y", "cash": 2000}, {"player": "Bros", "cash": 0}], _tm, [],
+             rnd={"prose": "for the house minimum"}, season=25), True)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
