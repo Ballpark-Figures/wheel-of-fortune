@@ -892,8 +892,12 @@ about guessing. So `blank: true` is valid on **all three**:
   contestant answering, so it is not an attempt either.
 
 **The value is an ERA SERIES and it is wider than first recorded**: $500 at S10-S11, **$1,000
-also seen at S10**, $1,000 at S13, $2,000 at S14, $3,000 at S16-S23. Transcribe; never infer
-from a standings delta.
+also seen at S10**, $1,000 at S13, $2,000 at S14, $3,000 at S16-S23. Transcribe a printed amount. **Since 2026-10-11 an
+unprinted one may be WORKED OUT** when the round's figures force it (the solver's standings
+rise, or a figure that includes it) — record `"amount_source": "derived"` and a `"derivation"`
+on the attempt; the validator labels the round `derived`, never confirmed. This replaces the
+old "never infer from a standings delta" (the user's decision: a labelled worked-out value
+beats a blank).
 
 **THE `PUZZLER` IS A DIFFERENT THING AND DOES NOT BELONG HERE.** It is a whole second PUZZLE
 with its own category, answer and board — the task file's `known_answers` carries it — not a
@@ -967,11 +971,9 @@ doubling, which the "nearly double their money" phrasing invites:
 **And there is a clean negative control:** a fourth episode's Puzzler was MISSED, and that
 player's standings are exactly their two solve figures with nothing added.
 
-$3,000 is also RULES.md's S16-S23 figure, so the corpus and the era table agree. **Still
-TRANSCRIBE rather than assume** — `amount: null` where the page states nothing, because a
-standings delta is evidence for the rule, not a figure to write into a round
-(§ never infer a payout from a standings delta).
-`amount` is still TRANSCRIBED, `null` when the page states none.
+$3,000 is also RULES.md's S16-S23 figure, so the corpus and the era table agree. A printed
+amount is TRANSCRIBED; an unprinted one that the round's figures force may be WORKED OUT, with
+`"amount_source": "derived"` and a `"derivation"` (2026-10-11, see "WORKED-OUT VALUES").
 
 ### HOW FAR TO TRUST A PRINTED BOARD — measured, and it depends on the ROUND TYPE
 
@@ -1832,6 +1834,9 @@ construction, so it is never counted as confirmed.
   `"derivation"`.
 - **Only when forced.** One unknown against one printed figure, per player. If two unknowns
   share one figure, leave both blank and say so in the note — a guess is worse than a blank.
+- **A category bonus whose amount the page never prints** (the standings show it, or a round
+  figure includes it): `category_bonus.attempts[].amount` with `"amount_source": "derived"` and
+  a `"derivation"`.
 - **A worth printed ANYWHERE on this episode's page is printed, not worked out.** A
   preview line, another round, a closing summary, a phrase like `two D's for the $4K travel
   GC` — record it as an ordinary `figure` (no `figure_source`), and name the prize in `item`

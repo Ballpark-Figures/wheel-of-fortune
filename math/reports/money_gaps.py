@@ -93,6 +93,13 @@ def one_run(run):
         return
 
     mstat = collections.Counter()
+    # THE MONEY ROUNDS ALONE. Toss-ups and bonus rounds carry no running money, so they can
+    # never reconcile and belong in no money denominator; folding them in made "55% not
+    # checked" mean mostly "toss-ups have no total", which hid the money rounds that really
+    # are unchecked (the user, 2026-10-10). So the wheel/speed-up population is reported
+    # separately, with its own reasons.
+    mstat_money = collections.Counter()
+    reasons_money = collections.Counter()
     sides = collections.Counter()
     reasons = collections.Counter()
     unpriced = collections.defaultdict(lambda: {"rounds": set(), "seasons": set()})
@@ -116,6 +123,9 @@ def one_run(run):
             seen.add(key)
             st = B.money_status(rnd, er, season=season)
             mstat[st] += 1
+            money_round = (rnd.get("type") or "") in ("wheel", "speed_up")
+            if money_round:
+                mstat_money[st] += 1
             if st != "not_checked":
                 continue
             notes = []
@@ -127,9 +137,13 @@ def one_run(run):
                 # quietly counted as source.
                 sides["UNCLASSIFIED"] += 1
                 reasons[("UNCLASSIFIED", "the gate returned n/a with NO reason -- fix _g7")] += 1
+                if money_round:
+                    reasons_money[("UNCLASSIFIED", "the gate returned n/a with NO reason")] += 1
                 continue
             side, label = bucket(V.na_signature(na[0]))
             sides[side] += 1
+            if money_round:
+                reasons_money[(side, label)] += 1
             if label == "a wedge value we have not settled":
                 prose = rnd.get("prose") or ""
                 _num_rate = V._num(er.get("speed_up_rate"))
@@ -168,6 +182,22 @@ def one_run(run):
         return
     print("\n  known-positive OK: %d classified == %d not_checked from build_calls"
           % (tallied, na))
+
+    # The money rounds alone -- the denominator a money figure should be quoted over.
+    mr = sum(mstat_money.values())
+    if mr:
+        print("\n  MONEY ROUNDS ONLY (wheel + speed-up; toss-ups and bonus rounds excluded): %d"
+              % mr)
+        for k in ("exact", "derived", "unreconciled", "not_checked", "known_wrong"):
+            print("    %-13s %5d  (%4.1f%% of %d money rounds)"
+                  % (k, mstat_money[k], 100.0 * mstat_money[k] / mr, mr))
+        if sum(reasons_money.values()) != mstat_money["not_checked"]:
+            print("    !! money-round reasons (%d) do not total its not_checked (%d)"
+                  % (sum(reasons_money.values()), mstat_money["not_checked"]))
+        print("    why the %d money rounds were not checked:" % mstat_money["not_checked"])
+        for (side, label), n in reasons_money.most_common():
+            print("      %5d  (%4.1f%% of %d money rounds)  %-12s %s"
+                  % (n, 100.0 * n / mr, mr, side, label))
 
     if not na:
         print("\n  nothing unpriced -- no gap to split")

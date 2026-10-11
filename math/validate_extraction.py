@@ -1598,6 +1598,10 @@ def has_derived(er, season=None):
     rule already sets exactly (`rule_priced_prize`) does not count."""
     if any(c.get("value_derived") for c in er.get("calls") or []):
         return True
+    _cb = er.get("category_bonus")
+    if isinstance(_cb, dict) and any(isinstance(a, dict) and a.get("amount_source") == "derived"
+                                     for a in _cb.get("attempts") or []):
+        return True
     return any(isinstance(p, dict) and p.get("figure_source") == "derived"
                and not rule_priced_prize(p, season)
                for p in er.get("prizes") or [])
@@ -3645,7 +3649,9 @@ def main():
                 "unpriced_calls": sum(1 for c in (er.get("calls") or [])
                                       if c.get("outcome") in HIT_LIKE
                                       and not _call_money(c, _rate, _season, _prose)[1]),
-                "derived_calls": sum(1 for c in (er.get("calls") or [])
+                "derived_calls": (1 if has_derived({"calls": [], "prizes": [],
+                                                    "category_bonus": er.get("category_bonus")})
+                                  else 0) + sum(1 for c in (er.get("calls") or [])
                                      if c.get("value_derived") not in (None, "", False))
                                  + sum(1 for pz in (er.get("prizes") or [])
                                        if isinstance(pz, dict)

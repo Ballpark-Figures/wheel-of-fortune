@@ -618,6 +618,11 @@ check_is("...but not at S30+, nor at another amount",
                                                "figure_source": "derived"}]}, season=23)),
          (True, True))
 
+check_is("a worked-out category bonus marks the round derived",
+         has_derived({"calls": [], "category_bonus": {"attempts": [
+             {"player": "A", "paid": True, "amount": 3000, "amount_source": "derived",
+              "derivation": "standings 1600 to 4600"}]}}), True)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
