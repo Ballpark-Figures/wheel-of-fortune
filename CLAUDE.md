@@ -768,9 +768,10 @@ table rather than with a principle.
 (The user's choice, 2026-10-10.) For weeks the money figure was reported as "96%", which was
 96% of the 44% of rounds the check could examine. The one money number to quote is the
 report's HEADLINE line: **a money value for every call**, over ALL wheel + speed-up rounds,
-always WITH its parts. At 4,099 episodes: 15,685 of 17,617 (89.0%) = 78.8% confirmed by a
-printed figure + 3.5% worked out + 6.8% complete-but-unconfirmed; 3.0% do not add up, 8.0%
-incomplete. Letters from the same report: the board confirms 16,906 of 17,617 (96.0%).
+always WITH its parts. At 4,099 episodes, after the 2026-10-11 checker fixes: 15,720 of
+17,617 (89.2%) = 79.7% confirmed by a printed figure + 3.5% worked out + 6.1%
+complete-but-unconfirmed; 2.8% do not add up, 8.0% incomplete (was 89.0% / 78.8% confirmed
+before them). Letters from the same report: the board confirms 16,906 of 17,617 (96.0%).
 - **Never quote G7's own pass rate as the money figure.** It is a rate over the rounds G7
   could examine, and dropping that denominator is exactly how the 96% happened.
 - Toss-ups and bonus rounds are excluded ONLY because they carry no running money.
