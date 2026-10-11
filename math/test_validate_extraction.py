@@ -565,6 +565,19 @@ check_is("G8: a team lifted from $1,900 to the $2K floor passes",
              [{"player": "L&Y", "cash": 2000}, {"player": "Bros", "cash": 0}], _tm, [],
              rnd={"prose": "for the house minimum"}, season=25), True)
 
+# Same-week identity: a round worth joins only the SAME prize by its item words.
+from validate_extraction import _item_tokens
+_a, _b = (_item_tokens("LastMinuteTravel.com travel gift certificate"),
+          _item_tokens("$4K travel GC"))
+check_is("'$4K travel GC' is the travel gift certificate", _b <= _a and len(_b) >= 3, True)
+_s, _v = (_item_tokens("LastMinuteTravel.com trip to SYDNEY, AUSTRALIA"),
+          _item_tokens("LastMinuteTravel.com trip to VENICE, ITALY"))
+check_is("two different trips from one sponsor do not match",
+         _s <= _v or _v <= _s, False)
+check_is("two gift tags do not match (under 3 words)",
+         len(_item_tokens("SpaFinder.com gift tag") & _item_tokens("RICARDO luggage gift tag")) >= 3,
+         False)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "

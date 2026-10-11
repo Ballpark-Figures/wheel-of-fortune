@@ -595,9 +595,10 @@ def round_prose(eid, label, structure=None):
 
 
 _WEEK_WORTHS = None    # {episode id: frozenset of specific worths from same-week siblings}
+_WEEK_NAMED = None     # {episode id: [(round worth, item words)] from same-week siblings}
 
 
-def same_week_worths(eid):
+def same_week_worths(eid, items=()):
     """Prize worths readers recorded in OTHER episodes aired the same Mon-Fri week.
 
     WHY: a week's prize (a trip, a car) often has its worth printed in one recap and folded
@@ -611,11 +612,12 @@ def same_week_worths(eid):
     them across episodes. Built once per process from every extraction run on disk, so
     every caller of `walk_rounds` sees the same index.
     """
-    global _WEEK_WORTHS
+    global _WEEK_WORTHS, _WEEK_NAMED
     if _WEEK_WORTHS is None:
         import datetime
         base = pathlib.Path(__file__).resolve().parent / "data" / "local" / "extraction"
         dates, figs = {}, collections.defaultdict(set)
+        named = collections.defaultdict(set)
         for res in base.glob("*/results/*_task_*.json"):
             m = re.search(r"_task_(\d+)\.json$", res.name)
             if not m:
@@ -635,16 +637,46 @@ def same_week_worths(eid):
             for rd in r.get("rounds", []):
                 for pz in rd.get("prizes") or []:
                     f = _num(pz.get("figure")) if isinstance(pz, dict) else None
-                    if (f and f % 1000
-                            and pz.get("figure_source") not in ("same_week", "derived")):
+                    if not f or pz.get("figure_source") in ("same_week", "derived"):
+                        continue
+                    if f % 1000:
                         figs[ep].add(int(f))
+                    else:
+                        named[ep].add((int(f), _item_tokens(pz.get("item"))))
         by_week = collections.defaultdict(set)
         for ep, wk in dates.items():
             if wk:
                 by_week[wk].add(ep)
         _WEEK_WORTHS = {ep: frozenset(f for sib in by_week[wk] if sib != ep for f in figs[sib])
                         for ep, wk in dates.items() if wk}
-    return _WEEK_WORTHS.get(str(eid), frozenset())
+        _WEEK_NAMED = {ep: [x for sib in by_week[wk] if sib != ep for x in named[sib]]
+                       for ep, wk in dates.items() if wk}
+    out = set(_WEEK_WORTHS.get(str(eid), frozenset()))
+    # A ROUND worth ($4,000) is admitted only for the SAME PRIZE, matched by its item
+    # words -- by amount alone it matched unrelated rounds 3 times in the control.
+    for f, toks in _WEEK_NAMED.get(str(eid), ()):
+        for it in items:
+            mine = _item_tokens(it)
+            small, big = sorted((mine, toks), key=len)
+            if len(small) >= 3 and small <= big:
+                out.add(f)
+    return frozenset(out)
+
+
+# Words that name a prize's identity. Amounts and filler are dropped and `GC`/`GT` are
+# spelled out, so `$4K travel GC` and `LastMinuteTravel.com travel gift certificate` share
+# {travel, gift, certificate}. Two DIFFERENT trips from one sponsor share only the sponsor,
+# and two gift tags share only {gift, tag} -- under the 3-word floor the join requires.
+_ITEM_STOP = {"the", "and", "with", "for", "from", "worth", "plus", "com", "a", "an", "of",
+              "to", "in", "at", "on"}
+
+
+def _item_tokens(item):
+    s = (item or "").lower()
+    s = re.sub(r"\bgc\b", "gift certificate", s)
+    s = re.sub(r"\bgt\b", "gift tag", s)
+    s = re.sub(r"\$[\d,.]+k?\b", " ", s)
+    return frozenset(w for w in re.findall(r"[a-z]+", s) if len(w) >= 3 and w not in _ITEM_STOP)
 
 
 # `xN multiplier` is the same notation (census1 n1205, n1216: x7 and x10 close only as the
@@ -763,7 +795,10 @@ def walk_rounds(task, result, structure=None):
             rnd["csv_known_answer"] = _ka
             rnd["known_answer"] = _pa
         mark_express_runs(er)
-        er["_week_worths"] = same_week_worths(task.get("episode_id"))
+        er["_week_worths"] = same_week_worths(
+            task.get("episode_id"),
+            [pz.get("item") for pz in er.get("prizes") or []
+             if isinstance(pz, dict) and not _num(pz.get("figure"))])
         mark_bank_multipliers(er, _num(task.get("season")), rnd.get("prose"))
         for c in er.get("calls") or []:
             if rnd["label"] in round_no:
