@@ -1834,8 +1834,8 @@ construction, so it is never counted as confirmed.
   share one figure, leave both blank and say so in the note — a guess is worse than a blank.
 - **A worth printed ANYWHERE on this episode's page is printed, not worked out.** A
   preview line, another round, a closing summary, a phrase like `two D's for the $4K travel
-  GC` — record it as an ordinary `figure` (no `figure_source`). Leaving a printed worth blank
-  is an extraction miss (census1 ep68846, 2026-10-10).
+  GC` — record it as an ordinary `figure` (no `figure_source`), and name the prize in `item`
+  the way the page does: the validator matches a week's prizes by those words.
 - The validator recomputes every derivation and REFUSES one with no arithmetic.
 
 If `known_answer` is null but the prose states the answer outright and every call
