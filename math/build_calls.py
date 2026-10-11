@@ -424,7 +424,9 @@ def money_status(rnd, er, season=None):
     # the value is forced, admissible and its arithmetic was recomputed here -- so it gets
     # a tier of its own between the two, and a consumer wanting only externally-confirmed
     # money can filter on `exact` alone.
-    if any(c.get("value_derived") for c in (er.get("calls") or [])):
+    # A worked-out prize worth or a gap's worked-out money is the same kind of value
+    # (spec "WORKED-OUT VALUES", 2026-10-11), so `has_derived` covers all three.
+    if V.has_derived(er):
         return "derived"
     return "exact"
 

@@ -635,7 +635,8 @@ def same_week_worths(eid):
             for rd in r.get("rounds", []):
                 for pz in rd.get("prizes") or []:
                     f = _num(pz.get("figure")) if isinstance(pz, dict) else None
-                    if f and f % 1000 and pz.get("figure_source") != "same_week":
+                    if (f and f % 1000
+                            and pz.get("figure_source") not in ("same_week", "derived")):
                         figs[ep].add(int(f))
         by_week = collections.defaultdict(set)
         for ep, wk in dates.items():
@@ -1528,6 +1529,31 @@ def wedge_cash(wedge, count, season=None, prose=None, letter=None, flip=None):
     return amount, True
 
 
+def gaps_worked_out(er):
+    """True when every skipped stretch in a gapped round carries its WORKED-OUT money.
+
+    A reader may put the money a skipped stretch earned on its gap marker (`player` +
+    `value_derived` + `derivation`) when a printed figure forces it, and mark the letters
+    the board shows inside that stretch `in_gap: true`. The round then prices -- as
+    `derived`, never `exact`, because the value was solved from the figure it is checked
+    against. A gap with no worked-out money keeps the round n/a, as before.
+    """
+    gaps = [c for c in er.get("calls") or [] if c.get("outcome") == "gap"]
+    if not gaps:
+        return False             # gapped with no marker: nothing says where the money went
+    return all(c.get("player") and _num(c.get("value_derived")) is not None for c in gaps)
+
+
+def has_derived(er):
+    """Does any of this round's money rest on a WORKED-OUT value rather than a printed one?
+    A derived call value, a gap's worked-out money, or a prize worth worked out from the
+    round's figures -- each makes the round add up by construction."""
+    if any(c.get("value_derived") for c in er.get("calls") or []):
+        return True
+    return any(isinstance(p, dict) and p.get("figure_source") == "derived"
+               for p in er.get("prizes") or [])
+
+
 def _call_money(c, rate=None, season=None, prose=None):
     """(amount, computable). `computable` is False when the prose leaves it unknown.
 
@@ -1547,6 +1573,11 @@ def _call_money(c, rate=None, season=None, prose=None):
     _slb = _num(c.get("sl_bonus")) or 0
     if c.get("value_derived") and _num(c.get("value_derived")) is not None:
         return _num(c["value_derived"]) + _slb, True
+    # A letter the BOARD shows inside a skipped stretch whose money the reader has worked
+    # out onto the gap marker: its money is inside that gap's `value_derived`, so pricing
+    # it again would count it twice. (Spec "WORKED-OUT VALUES", 2026-10-11.)
+    if c.get("in_gap"):
+        return 0, True
     # `solve` belongs here: solving banks the money the LETTER CALLS already earned and
     # adds nothing itself. Leaving it out made every round unreconcilable, since every
     # round has one and a solve carries no value -- G7 reported n/a on all 139 rounds
@@ -1849,6 +1880,13 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
     # reported `derived` rather than `exact`: solving for a missing term is not the same
     # as checking an independent figure, and conflating them would inflate `exact` with
     # rounds nothing verified.
+    for pz in extracted.get("prizes") or []:
+        if (isinstance(pz, dict) and pz.get("figure_source") == "derived"
+                and not (pz.get("derivation") or "").strip()):
+            notes.append("G7 FAIL: prize %r carries a worked-out figure %s with no "
+                         "derivation; the spec requires the arithmetic"
+                         % (pz.get("name"), pz.get("figure")))
+            return False
     derived_calls = [c for c in (extracted.get("calls") or []) if c.get("value_derived")]
     if derived_calls:
         for c in derived_calls:
@@ -2009,8 +2047,9 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
         notes.append("G7 n/a: the solve was lifted to the house minimum (%r) but the "
                      "season is unknown, so the floor cannot be established" % hm[:70])
         return None
-    if ((extracted.get("ordering") or "exact") == "gapped"
-            or any(c.get("outcome") == "gap" for c in extracted.get("calls") or [])):
+    if (((extracted.get("ordering") or "exact") == "gapped"
+            or any(c.get("outcome") == "gap" for c in extracted.get("calls") or []))
+            and not gaps_worked_out(extracted)):
         notes.append("G7 n/a: a gapped round is missing calls by definition, so the "
                      "money cannot be expected to add up")
         return None
@@ -3428,7 +3467,10 @@ def main():
                                       if c.get("outcome") in HIT_LIKE
                                       and not _call_money(c, _rate, _season, _prose)[1]),
                 "derived_calls": sum(1 for c in (er.get("calls") or [])
-                                     if c.get("value_derived") not in (None, "", False)),
+                                     if c.get("value_derived") not in (None, "", False))
+                                 + sum(1 for pz in (er.get("prizes") or [])
+                                       if isinstance(pz, dict)
+                                       and pz.get("figure_source") == "derived"),
                 "gap_markers": sum(1 for c in (er.get("calls") or [])
                                    if c.get("outcome") == "gap"),
                 "null_player_hits": sum(1 for c in (er.get("calls") or [])

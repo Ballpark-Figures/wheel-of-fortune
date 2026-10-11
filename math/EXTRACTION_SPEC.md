@@ -250,11 +250,15 @@ One JSON object per line, in `<WORKDIR>/results/claims_<agent>.ndjson`. Three ki
 
 | field | meaning |
 |---|---|
-| `kind` | `contradiction` (a rule exists and this round defies it) · `gap` (no rule covers this) · `source_defect` (the recap contradicts itself) |
+| `kind` | `contradiction` (a rule exists and this round defies it) · `gap` (no rule covers this) · `source_defect` (the recap contradicts itself) · `confirms` (an exact close supporting a rule marked UNSETTLED; added 2026-10-11 — readers had been filing support as `contradiction` or `gap`) |
 | `rule` | required for `contradiction`: quote or cite what is contradicted |
 | `observed` | what the round actually shows, in one sentence |
 | `arithmetic` | the closing calculation where there is one — this is what makes a claim checkable |
 | `confidence` | `certain` · `probable` · `unsure` |
+
+**Do NOT file a claim that only confirms a SETTLED rule** — the Jackpot letter at $500 from
+S24 is settled (about 30 exact closes in census1 n14-n15, none against), so a close that fits
+it needs no claim. `confirms` is for rules still marked unsettled.
 
 **There is deliberately NO field for a proposed value or a proposed rule.** If you find
 yourself wanting one, that is the signal to write a `contradiction` instead.
@@ -1808,6 +1812,31 @@ Mark a round unclear, with the reason, ONLY when it cannot be extracted at all:
 
 A null cycle is NOT an unclear trigger any more — it is `ordering: "gapped"` with a
 `gap` marker at the hole. Extract everything either side of it.
+
+### WORKED-OUT VALUES: fill a missing money value when the page forces it (2026-10-11)
+
+**The user's decision: a worked-out value, clearly labelled, beats a blank.** Until now a
+round with skipped play or an unprinted prize worth was simply left without money (about 8%
+of all money rounds). When the page's OTHER figures force the missing value, work it out.
+Everything worked out is labelled, and the validator reports it as `derived` — it adds up by
+construction, so it is never counted as confirmed.
+
+- **Skipped play.** When the recap skips a stretch ("after a lot of work, Kim solved") and a
+  printed figure pins that stretch's money — the player's solve total, a `lost $N`, a
+  standings change — put it on the `gap` marker: `"player"`, `"value_derived"` (the stretch's
+  money, net of any vowels bought in it) and `"derivation"` (the arithmetic, one line). Use the
+  turn order to decide whose stretch it was. Mark every letter you recover from the board
+  inside that stretch `"in_gap": true`, so its money is not counted twice.
+- **A prize whose worth the page never prints.** When a round figure carries the prize and the
+  prize is the ONLY unknown, record `prizes[].figure` with `"figure_source": "derived"` and a
+  `"derivation"`.
+- **Only when forced.** One unknown against one printed figure, per player. If two unknowns
+  share one figure, leave both blank and say so in the note — a guess is worse than a blank.
+- **A worth printed ANYWHERE on this episode's page is printed, not worked out.** A
+  preview line, another round, a closing summary, a phrase like `two D's for the $4K travel
+  GC` — record it as an ordinary `figure` (no `figure_source`). Leaving a printed worth blank
+  is an extraction miss (census1 ep68846, 2026-10-10).
+- The validator recomputes every derivation and REFUSES one with no arithmetic.
 
 If `known_answer` is null but the prose states the answer outright and every call
 checks against it, extract the round and **record that answer as `prose_answer` on

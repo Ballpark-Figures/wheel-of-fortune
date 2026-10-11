@@ -522,6 +522,32 @@ check_is("...one that does not is refused", team_colour_alias(_bad, _callers)[0]
 check_is("`reds` and `red boys` are both red",
          (colour_key(first_name("reds")), colour_key(first_name("red boys"))), ("red", "red"))
 
+# WORKED-OUT VALUES (2026-10-11): a skipped stretch's money on its gap marker prices the
+# round -- as DERIVED -- and the board-recovered letters inside it are not counted twice.
+from validate_extraction import has_derived
+import build_calls as _B
+_gap_ok = [money(letter="T", value=900, value_form="leading"),
+           {"outcome": "gap", "player": "A", "value_derived": 1500,
+            "derivation": "stated 2400 - 900 T = 1500"},
+           money(letter="S", in_gap=True),
+           {"outcome": "solve", "player": "A", "letter": None}]
+check_is("a worked-out gap prices the round",
+         g7(_gap_ok, [{"player": "A", "amount": 2400}], ordering="gapped")[0], True)
+check_is("...and it is labelled derived, not exact",
+         _B.money_status({}, {"calls": _gap_ok, "ordering": "gapped",
+                              "stated_totals": [{"player": "A", "amount": 2400}]}), "derived")
+check_is("a gap with no worked-out money keeps the round unchecked",
+         g7([money(letter="T", value=900, value_form="leading"), {"outcome": "gap"}],
+            [{"player": "A", "amount": 2400}], ordering="gapped")[0], None)
+check_is("a worked-out gap with no arithmetic is refused",
+         g7([{"outcome": "gap", "player": "A", "value_derived": 1500}],
+            [{"player": "A", "amount": 1500}], ordering="gapped")[0], False)
+check_is("a derived prize worth marks the round derived",
+         has_derived({"calls": [], "prizes": [{"figure": 4000, "figure_source": "derived"}]}),
+         True)
+check_is("...a printed one does not",
+         has_derived({"calls": [], "prizes": [{"figure": 4000}]}), False)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
