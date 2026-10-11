@@ -2648,7 +2648,7 @@ class _StructuralSentinel:
 _StructuralTwoPhase = _StructuralSentinel
 
 
-def _g10(rnd, extracted, notes):
+def _g10(rnd, extracted, notes, continues_fragment=False):
     """In a round holding BOTH phases, does every call say which phase it is in?
 
     A two-phase round exists under BOTH round types, and the type gets it wrong for one
@@ -2667,6 +2667,18 @@ def _g10(rnd, extracted, notes):
     """
     rtype = rnd.get("type") or ""
     if rtype not in ("wheel", "speed_up"):
+        return None
+    # A SPEED-UP THAT CONTINUES A WHEEL FRAGMENT holds no wheel phase of its own: the
+    # puzzle's wheel half was recorded, as the spec says, under the previous heading. Its
+    # prose still narrates the handoff, which made G10 demand wheel calls here (census1
+    # n1517, ep154211, 2026-10-10).
+    # Exempt only when the reader put NO wheel-phase call here: 7 continuing Speed-Ups do
+    # carry wheel calls of their own and pass, and they keep being checked.
+    if (continues_fragment and rtype == "speed_up"
+            and not any((c.get("phase") or "").strip().lower() == "wheel"
+                        for c in extracted.get("calls") or [])):
+        notes.append("G10 n/a: this Speed-Up continues a wheel fragment recorded under the "
+                     "previous heading, so its wheel phase lives there")
         return None
     prose = rnd.get("prose") or ""
     mark = _SU_HANDOFF.search(prose) or (_su_rate(prose) if rtype == "wheel" else None)
@@ -3431,7 +3443,8 @@ def main():
             all_miss_pairs |= {(str(c["letter"]).upper(), first_name(c.get("player")))
                                for c in (er.get("calls") or [])
                                if c.get("outcome") == "miss" and c.get("letter")}
-            g10 = _g10(rnd, er, notes)
+            g10 = _g10(rnd, er, notes, continues_fragment=bool(carried)
+                       or bool(rnd.get("carried_answer")))
             for gate, ok in (("G1", g1), ("G2", g2), ("G10", g10)):
                 if ok is None:
                     counts[gate + "_na"] += 1
