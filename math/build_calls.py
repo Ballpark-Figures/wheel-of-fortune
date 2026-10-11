@@ -426,7 +426,7 @@ def money_status(rnd, er, season=None):
     # money can filter on `exact` alone.
     # A worked-out prize worth or a gap's worked-out money is the same kind of value
     # (spec "WORKED-OUT VALUES", 2026-10-11), so `has_derived` covers all three.
-    if V.has_derived(er):
+    if V.has_derived(er, season):
         return "derived"
     return "exact"
 

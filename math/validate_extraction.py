@@ -1579,13 +1579,27 @@ def gaps_worked_out(er):
     return all(c.get("player") and _num(c.get("value_derived")) is not None for c in gaps)
 
 
-def has_derived(er):
+_GIFT_TAG_ITEM = re.compile(r"gift\s*tag|\bGT\b|luggage", re.I)
+
+
+def rule_priced_prize(pz, season=None):
+    """A worked-out prize worth that the RULE already fixes: a gift tag before S30 is a flat
+    $1,000 (RULES.md). Readers worked these out under the 2026-10-11 brief; a value the rule
+    sets exactly is rule-priced, not worked out, so it must not demote the round."""
+    return (isinstance(pz, dict) and _num(pz.get("figure")) == 1000
+            and _GIFT_TAG_ITEM.search(pz.get("item") or "")
+            and (season is None or season < 30))
+
+
+def has_derived(er, season=None):
     """Does any of this round's money rest on a WORKED-OUT value rather than a printed one?
     A derived call value, a gap's worked-out money, or a prize worth worked out from the
-    round's figures -- each makes the round add up by construction."""
+    round's figures -- each makes the round add up by construction. A worked-out worth the
+    rule already sets exactly (`rule_priced_prize`) does not count."""
     if any(c.get("value_derived") for c in er.get("calls") or []):
         return True
     return any(isinstance(p, dict) and p.get("figure_source") == "derived"
+               and not rule_priced_prize(p, season)
                for p in er.get("prizes") or [])
 
 
@@ -3635,7 +3649,8 @@ def main():
                                      if c.get("value_derived") not in (None, "", False))
                                  + sum(1 for pz in (er.get("prizes") or [])
                                        if isinstance(pz, dict)
-                                       and pz.get("figure_source") == "derived"),
+                                       and pz.get("figure_source") == "derived"
+                                       and not rule_priced_prize(pz, _season)),
                 "gap_markers": sum(1 for c in (er.get("calls") or [])
                                    if c.get("outcome") == "gap"),
                 "null_player_hits": sum(1 for c in (er.get("calls") or [])

@@ -607,6 +607,17 @@ check_is("...but not in an earlier round",
              [{"player": "Lydia", "cash": 5000}, {"player": "Teddy", "cash": 1000}], _r4, [],
              season=30, final=False), False)
 
+check_is("a worked-out pre-S30 gift tag at the rule's $1,000 is rule-priced, not derived",
+         has_derived({"calls": [], "prizes": [{"item": "SpaFinder.com gift tag",
+                                              "figure": 1000, "figure_source": "derived"}]},
+                     season=23), False)
+check_is("...but not at S30+, nor at another amount",
+         (has_derived({"calls": [], "prizes": [{"item": "gift tag", "figure": 1000,
+                                               "figure_source": "derived"}]}, season=31),
+          has_derived({"calls": [], "prizes": [{"item": "gift tag", "figure": 1250,
+                                               "figure_source": "derived"}]}, season=23)),
+         (True, True))
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
