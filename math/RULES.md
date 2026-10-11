@@ -2247,6 +2247,7 @@ field, not a better prompt.
   can be tested, the figure lands EXACTLY on (N-1) x the money so far 48 times and contradicts
   it 7 times; S23-S29 alone 44 to 4, S23 6 to 1. So the S23 wheel-space close in ep78707 is an
   exception, not a different era. Before S23 almost nothing is testable (1 for, 0 against).
+  After batch n17 (S22 read): 57 for, 8 against in all; S22 alone 9 to 1.
 - **Splitter:** a colonless all-caps category after a normally cased heading is a heading
   (`Speed-Up SONG TITLE`); all-caps lines such as `SPEED-UP MODE` are not.
 - **PRIZE WEDGE $500 A LETTER FROM S30, NOT S29; THE 1/2 CAR/KIA PLATES FROM S29**
