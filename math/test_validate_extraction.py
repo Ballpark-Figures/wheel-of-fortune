@@ -623,6 +623,12 @@ check_is("a worked-out category bonus marks the round derived",
              {"player": "A", "paid": True, "amount": 3000, "amount_source": "derived",
               "derivation": "standings 1600 to 4600"}]}}), True)
 
+# A won Mystery Wedge flip paid a prize until 2005-10-03, cash after (check.py mw-flip).
+from validate_extraction import wedge_cash
+check_is("a won flip at S23 pays $10,000 cash", wedge_cash("MW", 1, 23, flip="won"), (10000, True))
+check_is("...priced as the prize era before the switch date", wedge_cash("MW", 1, 22, flip="won"),
+         (0, True))
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "

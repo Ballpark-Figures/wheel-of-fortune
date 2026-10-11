@@ -795,6 +795,10 @@ def walk_rounds(task, result, structure=None):
             rnd["csv_known_answer"] = _ka
             rnd["known_answer"] = _pa
         mark_express_runs(er)
+        if (task.get("air_date") or "9999") < "2005-10-03":
+            for c in er.get("calls") or []:
+                if c.get("flip") == "won":
+                    c["_flip_before_cash"] = True
         er["_week_worths"] = same_week_worths(
             task.get("episode_id"),
             [pz.get("item") for pz in er.get("prizes") or []
@@ -1717,8 +1721,11 @@ def _call_money(c, rate=None, season=None, prose=None):
             td = top_dollar(c.get("_round_no"), season)
             if td is not None:
                 return td * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
-        amt, ok = wedge_cash(wedge, n, season, prose, c.get("letter"),
-                             flip=c.get("flip"))
+        # A won flip paid a PRIZE until 2005-10-03, part-way into S23 -- not at the S23
+        # premiere: `check.py mw-flip` finds cars through 2005-09-26 and cash from October
+        # (2026-10-11). `walk_rounds` marks the S23 calls that aired before the switch.
+        amt, ok = wedge_cash(wedge, n, 22 if c.get("_flip_before_cash") else season, prose,
+                             c.get("letter"), flip=c.get("flip"))
         if ok:
             return amt + _slb, True
         return 0, False
