@@ -578,6 +578,35 @@ check_is("two gift tags do not match (under 3 words)",
          len(_item_tokens("SpaFinder.com gift tag") & _item_tokens("RICARDO luggage gift tag")) >= 3,
          False)
 
+# G8 across toss-ups: the stake from the label, the winner from the reader's correct buzz.
+from validate_extraction import tossup_money, bridge_tossups
+check_is("a $3K toss-up pays its winner 3000",
+         tossup_money({"label": "$3K Tossup", "buzzes": [
+             {"player": "Esme", "outcome": "correct_buzz"}]}), {"esme": 3000})
+check_is("a toss-up with no stake in its label cannot be priced",
+         tossup_money({"label": "Triple Toss-Up", "buzzes": []}), None)
+_order = ["PP Round", "$3K Tossup", "Round 4"]
+_types = {"PP Round": "wheel", "$3K Tossup": "toss_up", "Round 4": "wheel"}
+_st = {"PP Round": [{"player": "Esme", "cash": 1000}, {"player": "Beth", "cash": 2100}],
+       "Round 4": [{"player": "Esme", "cash": 4000}, {"player": "Beth", "cash": 4700}]}
+_res = {"rounds": [{"label": "$3K Tossup", "buzzes": [
+    {"player": "Esme", "outcome": "correct_buzz"}]}]}
+_cands = bridge_tossups(_order, _types, 2, _st, _res)
+check_is("the bridge offers the toss-up money as in, and as not yet in, the standings",
+         sorted(c[0]["cash"] for c in _cands), [1000, 4000])
+# The game's last standings lift a finisher below the floor to it (ep1554's Teddy).
+_r4 = {"calls": [{"player": "Lydia", "letter": "S", "outcome": "hit", "count": 1,
+                  "value": 2000, "value_form": "leading"},
+                 {"player": "Lydia", "outcome": "solve", "letter": None}]}
+check_is("G8: the end-of-game floor lifts a $0 non-solver to $1,000 in the last round",
+         _g8([{"player": "Lydia", "cash": 3000}, {"player": "Teddy", "cash": 0}],
+             [{"player": "Lydia", "cash": 5000}, {"player": "Teddy", "cash": 1000}], _r4, [],
+             season=30, final=True), True)
+check_is("...but not in an earlier round",
+         _g8([{"player": "Lydia", "cash": 3000}, {"player": "Teddy", "cash": 0}],
+             [{"player": "Lydia", "cash": 5000}, {"player": "Teddy", "cash": 1000}], _r4, [],
+             season=30, final=False), False)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "

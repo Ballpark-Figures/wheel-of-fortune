@@ -2950,7 +2950,7 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
     return not unexplained
 
 
-def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
+def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False):
     """Does the state the recap reports MATCH the actions that led to it?
 
     G1-G7 all check things WITHIN a round. Nothing checked that the game's running
@@ -3043,6 +3043,14 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
             if delta in {want + a for a in alts} or (fl and any(
                     want < f and delta == f for f in (fl, 2 * fl))):
                 continue
+        # THE GAME'S LAST STANDINGS INCLUDE THE END-OF-GAME HOUSE MINIMUM: a contestant who
+        # finishes below the floor is credited the floor (ep1554's Teddy, $0 to $1,000 after
+        # Round 4 without solving). Measured: this was the largest share of the failures when
+        # G8 began comparing across toss-ups (2026-10-11). Last money round only, exact only.
+        if final and delta != want and who != who_solved:
+            _fl = house_floor(season, None)
+            if _fl and before[who] < 2 * _fl and now in (_fl, 2 * _fl) and now > before[who]:
+                continue
         if delta != want:
             ok = False
             notes.append("G8 %s banked %+d but the calls say %+d" % (who, delta, want))
@@ -3051,6 +3059,77 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None):
                      "value the recaps sometimes fold into the cash figure")
         return None
     return ok
+
+
+_TU_STAKE = re.compile(r"\$\s?(\d[\d,]*)\s*(K)?", re.I)
+
+
+def tossup_money(er):
+    """{winner: stake} for one toss-up the reader extracted, or None if it cannot be priced.
+
+    The stake comes from the label (`$1K Tossup`, `$2,000 Toss-Up`) and the winner from the
+    reader's single `correct_buzz`. Anything else -- no stake in the label, no winner, two
+    winners (a Triple Toss-Up), an unclear round -- is None, and the caller gives up."""
+    if not er or er.get("unclear"):
+        return None
+    m = _TU_STAKE.search(er.get("label") or "")
+    if not m:
+        return None
+    stake = int(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+    wins = [b.get("player") for b in er.get("buzzes") or []
+            if b.get("outcome") == "correct_buzz" and b.get("player")]
+    if len(wins) > 1:
+        return None
+    return {first_name(wins[0]): stake} if wins else {}
+
+
+def bridge_tossups(order, types, i, ep_stand, result):
+    """The candidate standings BEFORE money round `order[i]`, carried across the toss-ups.
+
+    G8 compares a money round's standings with the previous round's, and used to give up
+    whenever a toss-up sat between -- 1,396 unchecked census1 money rounds had standings
+    after them and a toss-up before (2026-10-11). Readers record each toss-up's winner, and
+    the stake is in its label, so the earlier standings plus the toss-up money IS the state
+    before this round. With no money round earlier, every player starts at $0. Returns None
+    whenever any step is unknown, which leaves G8 n/a exactly as before."""
+    by_label = {_norm_label(x.get("label")): x for x in result.get("rounds") or []}
+    stakes = []
+    j = i - 1
+    while j >= 0 and types.get(order[j]) == "toss_up":
+        m = tossup_money(by_label.get(_norm_label(order[j])))
+        if m is None:
+            return None
+        if m:
+            stakes.append(m)
+        j -= 1
+    if j >= 0 and types.get(order[j]) not in ("wheel", "speed_up"):
+        return None
+    if j >= 0:
+        base = ep_stand.get(order[j])
+        if not base:
+            return None
+        base = [dict(x) for x in base]
+    else:
+        base = [{"player": x["player"], "cash": 0} for x in ep_stand.get(order[i]) or []]
+        if not base:
+            return None
+    names = {first_name(x["player"]) for x in base}
+    if any(w not in names for m in stakes for w in m):
+        return None          # a winner the standings do not name: cannot place the money
+    # THE RECAPPER'S STANDINGS DO NOT RELIABLY INCLUDE A TOSS-UP WHEN IT HAPPENS: ep1526's
+    # Duttons win the $3K toss-up before Round 4, yet the standings after Round 4 still show
+    # their $2,000 and the $3,000 appears a line later. Assuming it was included failed 136
+    # rounds, mostly by exactly one stake. So each toss-up's money may be in or not yet in
+    # the standings: one candidate per combination (at most 8), each an EXACT comparison.
+    out = []
+    for mask in range(1 << len(stakes)):
+        add = collections.Counter()
+        for k, m in enumerate(stakes):
+            if mask >> k & 1:
+                add.update(m)
+        out.append([dict(x, cash=(x.get("cash") or 0) + add.get(first_name(x["player"]), 0))
+                    for x in base])
+    return out
 
 
 def _g2(rnd, calls, notes, extracted=None):
@@ -3386,6 +3465,7 @@ def main():
             order = [lbl for lbl, _ in round_order.get(eid, [])]
             types = dict(round_order.get(eid, []))
             prev_stand = None
+            _bridged = None
             # NORMALISE BEFORE LOOKING UP, because the spec TELLS the extractor to copy the
             # heading VERBATIM, category and all -- and `order`/`stands` are keyed on the
             # SPLITTER's shorter labels. Comparing raw strings therefore punished a shard for
@@ -3405,6 +3485,8 @@ def main():
                 i = order.index(lbl)
                 if i > 0 and types.get(order[i - 1]) in ("wheel", "speed_up"):
                     prev_stand = ep_stand.get(order[i - 1])
+                elif i > 0 and types.get(order[i - 1]) == "toss_up":
+                    _bridged = bridge_tossups(order, types, i, ep_stand, r)
             # Token provenance accumulates ACROSS the episode: a Wild Card shown in
             # the standings may have been collected two rounds earlier.
             for who_, toks_ in tokens_from_calls(er, task.get("season")).items():
@@ -3440,8 +3522,31 @@ def main():
             else:
                 counts["G11_FAIL"] += 1
                 per_agent[agent]["G11_FAIL"] += 1
-            g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes, rnd,
-                     season=_num(task.get("season")))
+            _final = bool(lbl in order and not any(
+                types.get(x) in ("wheel", "speed_up") for x in order[order.index(lbl) + 1:]))
+            if _bridged:
+                # Bridged across toss-ups: a pass under ANY candidate passes; a failure
+                # reports the CLOSEST candidate's notes (fewest disagreements) -- the first
+                # one blamed a toss-up winner whose money the standings did include.
+                g8, _bn = None, []
+                for _cand in _bridged:
+                    _n = []
+                    _v = _g8(_cand, ep_stand.get(lbl), er, _n, rnd,
+                             season=_num(task.get("season")), final=_final)
+                    if _v:
+                        g8, _bn = True, _n
+                        break
+                    if _v is False and (g8 is not False or len(_n) < len(_bn)):
+                        g8, _bn = False, _n
+                    elif g8 is None and _v is None and not _bn:
+                        _bn = _n
+                notes.extend(_bn)
+                if g8 is not None:
+                    notes.append("G8 note: compared across toss-ups, each toss-up's money "
+                                 "allowed in or not yet in the standings")
+            else:
+                g8 = _g8(prev_stand, ep_stand.get(lbl), er, notes, rnd,
+                         season=_num(task.get("season")), final=_final)
             if g8 is None:
                 counts["G8_na"] += 1
             elif g8:
