@@ -120,6 +120,8 @@ REPORTS = {
         "do we have a CATEGORY for every round, and from which source"),
     "money-gaps": ("money_gaps", "coverage", [str(d) for d in RUN_DIRS],
         "is an unpriced round a SOURCE ceiling or OUR backlog"),
+    "bank-multiplier": ("bank_multiplier", "rules", [],
+        "'N R's to double up': multiplied money or a wheel space, by season"),
     "round-coverage": ("round_coverage", "coverage", [],
         "HOW BAD IS IT: money and letters over EVERY money round, nothing excluded"),
     "sufficiency": ("sufficiency", "coverage",

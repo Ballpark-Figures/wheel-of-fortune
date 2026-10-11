@@ -2243,6 +2243,10 @@ field, not a better prompt.
   short. On failure only, exact match only. census1 G8 2,593 to 2,687 of 2,766.
 - **`xN up` is the player's round money multiplied by N** (5 rounds only that way, 0 at $500
   a letter). Priced from the reader's `bank_multiplier`, or its note for older rounds.
+  **Re-measured by era, 2026-10-11 (`check.py bank-multiplier`, 250 worded calls):** where it
+  can be tested, the figure lands EXACTLY on (N-1) x the money so far 48 times and contradicts
+  it 7 times; S23-S29 alone 44 to 4, S23 6 to 1. So the S23 wheel-space close in ep78707 is an
+  exception, not a different era. Before S23 almost nothing is testable (1 for, 0 against).
 - **Splitter:** a colonless all-caps category after a normally cased heading is a heading
   (`Speed-Up SONG TITLE`); all-caps lines such as `SPEED-UP MODE` are not.
 - **PRIZE WEDGE $500 A LETTER FROM S30, NOT S29; THE 1/2 CAR/KIA PLATES FROM S29**
