@@ -192,6 +192,13 @@ def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
                 "outcome": rnd.get("outcome"),
                 "player": rnd.get("player"),
                 "answer": rnd.get("answer"),
+                # The board after RSTLNE (only those letters showing on 5,088 of 5,096;
+                # the rest are printed with an extra letter and kept as printed).
+                "board_before": rnd.get("board_before"),
+                "picks": rnd.get("picks"),
+                "wild_card_pick": rnd.get("wild_card_pick"),
+                "board_after": rnd.get("board_after"),
+                "said": rnd.get("said"),
                 "prize_figure": rnd.get("prize_figure"),
                 "prize_item": rnd.get("prize_item"),
                 "agent": res.get("agent"),
