@@ -191,7 +191,9 @@ def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
                 "category_source": (c or {}).get("source"),
                 "outcome": rnd.get("outcome"),
                 "player": rnd.get("player"),
-                "answer": rnd.get("answer"),
+                # `prose_answer` is the reader's answer read from the prose; it fills 67 of
+                # the 82 bonus rounds whose `answer` is empty, as the validator's does.
+                "answer": rnd.get("answer") or rnd.get("prose_answer"),
                 # The board after RSTLNE (only those letters showing on 5,088 of 5,096;
                 # the rest are printed with an extra letter and kept as printed).
                 "board_before": rnd.get("board_before"),
