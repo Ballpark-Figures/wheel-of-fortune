@@ -124,6 +124,89 @@ def load_calls(path, include_rejected=False, money=None, as_dataframe=True,
     return rows
 
 
+RESULTS = pathlib.Path(__file__).resolve().parent / "data/local/extraction/census1/results"
+STRUCT = pathlib.Path(__file__).resolve().parent / "data/local/andynwof/structure.ndjson"
+
+
+def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
+                      drop_fan_games=True):
+    """One row per BONUS round the LLM read, with its category and air date.
+
+    THE OUTCOME IS THE LLM'S. `outcome` (`bonus_win` / `bonus_fail`) is read straight from
+    the extraction results; the deterministic `bonus_rounds_andynwof.csv` is NOT used, since
+    a field produced by pattern-matching is not data (wheel-of-fortune CLAUDE.md). So the
+    rows cover only the episodes an LLM has read, not the whole corpus.
+
+    THE CATEGORY IS THE SIDECAR'S (`categories.load_categories`), never the recap's: recaps
+    print no bonus category at all, so every value here comes from the Compendium join.
+    It is matched through the splitter's bonus round for the episode -- the sidecar is keyed
+    on the SPLITTER's label, and the reader's label can differ in decoration. A round with no
+    splitter counterpart, or no Compendium entry, gets `category` None, never a guess.
+
+    `air_date` is a string `YYYY-MM-DD`, or None for the ~188 real episodes that have a
+    season but no date. NON_BROADCAST episodes are dropped; FAN_GAMES too unless
+    `drop_fan_games=False`. Rounds whose `outcome` is missing are KEPT with outcome None, so
+    the caller sees them rather than having them vanish from a denominator.
+    """
+    import json
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from categories import load_categories
+    from validate_extraction import _norm_label
+
+    cats = load_categories()
+    meta, struct_bonus = {}, {}
+    with pathlib.Path(struct).open(encoding="utf-8") as fh:
+        for line in fh:
+            d = json.loads(line)
+            meta[d["id"]] = (d.get("air_date"), d.get("season"))
+            struct_bonus[d["id"]] = [r.get("label") for r in (d.get("rounds") or [])
+                                     if r.get("type") == "bonus"]
+
+    rows = []
+    for p in sorted(pathlib.Path(results).glob("*_task_*.json")):
+        res = json.loads(p.read_text(encoding="utf-8"))
+        eid = res.get("episode_id")
+        if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
+            continue
+        air_date, season = meta.get(eid, (None, None))
+        labels = struct_bonus.get(eid, [])
+        for rnd in res.get("rounds") or []:
+            if rnd.get("type") != "bonus":
+                continue
+            # The one splitter bonus round when there is exactly one; otherwise the label
+            # that normalises the same, and failing that, none.
+            if len(labels) == 1:
+                slabel = labels[0]
+            else:
+                hits = [l for l in labels if _norm_label(l) == _norm_label(rnd.get("label"))]
+                slabel = hits[0] if len(hits) == 1 else None
+            c = cats.get((eid, slabel, 0)) if slabel is not None else None
+            rows.append({
+                "episode_id": eid,
+                "air_date": air_date,
+                "season": season,
+                "round_label": rnd.get("label"),
+                "category": (c or {}).get("category"),
+                "category_source": (c or {}).get("source"),
+                "outcome": rnd.get("outcome"),
+                "player": rnd.get("player"),
+                "answer": rnd.get("answer"),
+                "prize_figure": rnd.get("prize_figure"),
+                "prize_item": rnd.get("prize_item"),
+                "agent": res.get("agent"),
+            })
+    if as_dataframe:
+        try:
+            import pandas as pd
+        except ImportError:
+            return rows
+        df = pd.DataFrame(rows)
+        df["air_date"] = pd.to_datetime(df["air_date"])
+        return df
+    return rows
+
+
 def describe(path):
     """What a load would keep and drop, so the filter is never invisible."""
     allr = load_calls(path, include_rejected=True, as_dataframe=False)
