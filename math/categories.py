@@ -200,7 +200,13 @@ def build(struct=STRUCT, answers=ANSWERS, compendium=COMPENDIUM):
         for rnd in d["rounds"]:
             label = rnd.get("label") or ""
             rtype = rnd.get("type") or "unknown"
-            recap_cat = (rnd.get("category") or "").strip()
+            raw_cat = (rnd.get("category") or "").strip()
+            # A BONUS heading never carries a category -- the recaps print none, in every
+            # real episode. What the splitter finds after the colon there is prose: ep3830's
+            # `$100K Bonus Round: One of the ladies has her mom and hubby, ...`. So it is kept
+            # as `recap_category` for the record and never used as the category. (The other
+            # two bonus rounds with a value, 51499 and 58159, are test recaps.)
+            recap_cat = "" if rtype == "bonus" else raw_cat
             puzzles = ans.get((eid, label)) or [(0, "", "")]
 
             for idx, answer, _ac in puzzles:
@@ -220,8 +226,8 @@ def build(struct=STRUCT, answers=ANSWERS, compendium=COMPENDIUM):
                     hit, how = slot[id(rnd)], "compendium_slot"
 
                 e = {}
-                if recap_cat:
-                    e["recap_category"] = recap_cat
+                if raw_cat:
+                    e["recap_category"] = raw_cat
                 if hit:
                     e["compendium_category"] = hit["category"]
                     if hit["clue"]:
