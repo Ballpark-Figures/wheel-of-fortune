@@ -79,6 +79,11 @@ standings use names. When they do, add two top-level fields beside `rounds`:
   is not.
 - Omit both when the recap never uses colours. Never guess a colour no evidence pins.
 
+**A RECAPPER'S ASIDE IS NOT A CONTESTANT'S ANSWER (2026-10-12).** `(definitely not 'I'LL
+START ON IT TOMORROW')`, `word, sir?!` and similar are the recapper joking about what the
+answer is not. Record a `wrong_solve` only when the prose says a CONTESTANT gave that answer.
+Two census1 shards (n1701, n1817) recorded such asides as wrong solves.
+
 `outcome` is EXACTLY one of:
 `hit`, `miss`, `bankrupt`, `lose_a_turn`, `solve`, `wrong_solve`, `repeat`,
 `buy_vowel_hit`, `timeout`, `gap`.
