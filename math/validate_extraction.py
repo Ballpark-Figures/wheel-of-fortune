@@ -3028,6 +3028,17 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
         notes.append("G8 n/a: the round is not fully priced, so the state it should "
                      "produce is unknown")
         return None
+    # A PAID CATEGORY BONUS IS BANKED TOO. The standings carry it, so a player who took
+    # one banks more than the calls; G8 failed exactly that way on ep63075's $3K bonus
+    # (census1 n1801, 2026-10-11). Only an amount the reader recorded counts.
+    cbonus = collections.defaultdict(int)
+    _cb = extracted.get("category_bonus")
+    if isinstance(_cb, dict):
+        for att in _cb.get("attempts") or []:
+            took = att.get("paid") if att.get("paid") is not None else att.get("won")
+            amt = _num(att.get("amount"))
+            if took and amt and att.get("player"):
+                cbonus[first_name(str(att["player"]))] += int(amt)
     before = {first_name(x["player"]): x["cash"] for x in prev_stand}
     after = {first_name(x["player"]): x["cash"] for x in stand}
     # A standings entry naming a PRIZE cannot be compared as cash. The recaps keep
@@ -3044,7 +3055,7 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
             continue
         checked += 1
         delta = now - before[who]
-        want = money.get(who, 0) if who == who_solved else 0
+        want = (money.get(who, 0) if who == who_solved else 0) + cbonus.get(who, 0)
         if delta != want and who == who_solved:
             # THE SOLVER CAN BANK MORE THAN THE CALLS, in two documented ways, and G7 already
             # accepts both: a prize won on the solve is folded into the standings cash (from

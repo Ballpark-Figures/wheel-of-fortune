@@ -43,7 +43,9 @@ def money_bucket(r):
     worked-out value; a round that agrees only because a reader solved a value from the
     same total is WORKED OUT, since it adds up by construction."""
     if r["g7"] is True or r["g8"] is True:
-        if r["g7"] is True and r.get("derived_calls"):
+        # Worked out by EITHER path: a bonus or prize worth solved from the standings makes
+        # G8 agree by construction just as a value solved from the round total does for G7.
+        if r.get("derived_calls"):
             return "worked out (agrees, but a value was solved from the same total)"
         return "CONFIRMED by a printed figure (round total or standings)"
     if r["g7"] is False or r["g8"] is False:
