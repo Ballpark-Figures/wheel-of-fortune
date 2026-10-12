@@ -3123,8 +3123,10 @@ def tossup_money(er):
     if not m:
         return None
     stake = int(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
-    wins = [b.get("player") for b in er.get("buzzes") or []
-            if b.get("outcome") == "correct_buzz" and b.get("player")]
+    # On team weeks a reader records a toss-up won by a team the page does not split as
+    # `player: null, team: <label>` (census1 n1907, 2026-10-12), so read the team too.
+    wins = [b.get("player") or b.get("team") for b in er.get("buzzes") or []
+            if b.get("outcome") == "correct_buzz" and (b.get("player") or b.get("team"))]
     if len(wins) > 1:
         return None
     return {first_name(wins[0]): stake} if wins else {}
