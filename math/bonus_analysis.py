@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Bonus-round board reading and letter-set scoring, shared by `notebooks/bonus.ipynb` and the
+`search` command below. One copy, so the notebook and the search cannot drift apart.
+
+Every value here is computed from the LLM's bonus-round extraction (`load.load_bonus_rounds`):
+its boards, picks, answers and outcomes. Rounds whose board after RSTLNE doesn't match the answer
+word for word are dropped (`load_filtered`).
+
+SCORING A LETTER SET (`build_letters` + `score_letters`): every puzzle gets the board it would show
+after RSTLNE plus the letters; the seven pattern tables (whole words; 2/3/4-letter endings and
+starts of words with at least `min_affix` letters) are rebuilt from those boards; a pattern is
+predictable when it has at least `min_appearances` appearances, its most common case is over
+`share` of them, and it has a blank left. A puzzle scores 0 if a predictable pattern on its board
+is a different case; otherwise its share of letters filled in (RSTLNE, the letters, the predicted
+cases) is looked up in the all-rounds bar graph (`all_rounds_bin_rate`), and that bar's % solved is
+its win chance. Results: the plain average, and the EWMA over episodes at the end of the range.
+
+KNOWN UPWARD BIASES, not handled: the same puzzles set the predictable patterns and are scored
+(and a search picks its best from many such scores); predicted letters count as filled in, for a
+deduction the contestants behind the bar graph were already making.
+
+Usage:
+    .venv/bin/python math/bonus_analysis.py search --out math/data/shared/bonus_search/run1 \\
+        --min-appearances 100 --half-life 500 --min-affix-letters 6 \\
+        --vowels AIOU --consonants BCDFGHKMPVWY --sizes 3 4 \\
+        --shares 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0
+"""
+import argparse
+import json
+import pathlib
+import string
+import sys
+import time
+from itertools import combinations
+
+import pandas as pd
+
+BASE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE))
+
+LETTERS = list(string.ascii_uppercase)
+GIVEN = set('RSTLNE')
+NORM = str.maketrans({'–': '-', '—': '-', '’': "'", '‘': "'"})
+TRAIL = '?!.,:;"'
+BIN_PCT = 5
+
+
+# ---------------------------------------------------------------------------------------
+# Reading boards and answers
+
+def answer_words(answer):
+    if not isinstance(answer, str):
+        return None
+    words = [w.strip(TRAIL) for w in answer.translate(NORM).upper().split()]
+    return [w for w in words if w]
+
+
+def board_words(board, answer):
+    """The board's words, or None when its word breaks can't be told."""
+    if not isinstance(board, str):
+        return None
+    board = board.translate(NORM)
+    tokens = board.replace('/', ' / ').split()
+    spaced = len(tokens) >= 3 and all(len(t) == 1 for t in tokens)
+    if not spaced:
+        words = board.replace('/', ' ').split()
+    elif '/' in tokens:
+        words = ''.join(tokens).split('/')
+    else:
+        awords = answer_words(answer)
+        if awords is None or sum(len(w) for w in awords) != len(tokens):
+            return None
+        words, i = [], 0
+        for w in awords:
+            words.append(''.join(tokens[i:i + len(w)]))
+            i += len(w)
+    # A hyphenated word wrapped across a line prints as `S__- ____` (SKY-HIGH): one word.
+    joined = []
+    for w in words:
+        if joined and (joined[-1].endswith('-') or w.startswith('-')):
+            joined[-1] += w
+        else:
+            joined.append(w)
+    words = [w.strip(TRAIL) for w in joined]
+    return [w for w in words if w]
+
+
+def fits(pattern, word):
+    return len(pattern) == len(word) and all(p == '_' or p == w for p, w in zip(pattern, word))
+
+
+def letter_count(pattern):
+    return sum(c == '_' or c.isalpha() for c in pattern)
+
+
+def filled_count(words):
+    return sum(c.isalpha() for w in words for c in w)
+
+
+def board_matches_answer(board, answer):
+    """The board after RSTLNE and the answer agree word for word."""
+    bw, aw = board_words(board, answer), answer_words(answer)
+    return (bw is not None and aw is not None and len(bw) == len(aw)
+            and all(fits(p, w) for p, w in zip(bw, aw)))
+
+
+def after_board_ok(before, after, answer):
+    """The board after the contestant's letters fits the answer and keeps every letter shown before."""
+    bw, aw, ans = board_words(before, answer), board_words(after, answer), answer_words(answer)
+    if aw is None or len(aw) != len(ans) or not all(fits(p, w) for p, w in zip(aw, ans)):
+        return False
+    return all(x == '_' or x == y for p0, p1 in zip(bw, aw) for x, y in zip(p0, p1))
+
+
+# ---------------------------------------------------------------------------------------
+# Selecting rounds
+
+def load_filtered():
+    """(bonus rounds whose board after RSTLNE matches the answer word for word, number dropped)."""
+    from load import load_bonus_rounds
+    bonus = load_bonus_rounds()
+    matches = [board_matches_answer(b, a) for b, a in zip(bonus['board_before'], bonus['answer'])]
+    return bonus[matches], len(bonus) - sum(matches)
+
+
+def in_date_range(df, start=None, end=None):
+    if start is None and end is None:
+        return df
+    undated = df['air_date'].isna().sum()
+    keep = df['air_date'].notna()
+    if start is not None:
+        keep &= df['air_date'] >= pd.Timestamp(start)
+    if end is not None:
+        keep &= df['air_date'] <= pd.Timestamp(end)
+    print(f'{undated} round(s) with no air date left out by the date filter')
+    return df[keep]
+
+
+def board_stats(df, board_col):
+    """Per round: total letters, letters filled in on `board_col`, and whether it was solved."""
+    rows = []
+    for board, answer, outcome in zip(df[board_col], df['answer'], df['outcome']):
+        bw = board_words(board, answer)
+        rows.append((sum(letter_count(w) for w in bw), filled_count(bw), outcome == 'bonus_win'))
+    return pd.DataFrame(rows, columns=['total letters', 'letters filled in', 'solved'],
+                        index=df.index)
+
+
+def after_letters_rounds(bonus, start=None, end=None):
+    """Rounds in range with an outcome whose board after the contestant's letters agrees with the
+    answer: the rounds behind the after-letters tables and the bar graph."""
+    df = in_date_range(bonus, start, end)
+    no_outcome = int(df['outcome'].isna().sum())
+    df = df[df['outcome'].notna()]
+    print(f'{no_outcome} round(s) with no outcome recorded left out')
+    ok = [after_board_ok(b, a, ans)
+          for b, a, ans in zip(df['board_before'], df['board_after'], df['answer'])]
+    return df, df[ok]
+
+
+def share_bin(filled, total, bin_pct=BIN_PCT):
+    """The 5%-wide bin of filled/total, a fully revealed puzzle in the last one."""
+    return min(int(100 * filled / total // bin_pct), 100 // bin_pct - 1)
+
+
+def all_rounds_bin_rate(bonus, start=None, end=None, bin_pct=BIN_PCT):
+    """% solved (as a fraction) per bin of letters showing after the contestant's letters."""
+    _, after_df = after_letters_rounds(bonus, start, end)
+    stats = board_stats(after_df, 'board_after')
+    b = [share_bin(f, t, bin_pct) for f, t in zip(stats['letters filled in'], stats['total letters'])]
+    return stats.groupby(pd.Series(b, index=stats.index))['solved'].mean()
+
+
+def eval_puzzles(bonus, start=None, end=None):
+    """(dated puzzles in range in air-date order, their (board pattern, answer word) pairs,
+    number undated left out)."""
+    df = in_date_range(bonus, start, end)
+    undated = int(df['air_date'].isna().sum())
+    df = df[df['air_date'].notna()].sort_values(['air_date', 'episode_id'])
+    words = [list(zip(board_words(b, a), answer_words(a)))
+             for b, a in zip(df['board_before'], df['answer'])]
+    return df, words, undated
+
+
+# ---------------------------------------------------------------------------------------
+# Scoring a letter set
+
+def after_guess(pattern, word, guess):
+    """The pattern once the guessed letters are also on the board."""
+    return ''.join(w if (p != '_' or w in guess) else '_' for p, w in zip(pattern, word))
+
+
+def segments(pattern, word, min_affix):
+    """(kind, n, key, actual, positions) for the whole word, and its endings/starts if long enough."""
+    out = [('whole', 0, pattern, word, range(len(word)))]
+    if letter_count(pattern) >= min_affix:
+        for n in (2, 3, 4):
+            out.append(('end', n, pattern[-n:], word[-n:], range(len(word) - n, len(word))))
+            out.append(('start', n, pattern[:n], word[:n], range(n)))
+    return out
+
+
+def build_letters(letters, puzzle_words, min_affix):
+    """Every puzzle's board after RSTLNE plus `letters`, and the seven pattern tables' counts."""
+    guess = set(letters.upper()) - {' '}
+    bad = guess & GIVEN or {c for c in guess if c not in LETTERS}
+    if bad:
+        raise ValueError(f'{letters!r}: {"".join(sorted(bad))} not allowed (RSTLNE are given)')
+    boards = [[(after_guess(p, w, guess), w) for p, w in words] for words in puzzle_words]
+    counts = {}
+    for words in boards:
+        for p, w in words:
+            for kind, n, key, actual, _ in segments(p, w, min_affix):
+                counts.setdefault((kind, n), {}).setdefault(key, {})
+                counts[(kind, n)][key][actual] = counts[(kind, n)][key].get(actual, 0) + 1
+    return boards, counts
+
+
+def score_letters(letters, boards, counts, min_appearances, dominant_share, bin_rate, half_life,
+                  min_affix, bin_pct=BIN_PCT):
+    """(summary, predictable patterns) for one letter set at one pair of thresholds."""
+    predicted_case, listing = {}, []
+    for kind_n, by_key in counts.items():
+        for key, by_case in by_key.items():
+            total = sum(by_case.values())
+            case, n_case = min(by_case.items(), key=lambda kv: (-kv[1], kv[0]))
+            if '_' in key and total >= min_appearances and n_case > dominant_share * total:
+                predicted_case[(kind_n, key)] = case
+                listing.append((kind_n[0], kind_n[1], key, case, n_case, total))
+
+    wins, zeros = [], 0
+    for words in boards:
+        filled = letters_total = 0
+        wrong = False
+        for p, w in words:
+            predicted = set()
+            for kind, n, key, actual, positions in segments(p, w, min_affix):
+                case = predicted_case.get(((kind, n), key))
+                if case is None:
+                    continue
+                if actual != case:
+                    wrong = True
+                    break
+                predicted |= set(positions)
+            if wrong:
+                break
+            for i, ch in enumerate(w):
+                if ch.isalpha():
+                    letters_total += 1
+                    filled += p[i] != '_' or i in predicted
+        if wrong:
+            zeros += 1
+            wins.append(0.0)
+        else:
+            wins.append(bin_rate.get(share_bin(filled, letters_total, bin_pct), float('nan')))
+    wins = pd.Series(wins)
+    ewma = wins.ewm(halflife=half_life, min_periods=max(1, int(half_life)),
+                    ignore_na=True).mean().dropna()
+    listing = pd.DataFrame(listing, columns=['kind', 'n', 'pattern', 'case', 'case count',
+                                             'appearances'])
+    listing['case %'] = (100 * listing['case count'] / listing['appearances']).round(1)
+    listing = listing.sort_values(['case %', 'appearances'], ascending=False).reset_index(drop=True)
+    return {'letters': letters,
+            'final EWMA %': round(100 * ewma.iloc[-1], 2) if len(ewma) else float('nan'),
+            'win %': round(100 * wins.mean(), 2), 'puzzles': int(wins.notna().sum()),
+            'scored 0': zeros, 'empty bin': int(wins.isna().sum()),
+            'predictable patterns': len(listing)}, listing
+
+
+# ---------------------------------------------------------------------------------------
+# The search
+
+SEARCH_SETTINGS = ('start', 'end', 'min_appearances', 'half_life', 'min_affix_letters', 'vowels',
+                   'consonants', 'sizes', 'shares')
+
+
+def search(out, start, end, min_appearances, half_life, min_affix_letters, vowels, consonants,
+           sizes, shares):
+    """Every vowel + every `size` consonants, at every share threshold. Writes `results.csv` (one
+    row per letter set and threshold, saved after each letter set) and `meta.json` into `out`, and
+    prints each new best by final EWMA, per number of consonants, also to `bests.txt`. Resumes a
+    run whose settings match; refuses one whose settings differ."""
+    out = pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    settings = dict(start=start, end=end, min_appearances=min_appearances, half_life=half_life,
+                    min_affix_letters=min_affix_letters, vowels=vowels, consonants=consonants,
+                    sizes=list(sizes), shares=list(shares))
+    meta_path, results_path, bests_path = out / 'meta.json', out / 'results.csv', out / 'bests.txt'
+    if meta_path.exists():
+        old = json.loads(meta_path.read_text())
+        if {k: old.get(k) for k in SEARCH_SETTINGS} != settings:
+            sys.exit(f'{out} holds a run with different settings ({meta_path}); use a new --out')
+
+    bonus, dropped = load_filtered()
+    bin_rate = all_rounds_bin_rate(bonus, start, end)
+    eval_df, puzzle_words, undated = eval_puzzles(bonus, start, end)
+    meta = dict(settings, puzzles=len(eval_df), undated_left_out=undated,
+                dropped_board_mismatch=dropped,
+                first_air_date=f"{eval_df['air_date'].min():%Y-%m-%d}",
+                last_air_date=f"{eval_df['air_date'].max():%Y-%m-%d}")
+    meta_path.write_text(json.dumps(meta, indent=1))
+
+    done = set()
+    best = {}
+    if results_path.exists():
+        prev = pd.read_csv(results_path)
+        done = set(prev['letters'])
+        for k, grp in prev.groupby('consonants'):
+            top = grp.loc[grp['final EWMA %'].idxmax()]
+            best[k] = (top['final EWMA %'], top['letters'], top['threshold'])
+
+    letter_sets = [(k, v + ''.join(cs)) for k in sizes for v in vowels
+                   for cs in combinations(consonants, k)]
+    todo = [(k, s) for k, s in letter_sets if s not in done]
+    print(f'{len(eval_df):,} puzzles ({undated} undated and {dropped} with a mismatched board left out); '
+          f'{len(letter_sets):,} letter sets x {len(shares)} thresholds = '
+          f'{len(letter_sets) * len(shares):,} evaluations; {len(done):,} letter sets already done')
+
+    started = time.time()
+    with bests_path.open('a') as bests:
+        for i, (k, letters) in enumerate(todo, start=1):
+            boards, counts = build_letters(letters, puzzle_words, min_affix_letters)
+            rows = []
+            for share in shares:
+                summary, listing = score_letters(letters, boards, counts, min_appearances, share,
+                                                 bin_rate, half_life, min_affix_letters)
+                summary.update(consonants=k, threshold=share)
+                rows.append(summary)
+                if summary['final EWMA %'] > best.get(k, (float('-inf'),))[0]:
+                    best[k] = (summary['final EWMA %'], letters, share)
+                    text = (f"\nNew best with {k} consonants: {letters} at threshold {share:g}: "
+                            f"final EWMA {summary['final EWMA %']:.2f}%, win {summary['win %']:.2f}%, "
+                            f"{summary['scored 0']} scored 0, "
+                            f"{summary['predictable patterns']} predictable patterns\n"
+                            + (listing.to_string() + '\n' if len(listing) else ''))
+                    print(text, end='', flush=True)
+                    bests.write(text)
+                    bests.flush()
+            pd.DataFrame(rows).to_csv(results_path, mode='a', index=False,
+                                      header=not results_path.exists())
+            if i % 100 == 0 or i == len(todo):
+                elapsed = time.time() - started
+                print(f'... {len(done) + i:,} of {len(letter_sets):,} letter sets, '
+                      f'{elapsed / 60:.1f} min, about {elapsed / i * (len(todo) - i) / 60:.1f} min left',
+                      flush=True)
+    print(f'\nDone. Results in {results_path}; new bests in {bests_path}')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('search', help='score every vowel + 3/4 consonants at every share threshold')
+    s.add_argument('--out', required=True, help='run directory (results.csv, meta.json, bests.txt)')
+    s.add_argument('--start', default=None, help='first air date, YYYY-MM-DD (default: all)')
+    s.add_argument('--end', default=None, help='last air date, YYYY-MM-DD (default: all)')
+    s.add_argument('--min-appearances', type=int, required=True)
+    s.add_argument('--half-life', type=float, required=True, help='EWMA half-life in episodes')
+    s.add_argument('--min-affix-letters', type=int, required=True,
+                   help='endings/starts only from words with at least this many letters')
+    s.add_argument('--vowels', required=True)
+    s.add_argument('--consonants', required=True)
+    s.add_argument('--sizes', type=int, nargs='+', required=True, help='numbers of consonants')
+    s.add_argument('--shares', type=float, nargs='+', required=True,
+                   help='share thresholds: the top case must be over this share')
+    a = ap.parse_args()
+    if a.cmd == 'search':
+        bad = (set(a.vowels.upper()) | set(a.consonants.upper())) & GIVEN
+        if bad:
+            sys.exit(f'{"".join(sorted(bad))}: RSTLNE are given and cannot be chosen')
+        search(a.out, a.start, a.end, a.min_appearances, a.half_life, a.min_affix_letters,
+               a.vowels.upper(), a.consonants.upper(), a.sizes, a.shares)
+
+
+if __name__ == '__main__':
+    main()
