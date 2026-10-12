@@ -1011,6 +1011,17 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
                          "WEAKEST form of this gate. If the recap states the puzzle "
                          "in prose, the extraction should carry it as `prose_answer`.")
         return g1, _g2(rnd, calls, notes, extracted), notes
+    if not boards:
+        notes.append("G1 n/a: the recap prints no board for this round, so there is "
+                     "nothing to reproduce")
+    if answer and boards and board is None:
+        # Every printed board has a different cell count from the answer -- a cell the
+        # recapper added or dropped, or a board from another puzzle. G1 has nothing to
+        # compare against, and used to skip SILENTLY: 8 census1 n18 money rounds read as
+        # "no reason" in round-coverage (2026-10-12).
+        notes.append("G1 n/a: no printed board has the answer's %d cells (boards have %s), "
+                     "so the board is mistyped or belongs to another puzzle"
+                     % (board_len(answer), sorted({board_len(b) for b in boards})))
     if answer and board is not None:
         A = letters(answer)
         revealed = letters(board)
