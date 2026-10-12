@@ -11,7 +11,8 @@ after RSTLNE plus the letters; the seven pattern tables (whole words; 2/3/4-lett
 starts of words with at least `min_affix` letters; interior runs of the lengths in `ngram_sizes`)
 are rebuilt from those boards; a pattern is
 predictable when it has at least `min_appearances` appearances, its most common case is over
-`share` of them, and it has a blank left. A puzzle scores 0 if a predictable pattern on its board
+`share` of them, and it has a blank left. Interior runs are judged second: an occurrence wholly
+inside a predictable word, start or ending is neither counted nor used (the TIN in -TING). A puzzle scores 0 if a predictable pattern on its board
 is a different case; otherwise its share of letters filled in (RSTLNE, the letters, the predicted
 cases) is looked up in the all-rounds bar graph (`all_rounds_bin_rate`), and that bar's % solved is
 its win chance. Results: the plain average, and the EWMA over episodes at the end of the range.
@@ -219,41 +220,86 @@ def table_name(kind, n, min_affix):
     return f"{n}-letter {'endings' if kind == 'end' else 'starts'} (words of {min_affix}+ letters)"
 
 
-def build_letters(letters, puzzle_words, min_affix, ngram_sizes=()):
-    """Every puzzle's board after RSTLNE plus `letters`, and the seven pattern tables' counts."""
-    guess = set(letters.upper()) - {' '}
-    bad = guess & GIVEN or {c for c in guess if c not in LETTERS}
-    if bad:
-        raise ValueError(f'{letters!r}: {"".join(sorted(bad))} not allowed (RSTLNE are given)')
-    boards = [[(after_guess(p, w, guess), w) for p, w in words] for words in puzzle_words]
-    counts = {}
-    for words in boards:
-        for p, w in words:
-            for kind, n, key, actual, _ in segments(p, w, min_affix, ngram_sizes):
-                counts.setdefault((kind, n), {}).setdefault(key, {})
-                counts[(kind, n)][key][actual] = counts[(kind, n)][key].get(actual, 0) + 1
-    return boards, counts
+def segments_with_containers(pattern, word, min_affix, ngram_sizes=()):
+    """`segments`, each with the set of ((kind, n), key) whole-word/start/ending segments of the same
+    word that wholly contain it (only interior runs get any). An interior run inside a PREDICTABLE
+    word, start or ending is not counted or used: it is part of that pattern, not a pattern of its
+    own (the TIN in -TING), while other instances of the same run still count."""
+    segs = segments(pattern, word, min_affix, ngram_sizes)
+    outer = [((kind, n), key, set(pos)) for kind, n, key, _, pos in segs if kind != 'interior']
+    out = []
+    for kind, n, key, actual, pos in segs:
+        if kind == 'interior':
+            inside = frozenset((kn, k2) for kn, k2, p2 in outer if set(pos) <= p2)
+        else:
+            inside = frozenset()
+        out.append((kind, n, key, actual, pos, inside))
+    return out
 
 
-def score_letters(letters, boards, counts, min_appearances, dominant_share, bin_rate, half_life,
-                  min_affix, ngram_sizes=(), bin_pct=BIN_PCT):
-    """(summary, predictable patterns) for one letter set at one pair of thresholds."""
-    predicted_case, listing = {}, []
+def predictable_cases(counts, min_appearances, dominant_share):
+    """{((kind, n), key): case} for every pattern with at least `min_appearances` appearances whose
+    most common case is over `dominant_share` of them and which still has a blank; plus listing rows."""
+    predicted, rows = {}, []
     for kind_n, by_key in counts.items():
         for key, by_case in by_key.items():
             total = sum(by_case.values())
             case, n_case = min(by_case.items(), key=lambda kv: (-kv[1], kv[0]))
             if '_' in key and total >= min_appearances and n_case > dominant_share * total:
-                predicted_case[(kind_n, key)] = case
-                listing.append((kind_n[0], kind_n[1], key, case, n_case, total))
+                predicted[(kind_n, key)] = case
+                rows.append((kind_n[0], kind_n[1], key, case, n_case, total))
+    return predicted, rows
+
+
+def build_letters(letters, puzzle_words, min_affix, ngram_sizes=()):
+    """Every puzzle's board after RSTLNE plus `letters`, with each word's segments, the counts of the
+    whole-word/start/ending tables, and every interior-run occurrence (counted later, per threshold,
+    because which ones count depends on which words, starts and endings are predictable)."""
+    guess = set(letters.upper()) - {' '}
+    bad = guess & GIVEN or {c for c in guess if c not in LETTERS}
+    if bad:
+        raise ValueError(f'{letters!r}: {"".join(sorted(bad))} not allowed (RSTLNE are given)')
+    boards, counts, interior = [], {}, []
+    for words in puzzle_words:
+        puzzle = []
+        for p, w in words:
+            p = after_guess(p, w, guess)
+            segs = segments_with_containers(p, w, min_affix, ngram_sizes)
+            for kind, n, key, actual, _, inside in segs:
+                if kind == 'interior':
+                    interior.append(((kind, n), key, actual, inside))
+                else:
+                    by_key = counts.setdefault((kind, n), {}).setdefault(key, {})
+                    by_key[actual] = by_key.get(actual, 0) + 1
+            puzzle.append((p, w, segs))
+        boards.append(puzzle)
+    return {'boards': boards, 'counts': counts, 'interior': interior}
+
+
+def score_letters(letters, built, min_appearances, dominant_share, bin_rate, half_life,
+                  bin_pct=BIN_PCT):
+    """(summary, predictable patterns) for one letter set at one pair of thresholds."""
+    predicted_case, listing = predictable_cases(built['counts'], min_appearances, dominant_share)
+    outer = set(predicted_case)
+    interior_counts = {}
+    for kind_n, key, actual, inside in built['interior']:
+        if inside & outer:
+            continue
+        by_key = interior_counts.setdefault(kind_n, {}).setdefault(key, {})
+        by_key[actual] = by_key.get(actual, 0) + 1
+    more, more_rows = predictable_cases(interior_counts, min_appearances, dominant_share)
+    predicted_case.update(more)
+    listing += more_rows
 
     wins, zeros = [], 0
-    for words in boards:
+    for puzzle in built['boards']:
         filled = letters_total = 0
         wrong = False
-        for p, w in words:
+        for p, w, segs in puzzle:
             predicted = set()
-            for kind, n, key, actual, positions in segments(p, w, min_affix, ngram_sizes):
+            for kind, n, key, actual, positions, inside in segs:
+                if inside & outer:
+                    continue                       # part of a predictable word, start or ending
                 case = predicted_case.get(((kind, n), key))
                 if case is None:
                     continue
@@ -340,11 +386,11 @@ def search(out, start, end, min_appearances, half_life, min_affix_letters, ngram
     started = time.time()
     with bests_path.open('a') as bests:
         for i, (k, letters) in enumerate(todo, start=1):
-            boards, counts = build_letters(letters, puzzle_words, min_affix_letters, ngram_sizes)
+            built = build_letters(letters, puzzle_words, min_affix_letters, ngram_sizes)
             rows = []
             for share in shares:
-                summary, listing = score_letters(letters, boards, counts, min_appearances, share,
-                                                 bin_rate, half_life, min_affix_letters, ngram_sizes)
+                summary, listing = score_letters(letters, built, min_appearances, share, bin_rate,
+                                                 half_life)
                 summary.update(consonants=k, threshold=share)
                 rows.append(summary)
                 if summary['final EWMA %'] > best.get(k, (float('-inf'),))[0]:
