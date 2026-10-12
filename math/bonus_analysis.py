@@ -8,7 +8,8 @@ word for word are dropped (`load_filtered`).
 
 SCORING A LETTER SET (`build_letters` + `score_letters`): every puzzle gets the board it would show
 after RSTLNE plus the letters; the seven pattern tables (whole words; 2/3/4-letter endings and
-starts of words with at least `min_affix` letters) are rebuilt from those boards; a pattern is
+starts of words with at least `min_affix` letters; interior runs of the lengths in `ngram_sizes`)
+are rebuilt from those boards; a pattern is
 predictable when it has at least `min_appearances` appearances, its most common case is over
 `share` of them, and it has a blank left. A puzzle scores 0 if a predictable pattern on its board
 is a different case; otherwise its share of letters filled in (RSTLNE, the letters, the predicted
@@ -21,7 +22,7 @@ deduction the contestants behind the bar graph were already making.
 
 Usage:
     .venv/bin/python math/bonus_analysis.py search --out math/data/shared/bonus_search/run1 \\
-        --min-appearances 100 --half-life 500 --min-affix-letters 6 \\
+        --min-appearances 100 --half-life 500 --min-affix-letters 6 --ngram-sizes 2 3 \\
         --vowels AIOU --consonants BCDFGHKMPVWY --sizes 3 4 \\
         --shares 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0
 """
@@ -43,6 +44,9 @@ GIVEN = set('RSTLNE')
 NORM = str.maketrans({'–': '-', '—': '-', '’': "'", '‘': "'"})
 TRAIL = '?!.,:;"'
 BIN_PCT = 5
+# Marks where a word continues beyond a pattern: `T_–` a start, `–_ER` an ending, `–T_–` an interior
+# run. An en dash, so it can't be confused with a hyphen inside a word (`S__-____`, SKY-HIGH).
+DASH = '–'
 
 
 # ---------------------------------------------------------------------------------------
@@ -190,17 +194,32 @@ def after_guess(pattern, word, guess):
     return ''.join(w if (p != '_' or w in guess) else '_' for p, w in zip(pattern, word))
 
 
-def segments(pattern, word, min_affix):
-    """(kind, n, key, actual, positions) for the whole word, and its endings/starts if long enough."""
+def segments(pattern, word, min_affix, ngram_sizes=()):
+    """(kind, n, key, actual, positions) for every pattern a word carries: the whole word; its 2-,
+    3- and 4-letter endings and starts if it has at least `min_affix` letters; and, for each n in
+    `ngram_sizes`, every run of n characters touching neither its first nor its last character."""
     out = [('whole', 0, pattern, word, range(len(word)))]
     if letter_count(pattern) >= min_affix:
         for n in (2, 3, 4):
-            out.append(('end', n, pattern[-n:], word[-n:], range(len(word) - n, len(word))))
-            out.append(('start', n, pattern[:n], word[:n], range(n)))
+            out.append(('end', n, DASH + pattern[-n:], word[-n:], range(len(word) - n, len(word))))
+            out.append(('start', n, pattern[:n] + DASH, word[:n], range(n)))
+    for n in ngram_sizes:
+        for i in range(1, len(word) - n):
+            out.append(('interior', n, DASH + pattern[i:i + n] + DASH, word[i:i + n],
+                        range(i, i + n)))
     return out
 
 
-def build_letters(letters, puzzle_words, min_affix):
+def table_name(kind, n, min_affix):
+    """The display name of a pattern table."""
+    if kind == 'whole':
+        return 'Whole words'
+    if kind == 'interior':
+        return f'{n}-letter interior runs (words of {n + 2}+ characters)'
+    return f"{n}-letter {'endings' if kind == 'end' else 'starts'} (words of {min_affix}+ letters)"
+
+
+def build_letters(letters, puzzle_words, min_affix, ngram_sizes=()):
     """Every puzzle's board after RSTLNE plus `letters`, and the seven pattern tables' counts."""
     guess = set(letters.upper()) - {' '}
     bad = guess & GIVEN or {c for c in guess if c not in LETTERS}
@@ -210,14 +229,14 @@ def build_letters(letters, puzzle_words, min_affix):
     counts = {}
     for words in boards:
         for p, w in words:
-            for kind, n, key, actual, _ in segments(p, w, min_affix):
+            for kind, n, key, actual, _ in segments(p, w, min_affix, ngram_sizes):
                 counts.setdefault((kind, n), {}).setdefault(key, {})
                 counts[(kind, n)][key][actual] = counts[(kind, n)][key].get(actual, 0) + 1
     return boards, counts
 
 
 def score_letters(letters, boards, counts, min_appearances, dominant_share, bin_rate, half_life,
-                  min_affix, bin_pct=BIN_PCT):
+                  min_affix, ngram_sizes=(), bin_pct=BIN_PCT):
     """(summary, predictable patterns) for one letter set at one pair of thresholds."""
     predicted_case, listing = {}, []
     for kind_n, by_key in counts.items():
@@ -234,7 +253,7 @@ def score_letters(letters, boards, counts, min_appearances, dominant_share, bin_
         wrong = False
         for p, w in words:
             predicted = set()
-            for kind, n, key, actual, positions in segments(p, w, min_affix):
+            for kind, n, key, actual, positions in segments(p, w, min_affix, ngram_sizes):
                 case = predicted_case.get(((kind, n), key))
                 if case is None:
                     continue
@@ -270,12 +289,12 @@ def score_letters(letters, boards, counts, min_appearances, dominant_share, bin_
 # ---------------------------------------------------------------------------------------
 # The search
 
-SEARCH_SETTINGS = ('start', 'end', 'min_appearances', 'half_life', 'min_affix_letters', 'vowels',
-                   'consonants', 'sizes', 'shares')
+SEARCH_SETTINGS = ('start', 'end', 'min_appearances', 'half_life', 'min_affix_letters',
+                   'ngram_sizes', 'vowels', 'consonants', 'sizes', 'shares')
 
 
-def search(out, start, end, min_appearances, half_life, min_affix_letters, vowels, consonants,
-           sizes, shares):
+def search(out, start, end, min_appearances, half_life, min_affix_letters, ngram_sizes, vowels,
+           consonants, sizes, shares):
     """Every vowel + every `size` consonants, at every share threshold. Writes `results.csv` (one
     row per letter set and threshold, saved after each letter set) and `meta.json` into `out`, and
     prints each new best by final EWMA, per number of consonants, also to `bests.txt`. Resumes a
@@ -283,11 +302,13 @@ def search(out, start, end, min_appearances, half_life, min_affix_letters, vowel
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     settings = dict(start=start, end=end, min_appearances=min_appearances, half_life=half_life,
-                    min_affix_letters=min_affix_letters, vowels=vowels, consonants=consonants,
+                    min_affix_letters=min_affix_letters, ngram_sizes=list(ngram_sizes),
+                    vowels=vowels, consonants=consonants,
                     sizes=list(sizes), shares=list(shares))
     meta_path, results_path, bests_path = out / 'meta.json', out / 'results.csv', out / 'bests.txt'
     if meta_path.exists():
         old = json.loads(meta_path.read_text())
+        old.setdefault('ngram_sizes', [])          # runs from before interior runs existed
         if {k: old.get(k) for k in SEARCH_SETTINGS} != settings:
             sys.exit(f'{out} holds a run with different settings ({meta_path}); use a new --out')
 
@@ -319,11 +340,11 @@ def search(out, start, end, min_appearances, half_life, min_affix_letters, vowel
     started = time.time()
     with bests_path.open('a') as bests:
         for i, (k, letters) in enumerate(todo, start=1):
-            boards, counts = build_letters(letters, puzzle_words, min_affix_letters)
+            boards, counts = build_letters(letters, puzzle_words, min_affix_letters, ngram_sizes)
             rows = []
             for share in shares:
                 summary, listing = score_letters(letters, boards, counts, min_appearances, share,
-                                                 bin_rate, half_life, min_affix_letters)
+                                                 bin_rate, half_life, min_affix_letters, ngram_sizes)
                 summary.update(consonants=k, threshold=share)
                 rows.append(summary)
                 if summary['final EWMA %'] > best.get(k, (float('-inf'),))[0]:
@@ -357,6 +378,8 @@ def main():
     s.add_argument('--half-life', type=float, required=True, help='EWMA half-life in episodes')
     s.add_argument('--min-affix-letters', type=int, required=True,
                    help='endings/starts only from words with at least this many letters')
+    s.add_argument('--ngram-sizes', type=int, nargs='*', required=True,
+                   help='interior run lengths to include, e.g. 2 3 (give none for no interior runs)')
     s.add_argument('--vowels', required=True)
     s.add_argument('--consonants', required=True)
     s.add_argument('--sizes', type=int, nargs='+', required=True, help='numbers of consonants')
@@ -368,7 +391,7 @@ def main():
         if bad:
             sys.exit(f'{"".join(sorted(bad))}: RSTLNE are given and cannot be chosen')
         search(a.out, a.start, a.end, a.min_appearances, a.half_life, a.min_affix_letters,
-               a.vowels.upper(), a.consonants.upper(), a.sizes, a.shares)
+               a.ngram_sizes, a.vowels.upper(), a.consonants.upper(), a.sizes, a.shares)
 
 
 if __name__ == '__main__':
