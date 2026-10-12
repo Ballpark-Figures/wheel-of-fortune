@@ -806,9 +806,13 @@ restrict to `value_source == "stated"` and `money_status == "exact"`. For aggreg
 behaviour, take everything but `unknown`. The pipeline no longer decides what is good
 enough for you — it labels, and you filter.
 
-## END EVERY UPDATE WITH A SHORT "WHERE WE ARE" BLOCK (agent, THIS REPO ONLY)
+## END EVERY UPDATE WITH A SHORT "WHERE WE ARE" BLOCK (agent, EXTRACTION THREADS ONLY)
 
-**Scope: wheel-of-fortune only.** It was written into the shared bpkfigures/CLAUDE.md by
+**Scope: chat threads working on the EXTRACTION (the LLM runs, gates, splitter, money
+rules), and nowhere else** (the user's correction, 2026-10-12). Analysis work such as the
+notebooks does not get the block.
+
+**Scope history: wheel-of-fortune only.** It was written into the shared bpkfigures/CLAUDE.md by
 mistake and moved here (2026-10-03, the user's correction). "Where trust stands" means
 whether the transcriptions extracted from the blog data can be used. Other repos do not use
 this block.
