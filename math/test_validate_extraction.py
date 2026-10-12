@@ -645,5 +645,25 @@ check_is("Free Play's '$500 each' is not a speed-up rate",
 check_is("...while a real rate statement still is",
          _su_rate("Final spin: consonants are worth $900") is not None, True)
 
+
+# A `lost` figure that folds a bankrupted prize, for a player who bankrupts and plays on
+# (ep59057: `lost $4,050 cash & scooter` = an $850 stretch + the $3,200 scooter).
+_lp = {"calls": [{"player": "A", "letter": "N", "outcome": "hit", "count": 1, "value": 850,
+                  "value_form": "leading"},
+                 {"player": "A", "outcome": "bankrupt", "letter": None},
+                 {"player": "A", "letter": "R", "outcome": "hit", "count": 1, "value": 900,
+                  "value_form": "leading"}],
+       "stated_totals": [{"player": "A", "kind": "lost", "amount": 4050}],
+       "prizes": [{"player": "A", "state": "bankrupted", "figure": 3200}]}
+check_is("a lost figure = a pre-bankrupt stretch + the bankrupted prize closes",
+         _g7({}, _lp, [], season=19), True)
+_lp["prizes"] = []
+check_is("...but not without the prize recorded", _g7({}, _lp, [], season=19), False)
+
+# The speed-up rate's "$1,300 minimum" is not the house floor (ep64696).
+check_is("a speed-up rate minimum is skipped when reading the stated floor",
+         house_floor(19, "Consonants were worth the $1,300 minimum. Vicki IDed it for "
+                         "the $500 house minimum."), 500)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

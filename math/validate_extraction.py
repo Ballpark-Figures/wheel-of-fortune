@@ -1824,7 +1824,12 @@ def house_floor(season, prose=None, team=False):
     short by $1,000 whenever the recapper chose different words.
     """
     if prose:
-        m = _FLOOR_STATED.search(prose)
+        # Skip the SPEED-UP RATE floor: "Consonants were worth the $1,300 minimum" names a
+        # minimum that is not the house floor, and a speed-up round's prose carries both
+        # (census1 n2009, ep64696: the $1,300 rate was taken as the floor of a $500 solve).
+        m = next((m for m in _FLOOR_STATED.finditer(prose)
+                  if not _MIN_IS_RATE.search(prose[max(0, m.start() - 40):m.start()])),
+                 None)
         if m:
             raw = m.group(1).replace(",", "")
             if raw.isdigit():
@@ -2479,7 +2484,17 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
             if _segs:
                 _lost = [e["amount"] for e in entries if e.get("kind") == "lost"]
                 _solve = amount - sum(_lost)
-                _ok = (all(x in _segs for x in _lost)
+                # A `lost` figure may also carry the worth of a prize the bankrupt took
+                # (`lost $4,050 cash & scooter` = an $850 stretch + the $3,200 scooter,
+                # census1 n2004 ep59057). The prize fold below is tried on the WHOLE
+                # round, so a player who bankrupts AND plays on never reached it. Only a
+                # prize the reader recorded as `bankrupted` by this player, exact match.
+                _bk = [int(_num(p.get("figure"))) for p in (extracted.get("prizes") or [])
+                       if isinstance(p, dict) and str(p.get("player") or "") == str(who)
+                       and p.get("state") == "bankrupted" and _num(p.get("figure"))][:4]
+                _bk_sums = {0} | {sum(f for i, f in enumerate(_bk) if m >> i & 1)
+                                  for m in range(1, 1 << len(_bk))}
+                _ok = (all(any(x - g in _segs for g in _bk_sums) for x in _lost)
                        and (not any(e.get("kind") == "solve" for e in entries)
                             or _solve == _cur
                             or (floor is not None and _solve == max(_cur, floor))))
