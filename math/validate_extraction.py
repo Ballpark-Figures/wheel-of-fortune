@@ -3052,6 +3052,20 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
                 cbonus[first_name(str(att["player"]))] += int(amt)
     before = {first_name(x["player"]): x["cash"] for x in prev_stand}
     after = {first_name(x["player"]): x["cash"] for x in stand}
+    # A TWO-WORD FIRST NAME: the reader writes `Mary Ann` / `Jimmie Beth`, keyed `mary`,
+    # while the standings print `Ann` / `Beth`. Re-key to the second word when that is
+    # the standings' name and the first word is not (census1, 2026-10-12: eps 135744,
+    # 17558, 139375, 39497 failed G8 on this alone).
+    _rekey = {}
+    for c in extracted.get("calls") or []:
+        raw = str(c.get("player") or "").strip()
+        words = raw.split()
+        if len(words) == 2 and "&" not in raw:
+            f, l = first_name(words[0]), first_name(words[1])
+            if l in after and f not in after:
+                _rekey[f] = l
+    if _rekey:
+        money = {_rekey.get(k, k): v for k, v in money.items()}
     # A standings entry naming a PRIZE cannot be compared as cash. The recaps keep
     # prizes separate in most lines but fold a prize's VALUE into the figure in others
     # -- one player "banked" $6,534 having called no letters at all, that being the
@@ -3059,6 +3073,7 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
     priced = {first_name(x["player"]) for x in stand if x.get("prize")}
     priced |= {first_name(x["player"]) for x in prev_stand if x.get("prize")}
     who_solved = solver_of(extracted)
+    who_solved = _rekey.get(who_solved, who_solved)
     ok = True
     checked = 0
     for who, now in after.items():

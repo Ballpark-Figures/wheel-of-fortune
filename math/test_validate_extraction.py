@@ -629,6 +629,15 @@ check_is("a won flip at S23 pays $10,000 cash", wedge_cash("MW", 1, 23, flip="wo
 check_is("...priced as the prize era before the switch date", wedge_cash("MW", 1, 22, flip="won"),
          (0, True))
 
+# G8: a reader's `Mary Ann` is the standings' `Ann`.
+_ma = {"calls": [{"player": "Mary Ann", "letter": "T", "outcome": "hit", "count": 1,
+                  "value": 2000, "value_form": "leading"},
+                 {"player": "Mary Ann", "outcome": "solve", "letter": None}]}
+check_is("G8: a two-word first name matches the standings' second word",
+         _g8([{"player": "Ann", "cash": 1000}, {"player": "Chad", "cash": 0}],
+             [{"player": "Ann", "cash": 3000}, {"player": "Chad", "cash": 0}], _ma, [],
+             season=20), True)
+
 # G10: a Free Play rule explanation is not a speed-up rate (ep1220).
 check_is("Free Play's '$500 each' is not a speed-up rate",
          _su_rate("Free Play: he/she may call any letter (including vowels; consonants are "
