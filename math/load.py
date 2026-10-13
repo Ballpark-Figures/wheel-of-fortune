@@ -252,6 +252,10 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     `category` comes from the categories sidecar (`categories.load_categories`, Compendium
     spelling where it has one), or None when the round has no entry -- never a guess.
 
+    `final_spin` marks a puzzle played (wholly or partly) after the final spin: a Speed-Up
+    round, a wheel round whose calls switch to the Speed-Up phase, or a wheel fragment whose
+    puzzle continues into the next round's Speed-Up.
+
     `result` is REGULAR_RESULT's label for the outcome, or None. `round_source` is kept so a
     figure going on screen can restrict to `structure`.
     """
@@ -259,7 +263,7 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     import json
     import sys
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from validate_extraction import walk_rounds, HIT_LIKE
+    from validate_extraction import walk_rounds, HIT_LIKE, torn_continuation
     from categories import load_categories
 
     cats = load_categories()
@@ -278,10 +282,19 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
         if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
             continue
         task = json.loads((tasks / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
+        prev_rnd, prev_rows = None, []
         for rnd, er, carried in walk_rounds(task, res, structure=struct):
             rtype = er.get("type")
+            # A wheel fragment whose puzzle carries on into this Speed-Up is a final-spin
+            # puzzle too, so its rows (if it was kept) are marked when the Speed-Up arrives.
+            if torn_continuation(prev_rnd, rnd):
+                for row in prev_rows:
+                    row["final_spin"] = True
+            prev_rnd, prev_rows = rnd, []
             if rtype not in ("wheel", "speed_up"):
                 continue
+            final_spin = (rtype == "speed_up" or bool(er.get("holds_both_phases"))
+                          or any(c.get("phase") == "speed_up" for c in er.get("calls") or []))
             answer = (rnd.get("known_answer") or rnd.get("carried_answer")
                       or er.get("prose_answer") or "")
             letters = [c for c in answer.upper() if "A" <= c <= "Z"]
@@ -314,6 +327,7 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
                     "season": task.get("season"),
                     "round_label": er.get("label"),
                     "round_type": rtype,
+                    "final_spin": final_spin,
                     "round_source": "recovered" if rnd.get("_recovered") else "structure",
                     "category": (cat or {}).get("category"),
                     "seq": seq,
@@ -325,6 +339,7 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
                     "letters_filled": sum(ch in shown for ch in letters),
                     "answer": answer,
                 })
+                prev_rows.append(rows[-1])
                 if outcome in HIT_LIKE and letter:
                     shown.add(str(letter).upper())
     if report:
