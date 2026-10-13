@@ -249,6 +249,9 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
         it holds no `second_puzzle` (a second board on the same calls).
     With `report`, prints how many rounds each rule dropped.
 
+    `category` comes from the categories sidecar (`categories.load_categories`, Compendium
+    spelling where it has one), or None when the round has no entry -- never a guess.
+
     `result` is REGULAR_RESULT's label for the outcome, or None. `round_source` is kept so a
     figure going on screen can restrict to `structure`.
     """
@@ -257,7 +260,9 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     import sys
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     from validate_extraction import walk_rounds, HIT_LIKE
+    from categories import load_categories
 
+    cats = load_categories()
     results, tasks = pathlib.Path(results), pathlib.Path(tasks)
     g1 = {}
     for line in (results / "_round_status.ndjson").read_text(encoding="utf-8").splitlines():
@@ -296,6 +301,9 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
                 dropped["G1 did not pass (or could not run)"] += 1
                 continue
             kept_rounds += 1
+            # The sidecar is keyed on the SPLITTER's label, which is the task round's; a
+            # recovered round has no splitter counterpart and so no category.
+            cat = None if rnd.get("_recovered") else cats.get((eid, rnd.get("label"), 0))
             shown = set(carried)
             for seq, c in enumerate(er.get("calls") or []):
                 outcome = c.get("outcome")
@@ -307,6 +315,7 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
                     "round_label": er.get("label"),
                     "round_type": rtype,
                     "round_source": "recovered" if rnd.get("_recovered") else "structure",
+                    "category": (cat or {}).get("category"),
                     "seq": seq,
                     "player": c.get("player"),
                     "letter": letter,

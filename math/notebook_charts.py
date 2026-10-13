@@ -6,7 +6,7 @@ showing" bar graph, lifted out so the regular-play notebook draws the same chart
 
 import matplotlib.pyplot as plt
 
-SERIES_COLORS = ['#2a78d6', '#eb6834']
+SERIES_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#4a3aa7']   # the bonus notebook's line colours
 
 
 def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='rounds', bin_pct=5):
