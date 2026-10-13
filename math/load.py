@@ -216,6 +216,121 @@ def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
     return rows
 
 
+TASKS = pathlib.Path(__file__).resolve().parent / "data/local/extraction/census1/tasks"
+
+# What each call outcome counts as in `load_regular_calls`: a correct answer is a success,
+# an incorrect answer or an incorrect letter a failure. Every other outcome (a correct
+# letter, a bought vowel, a spin, a bankrupt, a lose-a-turn) is neither and gets None.
+# `repeat` (calling a letter already called) and `timeout` (a Speed-Up turn that ran out)
+# are kept apart so a notebook can choose whether they count as failures.
+REGULAR_RESULT = {"solve": "success", "wrong_solve": "failure", "miss": "failure",
+                  "repeat": "repeat", "timeout": "timeout"}
+
+
+def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe=True,
+                       drop_fan_games=True, report=True):
+    """One row per CALL in a wheel or Speed-Up round the LLM read, with the board as it
+    stood just BEFORE that call: `total_letters` in the puzzle and `letters_filled`.
+
+    THE CALLS ARE THE LLM'S, in the order it recorded them. The board before a call is the
+    round's answer with every letter an EARLIER call hit in that round showing (plus, for a
+    Speed-Up that continues a wheel fragment, the fragment's hits, via `walk_rounds`). A
+    letter that appears twice fills two spaces; anything that is not A-Z is not a letter.
+
+    The answer is the one the validator gates against (`walk_rounds` substitutes the
+    reader's when it differs from answers.csv and fits the printed board; then the carried
+    answer, then the reader's `prose_answer`).
+
+    ONLY ROUNDS WHOSE BOARD STATE CAN BE TRUSTED AT EVERY CALL ARE KEPT:
+      - `ordering == "exact"` (a `gapped` or `uncertain` round is missing calls or their
+        order, so the board before a call is not known);
+      - G1 passed in `_round_status.ndjson` (the calls reproduce the printed board);
+      - an answer exists, the round is not a crossword (a word set, no single answer), and
+        it holds no `second_puzzle` (a second board on the same calls).
+    With `report`, prints how many rounds each rule dropped.
+
+    `result` is REGULAR_RESULT's label for the outcome, or None. `round_source` is kept so a
+    figure going on screen can restrict to `structure`.
+    """
+    import collections
+    import json
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from validate_extraction import walk_rounds, HIT_LIKE
+
+    results, tasks = pathlib.Path(results), pathlib.Path(tasks)
+    g1 = {}
+    for line in (results / "_round_status.ndjson").read_text(encoding="utf-8").splitlines():
+        d = json.loads(line)
+        g1[(d["file"], d["label"])] = d.get("g1")
+
+    dropped = collections.Counter()
+    kept_rounds = 0
+    rows = []
+    for p in sorted(results.glob("*_task_*.json")):
+        res = json.loads(p.read_text(encoding="utf-8"))
+        eid = res.get("episode_id")
+        if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
+            continue
+        task = json.loads((tasks / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
+        for rnd, er, carried in walk_rounds(task, res, structure=struct):
+            rtype = er.get("type")
+            if rtype not in ("wheel", "speed_up"):
+                continue
+            answer = (rnd.get("known_answer") or rnd.get("carried_answer")
+                      or er.get("prose_answer") or "")
+            letters = [c for c in answer.upper() if "A" <= c <= "Z"]
+            if er.get("ordering") != "exact":
+                dropped["ordering not exact"] += 1
+                continue
+            if er.get("crossword_words") or rnd.get("crossword_words"):
+                dropped["crossword"] += 1
+                continue
+            if not letters:
+                dropped["no answer"] += 1
+                continue
+            if er.get("second_puzzle"):
+                dropped["second puzzle in the round"] += 1
+                continue
+            if g1.get((p.name, er.get("label"))) is not True:
+                dropped["G1 did not pass (or could not run)"] += 1
+                continue
+            kept_rounds += 1
+            shown = set(carried)
+            for seq, c in enumerate(er.get("calls") or []):
+                outcome = c.get("outcome")
+                letter = c.get("letter")
+                rows.append({
+                    "episode_id": eid,
+                    "air_date": task.get("air_date"),
+                    "season": task.get("season"),
+                    "round_label": er.get("label"),
+                    "round_type": rtype,
+                    "round_source": "recovered" if rnd.get("_recovered") else "structure",
+                    "seq": seq,
+                    "player": c.get("player"),
+                    "letter": letter,
+                    "outcome": outcome,
+                    "result": REGULAR_RESULT.get(outcome),
+                    "total_letters": len(letters),
+                    "letters_filled": sum(ch in shown for ch in letters),
+                    "answer": answer,
+                })
+                if outcome in HIT_LIKE and letter:
+                    shown.add(str(letter).upper())
+    if report:
+        total = kept_rounds + sum(dropped.values())
+        print("%d wheel/Speed-Up rounds read by the LLM; %d kept" % (total, kept_rounds))
+        for why, n in dropped.most_common():
+            print("  %5d dropped: %s" % (n, why))
+    if as_dataframe:
+        import pandas as pd
+        df = pd.DataFrame(rows)
+        df["air_date"] = pd.to_datetime(df["air_date"])
+        return df
+    return rows
+
+
 def describe(path):
     """What a load would keep and drop, so the filter is never invisible."""
     allr = load_calls(path, include_rejected=True, as_dataframe=False)
