@@ -10,11 +10,13 @@ SERIES_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#4a3aa7',   # the bonus noteb
                  '#d6a32a', '#c94f8a', '#7a7a7a', '#8c5a2b']
 
 
-def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='rounds', bin_pct=5):
+def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='rounds', bin_pct=5,
+                           show_counts=True):
     """`groups` is a list of (label, stats), each `stats` a DataFrame with columns `filled`,
     `total` and `success` (bool). Each bar is a `bin_pct`-wide bin of filled / total (a fully
     revealed puzzle falls in the last bin); its height is the % of `success`, and the number
-    above it is how many `unit` are in the bin. Several groups are drawn side by side."""
+    above it is how many `unit` are in the bin (left off with `show_counts=False`). Several
+    groups are drawn side by side."""
     fig, ax = plt.subplots(figsize=(12, 4.5))
     slot = bin_pct * 0.85 / len(groups)
     for g, (label, stats) in enumerate(groups):
@@ -25,7 +27,7 @@ def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='round
              + (g - (len(groups) - 1) / 2) * slot)
         ax.bar(x, 100 * by_bin['mean'], width=slot * 0.92, color=SERIES_COLORS[g],
                label=f'{label} ({len(stats):,} {unit})')
-        for xi, m, n in zip(x, by_bin['mean'], by_bin['size']):
+        for xi, m, n in zip(x, by_bin['mean'], by_bin['size']) if show_counts else ():
             ax.text(xi, 100 * m + 1.5, f'{n:,}', ha='center', va='bottom', fontsize=7,
                     color='#555', rotation=90 if len(groups) > 1 or bin_pct < 5 else 0)
     ax.set_xlim(0, 100)
@@ -36,7 +38,7 @@ def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='round
     ax.set_yticklabels([f'{t}%' for t in range(0, 101, 20)])
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.set_title(f'{title} (numbers are {unit} per bar)')
+    ax.set_title(f'{title} (numbers are {unit} per bar)' if show_counts else title)
     if len(groups) > 1:
         ax.legend(loc='upper left', frameon=False)
     ax.grid(axis='y', color='#ddd', linewidth=0.8)
