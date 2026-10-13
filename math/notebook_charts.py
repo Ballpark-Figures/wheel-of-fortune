@@ -26,7 +26,7 @@ def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='round
                label=f'{label} ({len(stats):,} {unit})')
         for xi, m, n in zip(x, by_bin['mean'], by_bin['size']):
             ax.text(xi, 100 * m + 1.5, f'{n:,}', ha='center', va='bottom', fontsize=7,
-                    color='#555', rotation=90 if len(groups) > 1 else 0)
+                    color='#555', rotation=90 if len(groups) > 1 or bin_pct < 5 else 0)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 115)
     ax.set_xticks(range(0, 101, 10))
