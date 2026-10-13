@@ -256,6 +256,13 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     round, a wheel round whose calls switch to the Speed-Up phase, or a wheel fragment whose
     puzzle continues into the next round's Speed-Up.
 
+    `phase` is the half of the round the call was played in, `"wheel"` or `"speed_up"`:
+    the call's own `phase` when the reader marked it, otherwise what the round's type
+    implies (spec: "an unmarked call is read as whatever the round's type implies"). In a
+    round flagged `holds_both_phases` where the reader marked no call, it is None for every
+    call, since which half each call is in is unknown. `continues_fragment` is True on a
+    Speed-Up round whose puzzle started in the previous (wheel fragment) round.
+
     `result` is REGULAR_RESULT's label for the outcome, or None. `round_source` is kept so a
     figure going on screen can restrict to `structure`.
     """
@@ -282,7 +289,8 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
         if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
             continue
         task = json.loads((tasks / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
-        prev_rnd, prev_rows = None, []
+        prev_task = prev_rnd = None
+        prev_rows = []
         for rnd, er, carried in walk_rounds(task, res, structure=struct):
             rtype = er.get("type")
             # A wheel fragment whose puzzle carries on into this Speed-Up is a final-spin
@@ -290,11 +298,14 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
             if torn_continuation(prev_rnd, rnd):
                 for row in prev_rows:
                     row["final_spin"] = True
-            prev_rnd, prev_rows = rnd, []
+            prev_task, prev_rnd, prev_rows = prev_rnd, rnd, []
             if rtype not in ("wheel", "speed_up"):
                 continue
             final_spin = (rtype == "speed_up" or bool(er.get("holds_both_phases"))
                           or any(c.get("phase") == "speed_up" for c in er.get("calls") or []))
+            continues_fragment = torn_continuation(prev_task, rnd)
+            phase_unknown = (bool(er.get("holds_both_phases"))
+                             and not any(c.get("phase") for c in er.get("calls") or []))
             answer = (rnd.get("known_answer") or rnd.get("carried_answer")
                       or er.get("prose_answer") or "")
             letters = [c for c in answer.upper() if "A" <= c <= "Z"]
@@ -328,6 +339,8 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
                     "round_label": er.get("label"),
                     "round_type": rtype,
                     "final_spin": final_spin,
+                    "phase": None if phase_unknown else (c.get("phase") or rtype),
+                    "continues_fragment": continues_fragment,
                     "round_source": "recovered" if rnd.get("_recovered") else "structure",
                     "category": (cat or {}).get("category"),
                     "seq": seq,
