@@ -1228,7 +1228,7 @@ def normalize_wedge(wedge):
 #   * EXPRESS -- $1,000/consonant is lookup-only with a single corroborating case. 9 rounds.
 #   * WC landing, 1/2 CAR, MDW-as-cash -- thin (2 to 7 cells, mostly S43 notation only).
 #   * SURPRISE -- 14 rounds, never investigated.
-#   * DOUBLE PLAY -- DOUBLES the spin, so it cannot be priced from the call alone; the
+#   * DOUBLE PLAY -- PRICED since 2026-10-14 (landing $0, a spent token doubles the spin); was:
 #     preceding spin value is not in scope here. S13 only in any case.
 #
 # `since` is the first season the evidence covers, and it MATTERS: the Mystery Wedge paid
@@ -1238,6 +1238,10 @@ def normalize_wedge(wedge):
 _WEDGE_CASH = {
     # token, not cash -- pays nothing in any era. 34 rounds, the single biggest blocker.
     "FREE SPIN":     (0,    "flat",       None),
+    # DOUBLE PLAY is a TOKEN too: a letter called on the landing pays $0 and the token is
+    # spent later to double a spin (`token_used`, priced in `_call_money`). census1 n24
+    # readers closed it exactly in 5 S13 rounds against printed figures (2026-10-14).
+    "DOUBLE PLAY":   (0,    "flat",       None),
     # face value, taken when the contestant DECLINES the flip. A flip that WON states
     # $10,000 outright (so the call carries a value and never reaches here) and a flip
     # that LOST is `outcome: bankrupt` (already 0). So an unpriced MW hit is a decline.
@@ -1744,6 +1748,10 @@ def _call_money(c, rate=None, season=None, prose=None):
         amt, ok = wedge_cash(wedge, n, 22 if c.get("_flip_before_cash") else season, prose,
                              c.get("letter"), flip=c.get("flip"))
         if ok:
+            # A spent DOUBLE PLAY doubles a wedge spin too (ep59341: the $10K doubled to
+            # $20,000, closing to the dollar).
+            if (c.get("token_used") or "").strip().upper() in ("DOUBLE PLAY", "DP"):
+                amt *= 2
             return amt + _slb, True
         return 0, False
     # THE SAME LETTER BONUS IS MONEY THE CALL EARNED BEYOND ITS LETTERS, and only the
@@ -1756,8 +1764,12 @@ def _call_money(c, rate=None, season=None, prose=None):
     # the bonus is flat, and 41 measured pre-S32 rounds need NO bonus at all, so a money
     # path that applied it per letter or applied it early would overstate both eras.
     bonus = _num(c.get("sl_bonus")) or 0
+    # A SPENT DOUBLE PLAY doubles the spin. The spec has readers transcribe the stated
+    # spin (`$300 x 2` -> 300), so the call earns twice it; a recap that printed the
+    # already-doubled figure is caught by G7's undoubled fallback (`_dp_half`).
+    _dp = 2 if (c.get("token_used") or "").strip().upper() in ("DOUBLE PLAY", "DP") else 1
     if c.get("value_form") == "trailing":
-        return v * (n if isinstance(n, int) and n > 0 else 1) + bonus, True
+        return _dp * v * (n if isinstance(n, int) and n > 0 else 1) + bonus, True
     if c.get("value_form") == "running_total":
         # A speed-up parenthetical is the player's RUNNING TOTAL, not this call's earnings
         # (`Olga: Two N's ($3K)` then `Olga: Two T's ($6K)` -- the second contains the
@@ -1765,7 +1777,7 @@ def _call_money(c, rate=None, season=None, prose=None):
         # earned. The call's own value is not recoverable from one row, so the round is
         # refused rather than inflated. Rare -- 2 calls across the five trials.
         return 0, False
-    return v + bonus, True                   # leading / earned are the call's TOTAL
+    return _dp * v + bonus, True             # leading / earned are the call's TOTAL
 
 
 # The HOUSE MINIMUM: a solver whose calls earned less than the round floor is topped up
@@ -2612,6 +2624,23 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                         and str(pz.get("player") or "") == str(who)]
             if _pz_mine and not any(_num(pz.get("figure")) for pz in _pz_mine):
                 _folds |= set(extracted.get("_week_worths") or ())
+            # THE DOUBLE PLAY NOTATION VARIES: the recapper sometimes prints the spin and
+            # sometimes the already-doubled figure, and the reader transcribes what is printed.
+            # So the undoubled reading is a fallback, exact match only.
+            _dp_half = sum(_call_money(c, rate, season, rnd.get("prose"))[0] // 2
+                           for c in _mine_calls
+                           if (c.get("token_used") or "").strip().upper() in ("DOUBLE PLAY", "DP")
+                           and c.get("outcome") in HIT_LIKE)
+            if _dp_half:
+                _folds |= {-_dp_half} | {f - _dp_half for f in list(_folds)}
+            # THE BARE $10K LISTED APART FROM THE CASH: `for $1,750, the $10K, and the
+            # SURPRISE` (ep88088) -- the figure is the cash alone, the wedge named beside it.
+            # Exact match only, like every reading here.
+            _tenk = sum(_call_money(c, rate, season, rnd.get("prose"))[0] for c in _mine_calls
+                        if normalize_wedge(c.get("wedge")) in ("$10K", "10K")
+                        and c.get("outcome") in HIT_LIKE)
+            if _tenk:
+                _folds |= {-_tenk} | {f - _tenk for f in list(_folds)}
             # A PAID PUZZLER sits inside a round figure the same way a prize worth does:
             # `a $5,450 round for him` = $2,450 of calls + the $3,000 Puzzler (census1 n2109,
             # ep45135). Only the amount the reader recorded as paid, to the reader's player.
@@ -3169,8 +3198,11 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
             # A TEAM floor is twice the single floor, and a team solving for $1,200-$1,900
             # is lifted to it too -- so each floor is tested against its own threshold
             # (census1 eps 35127, 33954 failed when only `want < fl` was allowed).
+            # The floor lifts the solve MONEY only; a paid category bonus sits on top of it
+            # (ep107384: the $200 S13 floor plus a $1,000 bonus banked $1,200).
+            _m, _cb = money.get(who, 0), cbonus.get(who, 0)
             if delta in {want + a for a in alts} or (fl and any(
-                    want < f and delta == f for f in (fl, 2 * fl))):
+                    _m < f and delta == f + _cb for f in (fl, 2 * fl))):
                 continue
         # THE GAME'S LAST STANDINGS INCLUDE THE END-OF-GAME HOUSE MINIMUM: a contestant who
         # finishes below the floor is credited the floor (ep1554's Teddy, $0 to $1,000 after

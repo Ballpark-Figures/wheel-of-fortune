@@ -231,12 +231,7 @@ which is the wrong shape for a rule.
   figures and `BANKRUPT TRASH` totals alike, that close exactly only with the prize worth
   inside, and at least one that keeps it separate. So record the figure as written, say in the
   `note` which reading closes, and file NO claim for an ordinary fold here: it is settled.
-- **`DOUBLE PLAY` doubles the preceding spin and is DELIBERATELY left unpriced**, so its
-  round reads `money_status: not_checked`. That is the CORRECT outcome and not worth a claim.
-  Transcribe the figure the page states, verbatim — for `$200 x 2` that is the stated `$200`
-  — and describe the doubling in the call `note`, since no field carries it. **Do not
-  silently double it yourself: an invented number is worse than an n/a round.** S13 only,
-  115 rounds corpus-wide.
+- **`DOUBLE PLAY` IS PRICED since 2026-10-14.** A letter called on the DP landing is `wedge: "DOUBLE PLAY"` and pays $0 (it collects the token). The call that SPENDS it carries `token_used: "DOUBLE PLAY"` and the stated SPIN, verbatim -- for `$200 x 2` that is `$200` -- and the validator doubles it. Do not double it yourself. If the recap printed the already-doubled figure, transcribe that; the validator tries both readings. S13 only.
 - **`BANKRUPT TRASH` IS A USEFUL ORACLE WITH KNOWN OMISSIONS.** Shards correctly use the
   episode's aggregate to pin Bankrupt figures the prose never states — but two shards
   independently found it **short by exactly one Bankrupt's holdings** (ep113285 by $350,

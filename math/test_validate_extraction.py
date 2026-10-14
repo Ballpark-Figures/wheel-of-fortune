@@ -709,5 +709,18 @@ check_is("a solve stated at exactly the era floor closes without the word 'minim
 _uf["stated_totals"][0]["amount"] = 600
 check_is("...but any other shortfall still fails", _g7({}, _uf, [], season=14), False)
 
+
+# DOUBLE PLAY: a landing pays $0; a spent token doubles the spin; the printed-doubled notation still closes.
+_dp = {"calls": [{"player": "A", "letter": "N", "outcome": "hit", "count": 1, "wedge": "DOUBLE PLAY"},
+                 {"player": "A", "letter": "S", "outcome": "hit", "count": 2, "value": 300,
+                  "value_form": "trailing", "token_used": "DOUBLE PLAY"},
+                 {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "solve", "amount": 1200}]}
+check_is("a spent DOUBLE PLAY doubles the spin and the landing pays $0", _g7({}, _dp, [], season=13), True)
+_dp["stated_totals"][0]["amount"] = 600
+check_is("...and the undoubled notation still closes", _g7({}, _dp, [], season=13), True)
+_dp["stated_totals"][0]["amount"] = 900
+check_is("...but nothing else does", _g7({}, _dp, [], season=13), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
