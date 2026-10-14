@@ -1195,6 +1195,8 @@ def normalize_wedge(wedge):
         return "SURPRISE"
     if "DOUBLE PLAY" in w or w == "DP":
         return "DOUBLE PLAY"
+    if "MULTIPLIER" in w:
+        return "MULTIPLIER"
     # Three cash wedges that fell through to "prize" and were priced at $500 a letter.
     # Each priced both ways over census1 (2026-10-07, `check.py wedge-residuals`):
     # EC / EXPEDITION CRUISE close only at $1,000 in 13 rounds and only at $500 in 0 (the
@@ -1742,6 +1744,17 @@ def _call_money(c, rate=None, season=None, prose=None):
             td = top_dollar(c.get("_round_no"), season)
             if td is not None:
                 return td * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
+        # THE S43 DRAFTKINGS MULTIPLIER WEDGE: $1,000 per consonant x the factor on its
+        # other side, "up to 5X" (published, Nov 2025 tournament week). Four census1 calls in
+        # two episodes close exactly on it (eps 167853, 167847: 4X x3, 3X x1, 4X x4, 2X x2).
+        # The factor is in the reader's note (`(4X)`); none readable, or outside 2-5 -- the
+        # separate 10X wild wedge -- and the call stays unpriced. Before this it fell through
+        # as a PRIZE and was priced at $500 a letter.
+        if normalize_wedge(wedge) == "MULTIPLIER":
+            fm = re.search(r"\b([2-5])\s*X\b", (c.get("note") or "") + " " + (wedge or ""), re.I)
+            if fm and season is not None and season >= 43:
+                return 1000 * int(fm.group(1)) * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
+            return 0, False
         # A won flip paid a PRIZE until 2005-10-03, part-way into S23 -- not at the S23
         # premiere: `check.py mw-flip` finds cars through 2005-09-26 and cash from October
         # (2026-10-11). `walk_rounds` marks the S23 calls that aired before the switch.

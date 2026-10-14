@@ -1805,7 +1805,19 @@ That is now the fourth mechanic fitting it (½-car plate, gift tag, `$10K`, and 
 FUN` plate below), which is strong reason to treat plate-on-a-space as the DEFAULT
 hypothesis for an unexplained wedge rather than flat-versus-per-letter.
 
-### A MULTIPLIER WEDGE EXISTS AT S43, AND NO TABLE HAS A ROW FOR IT **[SPEC, thin]**
+### A MULTIPLIER WEDGE EXISTS AT S43 — $1,000 PER CONSONANT × THE FACTOR **[SETTLED 2026-10-14, WIRED]**
+
+**Published** (the DraftKings Casino Multiplier Tournament, Nov 24-28 2025): landing pays
+"$1,000 per consonant found in the puzzle, with the total multiplied by whatever number is on
+the other side of the wedge, up to 5X". A separate 10X *wild* wedge is a different object and is
+NOT priced by this rule. census1 batch n27 (ep167847) added two more exact closes — 4X × 4 letters
+= $16,000 against a stated at-risk figure, and 2X × 2 = $4,000 against a stated solve — so the
+corpus now has four calls in two episodes, all on $1,000 × factor. Wired in
+`validate_extraction._call_money` (`MULTIPLIER`, S43 on, factor 2-5 read from the reader's
+note); before that the wedge fell through as a PRIZE and was priced at $500 a letter. Three
+census1 rounds that failed G7 now close.
+
+The original sighting, kept for the record:
 
 **Filed as a gap 2026-09-29.** An S43 episode (ep 167853) carries a wedge with a STATED
 FACTOR, and two calls in the same episode decompose as **$1,000 per letter × the factor**:

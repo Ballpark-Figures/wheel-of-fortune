@@ -750,6 +750,13 @@ _slo = {"calls": [{"outcome": "hit", "letter": "T", "value": 1600, "count": 2,
                    "value_form": "earned", "sl_bonus": 0}]}
 check_is("G12: an SL round's OTHER call with sl_bonus 0 is still read as two $800s (ep89)",
          _g12({"label": "Mystery Round"}, _slo, [], season=33), True)
+_mc = lambda note, n, season=43: _call_money({"outcome": "hit", "letter": "T", "count": n,
+                                               "value": None, "wedge": "MULTIPLIER",
+                                               "note": note}, season=season)
+check_is("MULTIPLIER: 4 T's at 4X pay $16,000 (ep167847)", _mc("near $800 (4X)", 4), (16000, True))
+check_is("MULTIPLIER: 2 K's at 2X pay $4,000", _mc("other Multiplier (2X)", 2), (4000, True))
+check_is("MULTIPLIER: no readable factor stays unpriced", _mc("on Multiplier", 2), (0, False))
+check_is("MULTIPLIER: a 10X wild wedge is not priced as a multiplier", _mc("10X wild", 1), (0, False))
 
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
