@@ -730,5 +730,14 @@ check_is("a group label holding a token someone acquired is explained",
 check_is("...but a named player still needs their own acquisition",
          _g9([{"player": "Joy", "holdings": ["FS"]}], {"donna": {"FS"}}, []), False)
 
+from validate_extraction import _g12  # noqa: E402
+_mw = {"calls": [{"outcome": "hit", "letter": "N", "value": 1000, "count": 2,
+                  "value_form": "trailing"}]}
+check_is("G12: a $1K per-letter hit in an S32 Mystery Round is no longer convicted "
+         "(the Mystery Wedge face makes both readings real, so the gate stays silent)",
+         _g12({"label": "Mystery Round"}, _mw, [], season=32), None)
+check_is("G12: the same hit in an ordinary S32 round still fails -- no $1,000 space",
+         _g12({"label": "Round 2"}, _mw, [], season=32), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

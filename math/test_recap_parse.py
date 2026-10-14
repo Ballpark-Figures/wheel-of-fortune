@@ -291,6 +291,35 @@ check("a bare 'Puzzler' heading stays the mini-puzzle",
 check("a stray plural in 'Rounds 2: X' still splits",
       _sr("Round 1: X\n\nfoo\n\nRounds 2: BEFORE & AFTER\n\nbar")[-1] == ("Rounds 2", "wheel"))
 
+check("an underscore in '$1K Toss_Up' still splits as a toss-up (census1 n26, ep1564)",
+      _sr("Round 1: X\n\nfoo\n\n$1K Toss_Up: LIVING THING\n\nbar")[-1]
+      == ("$1K Toss_Up", "toss_up"))
+
+_pb = lambda body: _rp.parse_inline_penalty_box([{"label": "R1", "body": body}])
+check("'L, N (Tonya and Johnny, respectively)' pairs each letter with its own player",
+      _pb("DUDS: L, N (Tonya and Johnny, respectively)")["R1"]["duds"]
+      == [("L", "Tonya"), ("N", "Johnny")])
+check("a 'respectively' whose name count does not match is dropped, not guessed",
+      _pb("DUDS: L, N, S (Tonya and Johnny, respectively)") is None)
+check("a shared parenthesis without 'respectively' still means one player",
+      _pb("DUDS: Y, R (both by Mike)")["R1"]["duds"] == [("Y", "Mike"), ("R", "Mike")])
+
+def _mixed(body):
+    r = {"type": "speed_up", "body": body}
+    _rp.mark_mixed_phases([r])
+    return bool(r.get("wheel_phase"))
+check("a '$1K N pair' before the speed-up rate is a wheel phase (census1, ep31348)",
+      _mixed("Stuart's first moves are a $1K N pair, but then the BANKRUPT...\n"
+             "...w/ the remaining consonants worth $6K a pop. Consonants were worth $6K"))
+check("counted letters before the rate are a wheel phase (ep50457)",
+      _mixed("Adam's off to a fast start w/ three T's, followed by two H's...\n"
+             "the consonants were worth $5K each!"))
+check("'said an automatic dud of N' is a wheel phase (ep57418)",
+      _mixed("After Michael said an automatic dud of N, the consonants in S-U mode "
+             "were worth the $250 minimum."))
+check("the host's own Bankrupt still opens a PURE speed-up",
+      not _mixed("After Pat's BANKRUPT near $500, the consonants were worth $900 each."))
+
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 
 sys.exit(1 if FAILURES else 0)

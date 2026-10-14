@@ -2936,6 +2936,12 @@ def _g12(rnd, extracted, notes, season=None):
     spaces = frozenset(spaces or ())
     if not spaces:
         return None
+    # A MYSTERY ROUND carries the Mystery Wedge, whose face is $1,000 a LETTER from S22
+    # (RULES.md) -- a real space for this round even where the cash table has no $1,000.
+    # Readers often leave such a hit untagged (`two $1K N's`, census1 n26 ep271), and
+    # without this the gate called a correct per-letter reading wrong by a factor of 2.
+    if season >= 22 and "mystery" in (rnd.get("label") or extracted.get("label") or "").lower():
+        spaces = spaces | {1000}
     # A round priced by a speed-up RATE is not priced off the wheel, so the space set says
     # nothing about its figures.
     if _num(extracted.get("speed_up_rate")):

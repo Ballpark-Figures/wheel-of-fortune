@@ -48,7 +48,7 @@ ROUND_PATTERNS = [
     # until a whole-episode extraction read ep97712 and reported three missing rounds. The
     # bonus and wheel patterns have carried `_SPONSOR` all along; the inconsistency was the
     # whole defect.
-    # `Toss[- \t]*Up` and not `Toss[- ]?Up`: the recapper sometimes writes `$1K Toss- Up` with a
+    # `Toss[-_ \t]*Up` and not `Toss[- ]?Up`: the recapper sometimes writes `$1K Toss- Up` with a
     # hyphen FOLLOWED by a space, and the single-character class could not span both. 14
     # episodes, each losing a whole toss-up round, and in one of them the lost round was the
     # episode's FIRST -- so its body was absorbed into the contestant-bio preamble rather than
@@ -56,9 +56,9 @@ ROUND_PATTERNS = [
     # shards independently; the giveaway is that the same episode's other toss-up headings are
     # spelled normally and were split correctly.
     ("toss_up",   _SPONSOR + r"Fortune Frenzy"),
-    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[- \t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
+    ("toss_up",   _SPONSOR + r"(?:Triple )?Toss[-_ \t]*Up(?:\s*#?\d)?(?:\s*\$[\d,K]+)?"),
     # `Toss?`: the recapper's `$3K Tos-Up` typo absorbed a whole round (ep68318, census1).
-    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss?[- \t]*Up"),
+    ("toss_up",   _SPONSOR + r"\$[\d,K]+ Toss?[-_ \t]*Up"),
     # TWO CLASSES THE NEW CATEGORY-SIDE DETECTOR FOUND, which the keyword detector could not:
     # `$3K T-U: AROUND THE HOUSE` (the recapper's abbreviation, 7 occurrences) and
     # `$10K Round: PHRASE` (5). Both were caught by matching the CATEGORY after the colon,
@@ -77,7 +77,7 @@ ROUND_PATTERNS = [
     # A tiebreaker is a real extra round, played when two players finish level.
     # A stake may lead and `T-U` may abbreviate: `$1K Tiebreaker T-U: OCCUPATION` was absorbed
     # into the Speed-Up above it (ep10072, census1).
-    ("toss_up",   r"(?:\$[\d,K]+[ \t]+)?Tiebreak(?:ing|er) (?:Toss[- \t]*Up|T-?U\b)"),
+    ("toss_up",   r"(?:\$[\d,K]+[ \t]+)?Tiebreak(?:ing|er) (?:Toss[-_ \t]*Up|T-?U\b)"),
     ("speed_up",  r"Tiebreak(?:ing|er) Speed[- \t]*Up"),
     ("wheel",     r"Tiebreak(?:ing|er) Round"),
     # The Puzzler is a bonus mini-puzzle played AFTER the main round solve
@@ -785,8 +785,21 @@ def parse_inline_penalty_box(rounds):
             if "DUD" in head:
                 pairs = []
                 for letters, who in _LEDGER_PAIR.findall(val):
+                    ls = re.findall(r"\b([A-Z])\b", letters)
+                    # `L, N (Tonya and Johnny, respectively)` pairs the letters with the
+                    # names IN ORDER (census1 n26, ep549): read as one shared parenthesis
+                    # it blamed both duds on "Tonya and Johnny". When the counts disagree
+                    # the entry is DROPPED -- a missing dud costs coverage, a misattributed
+                    # one fails a correct extraction.
+                    if re.search(r"\brespectively\b", who, re.I):
+                        names = [n.strip() for n in re.split(
+                            r"\s*,\s*|\s+and\s+|\s*&\s*",
+                            re.sub(r",?\s*respectively\b.*", "", who, flags=re.I)) if n.strip()]
+                        if len(names) == len(ls):
+                            pairs.extend((l.upper(), _ledger_who(n)) for l, n in zip(ls, names))
+                        continue
                     # A run sharing one parenthesis is several duds by the same player.
-                    for l in re.findall(r"\b([A-Z])\b", letters):
+                    for l in ls:
                         pairs.append((l.upper(), _ledger_who(who)))
                 if pairs:
                     rec.setdefault("duds", []).extend(pairs)
@@ -1290,9 +1303,13 @@ _CALL_LINE = re.compile(r"^[A-Z][A-Za-z'&.\- ]{1,24}:\s*\S", re.M)
 # enough -- `After Pat's BANKRUPT near $500, the consonants were worth $900 each` opens a
 # PURE speed-up, and that $500 is a locator on the host's own spin with no letter called.
 # Bare money flagged 37 rounds that way, all of them `Pat's BANKRUPT near $N`.
+# `K?` and the COUNTED letter (`three T's`) added 2026-10-14 from census1's missed rounds:
+# `Stuart's first moves are a $1K N pair` and `three T's ... two H's for a grand` hold a
+# wheel phase the hint could not see. Measured with `check.py phase-flag` before keeping.
 _WHEEL_CALL = re.compile(
-    r"\$[\d,]+\s*(?:pair|trio|quartet|quintet)?\s*(?:of\s+)?[A-Z]\b"
-    r"|\b[A-Z]'?s?\s+(?:for|on)\s+(?:the\s+)?\$[\d,]+", re.M)
+    r"\$[\d,]+K?\s*(?:pair|trio|quartet|quintet)?\s*(?:of\s+)?[A-Z]\b"
+    r"|\b[A-Z]'?s?\s+(?:for|on)\s+(?:the\s+)?\$[\d,]+K?"
+    r"|\b(?:two|three|four|five|six)\s+[A-Z]'s\b", re.M)
 # A wheel call that earned NOTHING still proves a wheel phase ran, and carries no money
 # for `_WHEEL_CALL` to find -- `After Rebecca struck out on the spot w/ S, the consonants
 # in Speed-Up were worth $1,600`. A named letter in a miss phrase is the signal.
@@ -1300,7 +1317,8 @@ _MISS_CALL = re.compile(
     r"\b(?:struck|strike|strikes|struck)\s+out\b[^.\n]{0,24}?w/?\s*(?:the\s+)?[A-Z]\b"
     r"|\bmissed?\b[^.\n]{0,18}?w/?\s*(?:the\s+)?[A-Z]\b"
     r"|\bno\s+[A-Z]\b|\b[A-Z]\s+for\s+[a-z]{3,}"
-    r"|\b(?:said|picks?|picked)\s+(?:up\s+)?(?:of\s+)?[A-Z]\b", re.M)
+    r"|\b(?:said|picks?|picked)\s+(?:up\s+)?(?:of\s+)?[A-Z]\b"
+    r"|\bdud\s+(?:of|w/)\s+[A-Z]\b", re.M)
 
 
 def mark_mixed_phases(rounds):
