@@ -722,5 +722,13 @@ check_is("...and the undoubled notation still closes", _g7({}, _dp, [], season=1
 _dp["stated_totals"][0]["amount"] = 900
 check_is("...but nothing else does", _g7({}, _dp, [], season=13), False)
 
+
+# G9: a group label in the standings is not a player that dropped an acquisition (ep69167).
+from validate_extraction import _g9
+check_is("a group label holding a token someone acquired is explained",
+         _g9([{"player": "Ladies", "holdings": ["FS"]}], {"donna": {"FS"}}, []), True)
+check_is("...but a named player still needs their own acquisition",
+         _g9([{"player": "Joy", "holdings": ["FS"]}], {"donna": {"FS"}}, []), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

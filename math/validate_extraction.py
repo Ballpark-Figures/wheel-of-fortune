@@ -2997,6 +2997,11 @@ def _g11(rnd, extracted, notes):
     return False
 
 
+# Standings group labels that stand for several players, never one ("Ladies: $0 each").
+_GROUP_LABEL = re.compile(r"(?:the\s+)?(?:ladies|men|guys|gals|girls|boys|women|others|"
+                          r"opposition|everyone|everybody|rest|all|both)", re.I)
+
+
 def _g9(stand, acquired, notes, abandoned=False, discarded=False,
         season_num=None):
     """Does every token the standings say a player HOLDS trace back to a call?
@@ -3032,6 +3037,13 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
         # extraction says "Marc", which read as a dropped Wild Card acquisition.
         who = resolve_name(first_name(entry["player"]), set(acquired))
         missing = want - acquired.get(who, set())
+        # A GROUP LABEL is not a player: `Ladies: $0 each (Donna had FS)` (ep69167) puts
+        # Donna's Free Spin on "Ladies". When the name is no player of the episode and some
+        # player did acquire the token, the holding is explained.
+        if (missing and who not in acquired
+                and _GROUP_LABEL.fullmatch((entry["player"] or "").strip())):
+            _all = set().union(*acquired.values()) if acquired else set()
+            missing -= _all
         if missing:
             unexplained.append((entry["player"], sorted(missing)))
     if not checked:
