@@ -47,14 +47,18 @@ def main():
         "in the dataset: %s" % (len(missing), sorted(missing)))
     ok("every both-null episode is listed (%d)" % len(both_null))
 
-    extra = listed - both_null
+    # Listed DELIBERATELY although they carry a season, each on its own text's word (see
+    # load.py): another show's recap, and five tapings that never aired. Anything else
+    # listed with a season is still a real episode being dropped.
+    KNOWN_WITH_SEASON = {152186, 71507, 71556, 71573, 71619, 71654}
+    extra = listed - both_null - KNOWN_WITH_SEASON
     assert not extra, (
         "%d listed episode(s) are NOT both-null, so a REAL episode is being dropped: %s"
         % (len(extra), sorted(extra)))
-    ok("every listed episode is genuinely both-null -- no real episode dropped")
+    ok("every listed episode is both-null or a named exception -- no real episode dropped")
 
-    assert len(listed) == 20, "expected 20, got %d" % len(listed)
-    ok("the set is 20 episodes carrying %d rounds" % rounds)
+    assert len(listed) == 26, "expected 26, got %d" % len(listed)
+    ok("the set is 26 episodes (20 both-null + 6 named) carrying %d both-null rounds" % rounds)
 
     # The two halves must not overlap: the fan games are separable ON PURPOSE, because
     # whether they count as "the show" is the user's content call.
@@ -66,9 +70,9 @@ def main():
     no_date_with_season = [i for i, d in by_id.items()
                            if not (d.get("air_date") or "").strip() and d.get("season")]
     assert no_date_with_season, "expected episodes lacking only an air date"
-    assert not (set(no_date_with_season) & listed), (
+    assert not ((set(no_date_with_season) & listed) - KNOWN_WITH_SEASON), (
         "an episode with a season but no air date is being dropped; those are real")
-    ok("the %d episodes missing only an air date are NOT dropped"
+    ok("the %d episodes missing only an air date are NOT dropped, bar the named exceptions"
        % len(no_date_with_season))
 
     # --- the test must be able to FAIL -----------------------------------------------

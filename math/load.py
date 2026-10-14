@@ -59,13 +59,15 @@ REJECT_MONEY = frozenset(("known_wrong",))
 # is harmless; a fabricated one that RECONCILES is not, and no internal-consistency check
 # can ever see it.
 #
-# THE DISCRIMINATOR IS EXACT AND NEEDS NO TEXT MATCHING: every one has BOTH `air_date` and
-# `season` null, and every both-null episode is one of these. Measured over all 6,394
-# episodes 2026-10-03 -- the two sets are identical. A text match on "test recap" is NOT
-# the test: it also hits two REAL episodes that merely mention someone else's.
+# BOTH `air_date` AND `season` NULL catches the fabricated ones (test recaps, the worked
+# example, announcements) -- measured 2026-10-03, the sets were identical then. A text
+# match on "test recap" is NOT the test: it also hits two REAL episodes that merely
+# mention someone else's.
 #
-# NB 188 episodes lack an air date but HAVE a season. Those are real episodes with
-# incomplete metadata and are KEPT. Only both-null is non-broadcast.
+# BUT BOTH-NULL IS NOT THE WHOLE TEST (2026-10-14). The five never-aired tapings below
+# carry a SEASON, because the recapper filed them under the rules they used. Among the
+# ~188 episodes with a season and no air date, most are real broadcasts with incomplete
+# metadata and are KEPT; these five are listed by id because their own text says so.
 NON_BROADCAST = {
     # test recaps -- 11 episodes, 87 rounds of invented gameplay
     38590, 47669, 49956, 51213, 51341, 51499, 51825, 51950, 54634, 58159, 108654,
@@ -76,6 +78,12 @@ NON_BROADCAST = {
     # a recap of a DIFFERENT show, "25 Words or Less" (May 16, 2024), found by census1
     # shard n203 on 2026-10-07; the only one in the corpus by title search
     152186,
+    # TAPED BUT NEVER AIRED, each saying so outright: the 2012 "Lottery Experience" ("the
+    # show did [it] (but was never aired)", filed under S29) and the 2017 "Linked Game
+    # Second Chance Promotion" games 1-4 ("not for broadcast", filed under S34, team
+    # payouts, no prize puzzle or gift tag). Real play under ALTERED rules. Found by census1
+    # shard n2701, 2026-10-14; all five by URL search.
+    71507, 71556, 71573, 71619, 71654,
 }
 
 # SEPARATE on purpose, because it is a CONTENT call and not a data one: the "WoF Social
