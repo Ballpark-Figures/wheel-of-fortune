@@ -442,6 +442,11 @@ def write_sample_plan(run, sample, double):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40)
+    # CELEBRITY WHEEL (primetime) is a separate corpus with its own season numbering, so its
+    # tasks carry `season: null` and the show's own season in `celebrity_season`. Every
+    # syndicated era rule keys off `season`, and Celebrity S6 priced as syndicated S6 (1988)
+    # would be silently wrong; null makes those checks report n/a instead.
+    ap.add_argument("--corpus", choices=("syndicated", "celebrity"), default="syndicated")
     ap.add_argument("--out")
     ap.add_argument("--plan-sample", metavar="RUN_DIR", default=None,
                     help="export NOTHING: turn an existing run into a sample of its first "
@@ -565,6 +570,9 @@ def main():
                     xwords[(_r["episode_id"], _r["round_label"], _r["puzzle_idx"])] = \
                         _r["answer"]
 
+    global SRC
+    if args.corpus == "celebrity":
+        SRC = SRC.with_name("structure_celebrity.ndjson")
     pool = []
     forced_ids = set()
     if args.episodes:
@@ -623,6 +631,9 @@ def main():
             "url": d["url"],
             "rounds": rounds,
         }
+        if args.corpus == "celebrity":
+            task.update({"season": None, "corpus": "celebrity",
+                         "celebrity_season": d["season"], "posted": d.get("posted")})
         if args.whole_episode:
             # THE EXTRACTOR READS THE WHOLE RECAP AND ENUMERATES THE ROUNDS ITSELF, with the
             # splitter's own enumeration demoted to a HINT it is told to correct.

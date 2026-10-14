@@ -43,7 +43,10 @@ def classify(post):
 
     for c in cats:
         if c.startswith("Celebrity WoF"):
-            return "celebrity", None
+            # `Celebrity WoF Season 6` -> 6, the PRIMETIME show's own season numbering,
+            # which shares nothing with the syndicated seasons.
+            m = re.search(r"Season (\d+)", c)
+            return "celebrity", int(m.group(1)) if m else None
         if c.startswith("UK WoF") or c.startswith("UK Wheel"):
             return "uk", None
         if c.startswith("Aussie"):
@@ -141,7 +144,15 @@ def structure(post):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0)
+    # CELEBRITY WHEEL OF FORTUNE is the primetime charity show: its own wheel, its own
+    # seasons, its own bonus round. It is built as a SEPARATE corpus into its own files, so
+    # nothing about the syndicated structure, task hashes or reports can change by accident.
+    ap.add_argument("--corpus", choices=("syndicated", "celebrity"), default="syndicated")
     args = ap.parse_args()
+    global OUT_NDJSON, OUT_REPORT
+    if args.corpus == "celebrity":
+        OUT_NDJSON = OUT_NDJSON.with_name("structure_celebrity.ndjson")
+        OUT_REPORT = OUT_REPORT.with_name("andynwof_celebrity_coverage.json")
 
     if not PAGES.exists():
         sys.exit(f"no corpus at {PAGES} — run fetch_recaps.py first")
@@ -166,7 +177,11 @@ def main():
 
                 kind, season = classify(post)
                 kinds[kind] += 1
-                if kind != "syndicated":
+                if kind != args.corpus:
+                    continue
+                # A celebrity post is categorised by season, not by being a recap, so the
+                # schedules, stats and commentary posts are dropped here by title.
+                if kind == "celebrity" and not re.search(r"\bRecap\b", post.get("title", "")):
                     continue
 
                 n_recaps += 1

@@ -610,6 +610,22 @@ the splitter hint matched exactly.
   is SPENT rather than landed on, and a letter on an MDW landing (both RULE gaps, not schema
   ones). The two schema gaps were closed by extending `blank`.
 
+## CELEBRITY WHEEL IS A SEPARATE CORPUS, `celebrity1` (built 2026-10-14, NOT YET READ)
+The primetime charity show. The blog files it under `Celebrity WoF Season N`; until now
+`build_structure.py` skipped it, so nothing about it was ever read or counted.
+- `python3 math/build_structure.py --corpus celebrity` writes `structure_celebrity.ndjson`:
+  **75 recaps, Celebrity S1-S6, and each recap is an HOUR = TWO COMPLETE GAMES** (the second
+  game's rounds carry a ` #2` label), so 150 games and 1,086 rounds.
+- `python3 math/export_for_extraction.py --corpus celebrity --n 9999 --whole-episode --out
+  math/data/local/extraction/celebrity1/tasks` wrote the 75 task files. **They carry
+  `season: null` and `celebrity_season: N`**, because every syndicated era rule keys off
+  `season` and Celebrity S6 priced as syndicated S6 would be silently wrong. The syndicated
+  default of both scripts is unchanged (three census1 tasks re-export byte-identical).
+- `celebrity1/BRIEF.md` (gitignored) tells readers to TRANSCRIBE, never price from the
+  syndicated tables, and to file `celebrity_rule` claims: the show's rules (solve bonuses,
+  $30K minimum, four MDWs, $25K-$100K bonus envelopes) come from a fan wiki and are unconfirmed.
+- Reading it is one batch of ~8 shards, needing the user's go-ahead.
+
 ## SHARD SIZE DECIDES WHETHER A SHARD FINISHES. IT BARELY DECIDES THE COST
 (2026-10-03. **This section replaces a wrong one I committed an hour earlier**, which
 claimed 1.6M tokens per episode and projected 4.4–16.8 BILLION for one arm. Both figures
