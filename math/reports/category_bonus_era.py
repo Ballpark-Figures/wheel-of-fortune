@@ -33,6 +33,7 @@ def main():
     tab = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     examples = collections.defaultdict(list)
     dated = collections.defaultdict(list)   # season -> [(air date, amount, kind)]
+    red_letter = collections.Counter()
     for res in sorted((RUN / "results").glob("*_task_*.json")):
         ep = re.search(r"_task_(\d+)", res.name).group(1)
         try:
@@ -44,6 +45,11 @@ def main():
         for rnd in result.get("rounds") or []:
             cb = rnd.get("category_bonus")
             if not isinstance(cb, dict):
+                continue
+            # A RED-LETTER bonus is a different mechanic ($1,000, S10-S12) recorded in the same
+            # field; counted apart so it cannot skew the era series (spec, Red-Letter Puzzle).
+            if cb.get("kind") == "red_letter" or re.search(r"red.?letter", json.dumps(cb), re.I):
+                red_letter[season] += 1
                 continue
             for att in cb.get("attempts") or []:
                 if not isinstance(att, dict):
@@ -70,6 +76,8 @@ def main():
         print("S%-5s %-40s %s" % (s, p or "-", w or "-"))
     # A SEASON WITH TWO AMOUNTS: is it a date boundary or a genuine mix? Print each amount's
     # air-date range, so a clean split (no overlap) reads as a boundary at a glance.
+    print("\nRED-LETTER bonuses, counted apart (rounds): %s"
+          % (", ".join("S%s x%d" % (k, v) for k, v in sorted(red_letter.items(), key=lambda x: (x[0] is None, x[0]))) or "none"))
     print("\nseasons paying more than one amount: each amount's air-date range")
     for s in sorted(dated, key=lambda x: (x is None, x)):
         amts = sorted({a for _, a, _ in dated[s]})

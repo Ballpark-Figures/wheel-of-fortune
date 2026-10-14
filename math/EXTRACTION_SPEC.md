@@ -195,6 +195,11 @@ verbatim, so the spec's own illustration became the most-filed claim in the corp
   solve the contestant had five seconds to unscramble them for **an extra `$1,000`**, with the
   rest of the board's letters switched off. 26 rounds carry the phrase, 20 of them at S10–S12,
   which is the aired window; the 6 later ones are references rather than the mechanic.
+  **Record it in `category_bonus` with `"kind": "red_letter"`** (and the unscrambled word in
+  `question`), the same shape as any other bonus, so the standings check banks its money; the
+  `kind` keeps it out of the category-bonus era series, which it would otherwise skew to $1,000.
+  A missed one is an attempt with `paid: false`, as usual. Do not use `second_puzzle`: the red
+  letters are part of the same board, not a second puzzle.
 - **"Multiplier" is TWO DIFFERENT THINGS and only one is a wedge.** The **S43 DraftKings Casino
   Multiplier Tournament** is a real promotion (random multipliers up to 5x, plus 2x/3x/4x in
   the Bonus Round) and accounts for 11 of the 31 rounds mentioning it. The other 20, at
@@ -904,7 +909,7 @@ about guessing. So `blank: true` is valid on **all three**:
   contestant answering, so it is not an attempt either.
 
 **The value is an ERA SERIES and it is wider than first recorded**: $500 at S10-S11, **$1,000
-also seen at S10**, $500 in S13 until late 1995 then $1,000 (the two overlap 1995-11-15 to 1995-12-08, so near that boundary transcribe, do not work out), $2,000 at S14 through early S17 (to about 1999-09-29), $3,000 from October 1999 through S28 (`check.py category-bonus-era`, 2026-10-14: every paid S14-S16 bonus is $2,000, 36 printed). Transcribe a printed amount. **Since 2026-10-11 an
+also seen at S10**, $500 in S13 through 1995-12-08 and $1,000 from 1995-12-13 (a category heading that names its stake, like `$1K SLOGAN`, pays that stake regardless), $2,000 at S14 through early S17 (to about 1999-09-29), $3,000 from October 1999 through S28 (`check.py category-bonus-era`, 2026-10-14: every paid S14-S16 bonus is $2,000, 36 printed). Transcribe a printed amount. **Since 2026-10-11 an
 unprinted one may be WORKED OUT** when the round's figures force it (the solver's standings
 rise, or a figure that includes it) — record `"amount_source": "derived"` and a `"derivation"`
 on the attempt; the validator labels the round `derived`, never confirmed. This replaces the
