@@ -288,6 +288,9 @@ check("a slash-joined wedge prefix '$10K/Puzzler Round' splits as a wheel round"
 check("a bare 'Puzzler' heading stays the mini-puzzle",
       _sr("Round 1: X\n\nfoo\n\nPuzzler: THING\n\nbar")[-1] == ("Puzzler", "puzzler"))
 
+check("a stray plural in 'Rounds 2: X' still splits",
+      _sr("Round 1: X\n\nfoo\n\nRounds 2: BEFORE & AFTER\n\nbar")[-1] == ("Rounds 2", "wheel"))
+
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 
 sys.exit(1 if FAILURES else 0)

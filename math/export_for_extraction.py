@@ -79,6 +79,9 @@ def has_complication(d):
     return False
 
 
+_SOLVED_HERE = re.compile(r"\b(?:solved|IDed|ID'd|ID-ed)\b", re.I)
+
+
 def rounds_for(d, answers, xwords=None):
     """Round records, with multi-puzzle answers and speed-up carry-over resolved."""
     out = []
@@ -158,8 +161,14 @@ def rounds_for(d, answers, xwords=None):
         # The test is "this round has NO answer of its own", not "it has no board":
         # a timed-out fragment often DOES keep a partial board, and requiring an empty
         # one missed 45 of the 593 genuine fragments.
+        # BUT A ROUND WHOSE OWN TEXT SAYS IT WAS SOLVED IS NOT A FRAGMENT, however empty its
+        # answer slot: in S11-S13 answers.csv often lacks a complete round's answer, and the
+        # carry then handed it the next Speed-Up's. Measured on census1 (2026-10-14): "solved"
+        # or "IDed" in the body marks 23 of the 42 carries readers proved wrong and 0 of the
+        # 518 they confirmed.
         if (r["type"] == "wheel" and not got and i + 1 < len(rounds)
-                and rounds[i + 1]["type"] == "speed_up"):
+                and rounds[i + 1]["type"] == "speed_up"
+                and not _SOLVED_HERE.search(r.get("body") or "")):
             nxt = answers.get((d["url"], rounds[i + 1]["label"]), [])
             if nxt:
                 rec["carried_answer"] = nxt[0]

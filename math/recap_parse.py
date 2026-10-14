@@ -136,7 +136,8 @@ ROUND_PATTERNS = [
     # `Round ?\d`: `Round1: THING (PRIZE PUZZLE)` had no space and was absorbed (ep64010).
     # `Round: 2: PHRASE` -- a stray colon between `Round` and its number folded the round
     # into the one above (ep48773, census1 n2210, 2026-10-14).
-    ("wheel",     r"(?:XL\s+)?Round(?::[ \t]*| ?)\d+"),
+    # `Rounds 2: BEFORE & AFTER` -- a stray plural (ep52200, census1 n2504, 2026-10-14).
+    ("wheel",     r"(?:XL\s+)?Rounds?(?::[ \t]*| ?)\d+"),
     # A GENERAL form for the sponsored and slash-combined wheel rounds, added because
     # the specific patterns above missed 164 rounds whose headers sit INLINE in the
     # previous round's body -- and a missed header does not fail loudly. The text
