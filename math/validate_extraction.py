@@ -1634,7 +1634,15 @@ def has_derived(er, season=None):
     if any(c.get("value_derived") for c in er.get("calls") or []):
         return True
     _cb = er.get("category_bonus")
+    # A CELEBRITY solve bonus the recap did not print is taken from the confirmed table
+    # ($5K / $10K / $20K by round, celebrity1/BRIEF.md) -- a value the RULE sets, like
+    # `rule_priced_prize`, not one solved from the round's own total. 105 of 336 were
+    # labelled derived for exactly that reason, which made 18% of celebrity rounds read
+    # "worked out" while they were in fact rule-priced.
+    _rule_bonus = (isinstance(_cb, dict) and _cb.get("kind") == "celebrity_solve_bonus")
     if isinstance(_cb, dict) and any(isinstance(a, dict) and a.get("amount_source") == "derived"
+                                     and not (_rule_bonus and _num(a.get("amount"))
+                                              in (5000, 10000, 20000))
                                      for a in _cb.get("attempts") or []):
         return True
     _sp = er.get("second_puzzle")

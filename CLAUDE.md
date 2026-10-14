@@ -665,6 +665,10 @@ The primetime charity show. The blog files it under `Celebrity WoF Season N`; un
   `--dispatch ... --per 5`). Wave 1 corrected the brief twice: the SAME three celebrities play
   both games of an hour, and the $30,000 minimum is per HOUR. Confirmed rules are in
   `celebrity1/BRIEF.md`; the user ruled that a second MDW while holding one pays $1,000/letter.
+- **ALL 75 READ 2026-10-14.** `round-coverage -- --run math/data/local/extraction/celebrity1`
+  over 488 money rounds: money value for every call 96.1% (82.8% confirmed + 13.3%
+  complete-but-unconfirmed), 1.2% do not add up, 2.7% incomplete; the board confirms letters on
+  92.6%. The rules are in RULES.md, "CELEBRITY WHEEL OF FORTUNE".
 - **VALIDATE WITH `--structure math/data/local/andynwof/structure_celebrity.ndjson`.** Without it
   the checker reads the syndicated structure, finds no ledger or standings for these ids, and
   reports 0 rounds examined for G3/G4/G8 -- an empty result that looks like a clean one.
