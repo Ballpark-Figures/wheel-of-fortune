@@ -2466,6 +2466,18 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                          "$%d), and the stated $%d matches" % (floor, got, amount))
             _rec("house minimum explains it", got)
             continue
+        # AN UNNAMED FLOOR: the recap does not say "minimum" (`the Y for $250, to double to
+        # $500`, ep48048), but the solver's figure is EXACTLY the era floor and the calls
+        # earned less. G8 already accepts this shape; G7 now does too, on the exact floor
+        # only, so any other shortfall still fails (census1 n23, 2026-10-14).
+        _era = house_floor(season, None, team=team) if floor is None else None
+        if (_era is not None and _solver and got != amount and amount == _era
+                and min(got, _post) < _era):
+            notes.append("G7 note: the stated $%d is exactly the era's house floor and the "
+                         "calls earned $%d, so the solve was lifted though the recap does "
+                         "not say so" % (amount, got))
+            _rec("house minimum explains it", got)
+            continue
         if got != amount and not continues_fragment:
             # A BANKRUPT SPLITS A PLAYER'S ROUND, and the figures describe the pieces.
             #
@@ -3118,6 +3130,17 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
     priced |= {first_name(x["player"]) for x in prev_stand if x.get("prize")}
     who_solved = solver_of(extracted)
     who_solved = _rekey.get(who_solved, who_solved)
+    # A WON POT STATED INSIDE THE SOLVE FIGURE (`a total of $8,200 (including a $7,950
+    # pot)`) is banked too. G7 subtracts it via `jackpot_pot`; G8 never added it, so the
+    # solver banked $7,950 more than expected (ep46211, census1 n2308, 2026-10-14). Only
+    # when the reader recorded no `jackpot_pot` entry, which the block above already adds.
+    if (who_solved and any((c.get("wedge") or "").strip().upper() == "JACKPOT"
+                           for c in calls)
+            and not any(e.get("kind") == "jackpot_pot"
+                        for e in extracted.get("stated_totals") or [])):
+        _pot = jackpot_pot((rnd or {}).get("prose"))
+        if _pot:
+            cbonus[who_solved] += int(_pot)
     ok = True
     checked = 0
     for who, now in after.items():

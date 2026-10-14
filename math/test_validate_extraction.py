@@ -699,5 +699,15 @@ _g1, _g2, _n = validate_round(_rnd, _er)
 check_is("a wrong carried_answer yields to the reader's board-fitting answer",
          any("ANSWER CONFLICT resolved" in n for n in _n), True)
 
+
+# An unnamed floor: the figure is exactly the era floor and the calls earned less (ep48048).
+_uf = {"calls": [{"player": "A", "letter": "Y", "outcome": "hit", "count": 1, "value": 250,
+                  "value_form": "leading"}, {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "solve", "amount": 500}]}
+check_is("a solve stated at exactly the era floor closes without the word 'minimum'",
+         _g7({}, _uf, [], season=14), True)
+_uf["stated_totals"][0]["amount"] = 600
+check_is("...but any other shortfall still fails", _g7({}, _uf, [], season=14), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
