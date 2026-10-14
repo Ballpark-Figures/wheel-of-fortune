@@ -39,7 +39,7 @@ def main():
             both_null.add(d["id"])
             rounds += len(d["rounds"])
 
-    listed = load.NON_BROADCAST | load.FAN_GAMES
+    listed = load.NON_BROADCAST | load.FAN_GAMES | load.UNAIRED
 
     missing = both_null - listed
     assert not missing, (
@@ -63,7 +63,8 @@ def main():
     # The two halves must not overlap: the fan games are separable ON PURPOSE, because
     # whether they count as "the show" is the user's content call.
     assert not (load.NON_BROADCAST & load.FAN_GAMES), "the two lists overlap"
-    ok("NON_BROADCAST and FAN_GAMES are disjoint, so fan games can be kept separately")
+    assert not (load.UNAIRED & (load.NON_BROADCAST | load.FAN_GAMES)), "UNAIRED overlaps"
+    ok("NON_BROADCAST, FAN_GAMES and UNAIRED are disjoint, so each can be kept separately")
 
     # A real episode with a season but NO air date must be KEPT -- 188 of those exist and
     # they are ordinary episodes with incomplete metadata.

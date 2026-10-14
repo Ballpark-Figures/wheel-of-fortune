@@ -78,12 +78,6 @@ NON_BROADCAST = {
     # a recap of a DIFFERENT show, "25 Words or Less" (May 16, 2024), found by census1
     # shard n203 on 2026-10-07; the only one in the corpus by title search
     152186,
-    # TAPED BUT NEVER AIRED, each saying so outright: the 2012 "Lottery Experience" ("the
-    # show did [it] (but was never aired)", filed under S29) and the 2017 "Linked Game
-    # Second Chance Promotion" games 1-4 ("not for broadcast", filed under S34, team
-    # payouts, no prize puzzle or gift tag). Real play under ALTERED rules. Found by census1
-    # shard n2701, 2026-10-14; all five by URL search.
-    71507, 71556, 71573, 71619, 71654,
 }
 
 # SEPARATE on purpose, because it is a CONTENT call and not a data one: the "WoF Social
@@ -92,9 +86,17 @@ NON_BROADCAST = {
 # 20 rounds. Dropped by default with the rest; flip `drop_fan_games=False` to keep them.
 FAN_GAMES = {58208, 58226, 58236, 58244}
 
+# TAPED BY THE SHOW BUT NEVER AIRED, each saying so outright: the 2012 "Lottery Experience"
+# ("the show did [it] (but was never aired)", filed under S29) and the 2017 "Linked Game
+# Second Chance Promotion" games 1-4 ("not for broadcast", filed under S34, team payouts, no
+# prize puzzle or gift tag). Real play under ALTERED rules, so -- like the fan games -- a
+# CONTENT call kept separate (the user's choice, 2026-10-14): dropped by default, and
+# `drop_unaired=False` brings them back. Found by census1 shard n2701; all five by URL search.
+UNAIRED = {71507, 71556, 71573, 71619, 71654}
+
 
 def load_calls(path, include_rejected=False, money=None, as_dataframe=True,
-               drop_fan_games=True):
+               drop_fan_games=True, drop_unaired=True):
     """Rows from a calls CSV, bad rounds dropped unless `include_rejected`.
 
     `money` optionally narrows further to one `money_status` (e.g. "exact") -- use it when
@@ -104,7 +106,7 @@ def load_calls(path, include_rejected=False, money=None, as_dataframe=True,
     NON-BROADCAST episodes are dropped too, and `include_rejected` brings them back with
     everything else. `drop_fan_games=False` keeps the Social Distancing games while still
     dropping the test recaps, because whether a fan game counts as "the show" is a content
-    question and not a data one.
+    question and not a data one. `drop_unaired=False` likewise keeps the never-aired tapings.
     """
     rows = []
     with pathlib.Path(path).open(encoding="utf-8") as fh:
@@ -118,7 +120,8 @@ def load_calls(path, include_rejected=False, money=None, as_dataframe=True,
                     eid = int(r.get("episode_id"))
                 except (TypeError, ValueError):
                     eid = None
-                if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
+                if (eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES)
+                    or (drop_unaired and eid in UNAIRED)):
                     continue
             if money is not None and r.get("money_status") != money:
                 continue
@@ -137,7 +140,7 @@ STRUCT = pathlib.Path(__file__).resolve().parent / "data/local/andynwof/structur
 
 
 def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
-                      drop_fan_games=True):
+                      drop_fan_games=True, drop_unaired=True):
     """One row per BONUS round the LLM read, with its category and air date.
 
     THE OUTCOME IS THE LLM'S. `outcome` (`bonus_win` / `bonus_fail`) is read straight from
@@ -175,7 +178,8 @@ def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
     for p in sorted(pathlib.Path(results).glob("*_task_*.json")):
         res = json.loads(p.read_text(encoding="utf-8"))
         eid = res.get("episode_id")
-        if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
+        if (eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES)
+                    or (drop_unaired and eid in UNAIRED)):
             continue
         air_date, season = meta.get(eid, (None, None))
         labels = struct_bonus.get(eid, [])
@@ -236,7 +240,7 @@ REGULAR_RESULT = {"solve": "success", "wrong_solve": "failure", "miss": "failure
 
 
 def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe=True,
-                       drop_fan_games=True, report=True):
+                       drop_fan_games=True, drop_unaired=True, report=True):
     """One row per CALL in a wheel or Speed-Up round the LLM read, with the board as it
     stood just BEFORE that call: `total_letters` in the puzzle and `letters_filled`.
 
@@ -294,7 +298,8 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     for p in sorted(results.glob("*_task_*.json")):
         res = json.loads(p.read_text(encoding="utf-8"))
         eid = res.get("episode_id")
-        if eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES):
+        if (eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES)
+                    or (drop_unaired and eid in UNAIRED)):
             continue
         task = json.loads((tasks / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
         prev_task = prev_rnd = None
@@ -388,9 +393,9 @@ def describe(path):
           % (len(rounds), len(kept_rounds), len(rounds) - len(kept_rounds)))
     nb = [r for r in allr
           if str(r.get("episode_id")).isdigit()
-          and int(r["episode_id"]) in (NON_BROADCAST | FAN_GAMES)]
+          and int(r["episode_id"]) in (NON_BROADCAST | FAN_GAMES | UNAIRED)]
     print("  non-broadcast  %d row(s) from %d episode(s) -- test recaps, fan games and a "
-          "worked example, all of which RECONCILE and none of which are the show"
+          "worked example and never-aired tapings, all of which RECONCILE"
           % (len(nb), len({r["episode_id"] for r in nb})))
     for field in ("verification", "money_status", "round_source"):
         seen = {}

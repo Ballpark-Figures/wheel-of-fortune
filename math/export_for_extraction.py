@@ -321,13 +321,13 @@ def write_recent_plan(run, per=10):
     sample (`--plan-sample`); this block only adds coverage, newest seasons first.
     Episodes with no air date go LAST, ordered by id, since date order cannot place them.
     """
-    from load import NON_BROADCAST, FAN_GAMES
+    from load import NON_BROADCAST, FAN_GAMES, UNAIRED
     run = pathlib.Path(run)
     tasks = run / "tasks"
     files = json.loads((tasks / "manifest.json").read_text())["files"]
     read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
             for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
-    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES | UNAIRED}
     todo = []
     for f in files:
         if f in read or f in excluded:
@@ -362,7 +362,7 @@ def write_dispatch(run, prefix, n_shards, per=10):
     Episodes already listed in an EARLIER dispatch and still unread are NOT re-dispatched
     (they may be in flight); their count is printed so a stalled shard stays visible.
     """
-    from load import NON_BROADCAST, FAN_GAMES
+    from load import NON_BROADCAST, FAN_GAMES, UNAIRED
     run = pathlib.Path(run)
     tasks = run / "tasks"
     manifest = tasks / ("dispatch_%s.json" % prefix)
@@ -372,7 +372,7 @@ def write_dispatch(run, prefix, n_shards, per=10):
     files = json.loads((tasks / "manifest.json").read_text())["files"]
     read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
             for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
-    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES | UNAIRED}
     in_flight = set()
     for old in tasks.glob("dispatch_*.json"):
         for eps in json.loads(old.read_text()).values():
@@ -402,7 +402,7 @@ def write_dispatch(run, prefix, n_shards, per=10):
 
 def write_sample_plan(run, sample, double):
     """--plan-sample: write the shard lists for `sample_plan` beside an existing run."""
-    from load import NON_BROADCAST, FAN_GAMES
+    from load import NON_BROADCAST, FAN_GAMES, UNAIRED
     run = pathlib.Path(run)
     tasks = run / "tasks"
     files = json.loads((tasks / "manifest.json").read_text())["files"]
@@ -415,7 +415,7 @@ def write_sample_plan(run, sample, double):
                  % per)
     read = {"task_%s.json" % m.group(1) for p in (run / "results").glob("*_task_*.json")
             for m in [re.search(r"_task_(\d+)\.json$", p.name)]}
-    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES}
+    excluded = {"task_%d.json" % i for i in NON_BROADCAST | FAN_GAMES | UNAIRED}
     todo, arm_b = sample_plan(files, rows, resumes, read, excluded, sample, double, per)
 
     tag = "sample%d" % sample
