@@ -2286,13 +2286,13 @@ Settled by the recapper's own statements and by exact closes from 15 reading sha
 
 | rule | value | evidence |
 |---|---|---|
-| wheel | the syndicated wheel, an orange **$950** space where Free Play would be; **no Mystery, Express or Wild Card** | S1 premiere and S2 recaps, stated |
+| wheel | the syndicated wheel of the time, with an orange **$950** space in the slot the daily show then used for Free Play (Free Play itself ran on the daily show 2009 to the end of S38, June 2021, and is gone since); **no Mystery, Express or Wild Card** | S1 premiere and S2 recaps, stated |
 | top dollar | **$2,500 / $3,500 / $5,000** in Rounds 1 / 2 / 3 | S1 premiere, stated |
 | solve bonus | **R1 $5,000, R2 $10,000, R3 and later $20,000, Prize Puzzle $20,000, Speed-Up $20,000**; a solver who called nothing is paid the bonus alone | 46 recap mentions by round, and hundreds of exact closes |
 | how the bonus is printed | VARIES by recap: folded into the solve figure, or printed apart (`$8,950 + $5K`) — about half each | every shard; the checker accepts both |
 | Triple Toss-Up | **$5,000 per puzzle** | pinned by standings in every shard |
 | minimum | **$30,000 per celebrity for the HOUR** (both games), applied at the end | `Meghan, $23,150 (rounded up to $30K)` = $11,000 + $12,150; dozens of lifts |
-| players | the SAME three celebrities play both games of an hour | running totals across games |
+| players | the SAME three celebrities play both games of an hour; their MONEY carries into game 2, but **everything else RESETS between games, wedges included** | running totals across games; the reset is the user's ruling, 2026-10-14 |
 | MDW letter | **$0** on a landing; **$1,000 per letter if the player already holds an MDW** (including one picked up earlier in the same round) | the user's ruling, 2026-10-14; the recapper: a second landing "acts as a $1K wedge"; 50+ exact closes for $0 and ~15 for $1,000 |
 | Speed-Up | the printed `$N Final Spin` is the per-consonant rate (landed + $1,000), **at least $1,500**; only the solver banks it | five seasons, stated and closed |
 | bonus wheel | **$25K / $50K / $75K / $100K** envelopes; one $100K becomes $1,000,000 when the player holds an MDW | S1 premiere, stated |
@@ -2300,4 +2300,4 @@ Settled by the recapper's own statements and by exact closes from 15 reading sha
 
 **PROBABLE, not settled:** the celebrity bonus round gives **four consonants and a vowel** (pick
 strings like `HNMAC`, `GTCMA`; a recap: "tried to pick P for Pat for her fourth consonant").
-**OPEN:** whether an MDW won in game 1 carries into game 2 (one unpriced case, c204 / ep125097).
+**SETTLED by the user's ruling (2026-10-14):** an MDW won in game 1 does NOT carry into game 2 -- everything resets between games -- so a game-2 MDW landing is a first one and pays $0 unless the player picked up another MDW in game 2.
