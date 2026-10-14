@@ -799,6 +799,17 @@ def walk_rounds(task, result, structure=None):
             for c in er.get("calls") or []:
                 if c.get("flip") == "won":
                     c["_flip_before_cash"] = True
+        # CELEBRITY WHEEL (`corpus: celebrity`) prices by its own rules, confirmed by the
+        # recaps and by every wave-1 reader (celebrity1/BRIEF.md): a letter on a Million
+        # Dollar Wedge landing pays $0 unless the reader transcribed a value (a SECOND wedge
+        # while holding one pays $1,000 a letter, and the reader records that), and the
+        # solver's printed figure carries the round's solve bonus (see `_g7`).
+        er["_celebrity"] = task.get("corpus") == "celebrity"
+        if er["_celebrity"]:
+            for c in er.get("calls") or []:
+                if ((c.get("wedge") or "").strip().upper() in ("MDW", "MILLION DOLLAR WEDGE")
+                        and c.get("value") is None and c.get("outcome") == "hit"):
+                    c["_celeb_mdw_zero"] = True
         er["_week_worths"] = same_week_worths(
             task.get("episode_id"),
             [pz.get("item") for pz in er.get("prizes") or []
@@ -1733,6 +1744,8 @@ def _call_money(c, rate=None, season=None, prose=None):
         # An Express RUN consonant: $1,000 per occurrence (RULES.md, EXPRESS [SPEC]). See
         # `mark_express_runs` for why the wedge is not on the call itself.
         return 1000 * (n if isinstance(n, int) and n > 0 else 1) + _slb, True
+    if v is None and c.get("_celeb_mdw_zero"):
+        return 0 + _slb, True
     if v is None:
         # A hit with no figure earned SOMETHING the recap did not write -- a prize,
         # gift tag, Jackpot, Wild Card or Top Dollar. Where RULES.md SETTLES the wedge's
@@ -2588,6 +2601,18 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
             _won_sums = _subsets("won") if _kinds & {"solve", "round", None} else set()
             _gone_sums = _subsets("bankrupted") if "lost" in _kinds else set()
             _folds |= _won_sums | _gone_sums
+            # CELEBRITY SOLVE BONUS: the solver's printed figure normally INCLUDES it (all three
+            # wave-1 shards; 46 of 48 first failures were exactly $5K/$10K/$20K). Tried as an
+            # exact reading, because a few recaps print it apart (`$3K + $5K`). The reader's
+            # amount wins; otherwise by round -- R1 $5,000, R2 $10,000, anything later $20,000.
+            if extracted.get("_celebrity") and "solve" in _kinds:
+                _cb = extracted.get("category_bonus")
+                _cba = _num(_cb.get("amount")) if isinstance(_cb, dict) else None
+                if not _cba:
+                    _lab = re.sub(r"\s*#\d+$", "", rnd.get("label") or extracted.get("label") or "")
+                    _cba = (5000 if re.fullmatch(r"(?i)round 1", _lab)
+                            else 10000 if re.fullmatch(r"(?i)round 2", _lab) else 20000)
+                _folds |= {_cba} | {f + _cba for f in list(_folds)}
             _folds |= {a + b for a in _won_sums for b in _gone_sums}
             # A SHOPPING SPREE'S WORTH IS PUBLISHED BY SEASON, and recaps fold it without
             # printing it: $6,000 in S33-S34 (wheeloffortunehistory season timelines, "a
@@ -3102,6 +3127,53 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
     return not unexplained
 
 
+def banked_extras(extracted):
+    """{first_name: money banked from this round ON TOP of the calls}, for the amounts the
+    reader recorded: a paid category bonus, a paid Puzzler, a stated Jackpot pot.
+
+    Shared by G8 and `games.py`, so the standings check and the game summary bank the
+    same money. A pot the reader did not record but the prose states is
+    `unstated_jackpot_pot`, which needs the solver.
+    """
+    # A PAID CATEGORY BONUS IS BANKED TOO. The standings carry it, so a player who took
+    # one banks more than the calls; G8 failed exactly that way on ep63075's $3K bonus
+    # (census1 n1801, 2026-10-11). Only an amount the reader recorded counts.
+    cbonus = collections.defaultdict(int)
+    _cb = extracted.get("category_bonus")
+    if isinstance(_cb, dict):
+        for att in _cb.get("attempts") or []:
+            took = att.get("paid") if att.get("paid") is not None else att.get("won")
+            amt = _num(att.get("amount"))
+            if took and amt and att.get("player"):
+                cbonus[first_name(str(att["player"]))] += int(amt)
+    # A PAID PUZZLER and a WON JACKPOT POT are banked the same way, and G8 failed on both
+    # (census1 n2109 ep45135-style Puzzlers; n2109 ep112003 and n2117 ep111365 pots,
+    # 2026-10-14). Only amounts the reader recorded.
+    _sp = extracted.get("second_puzzle")
+    if (isinstance(_sp, dict) and _num(_sp.get("amount")) and _sp.get("player")
+            and _sp.get("won", True) is not False):
+        cbonus[first_name(str(_sp["player"]))] += int(_num(_sp.get("amount")))
+    for e in extracted.get("stated_totals") or []:
+        if e.get("kind") == "jackpot_pot" and e.get("player") and _num(e.get("amount")):
+            cbonus[first_name(str(e["player"]))] += int(_num(e.get("amount")))
+    return cbonus
+
+
+def unstated_jackpot_pot(extracted, rnd):
+    """The Jackpot pot the SOLVER banks when the round landed on the Jackpot and the reader
+    recorded no `jackpot_pot` entry, read from the prose; 0 when there is none."""
+    # A WON POT STATED INSIDE THE SOLVE FIGURE (`a total of $8,200 (including a $7,950
+    # pot)`) is banked too. G7 subtracts it via `jackpot_pot`; G8 never added it, so the
+    # solver banked $7,950 more than expected (ep46211, census1 n2308, 2026-10-14). Only
+    # when the reader recorded no `jackpot_pot` entry, which `banked_extras` already adds.
+    if (any((c.get("wedge") or "").strip().upper() == "JACKPOT"
+            for c in extracted.get("calls") or [])
+            and not any(e.get("kind") == "jackpot_pot"
+                        for e in extracted.get("stated_totals") or [])):
+        return int(jackpot_pot((rnd or {}).get("prose")) or 0)
+    return 0
+
+
 def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False):
     """Does the state the recap reports MATCH the actions that led to it?
 
@@ -3155,28 +3227,8 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
         notes.append("G8 n/a: the round is not fully priced, so the state it should "
                      "produce is unknown")
         return None
-    # A PAID CATEGORY BONUS IS BANKED TOO. The standings carry it, so a player who took
-    # one banks more than the calls; G8 failed exactly that way on ep63075's $3K bonus
-    # (census1 n1801, 2026-10-11). Only an amount the reader recorded counts.
-    cbonus = collections.defaultdict(int)
-    _cb = extracted.get("category_bonus")
-    if isinstance(_cb, dict):
-        for att in _cb.get("attempts") or []:
-            took = att.get("paid") if att.get("paid") is not None else att.get("won")
-            amt = _num(att.get("amount"))
-            if took and amt and att.get("player"):
-                cbonus[first_name(str(att["player"]))] += int(amt)
-    # A PAID PUZZLER and a WON JACKPOT POT are banked the same way, and G8 failed on both
-    # (census1 n2109 ep45135-style Puzzlers; n2109 ep112003 and n2117 ep111365 pots,
-    # 2026-10-14). Only amounts the reader recorded.
-    _sp = extracted.get("second_puzzle")
-    if (isinstance(_sp, dict) and _num(_sp.get("amount")) and _sp.get("player")
-            and _sp.get("won", True) is not False):
-        cbonus[first_name(str(_sp["player"]))] += int(_num(_sp.get("amount")))
-    for e in extracted.get("stated_totals") or []:
-        if e.get("kind") == "jackpot_pot" and e.get("player") and _num(e.get("amount")):
-            cbonus[first_name(str(e["player"]))] += int(_num(e.get("amount")))
-    before = {first_name(x["player"]): x["cash"] for x in prev_stand}
+    cbonus = banked_extras(extracted)
+    before ={first_name(x["player"]): x["cash"] for x in prev_stand}
     after = {first_name(x["player"]): x["cash"] for x in stand}
     # A TWO-WORD FIRST NAME: the reader writes `Mary Ann` / `Jimmie Beth`, keyed `mary`,
     # while the standings print `Ann` / `Beth`. Re-key to the second word when that is
@@ -3200,17 +3252,9 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
     priced |= {first_name(x["player"]) for x in prev_stand if x.get("prize")}
     who_solved = solver_of(extracted)
     who_solved = _rekey.get(who_solved, who_solved)
-    # A WON POT STATED INSIDE THE SOLVE FIGURE (`a total of $8,200 (including a $7,950
-    # pot)`) is banked too. G7 subtracts it via `jackpot_pot`; G8 never added it, so the
-    # solver banked $7,950 more than expected (ep46211, census1 n2308, 2026-10-14). Only
-    # when the reader recorded no `jackpot_pot` entry, which the block above already adds.
-    if (who_solved and any((c.get("wedge") or "").strip().upper() == "JACKPOT"
-                           for c in calls)
-            and not any(e.get("kind") == "jackpot_pot"
-                        for e in extracted.get("stated_totals") or [])):
-        _pot = jackpot_pot((rnd or {}).get("prose"))
-        if _pot:
-            cbonus[who_solved] += int(_pot)
+    _pot = unstated_jackpot_pot(extracted, rnd)
+    if who_solved and _pot:
+        cbonus[who_solved] += _pot
     ok = True
     checked = 0
     for who, now in after.items():

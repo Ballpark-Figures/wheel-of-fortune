@@ -758,5 +758,12 @@ check_is("MULTIPLIER: 2 K's at 2X pay $4,000", _mc("other Multiplier (2X)", 2), 
 check_is("MULTIPLIER: no readable factor stays unpriced", _mc("on Multiplier", 2), (0, False))
 check_is("MULTIPLIER: a 10X wild wedge is not priced as a multiplier", _mc("10X wild", 1), (0, False))
 
+check_is("CELEBRITY: an MDW letter flagged by walk_rounds pays $0",
+         _call_money({"outcome": "hit", "letter": "S", "count": 2, "value": None,
+                      "wedge": "MDW", "_celeb_mdw_zero": True}), (0, True))
+check_is("...the same as a syndicated MDW letter, which is also $0",
+         _call_money({"outcome": "hit", "letter": "S", "count": 2, "value": None,
+                      "wedge": "MDW"}, season=40), (0, True))
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)
