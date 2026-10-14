@@ -109,6 +109,14 @@ vowel costs nothing. **You do not record the charge — the validator applies it
 `timeout` is the sixth turn-ender in RULES.md — the contestant took too long. It is NOT
 the LOSE A TURN wedge and must not be recorded as one, or it corrupts wedge statistics.
 
+**A DISQUALIFICATION FOR AN ILLEGAL VOWEL BUY is `outcome: "miss"`, `letter: null`.** Buying
+with less than $250, or trying to buy after spinning, ends the turn and reveals nothing. Put the
+vowel and the reason in the call `note`. It is NOT a `timeout` (nobody ran out of time) and
+NOT a `buy_vowel_hit` (nothing was bought, so no $250 is charged). The letter stays null even
+when the page names the vowel, because the vowel may well be in the answer and a `miss` whose
+letter is in the answer reads as a contradiction. Census1 readers recorded this case two
+different ways in batch n21 (2026-10-14); this is the one way.
+
 Each ROUND carries `"ordering"` (RULE 0) and, where they apply, `"speed_up_rate"`
 (the per-consonant figure as written, for a speed-up that states one), `"note"`, and
 `"prose_answer"` — the answer as the prose states it, required whenever the task file
@@ -218,7 +226,11 @@ which is the wrong shape for a rule.
   `check.py prize-folding` prints the cross-tab precisely so the refutation stays visible.
   What IS true: **S21+ folds** (87 of 88 decided transitions), **S10–S15 is genuinely MIXED**
   (16 folded / 26 separate, so no single rule and no money claim should rest on folding
-  there), and S16–S20 has ONE decided observation in the whole window.
+  there), and **S16–S20 folds MOST of the time but not always**: census1 readers of batches
+  n20–n21 (2026-10-12/14) repeatedly found `$N cash & <prize>` figures, solve and `lost`
+  figures and `BANKRUPT TRASH` totals alike, that close exactly only with the prize worth
+  inside, and at least one that keeps it separate. So record the figure as written, say in the
+  `note` which reading closes, and file NO claim for an ordinary fold here: it is settled.
 - **`DOUBLE PLAY` doubles the preceding spin and is DELIBERATELY left unpriced**, so its
   round reads `money_status: not_checked`. That is the CORRECT outcome and not worth a claim.
   Transcribe the figure the page states, verbatim — for `$200 x 2` that is the stated `$200`
