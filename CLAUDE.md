@@ -624,7 +624,13 @@ The primetime charity show. The blog files it under `Celebrity WoF Season N`; un
 - `celebrity1/BRIEF.md` (gitignored) tells readers to TRANSCRIBE, never price from the
   syndicated tables, and to file `celebrity_rule` claims: the show's rules (solve bonuses,
   $30K minimum, four MDWs, $25K-$100K bonus envelopes) come from a fan wiki and are unconfirmed.
-- Reading it is one batch of ~8 shards, needing the user's go-ahead.
+- **READ 2026-10-14 in two waves** (`c101`-`c103`, then `c201`-`c212`, 5 episodes a shard via
+  `--dispatch ... --per 5`). Wave 1 corrected the brief twice: the SAME three celebrities play
+  both games of an hour, and the $30,000 minimum is per HOUR. Confirmed rules are in
+  `celebrity1/BRIEF.md`; the user ruled that a second MDW while holding one pays $1,000/letter.
+- **VALIDATE WITH `--structure math/data/local/andynwof/structure_celebrity.ndjson`.** Without it
+  the checker reads the syndicated structure, finds no ledger or standings for these ids, and
+  reports 0 rounds examined for G3/G4/G8 -- an empty result that looks like a clean one.
 
 ## SHARD SIZE DECIDES WHETHER A SHARD FINISHES. IT BARELY DECIDES THE COST
 (2026-10-03. **This section replaces a wrong one I committed an hour earlier**, which
