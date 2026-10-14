@@ -1193,6 +1193,13 @@ applied.** The prize IS the payment.
 > This also retires the x9 agent cluster that filed the S10–S13 `$200` floor as
 > contradicted: those rounds were not exceptions to the floor, they were prize rounds, and
 > the floor never reached them.
+>
+> **CORRECTION 2026-10-14: the floor AT S10-S13 IS $200** (this file's own era table below,
+> and `house_floor` in the validator). So an S10-S13 solve paid "the $200 minimum" is the
+> floor being APPLIED, not a prize round escaping it, and ep 107132's "$200 against a $500
+> floor" above compares it with the wrong era. Census1 batch n24 readers found ordinary
+> S13 solves -- no prize anywhere -- stated as "the $200 minimum" and confirmed by the
+> standings (eps 90295, 49130, 107076, 50021). The prize rule itself is unaffected.
 
 This was filed as a contradiction **13 times by 6 independent extraction agents** — a solver
 who called no letters credited $0 cash rather than $1,000 — and it is confirmed here against
