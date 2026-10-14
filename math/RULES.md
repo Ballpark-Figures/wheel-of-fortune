@@ -1397,7 +1397,8 @@ BEFORE the bonus, so the bonus is the whole of the standings delta:
 | S10, S11 | **$500** | two shards, independently, with negative controls in the same episodes |
 | S13 | **$1,000** | previously recorded |
 | S14 | **$2,000** | one won, one lost, same shard |
-| S16-S23 | **$3,000** | previously recorded, plus an S17 case STATING the figure and an S20 and S22 case |
+| S14 to 1999-09-29 (early S17) | **$2,000** | **CORRECTED 2026-10-14** by `check.py category-bonus-era`: every paid bonus at S14-S16 is $2,000 (36 printed, 25 worked out, none at $3,000), the last on 1999-09-29 |
+| 1999-10-06 to S28 | **$3,000** | the first $3,000 on 1999-10-06 and every S17-S28 case after it; the old `S16-S23` row came from Puzzler payouts, which DO pay $3,000 at S16 |
 
 **IT CAN BE ANSWERED BY SOMEONE OTHER THAN THE SOLVER, and nothing documented that.** Two
 shards: at S11 the solver *"had no clue on the CAPRICORN SYMBOL"* so another contestant

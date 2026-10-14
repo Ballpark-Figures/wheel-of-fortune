@@ -124,6 +124,8 @@ REPORTS = {
         "what a won Mystery Wedge flip paid -- car, spree or cash -- by air date"),
     "bank-multiplier": ("bank_multiplier", "rules", [],
         "'N R's to double up': multiplied money or a wheel space, by season"),
+    "category-bonus-era": ("category_bonus_era", "rules", [],
+        "what a paid category bonus was worth, by season, printed vs worked out"),
     "round-coverage": ("round_coverage", "coverage", [],
         "HOW BAD IS IT: money and letters over EVERY money round, nothing excluded"),
     "sufficiency": ("sufficiency", "coverage",
