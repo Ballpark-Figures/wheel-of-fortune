@@ -665,5 +665,28 @@ check_is("a speed-up rate minimum is skipped when reading the stated floor",
          house_floor(19, "Consonants were worth the $1,300 minimum. Vicki IDed it for "
                          "the $500 house minimum."), 500)
 
+
+# A paid Puzzler inside a round figure (ep45135) and in the standings; a won pot in G8.
+_pz = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "value": 2450,
+                  "value_form": "leading"}, {"player": "A", "outcome": "solve", "letter": None}],
+       "stated_totals": [{"player": "A", "kind": "round", "amount": 5450}],
+       "second_puzzle": {"player": "A", "won": True, "amount": 3000}}
+check_is("a round figure holding the paid Puzzler closes", _g7({}, _pz, [], season=17), True)
+check_is("...and G8 banks it", _g8([{"player": "A", "cash": 0}], [{"player": "A", "cash": 5450}],
+                                   _pz, [], season=17), True)
+_pz["second_puzzle"]["won"] = False
+check_is("...but not a Puzzler the player missed", _g7({}, _pz, [], season=17), False)
+_pot = {"calls": [{"player": "A", "letter": "S", "outcome": "hit", "count": 1, "value": 1000,
+                   "value_form": "leading"}, {"player": "A", "outcome": "solve", "letter": None}],
+        "stated_totals": [{"player": "A", "kind": "jackpot_pot", "amount": 7550}]}
+check_is("G8 banks a won jackpot pot the reader recorded",
+         _g8([{"player": "A", "cash": 0}], [{"player": "A", "cash": 8550}], _pot, [], season=17),
+         True)
+from validate_extraction import house_minimum_applied
+check_is("'all she got is the $500 minimum' is a house minimum",
+         bool(house_minimum_applied("so all she got is the $500 minimum.")), True)
+check_is("...but a speed-up rate is not",
+         bool(house_minimum_applied("Consonants were worth the $1,300 minimum.")), False)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

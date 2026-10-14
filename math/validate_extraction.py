@@ -1617,6 +1617,9 @@ def has_derived(er, season=None):
     if isinstance(_cb, dict) and any(isinstance(a, dict) and a.get("amount_source") == "derived"
                                      for a in _cb.get("attempts") or []):
         return True
+    _sp = er.get("second_puzzle")
+    if isinstance(_sp, dict) and _sp.get("amount_source") == "derived":
+        return True
     return any(isinstance(p, dict) and p.get("figure_source") == "derived"
                and not rule_priced_prize(p, season)
                for p in er.get("prizes") or [])
@@ -1790,6 +1793,10 @@ _HOUSE_MIN = re.compile(r"(?:\$[\d,]+K?\s*)?house\s+minimum"
                         # Only a real floor amount: `w/ the $1,500 minimum` (S34, eps 31098,
                         # 31141, 31358) is a speed-up figure, not the house floor.
                         r"|(?:to|with|w/)\s+(?:the\s+|a\s+)?"
+                        r"\$(?:200|500|1,?000|1K|2,?000|2K)\s*minimum"
+                        # `all she got is the $500 minimum` (census1 n2109, ep98525): a
+                        # real floor amount after got/gets/is, which no branch above saw.
+                        r"|(?:got|gets|get|is|was)\s+(?:the\s+|a\s+)?"
                         r"\$(?:200|500|1,?000|1K|2,?000|2K)\s*minimum", re.I)
 # A TEAM week doubles the floor, because it is per CONTESTANT. Every team week observed in
 # the corpus is TWO people (couples, best friends), so 2 is the multiplier -- stated here as
@@ -2590,6 +2597,15 @@ def _g7(rnd, extracted, notes, continues_fragment=False, season=None, residuals=
                         and str(pz.get("player") or "") == str(who)]
             if _pz_mine and not any(_num(pz.get("figure")) for pz in _pz_mine):
                 _folds |= set(extracted.get("_week_worths") or ())
+            # A PAID PUZZLER sits inside a round figure the same way a prize worth does:
+            # `a $5,450 round for him` = $2,450 of calls + the $3,000 Puzzler (census1 n2109,
+            # ep45135). Only the amount the reader recorded as paid, to the reader's player.
+            _sp = extracted.get("second_puzzle")
+            if (isinstance(_sp, dict) and _num(_sp.get("amount"))
+                    and str(_sp.get("player") or "") == str(who)
+                    and _sp.get("won", True) is not False):
+                _spa = int(_num(_sp.get("amount")))
+                _folds |= {_spa} | {f + _spa for f in list(_folds)}
             _hit = next((w for w in sorted(_folds) if got + w == amount), None)
             if _hit is not None:
                 notes.append("G7 note: %s's figure differs from the calls by $%d, which a "
@@ -3065,6 +3081,16 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
             amt = _num(att.get("amount"))
             if took and amt and att.get("player"):
                 cbonus[first_name(str(att["player"]))] += int(amt)
+    # A PAID PUZZLER and a WON JACKPOT POT are banked the same way, and G8 failed on both
+    # (census1 n2109 ep45135-style Puzzlers; n2109 ep112003 and n2117 ep111365 pots,
+    # 2026-10-14). Only amounts the reader recorded.
+    _sp = extracted.get("second_puzzle")
+    if (isinstance(_sp, dict) and _num(_sp.get("amount")) and _sp.get("player")
+            and _sp.get("won", True) is not False):
+        cbonus[first_name(str(_sp["player"]))] += int(_num(_sp.get("amount")))
+    for e in extracted.get("stated_totals") or []:
+        if e.get("kind") == "jackpot_pot" and e.get("player") and _num(e.get("amount")):
+            cbonus[first_name(str(e["player"]))] += int(_num(e.get("amount")))
     before = {first_name(x["player"]): x["cash"] for x in prev_stand}
     after = {first_name(x["player"]): x["cash"] for x in stand}
     # A TWO-WORD FIRST NAME: the reader writes `Mary Ann` / `Jimmie Beth`, keyed `mary`,
