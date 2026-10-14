@@ -688,5 +688,16 @@ check_is("'all she got is the $500 minimum' is a house minimum",
 check_is("...but a speed-up rate is not",
          bool(house_minimum_applied("Consonants were worth the $1,300 minimum.")), False)
 
+
+# A carried_answer the splitter got wrong yields to the reader's board-fitting answer (ep45186).
+from validate_extraction import validate_round
+_rnd = {"label": "Jackpot Round", "type": "wheel", "carried_answer": "DERMATOLOGIST",
+        "board_states": ["TUNA & ICE CREAM SANDWICH"]}
+_er = {"prose_answer": "TUNA & ICE CREAM SANDWICH",
+       "calls": [{"player": "A", "letter": "T", "outcome": "hit", "count": 1}]}
+_g1, _g2, _n = validate_round(_rnd, _er)
+check_is("a wrong carried_answer yields to the reader's board-fitting answer",
+         any("ANSWER CONFLICT resolved" in n for n in _n), True)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

@@ -918,7 +918,10 @@ def validate_round(rnd, extracted, carried_hits=frozenset()):
         notes.append("ANSWER CONFLICT resolved: answers.csv says %r, the reader read %r, and "
                      "the reader's fits the printed board, so it is used"
                      % (rnd.get("csv_known_answer"), rnd.get("known_answer")))
-    _theirs = (rnd.get("known_answer") or "").strip().upper()
+    # A `carried_answer` gets the same treatment: the splitter carries one forward from the
+    # previous record, and in ep45186 it carried DERMATOLOGIST into a Jackpot Round whose own
+    # puzzle the reader read as TUNA & ICE CREAM SANDWICH (census1 n2215, 2026-10-14).
+    _theirs = (rnd.get("known_answer") or rnd.get("carried_answer") or "").strip().upper()
     _reader = (extracted.get("prose_answer") or "").strip().upper()
     if _theirs and _reader and _theirs.rstrip(".!?") != _reader.rstrip(".!?"):
         # THE PRINTED BOARD DECIDES between the two, not a preference for either source:
@@ -3543,6 +3546,14 @@ def main():
             # word set therefore fails on correct extractions; three rounds failed
             # exactly this way. The board, which G1 already uses, is the right check.
             ans_g6 = rnd.get("known_answer") or rnd.get("carried_answer")
+            # G6 counts against the SAME answer G1 resolved: the reader's, when it differs from
+            # the splitter's and fits the printed board (see the ANSWER CONFLICT rule in
+            # `validate_round`). Before, G6 kept the splitter's answer and failed 4 correct
+            # counts in ep45186 that G1 had already accepted.
+            _pa = (er.get("prose_answer") or "").strip()
+            if (ans_g6 and _pa and _pa.upper().rstrip(".!?") != ans_g6.strip().upper().rstrip(".!?")
+                    and _fits_board(_pa.upper(), rnd.get("board_states"))):
+                ans_g6 = _pa
             # Was `"crossword" in label`, which is LABEL-ONLY and so missed 17 rounds
             # that are crosswords by CATEGORY (plus one `Crossowrd` typo) -- G6 was being
             # applied to them when it cannot be. One shared detector now, in recap_parse,
