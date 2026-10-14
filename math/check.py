@@ -126,6 +126,8 @@ REPORTS = {
         "'N R's to double up': multiplied money or a wheel space, by season"),
     "category-bonus-era": ("category_bonus_era", "rules", [],
         "what a paid category bonus was worth, by season, printed vs worked out"),
+    "space-1000": ("space_1000", "rules", [],
+        "which seasons have a plain $1,000 wheel space, counted from reader hits"),
     "round-coverage": ("round_coverage", "coverage", [],
         "HOW BAD IS IT: money and letters over EVERY money round, nothing excluded"),
     "sufficiency": ("sufficiency", "coverage",
