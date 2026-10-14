@@ -132,6 +132,8 @@ REPORTS = {
         "the money rounds that do NOT add up, sorted: recap error, small slip, or by wedge"),
     "round-coverage": ("round_coverage", "coverage", [],
         "HOW BAD IS IT: money and letters over EVERY money round, nothing excluded"),
+    "games": ("games", "conflicts", [],
+        "the game summary (games.py): banked money against printed solve figures and final standings"),
     "sufficiency": ("sufficiency", "coverage",
                     [["--run", str(d)] for d in RUN_DIRS],
                     "is the extraction enough to ANSWER the strategy question"),

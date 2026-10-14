@@ -1,0 +1,635 @@
+#!/usr/bin/env python3
+"""ONE GAME SUMMARY PER EPISODE, built once from an extraction run and saved.
+
+Every notebook and loader used to walk the extraction results itself, and each walk made
+its own choices: which rounds to drop, how to number rounds, how to match a player's name,
+how to price money. A number could be right in one notebook and wrong in the next -- the
+final-spin winnings first left every solve below the house minimum at $0, because that
+cell read the reader's `floor_topup` and never applied the floor the validator applies.
+
+So the walk happens HERE, once, and everything else reads the result:
+
+    python3 math/games.py                     # build data/local/extraction/census1/games.ndjson
+    python3 math/games.py --run <run dir>     # another run
+
+    from games import load_games, calls_table, rounds_table
+    games = load_games()                      # one dict per game, nested
+    calls = calls_table(games)                # one row per call, pandas
+    rounds = rounds_table(games)              # one row per round
+
+THREE RULES, and they are why this file is trustworthy rather than a fifth walk:
+
+1. NO NEW MATH. Every money rule is the validator's (`round_money`, `house_floor`,
+   `banked_extras`, `tossup_money`, `_call_money` via `build_calls.applied_value`), and every
+   verdict is read from the validator's own `_round_status.ndjson`. If a rule changes there,
+   rebuild this file and it changes here.
+2. LABEL, DON'T DROP. Every round the LLM read is in the file with its quality flags --
+   `ordering`, `g1` (the printed board reproduces), `g7`/`g8` (money), `money_status`,
+   `round_source`. Each analysis picks its own filter. `load.load_regular_calls` is one
+   such filter, and the Million Dollar Wedge question needs the whole game.
+3. THE NUMBERS ARE THE LLM's. The summary is the LLM's calls, buzzes and bonus rounds,
+   with rules applied. Nothing here reads a recap with a pattern to make a value.
+
+STALENESS IS REFUSED, NOT WARNED. The first line of the file records the extraction it was
+built from; `load_games` raises if the results or the validator's status file have changed
+since, because a stale summary reads exactly like a current one.
+"""
+import argparse
+import collections
+import hashlib
+import json
+import pathlib
+import sys
+import time
+
+BASE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE))
+
+import validate_extraction as V  # noqa: E402
+import recap_parse as rp  # noqa: E402
+from build_calls import canonical_players, applied_value, round_multipliers  # noqa: E402
+from load import NON_BROADCAST, FAN_GAMES, UNAIRED  # noqa: E402
+
+RUN = BASE / "data" / "local" / "extraction" / "census1"
+STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
+FILENAME = "games.ndjson"
+# Bump when the summary's shape or a rule in it changes, so an old file is refused.
+VERSION = 4
+
+MONEY_TYPES = ("wheel", "speed_up")
+
+
+# ---------------------------------------------------------------------------------------
+# staleness
+
+def _fingerprint(run):
+    """What the summary was built from: the result files (name, size, mtime) and the
+    validator's status file (sha256). Any change to either is a different extraction."""
+    res = pathlib.Path(run) / "results"
+    h = hashlib.sha256()
+    files = sorted(res.glob("*_task_*.json"))
+    for p in files:
+        st = p.stat()
+        h.update(("%s %d %d\n" % (p.name, st.st_size, int(st.st_mtime))).encode())
+    status = res / "_round_status.ndjson"
+    return {
+        "results": len(files),
+        "results_sha": h.hexdigest(),
+        "status_sha": hashlib.sha256(status.read_bytes()).hexdigest() if status.exists() else None,
+    }
+
+
+# ---------------------------------------------------------------------------------------
+# small pieces
+
+def _label(eid):
+    if eid in NON_BROADCAST:
+        return "non_broadcast"
+    if eid in FAN_GAMES:
+        return "fan_game"
+    if eid in UNAIRED:
+        return "unaired"
+    return "broadcast"
+
+
+def money_status(status_row, rnd):
+    """One money verdict per round, from the validator's own G7/G8 verdicts.
+
+    The same buckets as `check.py round-coverage` (the money headline) and the same names
+    as `build_calls.money_status`: `exact` confirmed by a printed figure, `derived` agrees
+    only because a value was worked out from the same total, `unreconciled` checked and does
+    not add up, `not_checked` nothing printed to check against, `known_wrong` a letter
+    multiplier the money path does not apply.
+    """
+    if round_multipliers(rnd.get("prose")):
+        return "known_wrong"
+    if status_row is None:
+        return None
+    if status_row.get("g7") is True or status_row.get("g8") is True:
+        return "derived" if status_row.get("derived_calls") else "exact"
+    if status_row.get("g7") is False or status_row.get("g8") is False:
+        return "unreconciled"
+    return "not_checked"
+
+
+def _answer(rnd, er):
+    """The answer every gate checks against (see `load.load_regular_calls`)."""
+    return rnd.get("known_answer") or rnd.get("carried_answer") or er.get("prose_answer") or ""
+
+
+class _Names:
+    """One spelling per player in an episode, and a way back from the validator's keys.
+
+    `canonical_players` merges a recap's spelling variants (Mark/Marc). The money functions
+    key players by `first_name`, so this maps those keys back to the canonical spelling."""
+
+    def __init__(self, result):
+        self.canon = canonical_players([result])
+        self.by_key = {}
+        for raw, c in self.canon.items():
+            self.by_key.setdefault(V.first_name(raw), c)
+            self.by_key.setdefault(V.first_name(c), c)
+
+    def __call__(self, raw):
+        raw = (raw or "").strip()
+        return self.canon.get(raw, raw) or None
+
+    def from_key(self, key, fallback=None):
+        return self.by_key.get(key) or fallback
+
+
+# ---------------------------------------------------------------------------------------
+# money
+
+def _round_cash(er, rnd, season):
+    """({first_name: cash after the last BANKRUPT}, None) or (None, why it can't be priced)."""
+    if (er.get("ordering") or "exact") == "gapped" or any(
+            c.get("outcome") == "gap" for c in er.get("calls") or []):
+        return None, "gapped: calls are missing"
+    if any(not c.get("player") for c in er.get("calls") or []):
+        return None, "a call names no player"
+    money = V.round_money(er, season, rnd.get("prose"))
+    if money is None:
+        return None, "a call that cannot be priced"
+    return money, None
+
+
+def _solver_prizes(er, solver_key):
+    """(worth of the prizes the solver won in this round, how many have no worth recorded).
+
+    A gift tag is left out: its value is already in the cash (`wedge_cash` prices the
+    plate)."""
+    total = unknown = 0
+    for pz in er.get("prizes") or []:
+        if not isinstance(pz, dict) or pz.get("state") != "won":
+            continue
+        if V.first_name(str(pz.get("player") or "")) != solver_key:
+            continue
+        if V._GIFT_TAG_ITEM.search(str(pz.get("item") or "")):
+            continue
+        fig = V._num(pz.get("figure"))
+        if fig is None:
+            unknown += 1
+        else:
+            total += int(fig)
+    return total, unknown
+
+
+def _stated_solve(er, solver_key):
+    """The solve figure the reader transcribed for the solver, or None."""
+    figs = [V._num(s.get("amount")) for s in er.get("stated_totals") or []
+            if s.get("kind") == "solve" and V._num(s.get("amount")) is not None
+            and V.first_name(str(s.get("player") or "")) == solver_key]
+    return int(figs[-1]) if figs else None
+
+
+def banked(parts, season, team, prose):
+    """What the SOLVER banked from one puzzle, in parts, or why the cash is unknown.
+
+    `parts` is [(extracted round, task round)] -- one round, or the Speed-Up round plus the
+    wheel fragment it continues, since the solver banks both halves. Returns
+    (solver key, {calls, floor_lift, extras, cash, prizes, prizes_unknown, total}, why not):
+
+    - calls: the solver's calls after their last BANKRUPT (`round_money`), over the parts.
+    - floor_lift: what the house minimum added. ONLY WITH EVIDENCE that it applied, exactly
+      as G7 and G8 accept it: the top-up the reader recorded (`floor_topup`); else, when the
+      recap says the minimum applied, up to `house_floor` (its stated figure, or the era's);
+      else, when the reader's transcribed solve figure is exactly an era floor above the
+      calls, up to that figure. The recaps show solves below the floor with no lift (team
+      weeks banking $1,500-$1,700 against a $2,000 team floor), so it is never assumed.
+    - extras: the bonus money the reader recorded on top of the calls (`banked_extras`,
+      `unstated_jackpot_pot`): a paid category bonus, a Puzzler, a Jackpot pot.
+    - cash = calls + floor_lift + extras.
+    - prizes: the worth of each prize the reader recorded the solver winning;
+      prizes_unknown counts won prizes with no worth recorded. total = cash + prizes, or
+      None when any prize's worth is unknown.
+    Only the solver banks anything from a round, so nobody else appears.
+    """
+    main = parts[0][0]
+    solver_key = V.solver_of(main)
+    if not solver_key:
+        return None, None, "nobody solved"
+    calls = extras = prizes = unknown = topup = 0
+    any_topup = False
+    for er, rnd in parts:
+        money, why = _round_cash(er, rnd, season)
+        if why:
+            return solver_key, None, why
+        calls += money.get(solver_key, 0)
+        extras += V.banked_extras(er).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
+        pz, unk = _solver_prizes(er, solver_key)
+        prizes, unknown = prizes + pz, unknown + unk
+        if V._num(er.get("floor_topup")) is not None:
+            any_topup = True
+            topup += int(V._num(er.get("floor_topup")))
+    lift = 0
+    if any_topup:
+        lift = topup
+    elif V.house_minimum_applied(prose):
+        floor = V.house_floor(season, prose, team=team)
+        if floor and calls < floor:
+            lift = floor - calls
+    else:
+        stated = _stated_solve(main, solver_key)
+        eras = {V.house_floor(season, None, team=t) for t in (False, team)} - {None}
+        if stated is not None and stated in eras and calls < stated:
+            lift = stated - calls
+    cash = calls + lift + extras
+    return solver_key, {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
+                        "prizes": prizes, "prizes_unknown": unknown,
+                        "total": None if unknown else cash + prizes}, None
+
+
+# ---------------------------------------------------------------------------------------
+# the Million Dollar Wedge
+
+def mdw_pickups(rounds):
+    """Every Million Dollar Wedge pickup in the game and how it ended.
+
+    A PICKUP is a correct letter on a spin that landed on the wedge (`wedge == "MDW"`,
+    outcome `hit`); a wrong or repeated letter there is not one. It ends:
+      - `lost: did not solve` -- someone else solved the round it was picked up in (a
+        wedge is kept only by solving that round);
+      - `lost: bankrupt` -- its holder hit a BANKRUPT later in that round or in a later one
+        (a lost Mystery Wedge flip and a wrong Express letter are recorded as BANKRUPTs);
+      - `kept` -- neither, so the holder had it at the end of the game.
+    `uncertain` when a BANKRUPT or the solve could be missing: a later round, or the pickup
+    round, is not recorded in full order (`ordering` not exact, or a `gap`), the pickup
+    round has no solve, or a wedge is picked up while one is held (real in an XL week, which
+    puts two on the wheel; any other week it means a loss the reader never recorded).
+    """
+    out, held = [], []
+    for r in rounds:
+        if r["type"] not in MONEY_TYPES:
+            continue
+        calls = r["calls"]
+        incomplete = r["ordering"] != "exact" or any(c["outcome"] == "gap" for c in calls)
+        for h in held:
+            h["uncertain"] |= incomplete
+        picked = []
+        for i, c in enumerate(calls):
+            if c["wedge"] == "MDW" and c["outcome"] == "hit":
+                for h in held:
+                    h["uncertain"] = True
+                p = {"round_index": r["index"], "wheel_round": r["wheel_round"],
+                     "round_label": r["label"], "call_seq": c["seq"], "holder": c["player"],
+                     "first_spin": (None if r["wheel_round"] == 1 and (
+                         r["ordering"] != "exact" or calls[0]["outcome"] == "gap")
+                         else r["wheel_round"] == 1 and i == 0),
+                     "end": "kept", "uncertain": incomplete or bool(held)}
+                out.append(p)
+                held.append(p)
+                picked.append(p)
+            # A round typed `speed_up` can open with wheel play, so only a call marked as
+            # in the Speed-Up phase is skipped.
+            elif c["outcome"] == "bankrupt" and c["phase"] != "speed_up":
+                for h in [h for h in held if h["holder"] == c["player"]]:
+                    h["end"] = "lost: bankrupt"
+                    held.remove(h)
+        if picked:
+            solvers = [c["player"] for c in calls if c["outcome"] == "solve"]
+            for h in [h for h in picked if h in held]:
+                if not solvers:
+                    h["uncertain"] = True
+                elif solvers[-1] != h["holder"]:
+                    h["end"] = "lost: did not solve"
+                    held.remove(h)
+    return out
+
+
+# ---------------------------------------------------------------------------------------
+# one game
+
+def build_game(path, task, struct, status, cats, team, structure=STRUCT):
+    res = json.loads(path.read_text(encoding="utf-8"))
+    eid = res.get("episode_id")
+    season = task.get("season")
+    names = _Names(res)
+    struct_bonus = [r.get("label") for r in (struct or {}).get("rounds") or []
+                    if r.get("type") == "bonus"]
+    game = {
+        "episode_id": eid,
+        "air_date": task.get("air_date"),
+        "season": season,
+        "url": task.get("url"),
+        "label": _label(eid),
+        "team_week": team,
+        "agent": res.get("agent"),
+        "file": path.name,
+        "players": sorted(set(names.canon.values())),
+        "notes": res.get("notes"),
+    }
+    rounds = []
+    prev_rnd = prev_er = prev_round = None
+    wheel_round = 0
+    for index, (rnd, er, carried) in enumerate(V.walk_rounds(task, res, structure=structure)):
+        rtype = er.get("type")
+        srow = status.get((path.name, er.get("label")))
+        if rtype == "wheel":
+            wheel_round += 1
+        continues = V.torn_continuation(prev_rnd, rnd)
+        if continues and prev_round is not None:
+            prev_round["final_spin"] = True
+            prev_round["continued_by"] = index
+        calls_raw = er.get("calls") or []
+        phase_unknown = bool(er.get("holds_both_phases")) and not any(c.get("phase") for c in calls_raw)
+        answer = _answer(rnd, er)
+        crossword = bool(er.get("crossword_words") or rnd.get("crossword_words"))
+        letters = [ch for ch in answer.upper() if "A" <= ch <= "Z"]
+        shown = set(carried)
+        calls = []
+        for seq, c in enumerate(calls_raw):
+            amt, src = applied_value(c, er, rnd, season) if rtype in MONEY_TYPES else ("", None)
+            calls.append({
+                "seq": seq,
+                "player": names(c.get("player")),
+                "player_as_written": c.get("player"),
+                "letter": c.get("letter"),
+                "outcome": c.get("outcome"),
+                "count": c.get("count"),
+                "value": c.get("value"),
+                "value_applied": None if amt == "" else amt,
+                "value_source": src,
+                "wedge": (c.get("wedge") or "").strip().upper() or None,
+                "token_used": (c.get("token_used") or "").strip().upper() or None,
+                "flip": c.get("flip"),
+                "phase": None if phase_unknown else (c.get("phase") or rtype),
+                "penalty_waived": bool(c.get("penalty_waived")),
+                "inferred": c.get("inferred"),
+                "note": c.get("note"),
+                # The board just BEFORE this call: letters in the answer, and how many of
+                # them earlier hits (and a wheel fragment's, for its Speed-Up) had revealed.
+                "total_letters": len(letters) if letters else None,
+                "letters_filled": sum(ch in shown for ch in letters) if letters else None,
+            })
+            if c.get("outcome") in V.HIT_LIKE and c.get("letter"):
+                shown.add(str(c["letter"]).upper())
+        # Categories are keyed on the SPLITTER's label (the task round's); a recovered round
+        # has none. A bonus round's goes through the splitter's bonus label, as
+        # `load_bonus_rounds` always matched it.
+        if rtype == "bonus":
+            if len(struct_bonus) == 1:
+                slabel = struct_bonus[0]
+            else:
+                hits = [l for l in struct_bonus if V._norm_label(l) == V._norm_label(er.get("label"))]
+                slabel = hits[0] if len(hits) == 1 else None
+            cat = cats.get((eid, slabel, 0)) if slabel is not None else None
+        else:
+            cat = None if rnd.get("_recovered") else cats.get((eid, rnd.get("label"), 0))
+        r = {
+            "index": index,
+            "label": er.get("label"),
+            "task_label": rnd.get("label"),
+            "type": rtype,
+            "round_source": "recovered" if rnd.get("_recovered") else "structure",
+            "wheel_round": wheel_round if rtype == "wheel" else None,
+            "category": (cat or {}).get("category"),
+            "category_source": (cat or {}).get("source"),
+            "answer": answer or None,
+            "crossword": crossword,
+            "second_puzzle": bool(er.get("second_puzzle")),
+            "holds_both_phases": bool(er.get("holds_both_phases")),
+            "phase_unknown": phase_unknown,
+            "continues_fragment": continues,
+            "continued_by": None,
+            "final_spin": (rtype == "speed_up" or bool(er.get("holds_both_phases"))
+                           or any(c.get("phase") == "speed_up" for c in calls_raw)),
+            "speed_up_rate": er.get("speed_up_rate"),
+            "ordering": er.get("ordering"),
+            "unclear": bool(er.get("unclear")),
+            "g1": (srow or {}).get("g1"),
+            "g7": (srow or {}).get("g7"),
+            "g8": (srow or {}).get("g8"),
+            "money_status": money_status(srow, rnd) if rtype in MONEY_TYPES else None,
+            "status_row": srow is not None,
+            "calls": calls,
+            "solver": None,
+            "banked": None,
+            "banked_why_not": None,
+        }
+        if rtype in MONEY_TYPES:
+            if any(c["outcome"] == "solve" for c in calls):
+                parts = [(er, rnd)]
+                why = None
+                if continues:
+                    if prev_er is None:
+                        why = "its wheel fragment is missing"
+                    else:
+                        parts.append((prev_er, prev_rnd))
+                key, got, why2 = banked(parts, season, team, rnd.get("prose"))
+                r["solver"] = names.from_key(key, next(
+                    (c["player"] for c in calls if c["outcome"] == "solve"), None))
+                why = why or why2
+                if why:
+                    r["banked_why_not"] = why
+                else:
+                    r["banked"] = {r["solver"]: got}
+        elif rtype == "toss_up":
+            r["buzzes"] = er.get("buzzes")
+            won = V.tossup_money(er)
+            if won is None:
+                r["banked_why_not"] = "the toss-up cannot be priced (no stake, or several winners)"
+            else:
+                # A toss-up banks its stake; it is in `calls` and `cash` alike.
+                r["banked"] = {names.from_key(k, k): {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
+                                                      "prizes": 0, "prizes_unknown": 0, "total": v}
+                               for k, v in won.items()}
+                r["solver"] = next(iter(r["banked"]), None)
+        elif rtype == "bonus":
+            r.update({
+                "outcome": er.get("outcome"),
+                "player": er.get("player"),
+                "team": er.get("team"),
+                "answer": er.get("answer") or er.get("prose_answer"),
+                "board_before": er.get("board_before"),
+                "picks": er.get("picks"),
+                "wild_card_pick": er.get("wild_card_pick"),
+                "board_after": er.get("board_after"),
+                "said": er.get("said"),
+                "landed_on": er.get("landed_on"),
+                "prize_figure": er.get("prize_figure"),
+                "prize_item": er.get("prize_item"),
+                "prize_won": er.get("prize_won"),
+                "note": er.get("note"),
+            })
+        rounds.append(r)
+        prev_rnd, prev_er, prev_round = rnd, er, r
+    game["rounds"] = rounds
+
+    # THE GAME'S WINNER is who played the bonus round. On a team week the bonus round's
+    # `player` is one partner and `team` is the name the calls use.
+    bonus = [r for r in rounds if r["type"] == "bonus"]
+    if bonus:
+        raw = bonus[0].get("team") or bonus[0].get("player")
+        game["winner"] = names.from_key(V.first_name(raw or ""), raw)
+    else:
+        game["winner"] = None
+
+    # WHAT EACH PLAYER BANKED over the game, from every round whose money is known. A round
+    # whose money is NOT known is listed, so a total is never mistaken for complete.
+    totals = collections.defaultdict(lambda: {"cash": 0, "prizes": 0, "prizes_unknown": 0, "total": 0})
+    unknown = []
+    for r in rounds:
+        if r["type"] not in MONEY_TYPES + ("toss_up",):
+            continue
+        if r["type"] in MONEY_TYPES and not r["calls"]:
+            continue
+        if r.get("continued_by") is not None:
+            continue      # a wheel fragment: its money is banked with the Speed-Up
+        if r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved"):
+            unknown.append(r["label"])
+            continue
+        for who, b in (r["banked"] or {}).items():
+            t = totals[who]
+            t["cash"] += b["cash"]
+            t["prizes"] += b["prizes"]
+            t["prizes_unknown"] += b.get("prizes_unknown", 0)
+            t["total"] = None if t["prizes_unknown"] else t["cash"] + t["prizes"]
+    game["totals"] = dict(totals)
+    game["totals_missing_rounds"] = unknown
+    game["mdw"] = mdw_pickups(rounds)
+    return game
+
+
+# ---------------------------------------------------------------------------------------
+# build / load
+
+def build(run=RUN, structure=STRUCT, out=None, verbose=True):
+    run = pathlib.Path(run)
+    out = pathlib.Path(out) if out else run / FILENAME
+    res_dir, tasks_dir = run / "results", run / "tasks"
+    status_path = res_dir / "_round_status.ndjson"
+    results = sorted(res_dir.glob("*_task_*.json"))
+    if not results:
+        sys.exit("no results in %s" % res_dir)
+    # The validator's verdicts must describe THESE results: refuse a status file older than
+    # any result, since every g1/g7/g8 and money_status would then be stale.
+    if not status_path.exists():
+        sys.exit("%s missing -- run validate_extraction.py on this run first" % status_path)
+    newest = max(p.stat().st_mtime for p in results)
+    if status_path.stat().st_mtime < newest:
+        sys.exit("%s is older than the newest result -- re-run validate_extraction.py "
+                 "--tasks %s --results %s first" % (status_path, tasks_dir, res_dir))
+    status = {}
+    for line in status_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            d = json.loads(line)
+            status[(d["file"], d["label"])] = d
+    from categories import load_categories
+    cats = load_categories()
+    structs, teams = {}, {}
+    with pathlib.Path(structure).open(encoding="utf-8") as fh:
+        for line in fh:
+            d = json.loads(line)
+            structs[d["id"]] = {"rounds": [{"label": r.get("label"), "type": r.get("type")}
+                                           for r in d.get("rounds") or []]}
+            teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
+    fp = _fingerprint(run)
+    t0 = time.time()
+    n = missing_status = 0
+    tmp = out.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        fh.write(json.dumps({"_meta": {"version": VERSION, "run": run.name,
+                                       "built": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                       **fp}}) + "\n")
+        for p in results:
+            eid = int(p.name.rsplit("_", 1)[1].split(".")[0])
+            task = json.loads((tasks_dir / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
+            g = build_game(p, task, structs.get(eid), status, cats, teams.get(eid, False), structure)
+            missing_status += sum(1 for r in g["rounds"] if not r["status_row"])
+            fh.write(json.dumps(g, ensure_ascii=False) + "\n")
+            n += 1
+    tmp.replace(out)
+    if verbose:
+        print("%d games -> %s (%.0fs)" % (n, out, time.time() - t0))
+        if missing_status:
+            print("  %d round(s) have no row in _round_status.ndjson, so no verdicts" % missing_status)
+    return out
+
+
+def load_games(run=RUN, path=None, check=True):
+    """Every game in the summary, as a list of dicts. Raises if the summary is missing, from
+    an older version of this file, or built from different results than are on disk now."""
+    run = pathlib.Path(run)
+    path = pathlib.Path(path) if path else run / FILENAME
+    if not path.exists():
+        raise FileNotFoundError("%s is missing -- build it: python3 math/games.py --run %s"
+                                % (path, run))
+    with path.open(encoding="utf-8") as fh:
+        meta = json.loads(fh.readline())["_meta"]
+        if meta.get("version") != VERSION:
+            raise RuntimeError("%s was built by games.py version %s, this is %s -- rebuild: "
+                               "python3 math/games.py --run %s" % (path, meta.get("version"), VERSION, run))
+        if check:
+            now = _fingerprint(run)
+            stale = [k for k in now if now[k] != meta.get(k)]
+            if stale:
+                raise RuntimeError("%s is out of date (%s changed since it was built) -- "
+                                   "rebuild: python3 math/games.py --run %s"
+                                   % (path, ", ".join(stale), run))
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def keep(game, drop_fan_games=True, drop_unaired=True):
+    """The default episode filter: non-broadcast always out; fan games and never-aired
+    tapings out unless asked for."""
+    lab = game["label"]
+    return not (lab == "non_broadcast" or (drop_fan_games and lab == "fan_game")
+                or (drop_unaired and lab == "unaired"))
+
+
+_GAME_COLS = ("episode_id", "air_date", "season", "label", "team_week", "winner")
+
+
+def rounds_table(games):
+    """One row per round, without its calls. `banked` stays a dict ({player: {cash, prizes,
+    total}}); `solver_total` is the solver's total when it is known."""
+    import pandas as pd
+    rows = []
+    for g in games:
+        base = {k: g[k] for k in _GAME_COLS}
+        for r in g["rounds"]:
+            row = dict(base, **{k: v for k, v in r.items() if k not in ("calls", "buzzes")})
+            row["n_calls"] = len(r["calls"])
+            b = r.get("banked") or {}
+            row["solver_total"] = b.get(r.get("solver"), {}).get("total") if r.get("solver") else None
+            rows.append(row)
+    df = pd.DataFrame(rows)
+    df["air_date"] = pd.to_datetime(df["air_date"])
+    return df
+
+
+_ROUND_COLS = ("label", "task_label", "type", "round_source", "wheel_round", "category",
+               "answer", "crossword", "second_puzzle", "continues_fragment", "final_spin",
+               "ordering", "g1", "money_status", "solver")
+
+
+def calls_table(games):
+    """One row per call in a wheel or Speed-Up round, with its game and round columns."""
+    import pandas as pd
+    rows = []
+    for g in games:
+        base = {k: g[k] for k in _GAME_COLS}
+        for r in g["rounds"]:
+            if r["type"] not in MONEY_TYPES:
+                continue
+            rb = dict(base, round_index=r["index"], **{("round_" + k if k in ("label", "type") else k): r[k]
+                                                      for k in _ROUND_COLS})
+            for c in r["calls"]:
+                rows.append(dict(rb, **c))
+    df = pd.DataFrame(rows)
+    df["air_date"] = pd.to_datetime(df["air_date"])
+    return df
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--run", type=pathlib.Path, default=RUN)
+    ap.add_argument("--structure", type=pathlib.Path, default=STRUCT)
+    ap.add_argument("--out", type=pathlib.Path)
+    a = ap.parse_args(argv)
+    build(a.run, a.structure, a.out)
+
+
+if __name__ == "__main__":
+    main()

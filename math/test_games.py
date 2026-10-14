@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""The game summary's own rules: the Million Dollar Wedge, the house-minimum lift, staleness.
+
+Synthetic cases first, each built so the WRONG rule gives a different answer, then known
+cases from census1 where the recap says outright what happened (skipped when the summary
+has not been built on this machine).
+
+    python3 math/test_games.py
+"""
+import json
+import pathlib
+import sys
+import tempfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import games as G  # noqa: E402
+
+OK = []
+
+
+def check(cond, what):
+    assert cond, what
+    OK.append(what)
+    print("  PASS  %s" % what)
+
+
+def call(player, outcome, wedge=None, phase=None, seq=0):
+    return {"seq": seq, "player": player, "outcome": outcome, "wedge": wedge, "phase": phase}
+
+
+def rnd(index, calls, rtype="wheel", wheel_round=None, ordering="exact"):
+    for i, c in enumerate(calls):
+        c["seq"] = i
+        c.setdefault("phase", rtype)
+    return {"index": index, "type": rtype, "wheel_round": wheel_round, "label": "R%d" % index,
+            "ordering": ordering, "calls": calls}
+
+
+def test_mdw():
+    print("Million Dollar Wedge")
+    # Picked up on the game's first spin, solved, never bankrupted: kept.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1)])
+    check(len(p) == 1 and p[0]["end"] == "kept" and p[0]["first_spin"] is True,
+          "a pickup that is solved and never bankrupted is kept, and was the first spin")
+    # A wrong letter on the wedge is not a pickup.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "miss", "MDW"), call("Bob", "solve")], wheel_round=1)])
+    check(p == [], "a wrong letter on the wedge is not a pickup")
+    # Someone else solves the pickup round: lost.
+    p = G.mdw_pickups([rnd(0, [call("Bob", "hit"), call("Ann", "hit", "MDW"), call("Ann", "miss"),
+                               call("Bob", "solve")], wheel_round=1)])
+    check(p[0]["end"] == "lost: did not solve" and p[0]["first_spin"] is False,
+          "a pickup whose round someone else solves is lost, and was not the first spin")
+    # Solved, then a BANKRUPT two rounds later: lost to the bankrupt, not kept.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1),
+                       rnd(1, [call("Bob", "solve")], wheel_round=2),
+                       rnd(2, [call("Ann", "bankrupt"), call("Bob", "solve")], wheel_round=3)])
+    check(p[0]["end"] == "lost: bankrupt", "a later BANKRUPT by the holder loses it")
+    # A BANKRUPT by someone else does nothing.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1),
+                       rnd(1, [call("Bob", "bankrupt"), call("Ann", "solve")], wheel_round=2)])
+    check(p[0]["end"] == "kept", "another player's BANKRUPT does not touch the holder's wedge")
+    # The wheel half of a round typed speed_up counts; a Speed-Up-phase call does not.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1),
+                       rnd(1, [call("Ann", "bankrupt", phase="wheel"), call("Bob", "solve",
+                                                                            phase="speed_up")],
+                           rtype="speed_up")])
+    check(p[0]["end"] == "lost: bankrupt",
+          "a BANKRUPT in the wheel half of a round typed speed_up loses it (ep125816)")
+    # Two pickups while one is held (an XL week): both kept, both uncertain.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1),
+                       rnd(1, [call("Bob", "hit", "MDW"), call("Bob", "solve")], wheel_round=2)])
+    check(len(p) == 2 and all(x["end"] == "kept" and x["uncertain"] for x in p),
+          "a second pickup while one is held keeps both and marks both uncertain")
+    # A gapped later round makes a kept wedge uncertain.
+    p = G.mdw_pickups([rnd(0, [call("Ann", "hit", "MDW"), call("Ann", "solve")], wheel_round=1),
+                       rnd(1, [call("Bob", "solve")], wheel_round=2, ordering="gapped")])
+    check(p[0]["uncertain"], "a gapped round while the wedge is held makes it uncertain")
+
+
+def er(calls, stated=None, topup=None):
+    d = {"type": "wheel", "ordering": "exact", "calls": calls}
+    if stated is not None:
+        d["stated_totals"] = [{"player": "Ann", "amount": stated, "kind": "solve"}]
+    if topup is not None:
+        d["floor_topup"] = topup
+    return d
+
+
+def test_floor():
+    print("house minimum")
+    calls = [{"player": "Ann", "letter": "T", "value": 300, "count": 1, "outcome": "hit"},
+             {"player": "Ann", "outcome": "solve"}]
+    _, b, why = G.banked([(er(calls), {"prose": ""})], 30, False, "")
+    check(why is None and b["calls"] == 300 and b["floor_lift"] == 0 and b["cash"] == 300,
+          "no evidence of the minimum: the solve banks what the calls earned")
+    _, b, _ = G.banked([(er(calls), {"prose": ""})], 30, False, "solves for the $1,000 minimum")
+    check(b["floor_lift"] == 700 and b["cash"] == 1000, "the recap says the minimum applied: lifted")
+    _, b, _ = G.banked([(er(calls, stated=1000), {"prose": ""})], 30, False, "")
+    check(b["cash"] == 1000, "the transcribed solve figure is exactly the era floor: lifted")
+    _, b, _ = G.banked([(er(calls, topup=700), {"prose": ""})], 30, False, "")
+    check(b["cash"] == 1000, "the reader recorded the top-up: lifted by it")
+    bust = [{"player": "Ann", "letter": "T", "value": 5000, "count": 1, "outcome": "hit"},
+            {"player": "Ann", "outcome": "bankrupt"},
+            {"player": "Ann", "letter": "N", "value": 2000, "count": 1, "outcome": "hit"},
+            {"player": "Ann", "outcome": "solve"}]
+    _, b, _ = G.banked([(er(bust), {"prose": ""})], 30, False, "")
+    check(b["calls"] == 2000, "a BANKRUPT wipes the money before it")
+    prize = er(calls)
+    prize["prizes"] = [{"player": "Ann", "state": "won", "item": "trip to Maui", "figure": 6000},
+                       {"player": "Ann", "state": "won", "item": "Maui Jim gift tag", "figure": 1000}]
+    _, b, _ = G.banked([(prize, {"prose": ""})], 30, False, "")
+    check(b["prizes"] == 6000 and b["total"] == 6300,
+          "a won prize adds its worth; a gift tag does not (its value is already cash)")
+    prize["prizes"].append({"player": "Ann", "state": "won", "item": "a car", "figure": None})
+    _, b, _ = G.banked([(prize, {"prose": ""})], 30, False, "")
+    check(b["cash"] == 300 and b["total"] is None and b["prizes_unknown"] == 1,
+          "a prize with no worth leaves the cash known and the total unknown")
+
+
+def test_staleness():
+    print("staleness")
+    with tempfile.TemporaryDirectory() as d:
+        run = pathlib.Path(d)
+        (run / "results").mkdir()
+        (run / "results" / "x_task_1.json").write_text("{}")
+        (run / "results" / "_round_status.ndjson").write_text("")
+        good = dict(G._fingerprint(run), version=G.VERSION)
+        path = run / G.FILENAME
+        path.write_text(json.dumps({"_meta": good}) + "\n" + json.dumps({"episode_id": 1}) + "\n")
+        check(len(G.load_games(run)) == 1, "a summary matching the results on disk loads")
+        (run / "results" / "_round_status.ndjson").write_text("{}\n")
+        try:
+            G.load_games(run)
+            check(False, "a changed status file must be refused")
+        except RuntimeError:
+            check(True, "a summary built before the status file changed is refused")
+        path.write_text(json.dumps({"_meta": dict(good, version=G.VERSION - 1)}) + "\n")
+        try:
+            G.load_games(run, check=False)
+            check(False, "an old version must be refused")
+        except RuntimeError:
+            check(True, "a summary from an older games.py is refused")
+
+
+def test_census1():
+    path = G.RUN / G.FILENAME
+    if not path.exists():
+        print("census1 known cases SKIPPED: %s not built here" % path)
+        return
+    print("census1 known cases")
+    by = {g["episode_id"]: g for g in G.load_games() if g["episode_id"] in
+          (696, 814, 125816, 131328, 138502)}
+    m = by[696]["mdw"]
+    check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
+          "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
+    check(by[814]["mdw"][0]["end"] == "lost: did not solve",
+          "ep814: Dianne 'collects the MDW ... then loses the round'")
+    check(by[125816]["mdw"][0]["end"] == "lost: bankrupt",
+          "ep125816: Ricky 'also loses MDW and WC' to a Round 4 BANKRUPT")
+    check(len(by[131328]["mdw"]) == 3, "ep131328 (XL week): three pickups recorded")
+    r = [x for x in by[138502]["rounds"] if x["label"] == "SPEED-UP"][0]
+    check(r["banked"][r["solver"]]["cash"] == 200,
+          "ep138502: Mike 'called only vowels, so the $200 house minimum applied'")
+
+
+def main():
+    test_mdw()
+    test_floor()
+    test_staleness()
+    test_census1()
+    print("\n%d checks passed" % len(OK))
+
+
+if __name__ == "__main__":
+    main()
