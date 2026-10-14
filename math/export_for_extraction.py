@@ -442,6 +442,9 @@ def write_sample_plan(run, sample, double):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40)
+    # Episodes per shard for --dispatch. 10 is sized for a syndicated recap; a Celebrity
+    # recap is an hour (two games, ~1.8x the text), so its shards take 5.
+    ap.add_argument("--per", type=int, default=10)
     # CELEBRITY WHEEL (primetime) is a separate corpus with its own season numbering, so its
     # tasks carry `season: null` and the show's own season in `celebrity_season`. Every
     # syndicated era rule keys off `season`, and Celebrity S6 priced as syndicated S6 (1988)
@@ -533,7 +536,8 @@ def main():
     ap.add_argument("--shard", type=int, default=0, help="split output into N shards")
     args = ap.parse_args()
     if args.dispatch:
-        return write_dispatch(args.dispatch[0], args.dispatch[1], int(args.dispatch[2]))
+        return write_dispatch(args.dispatch[0], args.dispatch[1], int(args.dispatch[2]),
+                              per=args.per)
     if args.plan_recent:
         return write_recent_plan(args.plan_recent)
     if args.plan_sample:
