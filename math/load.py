@@ -139,9 +139,22 @@ RESULTS = pathlib.Path(__file__).resolve().parent / "data/local/extraction/censu
 STRUCT = pathlib.Path(__file__).resolve().parent / "data/local/andynwof/structure.ndjson"
 
 
-def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
-                      drop_fan_games=True, drop_unaired=True):
+RUN = pathlib.Path(__file__).resolve().parent / "data/local/extraction/census1"
+
+
+def _games(run, drop_fan_games, drop_unaired):
+    """The game summaries (`games.py`) for `run`, default episode filter applied."""
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from games import load_games, keep
+    return [g for g in load_games(run) if keep(g, drop_fan_games, drop_unaired)]
+
+
+def load_bonus_rounds(run=RUN, as_dataframe=True, drop_fan_games=True, drop_unaired=True,
+                      games=None):
     """One row per BONUS round the LLM read, with its category and air date.
+
+    Read from the game summaries (`games.py`), which every loader shares.
 
     THE OUTCOME IS THE LLM'S. `outcome` (`bonus_win` / `bonus_fail`) is read straight from
     the extraction results; the deterministic `bonus_rounds_andynwof.csv` is NOT used, since
@@ -154,81 +167,49 @@ def load_bonus_rounds(results=RESULTS, struct=STRUCT, as_dataframe=True,
     on the SPLITTER's label, and the reader's label can differ in decoration. A round with no
     splitter counterpart, or no Compendium entry, gets `category` None, never a guess.
 
-    `air_date` is a string `YYYY-MM-DD`, or None for the ~188 real episodes that have a
-    season but no date. NON_BROADCAST episodes are dropped; FAN_GAMES too unless
-    `drop_fan_games=False`. Rounds whose `outcome` is missing are KEPT with outcome None, so
-    the caller sees them rather than having them vanish from a denominator.
+    `air_date` is a date, or NaT for the ~188 real episodes that have a season but no date.
+    NON_BROADCAST episodes are dropped; FAN_GAMES too unless `drop_fan_games=False`, and
+    UNAIRED unless `drop_unaired=False`. Rounds whose `outcome` is missing are KEPT with
+    outcome None, so the caller sees them rather than having them vanish from a denominator.
+    `games` takes summaries already loaded, to save loading them twice.
     """
-    import json
-    import sys
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from categories import load_categories
-    from validate_extraction import _norm_label
-
-    cats = load_categories()
-    meta, struct_bonus = {}, {}
-    with pathlib.Path(struct).open(encoding="utf-8") as fh:
-        for line in fh:
-            d = json.loads(line)
-            meta[d["id"]] = (d.get("air_date"), d.get("season"))
-            struct_bonus[d["id"]] = [r.get("label") for r in (d.get("rounds") or [])
-                                     if r.get("type") == "bonus"]
-
+    if games is None:
+        games = _games(run, drop_fan_games, drop_unaired)
     rows = []
-    for p in sorted(pathlib.Path(results).glob("*_task_*.json")):
-        res = json.loads(p.read_text(encoding="utf-8"))
-        eid = res.get("episode_id")
-        if (eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES)
-                    or (drop_unaired and eid in UNAIRED)):
-            continue
-        air_date, season = meta.get(eid, (None, None))
-        labels = struct_bonus.get(eid, [])
-        for rnd in res.get("rounds") or []:
-            if rnd.get("type") != "bonus":
+    for g in games:
+        for r in g["rounds"]:
+            if r["type"] != "bonus":
                 continue
-            # The one splitter bonus round when there is exactly one; otherwise the label
-            # that normalises the same, and failing that, none.
-            if len(labels) == 1:
-                slabel = labels[0]
-            else:
-                hits = [l for l in labels if _norm_label(l) == _norm_label(rnd.get("label"))]
-                slabel = hits[0] if len(hits) == 1 else None
-            c = cats.get((eid, slabel, 0)) if slabel is not None else None
             rows.append({
-                "episode_id": eid,
-                "air_date": air_date,
-                "season": season,
-                "round_label": rnd.get("label"),
-                "category": (c or {}).get("category"),
-                "category_source": (c or {}).get("source"),
-                "outcome": rnd.get("outcome"),
-                "player": rnd.get("player"),
+                "episode_id": g["episode_id"],
+                "air_date": g["air_date"],
+                "season": g["season"],
+                "round_label": r["label"],
+                "category": r["category"],
+                "category_source": r["category_source"],
+                "outcome": r["outcome"],
+                "player": r["player"],
                 # `prose_answer` is the reader's answer read from the prose; it fills 67 of
                 # the 82 bonus rounds whose `answer` is empty, as the validator's does.
-                "answer": rnd.get("answer") or rnd.get("prose_answer"),
+                "answer": r["answer"],
                 # The board after RSTLNE (only those letters showing on 5,088 of 5,096;
                 # the rest are printed with an extra letter and kept as printed).
-                "board_before": rnd.get("board_before"),
-                "picks": rnd.get("picks"),
-                "wild_card_pick": rnd.get("wild_card_pick"),
-                "board_after": rnd.get("board_after"),
-                "said": rnd.get("said"),
-                "prize_figure": rnd.get("prize_figure"),
-                "prize_item": rnd.get("prize_item"),
-                "agent": res.get("agent"),
+                "board_before": r["board_before"],
+                "picks": r["picks"],
+                "wild_card_pick": r["wild_card_pick"],
+                "board_after": r["board_after"],
+                "said": r["said"],
+                "prize_figure": r["prize_figure"],
+                "prize_item": r["prize_item"],
+                "agent": g["agent"],
             })
     if as_dataframe:
-        try:
-            import pandas as pd
-        except ImportError:
-            return rows
+        import pandas as pd
         df = pd.DataFrame(rows)
         df["air_date"] = pd.to_datetime(df["air_date"])
         return df
     return rows
 
-
-TASKS = pathlib.Path(__file__).resolve().parent / "data/local/extraction/census1/tasks"
 
 # What each call outcome counts as in `load_regular_calls`: a correct answer is a success,
 # an incorrect answer or an incorrect letter a failure. Every other outcome (a correct
@@ -239,27 +220,48 @@ REGULAR_RESULT = {"solve": "success", "wrong_solve": "failure", "miss": "failure
                   "repeat": "repeat", "timeout": "timeout"}
 
 
-def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe=True,
-                       drop_fan_games=True, drop_unaired=True, report=True):
+def regular_round_problem(r):
+    """Why a wheel/Speed-Up round's board state can't be trusted at every call, or None.
+
+    The rules `load_regular_calls` keeps rounds by, in the order it reports them."""
+    if r["ordering"] != "exact":
+        return "ordering not exact"
+    if r["crossword"]:
+        return "crossword"
+    if not r["answer"] or not any("A" <= ch <= "Z" for ch in r["answer"].upper()):
+        return "no answer"
+    if r["second_puzzle"]:
+        return "second puzzle in the round"
+    if r["g1"] is not True:
+        return "G1 did not pass (or could not run)"
+    return None
+
+
+def load_regular_calls(run=RUN, as_dataframe=True, drop_fan_games=True, drop_unaired=True,
+                       report=True, games=None):
     """One row per CALL in a wheel or Speed-Up round the LLM read, with the board as it
     stood just BEFORE that call: `total_letters` in the puzzle and `letters_filled`.
 
+    Read from the game summaries (`games.py`), which every loader shares.
+
     THE CALLS ARE THE LLM'S, in the order it recorded them. The board before a call is the
     round's answer with every letter an EARLIER call hit in that round showing (plus, for a
-    Speed-Up that continues a wheel fragment, the fragment's hits, via `walk_rounds`). A
-    letter that appears twice fills two spaces; anything that is not A-Z is not a letter.
+    Speed-Up that continues a wheel fragment, the fragment's hits). A letter that appears
+    twice fills two spaces; anything that is not A-Z is not a letter.
 
     The answer is the one the validator gates against (`walk_rounds` substitutes the
     reader's when it differs from answers.csv and fits the printed board; then the carried
     answer, then the reader's `prose_answer`).
 
-    ONLY ROUNDS WHOSE BOARD STATE CAN BE TRUSTED AT EVERY CALL ARE KEPT:
+    ONLY ROUNDS WHOSE BOARD STATE CAN BE TRUSTED AT EVERY CALL ARE KEPT
+    (`regular_round_problem`):
       - `ordering == "exact"` (a `gapped` or `uncertain` round is missing calls or their
         order, so the board before a call is not known);
       - G1 passed in `_round_status.ndjson` (the calls reproduce the printed board);
       - an answer exists, the round is not a crossword (a word set, no single answer), and
         it holds no `second_puzzle` (a second board on the same calls).
-    With `report`, prints how many rounds each rule dropped.
+    With `report`, prints how many rounds each rule dropped. The summaries hold every round;
+    use `games.calls_table` for calls without this filter.
 
     `category` comes from the categories sidecar (`categories.load_categories`, Compendium
     spelling where it has one), or None when the round has no entry -- never a guess.
@@ -276,98 +278,50 @@ def load_regular_calls(results=RESULTS, tasks=TASKS, struct=STRUCT, as_dataframe
     Speed-Up round whose puzzle started in the previous (wheel fragment) round.
 
     `result` is REGULAR_RESULT's label for the outcome, or None. `round_source` is kept so a
-    figure going on screen can restrict to `structure`.
+    figure going on screen can restrict to `structure`. `player` is the summary's one
+    spelling per player (`build_calls.canonical_players`); `player_as_written` is the
+    reader's. `money_status`, `value_applied` and `value_source` are each call's money.
     """
     import collections
-    import json
-    import sys
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-    from validate_extraction import walk_rounds, HIT_LIKE, torn_continuation
-    from categories import load_categories
-
-    cats = load_categories()
-    results, tasks = pathlib.Path(results), pathlib.Path(tasks)
-    g1 = {}
-    for line in (results / "_round_status.ndjson").read_text(encoding="utf-8").splitlines():
-        d = json.loads(line)
-        g1[(d["file"], d["label"])] = d.get("g1")
-
+    if games is None:
+        games = _games(run, drop_fan_games, drop_unaired)
     dropped = collections.Counter()
     kept_rounds = 0
     rows = []
-    for p in sorted(results.glob("*_task_*.json")):
-        res = json.loads(p.read_text(encoding="utf-8"))
-        eid = res.get("episode_id")
-        if (eid in NON_BROADCAST or (drop_fan_games and eid in FAN_GAMES)
-                    or (drop_unaired and eid in UNAIRED)):
-            continue
-        task = json.loads((tasks / ("task_%s.json" % eid)).read_text(encoding="utf-8"))
-        prev_task = prev_rnd = None
-        prev_rows = []
-        for rnd, er, carried in walk_rounds(task, res, structure=struct):
-            rtype = er.get("type")
-            # A wheel fragment whose puzzle carries on into this Speed-Up is a final-spin
-            # puzzle too, so its rows (if it was kept) are marked when the Speed-Up arrives.
-            if torn_continuation(prev_rnd, rnd):
-                for row in prev_rows:
-                    row["final_spin"] = True
-            prev_task, prev_rnd, prev_rows = prev_rnd, rnd, []
-            if rtype not in ("wheel", "speed_up"):
+    for g in games:
+        for r in g["rounds"]:
+            if r["type"] not in ("wheel", "speed_up"):
                 continue
-            final_spin = (rtype == "speed_up" or bool(er.get("holds_both_phases"))
-                          or any(c.get("phase") == "speed_up" for c in er.get("calls") or []))
-            continues_fragment = torn_continuation(prev_task, rnd)
-            phase_unknown = (bool(er.get("holds_both_phases"))
-                             and not any(c.get("phase") for c in er.get("calls") or []))
-            answer = (rnd.get("known_answer") or rnd.get("carried_answer")
-                      or er.get("prose_answer") or "")
-            letters = [c for c in answer.upper() if "A" <= c <= "Z"]
-            if er.get("ordering") != "exact":
-                dropped["ordering not exact"] += 1
-                continue
-            if er.get("crossword_words") or rnd.get("crossword_words"):
-                dropped["crossword"] += 1
-                continue
-            if not letters:
-                dropped["no answer"] += 1
-                continue
-            if er.get("second_puzzle"):
-                dropped["second puzzle in the round"] += 1
-                continue
-            if g1.get((p.name, er.get("label"))) is not True:
-                dropped["G1 did not pass (or could not run)"] += 1
+            why = regular_round_problem(r)
+            if why:
+                dropped[why] += 1
                 continue
             kept_rounds += 1
-            # The sidecar is keyed on the SPLITTER's label, which is the task round's; a
-            # recovered round has no splitter counterpart and so no category.
-            cat = None if rnd.get("_recovered") else cats.get((eid, rnd.get("label"), 0))
-            shown = set(carried)
-            for seq, c in enumerate(er.get("calls") or []):
-                outcome = c.get("outcome")
-                letter = c.get("letter")
+            for c in r["calls"]:
                 rows.append({
-                    "episode_id": eid,
-                    "air_date": task.get("air_date"),
-                    "season": task.get("season"),
-                    "round_label": er.get("label"),
-                    "round_type": rtype,
-                    "final_spin": final_spin,
-                    "phase": None if phase_unknown else (c.get("phase") or rtype),
-                    "continues_fragment": continues_fragment,
-                    "round_source": "recovered" if rnd.get("_recovered") else "structure",
-                    "category": (cat or {}).get("category"),
-                    "seq": seq,
-                    "player": c.get("player"),
-                    "letter": letter,
-                    "outcome": outcome,
-                    "result": REGULAR_RESULT.get(outcome),
-                    "total_letters": len(letters),
-                    "letters_filled": sum(ch in shown for ch in letters),
-                    "answer": answer,
+                    "episode_id": g["episode_id"],
+                    "air_date": g["air_date"],
+                    "season": g["season"],
+                    "round_label": r["label"],
+                    "round_type": r["type"],
+                    "final_spin": r["final_spin"],
+                    "phase": c["phase"],
+                    "continues_fragment": r["continues_fragment"],
+                    "round_source": r["round_source"],
+                    "category": r["category"],
+                    "seq": c["seq"],
+                    "player": c["player"],
+                    "player_as_written": c["player_as_written"],
+                    "letter": c["letter"],
+                    "outcome": c["outcome"],
+                    "result": REGULAR_RESULT.get(c["outcome"]),
+                    "total_letters": c["total_letters"],
+                    "letters_filled": c["letters_filled"],
+                    "answer": r["answer"],
+                    "money_status": r["money_status"],
+                    "value_applied": c["value_applied"],
+                    "value_source": c["value_source"],
                 })
-                prev_rows.append(rows[-1])
-                if outcome in HIT_LIKE and letter:
-                    shown.add(str(letter).upper())
     if report:
         total = kept_rounds + sum(dropped.values())
         print("%d wheel/Speed-Up rounds read by the LLM; %d kept" % (total, kept_rounds))

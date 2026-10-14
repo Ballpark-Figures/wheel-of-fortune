@@ -236,6 +236,43 @@ they agree while both being wrong. So:
   - Even with zero repeated pairs this is WEAK independence — same model, same spec — which is
     exactly why the first bullet binds.
 
+## EVERY ANALYSIS READS THE GAME SUMMARY (`math/games.py`) — never walk the results yourself
+(The user's decision, 2026-10-14, after four separate walks of the extraction results —
+`load_regular_calls`, `load_bonus_rounds`, `build_calls`, and two notebook cells — each made
+its own choices about which rounds to drop, how to number rounds and how to price money. The
+final-spin winnings cell left every solve below the house minimum at $0 because it read the
+reader's `floor_topup` and never applied the floor the validator applies.)
+
+- **`python3 math/games.py` builds `data/local/extraction/<run>/games.ndjson`** (gitignored,
+  ~12s): one nested summary per game. That holds the episode facts, players (one spelling
+  each), every round in order with its calls, the board before each call, each call's money
+  (`value_applied`), the solver and what they **banked**, the validator's verdicts (`g1`, `g7`,
+  `g8`, `money_status`), Million Dollar Wedge pickups and how each ended (`mdw`), the winner
+  and game totals.
+- **Read it with `games.load_games()`**, or flatten with `calls_table` / `rounds_table`.
+  `load.load_regular_calls` and `load.load_bonus_rounds` are now filters over it, proved to
+  return exactly what they did before (274,445 calls, 6,354 bonus rounds, every column).
+- **A new question that needs a new field gets it ADDED TO `games.py`**, not computed in a
+  notebook. The notebook-side walk is exactly what this replaced.
+- **ORDER: extraction, then `validate_extraction.py`, then `games.py`.** The summary reads the
+  validator's `_round_status.ndjson`; `games.py` refuses a status file older than the results,
+  and `load_games` refuses a summary built from different results than are on disk. A stale
+  summary reads exactly like a current one, so staleness is an error, not a warning.
+- **No new math lives there.** Banking uses the validator's functions (`round_money`,
+  `house_floor`, `banked_extras`, `tossup_money`). **The house minimum is lifted only with
+  evidence**, as G7/G8 accept it: the reader's `floor_topup`, the recap saying the minimum
+  applied, or a transcribed solve figure that is exactly an era floor. Lifting every solve was
+  measured wrong: team weeks bank $1,500–$1,700 against a $2,000 team floor.
+- **`banked` comes in parts** — `calls`, `floor_lift`, `extras` (category bonus, Puzzler,
+  Jackpot pot), `cash`, `prizes`, `prizes_unknown`, `total` (None when a won prize has no
+  worth) — so a cash question keeps rounds whose prize worth is unknown.
+- **The game totals are money BANKED IN ROUNDS. They do not add the end-of-game house
+  minimum** (a player finishing below the floor is credited it — 550 of 6,249 final-standings
+  comparisons). Whether totals should include it is UNDECIDED; ask before a figure depends on it.
+- **`python3 math/check.py games` checks it**: banked cash against the recaps' printed solve
+  figures (97.1% of 16,914 match) and game totals against the last standings line (79.7% of
+  6,249 players, with the rest sorted by cause). `python3 math/test_games.py` holds the rules.
+
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
   `from load import load_calls; df = load_calls(path)` — it drops the known-bad rounds by
