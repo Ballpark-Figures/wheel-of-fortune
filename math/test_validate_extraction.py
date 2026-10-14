@@ -739,5 +739,17 @@ check_is("G12: a $1K per-letter hit in an S32 Mystery Round is no longer convict
 check_is("G12: the same hit in an ordinary S32 round still fails -- no $1,000 space",
          _g12({"label": "Round 2"}, _mw, [], season=32), False)
 
+_sl = {"calls": [{"outcome": "hit", "letter": "B", "value": 2500, "count": 3,
+                  "value_form": "earned", "sl_bonus": 0}]}
+check_is("G12: an S43 SL total with the $1K bonus inside is tested on its letters' $1,500",
+         _g12({"label": "Round 1"}, _sl, [], season=43), True)
+_sl0 = {"calls": [dict(_sl["calls"][0], sl_bonus=1000, value=1500)]}
+check_is("G12: the same round written WITHOUT the bonus is unchanged",
+         _g12({"label": "Round 1"}, _sl0, [], season=43), True)
+_slo = {"calls": [{"outcome": "hit", "letter": "T", "value": 1600, "count": 2,
+                   "value_form": "earned", "sl_bonus": 0}]}
+check_is("G12: an SL round's OTHER call with sl_bonus 0 is still read as two $800s (ep89)",
+         _g12({"label": "Mystery Round"}, _slo, [], season=33), True)
+
 print("ALL PASS" if not FAILS else "%d FAILED" % FAILS)
 sys.exit(1 if FAILS else 0)

@@ -2957,10 +2957,20 @@ def _g12(rnd, extracted, notes, season=None):
         if v is None:
             continue
         implied = _form_implied(v, n, spaces)
+        said = "per_letter" if form in _FORM_PER else "total"
+        # A SAME LETTER figure may carry the $1,000 bonus inside (`sl_bonus: 0` from S32,
+        # spec): `SL Bonus of three B's for $2,500` is 3 x $500 + $1K, and the gate convicted
+        # that correct total (census1 n27, ep167443 and nine more). But readers ALSO write
+        # `sl_bonus: 0` on the round's OTHER calls, meaning "no bonus here" -- `two T's for
+        # $1,600` is two $800s (ep89). `0` cannot tell the two apart, so the form passes if
+        # EITHER reading makes it a real space.
+        if ("sl_bonus" in c and (_num(c.get("sl_bonus")) or 0) == 0 and season >= 32
+                and form in _FORM_TOTAL and v > 1000):
+            if _form_implied(v - 1000, n, spaces) == said:
+                implied = said
         if implied is None:
             continue
         checked += 1
-        said = "per_letter" if form in _FORM_PER else "total"
         if said != implied:
             bad += 1
             notes.append(
