@@ -32,6 +32,7 @@ def main():
     seen = 0
     tab = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     examples = collections.defaultdict(list)
+    dated = collections.defaultdict(list)   # season -> [(air date, amount, kind)]
     for res in sorted((RUN / "results").glob("*_task_*.json")):
         ep = re.search(r"_task_(\d+)", res.name).group(1)
         try:
@@ -54,6 +55,8 @@ def main():
                     continue
                 kind = "worked out" if att.get("amount_source") == "derived" else "printed"
                 tab[season][kind][amt] += 1
+                if task.get("air_date"):
+                    dated[season].append((task["air_date"], amt, kind))
                 if len(examples[(season, amt, kind)]) < 3:
                     examples[(season, amt, kind)].append("%s %s" % (ep, rnd.get("label")))
     print("category-bonus attempts read: %d (known-positive: must be > 0)" % seen)
@@ -65,6 +68,16 @@ def main():
         p = ", ".join("$%d x%d" % (a, n) for a, n in sorted(tab[s]["printed"].items()))
         w = ", ".join("$%d x%d" % (a, n) for a, n in sorted(tab[s]["worked out"].items()))
         print("S%-5s %-40s %s" % (s, p or "-", w or "-"))
+    # A SEASON WITH TWO AMOUNTS: is it a date boundary or a genuine mix? Print each amount's
+    # air-date range, so a clean split (no overlap) reads as a boundary at a glance.
+    print("\nseasons paying more than one amount: each amount's air-date range")
+    for s in sorted(dated, key=lambda x: (x is None, x)):
+        amts = sorted({a for _, a, _ in dated[s]})
+        if len(amts) < 2:
+            continue
+        for a in amts:
+            ds = sorted(d for d, x, _ in dated[s] if x == a)
+            print("  S%s $%-5d x%-3d %s to %s" % (s, a, len(ds), ds[0], ds[-1]))
     print("\nexamples (up to 3 per season x amount x kind):")
     for (s, a, k), eps in sorted(examples.items(), key=lambda x: (x[0][0] is None, x[0])):
         print("  S%s $%d %-10s %s" % (s, a, k, "; ".join(eps)))

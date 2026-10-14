@@ -1394,7 +1394,8 @@ BEFORE the bonus, so the bonus is the whole of the standings delta:
 
 | era | bonus | evidence |
 |---|---|---|
-| S10-S13 | **MIXED: mostly $500, sometimes $1,000** | `check.py category-bonus-era` (2026-10-14), all PRINTED: S10 $500 x10 / $1,000 x1, S11 $500 x3, S12 $500 x11 / $1,000 x3, S13 $500 x3 / $1,000 x2. The old rows (S10-S11 $500, S13 $1,000) each held only one side. Transcribe the printed figure; do not price an unprinted one in this era |
+| S10-S12 | **MIXED: mostly $500, sometimes $1,000** | `check.py category-bonus-era` (2026-10-14), all PRINTED: S10 $500 x10 / $1,000 x1, S11 $500 x3, S12 $500 x11 / $1,000 x3, with the $1,000s interleaved in date, so no boundary. Transcribe the printed figure; do not price an unprinted one in this era |
+| S13 | **$500 to about December 1995, then $1,000** | same report, after batch n24: $500 x19 from 1995-09-06 to 1995-12-08, $1,000 x42 from 1995-11-15 to 1996-05-31. The three weeks of overlap leave the switch itself unpinned |
 | S14 | **$2,000** | one won, one lost, same shard |
 | S14 to 1999-09-29 (early S17) | **$2,000** | **CORRECTED 2026-10-14** by `check.py category-bonus-era`: every paid bonus at S14-S16 is $2,000 (36 printed, 25 worked out, none at $3,000), the last on 1999-09-29 |
 | 1999-10-06 to S28 | **$3,000** | the first $3,000 on 1999-10-06 and every S17-S28 case after it; the old `S16-S23` row came from Puzzler payouts, which DO pay $3,000 at S16 |

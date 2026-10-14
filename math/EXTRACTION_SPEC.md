@@ -909,7 +909,7 @@ about guessing. So `blank: true` is valid on **all three**:
   contestant answering, so it is not an attempt either.
 
 **The value is an ERA SERIES and it is wider than first recorded**: $500 at S10-S11, **$1,000
-also seen at S10**, $1,000 at S13, $2,000 at S14 through early S17 (to about 1999-09-29), $3,000 from October 1999 through S28 (`check.py category-bonus-era`, 2026-10-14: every paid S14-S16 bonus is $2,000, 36 printed). Transcribe a printed amount. **Since 2026-10-11 an
+also seen at S10**, $500 in S13 until late 1995 then $1,000 (the two overlap 1995-11-15 to 1995-12-08, so near that boundary transcribe, do not work out), $2,000 at S14 through early S17 (to about 1999-09-29), $3,000 from October 1999 through S28 (`check.py category-bonus-era`, 2026-10-14: every paid S14-S16 bonus is $2,000, 36 printed). Transcribe a printed amount. **Since 2026-10-11 an
 unprinted one may be WORKED OUT** when the round's figures force it (the solver's standings
 rise, or a figure that includes it) — record `"amount_source": "derived"` and a `"derivation"`
 on the attempt; the validator labels the round `derived`, never confirmed. This replaces the
