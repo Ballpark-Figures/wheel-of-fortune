@@ -276,6 +276,18 @@ check("a ledger line with a lowercase WORD is not a board",
       not looks_like_board_line("M & A girls: N")
       and not looks_like_board_line("M & A boys: P"))
 
+
+# Headings census1 n22 readers found swallowed (2026-10-14).
+import recap_parse as _rp
+_sr = lambda t: [(r["label"], r["type"]) for r in _rp.split_rounds(t)]
+check("a stray colon in 'Round: 2: PHRASE' still splits",
+      _sr("Round 1: X\n\nfoo\n\nRound: 2: PHRASE\n\nbar")[-1] == ("Round: 2", "wheel"))
+check("a slash-joined wedge prefix '$10K/Puzzler Round' splits as a wheel round",
+      _sr("Round 1: X\n\nfoo\n\n$10K/Puzzler Round: THE 60's\n\nbar")[-1]
+      == ("$10K/Puzzler Round", "wheel"))
+check("a bare 'Puzzler' heading stays the mini-puzzle",
+      _sr("Round 1: X\n\nfoo\n\nPuzzler: THING\n\nbar")[-1] == ("Puzzler", "puzzler"))
+
 print(f"\n{'ALL PASS' if not FAILURES else str(len(FAILURES)) + ' FAILURE(S): ' + ', '.join(FAILURES)}\n")
 
 sys.exit(1 if FAILURES else 0)

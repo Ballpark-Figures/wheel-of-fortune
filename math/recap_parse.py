@@ -84,7 +84,11 @@ ROUND_PATTERNS = [
     # (mostly S15-S17). It has its own board and answer but NO letter calls, so
     # leaving it unsplit attached ITS answer to the preceding round and made the
     # round look like it held two puzzles.
-    ("puzzler",   r"Puzzler(?:\s+Round)?"),
+    # BUT A `Puzzler Round` HEADING IS A PLAYED WHEEL ROUND that hosts the Puzzler (ep86798:
+    # five callers, a solve, then the Puzzler) -- census1 n2204 readers re-typed both such
+    # rounds as wheel, 2026-10-14. Only the bare `Puzzler` is the mini-puzzle itself.
+    ("wheel",     r"Puzzler\s+Round"),
+    ("puzzler",   r"Puzzler"),
     # `Final`/`Last` prefix, and the recapper's own typos. Six real rounds were lost to
     # these -- 0.012% of the corpus, but they are whole rounds and the fix is exact
     # strings rather than fuzzy matching, so nothing else can match them by accident.
@@ -130,7 +134,9 @@ ROUND_PATTERNS = [
     ("wheel",     r"PP Round"),
     ("wheel",     r"Prize Puzzle(?: Round)?"),
     # `Round ?\d`: `Round1: THING (PRIZE PUZZLE)` had no space and was absorbed (ep64010).
-    ("wheel",     r"(?:XL\s+)?Round ?\d+"),
+    # `Round: 2: PHRASE` -- a stray colon between `Round` and its number folded the round
+    # into the one above (ep48773, census1 n2210, 2026-10-14).
+    ("wheel",     r"(?:XL\s+)?Round(?::[ \t]*| ?)\d+"),
     # A GENERAL form for the sponsored and slash-combined wheel rounds, added because
     # the specific patterns above missed 164 rounds whose headers sit INLINE in the
     # previous round's body -- and a missed header does not fail loudly. The text
@@ -175,7 +181,10 @@ ROUND_PATTERNS = [
 # label is the join key between a task file and an agent's result, and the agent reads the
 # heading off the page as written.
 _ROUND_RE = re.compile(
-    r"^\s*((?:" + "|".join(p for _, p in ROUND_PATTERNS) + r")"
+    # A WEDGE NAMED IN FRONT, slash-joined: `$10K/Puzzler Round: THE 60's` (ep86876, census1
+    # n2204, 2026-10-14) -- the round was named after the wedge on it and was absorbed into
+    # Round 1. A SHAPE (a stake then a slash), so it covers any heading, not just this one.
+    r"^\s*((?:\$[\d,K]+[ \t]*/[ \t]*)?(?:" + "|".join(p for _, p in ROUND_PATTERNS) + r")"
     + r"(?:\s+Round)?(?:\s*/\s*[A-Za-z0-9 '&.\-]{2,40})?"
     + r"(?:\s*#\s*[\d?]+)?(?:\s+of\s+[A-Za-z0-9 ']{2,24})?"
     + r"(?:\s*\([^)\n]{0,60}\)?)?"
@@ -211,6 +220,9 @@ def _is_header(m):
 
 
 def round_type(label):
+    # The slash-joined wedge prefix `_ROUND_RE` accepts (`$10K/Puzzler Round`) names the
+    # wedge, not the round, so it is dropped before typing.
+    label = re.sub(r"^\s*\$[\d,K]+[ \t]*/[ \t]*", "", label)
     for kind, pat in ROUND_PATTERNS:
         if re.fullmatch(pat, label.strip(), re.I):
             return kind
