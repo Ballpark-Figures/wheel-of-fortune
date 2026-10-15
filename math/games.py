@@ -837,6 +837,15 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                     r["banked_why_not"] = why
                 else:
                     r["banked"] = {r["solver"]: got}
+                    # A CATEGORY BONUS CAN GO TO A NON-SOLVER (RULES.md): when the solver
+                    # misses the follow-up question, another contestant may answer it and bank
+                    # the bonus with no call of their own. `banked` only banks the solver.
+                    for k, amt in V.banked_extras(er, season, task.get("air_date")).items():
+                        who = names.from_key(k, k)
+                        if who != r["solver"] and amt:
+                            r["banked"][who] = {"calls": 0, "floor_lift": 0, "extras": amt,
+                                                "cash": amt, "prizes": 0, "prizes_unknown": 0,
+                                                "total": amt, "cash_source": "bonus"}
         elif rtype == "toss_up":
             # Each buzz keeps the reader's fields and gains `contestant`, its roster member.
             r["buzzes"] = [dict(b, contestant=names(b.get("player") or b.get("team")))
