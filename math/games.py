@@ -513,6 +513,22 @@ def standings_player(name, game):
     return _match(name, list(game["players"]) + [p for p in game["totals"] if p not in game["players"]])
 
 
+def _as_teams(er):
+    """The round with every call a reader wrote as `player: <partner>, team: <team>` made the
+    TEAM's. The money functions key on the caller, so a team week whose solve was written
+    under the partner and whose letters under the team banked the team nothing (ep79352:
+    `Merry Jo` solves for the Gonzalezes, $2,300 lost). The partner stays in
+    `player_as_written`."""
+    calls = er.get("calls") or []
+    if not any(c.get("team") and c.get("player") and c["team"] != c["player"] for c in calls):
+        return er
+    er = dict(er)
+    er["calls"] = [dict(c, player=c["team"], partner=c["player"])
+                   if c.get("team") and c.get("player") and c["team"] != c["player"] else c
+                   for c in calls]
+    return er
+
+
 def fill_from_round_standings(rounds, round_standings, roster):
     """Work out a solver's money for a round from the standings the recap prints AFTER IT.
 
@@ -736,6 +752,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     prev_rnd = prev_er = prev_round = None
     wheel_round = 0
     for index, (rnd, er, carried) in enumerate(V.walk_rounds(task, res, structure=structure)):
+        er = _as_teams(er)
         rtype = er.get("type")
         srow = status.get((path.name, er.get("label")))
         if rtype == "wheel":
@@ -756,7 +773,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
             calls.append({
                 "seq": seq,
                 "player": names(c.get("player")),
-                "player_as_written": c.get("player"),
+                "player_as_written": c.get("partner") or c.get("player"),
                 "letter": c.get("letter"),
                 "outcome": c.get("outcome"),
                 "count": c.get("count"),
