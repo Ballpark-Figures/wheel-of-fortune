@@ -3160,6 +3160,26 @@ def category_bonus_value(season, air_date):
     return None
 
 
+def unpriced_bonuses(extracted, season=None, air_date=None):
+    """{first_name: how many PAID category bonuses or won Puzzlers in this round have no
+    amount, no stake and no era value}. `banked_extras` banks those as nothing, which is a
+    silent understatement unless the caller marks the money unknown."""
+    out = collections.Counter()
+    _cb = extracted.get("category_bonus")
+    if isinstance(_cb, dict):
+        for att in _cb.get("attempts") or []:
+            took = att.get("paid") if att.get("paid") is not None else att.get("won")
+            if (took and att.get("player") and not _num(att.get("amount"))
+                    and not _num(_cb.get("stake")) and category_bonus_value(season, air_date) is None):
+                out[first_name(str(att["player"]))] += 1
+    _sp = extracted.get("second_puzzle")
+    if (isinstance(_sp, dict) and _sp.get("player") and _sp.get("won") is True
+            and not _num(_sp.get("amount")) and not _num(_sp.get("stake"))
+            and puzzler_value(season) is None):
+        out[first_name(str(_sp["player"]))] += 1
+    return out
+
+
 def banked_extras(extracted, season=None, air_date=None):
     """{first_name: money banked from this round ON TOP of the calls}, for the amounts the
     reader recorded: a paid category bonus, a paid Puzzler, a stated Jackpot pot.

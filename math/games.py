@@ -327,7 +327,7 @@ def banked(parts, season, team, prose, air_date=None):
     solver_key = V.solver_of(main)
     if not solver_key:
         return None, None, "nobody solved"
-    calls = extras = prizes = unknown = topup = 0
+    calls = extras = prizes = unknown = topup = bonus_unpriced = 0
     any_topup = False
     for er, rnd in parts:
         money, why = _round_cash(er, rnd, season)
@@ -351,6 +351,7 @@ def banked(parts, season, team, prose, air_date=None):
             return solver_key, None, why
         calls += money.get(solver_key, 0)
         extras += V.banked_extras(er, season, air_date).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
+        bonus_unpriced += V.unpriced_bonuses(er, season, air_date).get(solver_key, 0)
         pz, unk = _solver_prizes(er, solver_key)
         prizes, unknown = prizes + pz, unknown + unk
         if V._num(er.get("floor_topup")) is not None:
@@ -371,7 +372,8 @@ def banked(parts, season, team, prose, air_date=None):
     cash = calls + lift + extras
     return solver_key, {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
                         "prizes": prizes, "prizes_unknown": unknown,
-                        "total": None if unknown else cash + prizes, "cash_source": "calls"}, None
+                        "total": None if unknown else cash + prizes, "cash_source": "calls",
+                        "bonus_unpriced": bonus_unpriced}, None
 
 
 # ---------------------------------------------------------------------------------------
@@ -502,6 +504,24 @@ def lift_floors_from_standings(game, rounds, season, team, air_date=None):
         if e is None or e.get("cash") is None or not t["complete"] or t["prizes_unknown"]:
             continue
         gap = e["cash"] - t["cash"] - t["prizes"]
+        # A PAID BONUS WITH NO VALUE (S10-S12 pays $500 or $1,000 with no date boundary):
+        # the standings settle it when the gap is exactly one of the two.
+        unpriced = [(r, (r["banked"] or {}).get(who)) for r in rounds
+                    if (r["banked"] or {}).get(who, {}).get("bonus_unpriced")]
+        if unpriced:
+            if len(unpriced) == 1 and unpriced[0][1]["bonus_unpriced"] == 1 and gap in (500, 1000):
+                r, b = unpriced[0]
+                b["extras"] += gap
+                b["cash"] += gap
+                if b["total"] is not None:
+                    b["total"] += gap
+                b["bonus_unpriced"] = 0
+                b["bonus_evidence"] = "final standings"
+                t["cash"] += gap
+                if t["total"] is not None:
+                    t["total"] += gap
+                t["floor_from_standings"] = True
+            continue
         if gap <= 0:
             continue
         subs = []
@@ -817,6 +837,12 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
     game["final_gt"] = (struct or {}).get("final_gt")
     lift_floors_from_standings(game, rounds, season, team, task.get("air_date"))
+    for r in rounds:
+        for who, b in (r["banked"] or {}).items():
+            if b.get("bonus_unpriced") and who in game["totals"]:
+                tt = game["totals"][who]
+                tt["missing_rounds"].append(r["label"] + " (a paid bonus with no value)")
+                tt["complete"] = False
     derive_prize_worths(game)
     game["mdw"] = mdw_pickups(rounds)
     return game

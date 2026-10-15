@@ -223,7 +223,7 @@ def main(argv=None):
         elif "worth" in verdicts:
             gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
         elif "lifted" in verdicts:
-            gv["MATCHES, once a house-minimum lift the standings chose is applied (weaker)"] += 1
+            gv["MATCHES, once a house-minimum lift or S10-S12 bonus value the standings chose is applied (weaker)"] += 1
         else:
             gv["VERIFIED: every player's total matches the recap"] += 1
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))
