@@ -297,7 +297,18 @@ reader's `floor_topup` and never applied the floor the validator applies.)
     ("VERIFIED, with a value backed out of a MID-GAME standings line", 2.7%); one from the
     final line itself is `from_final` and counted with the weaker matches.
   - **Final-standings names are assigned BY ELIMINATION** (`assign_contestants`): two of three
-    placed, the third label is the remaining contestant. "Picks the
+    placed, the third label is the remaining contestant.
+  - **A prize's worth comes from the reader's ROUND FIGURE** when it is above the round's cash
+    (`worth_source: stated round figure`, 212 rounds), and a category bonus a NON-SOLVER
+    answered is banked to them (`cash_source: bonus`).
+  - **TEAM WEEKS: everything a reader wrote as `player: <partner>, team: <team>` is the
+    team's** (`_as_teams`: calls, Puzzler, bonus attempts, totals, prizes). Before, a solve or
+    Puzzler written under the partner banked the team $0.
+  - **`RECAP CONTRADICTS ITSELF`** is its own verdict (73 games): the standings line before a
+    round agrees with us, our money for the round equals the recap's own printed figure for it,
+    and the line after does not. Two printed facts disagree; it is not our error.
+  - State after these (2026-10-15): VERIFIED 62.6% + 2.8% with a mid-game derived value,
+    COMPLETE unchecked 7.5%, weaker 2.9%, recap self-contradiction 1.1%, **WRONG 6.0%** (380). "Picks the
   winner" counts a game right whenever the top total is the right person, even with the other
   two wrong, so it flatters.
 - **EVERY GAME HAS A ROSTER OF EXACTLY THREE** (`players`; three TEAMS on a team week), built by
