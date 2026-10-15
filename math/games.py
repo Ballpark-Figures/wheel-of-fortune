@@ -28,7 +28,11 @@ THREE RULES, and they are why this file is trustworthy rather than a fifth walk:
    `round_source`. Each analysis picks its own filter. `load.load_regular_calls` is one
    such filter, and the Million Dollar Wedge question needs the whole game.
 3. THE NUMBERS ARE THE LLM's. The summary is the LLM's calls, buzzes and bonus rounds,
-   with rules applied. Nothing here reads a recap with a pattern to make a value.
+   with rules applied. ONE labelled exception: a prize worth the recap never stated can be
+   backed out of its final standings figure (`derive_prize_worths`), into separate
+   `*_derived` fields that never overwrite the LLM's `total`. Two more labels say where a
+   number came from: `cash_source` is `calls`, `stake` (a toss-up) or `stated` (the
+   reader's transcribed solve figure, used when the calls cannot be priced).
 
 STALENESS IS REFUSED, NOT WARNED. The first line of the file records the extraction it was
 built from; `load_games` raises if the results or the validator's status file have changed
@@ -54,7 +58,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 4
+VERSION = 5
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -214,6 +218,17 @@ def banked(parts, season, team, prose):
     for er, rnd in parts:
         money, why = _round_cash(er, rnd, season)
         if why:
+            # The calls cannot be priced, but the reader may have transcribed the recap's
+            # own figure for the solve. Take it as the cash, labelled `cash_source: stated`,
+            # for a one-part round whose solver won no prize there (a printed figure may fold
+            # a prize's worth in). `check.py games` section 2 measures how often a stated
+            # figure agrees with the calls where both exist.
+            stated = _stated_solve(main, solver_key)
+            pz, unk = _solver_prizes(main, solver_key)
+            if len(parts) == 1 and stated is not None and not pz and not unk:
+                return solver_key, {"calls": None, "floor_lift": 0, "extras": 0, "cash": stated,
+                                    "prizes": 0, "prizes_unknown": 0, "total": stated,
+                                    "cash_source": "stated", "why_calls_not": why}, None
             return solver_key, None, why
         calls += money.get(solver_key, 0)
         extras += V.banked_extras(er).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
@@ -237,7 +252,7 @@ def banked(parts, season, team, prose):
     cash = calls + lift + extras
     return solver_key, {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
                         "prizes": prizes, "prizes_unknown": unknown,
-                        "total": None if unknown else cash + prizes}, None
+                        "total": None if unknown else cash + prizes, "cash_source": "calls"}, None
 
 
 # ---------------------------------------------------------------------------------------
@@ -295,6 +310,47 @@ def mdw_pickups(rounds):
                     h["end"] = "lost: did not solve"
                     held.remove(h)
     return out
+
+
+# ---------------------------------------------------------------------------------------
+# prize worths from the final standings
+
+def derive_prize_worths(game):
+    """Fill a player's unknown prize worth from the recap's FINAL STANDINGS figure.
+
+    THE ONE PLACE THIS FILE USES A VALUE A PATTERN READ FROM A RECAP, and it is labelled so.
+    `final_standings` is `recap_parse.parse_standings` over the last standings line. Where a
+    player's every round is priced and they hold prizes of unknown worth, their printed
+    figure minus the cash and known worths we banked is what those prizes were worth, IF the
+    recapper folded the worth in. Over players whose every worth IS known, the figure is cash
+    plus worth 85% of the time and cash alone almost never (`check.py games` section 5), so a
+    positive difference is read as the worth; zero means the recapper left it out.
+
+    Writes, per player holding an unknown worth: `prizes_derived` (the difference, one prize
+    or the SUM of several, see `prizes_unknown`), `total_derived` (cash + prizes + it), and
+    `derived_why` naming why there is none. `total` is NOT changed: it stays None, so an
+    analysis that wants only the LLM's numbers gets them, and one that accepts derived worths
+    reads `total_derived`."""
+    st = {V.first_name(e["player"]): e for e in game.get("final_standings") or []}
+    for who, t in game["totals"].items():
+        if not t["prizes_unknown"]:
+            continue
+        t["prizes_derived"] = t["total_derived"] = None
+        e = st.get(V.first_name(who))
+        if not t["complete"]:
+            t["derived_why"] = "a round's money is unknown"
+        elif e is None or e.get("cash") is None:
+            t["derived_why"] = "no final standings figure"
+        else:
+            d = e["cash"] - t["cash"] - t["prizes"]
+            if d > 0:
+                t["prizes_derived"] = d
+                t["total_derived"] = t["cash"] + t["prizes"] + d
+                t["derived_why"] = None
+            elif d == 0:
+                t["derived_why"] = "the printed figure is our cash: the worth was left out"
+            else:
+                t["derived_why"] = "the printed figure is below our banked money"
 
 
 # ---------------------------------------------------------------------------------------
@@ -426,15 +482,25 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                     r["banked"] = {r["solver"]: got}
         elif rtype == "toss_up":
             r["buzzes"] = er.get("buzzes")
-            won = V.tossup_money(er)
+            # A Triple Toss-Up or a Fortune Frenzy holds several puzzles, each with its own
+            # buzzes; the reader puts them in `puzzles`, and the round-level `buzzes` is empty.
+            r["puzzles"] = [{"answer": pz.get("answer"), "buzzes": pz.get("buzzes") or []}
+                            for pz in er.get("puzzles") or []] or None
+            won = V.multi_tossup_money(er, season) if r["puzzles"] else V.tossup_money(er)
             if won is None:
                 r["banked_why_not"] = "the toss-up cannot be priced (no stake, or several winners)"
             else:
                 # A toss-up banks its stake; it is in `calls` and `cash` alike.
                 r["banked"] = {names.from_key(k, k): {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
-                                                      "prizes": 0, "prizes_unknown": 0, "total": v}
+                                                      "prizes": 0, "prizes_unknown": 0, "total": v,
+                                                      "cash_source": "stake"}
                                for k, v in won.items()}
-                r["solver"] = next(iter(r["banked"]), None)
+                # A multi-puzzle round has a solver only when one player took every puzzle.
+                swept = r["puzzles"] is None or all(
+                    sum(b.get("outcome") == "correct_buzz" for b in pz["buzzes"]) == 1
+                    for pz in r["puzzles"])
+                r["solver"] = (next(iter(r["banked"]), None)
+                               if len(r["banked"]) == 1 and swept else None)
         elif rtype == "bonus":
             r.update({
                 "outcome": er.get("outcome"),
@@ -467,8 +533,15 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
 
     # WHAT EACH PLAYER BANKED over the game, from every round whose money is known. A round
     # whose money is NOT known is listed, so a total is never mistaken for complete.
+    #
+    # COMPLETENESS IS PER PLAYER. Only the solver banks anything from a money round, so a
+    # round whose money is unknown leaves only ITS SOLVER's total incomplete when the solver
+    # is known; everyone else banked $0 there. A toss-up that cannot be priced leaves its
+    # winners incomplete when they are known, and everyone when they are not.
     totals = collections.defaultdict(lambda: {"cash": 0, "prizes": 0, "prizes_unknown": 0, "total": 0})
     unknown = []
+    incomplete = collections.defaultdict(list)
+    everyone = set(game["players"])
     for r in rounds:
         if r["type"] not in MONEY_TYPES + ("toss_up",):
             continue
@@ -478,6 +551,16 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
             continue      # a wheel fragment: its money is banked with the Speed-Up
         if r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved"):
             unknown.append(r["label"])
+            if r["type"] in MONEY_TYPES and r["solver"]:
+                who = {r["solver"]}
+            elif r["type"] == "toss_up" and not r.get("puzzles"):
+                w = [b.get("player") or b.get("team") for b in r.get("buzzes") or []
+                     if b.get("outcome") == "correct_buzz"]
+                who = {names(x) for x in w} if len(w) == 1 and w[0] else set(everyone)
+            else:
+                who = set(everyone)
+            for p in who:
+                incomplete[p].append(r["label"])
             continue
         for who, b in (r["banked"] or {}).items():
             t = totals[who]
@@ -485,8 +568,15 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
             t["prizes"] += b["prizes"]
             t["prizes_unknown"] += b.get("prizes_unknown", 0)
             t["total"] = None if t["prizes_unknown"] else t["cash"] + t["prizes"]
+    for p in incomplete:
+        totals[p]       # a player who banked nothing known still gets an (incomplete) entry
+    for p, t in totals.items():
+        t["missing_rounds"] = incomplete.get(p, [])
+        t["complete"] = not t["missing_rounds"]
     game["totals"] = dict(totals)
     game["totals_missing_rounds"] = unknown
+    game["final_standings"] = (struct or {}).get("final_standings")
+    derive_prize_worths(game)
     game["mdw"] = mdw_pickups(rounds)
     return game
 
@@ -521,8 +611,15 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
     with pathlib.Path(structure).open(encoding="utf-8") as fh:
         for line in fh:
             d = json.loads(line)
+            last = None
+            for x in d.get("rounds") or []:
+                if x.get("type") in MONEY_TYPES:
+                    # The line after the LAST money round, as `check.py games` reads it: an
+                    # earlier round's line is not the final standings.
+                    last = rp.parse_standings(x.get("body") or "") or None
             structs[d["id"]] = {"rounds": [{"label": r.get("label"), "type": r.get("type")}
-                                           for r in d.get("rounds") or []]}
+                                           for r in d.get("rounds") or []],
+                                "final_standings": last}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
     t0 = time.time()
@@ -589,7 +686,7 @@ def rounds_table(games):
     for g in games:
         base = {k: g[k] for k in _GAME_COLS}
         for r in g["rounds"]:
-            row = dict(base, **{k: v for k, v in r.items() if k not in ("calls", "buzzes")})
+            row = dict(base, **{k: v for k, v in r.items() if k not in ("calls", "buzzes", "puzzles")})
             row["n_calls"] = len(r["calls"])
             b = r.get("banked") or {}
             row["solver_total"] = b.get(r.get("solver"), {}).get("total") if r.get("solver") else None

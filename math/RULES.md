@@ -650,6 +650,12 @@ Sources: the Wheel of Fortune History Wiki's Toss-Ups page and its S39 syndicate
 (`wheeloffortunehistory.fandom.com/wiki/Toss-Ups`,
 `.../Wheel_of_Fortune_timeline_(syndicated)/Season_39`).
 
+**WIRED 2026-10-15, two weeks after it was settled: `validate_extraction.multi_tossup_money`,
+used by `games.py`.** Until then no game total from S37 on was complete, and no report could
+see it, because every money report counted wheel and Speed-Up rounds only (`check.py games`
+section 6 now counts every kind of round, by era). `bridge_tossups` (G8) still prices
+single toss-ups only. The paragraph below is the state as of 2026-10-01.
+
 **NOT IN THE CODE, VERIFIED 2026-10-01.** Neither `validate_extraction.py` nor
 `build_calls.py` mentions a sweep, and a Triple Toss-Up label carries no stake, so the pipeline
 prices these rounds at nothing rather than at the wrong figure. The era bound above therefore
@@ -2192,7 +2198,11 @@ for analysis; do NOT use it to silently reject a transcribed or derived figure. 
 - Introduced **2000** (so no toss-ups exist before S18).
 - Modern: $1,000, $2,000, then a Triple Toss-Up ($2,000 each, $10,000 for all three).
 - **S44 (2026)** replaces them with **Fortune Frenzy** — 30 seconds, solve as many as
-  possible, $1,000 each.
+  possible, $1,000 each. Published: TV Insider's S44 report ("each correct answer earns $1,000"). Priced by
+  `multi_tossup_money`.
+- **Season 18's two toss-ups (`Toss-Up #1` / `#2`, no stake in the label) are UNPRICED.** No
+  published value found (the history wiki refuses the fetcher), and no S18 recap states one.
+  195 games. Open question for the user, 2026-10-15.
 
 ## Bonus round
 

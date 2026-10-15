@@ -585,6 +585,29 @@ check_is("a $3K toss-up pays its winner 3000",
              {"player": "Esme", "outcome": "correct_buzz"}]}), {"esme": 3000})
 check_is("a toss-up with no stake in its label cannot be priced",
          tossup_money({"label": "Triple Toss-Up", "buzzes": []}), None)
+# Triple Toss-Up and Fortune Frenzy: priced from the reader's `puzzles`.
+from validate_extraction import multi_tossup_money
+def _pz(*who):
+    return [{"buzzes": [{"player": w, "outcome": "correct_buzz"}] if w else []} for w in who]
+check_is("an S39+ Triple Toss-Up sweep pays $10,000",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", "Stan", "Stan")}, 40),
+         {"stan": 10000})
+check_is("an S38 sweep pays 3 x $2,000, no bonus",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", "Stan", "Stan")}, 38),
+         {"stan": 6000})
+check_is("a split Triple Toss-Up pays $2,000 a puzzle",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", "Erica", "Stan")}, 42),
+         {"stan": 4000, "erica": 2000})
+check_is("two puzzles solved by one player is not a sweep",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", None, "Stan")}, 42),
+         {"stan": 4000})
+check_is("a Triple Toss-Up recorded with two puzzles cannot be priced",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", "Stan")}, 42), None)
+check_is("a Fortune Frenzy pays $1,000 a puzzle",
+         multi_tossup_money({"label": "Fortune Frenzy", "puzzles": _pz("Austin", "Austin", "Beth")}, 44),
+         {"austin": 2000, "beth": 1000})
+check_is("no season, no era rule",
+         multi_tossup_money({"label": "Triple Toss-Up", "puzzles": _pz("Stan", "Stan", "Stan")}, None), None)
 _order = ["PP Round", "$3K Tossup", "Round 4"]
 _types = {"PP Round": "wheel", "$3K Tossup": "toss_up", "Round 4": "wheel"}
 _st = {"PP Round": [{"player": "Esme", "cash": 1000}, {"player": "Beth", "cash": 2100}],

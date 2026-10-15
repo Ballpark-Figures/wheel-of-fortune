@@ -3339,6 +3339,48 @@ def tossup_money(er):
     return {first_name(wins[0]): stake} if wins else {}
 
 
+TRIPLE_PER_PUZZLE = 2000      # every Triple Toss-Up puzzle, every era (RULES.md)
+TRIPLE_SWEEP_BONUS_FROM = 39  # the $4,000 sweep bonus, first awarded 2021-09-13
+TRIPLE_SWEEP_BONUS = 4000
+FRENZY_PER_PUZZLE = 1000      # Fortune Frenzy, S44 on (RULES.md, "Toss-ups")
+
+
+def multi_tossup_money(er, season):
+    """{winner: money} for a Triple Toss-Up or a Fortune Frenzy, or None if it cannot be priced.
+
+    Both hold several puzzles, each with its own buzzes, in the reader's `puzzles` list.
+    - Triple Toss-Up: $2,000 a puzzle; a player who takes all three gets a $4,000 bonus
+      from S39 ($10,000 in all), and no bonus before ($6,000). A list that is not three
+      puzzles is not priced, since a missing puzzle could hide a sweep.
+    - Fortune Frenzy: $1,000 a puzzle, S44 on.
+    A puzzle with two correct buzzes, an unclear round, or no season (no era rule applies)
+    is None. A puzzle nobody solved pays nobody."""
+    if not er or er.get("unclear") or season is None:
+        return None
+    label = er.get("label") or ""
+    frenzy = "FRENZY" in label.upper()
+    if not frenzy and "TRIPLE" not in label.upper():
+        return None
+    puzzles = er.get("puzzles")
+    if not puzzles or (not frenzy and len(puzzles) != 3) or (frenzy and season < 44):
+        return None
+    per = FRENZY_PER_PUZZLE if frenzy else TRIPLE_PER_PUZZLE
+    won = collections.Counter()
+    solvers = []
+    for pz in puzzles:
+        wins = [b.get("player") or b.get("team") for b in pz.get("buzzes") or []
+                if b.get("outcome") == "correct_buzz" and (b.get("player") or b.get("team"))]
+        if len(wins) > 1:
+            return None
+        if wins:
+            won[first_name(wins[0])] += per
+            solvers.append(first_name(wins[0]))
+    if (not frenzy and season >= TRIPLE_SWEEP_BONUS_FROM and len(solvers) == 3
+            and len(set(solvers)) == 1):
+        won[solvers[0]] += TRIPLE_SWEEP_BONUS
+    return dict(won)
+
+
 def bridge_tossups(order, types, i, ep_stand, result):
     """The candidate standings BEFORE money round `order[i]`, carried across the toss-ups.
 

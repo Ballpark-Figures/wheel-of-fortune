@@ -270,8 +270,27 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   minimum** (a player finishing below the floor is credited it — 550 of 6,249 final-standings
   comparisons). Whether totals should include it is UNDECIDED; ask before a figure depends on it.
 - **`python3 math/check.py games` checks it**: banked cash against the recaps' printed solve
-  figures (97.1% of 16,914 match) and game totals against the last standings line (79.7% of
-  6,249 players, with the rest sorted by cause). `python3 math/test_games.py` holds the rules.
+  figures (97.1% of 16,914 match) and game totals against the last standings line (80.8% of
+  10,556 players, with the rest sorted by cause). `python3 math/test_games.py` holds the rules.
+- **THE CHECK THAT MATTERS FOR ANY GAME-LEVEL QUESTION IS SECTION 4: do our totals pick the
+  player who actually played the bonus round?** Before 2026-10-15 they did in 46.5% of 6,355
+  games and **0% of S40-S44**, because the Triple Toss-Up was never priced. Every money report
+  counted wheel and Speed-Up rounds only, so the missing round sat outside every denominator
+  for two weeks after its rule was settled. Now **73.4%** (LLM numbers only) and **79.0%** with
+  derived worths; S40-S44 88.8%. Section 6 lists every KIND of round's priced rate by era, so
+  a missing kind reads as a row of zeros.
+- **Labels added 2026-10-15 (VERSION 5):**
+  - `banked[p]["cash_source"]`: `calls`, `stake` (a toss-up), or `stated` (the reader's
+    transcribed solve figure, used when the calls cannot be priced; 1,286 rounds).
+  - Totals are complete PER PLAYER (`totals[p]["complete"]`, `missing_rounds`): an unpriced
+    round only leaves its solver incomplete, since nobody else banks in it.
+  - `totals[p]["prizes_derived"]` / `total_derived`: an unknown prize worth backed out of the
+    recap's final standings (`derive_prize_worths`), the ONE value in the summary a pattern
+    read. `total` is never overwritten. Its known-positive: where worths are known, the
+    figure is cash + worth for 90.4% of 4,253 players.
+  - `rounds[i]["puzzles"]`: a Triple Toss-Up's or Fortune Frenzy's per-puzzle buzzes, which
+    the summary used to drop.
+- **Still unpriced:** S18's two toss-ups (no stake anywhere; 195 games, the user's question).
 
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
