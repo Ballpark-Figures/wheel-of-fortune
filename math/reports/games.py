@@ -186,6 +186,45 @@ def main(argv=None):
     for k, v in cat.most_common():
         print("  %s  %s" % (pct(v, n), k))
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
+    # THE GAME-LEVEL VERDICT, over EVERY game: is each player's total confirmed by the recap?
+    gv = collections.Counter()
+    for g in games:
+        st = g.get("final_standings")
+        if not st:
+            gv["unverifiable: the recap prints no final standings line"] += 1
+            continue
+        verdicts = []
+        floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+        seen = set()
+        for e in st:
+            who = standings_player(e["player"], g)
+            if who is None:
+                verdicts.append("name"); continue
+            seen.add(who)
+            t = g["totals"].get(who) or {"cash": 0, "prizes": 0, "prizes_unknown": 0, "complete": True}
+            if not t["complete"]:
+                verdicts.append("unpriced"); continue
+            if t["prizes_unknown"]:
+                verdicts.append("worth"); continue
+            pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
+            ok = (pr == cash + worth or (worth and pr == cash)
+                  or (pr in floors and cash + worth < pr))
+            verdicts.append("ok" if ok else "wrong")
+        if len(st) != 3 and not g["team_week"]:
+            verdicts.append("roster")
+        if "wrong" in verdicts:
+            gv["WRONG: at least one player's total disagrees with the recap"] += 1
+        elif "name" in verdicts or "roster" in verdicts:
+            gv["unverifiable: a standings name or the roster does not line up"] += 1
+        elif "unpriced" in verdicts:
+            gv["unverifiable: a round of some player's is unpriced"] += 1
+        elif "worth" in verdicts:
+            gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
+        else:
+            gv["VERIFIED: every player's total matches the recap"] += 1
+    print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))
+    for k, v in gv.most_common():
+        print("    %s  %s" % (pct(v, len(games)), k))
     w = sum(wrong_by.values())
     print("  the WRONG ones (named players), by what the validator already says of their rounds:")
     for k, v in wrong_by.most_common():
