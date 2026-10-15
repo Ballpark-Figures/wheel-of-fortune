@@ -288,7 +288,16 @@ reader's `floor_topup` and never applied the floor the validator applies.)
     left unpriced: a PAID category bonus with no amount (era value, `category_bonus_value`),
     a won Puzzler with no amount, and a sub-floor solve the standings show was lifted.
   - **A paid bonus with no value must never bank $0 silently**: `unpriced_bonuses` marks the
-    player's total incomplete unless the standings settle it. "Picks the
+    player's total incomplete unless the standings settle it.
+  - **Values are BACKED OUT of the recap's per-round standings** (`fill_from_round_standings`):
+    across a round only its solver's figure moves, so the change is what they banked. That
+    prices a round whose calls cannot be (219 rounds, `cash_source: round standings`) and a
+    prize worth the line folds in (`worth_source: round standings`), and only when the other
+    two figures did not move. A value from a MID-GAME line is still checked by the final line
+    ("VERIFIED, with a value backed out of a MID-GAME standings line", 2.7%); one from the
+    final line itself is `from_final` and counted with the weaker matches.
+  - **Final-standings names are assigned BY ELIMINATION** (`assign_contestants`): two of three
+    placed, the third label is the remaining contestant. "Picks the
   winner" counts a game right whenever the top total is the right person, even with the other
   two wrong, so it flatters.
 - **EVERY GAME HAS A ROSTER OF EXACTLY THREE** (`players`; three TEAMS on a team week), built by

@@ -89,7 +89,7 @@ def main(argv=None):
             if r["banked"] is None or r["type"] not in MONEY_TYPES or r["continues_fragment"]:
                 continue
             b = r["banked"][r["solver"]]
-            if b["prizes"] or b.get("cash_source") == "stated":
+            if b["prizes"] or b.get("cash_source") != "calls":
                 continue      # a stated figure IS the cash, so comparing it is circular
             er = raw[g["episode_id"]].get(r["label"]) or {}
             key = first_name(r["solver"])
@@ -211,7 +211,14 @@ def main(argv=None):
             pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
             ok = (pr == cash + worth or (worth and pr == cash)
                   or (pr in floors and cash + worth < pr))
-            verdicts.append(("lifted" if t.get("floor_from_standings") else "ok") if ok else "wrong")
+            bs = [x["banked"][who] for x in g["rounds"] if who in (x["banked"] or {})]
+            rs = [b for b in bs if "round standings" in (b.get("cash_source"), b.get("worth_source"))]
+            if not ok:
+                verdicts.append("wrong")
+            elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
+                verdicts.append("lifted")
+            else:
+                verdicts.append("mid" if rs else "ok")
         if len(st) != 3 and not g["team_week"]:
             verdicts.append("roster")
         if "wrong" in verdicts:
@@ -223,7 +230,9 @@ def main(argv=None):
         elif "worth" in verdicts:
             gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
         elif "lifted" in verdicts:
-            gv["MATCHES, once a house-minimum lift or S10-S12 bonus value the standings chose is applied (weaker)"] += 1
+            gv["MATCHES, but a value was chosen by or backed out of the FINAL line itself (weaker)"] += 1
+        elif "mid" in verdicts:
+            gv["VERIFIED, with a value backed out of a MID-GAME standings line"] += 1
         else:
             gv["VERIFIED: every player's total matches the recap"] += 1
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))

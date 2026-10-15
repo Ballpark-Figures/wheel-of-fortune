@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 6
+VERSION = 7
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -452,6 +452,20 @@ def _others(body):
     return rp._money(m.group(1)) if m else None
 
 
+def assign_contestants(labels, roster):
+    """The roster member each standings label names, or None. `_match` each label; then BY
+    ELIMINATION: when exactly one label is unplaced and exactly one member is unclaimed, the
+    label is that member (a recap typo like `Caey` for Casey, a nickname). A label claimed
+    twice is unplaced, both times."""
+    got = [_match(l, roster) for l in labels]
+    dup = {m for m in got if m is not None and got.count(m) > 1}
+    got = [None if m in dup else m for m in got]
+    free = [m for m in roster if m not in got]
+    if got.count(None) == 1 and len(free) == 1:
+        got[got.index(None)] = free[0]
+    return got
+
+
 def complete_standings(entries, roster, gt, others):
     """The final standings with every roster member in it, where the recap makes that possible.
 
@@ -464,25 +478,116 @@ def complete_standings(entries, roster, gt, others):
     A read entry is `source: line`. Nothing is filled when it would be ambiguous."""
     if not entries:
         return entries
-    out = [dict(e, source="line") for e in entries]
-    matched = [_match(e["player"], roster) for e in entries]
+    matched = assign_contestants([e["player"] for e in entries], roster)
+    out = [dict(e, source="line", contestant=m) for e, m in zip(entries, matched)]
     if None in matched or len(set(matched)) != len(matched):
         return out      # an entry we cannot place: a fill could duplicate a contestant
     missing = [m for m in roster if m not in matched]
     if missing and others is not None:
-        out += [{"player": m, "cash": others, "holdings": [], "prize": None, "source": "others"}
-                for m in missing]
+        out += [{"player": m, "cash": others, "holdings": [], "prize": None, "source": "others",
+                 "contestant": m} for m in missing]
     elif len(missing) == 1 and gt is not None and all(e.get("cash") is not None for e in entries):
         rest = gt - sum(e["cash"] for e in entries)
         if rest >= 0:
             out.append({"player": missing[0], "cash": rest, "holdings": [], "prize": None,
-                        "source": "gt"})
+                        "source": "gt", "contestant": missing[0]})
     return out
 
 
 def standings_player(name, game):
-    """The roster member a name in the recap's standings line refers to, or None."""
+    """The roster member a name in the recap's FINAL standings refers to, or None: the
+    `contestant` `complete_standings` assigned it, else `_match`."""
+    for e in game.get("final_standings") or []:
+        if e.get("player") == name and "contestant" in e:
+            return e["contestant"]
     return _match(name, list(game["players"]) + [p for p in game["totals"] if p not in game["players"]])
+
+
+def fill_from_round_standings(rounds, round_standings, roster):
+    """Work out a solver's money for a round from the standings the recap prints AFTER IT.
+
+    Most recaps print every contestant's figure after each round. Across a round, only its
+    solver's figure moves (plus any toss-up between the two lines), so the solver's change IS
+    what they banked. Two uses, each labelled on the round's `banked` entry:
+      - a round whose calls cannot be priced: its cash is the change
+        (`cash_source: round standings`);
+      - a prize won with no worth: the worth is the change minus the cash
+        (`worth_source: round standings`), when the line names the prize, i.e. folds it.
+    ACCEPTED ONLY WHEN THE OTHER CONTESTANTS' FIGURES DID NOT MOVE, with or without the
+    toss-up money between the lines (recaps place it inconsistently); exactly one of the two
+    readings may fit. `from_final: True` when the line used is the game's last, since the
+    final standings then confirm it by construction."""
+    lines = {}
+    for i, r in enumerate(rounds):
+        if r["type"] in MONEY_TYPES and r["round_source"] == "structure":
+            st = round_standings.get(r["task_label"])
+            if st:
+                lines[i] = {m: e for e, m in zip(st, assign_contestants([e["player"] for e in st], roster))
+                            if m is not None and e.get("cash") is not None}
+    last_line = max(lines) if lines else None
+    for i, r in enumerate(rounds):
+        if i not in lines or r["type"] not in MONEY_TYPES or not r["solver"]:
+            continue
+        b = (r["banked"] or {}).get(r["solver"])
+        unpriced = r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved")
+        worth_gap = b is not None and b.get("prizes_unknown") == 1
+        if not (unpriced or worth_gap):
+            continue
+        # the line before: the previous money round's, or zero at the start; toss-ups between
+        before, tu, k = None, collections.Counter(), i - 1
+        while k >= 0:
+            q = rounds[k]
+            if q["type"] == "toss_up":
+                if q["banked"] is None:
+                    break
+                for who, x in q["banked"].items():
+                    tu[who] += x["cash"]
+            elif q["type"] in MONEY_TYPES:
+                if q.get("continued_by") == i:
+                    pass                      # this Speed-Up's own wheel fragment
+                elif k in lines:
+                    before = lines[k]
+                    break
+                elif q["banked_why_not"] == "nobody solved" or not q["calls"]:
+                    pass
+                else:
+                    break                     # a money round with no line: cannot bridge
+            k -= 1
+        else:
+            before = {}
+        if before is None:
+            continue
+        after = lines[i]
+        fits = []
+        for with_tu in (True, False):
+            moved = {}
+            for m in roster:
+                if m in after and (m in before or not before):
+                    moved[m] = (after[m]["cash"] - (before[m]["cash"] if before else 0)
+                                - (tu[m] if with_tu else 0))
+            if r["solver"] not in moved:
+                continue
+            if all(v == 0 for m, v in moved.items() if m != r["solver"]):
+                fits.append(moved[r["solver"]])
+        if len(set(fits)) != 1:
+            continue
+        delta = fits[0]
+        if unpriced and delta >= 0:
+            r["banked"] = {r["solver"]: {"calls": None, "floor_lift": 0, "extras": 0, "cash": delta,
+                                         "prizes": 0, "prizes_unknown": 0, "total": delta,
+                                         "cash_source": "round standings",
+                                         "why_calls_not": r["banked_why_not"],
+                                         "from_final": i == last_line}}
+            r["banked_why_not"] = None
+        elif worth_gap and after[r["solver"]].get("prize"):
+            worth = delta - b["cash"] - b["prizes"]
+            if worth > 0:
+                b["prizes"] += worth
+                b["prizes_unknown"] = 0
+                b["total"] = b["cash"] + b["prizes"]
+                b["worth_source"] = "round standings"
+                b["worth_from_round_standings"] = worth
+                b["from_final"] = i == last_line
 
 
 def lift_floors_from_standings(game, rounds, season, team, air_date=None):
@@ -788,6 +893,8 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     else:
         game["winner"] = None
 
+    fill_from_round_standings(rounds, (struct or {}).get("round_standings") or {}, names.roster)
+
     # WHAT EACH PLAYER BANKED over the game, from every round whose money is known. A round
     # whose money is NOT known is listed, so a total is never mistaken for complete.
     #
@@ -879,15 +986,17 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
         for line in fh:
             d = json.loads(line)
             last, body = None, ""
+            per_round = {}
             for x in d.get("rounds") or []:
                 if x.get("type") in MONEY_TYPES:
+                    per_round[x.get("label")] = rp.parse_standings(x.get("body") or "") or None
                     # The line after the LAST money round, as `check.py games` reads it: an
                     # earlier round's line is not the final standings.
                     body = x.get("body") or ""
                     last = rp.parse_standings(body) or None
             structs[d["id"]] = {"rounds": [{"label": r.get("label"), "type": r.get("type")}
                                            for r in d.get("rounds") or []],
-                                "final_standings": last,
+                                "final_standings": last, "round_standings": per_round,
                                 "final_gt": _gt(body), "final_others": _others(body)}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
