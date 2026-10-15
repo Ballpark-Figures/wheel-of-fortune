@@ -211,7 +211,7 @@ def main(argv=None):
             pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
             ok = (pr == cash + worth or (worth and pr == cash)
                   or (pr in floors and cash + worth < pr))
-            verdicts.append("ok" if ok else "wrong")
+            verdicts.append(("lifted" if t.get("floor_from_standings") else "ok") if ok else "wrong")
         if len(st) != 3 and not g["team_week"]:
             verdicts.append("roster")
         if "wrong" in verdicts:
@@ -222,6 +222,8 @@ def main(argv=None):
             gv["unverifiable: a round of some player's is unpriced"] += 1
         elif "worth" in verdicts:
             gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
+        elif "lifted" in verdicts:
+            gv["MATCHES, once a house-minimum lift the standings chose is applied (weaker)"] += 1
         else:
             gv["VERIFIED: every player's total matches the recap"] += 1
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))

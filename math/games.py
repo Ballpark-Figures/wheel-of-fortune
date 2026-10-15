@@ -483,6 +483,54 @@ def standings_player(name, game):
     return _match(name, list(game["players"]) + [p for p in game["totals"] if p not in game["players"]])
 
 
+def lift_floors_from_standings(game, rounds, season, team, air_date=None):
+    """Apply the house minimum to a solve below it when the recap's final standings show it
+    was applied.
+
+    The minimum is lifted only WITH EVIDENCE (`banked`): the lift is real on most sub-floor
+    solves but not all (team weeks bank $1,500-$1,700 against a $2,000 team floor). A
+    player's printed final figure is evidence when it exceeds our total by EXACTLY the lift
+    of their unlifted sub-floor solves -- all of them, or exactly one. Each lifted round
+    records `floor_evidence: final standings`; the totals move with it."""
+    st = {}
+    for e in game.get("final_standings") or []:
+        p = standings_player(e["player"], game)
+        if p is not None:
+            st.setdefault(p, e)
+    for who, t in game["totals"].items():
+        e = st.get(who)
+        if e is None or e.get("cash") is None or not t["complete"] or t["prizes_unknown"]:
+            continue
+        gap = e["cash"] - t["cash"] - t["prizes"]
+        if gap <= 0:
+            continue
+        subs = []
+        for r in rounds:
+            b = (r["banked"] or {}).get(who)
+            if (r["type"] not in MONEY_TYPES or not b or b.get("cash_source") != "calls"
+                    or b["floor_lift"]):
+                continue
+            floor = V.house_floor(season, None, team=team)
+            if floor and b["calls"] + b["extras"] < floor:
+                subs.append((r, b, floor - b["calls"] - b["extras"]))
+        pick = None
+        if subs and sum(x for _, _, x in subs) == gap:
+            pick = subs
+        else:
+            one = [s for s in subs if s[2] == gap]
+            pick = one if len(one) == 1 else None
+        for r, b, x in pick or []:
+            b["floor_lift"] += x
+            b["cash"] += x
+            if b["total"] is not None:
+                b["total"] += x
+            b["floor_evidence"] = "final standings"
+            t["cash"] += x
+            if t["total"] is not None:
+                t["total"] += x
+            t["floor_from_standings"] = True
+
+
 def derive_prize_worths(game):
     """Fill a player's unknown prize worth from the recap's FINAL STANDINGS figure.
 
@@ -768,6 +816,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         (struct or {}).get("final_standings"), names.roster,
         (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
     game["final_gt"] = (struct or {}).get("final_gt")
+    lift_floors_from_standings(game, rounds, season, team, task.get("air_date"))
     derive_prize_worths(game)
     game["mdw"] = mdw_pickups(rounds)
     return game
