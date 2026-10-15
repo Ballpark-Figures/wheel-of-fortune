@@ -2200,9 +2200,13 @@ for analysis; do NOT use it to silently reject a transcribed or derived figure. 
 - **S44 (2026)** replaces them with **Fortune Frenzy** — 30 seconds, solve as many as
   possible, $1,000 each. Published: TV Insider's S44 report ("each correct answer earns $1,000"). Priced by
   `multi_tossup_money`.
-- **Season 18's two toss-ups (`Toss-Up #1` / `#2`, no stake in the label) are UNPRICED.** No
-  published value found (the history wiki refuses the fetcher), and no S18 recap states one.
-  195 games. Open question for the user, 2026-10-15.
+- **Season 18 had TWO toss-ups, both $1,000**: one before the interviews, one before
+  Round 4 (`Toss-Up #1` / `#2`, no stake in the label). Wheel of Fortune History Wiki,
+  Toss-Ups page, pasted by the user 2026-10-15. S19-S36: $1,000 / $2,000 / $3,000. S37-S43:
+  the $3,000 one becomes the Triple Toss-Up. S44: Fortune Frenzy replaces the $1,000 and
+  $2,000 ones; the Triple Toss-Up stays.
+- **A TIEBREAKER toss-up paid $0** the first two times (2003-03-13, 2006-03-02) **and $1,000**
+  the third (2016-05-25). Same page. Both priced by `validate_extraction.unstaked_tossup_value`.
 
 ## Bonus round
 

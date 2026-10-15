@@ -585,6 +585,15 @@ check_is("a $3K toss-up pays its winner 3000",
              {"player": "Esme", "outcome": "correct_buzz"}]}), {"esme": 3000})
 check_is("a toss-up with no stake in its label cannot be priced",
          tossup_money({"label": "Triple Toss-Up", "buzzes": []}), None)
+_won = [{"player": "Lou", "outcome": "correct_buzz"}]
+check_is("an S18 `Toss-Up #2` pays $1,000",
+         tossup_money({"label": "Toss-Up #2: PERSON", "buzzes": _won}, 18), {"lou": 1000})
+check_is("without a season the same label stays unpriced",
+         tossup_money({"label": "Toss-Up #2: PERSON", "buzzes": _won}), None)
+check_is("a numbered toss-up outside S18 is not guessed",
+         tossup_money({"label": "Toss-Up #1", "buzzes": _won}, 25), None)
+check_is("a 2003 tiebreaker toss-up paid nothing",
+         tossup_money({"label": "Tiebreaker Toss-Up", "buzzes": _won}, 20), {"lou": 0})
 # Triple Toss-Up and Fortune Frenzy: priced from the reader's `puzzles`.
 from validate_extraction import multi_tossup_money
 def _pz(*who):

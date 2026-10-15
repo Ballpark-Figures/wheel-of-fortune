@@ -315,6 +315,36 @@ def mdw_pickups(rounds):
 # ---------------------------------------------------------------------------------------
 # prize worths from the final standings
 
+def _tokens(name):
+    import re
+    t = re.sub(r"[^a-z& ]", "", V.first_name(name) and (name or "").lower())
+    return {w for w in t.replace("&", " & ").split() if w not in ("&", "the", "and")}
+
+
+def standings_player(name, game):
+    """The summary's player for a name in the recap's standings line, or None.
+
+    The validator's `resolve_name` first (spelling variants, a team's initials), over
+    first-name keys; then a WORD of the name against a word of exactly one player, which
+    covers a two-word first name (`Katherine` for `Mary Katherine`) and a family team
+    (`Nests` for `Van Nests`); then initials (`J.P.` for `JP`). Ambiguity returns None."""
+    cands = set(game["totals"]) | set(game["players"])
+    keys = {}
+    for c in cands:
+        keys.setdefault(V.first_name(c), c)
+    k = V.resolve_name(V.first_name(name), list(keys))
+    if k in keys:
+        return keys[k]
+    mine = _tokens(name)
+    hits = {c for c in cands if mine & _tokens(c)}
+    if len(hits) == 1:
+        return hits.pop()
+    import re
+    ini = re.sub(r"[^a-z]", "", (name or "").lower())
+    hits = {c for c in cands if re.sub(r"[^a-z]", "", c.lower()) == ini}
+    return hits.pop() if len(hits) == 1 else None
+
+
 def derive_prize_worths(game):
     """Fill a player's unknown prize worth from the recap's FINAL STANDINGS figure.
 
@@ -331,12 +361,16 @@ def derive_prize_worths(game):
     `derived_why` naming why there is none. `total` is NOT changed: it stays None, so an
     analysis that wants only the LLM's numbers gets them, and one that accepts derived worths
     reads `total_derived`."""
-    st = {V.first_name(e["player"]): e for e in game.get("final_standings") or []}
+    st = {}
+    for e in game.get("final_standings") or []:
+        p = standings_player(e["player"], game)
+        if p is not None:
+            st.setdefault(p, e)
     for who, t in game["totals"].items():
         if not t["prizes_unknown"]:
             continue
         t["prizes_derived"] = t["total_derived"] = None
-        e = st.get(V.first_name(who))
+        e = st.get(who)
         if not t["complete"]:
             t["derived_why"] = "a round's money is unknown"
         elif e is None or e.get("cash") is None:
@@ -486,12 +520,23 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
             # buzzes; the reader puts them in `puzzles`, and the round-level `buzzes` is empty.
             r["puzzles"] = [{"answer": pz.get("answer"), "buzzes": pz.get("buzzes") or []}
                             for pz in er.get("puzzles") or []] or None
-            won = V.multi_tossup_money(er, season) if r["puzzles"] else V.tossup_money(er)
+            won = V.multi_tossup_money(er, season) if r["puzzles"] else V.tossup_money(er, season)
             if won is None:
                 r["banked_why_not"] = "the toss-up cannot be priced (no stake, or several winners)"
             else:
                 # A toss-up banks its stake; it is in `calls` and `cash` alike.
-                r["banked"] = {names.from_key(k, k): {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
+                # On a team week a reader can name the PARTNER who buzzed (`player: Mark`) with
+                # the team beside it (`team: K & M`). The team banks the money, so key by it.
+                teammap = {V.first_name(b["player"]): b["team"]
+                           for b in (r["buzzes"] or []) + [b for pz in r["puzzles"] or []
+                                                           for b in pz["buzzes"]]
+                           if b.get("player") and b.get("team")}
+
+                def _who(k):
+                    if k in names.by_key or k not in teammap:
+                        return names.from_key(k, k)
+                    return names(teammap[k])
+                r["banked"] = {_who(k): {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
                                                       "prizes": 0, "prizes_unknown": 0, "total": v,
                                                       "cash_source": "stake"}
                                for k, v in won.items()}

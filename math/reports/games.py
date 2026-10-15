@@ -31,9 +31,12 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
-from games import load_games, RUN, STRUCT, MONEY_TYPES  # noqa: E402
+from games import load_games, RUN, STRUCT, MONEY_TYPES, standings_player  # noqa: E402
 import recap_parse as rp  # noqa: E402
 from validate_extraction import first_name, _num, house_floor  # noqa: E402
+
+
+EXAMPLES = 6
 
 
 def pct(n, d):
@@ -41,6 +44,10 @@ def pct(n, d):
 
 
 def main(argv=None):
+    global EXAMPLES
+    argv = list(argv or [])
+    if "--examples" in argv:
+        EXAMPLES = int(argv[argv.index("--examples") + 1])
     run = RUN
     games = load_games(run)
     res = run / "results"
@@ -107,11 +114,11 @@ def main(argv=None):
         print("      ep%-7s %-28s %-12s summary $%-7s printed $%s" % e)
 
     # 3. the final standings
-    print("\n3. SUMMARY GAME TOTAL (cash) vs the recap's last standings line")
+    print("\n3. EVERY PLAYER'S GAME TOTAL vs the recap's last standings line")
     finals = {g["episode_id"]: g["final_standings"] for g in games if g.get("final_standings")}
     cat = collections.Counter()
+    skip = collections.Counter()
     ex = collections.defaultdict(list)
-    p_skip = p_incomplete = 0
     g_all = g_some = 0
     for g in games:
         st = finals.get(g["episode_id"])
@@ -124,48 +131,59 @@ def main(argv=None):
         floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
         ok_all, compared = True, 0
         for e in st:
-            if e.get("prize"):
-                p_skip += 1
+            who = standings_player(e["player"], g)
+            key = first_name(who) if who else None
+            t = g["totals"].get(who) if who else None
+            if t is not None and not t["complete"]:
+                skip["a round of theirs is unpriced"] += 1
                 continue
-            key = first_name(e["player"])
-            if key in by_key and not by_key[key]["complete"]:
-                p_incomplete += 1
+            if t is not None and t["prizes_unknown"]:
+                skip[("their prize worth was DERIVED from this figure, so comparing is circular"
+                      if t.get("prizes_derived") is not None else
+                      "a prize of theirs has no worth")] += 1
                 continue
-            got = by_key.get(key, {}).get("cash", 0)
             printed = e.get("cash")
+            cash = (t or {}).get("cash", 0)
+            worth = (t or {}).get("prizes", 0)
             compared += 1
-            if got == printed:
-                cat["match"] += 1
+            if printed == cash + worth:
+                cat["match" if not worth else "match, prize worth folded into the figure"] += 1
+                continue
+            if worth and printed == cash:
+                cat["match, figure is cash only (prize worth left out)"] += 1
+                continue
+            if printed in floors and cash + worth < printed:
+                cat["match once the end-of-game house minimum is applied"] += 1
                 continue
             ok_all = False
-            if printed in floors and got < printed:
-                c = "end-of-game minimum: printed is the house floor, the summary is below it"
-            elif key not in names:
+            if who is None:
                 c = "the standings name matches no player in the summary"
-            elif printed is not None and printed - got in stakes:
-                c = "off by exactly one toss-up stake"
+            elif printed is not None and printed - cash - worth in stakes:
+                c = "WRONG: off by exactly one toss-up stake"
+            elif printed is not None and cash + worth - printed in stakes:
+                c = "WRONG: off by exactly one toss-up stake"
             else:
-                c = "other: a lead to read, the summary or the recap is wrong"
+                c = "WRONG: other -- the summary or the recap is wrong"
             cat[c] += 1
-            if len(ex[c]) < 6:
-                ex[c].append((g["episode_id"], e["player"], got, printed))
+            if len(ex[c]) < EXAMPLES:
+                ex[c].append((g["episode_id"], g["season"], e["player"], cash + worth, printed))
         if compared:
             g_some += 1
             g_all += ok_all
     n = sum(cat.values())
-    print("  over %d games whose recap prints a final standings line; %d players compared, "
-          "%d skipped\n  (a prize in their entry), %d skipped (a round of theirs is unpriced)"
-          % (len(finals), n, p_skip, p_incomplete))
+    print("  over %d games whose recap prints a final standings line: %d players compared" % (len(finals), n))
+    for k, v in skip.most_common():
+        print("  %6d  not compared: %s" % (v, k))
     for k, v in cat.most_common():
         print("  %s  %s" % (pct(v, n), k))
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
     for k, rows in ex.items():
         print("    %s:" % k)
         for e in rows:
-            print("      ep%-7s %-14s summary $%-7s printed $%s" % e)
+            print("      ep%-7s S%-3s %-14s summary $%-7s printed $%s" % e)
     print("\n  The summary's game totals are the money BANKED in rounds. They do NOT add the "
-          "end-of-game\n  house minimum, and the recaps' standings place a toss-up's money "
-          "inconsistently (see `bridge_tossups`).")
+          "end-of-game\n  house minimum (whether they should is undecided), so a figure that "
+          "matches only once it is\n  applied is counted as a match, separately.")
 
     winner_by_totals(games)
     prize_backout(games)
@@ -200,9 +218,11 @@ def prize_backout(games):
     # KNOWN-POSITIVE: where every prize's worth IS known, the same subtraction must give it back.
     kp = collections.Counter()
     for g in games:
-        st = {first_name(e["player"]): e for e in g.get("final_standings") or []}
+        st = {}
+        for e in g.get("final_standings") or []:
+            st.setdefault(standings_player(e["player"], g), e)
         for who, t in g["totals"].items():
-            e = st.get(first_name(who))
+            e = st.get(who)
             if (t["prizes_unknown"] or not t["prizes"] or not t["complete"] or e is None
                     or e.get("cash") is None):
                 continue

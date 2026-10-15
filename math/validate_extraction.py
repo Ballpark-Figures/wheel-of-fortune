@@ -3318,18 +3318,44 @@ def _g8(prev_stand, stand, extracted, notes, rnd=None, season=None, final=False)
 _TU_STAKE = re.compile(r"\$\s?(\d[\d,]*)\s*(K)?", re.I)
 
 
-def tossup_money(er):
+_TU_NUMBERED = re.compile(r"^\s*toss-?\s?up\s*#\s*[12]\b", re.I)
+_TU_TIEBREAK = re.compile(r"tie-?\s?break", re.I)
+
+
+def unstaked_tossup_value(label, season):
+    """The published value of a toss-up whose label names no stake, or None.
+
+    From the Wheel of Fortune History Wiki's Toss-Ups page (the user, 2026-10-15):
+    - Season 18, the first season of toss-ups: two of them, `Toss-Up #1` before the
+      interviews and `#2` before Round 4, "Both were valued at $1,000."
+    - A TIEBREAKER toss-up "had no additional cash value" the first two times (2003-03-13,
+      S20; 2006-03-02, S23), and was worth $1,000 the third (2016-05-25, S33).
+    """
+    if season is None:
+        return None
+    if _TU_TIEBREAK.search(label or ""):
+        return 0 if season < 33 else 1000
+    if season == 18 and _TU_NUMBERED.search(label or ""):
+        return 1000
+    return None
+
+
+def tossup_money(er, season=None):
     """{winner: stake} for one toss-up the reader extracted, or None if it cannot be priced.
 
-    The stake comes from the label (`$1K Tossup`, `$2,000 Toss-Up`) and the winner from the
-    reader's single `correct_buzz`. Anything else -- no stake in the label, no winner, two
-    winners (a Triple Toss-Up), an unclear round -- is None, and the caller gives up."""
+    The stake comes from the label (`$1K Tossup`, `$2,000 Toss-Up`), or, given a `season`,
+    from `unstaked_tossup_value` when the label names none; the winner from the reader's
+    single `correct_buzz`. Anything else -- no stake, no winner, two winners (a Triple
+    Toss-Up), an unclear round -- is None, and the caller gives up."""
     if not er or er.get("unclear"):
         return None
     m = _TU_STAKE.search(er.get("label") or "")
-    if not m:
-        return None
-    stake = int(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+    if m:
+        stake = int(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+    else:
+        stake = unstaked_tossup_value(er.get("label"), season)
+        if stake is None:
+            return None
     # On team weeks a reader records a toss-up won by a team the page does not split as
     # `player: null, team: <label>` (census1 n1907, 2026-10-12), so read the team too.
     wins = [b.get("player") or b.get("team") for b in er.get("buzzes") or []
