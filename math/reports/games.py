@@ -175,6 +175,83 @@ def main(argv=None):
           "inconsistently (see `bridge_tossups`).")
 
     winner_by_totals(games)
+    prize_backout(games, finals_all(games))
+
+
+def finals_all(games):
+    """{episode_id: the last standings line} over every game, money known or not."""
+    want = {g["episode_id"] for g in games}
+    out = {}
+    with pathlib.Path(STRUCT).open(encoding="utf-8") as fh:
+        for line in fh:
+            d = json.loads(line)
+            if d["id"] not in want:
+                continue
+            last = None
+            for x in d.get("rounds") or []:
+                if x.get("type") in MONEY_TYPES:
+                    last = rp.parse_standings(x.get("body") or "") or last
+            if last:
+                out[d["id"]] = last
+    return out
+
+
+def prize_backout(games, finals):
+    # 5. could the final standings give a prize's missing worth?
+    print("\n5. A WON PRIZE WITH NO WORTH -- could the recap's final standings figure give it?")
+    print("  unit: a player holding at least one prize of unknown worth. worth = their printed "
+          "final figure\n  minus the cash and known prize worth we banked, which needs every "
+          "round of the game priced.")
+    cat = collections.Counter()
+    by_era = collections.defaultdict(collections.Counter)
+    for g in games:
+        st = {first_name(e["player"]): e for e in finals.get(g["episode_id"], [])}
+        for who, t in g["totals"].items():
+            if not t["prizes_unknown"]:
+                continue
+            e = st.get(first_name(who))
+            if g["totals_missing_rounds"]:
+                tt = {x for x in blockers(g) if x != "a won prize has no worth"}
+                c = ("blocked: only the unpriced Triple Toss-Up" if tt == {"Triple Toss-Up unpriced"}
+                     else "blocked: another round's money is unknown")
+            elif e is None or e.get("cash") is None:
+                c = "no final standings figure for this player"
+            else:
+                known = t["cash"] + t["prizes"]
+                d = e["cash"] - known
+                if d > 0:
+                    c = ("RECOVERABLE: one prize, its worth is the difference" if t["prizes_unknown"] == 1
+                         else "RECOVERABLE as a SUM over %s prizes" % "several")
+                elif d == 0:
+                    c = "figure equals our cash: the recapper left the worth out"
+                else:
+                    c = "figure is BELOW our banked money: a conflict"
+            cat[c] += 1
+            by_era["S37+" if (g["season"] or 0) >= 37 else "pre-S37"][c.startswith("RECOVERABLE")] += 1
+    n = sum(cat.values())
+    for k, v in cat.most_common():
+        print("  %s  %s" % (pct(v, n), k))
+    # KNOWN-POSITIVE: where every prize's worth IS known, the same subtraction must give it back.
+    kp = collections.Counter()
+    for g in games:
+        if g["totals_missing_rounds"]:
+            continue
+        st = {first_name(e["player"]): e for e in finals.get(g["episode_id"], [])}
+        for who, t in g["totals"].items():
+            e = st.get(first_name(who))
+            if t["prizes_unknown"] or not t["prizes"] or e is None or e.get("cash") is None:
+                continue
+            kp["figure = cash + known worth (folded, method gives the worth back)"
+               if e["cash"] == t["cash"] + t["prizes"] else
+               "figure = cash only (worth left out)" if e["cash"] == t["cash"] else
+               "neither"] += 1
+    m = sum(kp.values())
+    print("  known-positive, players whose every prize worth is known:")
+    for k, v in kp.most_common():
+        print("    %s  %s" % (pct(v, m), k))
+    for k in sorted(by_era):
+        c = by_era[k]
+        print("    %-8s %s recoverable" % (k, pct(c[True], c[True] + c[False])))
 
 
 def season_band(s):
