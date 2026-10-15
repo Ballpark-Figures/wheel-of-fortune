@@ -226,12 +226,17 @@ def banked(parts, season, team, prose):
             stated = _stated_solve(main, solver_key)
             pz, unk = _solver_prizes(main, solver_key)
             if len(parts) == 1 and stated is not None and not pz and not unk:
-                return solver_key, {"calls": None, "floor_lift": 0, "extras": 0, "cash": stated,
-                                    "prizes": 0, "prizes_unknown": 0, "total": stated,
-                                    "cash_source": "stated", "why_calls_not": why}, None
+                # A printed solve figure leaves a Puzzler or category bonus OUT in 693 of 770
+                # rounds that have both (2026-10-15), so the bonus the reader recorded is
+                # added on top.
+                ex = V.banked_extras(main, season).get(solver_key, 0)
+                return solver_key, {"calls": None, "floor_lift": 0, "extras": ex,
+                                    "cash": stated + ex, "prizes": 0, "prizes_unknown": 0,
+                                    "total": stated + ex, "cash_source": "stated",
+                                    "why_calls_not": why}, None
             return solver_key, None, why
         calls += money.get(solver_key, 0)
-        extras += V.banked_extras(er).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
+        extras += V.banked_extras(er, season).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
         pz, unk = _solver_prizes(er, solver_key)
         prizes, unknown = prizes + pz, unknown + unk
         if V._num(er.get("floor_topup")) is not None:

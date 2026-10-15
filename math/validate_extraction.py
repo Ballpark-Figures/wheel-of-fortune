@@ -3135,7 +3135,18 @@ def _g9(stand, acquired, notes, abandoned=False, discarded=False,
     return not unexplained
 
 
-def banked_extras(extracted):
+def puzzler_value(season):
+    """The Puzzler's payout by era (RULES.md, "THE PUZZLER'S OWN FIGURE"): $2,000 at its S15
+    debut (stated on the page), $3,000 S16-S17 (pinned by standings). Toss-ups replaced it
+    at S18. None outside those seasons."""
+    if season == 15:
+        return 2000
+    if season in (16, 17):
+        return 3000
+    return None
+
+
+def banked_extras(extracted, season=None):
     """{first_name: money banked from this round ON TOP of the calls}, for the amounts the
     reader recorded: a paid category bonus, a paid Puzzler, a stated Jackpot pot.
 
@@ -3157,10 +3168,15 @@ def banked_extras(extracted):
     # A PAID PUZZLER and a WON JACKPOT POT are banked the same way, and G8 failed on both
     # (census1 n2109 ep45135-style Puzzlers; n2109 ep112003 and n2117 ep111365 pots,
     # 2026-10-14). Only amounts the reader recorded.
+    # A WON Puzzler with no amount recorded pays its stake, or, given a `season`, the era's
+    # value (33 census1 rounds, S16-S17, 2026-10-15; G8 passes no season and is unchanged).
     _sp = extracted.get("second_puzzle")
-    if (isinstance(_sp, dict) and _num(_sp.get("amount")) and _sp.get("player")
-            and _sp.get("won", True) is not False):
-        cbonus[first_name(str(_sp["player"]))] += int(_num(_sp.get("amount")))
+    if isinstance(_sp, dict) and _sp.get("player") and _sp.get("won", True) is not False:
+        amt = _num(_sp.get("amount"))
+        if not amt and _sp.get("won") is True and season is not None:
+            amt = _num(_sp.get("stake")) or puzzler_value(season)
+        if amt:
+            cbonus[first_name(str(_sp["player"]))] += int(amt)
     for e in extracted.get("stated_totals") or []:
         if e.get("kind") == "jackpot_pot" and e.get("player") and _num(e.get("amount")):
             cbonus[first_name(str(e["player"]))] += int(_num(e.get("amount")))

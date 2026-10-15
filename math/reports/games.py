@@ -118,6 +118,7 @@ def main(argv=None):
     finals = {g["episode_id"]: g["final_standings"] for g in games if g.get("final_standings")}
     cat = collections.Counter()
     skip = collections.Counter()
+    wrong_by = collections.Counter()
     ex = collections.defaultdict(list)
     g_all = g_some = 0
     for g in games:
@@ -165,6 +166,14 @@ def main(argv=None):
             else:
                 c = "WRONG: other -- the summary or the recap is wrong"
             cat[c] += 1
+            if who is not None:
+                ms = {r["money_status"] for r in g["rounds"]
+                      if r["type"] in MONEY_TYPES and who in (r["banked"] or {})}
+                wrong_by[("a round of theirs the validator already calls unreconciled"
+                          if "unreconciled" in ms else
+                          "their rounds are all exact/derived: the error is outside the round checks"
+                          if ms and ms <= {"exact", "derived"} else
+                          "no unreconciled round, but some were never checked")] += 1
             if len(ex[c]) < EXAMPLES:
                 ex[c].append((g["episode_id"], g["season"], e["player"], cash + worth, printed))
         if compared:
@@ -177,6 +186,10 @@ def main(argv=None):
     for k, v in cat.most_common():
         print("  %s  %s" % (pct(v, n), k))
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
+    w = sum(wrong_by.values())
+    print("  the WRONG ones (named players), by what the validator already says of their rounds:")
+    for k, v in wrong_by.most_common():
+        print("    %s  %s" % (pct(v, w), k))
     for k, rows in ex.items():
         print("    %s:" % k)
         for e in rows:
