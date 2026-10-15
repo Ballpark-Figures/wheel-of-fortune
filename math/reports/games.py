@@ -187,6 +187,7 @@ def main(argv=None):
         print("  %s  %s" % (pct(v, n), k))
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
     # THE GAME-LEVEL VERDICT, over EVERY game: is each player's total confirmed by the recap?
+    lines = round_lines({g["episode_id"] for g in games})
     gv = collections.Counter()
     for g in games:
         st = g.get("final_standings")
@@ -214,7 +215,9 @@ def main(argv=None):
             bs = [x["banked"][who] for x in g["rounds"] if who in (x["banked"] or {})]
             rs = [b for b in bs if "round standings" in (b.get("cash_source"), b.get("worth_source"))]
             if not ok:
-                verdicts.append("wrong")
+                verdicts.append("recap" if self_contradiction(g, who, raw[g["episode_id"]],
+                                                              lines.get(g["episode_id"], {}))
+                                else "wrong")
             elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
                 verdicts.append("lifted")
             else:
@@ -223,6 +226,8 @@ def main(argv=None):
             verdicts.append("roster")
         if "wrong" in verdicts:
             gv["WRONG: at least one player's total disagrees with the recap"] += 1
+        elif "recap" in verdicts:
+            gv["RECAP CONTRADICTS ITSELF: our round = its round figure, its standings differ"] += 1
         elif "name" in verdicts or "roster" in verdicts:
             gv["unverifiable: a standings name or the roster does not line up"] += 1
         elif "unpriced" in verdicts:
@@ -253,6 +258,51 @@ def main(argv=None):
     winner_by_totals(games)
     prize_backout(games)
     money_by_round_type(games)
+
+
+def round_lines(ids):
+    """{episode_id: {round label: parsed standings after it}} for the money rounds."""
+    out = {}
+    with pathlib.Path(STRUCT).open(encoding="utf-8") as fh:
+        for line in fh:
+            d = json.loads(line)
+            if d["id"] in ids:
+                out[d["id"]] = {x.get("label"): rp.parse_standings(x.get("body") or "")
+                                for x in d.get("rounds") or [] if x.get("type") in MONEY_TYPES}
+    return out
+
+
+def self_contradiction(g, who, rawr, lines):
+    """Is this player's disagreement with the final standings the RECAP's own? True only when
+    their figures agree with every standings line up to some round, that round is theirs,
+    our money for it equals the figure the recap printed for the solve, and the line after it
+    does not agree -- two printed facts in one recap that cannot both be right."""
+    from games import assign_contestants
+    cash = worth = 0
+    for r in g["rounds"]:
+        b = (r["banked"] or {}).get(who)
+        if b:
+            cash += b["cash"] or 0
+            worth += b["prizes"] or 0
+        if r["type"] not in MONEY_TYPES or r.get("continued_by") is not None:
+            continue
+        st = lines.get(r["task_label"]) or []
+        if not st:
+            continue
+        got = assign_contestants([e["player"] for e in st], g["players"])
+        e = next((e for e, m in zip(st, got) if m == who), None)
+        if e is None or e.get("cash") is None:
+            return False
+        if e["cash"] in (cash, cash + worth):
+            continue
+        if r["solver"] != who or not b or b.get("cash_source") != "calls":
+            return False
+        er = rawr.get(r["label"]) or {}
+        key = first_name(who)
+        figs = [_num(x.get("amount")) for x in er.get("stated_totals") or []
+                if x.get("kind") == "solve" and first_name(str(x.get("player") or "")) == key]
+        return bool(figs) and figs[-1] in (b["calls"] + b["floor_lift"], b["cash"])
+    return False
 
 
 def prize_backout(games):

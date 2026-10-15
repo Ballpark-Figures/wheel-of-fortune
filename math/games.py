@@ -513,19 +513,29 @@ def standings_player(name, game):
     return _match(name, list(game["players"]) + [p for p in game["totals"] if p not in game["players"]])
 
 
+def _team_of(x):
+    """`x` with `player` made its `team` when a reader wrote both and they differ."""
+    if isinstance(x, dict) and x.get("team") and x.get("player") and x["team"] != x["player"]:
+        return dict(x, player=x["team"], partner=x["player"])
+    return x
+
+
 def _as_teams(er):
-    """The round with every call a reader wrote as `player: <partner>, team: <team>` made the
-    TEAM's. The money functions key on the caller, so a team week whose solve was written
-    under the partner and whose letters under the team banked the team nothing (ep79352:
-    `Merry Jo` solves for the Gonzalezes, $2,300 lost). The partner stays in
-    `player_as_written`."""
-    calls = er.get("calls") or []
-    if not any(c.get("team") and c.get("player") and c["team"] != c["player"] for c in calls):
-        return er
+    """The round with everything a reader wrote as `player: <partner>, team: <team>` made the
+    TEAM's: calls, the Puzzler (`second_puzzle`), category-bonus attempts, transcribed totals
+    and prizes. The money functions key on the player, so a team week whose solve or Puzzler
+    was written under the partner banked the team nothing (ep79352: `Merry Jo` solves for the
+    Gonzalezes, $2,300 lost; ep110112: `Charlotte`'s $3,000 Puzzler for C & J). The partner
+    stays in `partner` (and a call's `player_as_written`)."""
     er = dict(er)
-    er["calls"] = [dict(c, player=c["team"], partner=c["player"])
-                   if c.get("team") and c.get("player") and c["team"] != c["player"] else c
-                   for c in calls]
+    for k in ("calls", "stated_totals", "prizes"):
+        if isinstance(er.get(k), list):
+            er[k] = [_team_of(x) for x in er[k]]
+    if isinstance(er.get("second_puzzle"), dict):
+        er["second_puzzle"] = _team_of(er["second_puzzle"])
+    cb = er.get("category_bonus")
+    if isinstance(cb, dict) and isinstance(cb.get("attempts"), list):
+        er["category_bonus"] = dict(cb, attempts=[_team_of(a) for a in cb["attempts"]])
     return er
 
 
