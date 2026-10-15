@@ -3146,7 +3146,21 @@ def puzzler_value(season):
     return None
 
 
-def banked_extras(extracted, season=None):
+def category_bonus_value(season, air_date):
+    """The category bonus by era (RULES.md, "THE CATEGORY BONUS IS A REAL MECHANIC WITH AN ERA
+    SERIES", from `check.py category-bonus-era`): S13 $500 through 1995-12-08 and $1,000 from
+    1995-12-13; $2,000 from S14 through 1999-09-29; $3,000 from 1999-10-06 through S28. None in
+    S10-S12, where $500 and $1,000 interleave with no boundary, and after S28."""
+    if season is None or not air_date:
+        return None
+    if season == 13:
+        return 500 if air_date <= "1995-12-08" else 1000 if air_date >= "1995-12-13" else None
+    if 14 <= season <= 28:
+        return 2000 if air_date <= "1999-09-29" else 3000 if air_date >= "1999-10-06" else None
+    return None
+
+
+def banked_extras(extracted, season=None, air_date=None):
     """{first_name: money banked from this round ON TOP of the calls}, for the amounts the
     reader recorded: a paid category bonus, a paid Puzzler, a stated Jackpot pot.
 
@@ -3163,6 +3177,11 @@ def banked_extras(extracted, season=None):
         for att in _cb.get("attempts") or []:
             took = att.get("paid") if att.get("paid") is not None else att.get("won")
             amt = _num(att.get("amount"))
+            # A PAID bonus with no amount recorded pays its stake or, given the era, the
+            # era's value (2026-10-15: dozens of S14-S28 games short by exactly that). G8
+            # passes no season, so its behaviour is unchanged.
+            if took and not amt and season is not None:
+                amt = _num(_cb.get("stake")) or category_bonus_value(season, air_date)
             if took and amt and att.get("player"):
                 cbonus[first_name(str(att["player"]))] += int(amt)
     # A PAID PUZZLER and a WON JACKPOT POT are banked the same way, and G8 failed on both

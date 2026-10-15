@@ -191,7 +191,9 @@ def main(argv=None):
     for g in games:
         st = g.get("final_standings")
         if not st:
-            gv["unverifiable: the recap prints no final standings line"] += 1
+            full = all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values())
+            gv["COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
+               if full else "incomplete: no final standings, and a round or a prize worth is unknown"] += 1
             continue
         verdicts = []
         floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}

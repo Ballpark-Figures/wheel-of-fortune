@@ -301,7 +301,7 @@ def _stated_solve(er, solver_key):
     return int(figs[-1]) if figs else None
 
 
-def banked(parts, season, team, prose):
+def banked(parts, season, team, prose, air_date=None):
     """What the SOLVER banked from one puzzle, in parts, or why the cash is unknown.
 
     `parts` is [(extracted round, task round)] -- one round, or the Speed-Up round plus the
@@ -343,14 +343,14 @@ def banked(parts, season, team, prose):
                 # A printed solve figure leaves a Puzzler or category bonus OUT in 693 of 770
                 # rounds that have both (2026-10-15), so the bonus the reader recorded is
                 # added on top.
-                ex = V.banked_extras(main, season).get(solver_key, 0)
+                ex = V.banked_extras(main, season, air_date).get(solver_key, 0)
                 return solver_key, {"calls": None, "floor_lift": 0, "extras": ex,
                                     "cash": stated + ex, "prizes": 0, "prizes_unknown": 0,
                                     "total": stated + ex, "cash_source": "stated",
                                     "why_calls_not": why}, None
             return solver_key, None, why
         calls += money.get(solver_key, 0)
-        extras += V.banked_extras(er, season).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
+        extras += V.banked_extras(er, season, air_date).get(solver_key, 0) + V.unstated_jackpot_pot(er, rnd)
         pz, unk = _solver_prizes(er, solver_key)
         prizes, unknown = prizes + pz, unknown + unk
         if V._num(er.get("floor_topup")) is not None:
@@ -646,7 +646,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                         why = "its wheel fragment is missing"
                     else:
                         parts.append((prev_er, prev_rnd))
-                key, got, why2 = banked(parts, season, team, rnd.get("prose"))
+                key, got, why2 = banked(parts, season, team, rnd.get("prose"), task.get("air_date"))
                 r["solver"] = names.from_key(key, next(
                     (c["player"] for c in calls if c["outcome"] == "solve"), None))
                 why = why or why2
