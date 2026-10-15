@@ -43,6 +43,7 @@ import collections
 import hashlib
 import json
 import pathlib
+import re
 import sys
 import time
 
@@ -58,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 5
+VERSION = 6
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -140,6 +141,119 @@ class _Names:
 
     def from_key(self, key, fallback=None):
         return self.by_key.get(key) or fallback
+
+
+def _tokens(name):
+    t = re.sub(r"[^a-z& ]", "", (name or "").lower())
+    return {w for w in t.replace("&", " & ").split() if w not in ("&", "the", "and")}
+
+
+def _match(name, cands):
+    """The one candidate a name refers to, or None. The validator's `resolve_name` first
+    (spelling variants, a team's initials) over first-name keys; then a WORD of the name
+    against a word of exactly one candidate (`Katherine` for `Mary Katherine`, `Nests` for
+    `Van Nests`); then initials (`J.P.` for `JP`). Ambiguity returns None."""
+    cands = [c for c in cands if c]
+    keys = {}
+    for c in cands:
+        keys.setdefault(V.first_name(c), c)
+    k = V.resolve_name(V.first_name(name), list(keys))
+    if k in keys:
+        return keys[k]
+    mine = _tokens(name)
+    hits = {c for c in cands if mine & _tokens(c)}
+    if len(hits) == 1:
+        return hits.pop()
+    ini = re.sub(r"[^a-z]", "", (name or "").lower())
+    hits = {c for c in cands if re.sub(r"[^a-z]", "", c.lower()) == ini}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def _names_in(result):
+    """Counter of every contestant name the reader wrote, and {partner: team} pairs."""
+    counts = collections.Counter()
+    partner = {}
+
+    def see(who, team=None, w=1):
+        who, team = (who or "").strip(), (team or "").strip()
+        if team:
+            counts[team] += w
+            if who and who != team:
+                partner[who] = team
+        elif who:
+            counts[who] += w
+
+    for rnd in result.get("rounds") or []:
+        for c in rnd.get("calls") or []:
+            see(c.get("player"), c.get("team"))
+        for b in rnd.get("buzzes") or []:
+            see(b.get("player"), b.get("team"))
+        for pz in rnd.get("puzzles") or []:
+            for b in pz.get("buzzes") or []:
+                see(b.get("player"), b.get("team"))
+        if rnd.get("type") == "bonus":
+            see(rnd.get("player"), rnd.get("team"))
+    return counts, partner
+
+
+class _Roster(_Names):
+    """EXACTLY THREE contestants per game -- three teams on a team week -- with every name
+    the reader wrote mapped to one of them.
+
+    There is no contestant list in the task or the spec; a reader writes whatever name the
+    recap uses at that moment. So the roster is built from what is on the page:
+      1. every name the reader wrote (calls, buzzes, Triple Toss-Up puzzles, the bonus
+         round), spelling variants merged as `canonical_players` merges them;
+      2. a partner the reader named beside a team (`player: Mark, team: K & M`) is the team;
+      3. still not three: the recap's FINAL STANDINGS, which list the three contestants, are
+         the roster, and each name is matched to one of them (`_match`).
+    `status` says which step settled it; `unresolved` lists any name that matches no
+    contestant, which is a defect to read, never a fourth player."""
+
+    def __init__(self, result, final_standings=None):
+        counts, partner = _names_in(result)
+        # spelling variants, most frequent first (as canonical_players)
+        canon = {}
+        for name in sorted(counts, key=lambda n: (-counts[n], n)):
+            for chosen in dict.fromkeys(canon.values()):
+                if V._spelling_variant(V.first_name(name), V.first_name(chosen)):
+                    canon[name] = chosen
+                    break
+            else:
+                canon[name] = name
+        for p, t in partner.items():
+            canon[p] = canon.get(t, t)
+        ident = collections.Counter()
+        for raw, c in canon.items():
+            ident[c] += counts.get(raw, 0)
+        self.status, self.unresolved = "three names", []
+        labels = [e["player"] for e in final_standings or [] if e.get("player")]
+        if len(ident) != 3 and len(labels) == 3:
+            # Map each identity to a standings label; the label's member is its most
+            # frequent identity, or the label itself if the reader never named them.
+            to_label = {i: _match(i, labels) for i in ident}
+            member = {}
+            for lab in labels:
+                mine = [i for i in ident if to_label[i] == lab]
+                member[lab] = max(mine, key=lambda i: (ident[i], i)) if mine else lab
+            self.unresolved = sorted(i for i in ident if to_label[i] is None)
+            for raw, c in list(canon.items()):
+                if to_label.get(c):
+                    canon[raw] = member[to_label[c]]
+            for lab in labels:
+                canon.setdefault(lab, member[lab])
+            self.status = ("via the final standings" if not self.unresolved else
+                           "unresolved: %d name(s) match no contestant" % len(self.unresolved))
+            self.roster = sorted(set(member.values()))
+        else:
+            self.roster = sorted(ident)
+            if len(ident) != 3:
+                self.status = "unresolved: %d names, no 3-entry standings line" % len(ident)
+        self.canon = canon
+        self.by_key = {}
+        for raw, c in canon.items():
+            self.by_key.setdefault(V.first_name(raw), c)
+            self.by_key.setdefault(V.first_name(c), c)
 
 
 # ---------------------------------------------------------------------------------------
@@ -320,34 +434,53 @@ def mdw_pickups(rounds):
 # ---------------------------------------------------------------------------------------
 # prize worths from the final standings
 
-def _tokens(name):
-    import re
-    t = re.sub(r"[^a-z& ]", "", V.first_name(name) and (name or "").lower())
-    return {w for w in t.replace("&", " & ").split() if w not in ("&", "the", "and")}
+_GT = re.compile(r"\b(?:GT|GRAND\s+TOTAL)\s*(?:\([^)]*\))?\s*:\s*(?:an?\s+[a-z -]+\s+)?(\$[\d.,]+K?)", re.I)
+_OTHERS = re.compile(r"\bOthers?\s*:\s*(\$[\d.,]+K?)\s*(?:each|a\s+(?:head|piece))", re.I)
+
+
+def _gt(body):
+    """The recap's `GT:` (grand total of the final scores), or None."""
+    m = _GT.search(body or "")
+    return rp._money(m.group(1)) if m else None
+
+
+def _others(body):
+    """`Others: $1K each` -- the figure every contestant the line does not name has."""
+    m = _OTHERS.search(body or "")
+    return rp._money(m.group(1)) if m else None
+
+
+def complete_standings(entries, roster, gt, others):
+    """The final standings with every roster member in it, where the recap makes that possible.
+
+    `parse_standings` drops an entry it cannot read (`PARTING GIFTS`, `DESERVING $1K
+    GOOSEEGG`, a typo like `S10K`). Two free fills, each labelled in `source`:
+      - `others`: the line says `Others: $1K each` / `$3K a head`, which is every member
+        it does not name;
+      - `gt`: exactly ONE member is missing and the recap prints `GT:`, the sum of the
+        final scores, so theirs is GT minus the others.
+    A read entry is `source: line`. Nothing is filled when it would be ambiguous."""
+    if not entries:
+        return entries
+    out = [dict(e, source="line") for e in entries]
+    matched = [_match(e["player"], roster) for e in entries]
+    if None in matched or len(set(matched)) != len(matched):
+        return out      # an entry we cannot place: a fill could duplicate a contestant
+    missing = [m for m in roster if m not in matched]
+    if missing and others is not None:
+        out += [{"player": m, "cash": others, "holdings": [], "prize": None, "source": "others"}
+                for m in missing]
+    elif len(missing) == 1 and gt is not None and all(e.get("cash") is not None for e in entries):
+        rest = gt - sum(e["cash"] for e in entries)
+        if rest >= 0:
+            out.append({"player": missing[0], "cash": rest, "holdings": [], "prize": None,
+                        "source": "gt"})
+    return out
 
 
 def standings_player(name, game):
-    """The summary's player for a name in the recap's standings line, or None.
-
-    The validator's `resolve_name` first (spelling variants, a team's initials), over
-    first-name keys; then a WORD of the name against a word of exactly one player, which
-    covers a two-word first name (`Katherine` for `Mary Katherine`) and a family team
-    (`Nests` for `Van Nests`); then initials (`J.P.` for `JP`). Ambiguity returns None."""
-    cands = set(game["totals"]) | set(game["players"])
-    keys = {}
-    for c in cands:
-        keys.setdefault(V.first_name(c), c)
-    k = V.resolve_name(V.first_name(name), list(keys))
-    if k in keys:
-        return keys[k]
-    mine = _tokens(name)
-    hits = {c for c in cands if mine & _tokens(c)}
-    if len(hits) == 1:
-        return hits.pop()
-    import re
-    ini = re.sub(r"[^a-z]", "", (name or "").lower())
-    hits = {c for c in cands if re.sub(r"[^a-z]", "", c.lower()) == ini}
-    return hits.pop() if len(hits) == 1 else None
+    """The roster member a name in the recap's standings line refers to, or None."""
+    return _match(name, list(game["players"]) + [p for p in game["totals"] if p not in game["players"]])
 
 
 def derive_prize_worths(game):
@@ -399,7 +532,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     res = json.loads(path.read_text(encoding="utf-8"))
     eid = res.get("episode_id")
     season = task.get("season")
-    names = _Names(res)
+    names = _Roster(res, (struct or {}).get("final_standings"))
     struct_bonus = [r.get("label") for r in (struct or {}).get("rounds") or []
                     if r.get("type") == "bonus"]
     game = {
@@ -411,7 +544,9 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         "team_week": team,
         "agent": res.get("agent"),
         "file": path.name,
-        "players": sorted(set(names.canon.values())),
+        "players": names.roster,
+        "roster_status": names.status,
+        "roster_unresolved": names.unresolved,
         "notes": res.get("notes"),
     }
     rounds = []
@@ -520,10 +655,14 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                 else:
                     r["banked"] = {r["solver"]: got}
         elif rtype == "toss_up":
-            r["buzzes"] = er.get("buzzes")
+            # Each buzz keeps the reader's fields and gains `contestant`, its roster member.
+            r["buzzes"] = [dict(b, contestant=names(b.get("player") or b.get("team")))
+                           for b in er.get("buzzes") or []] or er.get("buzzes")
             # A Triple Toss-Up or a Fortune Frenzy holds several puzzles, each with its own
             # buzzes; the reader puts them in `puzzles`, and the round-level `buzzes` is empty.
-            r["puzzles"] = [{"answer": pz.get("answer"), "buzzes": pz.get("buzzes") or []}
+            r["puzzles"] = [{"answer": pz.get("answer"),
+                             "buzzes": [dict(b, contestant=names(b.get("player") or b.get("team")))
+                                        for b in pz.get("buzzes") or []]}
                             for pz in er.get("puzzles") or []] or None
             won = V.multi_tossup_money(er, season) if r["puzzles"] else V.tossup_money(er, season)
             if won is None:
@@ -625,7 +764,10 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         t["complete"] = not t["missing_rounds"]
     game["totals"] = dict(totals)
     game["totals_missing_rounds"] = unknown
-    game["final_standings"] = (struct or {}).get("final_standings")
+    game["final_standings"] = complete_standings(
+        (struct or {}).get("final_standings"), names.roster,
+        (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
+    game["final_gt"] = (struct or {}).get("final_gt")
     derive_prize_worths(game)
     game["mdw"] = mdw_pickups(rounds)
     return game
@@ -661,15 +803,17 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
     with pathlib.Path(structure).open(encoding="utf-8") as fh:
         for line in fh:
             d = json.loads(line)
-            last = None
+            last, body = None, ""
             for x in d.get("rounds") or []:
                 if x.get("type") in MONEY_TYPES:
                     # The line after the LAST money round, as `check.py games` reads it: an
                     # earlier round's line is not the final standings.
-                    last = rp.parse_standings(x.get("body") or "") or None
+                    body = x.get("body") or ""
+                    last = rp.parse_standings(body) or None
             structs[d["id"]] = {"rounds": [{"label": r.get("label"), "type": r.get("type")}
                                            for r in d.get("rounds") or []],
-                                "final_standings": last}
+                                "final_standings": last,
+                                "final_gt": _gt(body), "final_others": _others(body)}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
     t0 = time.time()

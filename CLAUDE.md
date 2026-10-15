@@ -276,6 +276,21 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   The 816 wrong are sorted by what the validator says of their rounds: HALF have every round
   confirmed `exact`, so the error is OUTSIDE the round checks -- the next worklist.
   `python3 math/test_games.py` holds the rules.
+- **THE HEADLINE FOR GAME TOTALS IS THE GAME-LEVEL VERDICT in section 3, not "picks the winner"**
+  (the user, 2026-10-15: the verified rate is "much more relevant than the 76% number"). Over
+  all 6,355 broadcast games, is EVERY player's total confirmed by the recap's final standings?
+  51.8% before the roster, **59.2%** after; 11.7% are WRONG somewhere, the rest unverifiable
+  (prize worth unknown 12.4%, no final standings 8.3%, an unpriced round 6.8%). "Picks the
+  winner" counts a game right whenever the top total is the right person, even with the other
+  two wrong, so it flatters.
+- **EVERY GAME HAS A ROSTER OF EXACTLY THREE** (`players`; three TEAMS on a team week), built by
+  `_Roster`: every name the reader wrote, spelling variants merged, a partner named beside a team
+  folded into the team, and the recap's final standings as the tiebreak. `roster_status` says
+  which step settled it. 6,351 of 6,355 broadcast games come out at three; before, nothing
+  required it and 53 team weeks split a team's money across a partner's name.
+- **The final standings are completed where the recap allows** (`complete_standings`, each entry
+  labelled `source`): `others` for `Others: $1K each`, `gt` for the one entry the parser could
+  not read, as the printed `GT:` minus the other two. 737 games had a short line; 72 still do.
 - **THE CHECK THAT MATTERS FOR ANY GAME-LEVEL QUESTION IS SECTION 4: do our totals pick the
   player who actually played the bonus round?** Before 2026-10-15 they did in 46.5% of 6,355
   games and **0% of S40-S44**, because the Triple Toss-Up was never priced. Every money report

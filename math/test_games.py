@@ -149,7 +149,7 @@ def test_census1():
         return
     print("census1 known cases")
     by = {g["episode_id"]: g for g in G.load_games() if g["episode_id"] in
-          (696, 814, 125816, 131328, 138502)}
+          (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -161,6 +161,18 @@ def test_census1():
     r = [x for x in by[138502]["rounds"] if x["label"] == "SPEED-UP"][0]
     check(r["banked"][r["solver"]]["cash"] == 200,
           "ep138502: Mike 'called only vowels, so the $200 house minimum applied'")
+    g = by[135406]
+    check(g["players"] == ["K & D", "K & L", "K & M"] and g["totals"]["K & M"]["cash"] == 3000,
+          "ep135406 (team week): Mark's $3K toss-up banks to his team, K & M")
+    check(len(by[159]["players"]) == 3 and "Mary" not in by[159]["players"],
+          "ep159 (team week): a partner's name folds into her team, three contestants")
+    lt = [e for e in by[153272]["final_standings"] if e["source"] == "gt"]
+    check(len(lt) == 1 and lt[0]["player"] == "L & T" and lt[0]["cash"] == 10000,
+          "ep153272: the unreadable 'S10K' entry is GT $29,200 - $11,500 - $7,700")
+    oth = [e for e in by[358]["final_standings"] if e["source"] == "others"]
+    check(sorted(e["cash"] for e in oth) == [1000, 1000], "ep358: 'Others: $1K each'")
+    check(by[81319]["totals"]["Vicki"]["cash"] == 3350,
+          "ep81319: Vicki's $350 solve + the S16 $3,000 Puzzler, though the round is gapped")
 
 
 def main():
