@@ -174,6 +174,96 @@ def main(argv=None):
           "end-of-game\n  house minimum, and the recaps' standings place a toss-up's money "
           "inconsistently (see `bridge_tossups`).")
 
+    winner_by_totals(games)
+
+
+def season_band(s):
+    if s is None:
+        return "undated"
+    lo = (s // 10) * 10
+    return "S%d-S%d" % (max(lo, 10), lo + 9) if s < 40 else "S40-S44"
+
+
+def winner_check(g):
+    """Does the summary's game total pick the player who played the bonus round? Returns
+    one verdict string. The house minimum is left out, which cannot change who is highest
+    unless every player sits below it."""
+    if not g["winner"]:
+        return "no bonus-round player recorded"
+    if g["totals_missing_rounds"]:
+        return "a round's money is unknown"
+    tot = {first_name(w): t for w, t in g["totals"].items()}
+    if any(t["total"] is None for t in tot.values()):
+        return "a won prize has no worth"
+    win = first_name(g["winner"])
+    if win not in tot:
+        return "the bonus player has no total in the summary"
+    top = max(t["total"] for t in tot.values())
+    leaders = [k for k, t in tot.items() if t["total"] == top]
+    if len(leaders) > 1:
+        return "tie at the top"
+    return "match" if leaders == [win] else "differ: someone else has the highest total"
+
+
+def blockers(g):
+    """Why a game has no complete total: the kinds of round whose money is unknown, plus an
+    unknown prize worth."""
+    out = set()
+    for r in g["rounds"]:
+        if r["label"] not in g["totals_missing_rounds"]:
+            continue
+        if r["type"] == "toss_up":
+            out.add("Triple Toss-Up unpriced" if "riple" in r["label"] else
+                    "Fortune Frenzy unpriced" if "Frenzy" in r["label"] else "toss-up with no stake")
+        elif "gapped" in (r["banked_why_not"] or ""):
+            out.add("gapped round (calls missing)")
+        else:
+            out.add("a call that cannot be priced")
+    if any(t["total"] is None for t in g["totals"].values()):
+        out.add("a won prize has no worth")
+    return out
+
+
+def winner_by_totals(games):
+    # 4. the winner
+    print("\n4. DOES THE SUMMARY'S TOTAL PICK THE REAL WINNER (who played the bonus round)?")
+    v = {g["episode_id"]: winner_check(g) for g in games}
+    cat = collections.Counter(v.values())
+    n = len(games)
+    print("  over all %d broadcast games, totals = cash + prize worth banked in rounds" % n)
+    for k, c in cat.most_common():
+        print("  %s  %s" % (pct(c, n), k))
+    print("\n  WHICH GAMES ARE LEFT OUT -- the match rate by season band and by team week:")
+    by = collections.defaultdict(collections.Counter)
+    for g in games:
+        by[season_band(g["season"])][v[g["episode_id"]] == "match"] += 1
+        by["team week" if g["team_week"] else "not a team week"][v[g["episode_id"]] == "match"] += 1
+    for k in sorted(by):
+        c = by[k]
+        print("    %-16s %s match" % (k, pct(c[True], c[True] + c[False])))
+    print("\n  A won prize with no worth, by season band (games, of that band):")
+    bands = collections.Counter(season_band(g["season"]) for g in games)
+    pz = collections.Counter(season_band(g["season"]) for g in games
+                             if v[g["episode_id"]] == "a won prize has no worth")
+    for k in sorted(bands):
+        print("    %-16s %s" % (k, pct(pz[k], bands[k])))
+    print("\n  WHAT BLOCKS a game with no total, by cause (a game can have several), S37+ = the "
+          "Triple Toss-Up era:")
+    blk = collections.Counter()
+    for g in games:
+        b = blockers(g)
+        if b:
+            era = "S37+" if (g["season"] or 0) >= 37 else "pre-S37"
+            blk[(" + ".join(sorted(b)), era)] += 1
+    for (k, era), c in blk.most_common(12):
+        print("    %s  %-8s %s" % (pct(c, n), era, k))
+    ex = [(g["episode_id"], g["winner"],
+           {w: t["total"] for w, t in g["totals"].items()}) for g in games
+          if v[g["episode_id"]].startswith("differ")][:8]
+    print("\n  differ, examples:")
+    for e in ex:
+        print("      ep%-7s winner %-12s totals %s" % e)
+
 
 if __name__ == "__main__":
     main(sys.argv[1:])
