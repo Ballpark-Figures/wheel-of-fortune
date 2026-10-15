@@ -370,10 +370,20 @@ def banked(parts, season, team, prose, air_date=None):
         if stated is not None and stated in eras and calls < stated:
             lift = stated - calls
     cash = calls + lift + extras
-    return solver_key, {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
-                        "prizes": prizes, "prizes_unknown": unknown,
-                        "total": None if unknown else cash + prizes, "cash_source": "calls",
-                        "bonus_unpriced": bonus_unpriced}, None
+    out = {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
+           "prizes": prizes, "prizes_unknown": unknown,
+           "total": None if unknown else cash + prizes, "cash_source": "calls",
+           "bonus_unpriced": bonus_unpriced}
+    # ONE PRIZE WITH NO WORTH, AND THE READER'S ROUND FIGURE ABOVE THE CASH: the recapper
+    # folded the prize into the figure (`a $5,500 round` = $500 + a $5,000 shopping spree),
+    # so the worth is the difference. 212 census1 rounds, 2026-10-15. The final standings
+    # still check it independently.
+    stated = _stated_solve(main, solver_key) if len(parts) == 1 else None
+    if unknown == 1 and stated is not None and stated > cash + prizes:
+        w = stated - cash - prizes
+        out.update(prizes=prizes + w, prizes_unknown=0, total=cash + prizes + w,
+                   worth_source="stated round figure", worth_from_round_figure=w)
+    return solver_key, out, None
 
 
 # ---------------------------------------------------------------------------------------
