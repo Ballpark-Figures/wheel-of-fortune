@@ -270,8 +270,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   minimum** (a player finishing below the floor is credited it — 550 of 6,249 final-standings
   comparisons). Whether totals should include it is UNDECIDED; ask before a figure depends on it.
 - **`python3 math/check.py games` checks it**: banked cash against the recaps' printed solve
-  figures (97.1% of 16,914 match) and game totals against the last standings line (80.8% of
-  10,556 players, with the rest sorted by cause). `python3 math/test_games.py` holds the rules.
+  figures (97.1% of 16,914 match) and EVERY player's game total, prize holders included,
+  against the last standings line: **94.1% of 15,153 players match** (2026-10-15; 61.3% exactly,
+  26.8% with the prize worth folded in, 6.0% once the end-of-game house minimum is applied).
+  The 816 wrong are sorted by what the validator says of their rounds: HALF have every round
+  confirmed `exact`, so the error is OUTSIDE the round checks -- the next worklist.
+  `python3 math/test_games.py` holds the rules.
 - **THE CHECK THAT MATTERS FOR ANY GAME-LEVEL QUESTION IS SECTION 4: do our totals pick the
   player who actually played the bonus round?** Before 2026-10-15 they did in 46.5% of 6,355
   games and **0% of S40-S44**, because the Triple Toss-Up was never priced. Every money report
@@ -290,7 +294,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
     figure is cash + worth for 90.4% of 4,253 players.
   - `rounds[i]["puzzles"]`: a Triple Toss-Up's or Fortune Frenzy's per-puzzle buzzes, which
     the summary used to drop.
-- **Still unpriced:** S18's two toss-ups (no stake anywhere; 195 games, the user's question).
+- **S18's two toss-ups are $1,000 each and tiebreakers $0 (2003, 2006) / $1,000 (2016)**, from
+  the history wiki's Toss-Ups page, which the user pasted (the fetcher gets a 402). **When a
+  published rule is on that wiki, ask the user to paste the page.**
+- **A won Puzzler with no amount recorded banks its era value** (`puzzler_value`: $2,000 S15,
+  $3,000 S16-S17), and a stated solve figure gets the recorded bonus added on top, because a
+  printed solve figure leaves the bonus out in 693 of 770 rounds that have both.
 
 ## Using the extracted data — FILTER THE KNOWN-BAD ROUNDS, every time
 - **Never read `calls.csv` (or a future `events.csv`) raw. Use `math/load.py`:**
