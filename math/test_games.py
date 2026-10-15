@@ -149,7 +149,7 @@ def test_census1():
         return
     print("census1 known cases")
     by = {g["episode_id"]: g for g in G.load_games() if g["episode_id"] in
-          (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319)}
+          (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -173,6 +173,13 @@ def test_census1():
     check(sorted(e["cash"] for e in oth) == [1000, 1000], "ep358: 'Others: $1K each'")
     check(by[81319]["totals"]["Vicki"]["cash"] == 3350,
           "ep81319: Vicki's $350 solve + the S16 $3,000 Puzzler, though the round is gapped")
+    j = [r for r in by[28151]["rounds"] if r["label"].startswith("PP")][0]["banked"]["Joseph"]
+    check(j["cash"] == 3450 and j["cash_from_calls"] == 2650,
+          "ep28151: 'two R's to double up' was rule-priced; the standings put the round at $3,450")
+    check(by[79352]["totals"]["Gonzalezes"]["cash"] == 5300,
+          "ep79352 (team week): a solve written under partner Merry Jo banks to the Gonzalezes")
+    check(by[110112]["totals"]["C & J"]["cash"] == 11350,
+          "ep110112 (team week): Charlotte's $3,000 Puzzler banks to C & J")
 
 
 def main():

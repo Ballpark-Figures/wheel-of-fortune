@@ -213,7 +213,8 @@ def main(argv=None):
             ok = (pr == cash + worth or (worth and pr == cash)
                   or (pr in floors and cash + worth < pr))
             bs = [x["banked"][who] for x in g["rounds"] if who in (x["banked"] or {})]
-            rs = [b for b in bs if "round standings" in (b.get("cash_source"), b.get("worth_source"))]
+            rs = [b for b in bs if str(b.get("cash_source") or "").startswith("round standings")
+                  or b.get("worth_source") == "round standings"]
             if not ok:
                 verdicts.append("recap" if self_contradiction(g, who, raw[g["episode_id"]],
                                                               lines.get(g["episode_id"], {}))

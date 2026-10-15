@@ -567,7 +567,13 @@ def fill_from_round_standings(rounds, round_standings, roster):
         b = (r["banked"] or {}).get(r["solver"])
         unpriced = r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved")
         worth_gap = b is not None and b.get("prizes_unknown") == 1
-        if not (unpriced or worth_gap):
+        # RULE-PRICED: the solver's money rests on a hit the recap gave no figure for, which
+        # our rules priced (the user's call, 2026-10-15: printed standings may override it).
+        rule_priced = (b is not None and b.get("cash_source") == "calls"
+                       and not b["prizes_unknown"]
+                       and any(c["player"] == r["solver"] and c["outcome"] == "hit"
+                               and c["value_source"] not in ("stated", None) for c in r["calls"]))
+        if not (unpriced or worth_gap or rule_priced):
             continue
         # the line before: the previous money round's, or zero at the start; toss-ups between
         before, tu, k = None, collections.Counter(), i - 1
@@ -615,6 +621,14 @@ def fill_from_round_standings(rounds, round_standings, roster):
                                          "why_calls_not": r["banked_why_not"],
                                          "from_final": i == last_line}}
             r["banked_why_not"] = None
+        elif rule_priced and delta >= 0 and delta not in (b["cash"], b["cash"] + b["prizes"]):
+            # PROPOSED, not applied: `apply_overrides` applies it only to a player whose total
+            # disagrees with the final standings (26 of 91 overrides broke a total that
+            # already matched, when applied unconditionally). With a prize in the round the
+            # line may or may not fold its worth, so both readings are proposed.
+            cands = [delta] if not b["prizes"] else [x for x in (delta - b["prizes"], delta) if x >= 0]
+            if cands:
+                b["override_proposal"] = cands
         elif worth_gap and after[r["solver"]].get("prize"):
             worth = delta - b["cash"] - b["prizes"]
             if worth > 0:
@@ -624,6 +638,55 @@ def fill_from_round_standings(rounds, round_standings, roster):
                 b["worth_source"] = "round standings"
                 b["worth_from_round_standings"] = worth
                 b["from_final"] = i == last_line
+
+
+def apply_overrides(game, rounds, season, team):
+    """Apply a round-standings override (`fill_from_round_standings`'s `override_proposal`) to a
+    player whose total DISAGREES with the final standings, or whose game prints none. The
+    final standings then decide when it applies, so the player is flagged
+    `floor_from_standings` (the weaker match) when they have a line to be checked against."""
+    fin = {}
+    for e in game.get("final_standings") or []:
+        p = standings_player(e["player"], game)
+        if p is not None:
+            fin.setdefault(p, e)
+    floors = {V.house_floor(season, None, team=t) for t in (False, team)} - {None}
+    for who, t in game["totals"].items():
+        props = [(r, r["banked"][who]) for r in rounds
+                 if "override_proposal" in ((r["banked"] or {}).get(who) or {})]
+        if not props:
+            continue
+        e = fin.get(who)
+        has_final = e is not None and e.get("cash") is not None
+        v = t["cash"] + t["prizes"]
+
+        def agrees(x):
+            return e["cash"] == x or (e["cash"] in floors and x < e["cash"])
+        if has_final and agrees(v):
+            continue                          # already agrees: leave the calls' money
+        if len(props) != 1:
+            continue                          # several: no single round to blame
+        r, b = props[0]
+        cands = b["override_proposal"]
+        if has_final:
+            fit = [d for d in cands if agrees(v - b["cash"] + d)]
+            cands = fit if len(fit) == 1 else []
+        elif len(cands) != 1:
+            cands = []
+        if not cands:
+            continue
+        d = cands[0]
+        t["cash"] += d - b["cash"]
+        if t["total"] is not None:
+            t["total"] += d - b["cash"]
+        b.update(cash_from_calls=b["cash"], cash=d,
+                 total=None if b["total"] is None else d + b["prizes"],
+                 cash_source="round standings (overrides rule-priced calls)")
+        if has_final:
+            t["floor_from_standings"] = True
+    for r in rounds:
+        for b in (r["banked"] or {}).values():
+            b.pop("override_proposal", None)
 
 
 def lift_floors_from_standings(game, rounds, season, team, air_date=None):
@@ -989,6 +1052,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         (struct or {}).get("final_standings"), names.roster,
         (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
     game["final_gt"] = (struct or {}).get("final_gt")
+    apply_overrides(game, rounds, season, team)
     lift_floors_from_standings(game, rounds, season, team, task.get("air_date"))
     for r in rounds:
         for who, b in (r["banked"] or {}).items():

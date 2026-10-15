@@ -307,8 +307,14 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   - **`RECAP CONTRADICTS ITSELF`** is its own verdict (73 games): the standings line before a
     round agrees with us, our money for the round equals the recap's own printed figure for it,
     and the line after does not. Two printed facts disagree; it is not our error.
-  - State after these (2026-10-15): VERIFIED 62.6% + 2.8% with a mid-game derived value,
-    COMPLETE unchecked 7.5%, weaker 2.9%, recap self-contradiction 1.1%, **WRONG 6.0%** (380). "Picks the
+  - **PRINTED STANDINGS MAY OVERRIDE RULE-PRICED ROUND MONEY** (the user's call, 2026-10-15),
+    via `apply_overrides`, and only when: the solver has a hit the recap gave no figure for;
+    the other two figures did not move across the round; and the player's total DISAGREES
+    with the final standings (or the game has none). Applied unconditionally, 26 of 91 broke
+    a total that already matched; gated, 73 of 73 applied overrides fix one and none break
+    one. The calls' figure stays in `cash_from_calls`. These count as the weaker match.
+  - State (2026-10-15): VERIFIED 62.6% + 2.8% with a mid-game derived value, COMPLETE
+    unchecked 7.5%, weaker 3.7%, recap self-contradiction 0.9%, **WRONG 5.3%** (338). "Picks the
   winner" counts a game right whenever the top total is the right person, even with the other
   two wrong, so it flatters.
 - **EVERY GAME HAS A ROSTER OF EXACTLY THREE** (`players`; three TEAMS on a team week), built by
