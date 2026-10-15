@@ -1,0 +1,500 @@
+
+New best with 3 consonants: ABCD at threshold 0.5: final EWMA 38.66%, win 36.98%, 357 scored 0, 12 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0     T_E  THE         270          273    98.9
+2     end  3     _N_  ING         676          689    98.1
+3     end  2      N_   NG         678          708    95.8
+4     end  2      L_   LY          80          100    80.0
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  2      R_   RY          70          111    63.1
+8     end  3     __N  ION          98          157    62.4
+9   whole  0      _N   IN         101          165    61.2
+10    end  3     __T  GHT          63          113    55.8
+11  whole  0     __T  OUT          68          129    52.7
+
+New best with 3 consonants: ABDF at threshold 0.5: final EWMA 38.78%, win 37.13%, 462 scored 0, 14 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  3     __N  ION          98          154    63.6
+8     end  2      R_   RY          70          111    63.1
+9   whole  0      _N   IN         101          165    61.2
+10    end  3     __T  GHT          63          104    60.6
+11  whole  0     __T  OUT          68          128    53.1
+12    end  3     __S  OUS          57          109    52.3
+13  start  2      F_   FO          85          164    51.8
+
+New best with 3 consonants: ABDF at threshold 0.55: final EWMA 39.15%, win 37.54%, 278 scored 0, 11 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  3     __N  ION          98          154    63.6
+8     end  2      R_   RY          70          111    63.1
+9   whole  0      _N   IN         101          165    61.2
+10    end  3     __T  GHT          63          104    60.6
+
+New best with 3 consonants: ABDF at threshold 0.65: final EWMA 39.27%, win 37.55%, 116 scored 0, 7 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          689    98.1
+4    end  2      N_   NG         678          708    95.8
+5    end  2      T_   TY          77          104    74.0
+6    end  2      _N   ON         132          186    71.0
+
+New best with 3 consonants: ABFP at threshold 0.65: final EWMA 39.29%, win 38.06%, 341 scored 0, 12 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0     AN_  AND         110          111    99.1
+2   whole  0      _F   OF         199          201    99.0
+3   whole  0     T_E  THE         270          273    98.9
+4     end  3     _N_  ING         676          766    88.3
+5     end  2      N_   NG         678          795    85.3
+6     end  2      L_   LY          80          100    80.0
+7     end  2      T_   TY          77          104    74.0
+8     end  3     AR_  ARD          73          100    73.0
+9   whole  0      __   MY          92          128    71.9
+10    end  2      E_   ED         148          208    71.2
+11    end  2      _N   ON         132          186    71.0
+
+New best with 3 consonants: ACDH at threshold 0.55: final EWMA 39.31%, win 37.52%, 285 scored 0, 10 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1    end  3     _N_  ING         676          689    98.1
+2    end  2      N_   NG         678          708    95.8
+3  start  2      C_   CO         101          126    80.2
+4    end  2      L_   LY          80          100    80.0
+5    end  2      _N   ON         132          186    71.0
+6  whole  0     __T  OUT          68          100    68.0
+7    end  3     __N  ION          98          152    64.5
+8  whole  0      _N   IN         101          165    61.2
+9    end  2      R_   RY          70          118    59.3
+
+New best with 3 consonants: ACDH at threshold 0.65: final EWMA 39.53%, win 37.68%, 158 scored 0, 7 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1    end  3     _N_  ING         676          689    98.1
+2    end  2      N_   NG         678          708    95.8
+3  start  2      C_   CO         101          126    80.2
+4    end  2      L_   LY          80          100    80.0
+5    end  2      _N   ON         132          186    71.0
+6  whole  0     __T  OUT          68          100    68.0
+
+New best with 3 consonants: ADFH at threshold 0.7: final EWMA 39.67%, win 37.91%, 86 scored 0, 5 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2    end  3     _N_  ING         676          689    98.1
+3    end  2      N_   NG         678          708    95.8
+4    end  2      _N   ON         132          186    71.0
+
+New best with 3 consonants: ADFP at threshold 0.55: final EWMA 39.88%, win 37.56%, 349 scored 0, 12 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  3     __N  ION          98          153    64.1
+8   whole  0      _N   IN         101          165    61.2
+9   whole  0      __   MY          92          151    60.9
+10    end  2      R_   RY          70          117    59.8
+11    end  3     __T  GHT          63          112    56.2
+
+New best with 3 consonants: AFGP at threshold 0.65: final EWMA 40.15%, win 38.45%, 307 scored 0, 14 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1     end  3     _NG  ING         680          681    99.9
+2   whole  0     AN_  AND         110          111    99.1
+3   whole  0      _F   OF         199          201    99.0
+4   whole  0     T_E  THE         270          273    98.9
+5     end  2      L_   LY          80          100    80.0
+6     end  2      N_   ND          87          117    74.4
+7     end  2      T_   TY          77          104    74.0
+8     end  2      _N   ON         132          180    73.3
+9     end  2      E_   ED         148          207    71.5
+10    end  3     AR_  ARD          73          103    70.9
+11  whole  0      __   MY          92          130    70.8
+12    end  3     __N  ION          98          139    70.5
+13    end  2      A_   AY          67          102    65.7
+
+New best with 3 consonants: AFGP at threshold 0.7: final EWMA 40.18%, win 38.58%, 272 scored 0, 13 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1     end  3     _NG  ING         680          681    99.9
+2   whole  0     AN_  AND         110          111    99.1
+3   whole  0      _F   OF         199          201    99.0
+4   whole  0     T_E  THE         270          273    98.9
+5     end  2      L_   LY          80          100    80.0
+6     end  2      N_   ND          87          117    74.4
+7     end  2      T_   TY          77          104    74.0
+8     end  2      _N   ON         132          180    73.3
+9     end  2      E_   ED         148          207    71.5
+10    end  3     AR_  ARD          73          103    70.9
+11  whole  0      __   MY          92          130    70.8
+12    end  3     __N  ION          98          139    70.5
+
+New best with 3 consonants: OBCD at threshold 0.5: final EWMA 40.23%, win 38.88%, 510 scored 0, 16 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0     _ND  AND         110          110   100.0
+1   whole  0      O_   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          707    95.6
+4     end  2      N_   NG         678          711    95.4
+5   whole  0      _T   IT         116          127    91.3
+6     end  3     _ON  ION          98          114    86.0
+7   whole  0       _    A         515          600    85.8
+8     end  2      L_   LY          80          102    78.4
+9   whole  0      _N   IN         101          134    75.4
+10    end  2      T_   TY          77          105    73.3
+11    end  2      R_   RY          70          112    62.5
+12    end  2      _L   AL          81          134    60.4
+13  start  2      C_   CH          83          148    56.1
+14  whole  0     _O_  YOU          65          120    54.2
+15  whole  0      __   MY          92          179    51.4
+
+New best with 3 consonants: OBCD at threshold 0.6: final EWMA 40.25%, win 39.30%, 324 scored 0, 13 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0     _ND  AND         110          110   100.0
+1   whole  0      O_   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          707    95.6
+4     end  2      N_   NG         678          711    95.4
+5   whole  0      _T   IT         116          127    91.3
+6     end  3     _ON  ION          98          114    86.0
+7   whole  0       _    A         515          600    85.8
+8     end  2      L_   LY          80          102    78.4
+9   whole  0      _N   IN         101          134    75.4
+10    end  2      T_   TY          77          105    73.3
+11    end  2      R_   RY          70          112    62.5
+12    end  2      _L   AL          81          134    60.4
+
+New best with 3 consonants: OBCD at threshold 0.8: final EWMA 40.32%, win 39.43%, 151 scored 0, 8 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0     _ND  AND         110          110   100.0
+1  whole  0      O_   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          707    95.6
+4    end  2      N_   NG         678          711    95.4
+5  whole  0      _T   IT         116          127    91.3
+6    end  3     _ON  ION          98          114    86.0
+7  whole  0       _    A         515          600    85.8
+
+New best with 3 consonants: OBCP at threshold 0.85: final EWMA 40.52%, win 40.07%, 217 scored 0, 8 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0     _N_  AND         110          111    99.1
+1  whole  0      O_   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3  whole  0      _T   IT         116          127    91.3
+4  whole  0      __   MY          92          104    88.5
+5    end  3     _N_  ING         676          772    87.6
+6  whole  0       _    A         515          600    85.8
+7    end  3     _ON  ION          98          115    85.2
+
+New best with 3 consonants: OBDH at threshold 0.5: final EWMA 40.72%, win 40.47%, 449 scored 0, 14 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      O_   OF         199          199   100.0
+1   whole  0     _ND  AND         110          110   100.0
+2     end  3     _N_  ING         676          707    95.6
+3     end  2      N_   NG         678          711    95.4
+4   whole  0      _T   IT         116          127    91.3
+5   whole  0       _    A         515          600    85.8
+6     end  3     _ON  ION          98          115    85.2
+7     end  2      L_   LY          80          102    78.4
+8   whole  0      _N   IN         101          134    75.4
+9   start  2      _H   CH          83          125    66.4
+10    end  2      R_   RY          70          112    62.5
+11    end  2      _L   AL          81          134    60.4
+12  whole  0     _O_  YOU          65          109    59.6
+13  whole  0      __   MY          92          178    51.7
+
+New best with 3 consonants: OBDH at threshold 0.7: final EWMA 40.78%, win 40.92%, 199 scored 0, 9 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      O_   OF         199          199   100.0
+1  whole  0     _ND  AND         110          110   100.0
+2    end  3     _N_  ING         676          707    95.6
+3    end  2      N_   NG         678          711    95.4
+4  whole  0      _T   IT         116          127    91.3
+5  whole  0       _    A         515          600    85.8
+6    end  3     _ON  ION          98          115    85.2
+7    end  2      L_   LY          80          102    78.4
+8  whole  0      _N   IN         101          134    75.4
+
+New best with 3 consonants: OBDH at threshold 0.8: final EWMA 40.88%, win 40.88%, 147 scored 0, 7 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      O_   OF         199          199   100.0
+1  whole  0     _ND  AND         110          110   100.0
+2    end  3     _N_  ING         676          707    95.6
+3    end  2      N_   NG         678          711    95.4
+4  whole  0      _T   IT         116          127    91.3
+5  whole  0       _    A         515          600    85.8
+6    end  3     _ON  ION          98          115    85.2
+
+New best with 3 consonants: OBDP at threshold 0.5: final EWMA 41.25%, win 40.28%, 377 scored 0, 15 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0     _ND  AND         110          110   100.0
+1   whole  0      O_   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          707    95.6
+4     end  2      N_   NG         678          711    95.4
+5   whole  0      _T   IT         116          127    91.3
+6   whole  0      __   MY          92          103    89.3
+7   whole  0       _    A         515          600    85.8
+8     end  3     _ON  ION          98          115    85.2
+9     end  2      L_   LY          80          102    78.4
+10  whole  0      _N   IN         101          134    75.4
+11    end  2      T_   TY          77          105    73.3
+12    end  2      R_   RY          70          111    63.1
+13    end  2      _L   AL          81          134    60.4
+14  whole  0     _O_  YOU          65          117    55.6
+
+New best with 3 consonants: OBDP at threshold 0.8: final EWMA 41.39%, win 40.60%, 155 scored 0, 9 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0     _ND  AND         110          110   100.0
+1  whole  0      O_   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          707    95.6
+4    end  2      N_   NG         678          711    95.4
+5  whole  0      _T   IT         116          127    91.3
+6  whole  0      __   MY          92          103    89.3
+7  whole  0       _    A         515          600    85.8
+8    end  3     _ON  ION          98          115    85.2
+
+New best with 3 consonants: ODHP at threshold 0.65: final EWMA 41.51%, win 41.07%, 253 scored 0, 11 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      O_   OF         199          199   100.0
+1   whole  0     _ND  AND         110          110   100.0
+2     end  3     _N_  ING         676          707    95.6
+3     end  2      N_   NG         678          711    95.4
+4   whole  0      _T   IT         116          127    91.3
+5   whole  0       _    A         515          600    85.8
+6     end  3     _ON  ION          98          117    83.8
+7   start  2      _H   CH          83          104    79.8
+8     end  2      L_   LY          80          102    78.4
+9   whole  0      _N   IN         101          134    75.4
+10  whole  0      __   MY          92          131    70.2
+
+New best with 4 consonants: ABCDF at threshold 0.5: final EWMA 43.72%, win 41.87%, 477 scored 0, 14 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  3     __N  ION          98          153    64.1
+8     end  2      R_   RY          70          111    63.1
+9     end  3     __T  GHT          63          102    61.8
+10  whole  0      _N   IN         101          165    61.2
+11  whole  0     __T  OUT          68          126    54.0
+12  start  2      _R   PR          89          167    53.3
+13  start  2      F_   FO          85          164    51.8
+
+New best with 4 consonants: ABCDF at threshold 0.55: final EWMA 44.59%, win 42.63%, 275 scored 0, 11 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5     end  2      T_   TY          77          104    74.0
+6     end  2      _N   ON         132          186    71.0
+7     end  3     __N  ION          98          153    64.1
+8     end  2      R_   RY          70          111    63.1
+9     end  3     __T  GHT          63          102    61.8
+10  whole  0      _N   IN         101          165    61.2
+
+New best with 4 consonants: ABCDF at threshold 0.65: final EWMA 44.81%, win 42.70%, 116 scored 0, 7 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          689    98.1
+4    end  2      N_   NG         678          708    95.8
+5    end  2      T_   TY          77          104    74.0
+6    end  2      _N   ON         132          186    71.0
+
+New best with 4 consonants: ABDFH at threshold 0.65: final EWMA 44.96%, win 43.92%, 154 scored 0, 7 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2    end  3     _N_  ING         676          689    98.1
+3    end  2      N_   NG         678          708    95.8
+4    end  2      _N   ON         132          186    71.0
+5    end  3     __N  ION          98          147    66.7
+6  start  2      _H   CH          83          126    65.9
+
+New best with 4 consonants: ABDFH at threshold 0.7: final EWMA 45.22%, win 44.07%, 86 scored 0, 5 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2    end  3     _N_  ING         676          689    98.1
+3    end  2      N_   NG         678          708    95.8
+4    end  2      _N   ON         132          186    71.0
+
+New best with 4 consonants: ABDFP at threshold 0.55: final EWMA 45.49%, win 43.57%, 312 scored 0, 12 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      _T   IT         116          116   100.0
+1   whole  0      _F   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          689    98.1
+4     end  2      N_   NG         678          708    95.8
+5   whole  0      __   MY          92          122    75.4
+6     end  2      T_   TY          77          104    74.0
+7     end  2      _N   ON         132          186    71.0
+8     end  3     __N  ION          98          151    64.9
+9     end  2      R_   RY          70          110    63.6
+10  whole  0      _N   IN         101          165    61.2
+11    end  3     __S  OUS          57          102    55.9
+
+New best with 4 consonants: ABDFP at threshold 0.65: final EWMA 45.82%, win 43.90%, 146 scored 0, 8 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          689    98.1
+4    end  2      N_   NG         678          708    95.8
+5  whole  0      __   MY          92          122    75.4
+6    end  2      T_   TY          77          104    74.0
+7    end  2      _N   ON         132          186    71.0
+
+New best with 4 consonants: ABDFP at threshold 0.75: final EWMA 45.83%, win 44.10%, 66 scored 0, 6 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0      _F   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          689    98.1
+4    end  2      N_   NG         678          708    95.8
+5  whole  0      __   MY          92          122    75.4
+
+New best with 4 consonants: ADHPY at threshold 0.65: final EWMA 45.90%, win 44.38%, 171 scored 0, 8 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1    end  3     _N_  ING         676          686    98.5
+2    end  2      N_   NG         678          691    98.1
+3  whole  0      __   OF         199          228    87.3
+4  start  2      _H   CH          83          105    79.0
+5  whole  0      _Y   MY          92          121    76.0
+6    end  2      _N   ON         132          186    71.0
+7    end  3     __N  ION          98          150    65.3
+
+New best with 4 consonants: ADHPY at threshold 0.8: final EWMA 45.92%, win 44.55%, 43 scored 0, 4 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1    end  3     _N_  ING         676          686    98.5
+2    end  2      N_   NG         678          691    98.1
+3  whole  0      __   OF         199          228    87.3
+
+New best with 4 consonants: AGHPY at threshold 0.65: final EWMA 46.04%, win 45.58%, 166 scored 0, 10 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      _T   IT         116          116   100.0
+1  whole  0     AN_  AND         110          110   100.0
+2    end  3     _NG  ING         680          681    99.9
+3  whole  0      __   OF         199          207    96.1
+4    end  2      N_   ND          87          100    87.0
+5    end  2      E_   ED         148          175    84.6
+6  start  2      _H   CH          83          105    79.0
+7  whole  0      _Y   MY          92          121    76.0
+8    end  2      _N   ON         132          180    73.3
+9    end  3     __N  ION          98          136    72.1
+
+New best with 4 consonants: OBCDH at threshold 0.5: final EWMA 46.40%, win 45.82%, 404 scored 0, 13 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      O_   OF         199          199   100.0
+1   whole  0     _ND  AND         110          110   100.0
+2     end  3     _N_  ING         676          707    95.6
+3     end  2      N_   NG         678          711    95.4
+4   whole  0      _T   IT         116          127    91.3
+5     end  3     _ON  ION          98          114    86.0
+6   whole  0       _    A         515          600    85.8
+7     end  2      L_   LY          80          102    78.4
+8   whole  0      _N   IN         101          134    75.4
+9     end  2      R_   RY          70          112    62.5
+10  whole  0     _O_  YOU          65          106    61.3
+11    end  2      _L   AL          81          134    60.4
+12  whole  0      __   MY          92          178    51.7
+
+New best with 4 consonants: OBCDP at threshold 0.6: final EWMA 46.66%, win 45.57%, 326 scored 0, 14 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0     _ND  AND         110          110   100.0
+1   whole  0      O_   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          707    95.6
+4     end  2      N_   NG         678          711    95.4
+5   whole  0      _T   IT         116          127    91.3
+6   whole  0      __   MY          92          103    89.3
+7     end  3     _ON  ION          98          114    86.0
+8   whole  0       _    A         515          600    85.8
+9     end  2      L_   LY          80          102    78.4
+10  whole  0      _N   IN         101          134    75.4
+11    end  2      T_   TY          77          105    73.3
+12    end  2      R_   RY          70          111    63.1
+13    end  2      _L   AL          81          134    60.4
+
+New best with 4 consonants: OBCDP at threshold 0.65: final EWMA 46.77%, win 45.82%, 234 scored 0, 12 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0     _ND  AND         110          110   100.0
+1   whole  0      O_   OF         199          201    99.0
+2   whole  0     T_E  THE         270          273    98.9
+3     end  3     _N_  ING         676          707    95.6
+4     end  2      N_   NG         678          711    95.4
+5   whole  0      _T   IT         116          127    91.3
+6   whole  0      __   MY          92          103    89.3
+7     end  3     _ON  ION          98          114    86.0
+8   whole  0       _    A         515          600    85.8
+9     end  2      L_   LY          80          102    78.4
+10  whole  0      _N   IN         101          134    75.4
+11    end  2      T_   TY          77          105    73.3
+
+New best with 4 consonants: OBCDP at threshold 0.8: final EWMA 46.99%, win 45.93%, 154 scored 0, 9 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0     _ND  AND         110          110   100.0
+1  whole  0      O_   OF         199          201    99.0
+2  whole  0     T_E  THE         270          273    98.9
+3    end  3     _N_  ING         676          707    95.6
+4    end  2      N_   NG         678          711    95.4
+5  whole  0      _T   IT         116          127    91.3
+6  whole  0      __   MY          92          103    89.3
+7    end  3     _ON  ION          98          114    86.0
+8  whole  0       _    A         515          600    85.8
+
+New best with 4 consonants: OBDHP at threshold 0.65: final EWMA 47.04%, win 47.26%, 222 scored 0, 11 predictable patterns
+     kind  n pattern case  case count  appearances  case %
+0   whole  0      O_   OF         199          199   100.0
+1   whole  0     _ND  AND         110          110   100.0
+2     end  3     _N_  ING         676          707    95.6
+3     end  2      N_   NG         678          711    95.4
+4   whole  0      _T   IT         116          127    91.3
+5   whole  0      __   MY          92          102    90.2
+6   whole  0       _    A         515          600    85.8
+7     end  3     _ON  ION          98          115    85.2
+8   start  2      _H   CH          83          104    79.8
+9     end  2      L_   LY          80          102    78.4
+10  whole  0      _N   IN         101          134    75.4
+
+New best with 4 consonants: OBDHP at threshold 0.8: final EWMA 47.32%, win 47.27%, 149 scored 0, 8 predictable patterns
+    kind  n pattern case  case count  appearances  case %
+0  whole  0      O_   OF         199          199   100.0
+1  whole  0     _ND  AND         110          110   100.0
+2    end  3     _N_  ING         676          707    95.6
+3    end  2      N_   NG         678          711    95.4
+4  whole  0      _T   IT         116          127    91.3
+5  whole  0      __   MY          92          102    90.2
+6  whole  0       _    A         515          600    85.8
+7    end  3     _ON  ION          98          115    85.2
