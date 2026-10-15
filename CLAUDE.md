@@ -279,8 +279,16 @@ reader's `floor_topup` and never applied the floor the validator applies.)
 - **THE HEADLINE FOR GAME TOTALS IS THE GAME-LEVEL VERDICT in section 3, not "picks the winner"**
   (the user, 2026-10-15: the verified rate is "much more relevant than the 76% number"). Over
   all 6,355 broadcast games, is EVERY player's total confirmed by the recap's final standings?
-  51.8% before the roster, **59.2%** after; 11.7% are WRONG somewhere, the rest unverifiable
-  (prize worth unknown 12.4%, no final standings 8.3%, an unpriced round 6.8%). "Picks the
+  51.8% before the roster; after the 2026-10-15 fixes **59.8% VERIFIED**, 2.2% matching only
+  once a house-minimum lift or an S10-S12 bonus value the standings CHOSE is applied (weaker,
+  counted apart), 7.4% COMPLETE with no final standings to check against (the user's rule: a
+  game whose every value is priced counts), **8.3% WRONG** somewhere, the rest unverifiable
+  (prize worth unknown 12.8%, an unpriced round 6.9%).
+  - The fixes that moved it, each a value the readers had recorded but the summary dropped or
+    left unpriced: a PAID category bonus with no amount (era value, `category_bonus_value`),
+    a won Puzzler with no amount, and a sub-floor solve the standings show was lifted.
+  - **A paid bonus with no value must never bank $0 silently**: `unpriced_bonuses` marks the
+    player's total incomplete unless the standings settle it. "Picks the
   winner" counts a game right whenever the top total is the right person, even with the other
   two wrong, so it flatters.
 - **EVERY GAME HAS A ROSTER OF EXACTLY THREE** (`players`; three TEAMS on a team week), built by
