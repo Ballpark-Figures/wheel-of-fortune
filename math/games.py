@@ -930,8 +930,21 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                     # A CATEGORY BONUS CAN GO TO A NON-SOLVER (RULES.md): when the solver
                     # misses the follow-up question, another contestant may answer it and bank
                     # the bonus with no call of their own. `banked` only banks the solver.
+                    sp = er.get("second_puzzle") if isinstance(er.get("second_puzzle"), dict) else {}
                     for k, amt in V.banked_extras(er, season, task.get("air_date")).items():
                         who = names.from_key(k, k)
+                        # A PUZZLER THE READER SAYS THE SOLVER WON, written under a name the
+                        # roster cannot place (ep112837: "Kevin" for C & K), is the solver's,
+                        # not a fourth player's (2026-10-19)
+                        if (who not in names.roster and sp.get("was_solver") is True
+                                and V.first_name(str(sp.get("player") or "")) == k and amt):
+                            sb = r["banked"][r["solver"]]
+                            sb["extras"] += amt
+                            sb["cash"] += amt
+                            if sb["total"] is not None:
+                                sb["total"] += amt
+                            sb["puzzler_from"] = sp.get("player")
+                            continue
                         if who != r["solver"] and amt:
                             r["banked"][who] = {"calls": 0, "floor_lift": 0, "extras": amt,
                                                 "cash": amt, "prizes": 0, "prizes_unknown": 0,
@@ -1011,6 +1024,19 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     # round whose money is unknown leaves only ITS SOLVER's total incomplete when the solver
     # is known; everyone else banked $0 there. A toss-up that cannot be priced leaves its
     # winners incomplete when they are known, and everyone when they are not.
+    # EVERY BANKED NAME IS ONE OF THE THREE (the user, 2026-10-19: a phantom fourth player
+    # "should just never happen"). Money under a name the roster cannot place is set aside in
+    # `unassigned_money` and the game reads as a roster that does not line up -- never as a
+    # fourth total, and never as one of the three being short.
+    game["unassigned_money"] = []
+    for r in rounds:
+        for who in [p for p in (r["banked"] or {}) if p not in game["players"]]:
+            b = r["banked"][who] if who == r["solver"] else r["banked"].pop(who)
+            game["unassigned_money"].append({"round": r["label"], "name": who, "cash": b["cash"],
+                                             "prizes": b["prizes"]})
+        if r["banked"] and r["solver"] is not None and r["solver"] not in game["players"]:
+            # the SOLVER is the unplaceable name: the round's money is nobody's we can name
+            r["banked"], r["banked_why_not"] = None, "the solver matches no contestant"
     totals = collections.defaultdict(lambda: {"cash": 0, "prizes": 0, "prizes_unknown": 0, "total": 0})
     unknown = []
     incomplete = collections.defaultdict(list)
@@ -1024,7 +1050,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
             continue      # a wheel fragment: its money is banked with the Speed-Up
         if r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved"):
             unknown.append(r["label"])
-            if r["type"] in MONEY_TYPES and r["solver"]:
+            if r["type"] in MONEY_TYPES and r["solver"] in everyone:
                 who = {r["solver"]}
             elif r["type"] == "toss_up" and not r.get("puzzles"):
                 w = [b.get("player") or b.get("team") for b in r.get("buzzes") or []

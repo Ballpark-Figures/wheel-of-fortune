@@ -148,8 +148,10 @@ def test_census1():
         print("census1 known cases SKIPPED: %s not built here" % path)
         return
     print("census1 known cases")
-    by = {g["episode_id"]: g for g in G.load_games() if g["episode_id"] in
-          (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112)}
+    every = G.load_games()
+    by = {g["episode_id"]: g for g in every if g["episode_id"] in
+          (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112,
+           112837, 71405)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -180,6 +182,12 @@ def test_census1():
           "ep79352 (team week): a solve written under partner Merry Jo banks to the Gonzalezes")
     check(by[110112]["totals"]["C & J"]["cash"] == 11350,
           "ep110112 (team week): Charlotte's $3,000 Puzzler banks to C & J")
+    check(by[112837]["totals"]["C & K"]["cash"] == 3800,
+          "ep112837 (team week): Kevin's Puzzler, marked was_solver, banks to C & K")
+    check(not [g["episode_id"] for g in every if any(p not in g["players"] for p in g["totals"])],
+          "no game has a total for anyone outside its roster of three")
+    check(by[71405]["unassigned_money"] and "christine" not in by[71405]["totals"],
+          "ep71405: money under a name the roster cannot place is set aside, not a 4th player")
 
 
 def main():

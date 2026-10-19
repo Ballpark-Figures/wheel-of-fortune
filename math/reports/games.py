@@ -207,7 +207,8 @@ def main(argv=None):
     for g in games:
         st = g.get("final_standings")
         if not st:
-            full = all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values())
+            full = (not g.get("unassigned_money")
+                    and all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values()))
             gv["COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
                if full else "incomplete: no final standings, and a round or a prize worth is unknown"] += 1
             continue
@@ -246,7 +247,11 @@ def main(argv=None):
                 verdicts.append("mid" if rs else "ok")
         if len(st) != 3 and not g["team_week"]:
             verdicts.append("roster")
-        if "wrong" in verdicts:
+        if g.get("unassigned_money"):
+            # money under a name the roster cannot place: a player looks short, but that is
+            # the roster's failure, not a wrong total (games.py, 2026-10-19)
+            gv["unverifiable: a standings name or the roster does not line up"] += 1
+        elif "wrong" in verdicts:
             gv["WRONG: at least one player's total disagrees with the recap"] += 1
         elif "recap" in verdicts:
             gv["RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"] += 1

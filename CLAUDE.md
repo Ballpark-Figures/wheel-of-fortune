@@ -341,6 +341,10 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   folded into the team, and the recap's final standings as the tiebreak. `roster_status` says
   which step settled it. 6,351 of 6,355 broadcast games come out at three; before, nothing
   required it and 53 team weeks split a team's money across a partner's name.
+  **NO MONEY EVER BANKS TO A FOURTH NAME** (the user, 2026-10-19: it "should just never
+  happen"): a Puzzler the reader marks `was_solver` goes to the round's solver; any other money
+  under a name the roster cannot place goes to `unassigned_money`, and the game reads as a roster
+  that does not line up, never as WRONG. `test_games.py` asserts no total sits outside the three.
 - **The final standings are completed where the recap allows** (`complete_standings`, each entry
   labelled `source`): `others` for `Others: $1K each`, `gt` for the one entry the parser could
   not read, as the printed `GT:` minus the other two. 737 games had a short line; 72 still do.
