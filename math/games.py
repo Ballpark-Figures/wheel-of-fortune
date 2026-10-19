@@ -915,6 +915,10 @@ def derive_prize_worths(game):
 # ---------------------------------------------------------------------------------------
 # one game
 
+REREAD = {}                                   # filled by `build` from `reread.load()`
+REREAD_SOURCE = "reread: the recap's stated figure"
+
+
 def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     res = json.loads(path.read_text(encoding="utf-8"))
     eid = res.get("episode_id")
@@ -1154,6 +1158,35 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     # "should just never happen"). Money under a name the roster cannot place is set aside in
     # `unassigned_money` and the game reads as a roster that does not line up -- never as a
     # fourth total, and never as one of the three being short.
+    # THE TARGETED RE-READ (`reread.py`, 2026-10-19): a round we could not price takes the
+    # figure a reader quoted from the recap, once `reread.load` has checked the quote is
+    # verbatim and holds the figure. A printed figure, so `cash_source` says where it came from.
+    rr = REREAD.get(game["episode_id"]) or {}
+    for (lab, who), e in (rr.get("rounds") or {}).items():
+        r = next((r for r in rounds if r["label"] == lab and r["banked"] is None), None)
+        if r is None or who not in game["players"]:
+            continue
+        up = r.get("unpriced_prizes") or {"known": 0, "unknown": 0}
+        # A FIGURE QUOTED AS CASH AND PRIZES TOGETHER ("$13,250 cash and prizes", or a note
+        # saying it includes a prize): the total, with the cash part unstated -- handled as a
+        # solved round holding a prize is (`cash_includes_prize`)
+        mixed = bool(re.search(r"cash\s*(?:&|and)\s", e["quote"], re.I)
+                     or re.search(r"\binclud", e.get("note") or "", re.I))
+        if mixed:
+            cash = e["cash"] - up["known"]
+            if cash < 0:
+                continue
+            b = {"cash": cash, "prizes": up["known"], "prizes_unknown": 0, "total": e["cash"],
+                 "cash_includes_prize": True}
+        else:
+            b = {"cash": e["cash"], "prizes": up["known"], "prizes_unknown": up["unknown"],
+                 "total": None if up["unknown"] else e["cash"] + up["known"]}
+        r["banked"] = {who: dict({"calls": None, "floor_lift": 0, "extras": 0,
+                                  "cash_source": REREAD_SOURCE, "quote": e["quote"],
+                                  "why_calls_not": r["banked_why_not"]}, **b)}
+        r["banked_why_not"] = None
+        if r["type"] in MONEY_TYPES:
+            r["solver"] = who
     game["unassigned_money"] = []
     for r in rounds:
         for who in [p for p in (r["banked"] or {}) if p not in game["players"]]:
@@ -1203,6 +1236,16 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     game["final_standings"] = complete_standings(
         (struct or {}).get("final_standings"), names.roster,
         (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
+    # ...and a final figure the line did not give, or gave under a name we could not place
+    fin = rr.get("final") or {}
+    if fin:
+        st = game["final_standings"] or []
+        placed = [e for e in st if e.get("contestant") in game["players"]]
+        have = {e["contestant"] for e in placed}
+        add = [{"player": c, "cash": e["cash"], "holdings": [], "prize": None, "source": "reread",
+                "contestant": c, "quote": e["quote"]} for c, e in fin.items() if c not in have]
+        if add:
+            game["final_standings"] = placed + add
     game["final_gt"] = (struct or {}).get("final_gt")
     apply_overrides(game, rounds, season, team)
     lift_floors_from_standings(game, rounds, season, team, task.get("air_date"))
@@ -1263,6 +1306,9 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
                                 "final_gt": _gt(body), "final_others": _others(body)}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
+    global REREAD
+    import reread
+    REREAD = reread.load()
     t0 = time.time()
     n = missing_status = 0
     tmp = out.with_suffix(".tmp")

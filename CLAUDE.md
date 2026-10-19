@@ -285,14 +285,29 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   their final figure; a known prize won there comes off, an unknown one marks the round
   `cash_includes_prize`), and the standings back-outs. A solved value can still absorb a prize the
   reader never recorded (ep19728, a $30,833 Crossword/Mystery round), which is why it stays weaker.
+- **THE TARGETED RE-READ, `reread1`** (2026-10-19, the user approved the allowance): `python3
+  math/reread.py export` writes a task per game the summary cannot settle (a final line short of
+  three placeable players, a round it cannot price), with the questions and the whole recap;
+  readers answer each with a VERBATIM QUOTE; `reread.load` keeps an answer only when the quote is
+  in the recap and holds the figure, and `games.py` merges what it keeps (`source: reread` on a
+  final entry, `cash_source: reread: ...` on a round; a figure quoted as "cash & <prize>" is
+  treated as cash and worth together, `cash_includes_prize`). 108 episodes, 10 agents, ~1.9M
+  tokens; 297 of 321 final figures and 33 of 63 round figures accepted. Usable 84.4 to 84.9%;
+  wrong 247 to 261, because games that could not be checked now can, and some disagree.
+  - **OPEN, a rule question for the user: "PARTING GIFTS".** About 20 losers' final figures are
+    printed only as "PARTING GIFTS" (no number), and each banked $0 in our data. Readers left
+    them null, so those games stay unverifiable. Whether that wording means a confirmed $0 is
+    the user's call.
+  - ep10072: the true FINAL SCORES line sits in a tiebreaker round the summary does not read as
+    the final, so the pre-tiebreak "Ladies: $24K each" line is taken instead.
 - **`CASH USABLE`** (2026-10-19, printed beside USABLE): USABLE plus the games where every player's
   CASH is accounted for and only a prize worth is unknown, less those whose solved round mixes in
-  an unknown worth. For questions that need no prize worth. 93.0% of 6,355 on 2026-10-19.
+  an unknown worth. For questions that need no prize worth. 93.8% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **84.3% of 6,355** (5,359 games), end of 2026-10-19. It means every
+  CHECKED + the weaker matches. **84.9% of 6,355** (5,398 games), end of 2026-10-19. It means every
   value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (68.7%) are checked end to end, so always quote usable WITH its parts.
+  rows (69.1%) are checked end to end, so always quote usable WITH its parts.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
