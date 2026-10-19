@@ -276,6 +276,20 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   The 816 wrong are sorted by what the validator says of their rounds: HALF have every round
   confirmed `exact`, so the error is OUTSIDE the round checks -- the next worklist.
   `python3 math/test_games.py` holds the rules.
+- **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
+  `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
+  CHECKED + the weaker matches. **76.7% of 6,355** (4,873 games) on 2026-10-19. It means every
+  value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
+  rows (65.4%) are checked end to end, so always quote usable WITH its parts.
+  - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
+    house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
+    value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
+    $1,000 (8). An overridden round's calls still sum to `cash_from_calls`, so a CALL-level money
+    question should leave those rounds out.
+  - The estimate given 2026-10-15 for how far it can go: ~79-80% with free work, ~81-82% with a
+    targeted LLM re-read of unpriced rounds and unmatched names, ~88% a hard ceiling (11% of
+    games have a prize worth the recap never printed). Cash-only questions could reach the low
+    90s once a cash-only check exists (not built). Judgement calls, not measurements.
 - **THE HEADLINE FOR GAME TOTALS IS THE GAME-LEVEL VERDICT in section 3, not "picks the winner"**
   (the user, 2026-10-15: the verified rate is "much more relevant than the 76% number"). Over
   all 6,355 broadcast games, is EVERY player's total confirmed by the recap's final standings?

@@ -43,6 +43,21 @@ def pct(n, d):
     return "%6d  (%5.1f%% of %d)" % (n, 100.0 * n / d if d else 0.0, d)
 
 
+OVERRIDE = "round standings (overrides rule-priced calls)"     # games.apply_overrides
+WEAKER = "MATCHES, but a value was chosen by or backed out of the FINAL line itself (weaker)"
+# The four ways the final line can supply a value, i.e. what puts a game in WEAKER
+WEAK_FLOOR = "a sub-floor solve lifted to the house minimum"
+WEAK_BONUS = "an S10-S12 bonus settled at $500 or $1,000"
+WEAK_FINAL_LINE = "a round's cash or prize worth backed out of the LAST standings line"
+WEAK_OVERRIDE = "a rule-priced round overridden by the standings"
+WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE)
+# USABLE = these four game-level verdicts (the user's official figure, 2026-10-19)
+USABLE = ("VERIFIED: every player's total matches the recap",
+          "VERIFIED, with a value backed out of a MID-GAME standings line",
+          "COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced",
+          WEAKER)
+
+
 def main(argv=None):
     global EXAMPLES
     argv = list(argv or [])
@@ -188,7 +203,7 @@ def main(argv=None):
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
     # THE GAME-LEVEL VERDICT, over EVERY game: is each player's total confirmed by the recap?
     lines = round_lines({g["episode_id"] for g in games})
-    gv = collections.Counter()
+    gv, weak = collections.Counter(), collections.Counter()
     for g in games:
         st = g.get("final_standings")
         if not st:
@@ -196,7 +211,7 @@ def main(argv=None):
             gv["COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
                if full else "incomplete: no final standings, and a round or a prize worth is unknown"] += 1
             continue
-        verdicts = []
+        verdicts, how = [], set()
         floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
         seen = set()
         for e in st:
@@ -221,6 +236,12 @@ def main(argv=None):
                                 else "wrong")
             elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
                 verdicts.append("lifted")
+                # WHAT the final line supplied, so the weaker row can be split by mechanism
+                how |= {k for k, hit in (
+                    (WEAK_FLOOR, any(b.get("floor_evidence") == "final standings" for b in bs)),
+                    (WEAK_BONUS, any(b.get("bonus_evidence") == "final standings" for b in bs)),
+                    (WEAK_FINAL_LINE, any(b.get("from_final") for b in rs)),
+                    (WEAK_OVERRIDE, any(b.get("cash_source") == OVERRIDE for b in bs))) if hit}
             else:
                 verdicts.append("mid" if rs else "ok")
         if len(st) != 3 and not g["team_week"]:
@@ -236,7 +257,8 @@ def main(argv=None):
         elif "worth" in verdicts:
             gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
         elif "lifted" in verdicts:
-            gv["MATCHES, but a value was chosen by or backed out of the FINAL line itself (weaker)"] += 1
+            gv[WEAKER] += 1
+            weak[" + ".join(w for w in WEAK_ORDER if w in how) or "none of the four (a bug)"] += 1
         elif "mid" in verdicts:
             gv["VERIFIED, with a value backed out of a MID-GAME standings line"] += 1
         else:
@@ -244,6 +266,16 @@ def main(argv=None):
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))
     for k, v in gv.most_common():
         print("    %s  %s" % (pct(v, len(games)), k))
+    print("  the weaker matches, by what the FINAL line supplied (a game may have several):")
+    for k, v in weak.most_common():
+        print("    %s  %s" % (pct(v, gv[WEAKER]), k))
+    # USABLE, THE OFFICIAL GAME-LEVEL FIGURE (the user's choice, 2026-10-19): every value in
+    # the game is accounted for. NOT the same as checked -- the parts say which are.
+    usable = sum(gv[k] for k in USABLE)
+    print("\n  USABLE, over all %d broadcast games: every value in the game is accounted for" % len(games))
+    print("    %s  USABLE" % pct(usable, len(games)))
+    for k in USABLE:
+        print("      %s  %s" % (pct(gv[k], len(games)), k))
     w = sum(wrong_by.values())
     print("  the WRONG ones (named players), by what the validator already says of their rounds:")
     for k, v in wrong_by.most_common():
