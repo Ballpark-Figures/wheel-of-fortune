@@ -276,11 +276,23 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   The 816 wrong are sorted by what the validator says of their rounds: HALF have every round
   confirmed `exact`, so the error is OUTSIDE the round checks -- the next worklist.
   `python3 math/test_games.py` holds the rules.
+- **ONE VALUE MISSING AND SOLVABLE COUNTS** (the user's rule, restated 2026-10-19, and "something
+  we've talked about"): when a game or round has everything but one value and the recap lets us
+  solve for it, solve it and count the game, as a WEAKER match since nothing independent is left
+  to check it. Apply it wherever it holds -- do not compute such a value and then leave it out of
+  the verdict, as the derived prize worths were for weeks. Implemented: `derive_prize_worths`
+  (counted from 2026-10-19), `solve_one_unpriced_round` (a player's single unpriced round from
+  their final figure; a known prize won there comes off, an unknown one marks the round
+  `cash_includes_prize`), and the standings back-outs. A solved value can still absorb a prize the
+  reader never recorded (ep19728, a $30,833 Crossword/Mystery round), which is why it stays weaker.
+- **`CASH USABLE`** (2026-10-19, printed beside USABLE): USABLE plus the games where every player's
+  CASH is accounted for and only a prize worth is unknown, less those whose solved round mixes in
+  an unknown worth. For questions that need no prize worth. 91.2% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **76.7% of 6,355** (4,873 games) on 2026-10-19. It means every
+  CHECKED + the weaker matches. **82.8% of 6,355** (5,265 games), end of 2026-10-19. It means every
   value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (65.4%) are checked end to end, so always quote usable WITH its parts.
+  rows (65.9%) are checked end to end, so always quote usable WITH its parts.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or

@@ -767,6 +767,56 @@ def lift_floors_from_standings(game, rounds, season, team, air_date=None):
             t["floor_from_standings"] = True
 
 
+SOLVED_FROM_FINAL = "final standings (the player's one unpriced round)"
+
+
+def solve_one_unpriced_round(game, rounds):
+    """ONE VALUE MISSING AND SOLVABLE (the user's rule, restated 2026-10-19): a player whose
+    ONLY unknown is one money round they solved, with no prize of unknown worth, gets that
+    round's cash from their printed FINAL figure minus everything else they banked.
+
+    Nothing independent is left to check it -- the final line supplies the value -- so the
+    player is flagged `floor_from_standings` (the weaker match), the round carries
+    `cash_source` SOLVED_FROM_FINAL with `from_final`, and `banked_why_not` keeps why the
+    calls could not price it. A difference of zero or less is not taken: a solver banks
+    something."""
+    st = {}
+    for e in game.get("final_standings") or []:
+        p = standings_player(e["player"], game)
+        if p is not None:
+            st.setdefault(p, e)
+    for who, t in game["totals"].items():
+        e = st.get(who)
+        if (t["complete"] or t["prizes_unknown"] or len(t["missing_rounds"]) != 1
+                or e is None or e.get("cash") is None):
+            continue
+        r = next((r for r in rounds if r["label"] == t["missing_rounds"][0]), None)
+        if (r is None or r["type"] not in MONEY_TYPES or r["solver"] != who
+                or r["banked"] is not None):
+            continue
+        d = e["cash"] - t["cash"] - t["prizes"]
+        # A PRIZE WON IN THAT ROUND is in the final figure too: a known worth comes off the
+        # solved amount; an unknown one cannot, so the amount is cash AND worth together
+        # (`cash_includes_prize`) -- right for the total, not for a cash question
+        up = r.get("unpriced_prizes") or {"known": 0, "unknown": 0}
+        cash = d - up["known"]
+        if cash <= 0:
+            continue
+        mixed = bool(up["unknown"])
+        r["banked"] = {who: {"calls": None, "floor_lift": 0, "extras": 0, "cash": cash,
+                             "prizes": up["known"], "prizes_unknown": 0, "total": d,
+                             "cash_source": SOLVED_FROM_FINAL, "cash_includes_prize": mixed,
+                             "why_calls_not": r["banked_why_not"], "from_final": True}}
+        r["banked_why_not"] = None
+        t["cash"] += cash
+        t["prizes"] += up["known"]
+        t["total"] = t["cash"] + t["prizes"]
+        if mixed:
+            t["cash_includes_prize"] = True
+        t["missing_rounds"], t["complete"] = [], True
+        t["floor_from_standings"] = True
+
+
 def derive_prize_worths(game):
     """Fill a player's unknown prize worth from the recap's FINAL STANDINGS figure.
 
@@ -937,6 +987,10 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                 why = why or why2
                 if why:
                     r["banked_why_not"] = why
+                    # what the solver won there, so a value solved later can be split
+                    pz = [_solver_prizes(e, key) for e, _ in parts]
+                    r["unpriced_prizes"] = {"known": sum(x for x, _ in pz),
+                                            "unknown": sum(u for _, u in pz)}
                 else:
                     r["banked"] = {r["solver"]: got}
                     # A CATEGORY BONUS CAN GO TO A NON-SOLVER (RULES.md): when the solver
@@ -1105,6 +1159,7 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                 tt = game["totals"][who]
                 tt["missing_rounds"].append(r["label"] + " (a paid bonus with no value)")
                 tt["complete"] = False
+    solve_one_unpriced_round(game, rounds)
     derive_prize_worths(game)
     game["mdw"] = mdw_pickups(rounds)
     return game

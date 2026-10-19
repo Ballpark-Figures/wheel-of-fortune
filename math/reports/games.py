@@ -31,7 +31,7 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
-from games import load_games, RUN, STRUCT, MONEY_TYPES, standings_player  # noqa: E402
+from games import load_games, RUN, STRUCT, MONEY_TYPES, standings_player, SOLVED_FROM_FINAL  # noqa: E402
 import recap_parse as rp  # noqa: E402
 from validate_extraction import first_name, _num, house_floor  # noqa: E402
 
@@ -50,7 +50,12 @@ WEAK_FLOOR = "a sub-floor solve lifted to the house minimum"
 WEAK_BONUS = "an S10-S12 bonus settled at $500 or $1,000"
 WEAK_FINAL_LINE = "a round's cash or prize worth backed out of the LAST standings line"
 WEAK_OVERRIDE = "a rule-priced round overridden by the standings"
-WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE)
+WEAK_DERIVED = "a prize worth backed out of the FINAL line (derive_prize_worths)"
+WEAK_SOLVED = "a player's one unpriced round solved from the FINAL line"
+WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE, WEAK_DERIVED, WEAK_SOLVED)
+# CASH USABLE adds the games whose every CASH figure is accounted for but a prize worth is not
+CASH_VERIFIED = "CASH VERIFIED: every player's cash matches the recap; a prize's worth is unknown"
+CASH_COMPLETE = "CASH COMPLETE, NOT CHECKED: no final standings, every round priced, a prize worth unknown"
 # USABLE = these four game-level verdicts (the user's official figure, 2026-10-19)
 USABLE = ("VERIFIED: every player's total matches the recap",
           "VERIFIED, with a value backed out of a MID-GAME standings line",
@@ -203,14 +208,17 @@ def main(argv=None):
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
     # THE GAME-LEVEL VERDICT, over EVERY game: is each player's total confirmed by the recap?
     lines = round_lines({g["episode_id"] for g in games})
-    gv, weak = collections.Counter(), collections.Counter()
+    gv, weak, mixed = collections.Counter(), collections.Counter(), 0
     for g in games:
         st = g.get("final_standings")
         if not st:
             full = (not g.get("unassigned_money")
                     and all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values()))
+            cash_full = (not g.get("unassigned_money")
+                         and all(t["complete"] for t in g["totals"].values()))
             gv["COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
-               if full else "incomplete: no final standings, and a round or a prize worth is unknown"] += 1
+               if full else CASH_COMPLETE if cash_full
+               else "incomplete: no final standings, and a round is unpriced"] += 1
             continue
         verdicts, how = [], set()
         floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
@@ -224,7 +232,20 @@ def main(argv=None):
             if not t["complete"]:
                 verdicts.append("unpriced"); continue
             if t["prizes_unknown"]:
-                verdicts.append("worth"); continue
+                # ONE VALUE MISSING AND SOLVABLE COUNTS (the user's rule, restated 2026-10-19):
+                # a worth backed out of the final line is a weaker match, as a final-line value
+                # is elsewhere; a printed figure equal to our cash confirms the cash and leaves
+                # only the worth unknown, which a cash question can use
+                pr = e.get("cash")
+                if t.get("prizes_derived") is not None:
+                    verdicts.append("lifted")
+                    how.add(WEAK_DERIVED)
+                elif pr is not None and (pr == t["cash"] + t["prizes"]
+                                         or (pr in floors and t["cash"] + t["prizes"] < pr)):
+                    verdicts.append("cash")
+                else:
+                    verdicts.append("worth")
+                continue
             pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
             ok = (pr == cash + worth or (worth and pr == cash)
                   or (pr in floors and cash + worth < pr))
@@ -242,7 +263,8 @@ def main(argv=None):
                     (WEAK_FLOOR, any(b.get("floor_evidence") == "final standings" for b in bs)),
                     (WEAK_BONUS, any(b.get("bonus_evidence") == "final standings" for b in bs)),
                     (WEAK_FINAL_LINE, any(b.get("from_final") for b in rs)),
-                    (WEAK_OVERRIDE, any(b.get("cash_source") == OVERRIDE for b in bs))) if hit}
+                    (WEAK_OVERRIDE, any(b.get("cash_source") == OVERRIDE for b in bs)),
+                    (WEAK_SOLVED, any(b.get("cash_source") == SOLVED_FROM_FINAL for b in bs))) if hit}
             else:
                 verdicts.append("mid" if rs else "ok")
         if len(st) != 3 and not g["team_week"]:
@@ -260,7 +282,9 @@ def main(argv=None):
         elif "unpriced" in verdicts:
             gv["unverifiable: a round of some player's is unpriced"] += 1
         elif "worth" in verdicts:
-            gv["unverifiable: a prize has no worth (or only a derived one)"] += 1
+            gv["unverifiable: a prize has no worth"] += 1
+        elif "cash" in verdicts:
+            gv[CASH_VERIFIED] += 1
         elif "lifted" in verdicts:
             gv[WEAKER] += 1
             weak[" + ".join(w for w in WEAK_ORDER if w in how) or "none of the four (a bug)"] += 1
@@ -268,6 +292,12 @@ def main(argv=None):
             gv["VERIFIED, with a value backed out of a MID-GAME standings line"] += 1
         else:
             gv["VERIFIED: every player's total matches the recap"] += 1
+        # a round solved from the final line with a prize of unknown worth in it holds cash AND
+        # worth together: fine for the total, so not for a cash question
+        if (not g.get("unassigned_money")
+                and not {"wrong", "recap", "name", "roster", "unpriced", "worth"} & set(verdicts)
+                and any(t.get("cash_includes_prize") for t in g["totals"].values())):
+            mixed += 1
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))
     for k, v in gv.most_common():
         print("    %s  %s" % (pct(v, len(games)), k))
@@ -281,6 +311,14 @@ def main(argv=None):
     print("    %s  USABLE" % pct(usable, len(games)))
     for k in USABLE:
         print("      %s  %s" % (pct(gv[k], len(games)), k))
+    cu = usable + gv[CASH_VERIFIED] + gv[CASH_COMPLETE] - mixed
+    print("\n  CASH USABLE, over all %d broadcast games: every player's CASH is accounted for "
+          "(for questions that need no prize worth)" % len(games))
+    print("    %s  CASH USABLE" % pct(cu, len(games)))
+    for k in ("USABLE", CASH_VERIFIED, CASH_COMPLETE):
+        print("      %s  %s" % (pct(usable if k == "USABLE" else gv[k], len(games)), k))
+    print("     -%s  less: a round solved from the final line holds an unknown prize worth in its cash"
+          % pct(mixed, len(games)).lstrip())
     w = sum(wrong_by.values())
     print("  the WRONG ones (named players), by what the validator already says of their rounds:")
     for k, v in wrong_by.most_common():
