@@ -318,6 +318,11 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   - **TEAM WEEKS: everything a reader wrote as `player: <partner>, team: <team>` is the
     team's** (`_as_teams`: calls, Puzzler, bonus attempts, totals, prizes). Before, a solve or
     Puzzler written under the partner banked the team $0.
+  - **TWO PRINTED FACTS BEAT THE CALLS** (2026-10-19, `fill_from_round_standings`): when the
+    reader's transcribed solve figure differs from the call-priced cash and the standings line's
+    change for the round equals that figure, the round banks the line's amount
+    (`cash_source: round standings (corroborates the printed solve figure)`, calls' figure kept in
+    `cash_from_calls`). Not when the round has a prize. 43 rounds: 40 totals fixed, 0 broken.
   - **`RECAP CONTRADICTS ITSELF`** is its own verdict (54 games, 2026-10-19): two printed facts
     disagree, so it is not our error. Two shapes: (1) the line before agrees with us, the round
     is the player's ONLY money since that line (toss-ups aside), our money for it equals the

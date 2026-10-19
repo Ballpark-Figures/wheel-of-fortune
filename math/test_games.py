@@ -151,7 +151,7 @@ def test_census1():
     every = G.load_games()
     by = {g["episode_id"]: g for g in every if g["episode_id"] in
           (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112,
-           112837, 71405, 151999, 170353)}
+           112837, 71405, 151999, 170353, 49678)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -193,6 +193,9 @@ def test_census1():
           "ep151999 (team week): 'Grace & Tony' and 'Tony' each win a Triple Toss-Up puzzle: $4,000")
     check(tt(170353)["Chamberses"]["cash"] == 10000,
           "ep170353 (team week): Matt, Matt, Wally sweep for the Chamberses: $6,000 + $4,000 bonus")
+    d = next(r for r in by[49678]["rounds"] if r["label"] == "Round 4")["banked"]["Diane"]
+    check(d["cash"] == 1100 and d["cash_from_calls"] == 600,
+          "ep49678: calls price Round 4 at $600; the printed $1,100 and the standings agree")
 
 
 def main():

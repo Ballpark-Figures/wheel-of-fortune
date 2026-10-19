@@ -373,7 +373,8 @@ def banked(parts, season, team, prose, air_date=None):
     out = {"calls": calls, "floor_lift": lift, "extras": extras, "cash": cash,
            "prizes": prizes, "prizes_unknown": unknown,
            "total": None if unknown else cash + prizes, "cash_source": "calls",
-           "bonus_unpriced": bonus_unpriced}
+           "bonus_unpriced": bonus_unpriced,
+           "stated_solve": _stated_solve(main, solver_key) if len(parts) == 1 else None}
     # ONE PRIZE WITH NO WORTH, AND THE READER'S ROUND FIGURE ABOVE THE CASH: the recapper
     # folded the prize into the figure (`a $5,500 round` = $500 + a $5,000 shopping spree),
     # so the worth is the difference. 212 census1 rounds, 2026-10-15. The final standings
@@ -573,7 +574,14 @@ def fill_from_round_standings(rounds, round_standings, roster):
                        and not b["prizes_unknown"]
                        and any(c["player"] == r["solver"] and c["outcome"] == "hit"
                                and c["value_source"] not in ("stated", None) for c in r["calls"]))
-        if not (unpriced or worth_gap or rule_priced):
+        # TWO PRINTED FACTS AGAINST THE CALLS: the reader's transcribed solve figure differs from
+        # what the calls price to; if the standings line's change agrees with that figure, the
+        # recap has said the same amount twice and the calls are what is wrong (2026-10-19:
+        # ~70 wrong players, e.g. ep1149 Elaina, calls $7,400, "for $6,950", line +$6,950)
+        corroborate = (b is not None and b.get("cash_source") == "calls" and not b["prizes"]
+                       and not b["prizes_unknown"] and b.get("stated_solve") is not None
+                       and b["stated_solve"] not in (b["calls"] + b["floor_lift"], b["cash"]))
+        if not (unpriced or worth_gap or rule_priced or corroborate):
             continue
         # the line before: the previous money round's, or zero at the start; toss-ups between
         before, tu, k = None, collections.Counter(), i - 1
@@ -614,7 +622,11 @@ def fill_from_round_standings(rounds, round_standings, roster):
         if len(set(fits)) != 1:
             continue
         delta = fits[0]
-        if unpriced and delta >= 0:
+        if corroborate and delta >= 0 and b["stated_solve"] in (delta, delta - b["extras"]):
+            b.update(cash_from_calls=b["cash"], cash=delta, total=delta,
+                     cash_source="round standings (corroborates the printed solve figure)",
+                     from_final=i == last_line)
+        elif unpriced and delta >= 0:
             r["banked"] = {r["solver"]: {"calls": None, "floor_lift": 0, "extras": 0, "cash": delta,
                                          "prizes": 0, "prizes_unknown": 0, "total": delta,
                                          "cash_source": "round standings",
