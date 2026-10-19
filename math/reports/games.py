@@ -249,7 +249,7 @@ def main(argv=None):
         if "wrong" in verdicts:
             gv["WRONG: at least one player's total disagrees with the recap"] += 1
         elif "recap" in verdicts:
-            gv["RECAP CONTRADICTS ITSELF: our round = its round figure, its standings differ"] += 1
+            gv["RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"] += 1
         elif "name" in verdicts or "roster" in verdicts:
             gv["unverifiable: a standings name or the roster does not line up"] += 1
         elif "unpriced" in verdicts:
@@ -311,30 +311,58 @@ def self_contradiction(g, who, rawr, lines):
     our money for it equals the figure the recap printed for the solve, and the line after it
     does not agree -- two printed facts in one recap that cannot both be right."""
     from games import assign_contestants
-    cash = worth = 0
+    cash, total = collections.Counter(), collections.Counter()    # per player: cash, cash + worth
+    prev = prev_cash = prev_total = None     # the last line that agreed for `who`, and ours then
+    since = []                               # the rounds since that line
     for r in g["rounds"]:
+        for p, x in (r["banked"] or {}).items():
+            cash[p] += x["cash"] or 0
+            total[p] += (x["cash"] or 0) + (x["prizes"] or 0)
+        since.append(r)
         b = (r["banked"] or {}).get(who)
-        if b:
-            cash += b["cash"] or 0
-            worth += b["prizes"] or 0
         if r["type"] not in MONEY_TYPES or r.get("continued_by") is not None:
             continue
         st = lines.get(r["task_label"]) or []
         if not st:
             continue
         got = assign_contestants([e["player"] for e in st], g["players"])
-        e = next((e for e, m in zip(st, got) if m == who), None)
-        if e is None or e.get("cash") is None:
+        fig = {m: e["cash"] for e, m in zip(st, got) if m is not None and e.get("cash") is not None}
+        if who not in fig:
             return False
-        if e["cash"] in (cash, cash + worth):
+        if fig[who] in (cash[who], total[who]):
+            prev, prev_cash, prev_total, since = fig, cash.copy(), total.copy(), []
             continue
-        if r["solver"] != who or not b or b.get("cash_source") != "calls":
-            return False
-        er = rawr.get(r["label"]) or {}
-        key = first_name(who)
-        figs = [_num(x.get("amount")) for x in er.get("stated_totals") or []
-                if x.get("kind") == "solve" and first_name(str(x.get("player") or "")) == key]
-        return bool(figs) and figs[-1] in (b["calls"] + b["floor_lift"], b["cash"])
+        mine = [q for q in since if who in (q["banked"] or {})]
+        # 1. THEIR SOLVE, and our money for it IS the recap's printed figure for it -- and it
+        # is their ONLY money since the last line that agreed, so an earlier round with no
+        # line after it cannot hide here (2026-10-19: ep15993 Luke, Round 1 priced $2,000
+        # against a printed $9,500, surfacing at the next round's line). A toss-up between
+        # is allowed: its stake is printed in its heading.
+        if r["solver"] == who and b and [q for q in mine if q["type"] != "toss_up"] == [r]:
+            if b.get("cash_source") == "stated":
+                # the cash is the reader's transcription of the recap's figure (2026-10-19:
+                # ep37188 Colleen, $3,200 printed, her next line $2,000 more); not when a
+                # bonus was added on top, which the figure may or may not include
+                return not b["extras"]
+            if b.get("cash_source") != "calls":
+                return False
+            er = rawr.get(r["label"]) or {}
+            key = first_name(who)
+            figs = [_num(x.get("amount")) for x in er.get("stated_totals") or []
+                    if x.get("kind") == "solve" and first_name(str(x.get("player") or "")) == key]
+            return bool(figs) and figs[-1] in (b["calls"] + b["floor_lift"], b["cash"])
+        # 2. A TOSS-UP THE RECAP AWARDED THEM, AND ITS NEXT LINE LEAVES IT OUT (2026-10-19:
+        # ep997 "Marily solves JERRY SEINFELD, bringing her up to $10,450", then FINAL
+        # SCORES $7,450). Their only money since the last line is toss-ups, their figure did
+        # not move, and every other player's figure moved exactly as ours did -- so the
+        # recap did not give the stake to someone else; it dropped it.
+        if (prev is not None and mine and all(q["type"] == "toss_up" for q in mine)
+                and fig[who] == prev.get(who)):
+            others = [p for p in fig if p != who and p in prev]
+            return bool(others) and all(
+                fig[p] - prev[p] in (cash[p] - prev_cash[p], total[p] - prev_total[p])
+                for p in others)
+        return False
     return False
 
 

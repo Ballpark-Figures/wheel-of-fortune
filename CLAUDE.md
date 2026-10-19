@@ -318,9 +318,14 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   - **TEAM WEEKS: everything a reader wrote as `player: <partner>, team: <team>` is the
     team's** (`_as_teams`: calls, Puzzler, bonus attempts, totals, prizes). Before, a solve or
     Puzzler written under the partner banked the team $0.
-  - **`RECAP CONTRADICTS ITSELF`** is its own verdict (73 games): the standings line before a
-    round agrees with us, our money for the round equals the recap's own printed figure for it,
-    and the line after does not. Two printed facts disagree; it is not our error.
+  - **`RECAP CONTRADICTS ITSELF`** is its own verdict (54 games, 2026-10-19): two printed facts
+    disagree, so it is not our error. Two shapes: (1) the line before agrees with us, the round
+    is the player's ONLY money since that line (toss-ups aside), our money for it equals the
+    recap's printed figure (transcribed or matched), and the line after does not; (2) the recap
+    awards a toss-up, the player's next figure ignores it, and the other two figures moved as
+    ours did (the recapper dropped a $3K Toss-Up from FINAL SCORES ~20 times, S19-S36). The
+    only-money condition matters: without it, an error in an EARLIER round with no line after
+    it was blamed on the recap (30 players, e.g. ep15993 Luke).
   - **PRINTED STANDINGS MAY OVERRIDE RULE-PRICED ROUND MONEY** (the user's call, 2026-10-15),
     via `apply_overrides`, and only when: the solver has a hit the recap gave no figure for;
     the other two figures did not move across the round; and the player's total DISAGREES
