@@ -566,16 +566,20 @@ def is_board_grid(grid):
 # Parsed from the TAIL only. Two earlier attempts scanned the whole body and were
 # abandoned as unsound, because a play-by-play line is also `Name: ...` and a regex
 # cannot tell the `WC` in a holding from the `WC` in "(WC lost)".
+# 2026-10-19: a name may carry a HYPHEN (`Carol-Lyn` parsed as `Lyn`), and up to two
+# ALL-CAPS words may sit before the figure (`Parkers: DESERVING $2K GOOSEEGG`, `Cat: FINAL $1K
+# GOOSEEGG OF SEASON`), which dropped the entry and left the line one player short.
+_PRE = r"(?:[A-Z]{2,}\s+){0,2}"
 _STAND_RUN = re.compile(
-    r"((?:[A-Z][A-Za-z'&. ]{1,22}:\s*(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34}"
+    r"((?:[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34}"
     r"\s*(?:\||/)\s*){1,3}"
-    r"[A-Z][A-Za-z'&. ]{1,22}:\s*(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34})")
+    r"[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34})")
 _STAND_ENTRY = re.compile(
-    r"([A-Z][A-Za-z'&. ]{1,22}):\s*(\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)([^|/\n]{0,34})")
+    r"([A-Z][A-Za-z'&.\- ]{1,22}):\s*" + _PRE + r"(\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)([^|/\n]{0,34})")
 _HOLDING = re.compile(r"\b(WC|MDW|FS|DP)\b")
 # The first entry in a run can pick up the sentence that precedes it ("They solve it.
 # M&M: $2,050"), so a name is trimmed to the trailing run of name-ish words.
-_NAME_TAIL = re.compile(r"([A-Z][A-Za-z'&.]*(?:\s*&\s*[A-Z][A-Za-z'&.]*)*)\s*$")
+_NAME_TAIL = re.compile(r"([A-Z][A-Za-z'&.\-]*(?:\s*&\s*[A-Z][A-Za-z'&.\-]*)*)\s*$")
 _ZERO = ("NIL", "NADA", "ZIP", "NOTHING")
 
 
@@ -628,8 +632,11 @@ def parse_standings(body):
         if label:
             # "cash & Bali WC" names the prize Bali and a holding, not a prize "Bali WC".
             label = _HOLDING.sub("", label).strip() or None
+        # `Sam & Cheryl: $1K each`, `Men: $500 GOOSEEGG EACH`, `Both women: $2K apiece` name a
+        # GROUP with one figure apiece; flagged so a reader of the line can expand it
+        each = bool(re.search(r"\b(each|apiece)\b", note, re.I))
         out.append({"player": name.group(1).strip(), "cash": _money(m.group(2)),
-                    "holdings": holdings, "prize": label})
+                    "holdings": holdings, "prize": label, **({"each": True} if each else {})})
     return out
 
 

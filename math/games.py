@@ -489,6 +489,23 @@ def complete_standings(entries, roster, gt, others):
     A read entry is `source: line`. Nothing is filled when it would be ambiguous."""
     if not entries:
         return entries
+    # A GROUP WITH ONE FIGURE APIECE (`Sam & Cheryl: $1K each`, `Men: $500 GOOSEEGG EACH`;
+    # 2026-10-19): one entry per member when its name splits into roster members, otherwise
+    # the figure of every member the line does not name, as `Others: $1K each` is
+    expanded = []
+    for e in entries:
+        if not e.get("each"):
+            expanded.append(e)
+            continue
+        parts = [x.strip() for x in re.split(r"\s*(?:&|\band\b)\s*", e["player"]) if x.strip()]
+        who = [_match(x, roster) for x in parts]
+        if len(parts) > 1 and None not in who and len(set(who)) == len(who):
+            expanded += [dict(e, player=w, each=False) for w in who]
+        elif others is None:
+            others = e["cash"]
+    entries = expanded
+    if not entries:
+        return entries
     matched = assign_contestants([e["player"] for e in entries], roster)
     out = [dict(e, source="line", contestant=m) for e, m in zip(entries, matched)]
     if None in matched or len(set(matched)) != len(matched):

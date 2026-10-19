@@ -151,7 +151,7 @@ def test_census1():
     every = G.load_games()
     by = {g["episode_id"]: g for g in every if g["episode_id"] in
           (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112,
-           112837, 71405, 151999, 170353, 49678, 755, 489)}
+           112837, 71405, 151999, 170353, 49678, 755, 489, 68748, 76393)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -202,6 +202,11 @@ def test_census1():
     j = next(r for r in by[489]["rounds"] if r["label"] == "Jackpot Round")["banked"]["Amanda"]
     check(j["cash"] == 6700 and by[489]["totals"]["Amanda"]["cash"] == 24000,
           "ep489: Amanda's unlined Jackpot Round is bridged to the line after Casey's Mystery Round")
+    f = {e["contestant"]: e["cash"] for e in by[68748]["final_standings"]}
+    check(f == {"Parkers": 2000, "D & M": 17300, "Bechtolds": 5000},
+          "ep68748: 'Parkers: DESERVING $2K GOOSEEGG' reads, so 'Thompsons' is D & M by elimination")
+    f = {e["contestant"]: e["cash"] for e in by[76393]["final_standings"]}
+    check(f == {"Spenser": 23266, "Sam": 1000, "Cheryl": 1000}, "ep76393: 'Sam & Cheryl: $1K each'")
 
 
 def main():

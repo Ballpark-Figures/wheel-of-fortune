@@ -287,12 +287,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   reader never recorded (ep19728, a $30,833 Crossword/Mystery round), which is why it stays weaker.
 - **`CASH USABLE`** (2026-10-19, printed beside USABLE): USABLE plus the games where every player's
   CASH is accounted for and only a prize worth is unknown, less those whose solved round mixes in
-  an unknown worth. For questions that need no prize worth. 92.6% of 6,355 on 2026-10-19.
+  an unknown worth. For questions that need no prize worth. 93.0% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **83.9% of 6,355** (5,333 games), end of 2026-10-19. It means every
+  CHECKED + the weaker matches. **84.3% of 6,355** (5,359 games), end of 2026-10-19. It means every
   value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (68.1%) are checked end to end, so always quote usable WITH its parts.
+  rows (68.7%) are checked end to end, so always quote usable WITH its parts.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
