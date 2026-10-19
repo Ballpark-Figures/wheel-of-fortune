@@ -838,8 +838,14 @@ def solve_one_unpriced_round(game, rounds):
                 or e is None or e.get("cash") is None):
             continue
         r = next((r for r in rounds if r["label"] == t["missing_rounds"][0]), None)
-        if (r is None or r["type"] not in MONEY_TYPES or r["solver"] != who
-                or r["banked"] is not None):
+        if r is None or r["banked"] is not None:
+            continue
+        # a single toss-up whose stake is unreadable (`$K Toss-Up`, 2026-10-19) but whose one
+        # correct buzz is this player is solvable the same way
+        tu_winner = (r["type"] == "toss_up" and not r.get("puzzles") and
+                     [b.get("contestant") for b in r.get("buzzes") or []
+                      if b.get("outcome") == "correct_buzz"] == [who])
+        if not tu_winner and (r["type"] not in MONEY_TYPES or r["solver"] != who):
             continue
         d = e["cash"] - t["cash"] - t["prizes"]
         # A PRIZE WON IN THAT ROUND is in the final figure too: a known worth comes off the
