@@ -449,6 +449,7 @@ def mdw_pickups(rounds):
 
 _GT = re.compile(r"\b(?:GT|GRAND\s+TOTAL)\s*(?:\([^)]*\))?\s*:\s*(?:an?\s+[a-z -]+\s+)?(\$[\d.,]+K?)", re.I)
 _OTHERS = re.compile(r"\bOthers?\s*:\s*(\$[\d.,]+K?)\s*(?:each|a\s+(?:head|piece))", re.I)
+_OTHERS_PG = re.compile(r"\b(?:Others?|Everyone else|The rest)\b[^:\n]{0,20}:\s*(?:[A-Z]{2,}\s+){0,2}PARTING GIFTS")
 
 
 def _gt(body):
@@ -671,7 +672,7 @@ def fill_from_round_standings(rounds, round_standings, roster):
             b.update(cash_from_calls=b["cash"], cash=delta, total=delta,
                      cash_source="round standings (corroborates the printed solve figure)",
                      from_final=j == last_line)
-        elif unpriced and delta >= 0:
+        elif unpriced and delta > 0:          # a solver banks something (ep52620: a $0 back-out)
             r["banked"] = {r["solver"]: {"calls": None, "floor_lift": 0, "extras": 0, "cash": delta,
                                          "prizes": 0, "prizes_unknown": 0, "total": delta,
                                          "cash_source": "round standings",
@@ -1233,9 +1234,24 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         t["complete"] = not t["missing_rounds"]
     game["totals"] = dict(totals)
     game["totals_missing_rounds"] = unknown
+    # `PARTING GIFTS` is a $0 finish only BEFORE S20, when a $0 finisher got gifts instead of
+    # cash (the user pasted the history wiki's Season 20 changes, 2026-10-19); from S20 a $0
+    # finisher got $500, so the phrase would not mean $0 there
+    pre20 = season is not None and int(season) < 20
+    others = (struct or {}).get("final_others")
+    if others is None and pre20 and (struct or {}).get("final_others_pg"):
+        others = 0                        # "Others: PARTING GIFTS": every unnamed member, $0
+    fs = []
+    for e in (struct or {}).get("final_standings") or []:
+        if e.get("parting_gifts"):
+            if not pre20:
+                continue
+            if _match(e["player"], names.roster) is None and others is None:
+                others = 0                # "Ladies: PARTING GIFTS": a group, $0 each
+                continue
+        fs.append(e)
     game["final_standings"] = complete_standings(
-        (struct or {}).get("final_standings"), names.roster,
-        (struct or {}).get("final_gt"), (struct or {}).get("final_others"))
+        fs or None, names.roster, (struct or {}).get("final_gt"), others)
     # ...and a final figure the line did not give, or gave under a name we could not place
     fin = rr.get("final") or {}
     if fin:
@@ -1303,7 +1319,8 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
             structs[d["id"]] = {"rounds": [{"label": r.get("label"), "type": r.get("type")}
                                            for r in d.get("rounds") or []],
                                 "final_standings": last, "round_standings": per_round,
-                                "final_gt": _gt(body), "final_others": _others(body)}
+                                "final_gt": _gt(body), "final_others": _others(body),
+                                "final_others_pg": bool(_OTHERS_PG.search(body))}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
     global REREAD

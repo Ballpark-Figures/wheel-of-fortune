@@ -151,7 +151,7 @@ def test_census1():
     every = G.load_games()
     by = {g["episode_id"]: g for g in every if g["episode_id"] in
           (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112,
-           112837, 71405, 151999, 170353, 49678, 755, 489, 68748, 76393)}
+           112837, 71405, 151999, 170353, 49678, 755, 489, 68748, 76393, 111908, 86346)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -207,6 +207,11 @@ def test_census1():
           "ep68748: 'Parkers: DESERVING $2K GOOSEEGG' reads, so 'Thompsons' is D & M by elimination")
     f = {e["contestant"]: e["cash"] for e in by[76393]["final_standings"]}
     check(f == {"Spenser": 23266, "Sam": 1000, "Cheryl": 1000}, "ep76393: 'Sam & Cheryl: $1K each'")
+    f = {e["contestant"]: e["cash"] for e in by[111908]["final_standings"]}
+    check(f.get("Tom") == 0, "ep111908 (S17): 'Tom: PARTING GIFTS' is a $0 finish before S20")
+    f = {e["contestant"]: e["cash"] for e in by[86346]["final_standings"]}
+    check(f == {"Darrell": 20827, "Barry": 0, "Gail": 0},
+          "ep86346 (S15): 'Others: DOUBLE PARTING GIFTS' is $0 for both unnamed players")
 
 
 def main():

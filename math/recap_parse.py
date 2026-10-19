@@ -571,16 +571,19 @@ def is_board_grid(grid):
 # GOOSEEGG OF SEASON`), which dropped the entry and left the line one player short.
 _PRE = r"(?:[A-Z]{2,}\s+){0,2}"
 _STAND_RUN = re.compile(
-    r"((?:[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34}"
+    r"((?:[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING|PARTING GIFTS)[^|/\n]{0,34}"
     r"\s*(?:\||/)\s*){1,3}"
-    r"[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)[^|/\n]{0,34})")
+    r"[A-Z][A-Za-z'&.\- ]{1,22}:\s*" + _PRE + r"(?:\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING|PARTING GIFTS)[^|/\n]{0,34})")
 _STAND_ENTRY = re.compile(
-    r"([A-Z][A-Za-z'&.\- ]{1,22}):\s*" + _PRE + r"(\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING)([^|/\n]{0,34})")
+    r"([A-Z][A-Za-z'&.\- ]{1,22}):\s*" + _PRE + r"(\$[\d.,]+K?|NIL|NADA|ZIP|NOTHING|PARTING GIFTS)([^|/\n]{0,34})")
 _HOLDING = re.compile(r"\b(WC|MDW|FS|DP)\b")
 # The first entry in a run can pick up the sentence that precedes it ("They solve it.
 # M&M: $2,050"), so a name is trimmed to the trailing run of name-ish words.
 _NAME_TAIL = re.compile(r"([A-Z][A-Za-z'&.\-]*(?:\s*&\s*[A-Z][A-Za-z'&.\-]*)*)\s*$")
-_ZERO = ("NIL", "NADA", "ZIP", "NOTHING")
+# `PARTING GIFTS`: before S20 a contestant who finished with $0 got parting gifts and no cash
+# (history wiki, Season 20 changes: "Contestants who finish with $0 are now given $500 cash
+# instead of parting gifts"), so it reads as $0 -- flagged, and `games.py` takes it only pre-S20
+_ZERO = ("NIL", "NADA", "ZIP", "NOTHING", "PARTING GIFTS")
 
 
 def _money(raw):
@@ -635,8 +638,10 @@ def parse_standings(body):
         # `Sam & Cheryl: $1K each`, `Men: $500 GOOSEEGG EACH`, `Both women: $2K apiece` name a
         # GROUP with one figure apiece; flagged so a reader of the line can expand it
         each = bool(re.search(r"\b(each|apiece)\b", note, re.I))
+        pg = m.group(2).upper() == "PARTING GIFTS"
         out.append({"player": name.group(1).strip(), "cash": _money(m.group(2)),
-                    "holdings": holdings, "prize": label, **({"each": True} if each else {})})
+                    "holdings": holdings, "prize": label, **({"each": True} if each else {}),
+                    **({"parting_gifts": True} if pg else {})})
     return out
 
 

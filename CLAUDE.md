@@ -294,20 +294,26 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   treated as cash and worth together, `cash_includes_prize`). 108 episodes, 10 agents, ~1.9M
   tokens; 297 of 321 final figures and 33 of 63 round figures accepted. Usable 84.4 to 84.9%;
   wrong 247 to 261, because games that could not be checked now can, and some disagree.
-  - **OPEN, a rule question for the user: "PARTING GIFTS".** About 20 losers' final figures are
-    printed only as "PARTING GIFTS" (no number), and each banked $0 in our data. Readers left
-    them null, so those games stay unverifiable. Whether that wording means a confirmed $0 is
-    the user's call.
+  - **"PARTING GIFTS" IS A $0 FINISH BEFORE S20 -- SETTLED 2026-10-19.** The history wiki's
+    Season 20 changes (pasted by the user): "Contestants who finish with $0 are now given $500
+    cash instead of parting gifts, to alleviate the cost of travel." The corpus agrees exactly:
+    final lines say PARTING GIFTS 707 times in S10-S19 and never after; a printed consolation
+    figure ($X GOOSEEGG) appears 873 times from S20 and twice before. `parse_standings` reads it
+    as $0 (flagged `parting_gifts`); `games.py` takes it only pre-S20, including "Others: (DOUBLE)
+    PARTING GIFTS" and a group label ("Ladies: PARTING GIFTS") as $0 for every unnamed member.
+    Verified 63.7 to 67.9% of games: 234+ games whose final line could not be read now check.
+    The same page: from 2003-01-27 (S20) the house minimum and consolation for two-person teams
+    rose to $1,000.
   - ep10072: the true FINAL SCORES line sits in a tiebreaker round the summary does not read as
     the final, so the pre-tiebreak "Ladies: $24K each" line is taken instead.
 - **`CASH USABLE`** (2026-10-19, printed beside USABLE): USABLE plus the games where every player's
   CASH is accounted for and only a prize worth is unknown, less those whose solved round mixes in
-  an unknown worth. For questions that need no prize worth. 93.8% of 6,355 on 2026-10-19.
+  an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **84.9% of 6,355** (5,398 games), end of 2026-10-19. It means every
+  CHECKED + the weaker matches. **84.8% of 6,355** (5,391 games), end of 2026-10-19. It means every
   value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (69.1%) are checked end to end, so always quote usable WITH its parts.
+  rows (73.4%) are checked end to end, so always quote usable WITH its parts.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
