@@ -975,10 +975,17 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                     if k in names.by_key or k not in teammap:
                         return names.from_key(k, k)
                     return names(teammap[k])
-                r["banked"] = {_who(k): {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
-                                                      "prizes": 0, "prizes_unknown": 0, "total": v,
-                                                      "cash_source": "stake"}
-                               for k, v in won.items()}
+                # SUMMED per roster member: on a team week the reader can write one team's
+                # puzzles under different names ("Grace & Tony", then "Tony"), and a dict
+                # built one key at a time kept only the last -- 13 Triple Toss-Ups, S40-S43,
+                # each lost a $2,000 stake (2026-10-19, ep151999)
+                per_who = collections.Counter()
+                for k, v in won.items():
+                    per_who[_who(k)] += v
+                r["banked"] = {w: {"calls": v, "floor_lift": 0, "extras": 0, "cash": v,
+                                   "prizes": 0, "prizes_unknown": 0, "total": v,
+                                   "cash_source": "stake"}
+                               for w, v in per_who.items()}
                 # A multi-puzzle round has a solver only when one player took every puzzle.
                 swept = r["puzzles"] is None or all(
                     sum(b.get("outcome") == "correct_buzz" for b in pz["buzzes"]) == 1

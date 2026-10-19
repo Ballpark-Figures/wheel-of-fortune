@@ -151,7 +151,7 @@ def test_census1():
     every = G.load_games()
     by = {g["episode_id"]: g for g in every if g["episode_id"] in
           (696, 814, 125816, 131328, 138502, 135406, 159, 153272, 358, 81319, 28151, 79352, 110112,
-           112837, 71405)}
+           112837, 71405, 151999, 170353)}
     m = by[696]["mdw"]
     check(m[0]["end"] == "kept" and m[0]["first_spin"] and by[696]["winner"] == m[0]["holder"],
           "ep696: 'pick up that MDW right away', kept, and the Van Nests won")
@@ -188,6 +188,11 @@ def test_census1():
           "no game has a total for anyone outside its roster of three")
     check(by[71405]["unassigned_money"] and "christine" not in by[71405]["totals"],
           "ep71405: money under a name the roster cannot place is set aside, not a 4th player")
+    tt = lambda ep: next(r for r in by[ep]["rounds"] if "triple" in r["label"].lower())["banked"]
+    check(tt(151999)["G&T"]["cash"] == 4000,
+          "ep151999 (team week): 'Grace & Tony' and 'Tony' each win a Triple Toss-Up puzzle: $4,000")
+    check(tt(170353)["Chamberses"]["cash"] == 10000,
+          "ep170353 (team week): Matt, Matt, Wally sweep for the Chamberses: $6,000 + $4,000 bonus")
 
 
 def main():

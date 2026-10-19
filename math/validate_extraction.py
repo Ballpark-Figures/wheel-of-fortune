@@ -3449,7 +3449,10 @@ def multi_tossup_money(er, season):
     won = collections.Counter()
     solvers = []
     for pz in puzzles:
-        wins = [b.get("player") or b.get("team") for b in pz.get("buzzes") or []
+        # A TEAM WEEK prices by the TEAM when the reader gives one: its partners' names differ
+        # ("Matt", "Matt", "Wally" for the Chamberses), and keying by them both split one team's
+        # money and hid a sweep from the bonus below (2026-10-19, ep170353, ep148456)
+        wins = [b.get("team") or b.get("player") for b in pz.get("buzzes") or []
                 if b.get("outcome") == "correct_buzz" and (b.get("player") or b.get("team"))]
         if len(wins) > 1:
             return None

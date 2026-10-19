@@ -345,6 +345,10 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   happen"): a Puzzler the reader marks `was_solver` goes to the round's solver; any other money
   under a name the roster cannot place goes to `unassigned_money`, and the game reads as a roster
   that does not line up, never as WRONG. `test_games.py` asserts no total sits outside the three.
+  **A TEAM WEEK'S TOSS-UPS PRICE BY THE TEAM** (`multi_tossup_money`, 2026-10-19): readers write
+  one team's Triple Toss-Up puzzles under different partners, and keying by the partner made the
+  banked dict keep only the last (13 rounds, S40-S43, each lost $2,000) and hid two sweeps'
+  $4,000 bonus. Stakes per roster member are now SUMMED, never assigned key by key.
 - **The final standings are completed where the recap allows** (`complete_standings`, each entry
   labelled `source`): `others` for `Others: $1K each`, `gt` for the one entry the parser could
   not read, as the printed `GT:` minus the other two. 737 games had a short line; 72 still do.
