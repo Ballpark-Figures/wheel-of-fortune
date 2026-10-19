@@ -287,12 +287,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   reader never recorded (ep19728, a $30,833 Crossword/Mystery round), which is why it stays weaker.
 - **`CASH USABLE`** (2026-10-19, printed beside USABLE): USABLE plus the games where every player's
   CASH is accounted for and only a prize worth is unknown, less those whose solved round mixes in
-  an unknown worth. For questions that need no prize worth. 91.2% of 6,355 on 2026-10-19.
+  an unknown worth. For questions that need no prize worth. 92.6% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **82.8% of 6,355** (5,265 games), end of 2026-10-19. It means every
+  CHECKED + the weaker matches. **83.9% of 6,355** (5,333 games), end of 2026-10-19. It means every
   value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (65.9%) are checked end to end, so always quote usable WITH its parts.
+  rows (68.1%) are checked end to end, so always quote usable WITH its parts.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
@@ -330,6 +330,14 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   - **TEAM WEEKS: everything a reader wrote as `player: <partner>, team: <team>` is the
     team's** (`_as_teams`: calls, Puzzler, bonus attempts, totals, prizes). Before, a solve or
     Puzzler written under the partner banked the team $0.
+  - **A ROUND WITH NO LINE OF ITS OWN IS BRIDGED** (2026-10-19, `fill_from_round_standings`): the
+    stretch runs from the line before to the first line after, across other rounds whose money
+    is settled, subtracting their modelled money; every OTHER player's printed change must equal
+    what we modelled, and the solver may bank nothing else in the stretch but toss-ups. Wrong
+    games 314 to 246, no total that matched broke. An override never applies to a player whose
+    total is incomplete: the gap is the missing round (ep407). Do NOT suppress an override where
+    the printed solve figure equals the calls -- tried, broke 19 totals; the solve figure can
+    leave out what the line includes.
   - **TWO PRINTED FACTS BEAT THE CALLS** (2026-10-19, `fill_from_round_standings`): when the
     reader's transcribed solve figure differs from the call-priced cash and the standings line's
     change for the round equals that figure, the round banks the line's amount

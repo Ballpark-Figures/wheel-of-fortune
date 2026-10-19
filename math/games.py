@@ -562,8 +562,16 @@ def fill_from_round_standings(rounds, round_standings, roster):
                 lines[i] = {m: e for e, m in zip(st, assign_contestants([e["player"] for e in st], roster))
                             if m is not None and e.get("cash") is not None}
     last_line = max(lines) if lines else None
+    def known(q):
+        """Is this round's money settled (so a stretch can be bridged across it)?"""
+        if q["type"] == "toss_up":
+            return q["banked"] is not None
+        if q["type"] not in MONEY_TYPES or q.get("continued_by") is not None:
+            return True
+        return q["banked"] is not None or q["banked_why_not"] == "nobody solved" or not q["calls"]
+
     for i, r in enumerate(rounds):
-        if i not in lines or r["type"] not in MONEY_TYPES or not r["solver"]:
+        if r["type"] not in MONEY_TYPES or not r["solver"] or r.get("continued_by") is not None:
             continue
         b = (r["banked"] or {}).get(r["solver"])
         unpriced = r["banked"] is None and r["banked_why_not"] not in (None, "nobody solved")
@@ -583,38 +591,58 @@ def fill_from_round_standings(rounds, round_standings, roster):
                        and b["stated_solve"] not in (b["calls"] + b["floor_lift"], b["cash"]))
         if not (unpriced or worth_gap or rule_priced or corroborate):
             continue
-        # the line before: the previous money round's, or zero at the start; toss-ups between
-        before, tu, k = None, collections.Counter(), i - 1
-        while k >= 0:
-            q = rounds[k]
+        # THE STRETCH: from the line before this round to the first line at or after it. Other
+        # rounds inside it are BRIDGED when their money is settled -- toss-ups as before, and
+        # (2026-10-19) money rounds with no line of their own, whose modelled money is
+        # subtracted. The solver may bank nothing else in the stretch but toss-ups, so the
+        # change cannot belong to another round of theirs. ep489: Amanda's Jackpot Round has
+        # no line; the next one, after Casey's Mystery Round, shows her $100 above our calls.
+        tu, mr = collections.Counter(), collections.Counter()
+        def take(q):
             if q["type"] == "toss_up":
-                if q["banked"] is None:
-                    break
                 for who, x in q["banked"].items():
                     tu[who] += x["cash"]
-            elif q["type"] in MONEY_TYPES:
-                if q.get("continued_by") == i:
-                    pass                      # this Speed-Up's own wheel fragment
-                elif k in lines:
-                    before = lines[k]
-                    break
-                elif q["banked_why_not"] == "nobody solved" or not q["calls"]:
-                    pass
-                else:
-                    break                     # a money round with no line: cannot bridge
+                return True
+            if q["type"] in MONEY_TYPES and q["banked"] and q.get("continued_by") is None:
+                if r["solver"] in q["banked"]:
+                    return False                  # another round of the solver's own
+                for who, x in q["banked"].items():
+                    mr[who] += x["cash"] + (x["prizes"] or 0)
+            return True
+        before, k = None, i - 1
+        while k >= 0:
+            q = rounds[k]
+            if q.get("continued_by") == i:
+                pass                              # this Speed-Up's own wheel fragment
+            elif k in lines:
+                before = lines[k]
+                break
+            elif not known(q) or not take(q):
+                break
             k -= 1
         else:
             before = {}
         if before is None:
             continue
-        after = lines[i]
+        j = i
+        while j not in lines:
+            j += 1
+            if j >= len(rounds) or (j not in lines and (not known(rounds[j]) or not take(rounds[j]))):
+                j = None
+                break
+            if j in lines and not take(rounds[j]):
+                j = None
+                break
+        if j is None:
+            continue
+        after = lines[j]
         fits = []
         for with_tu in (True, False):
             moved = {}
             for m in roster:
                 if m in after and (m in before or not before):
                     moved[m] = (after[m]["cash"] - (before[m]["cash"] if before else 0)
-                                - (tu[m] if with_tu else 0))
+                                - (tu[m] if with_tu else 0) - mr[m])
             if r["solver"] not in moved:
                 continue
             if all(v == 0 for m, v in moved.items() if m != r["solver"]):
@@ -625,13 +653,13 @@ def fill_from_round_standings(rounds, round_standings, roster):
         if corroborate and delta >= 0 and b["stated_solve"] in (delta, delta - b["extras"]):
             b.update(cash_from_calls=b["cash"], cash=delta, total=delta,
                      cash_source="round standings (corroborates the printed solve figure)",
-                     from_final=i == last_line)
+                     from_final=j == last_line)
         elif unpriced and delta >= 0:
             r["banked"] = {r["solver"]: {"calls": None, "floor_lift": 0, "extras": 0, "cash": delta,
                                          "prizes": 0, "prizes_unknown": 0, "total": delta,
                                          "cash_source": "round standings",
                                          "why_calls_not": r["banked_why_not"],
-                                         "from_final": i == last_line}}
+                                         "from_final": j == last_line}}
             r["banked_why_not"] = None
         elif rule_priced and delta >= 0 and delta not in (b["cash"], b["cash"] + b["prizes"]):
             # PROPOSED, not applied: `apply_overrides` applies it only to a player whose total
@@ -641,7 +669,7 @@ def fill_from_round_standings(rounds, round_standings, roster):
             cands = [delta] if not b["prizes"] else [x for x in (delta - b["prizes"], delta) if x >= 0]
             if cands:
                 b["override_proposal"] = cands
-        elif worth_gap and after[r["solver"]].get("prize"):
+        elif worth_gap and after[r["solver"]].get("prize") and j == i:
             worth = delta - b["cash"] - b["prizes"]
             if worth > 0:
                 b["prizes"] += worth
@@ -649,7 +677,7 @@ def fill_from_round_standings(rounds, round_standings, roster):
                 b["total"] = b["cash"] + b["prizes"]
                 b["worth_source"] = "round standings"
                 b["worth_from_round_standings"] = worth
-                b["from_final"] = i == last_line
+                b["from_final"] = j == last_line
 
 
 def apply_overrides(game, rounds, season, team):
@@ -668,6 +696,8 @@ def apply_overrides(game, rounds, season, team):
                  if "override_proposal" in ((r["banked"] or {}).get(who) or {})]
         if not props:
             continue
+        if not t["complete"]:
+            continue                          # the gap is the missing round, not this one
         e = fin.get(who)
         has_final = e is not None and e.get("cash") is not None
         v = t["cash"] + t["prizes"]
