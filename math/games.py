@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 7
+VERSION = 8
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -272,18 +272,87 @@ def _round_cash(er, rnd, season):
     return money, None
 
 
+_HALF_CAR_ITEM = re.compile(r"(1/2|\bhalf\b|½).*\b(car|kia|chevy|chevrolet|ford|smart|mazda|hyundai|"
+                            r"nissan|fiesta|spark|sonic|soul|fiat|versa|plates?)\b"
+                            r"|\b(car|kia|plates?)\b.*(1/2|\bhalf\b|½)", re.I)
+_BOTH_HALVES = re.compile(r"\bboth\b|x ?2\b|\btwo\b|\bcomplet\w*|\bpair\b|2 halves|\bfull car\b", re.I)
+
+
+def mark_held_halves(seq):
+    """Mark each ½ CAR entry that is a HELD TOKEN rather than a won car (`held_half: True`).
+
+    THE RULE (fan sources, 2026-10-20; no official rulebook found): a car is won by SOLVING
+    while holding BOTH halves; a BANKRUPT loses what is held. Readers record a half kept to
+    the end of a round as `state: won`, so a lone half, or one later lost, read as a won
+    prize of unknown worth and left 600+ rounds' totals unknown.
+
+    `seq` is the game's [(task round, extracted round)] in order. Per player: halves held
+    from earlier rounds are cleared by a `bankrupted`/`forfeited` entry or a BANKRUPT call of
+    theirs this round; this round's `won` halves are then added (an entry naming both halves
+    counts two). At a round the player SOLVES holding two or more, the car is won: ONE entry
+    of that round stands as the prize (one with a worth recorded, else the last), the rest
+    stay tokens, and the count resets. A Speed-Up that continues a wheel fragment is one
+    puzzle with it, so the fragment's halves are judged at the Speed-Up's solve. An entry
+    the reader gave a WORTH is never marked: the reader said it was a prize.
+    Returns the number of cars whose completing round has no half entry to stand for it."""
+    held = collections.Counter()
+    unit = collections.defaultdict(list)       # this puzzle's won half entries, per player
+    orphans = 0
+    for i, (rnd, er) in enumerate(seq):
+        nxt = seq[i + 1] if i + 1 < len(seq) else None
+        continued = nxt is not None and V.torn_continuation(rnd, nxt[0])
+        ents = [pz for pz in er.get("prizes") or [] if isinstance(pz, dict)
+                and _HALF_CAR_ITEM.search(str(pz.get("item") or ""))]
+        bust = {V.first_name(str(c.get("player") or "")) for c in er.get("calls") or []
+                if str(c.get("outcome") or "").lower() == "bankrupt"}
+        bust |= {V.first_name(str(pz.get("player") or "")) for pz in ents
+                 if pz.get("state") in ("bankrupted", "forfeited")}
+        for who in bust:
+            held[who] = 0
+            unit[who] = [pz for pz in unit[who] if pz in ents]
+        for pz in ents:
+            if pz.get("state") != "won":
+                continue
+            who = V.first_name(str(pz.get("player") or ""))
+            held[who] += 2 if _BOTH_HALVES.search(str(pz.get("item") or "")) else 1
+            unit[who].append(pz)
+            if V._num(pz.get("figure")) is None:
+                pz["held_half"] = True
+        if continued:
+            continue
+        solver = V.solver_of(er)
+        if solver and held[solver] >= 2:
+            mine = unit[solver]
+            if mine:
+                car = next((pz for pz in mine if V._num(pz.get("figure")) is not None), mine[-1])
+                car.pop("held_half", None)
+            else:
+                orphans += 1
+            held[solver] = 0
+        unit = collections.defaultdict(list)
+    return orphans
+
+
+_TOKEN_ITEM = re.compile(r"^\s*(the\s+)?(wild\s*card|wc|million\s+dollar\s+wedge|mdw)(\s+card)?"
+                         r"\s*(\([^)]*\))?\s*$", re.I)
+
+
 def _solver_prizes(er, solver_key):
     """(worth of the prizes the solver won in this round, how many have no worth recorded).
 
     A gift tag is left out: its value is already in the cash (`wedge_cash` prices the
-    plate)."""
+    plate). So are the Wild Card and the Million Dollar Wedge: readers record a kept token
+    as `state: won`, but neither is a prize in the main game (the Wild Card is spent on a
+    letter or taken to the bonus round; the MDW's outcome is `mdw_pickups`'), so counting
+    either as a prize of unknown worth left 246 rounds' totals unknown (2026-10-20)."""
     total = unknown = 0
     for pz in er.get("prizes") or []:
         if not isinstance(pz, dict) or pz.get("state") != "won":
             continue
         if V.first_name(str(pz.get("player") or "")) != solver_key:
             continue
-        if V._GIFT_TAG_ITEM.search(str(pz.get("item") or "")):
+        if (pz.get("held_half") or V._GIFT_TAG_ITEM.search(str(pz.get("item") or ""))
+                or _TOKEN_ITEM.search(str(pz.get("item") or ""))):
             continue
         fig = V._num(pz.get("figure"))
         if fig is None:
@@ -944,8 +1013,10 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     rounds = []
     prev_rnd = prev_er = prev_round = None
     wheel_round = 0
-    for index, (rnd, er, carried) in enumerate(V.walk_rounds(task, res, structure=structure)):
-        er = _as_teams(er)
+    walked = [(rnd, _as_teams(er), carried)
+              for rnd, er, carried in V.walk_rounds(task, res, structure=structure)]
+    game["car_without_entry"] = mark_held_halves([(rnd, er) for rnd, er, _ in walked])
+    for index, (rnd, er, carried) in enumerate(walked):
         rtype = er.get("type")
         srow = status.get((path.name, er.get("label")))
         if rtype == "wheel":

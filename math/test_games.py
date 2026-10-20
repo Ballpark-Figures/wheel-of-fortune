@@ -117,6 +117,50 @@ def test_floor():
           "a prize with no worth leaves the cash known and the total unknown")
 
 
+def half(player, state="won", item="1/2 CAR", figure=None):
+    return {"player": player, "state": state, "item": item, "figure": figure}
+
+
+def car_round(label, prizes=(), calls=()):
+    return ({"label": label, "type": "wheel"},
+            {"label": label, "type": "wheel", "prizes": list(prizes), "calls": list(calls)})
+
+
+def test_half_car():
+    print("1/2 CAR tags")
+    solve = lambda p: {"player": p, "outcome": "solve"}
+    # One half kept through a round she solves: a held token, not a won prize.
+    g = [car_round("R1", [half("Ann")], [solve("Ann")])]
+    G.mark_held_halves(g)
+    check(G._solver_prizes(g[0][1], "ann") == (0, 0), "a lone half kept through a solve is not a prize")
+    # Halves in R1 and R3, solved R3: the car is won in R3, once; R1's half stays a token.
+    g = [car_round("R1", [half("Ann")], [solve("Ann")]),
+         car_round("R2", [], [solve("Bob")]),
+         car_round("R3", [half("Ann")], [solve("Ann")])]
+    G.mark_held_halves(g)
+    check(G._solver_prizes(g[0][1], "ann") == (0, 0) and G._solver_prizes(g[2][1], "ann") == (0, 1),
+          "the second half at a solve wins the car once, in that round")
+    # A BANKRUPT between the halves loses the first: no car.
+    g = [car_round("R1", [half("Ann")], [solve("Ann")]),
+         car_round("R2", [], [{"player": "Ann", "outcome": "bankrupt"}, solve("Bob")]),
+         car_round("R3", [half("Ann")], [solve("Ann")])]
+    G.mark_held_halves(g)
+    check(G._solver_prizes(g[2][1], "ann") == (0, 0), "a BANKRUPT between the halves loses the car")
+    # Both halves held but someone else solves: no car that round.
+    g = [car_round("R1", [half("Ann", item="1/2 CAR (both halves)")], [solve("Bob")])]
+    G.mark_held_halves(g)
+    check(G._solver_prizes(g[0][1], "bob") == (0, 0) and G._solver_prizes(g[0][1], "ann") == (0, 0),
+          "both halves held while another player solves is no car")
+    # An entry the reader priced is a prize whatever the rule says.
+    g = [car_round("R1", [half("Ann", figure=14000)], [solve("Ann")])]
+    G.mark_held_halves(g)
+    check(G._solver_prizes(g[0][1], "ann") == (14000, 0), "a half entry the reader gave a worth stays a prize")
+    # Tokens: the Wild Card and the Million Dollar Wedge are not prizes; a trip beside one is.
+    e = {"prizes": [half("Ann", item="Wild Card"), half("Ann", item="MDW (Million Dollar Wedge)"),
+                    half("Ann", item="Wild Card + a trip to Fiji")]}
+    check(G._solver_prizes(e, "ann") == (0, 1), "Wild Card and MDW are tokens; an item naming more is not")
+
+
 def test_staleness():
     print("staleness")
     with tempfile.TemporaryDirectory() as d:
@@ -217,6 +261,7 @@ def test_census1():
 def main():
     test_mdw()
     test_floor()
+    test_half_car()
     test_staleness()
     test_census1()
     print("\n%d checks passed" % len(OK))

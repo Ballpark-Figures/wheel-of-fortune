@@ -318,9 +318,21 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **84.8% of 6,355** (5,391 games), end of 2026-10-19. It means every
-  value in the game is accounted for, NOT that every value is checked: only the two VERIFIED
-  rows (73.4%) are checked end to end, so always quote usable WITH its parts.
+  CHECKED + the weaker matches. **93.5% of 6,355** (5,940 games) on 2026-10-20, was 84.8% (5,391):
+  VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 9.1%; WRONG 4.8% (302). It
+  means every value in the game is accounted for, NOT that every value is checked: only the two
+  VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
+  - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player
+    winning money -- PRIZES INCLUDED, they count as money -- has a value, recorded or backed
+    out of a total. No amount needs to be individually checked. A total that disagrees with
+    the final line stays out, because the disagreement is the evidence a win was missed.
+  - **TOKENS ARE NOT PRIZES** (2026-10-20, the 84.8 to 93.5 jump). Readers write a token KEPT
+    to the end of a round as `prizes: state: won`, and the summary counted each as a prize of
+    unknown worth: the Wild Card and the MDW (`_TOKEN_ITEM`, 241 entries), and above all a
+    LONE ½ CAR tag (`mark_held_halves`, ~600). A car is won only by SOLVING while holding BOTH
+    halves; a Bankrupt loses them (fan sources: gameshowforum, the licensed game; no official
+    rulebook found). Known-positive: of the 711 players it freed, 687 (96.6%) now match their
+    printed final figure exactly. An entry the reader priced is never dropped.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or
