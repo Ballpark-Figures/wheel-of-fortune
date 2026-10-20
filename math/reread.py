@@ -226,6 +226,139 @@ def export_wrong(run):
           % (len(tg), run / "tasks", sum(len(v) for v in tg.values())))
 
 
+ADJ_BRIEF = """# Adjudication re-read (reread3): which figure does the recap support?
+
+Two earlier readings of these Wheel of Fortune recaps (andynwof.wordpress.com) DISAGREE about what
+a contestant banked in some rounds. Each task file `tasks/<episode_id>.json` holds the recap's
+full text (`episode_text`), the contestants, and `disputes`: for each, the contestant, the round,
+reading A's figure and reading B's figure (null means that reading says they won NOTHING there).
+
+For EACH dispute, read the recap and say what it supports:
+
+- `verdict`: "A", "B", "neither" (the recap supports some third figure, which you give), or
+  "unclear" (the recap does not settle it).
+- `cash`: the figure the recap supports for what that contestant banked in that round (an
+  integer; 0 if they won nothing there), or null when `unclear`.
+- `quote`: the EXACT recap text that settles it, copied character for character, short.
+- `note`: why, briefly -- e.g. "the $1,000 is the house minimum the recap mentions", "the Speed-Up
+  win is printed under Round 4", "the trip is folded into the printed figure".
+
+Answer ONLY from the recap. Never compute a figure the recap does not state or make plain, and
+never use outside knowledge of the show. Reading A and reading B are both machine readings; neither
+is more likely to be right.
+
+## Output: `results/<episode_id>.json`
+
+    {"episode_id": 721,
+     "disputes": [{"contestant": "Jana", "round": "Mystery Round", "verdict": "B", "cash": 8200,
+                   "quote": "...", "note": "..."}, ...]}
+
+Use the contestant names and round labels EXACTLY as the task gives them.
+"""
+
+RUN3 = BASE / "data" / "local" / "extraction" / "reread3"
+
+
+def disputes(games, led):
+    """{episode_id: [(contestant, round, ours, theirs)]} -- every round where a WRONG player's
+    re-read ledger (reread2) and the summary disagree. `ours`/`theirs` is None for nothing
+    won there. Players the report already explains (recap contradictions) are not included."""
+    from reports import games as R
+    out = {}
+    for g in games:
+        if g["label"] != "broadcast" or not g.get("final_standings"):
+            continue
+        L = led.get(g["episode_id"]) or {}
+        floors = {V_house_floor(g["season"], t) for t in (False, g["team_week"])} - {None}
+        for e in g["final_standings"]:
+            who = e.get("contestant")
+            t = g["totals"].get(who)
+            c = L.get(who)
+            if not t or not c or not t.get("complete") or t.get("prizes_unknown") or e.get("cash") is None:
+                continue
+            s = t["cash"] + t["prizes"]
+            if e["cash"] == s or (t["prizes"] and e["cash"] == t["cash"]) or (e["cash"] in floors and s < e["cash"]):
+                continue
+            if R.ledger_contradiction(g, who, L):
+                continue
+            theirs = {}
+            for w in c["wins"]:
+                v = w.get("cash") if isinstance(w.get("cash"), int) else None
+                if w.get("prize") and isinstance(w.get("prize_worth"), int):
+                    v = (v or 0) + w["prize_worth"]
+                theirs[w["round"]] = (theirs.get(w["round"]) or 0) + (v or 0) if v is not None else theirs.get(w["round"])
+            ours = {}
+            for r in g["rounds"]:
+                b = (r["banked"] or {}).get(who)
+                if b and ((b["cash"] or 0) + (b["prizes"] or 0)):
+                    ours[r["label"]] = (b["cash"] or 0) + (b["prizes"] or 0)
+            for lab in sorted(set(ours) | set(theirs)):
+                if ours.get(lab) != theirs.get(lab):
+                    out.setdefault(g["episode_id"], []).append((who, lab, ours.get(lab), theirs.get(lab)))
+    return out
+
+
+def V_house_floor(season, team):
+    import validate_extraction as V
+    return V.house_floor(season, None, team=team)
+
+
+def export_adjudicate(run):
+    sys.path.insert(0, str(BASE))
+    import games as G
+    run = pathlib.Path(run)
+    (run / "tasks").mkdir(parents=True, exist_ok=True)
+    (run / "results").mkdir(parents=True, exist_ok=True)
+    (run / "BRIEF.md").write_text(ADJ_BRIEF)
+    gs = G.load_games()
+    by = {g["episode_id"]: g for g in gs}
+    dp = disputes(gs, load_ledger())
+    for ep, ds in sorted(dp.items()):
+        g = by[ep]
+        task = json.loads((CENSUS / "tasks" / ("task_%d.json" % ep)).read_text())
+        (run / "tasks" / ("%d.json" % ep)).write_text(json.dumps({
+            "episode_id": ep, "season": g["season"], "contestants": g["players"],
+            "disputes": [{"contestant": w, "round": lab, "reading_A": a, "reading_B": b}
+                         for w, lab, a, b in ds],
+            "episode_text": task["episode_text"]}, indent=1))
+    print("%d task files -> %s (%d disputed rounds)"
+          % (len(dp), run / "tasks", sum(len(v) for v in dp.values())))
+
+
+def load_adjudications(run=RUN3):
+    """{episode_id: {(contestant, round): entry}} from reread3, keeping a verdict only when its
+    quote is verbatim in the recap (and holds the figure, when it gives one). RAISES when the
+    run is missing, as `load` does."""
+    run = pathlib.Path(run)
+    if not (run / "results").is_dir():
+        raise FileNotFoundError(
+            "no re-read results at %s -- it is gitignored LLM output, so copy the run from "
+            "the machine that has it (it cannot be rebuilt without re-reading)" % (run / "results"))
+    out = {}
+    for p in sorted((run / "results").glob("*.json")):
+        try:
+            res = json.loads(p.read_text())
+            task = json.loads((run / "tasks" / p.name).read_text())
+        except (OSError, ValueError):
+            continue
+        text = norm(task["episode_text"])
+        asked = {(d["contestant"], d["round"]) for d in task["disputes"]}
+        got = {}
+        for d in res.get("disputes") or []:
+            k = (d.get("contestant"), d.get("round"))
+            q = d.get("quote")
+            cash = d.get("cash")
+            if k not in asked or d.get("verdict") not in ("A", "B", "neither", "unclear"):
+                continue
+            if d["verdict"] != "unclear" and not (q and norm(q) in text):
+                continue
+            if isinstance(cash, int) and cash > 0 and cash not in figures(q) and cash not in figures(k[1]):
+                d = dict(d, figure_not_in_quote=True)
+            got[k] = d
+        out[int(res.get("episode_id") or p.stem)] = got
+    return out
+
+
 def export(run):
     sys.path.insert(0, str(BASE))
     import games as G
@@ -360,11 +493,13 @@ def check_ledger(run):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong"))
+    ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong", "export-adjudicate"))
     ap.add_argument("--run", default=None)
     a = ap.parse_args(argv)
     if a.cmd in ("export", "check"):
         (export if a.cmd == "export" else check)(a.run or str(RUN))
+    elif a.cmd == "export-adjudicate":
+        export_adjudicate(a.run or str(RUN3))
     else:
         (export_wrong if a.cmd == "export-wrong" else check_ledger)(a.run or str(RUN2))
 

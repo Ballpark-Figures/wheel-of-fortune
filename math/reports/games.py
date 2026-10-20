@@ -32,7 +32,8 @@ import sys
 BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
-from games import load_games, RUN, STRUCT, MONEY_TYPES, standings_player, SOLVED_FROM_FINAL  # noqa: E402
+from games import (load_games, RUN, STRUCT, MONEY_TYPES, standings_player, SOLVED_FROM_FINAL,  # noqa: E402
+                   adjudicated_rounds)
 import recap_parse as rp  # noqa: E402
 from validate_extraction import first_name, _num, house_floor, _GIFT_TAG_ITEM  # noqa: E402
 
@@ -54,8 +55,9 @@ WEAK_OVERRIDE = "a rule-priced round overridden by the standings"
 WEAK_DERIVED = "a prize worth backed out of the FINAL line (derive_prize_worths)"
 WEAK_SOLVED = "a player's one unpriced round solved from the FINAL line"
 WEAK_LEDGER = "a player's rounds taken from the re-read ledger, which adds up to the FINAL line"
+WEAK_ADJ = "a disputed round settled by the adjudication re-read, which then adds up to the FINAL line"
 WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE, WEAK_DERIVED, WEAK_SOLVED,
-              WEAK_LEDGER)
+              WEAK_LEDGER, WEAK_ADJ)
 # CASH USABLE adds the games whose every CASH figure is accounted for but a prize worth is not
 CASH_VERIFIED = "CASH VERIFIED: every player's cash matches the recap; a prize's worth is unknown"
 CASH_COMPLETE = "CASH COMPLETE, NOT CHECKED: no final standings, every round priced, a prize worth unknown"
@@ -217,12 +219,17 @@ def main(argv=None):
     lines = round_lines({g["episode_id"] for g in games})
     import reread
     ledger = reread.load_ledger()
+    adjs = reread.load_adjudications()
     gv, weak, mixed = collections.Counter(), collections.Counter(), 0
     contra = backout_contradictions(games, raw)
+    bonus_gap = collections.Counter()       # USABLE games whose WON bonus has no value
     for g in games:
         v, how, mx = game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
-                                  ledger.get(g["episode_id"]), contra.get(g["episode_id"]))
+                                  ledger.get(g["episode_id"]), contra.get(g["episode_id"]),
+                                  adjs.get(g["episode_id"]))
         gv[v] += 1
+        if v in USABLE and bonus_unvalued(g):
+            bonus_gap[v] += 1
         if v == WEAKER:
             weak[" + ".join(w for w in WEAK_ORDER if w in how) or "none of the four (a bug)"] += 1
         mixed += mx
@@ -239,6 +246,17 @@ def main(argv=None):
     print("    %s  USABLE" % pct(usable, len(games)))
     for k in USABLE:
         print("      %s  %s" % (pct(gv[k], len(games)), k))
+    # THE BONUS ROUND IS NOT IN THE TOTALS (they are the main game, as the final line is), so
+    # USABLE never asked whether a WON bonus prize has a value. Printed beside it, not folded
+    # in: whether it should count is the user's call (asked 2026-10-20).
+    nb = sum(bonus_gap.values())
+    print("\n  USABLE AND THE BONUS ROUND VALUED, over all %d broadcast games: a won bonus prize "
+          "must have a value too" % len(games))
+    print("    %s  USABLE with the bonus valued" % pct(usable - nb, len(games)))
+    print("    %s  USABLE, but a WON bonus prize has no value recorded" % pct(nb, len(games)))
+    for k in USABLE:
+        if bonus_gap[k]:
+            print("        %s  in %s" % (pct(bonus_gap[k], gv[k]), k))
     cu = usable + gv[CASH_VERIFIED] + gv[CASH_COMPLETE] - mixed
     print("\n  CASH USABLE, over all %d broadcast games: every player's CASH is accounted for "
           "(for questions that need no prize worth)" % len(games))
@@ -266,6 +284,8 @@ def main(argv=None):
 
 RECAP_LEDGER = ("RECAP CONTRADICTS ITSELF, by the re-read: its wins agree with ours round by "
                 "round, its final line does not add them up")
+RECAP_ADJ = ("RECAP CONTRADICTS ITSELF, by adjudication: every disputed round settled from the "
+             "recap, and its final line still does not add them up")
 CONTRADICTED = ("CONTRADICTED: a value backed out of the FINAL line disagrees with the game's "
                 "own evidence")
 
@@ -328,7 +348,14 @@ def backout_contradictions(games, raw):
     return dict(out)
 
 
-def game_verdict(g, rawr, lines, led, contra=None):
+def bonus_unvalued(g):
+    """True when the game's bonus round was WON and the reader recorded no figure for the
+    prize (`prize_figure`): a win of money with no value."""
+    b = next((r for r in g["rounds"] if r["type"] == "bonus"), None)
+    return bool(b and b.get("prize_won") and _num(b.get("prize_figure")) is None)
+
+
+def game_verdict(g, rawr, lines, led, contra=None, adj=None):
     """(verdict, how, mixed) -- the GAME-LEVEL verdict of section 3 for one game, so every
     report that needs a game's tier asks the same question (`check.py usable-audit` does).
 
@@ -381,11 +408,18 @@ def game_verdict(g, rawr, lines, led, contra=None):
                 verdicts.append("recap")
             elif ledger_contradiction(g, who, led):
                 verdicts.append("recap_ledger")
+            elif adjudicated_rounds(g, who, adj, strict=True) is not None:
+                # every disputed round settled from the recap, the rest agreed by two reads,
+                # and the total still is not the final line: the recap disagrees with itself
+                verdicts.append("recap_adj")
             else:
                 verdicts.append("wrong")
         elif t.get("from_ledger"):
             verdicts.append("lifted")
             how.add(WEAK_LEDGER)
+        elif t.get("from_adjudication"):
+            verdicts.append("lifted")
+            how.add(WEAK_ADJ)
         elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
             verdicts.append("lifted")
             # WHAT the final line supplied, so the weaker row can be split by mechanism
@@ -414,6 +448,8 @@ def game_verdict(g, rawr, lines, led, contra=None):
         v = "RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"
     elif "recap_ledger" in verdicts:
         v = RECAP_LEDGER
+    elif "recap_adj" in verdicts:
+        v = RECAP_ADJ
     elif "name" in verdicts or "roster" in verdicts:
         v = "unverifiable: a standings name or the roster does not line up"
     elif "unpriced" in verdicts:

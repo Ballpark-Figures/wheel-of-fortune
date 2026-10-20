@@ -1064,15 +1064,16 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
         # the re-reads name contestants by their real labels, so they are aliased too for the
         # length of this build (else a re-read final looked missing and was added twice)
         eid = res.get("episode_id")
-        saved = (REREAD.get(eid), LEDGER.get(eid))
+        saved = (REREAD.get(eid), LEDGER.get(eid), ADJ.get(eid))
         try:
-            if saved[0] is not None:
-                REREAD[eid] = _rename(saved[0], to_alias)
-            if saved[1] is not None:
-                LEDGER[eid] = _rename(saved[1], to_alias)
+            for d, v in zip((REREAD, LEDGER), saved):
+                if v is not None:
+                    d[eid] = _rename(v, to_alias)
+            if saved[2] is not None:
+                ADJ[eid] = {(to_alias(w), lab): _rename(x, to_alias) for (w, lab), x in saved[2].items()}
             game = _build_game(ares, path, task, astruct, status, cats, team, structure)
         finally:
-            for d, v in zip((REREAD, LEDGER), saved):
+            for d, v in zip((REREAD, LEDGER, ADJ), saved):
                 if v is not None:
                     d[eid] = v
         game = _rename(game, lambda s: back.get(s, s))
@@ -1436,8 +1437,88 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     solve_one_unpriced_round(game, rounds)
     derive_prize_worths(game)
     apply_ledger(game, rounds, LEDGER.get(game["episode_id"]) or {})
+    apply_adjudication(game, rounds, ADJ.get(game["episode_id"]) or {})
     game["mdw"] = mdw_pickups(rounds)
     return game
+
+
+ADJ = {}                                      # filled by `build` from `reread.load_adjudications()`
+ADJ_SOURCE = "reread3: adjudicated against the recap"
+
+
+def adjudicated_rounds(game, who, adj, strict=False):
+    """{round label: figure} settling every round where this player's two readings disagreed,
+    or None when any dispute is UNCLEAR or was not answered. `A` keeps our figure.
+
+    `strict` also refuses a `neither` verdict. Readings A and B are both round TOTALS, prize
+    worths included; a reader's third figure is not reliably one -- readers wrote "$X cash &
+    trip" as the cash alone in some rounds and with the trip in others (r3_06's note). A
+    merge that must then equal the final line catches a wrong one; a verdict that the RECAP
+    contradicts itself rests on the figures being right, so it uses `strict`."""
+    mine = {lab: d for (w, lab), d in (adj or {}).items() if w == who}
+    if not mine or any(d["verdict"] == "unclear" or not isinstance(d.get("cash"), int)
+                       and d["verdict"] != "A" for d in mine.values()):
+        return None
+    # strict: ONLY verdicts for OUR figure. Even reading B can be cash alone where the ledger
+    # left a trip out (r3_01, ep721: "B, $8,200 cash" of a $19,835 round), so the only
+    # figures known to follow one convention are ours
+    if strict and any(d["verdict"] != "A" for d in mine.values()):
+        return None
+    out = {}
+    for lab, d in mine.items():
+        if d["verdict"] == "A":
+            r = next((r for r in game["rounds"] if r["label"] == lab), None)
+            b = ((r or {}).get("banked") or {}).get(who)
+            out[lab] = ((b["cash"] or 0) + (b["prizes"] or 0)) if b else 0
+        else:
+            out[lab] = d["cash"]
+    return out
+
+
+def apply_adjudication(game, rounds, adj):
+    """THE ADJUDICATION RE-READ (`reread.py export-adjudicate`, 2026-10-20): a reader shown
+    BOTH readings of each disputed round (ours and reread2's ledger) said which one the recap
+    supports, with a verbatim quote. For a player whose total disagrees with the final line
+    and whose every dispute is settled: if the settled figures make the total EQUAL the
+    printed final figure, those rounds take them (`cash_source: ADJ_SOURCE`,
+    `totals[p]["from_adjudication"]`), a WEAKER match, since the acceptance is agreement with
+    the final line. Otherwise nothing here changes; the report reads the same settlement as
+    the recap contradicting itself. NOT an independent read: the reader saw both figures."""
+    if not adj or not game.get("final_standings"):
+        return
+    floors = {V.house_floor(game["season"], None, team=t) for t in (False, game["team_week"])} - {None}
+    for e in game["final_standings"]:
+        who, pr = e.get("contestant"), e.get("cash")
+        t = game["totals"].get(who)
+        if pr is None or not t or not t["complete"] or t["prizes_unknown"] or t.get("from_ledger"):
+            continue
+        ours = t["cash"] + t["prizes"]
+        if pr == ours or (t["prizes"] and pr == t["cash"]) or (pr in floors and ours < pr):
+            continue
+        settled = adjudicated_rounds(game, who, adj)
+        if settled is None:
+            continue
+        cur = {}
+        for r in rounds:
+            b = (r["banked"] or {}).get(who)
+            if b:
+                cur[r["label"]] = (b["cash"] or 0) + (b["prizes"] or 0)
+        new_total = sum(v for lab, v in cur.items() if lab not in settled) + sum(settled.values())
+        if not (new_total == pr or (pr in floors and new_total < pr)) or new_total == ours:
+            continue
+        for r in rounds:
+            if r["label"] not in settled:
+                continue
+            old = (r["banked"] or {}).get(who) or {}
+            v = settled[r["label"]]
+            worth = min(old.get("prizes") or 0, v)
+            r["banked"] = dict(r["banked"] or {})
+            r["banked"][who] = dict(old, cash=v - worth, prizes=worth, prizes_unknown=0, total=v,
+                                    cash_source=ADJ_SOURCE, cash_before_adjudication=old.get("cash"))
+        cash = sum((b["cash"] or 0) for r in rounds for p, b in (r["banked"] or {}).items() if p == who)
+        worth = sum((b["prizes"] or 0) for r in rounds for p, b in (r["banked"] or {}).items() if p == who)
+        game["totals"][who] = dict(t, cash=cash, prizes=worth, total=cash + worth,
+                                   from_adjudication=True)
 
 
 LEDGER = {}                                   # filled by `build` from `reread.load_ledger()`
@@ -1566,10 +1647,11 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
                                 "final_others_pg": bool(_OTHERS_PG.search(body))}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
-    global REREAD, LEDGER
+    global REREAD, LEDGER, ADJ
     import reread
     REREAD = reread.load()
     LEDGER = reread.load_ledger()
+    ADJ = reread.load_adjudications()
     t0 = time.time()
     n = missing_status = 0
     tmp = out.with_suffix(".tmp")

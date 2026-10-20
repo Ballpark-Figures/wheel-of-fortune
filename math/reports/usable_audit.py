@@ -56,11 +56,13 @@ def main(argv=None):
     lines = round_lines({g["episode_id"] for g in games})
     import reread
     ledger = reread.load_ledger()
+    adjs = reread.load_adjudications()
     contra = backout_contradictions(games, raw)
     tier, contradicted = {}, []
     for g in games:
         v, how, _ = game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
-                                 ledger.get(g["episode_id"]), contra.get(g["episode_id"]))
+                                 ledger.get(g["episode_id"]), contra.get(g["episode_id"]),
+                                 adjs.get(g["episode_id"]))
         if v in USABLE:
             tier[g["episode_id"]] = (v, how)
         elif v == CONTRADICTED:

@@ -324,6 +324,23 @@ reader's `floor_topup` and never applied the floor the validator applies.)
       calls by the reader's EXACT name (`by_player.get(str(who))`), not `first_name`, so it
       never pooled them. I had told the user its "exact" on ep111840 was unreliable; that was
       an assumption, and wrong. The pooling was in the summary's money tally only.
+    - **THE ADJUDICATION RE-READ, `reread3`** (2026-10-20, the user approved ~2-3M; it cost
+      ~2.0M, 11 shards). `reread.py export-adjudicate`: for each WRONG player, every round where
+      our figure (A) and the reread2 ledger's (B) disagree; the reader, SHOWN BOTH, says which
+      the recap supports, with a verbatim quote -- NOT an independent read. 105 games, 160
+      disputes, all 160 kept: A 80, B 47, neither 26, unclear 7. `games.apply_adjudication`
+      takes the settled figures when they make the total EQUAL the final line (weaker tier,
+      `from_adjudication`); a player whose every dispute went to OUR figure and still misses
+      the final line is the recap contradicting itself ("by adjudication"). That label is
+      `strict`: readers wrote "$X cash & trip" as cash alone in some answers and as the round
+      total in others, and even reading B was cash-only where the ledger left a trip out, so
+      only OUR figures are known to follow one convention. WRONG 129 to 42; USABLE 95.4 to 96.3%.
+    - **`reread3` is gitignored and `games.py` RAISES without it**; copied 2026-10-20 to the
+      desktop and the older Mac.
+    - **THE BONUS ROUND**: the totals are the main game, so USABLE never asked whether a WON
+      bonus prize has a value. `check.py games` now prints USABLE WITH THE BONUS VALUED beside
+      the official figure: 176 won bonuses (7.0% of 2,497) have no figure, 166 of them in USABLE
+      games. Whether it counts is the user's call.
     - **CONTRADICTED IS NOT USABLE** (the user's call, 2026-10-20). A value BACKED OUT of the
       final line makes the total match by construction, so it absorbs any error elsewhere.
       `reports.games.backout_contradictions` tests each against evidence the final line did
@@ -375,9 +392,9 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **95.4% of 6,355** (6,060 games) on 2026-10-20, was 84.8% (5,391)
-  that morning: VERIFIED 75.7% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.2%; CONTRADICTED 0.1% (7); WRONG
-  2.0% (129), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read. It
+  CHECKED + the weaker matches. **96.3% of 6,355** (6,118 games) on 2026-10-20, was 84.8% (5,391)
+  that morning: VERIFIED 75.7% + mid-game 6.5% + complete-not-checked 2.9% + weaker 11.2%; CONTRADICTED 0.1% (7); WRONG
+  0.7% (42), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read + 0.4% (28) by adjudication. It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player
