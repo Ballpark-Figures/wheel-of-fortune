@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 8
+VERSION = 9
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -989,8 +989,87 @@ REREAD = {}                                   # filled by `build` from `reread.l
 REREAD_SOURCE = "reread: the recap's stated figure"
 
 
+_ALIAS = "Zzq"
+ALIAS_COLLISIONS = True     # False only to measure what the aliasing changes
+
+
+def collision_aliases(labels):
+    """{letters: alias} for the contestants whose first-name KEY collides with another's.
+
+    `V.first_name` is deliberately loose -- one word for a person, a team's two parts in
+    sorted order -- so `A & J` and `J & A`, `Jennifer A` and `Jennifer H`, `M & A boys` and
+    `M & A girls` are ONE key, and their money pooled under one of them (8 census1 games,
+    2026-10-20). Only where the final standings themselves list two such contestants does each
+    get an alias: `Zzq` + its letters in order, which `first_name` keeps distinct."""
+    by_key = collections.defaultdict(set)
+    for lab in labels:
+        letters = re.sub(r"[^a-z]", "", (lab or "").lower())
+        if letters:
+            by_key[V.first_name(lab)].add(letters)
+    out = {}
+    for group in by_key.values():
+        # a name that is the START of a longer one in its group (a bare "Jennifer" beside
+        # "Jennifer A") could be either: it is never aliased, so it stays ambiguous
+        full = {l for l in group if not any(o != l and o.startswith(l) for o in group)}
+        if len(full) > 1:
+            out.update({l: _ALIAS + l for l in full})
+    return out
+
+
+def _rename(obj, fn):
+    """`obj` with every string (and dict key) passed through `fn`."""
+    if isinstance(obj, dict):
+        return {fn(k) if isinstance(k, str) else k: _rename(v, fn) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_rename(v, fn) for v in obj]
+    return fn(obj) if isinstance(obj, str) else obj
+
+
 def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     res = json.loads(path.read_text(encoding="utf-8"))
+    # The names to test: the final line's (whose parser can drop or cut a label, so not
+    # alone) and every name the reader wrote.
+    # The names the READER wrote: the final line's labels are not used, because its parser
+    # cuts and drops labels (`Jennifer H` read as `H`), and a cut label split one team in two.
+    labels = list(_names_in(res)[0])
+    aliases = collision_aliases(labels) if ALIAS_COLLISIONS else {}
+    if aliases:
+        # a name spelled exactly as one of the colliding contestants is theirs; anything
+        # else (a bare "Jennifer") is left as written, since it is genuinely ambiguous
+        def to_alias(s):
+            return aliases.get(re.sub(r"[^a-z]", "", s.lower()), s) if len(s) < 40 else s
+        back = {}
+        for lab in labels:
+            a = aliases.get(re.sub(r"[^a-z]", "", (lab or "").lower()))
+            if a and a not in back:
+                back[a] = lab
+        ares = _rename(res, to_alias)
+        astruct = dict(struct or {}, final_standings=_rename((struct or {}).get("final_standings") or [], to_alias))
+        # KEPT ONLY IF IT STILL GIVES THREE CONTESTANTS: a reader who wrote ONE team both
+        # ways round (`C & M`, `M & C`) would otherwise become a fourth player
+        if len(_Roster(ares, astruct.get("final_standings")).roster) != 3:
+            return _build_game(res, path, task, struct, status, cats, team, structure)
+        # the re-reads name contestants by their real labels, so they are aliased too for the
+        # length of this build (else a re-read final looked missing and was added twice)
+        eid = res.get("episode_id")
+        saved = (REREAD.get(eid), LEDGER.get(eid))
+        try:
+            if saved[0] is not None:
+                REREAD[eid] = _rename(saved[0], to_alias)
+            if saved[1] is not None:
+                LEDGER[eid] = _rename(saved[1], to_alias)
+            game = _build_game(ares, path, task, astruct, status, cats, team, structure)
+        finally:
+            for d, v in zip((REREAD, LEDGER), saved):
+                if v is not None:
+                    d[eid] = v
+        game = _rename(game, lambda s: back.get(s, s))
+        game["roster_aliased"] = sorted(back.values())
+        return game
+    return _build_game(res, path, task, struct, status, cats, team, structure)
+
+
+def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     eid = res.get("episode_id")
     season = task.get("season")
     names = _Roster(res, (struct or {}).get("final_standings"))

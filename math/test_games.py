@@ -258,6 +258,22 @@ def test_census1():
           "ep86346 (S15): 'Others: DOUBLE PARTING GIFTS' is $0 for both unnamed players")
 
 
+def test_name_collisions():
+    print("two contestants on one first-name key")
+    a = G.collision_aliases(["A & J", "J & A", "D & J", "J&A"])
+    check(set(a) == {"aj", "ja"}, "A & J and J & A get aliases; J&A is J & A written closed up")
+    a = G.collision_aliases(["Jennifer A", "Jennifer H", "Jennifer", "Robert"])
+    check(set(a) == {"jennifera", "jenniferh"}, "a bare 'Jennifer' beside both is left ambiguous")
+    check(G.collision_aliases(["Sarah", "Tom", "Ann"]) == {}, "no collision, no aliases")
+    path = G.RUN / G.FILENAME
+    if path.exists():
+        g = next(x for x in G.load_games() if x["episode_id"] == 64575)
+        fin = {e["contestant"]: e["cash"] for e in g["final_standings"]}
+        tot = {p: t["cash"] + t["prizes"] for p, t in g["totals"].items()}
+        check(fin == tot and len(g["final_standings"]) == 3,
+              "ep64575: A & J and J & A bank apart and all three match the final line")
+
+
 def test_recap_drops_tossup():
     path = G.RUN / G.FILENAME
     if not path.exists():
@@ -287,6 +303,7 @@ def main():
     test_staleness()
     test_census1()
     test_recap_drops_tossup()
+    test_name_collisions()
     print("\n%d checks passed" % len(OK))
 
 
