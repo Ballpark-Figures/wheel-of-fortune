@@ -249,6 +249,23 @@ def main(argv=None):
     # THE BONUS ROUND IS NOT IN THE TOTALS (they are the main game, as the final line is), so
     # USABLE never asked whether a WON bonus prize has a value. Printed beside it, not folded
     # in: whether it should count is the user's call (asked 2026-10-20).
+    # THE BONUS ROUND ON ITS OWN (the user, 2026-10-20: regular play and the bonus round are
+    # judged apart): over every WON bonus round, does the prize have a value, and from where?
+    src = collections.Counter()
+    for g in games:
+        b = next((r for r in g["rounds"] if r["type"] == "bonus"), None)
+        if not b or not b.get("prize_won"):
+            continue
+        src["recorded by the census reader" if _num(b.get("prize_figure")) is not None else
+            "re-read: the recap prints the prize's worth" if b.get("prize_value_source") == "printed" else
+            "re-read: backed out of the winner's grand total (minus the main-game final)"
+            if b.get("prize_value_source") == "grand total" else "NO VALUE"] += 1
+    nw = sum(src.values())
+    print("\n  THE BONUS ROUND, judged on its own: over all %d WON bonus rounds, does the prize "
+          "have a value?" % nw)
+    print("    %s  BONUS VALUED" % pct(nw - src["NO VALUE"], nw))
+    for k, v in src.most_common():
+        print("      %s  %s" % (pct(v, nw), k))
     nb = sum(bonus_gap.values())
     print("\n  USABLE AND THE BONUS ROUND VALUED, over all %d broadcast games: a won bonus prize "
           "must have a value too" % len(games))
@@ -349,10 +366,12 @@ def backout_contradictions(games, raw):
 
 
 def bonus_unvalued(g):
-    """True when the game's bonus round was WON and the reader recorded no figure for the
-    prize (`prize_figure`): a win of money with no value."""
+    """True when the game's bonus round was WON and no value exists for the prize: neither
+    the census reader's `prize_figure` nor the bonus re-read's `prize_value` (printed, or
+    backed out of the winner's grand total)."""
     b = next((r for r in g["rounds"] if r["type"] == "bonus"), None)
-    return bool(b and b.get("prize_won") and _num(b.get("prize_figure")) is None)
+    return bool(b and b.get("prize_won") and _num(b.get("prize_figure")) is None
+                and b.get("prize_value") is None)
 
 
 def game_verdict(g, rawr, lines, led, contra=None, adj=None):

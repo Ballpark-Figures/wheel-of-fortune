@@ -359,6 +359,98 @@ def load_adjudications(run=RUN3):
     return out
 
 
+BONUS_BRIEF = """# Bonus-round re-read (reread4): what did the bonus winner win, and what was it worth?
+
+Each task file `tasks/<episode_id>.json` holds a Wheel of Fortune recap (`episode_text`, from
+andynwof.wordpress.com), the contestants, and `bonus_player`: who played the Bonus Round, which an
+earlier reading says they WON. Only the Bonus Round matters here.
+
+Answer ONLY from the recap. Never compute a value it does not state, never use outside knowledge
+of the show (what a prize "usually" is worth), and never guess.
+
+- `won`: true if the recap shows the bonus round won, false if it shows it lost.
+- `prize`: what they won in the bonus round, as the recap names it ("$40,000", "a Mercedes",
+  "the $1 million").
+- `value`: the prize's dollar value AS THE RECAP PRINTS IT (an integer). For a cash prize that is
+  the cash; for a car or trip, its printed worth. null if the recap never prints one.
+- `quote`: the EXACT recap text that gives the value (or, when `value` is null, that names the
+  prize), copied character for character, short, containing the figure when there is one.
+- `note`: anything that matters -- e.g. "the recap gives only the winner's grand total", "the
+  envelope amount is not shown", "a car with no price".
+
+A figure the recap gives only as the winner's NEW GRAND TOTAL is not the prize value; say so in
+`note` and give `value` only if the recap also states the prize itself.
+
+## Output: `results/<episode_id>.json`
+
+    {"episode_id": 721, "won": true, "prize": "$40,000", "value": 40000,
+     "quote": "...", "note": ""}
+"""
+
+RUN4 = BASE / "data" / "local" / "extraction" / "reread4"
+
+
+def export_bonus(run):
+    """A task per broadcast game whose bonus round was WON with no prize figure recorded."""
+    sys.path.insert(0, str(BASE))
+    import games as G
+    from reports import games as R
+    run = pathlib.Path(run)
+    (run / "tasks").mkdir(parents=True, exist_ok=True)
+    (run / "results").mkdir(parents=True, exist_ok=True)
+    (run / "BRIEF.md").write_text(BONUS_BRIEF)
+    n = 0
+    for g in G.load_games():
+        if g["label"] != "broadcast" or not R.bonus_unvalued(g):
+            continue
+        b = next(r for r in g["rounds"] if r["type"] == "bonus")
+        task = json.loads((CENSUS / "tasks" / ("task_%d.json" % g["episode_id"])).read_text())
+        (run / "tasks" / ("%d.json" % g["episode_id"])).write_text(json.dumps({
+            "episode_id": g["episode_id"], "season": g["season"], "contestants": g["players"],
+            "bonus_player": b.get("team") or b.get("player"),
+            "episode_text": task["episode_text"]}, indent=1))
+        n += 1
+    print("%d task files -> %s" % (n, run / "tasks"))
+
+
+def load_bonus(run=RUN4):
+    """{episode_id: entry} from reread4, keeping a value only when its quote is verbatim in
+    the recap and contains it. RAISES when the run is missing, as `load` does."""
+    run = pathlib.Path(run)
+    if not (run / "results").is_dir():
+        raise FileNotFoundError(
+            "no re-read results at %s -- it is gitignored LLM output, so copy the run from "
+            "the machine that has it (it cannot be rebuilt without re-reading)" % (run / "results"))
+    out = {}
+    for p in sorted((run / "results").glob("*.json")):
+        try:
+            res = json.loads(p.read_text())
+            task = json.loads((run / "tasks" / p.name).read_text())
+        except (OSError, ValueError):
+            continue
+        text = norm(task["episode_text"])
+        q = res.get("quote")
+        if not (q and norm(q) in text):
+            continue
+        v = res.get("value")
+        if isinstance(v, int) and v not in figures(q):
+            res = dict(res, value=None, value_dropped="the figure is not in the quote")
+        # THE WINNER'S NEW GRAND TOTAL, when the recap prints no prize value (nearly every
+        # case, 2026-10-20): the bonus value can be BACKED OUT of it (`games`), so keep it --
+        # but ONLY a figure inside the verified quote, the quote holding exactly one, and
+        # never a MULTI-DAY total ("2-day total"), which carries an earlier show's money
+        if res.get("value") is None and res.get("won"):
+            figs = figures(q)
+            multi = re.search(r"\b([2-9]|two|three|four|five)[- ]day\b",
+                              (q or "") + " " + str(res.get("note") or ""), re.I)
+            if len(figs) == 1 and not multi:
+                res = dict(res, grand_total=next(iter(figs)))
+            elif multi:
+                res = dict(res, grand_total_dropped="a multi-day total")
+        out[int(res.get("episode_id") or p.stem)] = res
+    return out
+
+
 def export(run):
     sys.path.insert(0, str(BASE))
     import games as G
@@ -493,13 +585,16 @@ def check_ledger(run):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong", "export-adjudicate"))
+    ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong", "export-adjudicate",
+                                    "export-bonus"))
     ap.add_argument("--run", default=None)
     a = ap.parse_args(argv)
     if a.cmd in ("export", "check"):
         (export if a.cmd == "export" else check)(a.run or str(RUN))
     elif a.cmd == "export-adjudicate":
         export_adjudicate(a.run or str(RUN3))
+    elif a.cmd == "export-bonus":
+        export_bonus(a.run or str(RUN4))
     else:
         (export_wrong if a.cmd == "export-wrong" else check_ledger)(a.run or str(RUN2))
 

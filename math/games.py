@@ -1438,8 +1438,43 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     derive_prize_worths(game)
     apply_ledger(game, rounds, LEDGER.get(game["episode_id"]) or {})
     apply_adjudication(game, rounds, ADJ.get(game["episode_id"]) or {})
+    apply_bonus_reread(game, rounds, BONUS.get(game["episode_id"]))
     game["mdw"] = mdw_pickups(rounds)
     return game
+
+
+BONUS = {}                                    # filled by `build` from `reread.load_bonus()`
+
+
+def apply_bonus_reread(game, rounds, entry):
+    """THE BONUS RE-READ (`reread.py export-bonus`, 2026-10-20): a WON bonus round with no
+    prize figure takes a value from the reader, labelled by how it was got
+    (`prize_value_source`), never into `prize_figure` itself:
+
+      - `printed`: the recap prints the prize's worth (a verbatim quote holding it);
+      - `grand total`: the recap prints only the winner's NEW GRAND TOTAL, so the value is
+        that total minus the recap's own printed MAIN-GAME final for them -- a value BACKED
+        OUT OF A TOTAL (the user's rule), and only when positive. A multi-day total never
+        reaches here (`load_bonus` drops it).
+    The bonus round stays out of the main-game totals: usability is judged on each apart
+    (the user, 2026-10-20)."""
+    if not entry:
+        return
+    b = next((r for r in rounds if r["type"] == "bonus"), None)
+    if b is None or not b.get("prize_won") or V._num(b.get("prize_figure")) is not None:
+        return
+    if isinstance(entry.get("value"), int):
+        b.update(prize_value=entry["value"], prize_value_source="printed",
+                 prize_value_quote=entry.get("quote"))
+        return
+    gt = entry.get("grand_total")
+    who = b.get("team") or b.get("player")
+    fin = next((e.get("cash") for e in game.get("final_standings") or []
+                if e.get("contestant") and V.first_name(e["contestant"]) == V.first_name(who or "")), None)
+    if isinstance(gt, int) and isinstance(fin, int) and gt > fin:
+        b.update(prize_value=gt - fin, prize_value_source="grand total",
+                 prize_value_grand_total=gt, prize_value_main_final=fin,
+                 prize_value_quote=entry.get("quote"))
 
 
 ADJ = {}                                      # filled by `build` from `reread.load_adjudications()`
@@ -1647,11 +1682,12 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
                                 "final_others_pg": bool(_OTHERS_PG.search(body))}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
-    global REREAD, LEDGER, ADJ
+    global REREAD, LEDGER, ADJ, BONUS
     import reread
     REREAD = reread.load()
     LEDGER = reread.load_ledger()
     ADJ = reread.load_adjudications()
+    BONUS = reread.load_bonus()
     t0 = time.time()
     n = missing_status = 0
     tmp = out.with_suffix(".tmp")

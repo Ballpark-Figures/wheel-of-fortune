@@ -337,10 +337,23 @@ reader's `floor_topup` and never applied the floor the validator applies.)
       only OUR figures are known to follow one convention. WRONG 129 to 42; USABLE 95.4 to 96.3%.
     - **`reread3` is gitignored and `games.py` RAISES without it**; copied 2026-10-20 to the
       desktop and the older Mac.
-    - **THE BONUS ROUND**: the totals are the main game, so USABLE never asked whether a WON
-      bonus prize has a value. `check.py games` now prints USABLE WITH THE BONUS VALUED beside
-      the official figure: 176 won bonuses (7.0% of 2,497) have no figure, 166 of them in USABLE
-      games. Whether it counts is the user's call.
+    - **THE BONUS ROUND IS JUDGED APART FROM REGULAR PLAY** (the user, 2026-10-20). USABLE is
+      the main game; `check.py games` prints THE BONUS ROUND, JUDGED ON ITS OWN over every WON
+      bonus round: **99.4% of 2,497 have a value** -- 2,321 from the census reader, and from
+      the bonus re-read `reread4` (176 games, ~2.3M tokens) 2 printed worths and 159 BACKED OUT
+      as the winner's printed NEW GRAND TOTAL minus their printed main-game final. Nearly no
+      recap prints a bonus prize's own worth. Known-positive: 144 of the 159 backed-out values
+      equal a bonus value recorded that season; the 15 that do not are cars, and repeat
+      exactly (a MINI Roadster $34,250 twice, a Mercedes $43,275 twice). A MULTI-DAY total
+      ("2-day total") is never backed out. `reread4` is gitignored; `games.py` RAISES without
+      it; copied to the desktop and the older Mac.
+    - **THE END-OF-GAME MINIMUM, measured** (players who banked nothing, by their printed
+      final): $0 S10-S19, $500 S20-S22, $1,000 S23 on; team weeks $2,000 from S23, and MIXED
+      in S20-S22 (16 teams at $500, 8 at $1,000). The match rule knows only the per-round
+      floor, so the S20-S22 $1,000 teams read WRONG. Unsettled: ask the user before using it.
+    - **WHAT THE LAST WRONG GAMES ARE**: mostly recap-side -- S14 charity weeks with a $5,000
+      minimum (ep86593, ep48399), a recap that starts mid-game (ep106106), 7 disputes the
+      recap itself does not settle, and cash-versus-trip conventions the adjudication mixed.
     - **CONTRADICTED IS NOT USABLE** (the user's call, 2026-10-20). A value BACKED OUT of the
       final line makes the total match by construction, so it absorbs any error elsewhere.
       `reports.games.backout_contradictions` tests each against evidence the final line did
