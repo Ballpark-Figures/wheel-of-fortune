@@ -306,6 +306,15 @@ reader's `floor_topup` and never applied the floor the validator applies.)
     stake), so it counts as a WEAKER match, never VERIFIED: 137 players, WRONG 299 to 205,
     USABLE 93.5 to 94.9%. It also found rounds the census reader skipped entirely (`type`
     None in the summary) -- how many exist corpus-wide is unmeasured.
+    - **`ledger_contradiction` (report)**: a WRONG player whose complete ledger agrees with OUR
+      money in EVERY round, while the sum is not the printed final, is the recap contradicting
+      itself -- two independent reads against a final line that does not add up. 37 games
+      (WRONG 191 to 152). Strict: of 7 players readers called self-contradictory, it labels 3;
+      the other 4 have a round where the two reads differ and stay WRONG.
+    - **The Triple Toss-Up sweep ($10,000 in all from S39) was ALREADY priced**
+      (`TRIPLE_SWEEP_BONUS`); readers who flagged it did not know the rule.
+    - **20 games' readers left `type` off every wheel round** (S12, S22), so nothing banked;
+      `walk_rounds` now fills it from the task. VERIFIED 74.9 to 75.2%.
     - **Readers' repeated findings, unadjudicated:** most remaining WRONG games are the recap
       contradicting itself (a standings line off by $50-$3,000; a toss-up the final line drops);
       figures printed as "$X cash & trip" that already include the trip; and in ep149277 and
@@ -337,9 +346,9 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **94.9% of 6,355** (6,032 games) on 2026-10-20, was 84.8% (5,391)
-  that morning: VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.6%; WRONG
-  3.2% (205), recap contradicts itself 0.9% (56). It
+  CHECKED + the weaker matches. **95.1% of 6,355** (6,046 games) on 2026-10-20, was 84.8% (5,391)
+  that morning: VERIFIED 75.2% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.5%; WRONG
+  2.4% (152), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read. It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player

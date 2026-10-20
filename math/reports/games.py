@@ -214,6 +214,8 @@ def main(argv=None):
     print("  %s  games where every compared player matches" % pct(g_all, g_some))
     # THE GAME-LEVEL VERDICT, over EVERY game: is each player's total confirmed by the recap?
     lines = round_lines({g["episode_id"] for g in games})
+    import reread
+    ledger = reread.load_ledger()
     gv, weak, mixed = collections.Counter(), collections.Counter(), 0
     for g in games:
         st = g.get("final_standings")
@@ -259,9 +261,12 @@ def main(argv=None):
             rs = [b for b in bs if str(b.get("cash_source") or "").startswith("round standings")
                   or b.get("worth_source") == "round standings"]
             if not ok:
-                verdicts.append("recap" if self_contradiction(g, who, raw[g["episode_id"]],
-                                                              lines.get(g["episode_id"], {}))
-                                else "wrong")
+                if self_contradiction(g, who, raw[g["episode_id"]], lines.get(g["episode_id"], {})):
+                    verdicts.append("recap")
+                elif ledger_contradiction(g, who, ledger.get(g["episode_id"])):
+                    verdicts.append("recap_ledger")
+                else:
+                    verdicts.append("wrong")
             elif t.get("from_ledger"):
                 verdicts.append("lifted")
                 how.add(WEAK_LEDGER)
@@ -286,6 +291,9 @@ def main(argv=None):
             gv["WRONG: at least one player's total disagrees with the recap"] += 1
         elif "recap" in verdicts:
             gv["RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"] += 1
+        elif "recap_ledger" in verdicts:
+            gv["RECAP CONTRADICTS ITSELF, by the re-read: its wins agree with ours round by round, "
+               "its final line does not add them up"] += 1
         elif "name" in verdicts or "roster" in verdicts:
             gv["unverifiable: a standings name or the roster does not line up"] += 1
         elif "unpriced" in verdicts:
@@ -355,6 +363,42 @@ def round_lines(ids):
                 out[d["id"]] = {x.get("label"): rp.parse_standings(x.get("body") or "")
                                 for x in d.get("rounds") or [] if x.get("type") in MONEY_TYPES}
     return out
+
+
+def ledger_contradiction(g, who, led):
+    """Is this player's disagreement with the final line the RECAP's own, by the re-read?
+    True only when the reader's ledger for them (reread2) is complete, it agrees with OUR
+    money in EVERY round -- the census read and the re-read independently found the same
+    wins at the same figures -- and that sum is not the printed final figure. Two reads
+    agreeing round by round against a final line that does not add up is the recap
+    disagreeing with itself (2026-10-20). A toss-up the reader gave no figure takes our
+    stake, as `games.apply_ledger` does; any round where the two reads differ is no verdict."""
+    c = (led or {}).get(who)
+    if not c or c["dropped"] or not c["wins"]:
+        return False
+    by_label = {r["label"]: r for r in g["rounds"]}
+    theirs = collections.Counter()
+    for w in c["wins"]:
+        r = by_label.get(w.get("round"))
+        if r is None:
+            return False
+        cash = w.get("cash")
+        if not isinstance(cash, int):
+            ours = (r.get("banked") or {}).get(who) if r["type"] == "toss_up" else None
+            if ours is None or w.get("prize"):
+                return False
+            cash = ours["cash"]
+        if w.get("prize"):
+            if not isinstance(w.get("prize_worth"), int):
+                return False
+            cash += w["prize_worth"]
+        theirs[w["round"]] += cash
+    ours = collections.Counter()
+    for r in g["rounds"]:
+        b = (r.get("banked") or {}).get(who)
+        if b and (b["cash"] or b["prizes"]):
+            ours[r["label"]] += (b["cash"] or 0) + (b["prizes"] or 0)
+    return +theirs == +ours
 
 
 def self_contradiction(g, who, rawr, lines):
