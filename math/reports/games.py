@@ -218,103 +218,12 @@ def main(argv=None):
     ledger = reread.load_ledger()
     gv, weak, mixed = collections.Counter(), collections.Counter(), 0
     for g in games:
-        st = g.get("final_standings")
-        if not st:
-            full = (not g.get("unassigned_money")
-                    and all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values()))
-            cash_full = (not g.get("unassigned_money")
-                         and all(t["complete"] for t in g["totals"].values()))
-            gv["COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
-               if full else CASH_COMPLETE if cash_full
-               else "incomplete: no final standings, and a round is unpriced"] += 1
-            continue
-        verdicts, how = [], set()
-        floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
-        seen = set()
-        for e in st:
-            who = standings_player(e["player"], g)
-            if who is None:
-                verdicts.append("name"); continue
-            seen.add(who)
-            t = g["totals"].get(who) or {"cash": 0, "prizes": 0, "prizes_unknown": 0, "complete": True}
-            if not t["complete"]:
-                verdicts.append("unpriced"); continue
-            if t["prizes_unknown"]:
-                # ONE VALUE MISSING AND SOLVABLE COUNTS (the user's rule, restated 2026-10-19):
-                # a worth backed out of the final line is a weaker match, as a final-line value
-                # is elsewhere; a printed figure equal to our cash confirms the cash and leaves
-                # only the worth unknown, which a cash question can use
-                pr = e.get("cash")
-                if t.get("prizes_derived") is not None:
-                    verdicts.append("lifted")
-                    how.add(WEAK_DERIVED)
-                elif pr is not None and (pr == t["cash"] + t["prizes"]
-                                         or (pr in floors and t["cash"] + t["prizes"] < pr)):
-                    verdicts.append("cash")
-                else:
-                    verdicts.append("worth")
-                continue
-            pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
-            ok = (pr == cash + worth or (worth and pr == cash)
-                  or (pr in floors and cash + worth < pr))
-            bs = [x["banked"][who] for x in g["rounds"] if who in (x["banked"] or {})]
-            rs = [b for b in bs if str(b.get("cash_source") or "").startswith("round standings")
-                  or b.get("worth_source") == "round standings"]
-            if not ok:
-                if self_contradiction(g, who, raw[g["episode_id"]], lines.get(g["episode_id"], {})):
-                    verdicts.append("recap")
-                elif ledger_contradiction(g, who, ledger.get(g["episode_id"])):
-                    verdicts.append("recap_ledger")
-                else:
-                    verdicts.append("wrong")
-            elif t.get("from_ledger"):
-                verdicts.append("lifted")
-                how.add(WEAK_LEDGER)
-            elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
-                verdicts.append("lifted")
-                # WHAT the final line supplied, so the weaker row can be split by mechanism
-                how |= {k for k, hit in (
-                    (WEAK_FLOOR, any(b.get("floor_evidence") == "final standings" for b in bs)),
-                    (WEAK_BONUS, any(b.get("bonus_evidence") == "final standings" for b in bs)),
-                    (WEAK_FINAL_LINE, any(b.get("from_final") for b in rs)),
-                    (WEAK_OVERRIDE, any(b.get("cash_source") == OVERRIDE for b in bs)),
-                    (WEAK_SOLVED, any(b.get("cash_source") == SOLVED_FROM_FINAL for b in bs))) if hit}
-            else:
-                verdicts.append("mid" if rs else "ok")
-        if len(st) != 3 and not g["team_week"]:
-            verdicts.append("roster")
-        if g.get("unassigned_money"):
-            # money under a name the roster cannot place: a player looks short, but that is
-            # the roster's failure, not a wrong total (games.py, 2026-10-19)
-            gv["unverifiable: a standings name or the roster does not line up"] += 1
-        elif "wrong" in verdicts:
-            gv["WRONG: at least one player's total disagrees with the recap"] += 1
-        elif "recap" in verdicts:
-            gv["RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"] += 1
-        elif "recap_ledger" in verdicts:
-            gv["RECAP CONTRADICTS ITSELF, by the re-read: its wins agree with ours round by round, "
-               "its final line does not add them up"] += 1
-        elif "name" in verdicts or "roster" in verdicts:
-            gv["unverifiable: a standings name or the roster does not line up"] += 1
-        elif "unpriced" in verdicts:
-            gv["unverifiable: a round of some player's is unpriced"] += 1
-        elif "worth" in verdicts:
-            gv["unverifiable: a prize has no worth"] += 1
-        elif "cash" in verdicts:
-            gv[CASH_VERIFIED] += 1
-        elif "lifted" in verdicts:
-            gv[WEAKER] += 1
+        v, how, mx = game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
+                                  ledger.get(g["episode_id"]))
+        gv[v] += 1
+        if v == WEAKER:
             weak[" + ".join(w for w in WEAK_ORDER if w in how) or "none of the four (a bug)"] += 1
-        elif "mid" in verdicts:
-            gv["VERIFIED, with a value backed out of a MID-GAME standings line"] += 1
-        else:
-            gv["VERIFIED: every player's total matches the recap"] += 1
-        # a round solved from the final line with a prize of unknown worth in it holds cash AND
-        # worth together: fine for the total, so not for a cash question
-        if (not g.get("unassigned_money")
-                and not {"wrong", "recap", "name", "roster", "unpriced", "worth"} & set(verdicts)
-                and any(t.get("cash_includes_prize") for t in g["totals"].values())):
-            mixed += 1
+        mixed += mx
     print("\n  GAME-LEVEL, over all %d broadcast games: is EVERY player's total confirmed?" % len(games))
     for k, v in gv.most_common():
         print("    %s  %s" % (pct(v, len(games)), k))
@@ -351,6 +260,113 @@ def main(argv=None):
     winner_by_totals(games)
     prize_backout(games)
     money_by_round_type(games)
+
+
+RECAP_LEDGER = ("RECAP CONTRADICTS ITSELF, by the re-read: its wins agree with ours round by "
+                "round, its final line does not add them up")
+
+
+def game_verdict(g, rawr, lines, led):
+    """(verdict, how, mixed) -- the GAME-LEVEL verdict of section 3 for one game, so every
+    report that needs a game's tier asks the same question (`check.py usable-audit` does).
+
+    `rawr` is the game's {label: extracted round}, `lines` its round standings, `led` its
+    re-read ledger. `how` is what the final line supplied, for a WEAKER game; `mixed` says a
+    round solved from the final line holds an unknown worth in its cash."""
+    st = g.get("final_standings")
+    if not st:
+        full = (not g.get("unassigned_money")
+                and all(t["complete"] and not t["prizes_unknown"] for t in g["totals"].values()))
+        cash_full = (not g.get("unassigned_money")
+                     and all(t["complete"] for t in g["totals"].values()))
+        return ("COMPLETE, NOT CHECKED: no final standings, but every round and prize is priced"
+                if full else CASH_COMPLETE if cash_full
+                else "incomplete: no final standings, and a round is unpriced"), set(), False
+    verdicts, how = [], set()
+    floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+    for e in st:
+        who = standings_player(e["player"], g)
+        if who is None:
+            verdicts.append("name")
+            continue
+        t = g["totals"].get(who) or {"cash": 0, "prizes": 0, "prizes_unknown": 0, "complete": True}
+        if not t["complete"]:
+            verdicts.append("unpriced")
+            continue
+        if t["prizes_unknown"]:
+            # ONE VALUE MISSING AND SOLVABLE COUNTS (the user's rule, restated 2026-10-19):
+            # a worth backed out of the final line is a weaker match, as a final-line value
+            # is elsewhere; a printed figure equal to our cash confirms the cash and leaves
+            # only the worth unknown, which a cash question can use
+            pr = e.get("cash")
+            if t.get("prizes_derived") is not None:
+                verdicts.append("lifted")
+                how.add(WEAK_DERIVED)
+            elif pr is not None and (pr == t["cash"] + t["prizes"]
+                                     or (pr in floors and t["cash"] + t["prizes"] < pr)):
+                verdicts.append("cash")
+            else:
+                verdicts.append("worth")
+            continue
+        pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
+        ok = (pr == cash + worth or (worth and pr == cash)
+              or (pr in floors and cash + worth < pr))
+        bs = [x["banked"][who] for x in g["rounds"] if who in (x["banked"] or {})]
+        rs = [b for b in bs if str(b.get("cash_source") or "").startswith("round standings")
+              or b.get("worth_source") == "round standings"]
+        if not ok:
+            if self_contradiction(g, who, rawr, lines):
+                verdicts.append("recap")
+            elif ledger_contradiction(g, who, led):
+                verdicts.append("recap_ledger")
+            else:
+                verdicts.append("wrong")
+        elif t.get("from_ledger"):
+            verdicts.append("lifted")
+            how.add(WEAK_LEDGER)
+        elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
+            verdicts.append("lifted")
+            # WHAT the final line supplied, so the weaker row can be split by mechanism
+            how |= {k for k, hit in (
+                (WEAK_FLOOR, any(b.get("floor_evidence") == "final standings" for b in bs)),
+                (WEAK_BONUS, any(b.get("bonus_evidence") == "final standings" for b in bs)),
+                (WEAK_FINAL_LINE, any(b.get("from_final") for b in rs)),
+                (WEAK_OVERRIDE, any(b.get("cash_source") == OVERRIDE for b in bs)),
+                (WEAK_SOLVED, any(b.get("cash_source") == SOLVED_FROM_FINAL for b in bs))) if hit}
+        else:
+            verdicts.append("mid" if rs else "ok")
+    if len(st) != 3 and not g["team_week"]:
+        verdicts.append("roster")
+    # a round solved from the final line with a prize of unknown worth in it holds cash AND
+    # worth together: fine for the total, so not for a cash question
+    mixed = bool(not g.get("unassigned_money")
+                 and not {"wrong", "recap", "name", "roster", "unpriced", "worth"} & set(verdicts)
+                 and any(t.get("cash_includes_prize") for t in g["totals"].values()))
+    if g.get("unassigned_money"):
+        # money under a name the roster cannot place: a player looks short, but that is
+        # the roster's failure, not a wrong total (games.py, 2026-10-19)
+        v = "unverifiable: a standings name or the roster does not line up"
+    elif "wrong" in verdicts:
+        v = "WRONG: at least one player's total disagrees with the recap"
+    elif "recap" in verdicts:
+        v = "RECAP CONTRADICTS ITSELF: two of its printed figures cannot both be right"
+    elif "recap_ledger" in verdicts:
+        v = RECAP_LEDGER
+    elif "name" in verdicts or "roster" in verdicts:
+        v = "unverifiable: a standings name or the roster does not line up"
+    elif "unpriced" in verdicts:
+        v = "unverifiable: a round of some player's is unpriced"
+    elif "worth" in verdicts:
+        v = "unverifiable: a prize has no worth"
+    elif "cash" in verdicts:
+        v = CASH_VERIFIED
+    elif "lifted" in verdicts:
+        v = WEAKER
+    elif "mid" in verdicts:
+        v = "VERIFIED, with a value backed out of a MID-GAME standings line"
+    else:
+        v = "VERIFIED: every player's total matches the recap"
+    return v, how, mixed
 
 
 def round_lines(ids):

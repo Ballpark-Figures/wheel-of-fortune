@@ -134,6 +134,8 @@ REPORTS = {
         "HOW BAD IS IT: money and letters over EVERY money round, nothing excluded"),
     "games": ("games", "conflicts", [],
         "the game summary (games.py): banked money against printed solve figures and final standings"),
+    "usable-audit": ("usable_audit", "conflicts", [],
+        "could a USABLE game still be missing a win? gap checks by tier, and backed-out values tested"),
     "sufficiency": ("sufficiency", "coverage",
                     [["--run", str(d)] for d in RUN_DIRS],
                     "is the extraction enough to ANSWER the strategy question"),
