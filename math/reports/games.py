@@ -365,6 +365,30 @@ def backout_contradictions(games, raw):
     return dict(out)
 
 
+def game_verdicts(games=None):
+    """{episode_id: game-level verdict} for every BROADCAST game, by the same `game_verdict`
+    and inputs `check.py games` uses, so an analysis can hold itself to the official
+    standard instead of re-deriving it (CLAUDE.md: analyses read the summary, never walk it)."""
+    import reread
+    games = [g for g in (games if games is not None else load_games()) if g["label"] == "broadcast"]
+    raw = {g["episode_id"]: {x.get("label"): x for x in
+                             json.loads((RUN / "results" / g["file"]).read_text())["rounds"]}
+           for g in games}
+    lines = round_lines({g["episode_id"] for g in games})
+    ledger, adjs = reread.load_ledger(), reread.load_adjudications()
+    contra = backout_contradictions(games, raw)
+    return {g["episode_id"]: game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
+                                          ledger.get(g["episode_id"]), contra.get(g["episode_id"]),
+                                          adjs.get(g["episode_id"]))[0]
+            for g in games}
+
+
+def usable_ids(games=None):
+    """The episode ids of the USABLE games (every win in the main game accounted for) -- the
+    standard a MONEY analysis holds itself to (the user, 2026-10-20)."""
+    return {eid for eid, v in game_verdicts(games).items() if v in USABLE}
+
+
 def bonus_unvalued(g):
     """True when the game's bonus round was WON and no value exists for the prize: neither
     the census reader's `prize_figure` nor the bonus re-read's `prize_value` (printed, or
