@@ -357,15 +357,28 @@ def self_contradiction(g, who, rawr, lines):
     cash, total = collections.Counter(), collections.Counter()    # per player: cash, cash + worth
     prev = prev_cash = prev_total = None     # the last line that agreed for `who`, and ours then
     since = []                               # the rounds since that line
-    for r in g["rounds"]:
-        for p, x in (r["banked"] or {}).items():
-            cash[p] += x["cash"] or 0
-            total[p] += (x["cash"] or 0) + (x["prizes"] or 0)
-        since.append(r)
-        b = (r["banked"] or {}).get(who)
-        if r["type"] not in MONEY_TYPES or r.get("continued_by") is not None:
+    # Every round's line, then FINAL SCORES after the last round: a toss-up dropped from the
+    # final line alone used to go unseen, since the final line is not a round's line
+    # (2026-10-20: ep37182 "Ann Renay ... was up to $8,450", FINAL SCORES $5,450; ep924, whose
+    # own GRAND TOTAL includes the $3,000 its final line leaves out).
+    steps = [(r, lines.get(r["task_label"]) or []) for r in g["rounds"]]
+    final = [{"player": e.get("contestant") or e["player"], "cash": e.get("cash")}
+             for e in g.get("final_standings") or []]
+    steps.append((None, final))
+    last_money = next((q for q in reversed(g["rounds"]) if q["type"] in MONEY_TYPES), None)
+    r = None
+    for step, st in steps:
+        if step is not None:
+            r = step
+            for p, x in (r["banked"] or {}).items():
+                cash[p] += x["cash"] or 0
+                total[p] += (x["cash"] or 0) + (x["prizes"] or 0)
+            since.append(r)
+            if r["type"] not in MONEY_TYPES or r.get("continued_by") is not None:
+                continue
+        if r is None:
             continue
-        st = lines.get(r["task_label"]) or []
+        b = (r["banked"] or {}).get(who)
         if not st:
             continue
         got = assign_contestants([e["player"] for e in st], g["players"])
@@ -402,8 +415,13 @@ def self_contradiction(g, who, rawr, lines):
         if (prev is not None and mine and all(q["type"] == "toss_up" for q in mine)
                 and fig[who] == prev.get(who)):
             others = [p for p in fig if p != who and p in prev]
+            # on FINAL SCORES a player below the end-of-game house minimum is printed AT it
+            # (ep924: the Tanoues, $1K, finish "$2K"), which is not money moving to them
+            floors = ({house_floor(g["season"], None, team=t) for t in (False, g["team_week"])}
+                      - {None}) if step is None or step is last_money else set()
             return bool(others) and all(
                 fig[p] - prev[p] in (cash[p] - prev_cash[p], total[p] - prev_total[p])
+                or (fig[p] in floors and total[p] < fig[p])
                 for p in others)
         return False
     return False

@@ -319,7 +319,8 @@ reader's `floor_topup` and never applied the floor the validator applies.)
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
   CHECKED + the weaker matches. **93.5% of 6,355** (5,940 games) on 2026-10-20, was 84.8% (5,391):
-  VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 9.1%; WRONG 4.8% (302). It
+  VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 9.1%; WRONG 4.7% (299),
+  recap contradicts itself 0.8% (54). It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player
@@ -333,6 +334,16 @@ reader's `floor_topup` and never applied the floor the validator applies.)
     halves; a Bankrupt loses them (fan sources: gameshowforum, the licensed game; no official
     rulebook found). Known-positive: of the 711 players it freed, 687 (96.6%) now match their
     printed final figure exactly. An entry the reader priced is never dropped.
+  - **TOSS-UP MONEY IS SAFE FROM BANKRUPT -- measured, 2026-10-20** (no published rule found):
+    of 2,410 players who won a toss-up and BANKRUPTed in the very next round, 2,358 (97.8%)
+    match their final figure only with the toss-up kept, 6 only with it lost. So a final line
+    that drops a toss-up the same recap awarded is the RECAPPER's slip (it carries a
+    non-winner's earlier figure forward): `self_contradiction` now judges FINAL SCORES too,
+    which it never saw, since the final line is not a round's line (ep37182, ep924 -- whose
+    own GRAND TOTAL includes the $3,000 its final line leaves out -- and ep537). Only 3 games
+    moved; the rest of the "off by exactly one toss-up stake" players have other causes.
+    That label only means the gap EQUALS some stake in the game, so a $1,000 gap from any
+    cause qualifies: it is a hint, not a diagnosis.
   - The weaker row is split by what the FINAL line supplied: a sub-floor solve lifted to the
     house minimum (138 + 3 games), a rule-priced round overridden by the standings (55 + 2), a
     value backed out of the LAST standings line (33 + 1), an S10-S12 bonus settled at $500 or

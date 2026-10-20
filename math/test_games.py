@@ -258,12 +258,35 @@ def test_census1():
           "ep86346 (S15): 'Others: DOUBLE PARTING GIFTS' is $0 for both unnamed players")
 
 
+def test_recap_drops_tossup():
+    path = G.RUN / G.FILENAME
+    if not path.exists():
+        print("recap self-contradiction cases SKIPPED: %s not built here" % path)
+        return
+    print("recap drops a toss-up from its final line")
+    sys.path.insert(0, str(pathlib.Path(G.__file__).resolve().parent / "reports"))
+    from reports import games as R
+    cases = {997: "Marily", 37182: "Ann Renay", 924: "Stempniewskis", 537: "Mike"}
+    by = {g["episode_id"]: g for g in G.load_games() if g["episode_id"] in cases}
+    lines = R.round_lines(set(cases))
+
+    def judge(eid):
+        g = by[eid]
+        raw = {x.get("label"): x for x in json.loads((G.RUN / "results" / g["file"]).read_text())["rounds"]}
+        return R.self_contradiction(g, cases[eid], raw, lines.get(eid, {}))
+    check(judge(997), "ep997: 'bringing her up to $10,450', then FINAL SCORES $7,450 (a round's line)")
+    check(judge(37182), "ep37182: 'up to $8,450' after the $3K toss-up, FINAL SCORES $5,450")
+    check(judge(924), "ep924: the final line drops the $3K toss-up while the Tanoues are printed at the floor")
+    check(judge(537), "ep537: 'jump to $12,100', final $9,100 -- toss-up money is safe from Bankrupt")
+
+
 def main():
     test_mdw()
     test_floor()
     test_half_car()
     test_staleness()
     test_census1()
+    test_recap_drops_tossup()
     print("\n%d checks passed" % len(OK))
 
 
