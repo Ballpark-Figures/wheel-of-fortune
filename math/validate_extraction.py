@@ -780,6 +780,12 @@ def walk_rounds(task, result, structure=None):
             if order.index(er["label"]) == order.index(prev_label) + 1:
                 prev_task = by_label.get(prev_label)
         carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
+        # A READER WHO LEFT OUT `type` (20 census1 games, S12 and S22, 2026-10-20): every
+        # wheel round of theirs was then no kind of round at all, so nothing banked and
+        # their players came out short. The task names the type; only ever FILLS it.
+        if not er.get("type") and rnd.get("type"):
+            er["type"] = rnd["type"]
+            er["type_from_task"] = True
         # Only ever FILLS a missing value, so a task that carries `prose` is unchanged.
         if not (rnd.get("prose") or "").strip():
             _p = round_prose(task.get("episode_id"), rnd.get("label"), structure)
