@@ -37,7 +37,8 @@ BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 from games import load_games, RUN, MONEY_TYPES, SOLVED_FROM_FINAL, _TOKEN_ITEM, _HALF_CAR_ITEM  # noqa: E402
 import validate_extraction as V  # noqa: E402
-from reports.games import (game_verdict, round_lines, USABLE, WEAKER, pct)  # noqa: E402
+from reports.games import (game_verdict, round_lines, backout_contradictions, USABLE, WEAKER,
+                           CONTRADICTED, pct)  # noqa: E402
 
 EXAMPLES = 8
 
@@ -55,12 +56,15 @@ def main(argv=None):
     lines = round_lines({g["episode_id"] for g in games})
     import reread
     ledger = reread.load_ledger()
-    tier = {}
+    contra = backout_contradictions(games, raw)
+    tier, contradicted = {}, []
     for g in games:
         v, how, _ = game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
-                                 ledger.get(g["episode_id"]))
+                                 ledger.get(g["episode_id"]), contra.get(g["episode_id"]))
         if v in USABLE:
             tier[g["episode_id"]] = (v, how)
+        elif v == CONTRADICTED:
+            contradicted.append(g)
     usable = [g for g in games if g["episode_id"] in tier]
     print("over the %d USABLE games of %d broadcast games, by tier:" % (len(usable), len(games)))
     by_tier = collections.Counter(tier[g["episode_id"]][0] for g in usable)
@@ -112,8 +116,14 @@ def main(argv=None):
             print("          ep%s %s" % (e[0], e[1:]))
 
     # ---- 2. backed-out values --------------------------------------------------------------
-    weak = [g for g in usable if tier[g["episode_id"]][0] == WEAKER]
-    print("\n2. BACKED-OUT VALUES in the %d WEAKER games" % len(weak))
+    # the WEAKER games AND the ones already set aside as CONTRADICTED, so the tests below
+    # still show what put them there
+    weak = [g for g in usable if tier[g["episode_id"]][0] == WEAKER] + contradicted
+    print("\n2. BACKED-OUT VALUES in the %d WEAKER games and the %d CONTRADICTED ones"
+          % (len(weak) - len(contradicted), len(contradicted)))
+    for g in contradicted:
+        for why in contra[g["episode_id"]]:
+            print("    CONTRADICTED ep%s: %s" % (g["episode_id"], why))
     # every printed worth of every prize, corpus-wide, by normalised item name
     printed = collections.defaultdict(set)
     for g in games:

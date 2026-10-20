@@ -25,6 +25,7 @@ validator status row, or nothing else is printed.
 """
 import collections
 import json
+import re
 import pathlib
 import sys
 
@@ -33,7 +34,7 @@ sys.path.insert(0, str(BASE))
 
 from games import load_games, RUN, STRUCT, MONEY_TYPES, standings_player, SOLVED_FROM_FINAL  # noqa: E402
 import recap_parse as rp  # noqa: E402
-from validate_extraction import first_name, _num, house_floor  # noqa: E402
+from validate_extraction import first_name, _num, house_floor, _GIFT_TAG_ITEM  # noqa: E402
 
 
 EXAMPLES = 6
@@ -217,9 +218,10 @@ def main(argv=None):
     import reread
     ledger = reread.load_ledger()
     gv, weak, mixed = collections.Counter(), collections.Counter(), 0
+    contra = backout_contradictions(games, raw)
     for g in games:
         v, how, mx = game_verdict(g, raw[g["episode_id"]], lines.get(g["episode_id"], {}),
-                                  ledger.get(g["episode_id"]))
+                                  ledger.get(g["episode_id"]), contra.get(g["episode_id"]))
         gv[v] += 1
         if v == WEAKER:
             weak[" + ".join(w for w in WEAK_ORDER if w in how) or "none of the four (a bug)"] += 1
@@ -264,9 +266,69 @@ def main(argv=None):
 
 RECAP_LEDGER = ("RECAP CONTRADICTS ITSELF, by the re-read: its wins agree with ours round by "
                 "round, its final line does not add them up")
+CONTRADICTED = ("CONTRADICTED: a value backed out of the FINAL line disagrees with the game's "
+                "own evidence")
 
 
-def game_verdict(g, rawr, lines, led):
+def _norm_item(s):
+    s = re.sub(r"\(.*?\)", " ", str(s or "").lower())
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def backout_contradictions(games, raw):
+    """{episode_id: [reason]} -- the games where a value BACKED OUT of the final line is
+    contradicted by evidence the final line did not produce (2026-10-20, the user's call:
+    such a game is not USABLE, as a WRONG game is not, since the backed-out value is then
+    absorbing an error elsewhere). Two tests, both in `check.py usable-audit` too:
+
+      - a round SOLVED FROM THE FINAL LINE whose figure is BELOW what its own calls already
+        price after the solver's last BANKRUPT -- a solve is never worth less than its letters;
+      - a prize worth DERIVED from the final line that differs from every worth printed for
+        the same prize (normalised name) in the SAME SEASON -- trip worths change between
+        seasons, so other seasons are no evidence. A same-name prize can be another package,
+        so this one is the weaker of the two."""
+    from games import SOLVED_FROM_FINAL, _TOKEN_ITEM, _HALF_CAR_ITEM
+    printed = collections.defaultdict(set)
+    for g in games:
+        for er in raw[g["episode_id"]].values():
+            for pz in er.get("prizes") or []:
+                if isinstance(pz, dict) and _num(pz.get("figure")) is not None:
+                    printed[(g["season"], _norm_item(pz.get("item")))].add(int(_num(pz.get("figure"))))
+    out = collections.defaultdict(list)
+    for g in games:
+        for r in g["rounds"]:
+            for who, b in (r["banked"] or {}).items():
+                if b.get("cash_source") != SOLVED_FROM_FINAL:
+                    continue
+                mine = [c for c in r["calls"] if c["player"] == who]
+                last = max((i for i, c in enumerate(mine) if c["outcome"] == "bankrupt"), default=-1)
+                priced = sum(c["value_applied"] for c in mine[last + 1:]
+                             if isinstance(c.get("value_applied"), int))
+                if b["cash"] < priced:
+                    out[g["episode_id"]].append(
+                        "%s %s: solved from the final line at $%d, its own calls price $%d"
+                        % (r["label"], who, b["cash"], priced))
+        for who, t in g["totals"].items():
+            if t.get("prizes_derived") is None:
+                continue
+            items = [pz for er in raw[g["episode_id"]].values() for pz in er.get("prizes") or []
+                     if isinstance(pz, dict) and pz.get("state") == "won"
+                     and first_name(str(pz.get("player") or "")) == first_name(who)
+                     and _num(pz.get("figure")) is None
+                     and not _GIFT_TAG_ITEM.search(str(pz.get("item") or ""))
+                     and not _TOKEN_ITEM.search(str(pz.get("item") or ""))
+                     and not _HALF_CAR_ITEM.search(str(pz.get("item") or ""))]
+            if len(items) != 1:
+                continue
+            seen = printed.get((g["season"], _norm_item(items[0].get("item")))) or set()
+            if seen and t["prizes_derived"] not in seen:
+                out[g["episode_id"]].append(
+                    "%s %r: worth derived as $%d, printed that season as %s"
+                    % (who, items[0].get("item"), t["prizes_derived"], sorted(seen)))
+    return dict(out)
+
+
+def game_verdict(g, rawr, lines, led, contra=None):
     """(verdict, how, mixed) -- the GAME-LEVEL verdict of section 3 for one game, so every
     report that needs a game's tier asks the same question (`check.py usable-audit` does).
 
@@ -361,7 +423,7 @@ def game_verdict(g, rawr, lines, led):
     elif "cash" in verdicts:
         v = CASH_VERIFIED
     elif "lifted" in verdicts:
-        v = WEAKER
+        v = CONTRADICTED if contra else WEAKER
     elif "mid" in verdicts:
         v = "VERIFIED, with a value backed out of a MID-GAME standings line"
     else:
