@@ -767,6 +767,26 @@ def fill_from_round_standings(rounds, round_standings, roster):
                 b["from_final"] = j == last_line
 
 
+TEAM_CONSOLATION_FROM = "2003-01-27"   # History Wiki, Season 20 timeline (pasted by the user)
+
+
+def final_floors(season, team, air_date=None):
+    """The figures a FINAL line may print for a player lifted to the minimum -- one place, so
+    every check that accepts "printed at the minimum" accepts the same figures.
+
+    The era's house floor, solo and (on a team week) team. PLUS, on a TEAM week from
+    2003-01-27 through S22, BOTH $500 and $1,000 (the user's ruling, 2026-10-20): the History
+    Wiki's Season 20 timeline says that week "the house minimum and consolation prize for
+    two-person teams are increased to $1,000", yet the recaps show the figure varying WEEK BY
+    WEEK after it -- $1,000 in some team weeks, $500 in others, every team of one week alike
+    (ep40914: "the $1K team minimum wasn't applied"). Nothing in S21 settles which applied when."""
+    floors = {V.house_floor(season, None, team=t) for t in (False, team)} - {None}
+    if (team and season is not None and int(season) <= 22
+            and (air_date or "") >= TEAM_CONSOLATION_FROM):
+        floors |= {500, 1000}
+    return floors
+
+
 def apply_overrides(game, rounds, season, team):
     """Apply a round-standings override (`fill_from_round_standings`'s `override_proposal`) to a
     player whose total DISAGREES with the final standings, or whose game prints none. The
@@ -777,7 +797,7 @@ def apply_overrides(game, rounds, season, team):
         p = standings_player(e["player"], game)
         if p is not None:
             fin.setdefault(p, e)
-    floors = {V.house_floor(season, None, team=t) for t in (False, team)} - {None}
+    floors = final_floors(season, team, game.get("air_date"))
     for who, t in game["totals"].items():
         props = [(r, r["banked"][who]) for r in rounds
                  if "override_proposal" in ((r["banked"] or {}).get(who) or {})]
@@ -1521,7 +1541,7 @@ def apply_adjudication(game, rounds, adj):
     the recap contradicting itself. NOT an independent read: the reader saw both figures."""
     if not adj or not game.get("final_standings"):
         return
-    floors = {V.house_floor(game["season"], None, team=t) for t in (False, game["team_week"])} - {None}
+    floors = final_floors(game["season"], game["team_week"], game.get("air_date"))
     for e in game["final_standings"]:
         who, pr = e.get("contestant"), e.get("cash")
         t = game["totals"].get(who)
@@ -1578,7 +1598,7 @@ def apply_ledger(game, rounds, led):
     VERIFIED. Players whose total already agrees are never touched."""
     if not led or not game.get("final_standings"):
         return
-    floors = {V.house_floor(game["season"], None, team=t) for t in (False, game["team_week"])} - {None}
+    floors = final_floors(game["season"], game["team_week"], game.get("air_date"))
     printed = {e.get("contestant"): e.get("cash") for e in game["final_standings"]}
     by_label = {r["label"]: r for r in rounds}
     for who, c in led.items():

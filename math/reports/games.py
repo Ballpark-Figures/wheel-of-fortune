@@ -33,7 +33,7 @@ BASE = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
 from games import (load_games, RUN, STRUCT, MONEY_TYPES, standings_player, SOLVED_FROM_FINAL,  # noqa: E402
-                   adjudicated_rounds)
+                   adjudicated_rounds, final_floors)
 import recap_parse as rp  # noqa: E402
 from validate_extraction import first_name, _num, house_floor, _GIFT_TAG_ITEM  # noqa: E402
 
@@ -154,7 +154,7 @@ def main(argv=None):
         names = {first_name(p) for p in g["players"]} | set(by_key)
         stakes = [b["cash"] for r in g["rounds"] if r["type"] == "toss_up" and r["banked"]
                   for b in r["banked"].values()]
-        floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+        floors = final_floors(g["season"], g["team_week"], g.get("air_date"))
         ok_all, compared = True, 0
         for e in st:
             who = standings_player(e["player"], g)
@@ -391,7 +391,7 @@ def game_verdict(g, rawr, lines, led, contra=None, adj=None):
                 if full else CASH_COMPLETE if cash_full
                 else "incomplete: no final standings, and a round is unpriced"), set(), False
     verdicts, how = [], set()
-    floors = {house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+    floors = final_floors(g["season"], g["team_week"], g.get("air_date"))
     for e in st:
         who = standings_player(e["player"], g)
         if who is None:
@@ -603,8 +603,8 @@ def self_contradiction(g, who, rawr, lines):
             others = [p for p in fig if p != who and p in prev]
             # on FINAL SCORES a player below the end-of-game house minimum is printed AT it
             # (ep924: the Tanoues, $1K, finish "$2K"), which is not money moving to them
-            floors = ({house_floor(g["season"], None, team=t) for t in (False, g["team_week"])}
-                      - {None}) if step is None or step is last_money else set()
+            floors = (final_floors(g["season"], g["team_week"], g.get("air_date"))
+                      if step is None or step is last_money else set())
             return bool(others) and all(
                 fig[p] - prev[p] in (cash[p] - prev_cash[p], total[p] - prev_total[p])
                 or (fig[p] in floors and total[p] < fig[p])

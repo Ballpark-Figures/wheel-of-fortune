@@ -180,7 +180,7 @@ def wrong_targets(games, skip_collisions=True):
         keys = [V.first_name(p) for p in g["players"]]
         if skip_collisions and len(set(keys)) < len(keys):
             continue
-        floors = {V.house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+        floors = G_final_floors(g)
         raw = None
         wrong = []
         for e in g["final_standings"]:
@@ -269,7 +269,7 @@ def disputes(games, led):
         if g["label"] != "broadcast" or not g.get("final_standings"):
             continue
         L = led.get(g["episode_id"]) or {}
-        floors = {V_house_floor(g["season"], t) for t in (False, g["team_week"])} - {None}
+        floors = G_final_floors(g)
         for e in g["final_standings"]:
             who = e.get("contestant")
             t = g["totals"].get(who)
@@ -296,6 +296,11 @@ def disputes(games, led):
                 if ours.get(lab) != theirs.get(lab):
                     out.setdefault(g["episode_id"], []).append((who, lab, ours.get(lab), theirs.get(lab)))
     return out
+
+
+def G_final_floors(g):
+    import games as G
+    return G.final_floors(g["season"], g["team_week"], g.get("air_date"))
 
 
 def V_house_floor(season, team):
