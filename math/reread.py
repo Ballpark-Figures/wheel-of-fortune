@@ -115,6 +115,117 @@ def targets(games):
     return out
 
 
+LEDGER_BRIEF = """# Targeted re-read (reread2): every win of every contestant
+
+You are answering SPECIFIC questions about Wheel of Fortune episodes, from the episode recaps
+on andynwof.wordpress.com. Each task file `tasks/<episode_id>.json` holds the recap's full
+text (`episode_text`), the three contestants (`contestants`, exactly as our data names them --
+a team week has three TEAMS), and the episode's rounds in order (`rounds`, our labels).
+
+Answer ONLY from the recap text. Never compute a value the recap does not state, never use
+outside knowledge of the show's rules, and never guess. Read the WHOLE recap: standings lines,
+the penalty box, `BANKRUPT TRASH` and `GRAND TOTAL` lines are all part of it.
+
+## The question: a LEDGER per contestant
+
+For EACH of the three contestants, list every round in which they WON money or a prize in the
+main game (not the Bonus Round), in round order:
+
+- `round`: the round's label EXACTLY as `rounds` gives it.
+- `cash`: the money they banked in that round, as the recap states or makes plain ("solve for
+  $3,450", "TURKEY JERKY" on a $3K Toss-Up, "bringing her up to $12,100" when the earlier figure
+  is also printed). An integer. null if the recap shows they won the round but gives no figure.
+- `prize` / `prize_worth`: a prize they won and KEPT in that round, and its worth if the recap
+  prints it (else null). A token is not a prize (Wild Card, Million Dollar Wedge, a single 1/2
+  CAR tag); a car won with both halves is.
+- `quote`: the EXACT text from the recap that shows the win, copied character for character,
+  short, and containing the figure when there is one.
+- `note`: anything that matters -- a Bankrupt that took it back later, the house minimum, a
+  figure the recap gives two different ways.
+
+Then their `final`: the final main-game figure the recap prints for them (`cash`, `quote`), as
+in reread1 -- a group figure ("Others: $1K each") counts.
+
+If the recap is ambiguous about who won something, say so in `note` rather than choosing.
+
+## Output
+
+Write `results/<episode_id>.json`:
+
+    {"episode_id": 537,
+     "ledger": [{"contestant": "Mike",
+                 "wins": [{"round": "$1K Tossup", "cash": 1000, "prize": null, "prize_worth": null,
+                           "quote": "Mike solves AIRPLANE HANGAR", "note": ""}, ...],
+                 "final": {"cash": 9100, "quote": "Mike: $9,100 cash & Vegas"}},
+                ...three contestants...]}
+
+Use the contestant names and round labels EXACTLY as the task file gives them. A quote that does
+not appear verbatim in `episode_text` is discarded, and so is a figure the quote does not contain.
+"""
+
+RUN2 = BASE / "data" / "local" / "extraction" / "reread2"
+
+
+def wrong_targets(games, skip_collisions=True):
+    """{episode_id: [players whose total disagrees with the final line]} -- the game-level WRONG
+    verdict of `check.py games`, minus games whose roster has two names on one key (their money
+    is merged by the key, so a re-read cannot be merged back; 2026-10-20)."""
+    from reports import games as R      # the REPORT; plain `games` is the summary module
+    import validate_extraction as V
+    lines = R.round_lines({g["episode_id"] for g in games})
+    out = {}
+    for g in games:
+        if g["label"] != "broadcast" or not g.get("final_standings") or g.get("unassigned_money"):
+            continue
+        keys = [V.first_name(p) for p in g["players"]]
+        if skip_collisions and len(set(keys)) < len(keys):
+            continue
+        floors = {V.house_floor(g["season"], None, team=t) for t in (False, g["team_week"])} - {None}
+        raw = None
+        wrong = []
+        for e in g["final_standings"]:
+            who = R.standings_player(e["player"], g)
+            if who is None:
+                continue
+            # a contestant who banked nothing has no totals entry: $0, as the report counts it
+            t = g["totals"].get(who) or {"cash": 0, "prizes": 0, "prizes_unknown": 0, "complete": True}
+            if not t["complete"] or t["prizes_unknown"]:
+                continue
+            pr, cash, worth = e.get("cash"), t["cash"], t["prizes"]
+            if pr == cash + worth or (worth and pr == cash) or (pr in floors and cash + worth < pr):
+                continue
+            if raw is None:
+                raw = {x.get("label"): x for x in
+                       json.loads((CENSUS / "results" / g["file"]).read_text())["rounds"]}
+            if not R.self_contradiction(g, who, raw, lines.get(g["episode_id"], {})):
+                wrong.append(who)
+        if wrong:
+            out[g["episode_id"]] = wrong
+    return out
+
+
+def export_wrong(run):
+    sys.path.insert(0, str(BASE))
+    import games as G
+    run = pathlib.Path(run)
+    (run / "tasks").mkdir(parents=True, exist_ok=True)
+    (run / "results").mkdir(parents=True, exist_ok=True)
+    (run / "BRIEF.md").write_text(LEDGER_BRIEF)
+    gs = G.load_games()
+    by = {g["episode_id"]: g for g in gs}
+    tg = wrong_targets(gs)
+    for ep in sorted(tg):
+        g = by[ep]
+        task = json.loads((CENSUS / "tasks" / ("task_%d.json" % ep)).read_text())
+        (run / "tasks" / ("%d.json" % ep)).write_text(json.dumps({
+            "episode_id": ep, "air_date": g["air_date"], "season": g["season"],
+            "contestants": g["players"], "team_week": g["team_week"],
+            "rounds": [r["label"] for r in g["rounds"] if r["type"] != "bonus"],
+            "episode_text": task["episode_text"]}, indent=1))
+    print("%d task files -> %s (%d players disagree with the final line)"
+          % (len(tg), run / "tasks", sum(len(v) for v in tg.values())))
+
+
 def export(run):
     sys.path.insert(0, str(BASE))
     import games as G
@@ -188,12 +299,74 @@ def check(run):
           % (sum(len(v["rounds"]) for v in got.values()), n_rnd))
 
 
+def load_ledger(run=RUN2):
+    """{episode_id: {contestant: {"wins": [entry], "final": entry or None, "dropped": n}}} from
+    reread2. A win is kept only when its quote is verbatim in the recap and, when it carries a
+    figure, the quote contains it; a final only on the same test. RAISES when the run is
+    missing, for the reason `load` does."""
+    run = pathlib.Path(run)
+    if not (run / "results").is_dir():
+        raise FileNotFoundError(
+            "no re-read results at %s -- it is gitignored LLM output, so copy the run from "
+            "the machine that has it (it cannot be rebuilt without re-reading)" % (run / "results"))
+    out = {}
+    for p in sorted((run / "results").glob("*.json")):
+        try:
+            res = json.loads(p.read_text())
+            task = json.loads((run / "tasks" / p.name).read_text())
+        except (OSError, ValueError):
+            continue
+        text = norm(task["episode_text"])
+        roster, labels = set(task["contestants"]), set(task["rounds"])
+
+        def quoted(e, fig):
+            q = e.get("quote")
+            return bool(q) and norm(q) in text and (fig is None or fig in figures(q))
+        led = {}
+        for c in res.get("ledger") or []:
+            who = c.get("contestant")
+            if who not in roster:
+                continue
+            wins, dropped = [], 0
+            for w in c.get("wins") or []:
+                fig = w.get("cash") if isinstance(w.get("cash"), int) else None
+                # a toss-up's stake is in its HEADING ("$3K Tossup"), not the sentence that
+                # says who solved it, so a figure the round label states is in the recap too
+                if fig is not None and fig in figures(w.get("round")):
+                    fig = None
+                if w.get("round") in labels and quoted(w, fig):
+                    wins.append(w)
+                else:
+                    dropped += 1
+            f = c.get("final") or {}
+            fin = f if isinstance(f.get("cash"), int) and quoted(f, f["cash"]) else None
+            led[who] = {"wins": wins, "final": fin, "dropped": dropped}
+        out[int(res.get("episode_id") or p.stem)] = led
+    return out
+
+
+def check_ledger(run):
+    run = pathlib.Path(run)
+    files = sorted((run / "results").glob("*.json"))
+    tasks = sorted((run / "tasks").glob("*.json"))
+    got = load_ledger(run)
+    wins = sum(len(c["wins"]) for g in got.values() for c in g.values())
+    dropped = sum(c["dropped"] for g in got.values() for c in g.values())
+    finals = sum(1 for g in got.values() for c in g.values() if c["final"])
+    print("results: %d of %d task files" % (len(files), len(tasks)))
+    print("wins kept: %d of %d written (quote verbatim and holds the figure)" % (wins, wins + dropped))
+    print("final figures kept: %d of %d contestants" % (finals, sum(len(g) for g in got.values())))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=("export", "check"))
-    ap.add_argument("--run", default=str(RUN))
+    ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong"))
+    ap.add_argument("--run", default=None)
     a = ap.parse_args(argv)
-    export(a.run) if a.cmd == "export" else check(a.run)
+    if a.cmd in ("export", "check"):
+        (export if a.cmd == "export" else check)(a.run or str(RUN))
+    else:
+        (export_wrong if a.cmd == "export-wrong" else check_ledger)(a.run or str(RUN2))
 
 
 if __name__ == "__main__":
