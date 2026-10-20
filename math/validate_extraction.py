@@ -3641,7 +3641,7 @@ def main():
                     rnd["known_answer"] = got
                     supplied[rnd.get("type") or "?"] += 1
 
-    pb, pb_pairs = {}, {}
+    pb, pb_pairs, pb_raw = {}, {}, {}
     stands, round_order = {}, {}
     # A WHOLE-EPISODE run's task rounds carry NO `prose`, and every prose-dependent rule
     # in G7 was therefore silently inert there -- the Jackpot pot, the house floor, the
@@ -3684,6 +3684,10 @@ def main():
             pb_pairs[d["id"]] = {(l.upper(), first_name(pl))
                                  for rec in d["penalty_box"].values()
                                  for l, pl in rec.get("duds", [])}
+            # the raw names too, so a game whose contestants collide on a first-name key can
+            # be re-keyed with the same aliases as the reader's result (`games.alias_plan`)
+            pb_raw[d["id"]] = [(l.upper(), pl) for rec in d["penalty_box"].values()
+                               for l, pl in rec.get("duds", [])]
         # The standings line is the game's STATE after each round. Parsed here, from
         # the structure, so the extraction agent never sees it -- an oracle it cannot
         # satisfy by agreeing with itself, exactly like the penalty box above.
@@ -3748,6 +3752,20 @@ def main():
         if not task:
             counts["unknown_episode"] += 1
             continue
+        # TWO CONTESTANTS ON ONE FIRST-NAME KEY (`A & J`/`J & A`): `first_name` would pool
+        # their money and their misses, so the game is re-keyed with the SAME aliases the
+        # summary uses (`games.alias_plan`) -- the reader's names, the penalty box's and the
+        # standings' alike, so every gate compares like with like (2026-10-20, 8 games)
+        import games as _games
+        _plan = _games.alias_plan(r)
+        if _plan:
+            _to = _plan[0]
+            r = _games._rename(r, _to)
+            if eid in pb_raw:
+                pb_pairs[eid] = {(l, first_name(_to(pl))) for l, pl in pb_raw[eid]}
+            if eid in stands:
+                stands[eid] = _games._rename(stands[eid], _to)
+            counts["roster_aliased"] += 1
         # DISTINCT episodes, not result FILES -- with --overlap two files describe one
         # episode, and this read 34 for a 30-episode trial.
         if eid not in counted_rounds:

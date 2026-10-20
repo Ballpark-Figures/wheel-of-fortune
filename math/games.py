@@ -1025,30 +1025,42 @@ def _rename(obj, fn):
     return fn(obj) if isinstance(obj, str) else obj
 
 
+def alias_plan(res, final_standings=None):
+    """(to_alias, back) for a game whose contestants collide on a first-name key, else None.
+
+    THE ONE DECISION, used by `build_game` AND the validator, so both alias the same games the
+    same way. The names tested are the ones the READER wrote: the final line's labels are not
+    used, because its parser cuts and drops labels (`Jennifer H` read as `H`), and a cut label
+    split one team in two. A name spelled exactly as one of the colliding contestants is
+    theirs; anything else (a bare "Jennifer") is left as written, since it is genuinely
+    ambiguous. KEPT ONLY IF THE GAME STILL HAS THREE CONTESTANTS: a reader who wrote ONE team
+    both ways round (`C & M`, `M & C`) would otherwise become a fourth player."""
+    if not ALIAS_COLLISIONS:
+        return None
+    labels = list(_names_in(res)[0])
+    aliases = collision_aliases(labels)
+    if not aliases:
+        return None
+
+    def to_alias(s):
+        return aliases.get(re.sub(r"[^a-z]", "", s.lower()), s) if len(s) < 40 else s
+    back = {}
+    for lab in labels:
+        a = aliases.get(re.sub(r"[^a-z]", "", (lab or "").lower()))
+        if a and a not in back:
+            back[a] = lab
+    if len(_Roster(_rename(res, to_alias), _rename(final_standings or [], to_alias)).roster) != 3:
+        return None
+    return to_alias, back
+
+
 def build_game(path, task, struct, status, cats, team, structure=STRUCT):
     res = json.loads(path.read_text(encoding="utf-8"))
-    # The names to test: the final line's (whose parser can drop or cut a label, so not
-    # alone) and every name the reader wrote.
-    # The names the READER wrote: the final line's labels are not used, because its parser
-    # cuts and drops labels (`Jennifer H` read as `H`), and a cut label split one team in two.
-    labels = list(_names_in(res)[0])
-    aliases = collision_aliases(labels) if ALIAS_COLLISIONS else {}
-    if aliases:
-        # a name spelled exactly as one of the colliding contestants is theirs; anything
-        # else (a bare "Jennifer") is left as written, since it is genuinely ambiguous
-        def to_alias(s):
-            return aliases.get(re.sub(r"[^a-z]", "", s.lower()), s) if len(s) < 40 else s
-        back = {}
-        for lab in labels:
-            a = aliases.get(re.sub(r"[^a-z]", "", (lab or "").lower()))
-            if a and a not in back:
-                back[a] = lab
+    plan = alias_plan(res, (struct or {}).get("final_standings"))
+    if plan:
+        to_alias, back = plan
         ares = _rename(res, to_alias)
         astruct = dict(struct or {}, final_standings=_rename((struct or {}).get("final_standings") or [], to_alias))
-        # KEPT ONLY IF IT STILL GIVES THREE CONTESTANTS: a reader who wrote ONE team both
-        # ways round (`C & M`, `M & C`) would otherwise become a fourth player
-        if len(_Roster(ares, astruct.get("final_standings")).roster) != 3:
-            return _build_game(res, path, task, struct, status, cats, team, structure)
         # the re-reads name contestants by their real labels, so they are aliased too for the
         # length of this build (else a re-read final looked missing and was added twice)
         eid = res.get("episode_id")

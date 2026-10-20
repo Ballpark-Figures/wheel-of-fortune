@@ -318,8 +318,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
       only if the game still has three contestants, and maps back at the end; a bare `Jennifer`
       beside both stays ambiguous. 8 games; 7 improve, no other game's totals change; WRONG 152
       to 146. The final line's labels are NOT used to detect it -- its parser cuts them
-      (`Jennifer H` as `H`) and a cut label split one team in two. **The VALIDATOR still pools
-      these 8 games' money** (its G7/G8 verdicts there are unreliable); not fixed.
+      (`Jennifer H` as `H`) and a cut label split one team in two. **The validator applies the
+      same plan** (`games.alias_plan`, one decision for both), to the reader's names, the
+      penalty box's and the standings' alike. It changed NO verdict in 48,973 rounds: G7 keys
+      calls by the reader's EXACT name (`by_player.get(str(who))`), not `first_name`, so it
+      never pooled them. I had told the user its "exact" on ep111840 was unreliable; that was
+      an assumption, and wrong. The pooling was in the summary's money tally only.
     - **The Triple Toss-Up sweep ($10,000 in all from S39) was ALREADY priced**
       (`TRIPLE_SWEEP_BONUS`); readers who flagged it did not know the rule.
     - **20 games' readers left `type` off every wheel round** (S12, S22), so nothing banked;
