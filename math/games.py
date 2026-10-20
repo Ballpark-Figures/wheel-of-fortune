@@ -1344,8 +1344,89 @@ def build_game(path, task, struct, status, cats, team, structure=STRUCT):
                 tt["complete"] = False
     solve_one_unpriced_round(game, rounds)
     derive_prize_worths(game)
+    apply_ledger(game, rounds, LEDGER.get(game["episode_id"]) or {})
     game["mdw"] = mdw_pickups(rounds)
     return game
+
+
+LEDGER = {}                                   # filled by `build` from `reread.load_ledger()`
+LEDGER_SOURCE = "reread2: the re-read ledger"
+
+
+def apply_ledger(game, rounds, led):
+    """THE WRONG-GAME RE-READ (`reread.py export-wrong`, 2026-10-20): a contestant whose total
+    disagrees with the final line takes their rounds from the reader's LEDGER -- every round
+    they won money or a prize in, each with a verbatim quote -- but ONLY when the ledger is
+    complete and adds up to the recap's own final figure for them:
+
+      - every win the reader wrote passed `load_ledger`'s quote test (none dropped);
+      - every win has a figure, and every prize a printed worth;
+      - every round it names is one of this game's;
+      - the sum is the printed final figure (or that figure is the house minimum above it).
+
+    The ledger then replaces ALL of that contestant's banked money, round by round
+    (`cash_source: LEDGER_SOURCE`, a round we had banked to them that the ledger leaves out
+    goes to $0), and `totals[p]["from_ledger"]` marks it. Because its acceptance IS agreement
+    with the final line, `check.py games` counts such a game with the WEAKER matches, never as
+    VERIFIED. Players whose total already agrees are never touched."""
+    if not led or not game.get("final_standings"):
+        return
+    floors = {V.house_floor(game["season"], None, team=t) for t in (False, game["team_week"])} - {None}
+    printed = {e.get("contestant"): e.get("cash") for e in game["final_standings"]}
+    by_label = {r["label"]: r for r in rounds}
+    for who, c in led.items():
+        pr = printed.get(who)
+        t = game["totals"].get(who)
+        if pr is None or c["dropped"] or not c["wins"]:
+            continue
+        if t is not None and t["complete"] and not t["prizes_unknown"]:
+            ours = t["cash"] + t["prizes"]
+            if pr == ours or (t["prizes"] and pr == t["cash"]) or (pr in floors and ours < pr):
+                continue
+        # A TOSS-UP WIN WITH NO FIGURE IN THE PROSE: its stake is in the heading or the era's
+        # rule (a Triple Toss-Up's puzzles print none), and the summary already priced it when
+        # it banked this player that toss-up -- so that stake stands for it
+        wins = []
+        for w in c["wins"]:
+            r = by_label.get(w.get("round"))
+            ours = ((r or {}).get("banked") or {}).get(who) if r and r["type"] == "toss_up" else None
+            if not isinstance(w.get("cash"), int) and not w.get("prize") and ours is not None:
+                w = dict(w, cash=ours["cash"], cash_from="our toss-up stake")
+            wins.append(w)
+        if any(not isinstance(w.get("cash"), int) and not w.get("prize") for w in wins):
+            continue
+        if any(w.get("prize") and not isinstance(w.get("prize_worth"), int) for w in wins):
+            continue
+        if any(w["round"] not in by_label for w in wins):
+            continue
+        per = collections.defaultdict(lambda: [0, 0])
+        for w in wins:
+            per[w["round"]][0] += w["cash"] if isinstance(w.get("cash"), int) else 0
+            per[w["round"]][1] += w["prize_worth"] if w.get("prize") else 0
+        total = sum(a + b for a, b in per.values())
+        if not (total == pr or (pr in floors and total < pr)):
+            continue
+        for r in rounds:
+            if r["label"] in per:
+                cash, worth = per[r["label"]]
+                old = (r["banked"] or {}).get(who) or {}
+                r["banked"] = dict(r["banked"] or {})
+                r["banked"][who] = {"calls": old.get("calls"), "floor_lift": 0, "extras": 0,
+                                    "cash": cash, "prizes": worth, "prizes_unknown": 0,
+                                    "total": cash + worth, "cash_source": LEDGER_SOURCE,
+                                    "cash_before_ledger": old.get("cash")}
+                r["banked_why_not"] = None
+            elif who in (r["banked"] or {}) and r.get("continued_by") is None:
+                old = r["banked"][who]
+                r["banked"] = dict(r["banked"])
+                r["banked"][who] = dict(old, cash=0, prizes=0, prizes_unknown=0, total=0,
+                                        cash_source=LEDGER_SOURCE + " (not in it)",
+                                        cash_before_ledger=old.get("cash"))
+        cash = sum(a for a, _ in per.values())
+        worth = sum(b for _, b in per.values())
+        game["totals"][who] = {"cash": cash, "prizes": worth, "prizes_unknown": 0,
+                               "total": cash + worth, "missing_rounds": [], "complete": True,
+                               "from_ledger": True}
 
 
 # ---------------------------------------------------------------------------------------
@@ -1394,9 +1475,10 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
                                 "final_others_pg": bool(_OTHERS_PG.search(body))}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
-    global REREAD
+    global REREAD, LEDGER
     import reread
     REREAD = reread.load()
+    LEDGER = reread.load_ledger()
     t0 = time.time()
     n = missing_status = 0
     tmp = out.with_suffix(".tmp")

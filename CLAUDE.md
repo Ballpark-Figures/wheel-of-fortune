@@ -294,6 +294,25 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   treated as cash and worth together, `cash_includes_prize`). 108 episodes, 10 agents, ~1.9M
   tokens; 297 of 321 final figures and 33 of 63 round figures accepted. Usable 84.4 to 84.9%;
   wrong 247 to 261, because games that could not be checked now can, and some disagree.
+  - **THE WRONG-GAME RE-READ, `reread2`** (2026-10-20, the user approved it): `python3
+    math/reread.py export-wrong` writes a task per WRONG game (`wrong_targets` reproduces
+    `check.py games`' 299 exactly, less the 7 whose roster has two names on one first-name key).
+    Readers write a LEDGER for all three contestants: every main-game win, verbatim quote, and
+    the final figure; they never see our numbers. 292 episodes, 29 shards of 10, ~190K tokens a
+    shard (~19K an episode; the 3-episode pilot's 56K each was its fixed cost). `load_ledger`
+    kept 1,895 of 1,978 wins and 830 of 875 finals; a toss-up's figure may come from its HEADING.
+    `games.apply_ledger` takes a contestant's rounds from their ledger ONLY when it is complete
+    and ADDS UP to the printed final figure (a toss-up with no figure in the prose takes our
+    stake), so it counts as a WEAKER match, never VERIFIED: 137 players, WRONG 299 to 205,
+    USABLE 93.5 to 94.9%. It also found rounds the census reader skipped entirely (`type`
+    None in the summary) -- how many exist corpus-wide is unmeasured.
+    - **Readers' repeated findings, unadjudicated:** most remaining WRONG games are the recap
+      contradicting itself (a standings line off by $50-$3,000; a toss-up the final line drops);
+      figures printed as "$X cash & trip" that already include the trip; and in ep149277 and
+      ep152805 a Triple Toss-Up SWEEP worth $10,000 more than its puzzle stakes -- possibly a
+      sweep bonus we never price. Look it up before using it.
+  - **`reread2` is gitignored too, and `games.py` RAISES without it.** Copied 2026-10-20 to the
+    desktop and the older Mac.
   - **`reread1` IS GITIGNORED LLM OUTPUT AND LIVES ONLY WHERE IT WAS READ** (the older Mac).
     A machine without it would have built a summary that looked current and was missing every
     re-read value, because `reread.load` returned `{}` (found on the newer Mac before any
@@ -318,9 +337,9 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **93.5% of 6,355** (5,940 games) on 2026-10-20, was 84.8% (5,391):
-  VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 9.1%; WRONG 4.7% (299),
-  recap contradicts itself 0.8% (54). It
+  CHECKED + the weaker matches. **94.9% of 6,355** (6,032 games) on 2026-10-20, was 84.8% (5,391)
+  that morning: VERIFIED 74.9% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.6%; WRONG
+  3.2% (205), recap contradicts itself 0.9% (56). It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player

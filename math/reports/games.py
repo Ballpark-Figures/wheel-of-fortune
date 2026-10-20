@@ -52,7 +52,9 @@ WEAK_FINAL_LINE = "a round's cash or prize worth backed out of the LAST standing
 WEAK_OVERRIDE = "a rule-priced round overridden by the standings"
 WEAK_DERIVED = "a prize worth backed out of the FINAL line (derive_prize_worths)"
 WEAK_SOLVED = "a player's one unpriced round solved from the FINAL line"
-WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE, WEAK_DERIVED, WEAK_SOLVED)
+WEAK_LEDGER = "a player's rounds taken from the re-read ledger, which adds up to the FINAL line"
+WEAK_ORDER = (WEAK_FLOOR, WEAK_BONUS, WEAK_FINAL_LINE, WEAK_OVERRIDE, WEAK_DERIVED, WEAK_SOLVED,
+              WEAK_LEDGER)
 # CASH USABLE adds the games whose every CASH figure is accounted for but a prize worth is not
 CASH_VERIFIED = "CASH VERIFIED: every player's cash matches the recap; a prize's worth is unknown"
 CASH_COMPLETE = "CASH COMPLETE, NOT CHECKED: no final standings, every round priced, a prize worth unknown"
@@ -167,6 +169,10 @@ def main(argv=None):
             cash = (t or {}).get("cash", 0)
             worth = (t or {}).get("prizes", 0)
             compared += 1
+            if (t or {}).get("from_ledger"):
+                # accepted BECAUSE it adds up to this figure, so it is not a check of it
+                cat["match by construction: rounds from the re-read ledger"] += 1
+                continue
             if printed == cash + worth:
                 cat["match" if not worth else "match, prize worth folded into the figure"] += 1
                 continue
@@ -256,6 +262,9 @@ def main(argv=None):
                 verdicts.append("recap" if self_contradiction(g, who, raw[g["episode_id"]],
                                                               lines.get(g["episode_id"], {}))
                                 else "wrong")
+            elif t.get("from_ledger"):
+                verdicts.append("lifted")
+                how.add(WEAK_LEDGER)
             elif t.get("floor_from_standings") or any(b.get("from_final") for b in rs):
                 verdicts.append("lifted")
                 # WHAT the final line supplied, so the weaker row can be split by mechanism
