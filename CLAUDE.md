@@ -324,6 +324,12 @@ reader's `floor_topup` and never applied the floor the validator applies.)
       calls by the reader's EXACT name (`by_player.get(str(who))`), not `first_name`, so it
       never pooled them. I had told the user its "exact" on ep111840 was unreliable; that was
       an assumption, and wrong. The pooling was in the summary's money tally only.
+    - **A SOLVED WHEEL ROUND IS NEVER A FRAGMENT** (2026-10-20). `torn_continuation` called any
+      wheel round before a Speed-Up a torn first half if it had no KNOWN ANSWER, so 50 solved
+      rounds were pooled into the Speed-Up after them (ep37279: John's unsolved Round 4 calls,
+      $21,200, added to a $3,000 Speed-Up). It now takes the reader's record of the earlier
+      round and refuses when someone solved it. Every verdict that moved improved: 40 G7 n/a
+      now close, 2 G1 fails pass; VERIFIED 75.3 to 75.7%, WRONG 146 to 129.
     - **The Triple Toss-Up sweep ($10,000 in all from S39) was ALREADY priced**
       (`TRIPLE_SWEEP_BONUS`); readers who flagged it did not know the rule.
     - **20 games' readers left `type` off every wheel round** (S12, S22), so nothing banked;
@@ -359,9 +365,9 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **95.2% of 6,355** (6,051 games) on 2026-10-20, was 84.8% (5,391)
-  that morning: VERIFIED 75.3% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.5%; WRONG
-  2.3% (146), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read. It
+  CHECKED + the weaker matches. **95.5% of 6,355** (6,067 games) on 2026-10-20, was 84.8% (5,391)
+  that morning: VERIFIED 75.7% + mid-game 6.5% + complete-not-checked 2.9% + weaker 10.4%; WRONG
+  2.0% (129), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read. It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player

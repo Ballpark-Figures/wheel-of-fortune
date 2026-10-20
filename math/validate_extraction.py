@@ -341,8 +341,14 @@ def rotation_ok(calls):
     return True
 
 
-def torn_continuation(prev_task, rnd):
+def torn_continuation(prev_task, rnd, prev_extracted=None):
     """Is `rnd` the Speed-Up half of a puzzle that STARTED in the previous round?
+
+    `prev_extracted`, the reader's record of the previous round, when the caller has it: a
+    round SOMEONE SOLVED is a puzzle of its own, never the first half of the next. Without
+    this a wheel round was a fragment merely for having no known answer, and 50 census1
+    rounds that were solved were pooled into the Speed-Up after them -- ep37279's John got
+    his unsolved Round 4 calls, $21,200, added to a $3,000 Speed-Up (2026-10-20).
 
     When the final spin is called mid-round, ONE puzzle is played first on the wheel
     and then under Speed-Up rules. The recap prints the Speed-Up's board already
@@ -355,6 +361,8 @@ def torn_continuation(prev_task, rnd):
     if not prev_task or rnd.get("type") != "speed_up":
         return False
     if prev_task.get("type") != "wheel":
+        return False
+    if prev_extracted and any(c.get("outcome") == "solve" for c in prev_extracted.get("calls") or []):
         return False
     # A fragment is a wheel round that has no answer of its own -- either the export
     # handed it the continuation's answer explicitly, or it has none at all.
@@ -764,7 +772,7 @@ def walk_rounds(task, result, structure=None):
         by_norm.setdefault(_norm_label(x["label"]), x)
     order = [x["label"] for x in task["rounds"]]
     round_no = _round_numbers(task)
-    prev_label, prev_hits = None, frozenset()
+    prev_label, prev_hits, prev_er = None, frozenset(), None
     for er in result.get("rounds", []):
         rnd = by_label.get(er.get("label"))
         if not rnd:
@@ -779,7 +787,7 @@ def walk_rounds(task, result, structure=None):
         if prev_label in order and er.get("label") in order:
             if order.index(er["label"]) == order.index(prev_label) + 1:
                 prev_task = by_label.get(prev_label)
-        carried = prev_hits if torn_continuation(prev_task, rnd) else frozenset()
+        carried = prev_hits if torn_continuation(prev_task, rnd, prev_er) else frozenset()
         # A READER WHO LEFT OUT `type` (20 census1 games, S12 and S22, 2026-10-20): every
         # wheel round of theirs was then no kind of round at all, so nothing banked and
         # their players came out short. The task names the type; only ever FILLS it.
@@ -825,7 +833,7 @@ def walk_rounds(task, result, structure=None):
             if rnd["label"] in round_no:
                 c["_round_no"] = round_no[rnd["label"]]
         yield rnd, er, carried
-        prev_label = er.get("label")
+        prev_label, prev_er = er.get("label"), er
         prev_hits = frozenset(
             str(c["letter"]).upper() for c in (er.get("calls") or [])
             if c.get("outcome") in HIT_LIKE and c.get("letter"))

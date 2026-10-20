@@ -274,6 +274,21 @@ def test_name_collisions():
               "ep64575: A & J and J & A bank apart and all three match the final line")
 
 
+def test_solved_round_is_not_a_fragment():
+    print("a solved wheel round is never the first half of the Speed-Up")
+    V = G.V
+    wheel, su = {"type": "wheel", "known_answers": []}, {"type": "speed_up"}
+    check(V.torn_continuation(wheel, su), "no answer and no reader record: still a fragment")
+    check(not V.torn_continuation(wheel, su, {"calls": [{"player": "Yaz", "outcome": "solve"}]}),
+          "a wheel round with a solve is its own puzzle")
+    path = G.RUN / G.FILENAME
+    if path.exists():
+        g = next(x for x in G.load_games() if x["episode_id"] == 37279)
+        su_r = next(r for r in g["rounds"] if r["type"] == "speed_up")
+        check(su_r["banked"]["John"]["cash"] == 3000,
+              "ep37279: John's Speed-Up is 'three more grand', not his Round 4 calls too")
+
+
 def test_recap_drops_tossup():
     path = G.RUN / G.FILENAME
     if not path.exists():
@@ -304,6 +319,7 @@ def main():
     test_census1()
     test_recap_drops_tossup()
     test_name_collisions()
+    test_solved_round_is_not_a_fragment()
     print("\n%d checks passed" % len(OK))
 
 

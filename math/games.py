@@ -300,7 +300,7 @@ def mark_held_halves(seq):
     orphans = 0
     for i, (rnd, er) in enumerate(seq):
         nxt = seq[i + 1] if i + 1 < len(seq) else None
-        continued = nxt is not None and V.torn_continuation(rnd, nxt[0])
+        continued = nxt is not None and V.torn_continuation(rnd, nxt[0], er)
         ents = [pz for pz in er.get("prizes") or [] if isinstance(pz, dict)
                 and _HALF_CAR_ITEM.search(str(pz.get("item") or ""))]
         bust = {V.first_name(str(c.get("player") or "")) for c in er.get("calls") or []
@@ -1112,7 +1112,7 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
         srow = status.get((path.name, er.get("label")))
         if rtype == "wheel":
             wheel_round += 1
-        continues = V.torn_continuation(prev_rnd, rnd)
+        continues = V.torn_continuation(prev_rnd, rnd, prev_er)
         if continues and prev_round is not None:
             prev_round["final_spin"] = True
             prev_round["continued_by"] = index
