@@ -145,8 +145,13 @@ def load(run=RUN):
     only answers whose quote is verbatim in the recap and contains the figure."""
     run = pathlib.Path(run)
     out = {}
-    if not (run / "results").exists():
-        return out
+    # RAISE, never return {}: the run is gitignored and machine-local, and an empty mapping
+    # reads exactly like "the re-read accepted nothing", so a machine without it would build
+    # a summary that looks current while missing every re-read value (as `load_categories`).
+    if not (run / "results").is_dir():
+        raise FileNotFoundError(
+            "no re-read results at %s -- it is gitignored LLM output, so copy the run from "
+            "the machine that has it (it cannot be rebuilt without re-reading)" % (run / "results"))
     for p in sorted((run / "results").glob("*.json")):
         try:
             res = json.loads(p.read_text())

@@ -294,6 +294,13 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   treated as cash and worth together, `cash_includes_prize`). 108 episodes, 10 agents, ~1.9M
   tokens; 297 of 321 final figures and 33 of 63 round figures accepted. Usable 84.4 to 84.9%;
   wrong 247 to 261, because games that could not be checked now can, and some disagree.
+  - **`reread1` IS GITIGNORED LLM OUTPUT AND LIVES ONLY WHERE IT WAS READ** (the older Mac).
+    A machine without it would have built a summary that looked current and was missing every
+    re-read value, because `reread.load` returned `{}` (found on the newer Mac before any
+    build); it now RAISES. On a new machine, copy
+    `math/data/local/extraction/reread1/` over (rsync from `mac-old`), then run the validator
+    and `games.py`. Checked 2026-10-20 on the newer Mac: the rebuilt `_round_status.ndjson`
+    and `games.ndjson` match the older Mac's apart from build timestamps and list order.
   - **"PARTING GIFTS" IS A $0 FINISH BEFORE S20 -- SETTLED 2026-10-19.** The history wiki's
     Season 20 changes (pasted by the user): "Contestants who finish with $0 are now given $500
     cash instead of parting gifts, to alleviate the cost of travel." The corpus agrees exactly:
