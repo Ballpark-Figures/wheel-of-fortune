@@ -348,9 +348,16 @@ reader's `floor_topup` and never applied the floor the validator applies.)
       ("2-day total") is never backed out. `reread4` is gitignored; `games.py` RAISES without
       it; copied to the desktop and the older Mac.
     - **THE END-OF-GAME MINIMUM, measured** (players who banked nothing, by their printed
-      final): $0 S10-S19, $500 S20-S22, $1,000 S23 on; team weeks $2,000 from S23, and MIXED
-      in S20-S22 (16 teams at $500, 8 at $1,000). The match rule knows only the per-round
-      floor, so the S20-S22 $1,000 teams read WRONG. Unsettled: ask the user before using it.
+      final): $0 S10-S19, $500 S20-S22, $1,000 S23 on; team weeks $2,000 from S23. **SETTLED
+      for S20-S22 team weeks (the user, 2026-10-20):** the History Wiki's Season 20 timeline,
+      under "January 27 [2003] is Teen Best Friends. During this week:", says "The house
+      minimum and consolation prize for two-person teams are increased to $1,000"; but the
+      recaps show it varying WEEK BY WEEK after that ($1,000 some weeks, $500 others, every
+      team of one week alike; ep40914: "the $1K team minimum wasn't applied"), and the user
+      found nothing in S21. So `games.final_floors` accepts BOTH $500 and $1,000 as a team's
+      final at the minimum from 2003-01-27 through S22. It is the ONE place the accepted
+      final-line minimums live; every check calls it. The PER-ROUND team floor is unchanged
+      (a recap's stated "$1K minimum" still wins there). WRONG 42 to 35, USABLE 96.3 to 96.4%.
     - **WHAT THE LAST WRONG GAMES ARE**: mostly recap-side -- S14 charity weeks with a $5,000
       minimum (ep86593, ep48399), a recap that starts mid-game (ep106106), 7 disputes the
       recap itself does not settle, and cash-versus-trip conventions the adjudication mixed.
@@ -405,9 +412,9 @@ reader's `floor_topup` and never applied the floor the validator applies.)
   an unknown worth. For questions that need no prize worth. 93.7% of 6,355 on 2026-10-19.
 - **THE OFFICIAL GAME-LEVEL FIGURE IS `USABLE`** (the user's choice, 2026-10-19), printed by
   `check.py games` with its parts: VERIFIED + VERIFIED with a mid-game value + COMPLETE NOT
-  CHECKED + the weaker matches. **96.3% of 6,355** (6,118 games) on 2026-10-20, was 84.8% (5,391)
+  CHECKED + the weaker matches. **96.4% of 6,355** (6,125 games) on 2026-10-20, was 84.8% (5,391)
   that morning: VERIFIED 75.7% + mid-game 6.5% + complete-not-checked 2.9% + weaker 11.2%; CONTRADICTED 0.1% (7); WRONG
-  0.7% (42), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read + 0.4% (28) by adjudication. It
+  0.6% (35), recap contradicts itself 0.9% (58) + 0.6% (37) by the re-read + 0.4% (28) by adjudication. It
   means every value in the game is accounted for, NOT that every value is checked: only the two
   VERIFIED rows (81.4%) are checked end to end, so always quote usable WITH its parts.
   - **USABLE IS THE USER'S DEFINITION** (confirmed 2026-10-20): every instance of a player
