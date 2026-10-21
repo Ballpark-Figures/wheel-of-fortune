@@ -2184,6 +2184,27 @@ Current values (S39+): **$500, $550, $600, $650, $700, $800, $850, $900**, plus 
 via the Mystery and Express wedges only, and the $2,500/$3,500/$5,000 top values.
 ($950 is Celebrity-only.)
 
+### The Round 1 wheel, S44 (current season) — space by space **[SPEC]**
+
+Source: the user, read off the WoF History Wiki's wheel layout, 2026-10-21 (the wiki returns
+HTTP 402 to the agent's fetcher). 24 spaces, in order around the wheel:
+
+`BANKRUPT, $2,500, $500, $900, $700, WILD CARD, $650, $500, $700, MDW/BANKRUPT, $600, $550,
+$500, $600, BANKRUPT, $650, $850, $700, LOSE A TURN, $800, $500, $650, $500, $900`
+
+- **Under the Wild Card: $500 a letter.** Published ("moved to the green $500 ... in Season 30,
+  at which point it also began offering $500 per consonant"; `validate_extraction.WEDGE_CASH`),
+  and every recap that states a Wild Card landing's figure in Round 1, S42-S44, gives $500 a
+  letter (e.g. ep171857 `P×3 (WC + $1,500)`), apart from two that fold in a bonus.
+- **The MDW/BANKRUPT space is three thirds: BANKRUPT, the Million Dollar Wedge, BANKRUPT.** The
+  MDW third is a third as likely as an ordinary space, and a letter on it pays **$0**: it awards
+  the token, not cash (`WEDGE_CASH["MDW"]`; 45 of 46 Round 1 MDW landings in S42-S44 are priced
+  $0 and close).
+- **Expected cash per consonant on a spin that is not BANKRUPT or LOSE A TURN, with no prize
+  wedge on the wheel and the MDW counted as $0** (the user's question, 2026-10-21): the 20
+  cash spaces (the Wild Card's $500 included) sum to $14,750, over a weight of 20 + 1/3 (the
+  MDW third) = **$44,250 / 61 = $725.41**. Leaving the MDW third out entirely gives $737.50.
+
 **Why this table exists, and what it is NOT for.** It was written after a derived wheel
 space was almost rejected as impossible. `build_calls` turns a per-call TOTAL into the
 space by dividing by the letter count, and 21 early-season calls divided to **$250**,
