@@ -343,6 +343,30 @@ def test_prize_wedges():
           "two prizes won and no figure for the wedge's: no worth")
 
 
+def test_express():
+    """Boarded or declined comes from the reader's `spun` marks, then their note (the user,
+    2026-10-21)."""
+    def rnd(raw_calls):
+        calls = [{"seq": i, "player": c["player"], "letter": c.get("letter"), "outcome": c["outcome"],
+                  "wedge": c.get("wedge"), "count": c.get("count"), "letters_filled": 4,
+                  "total_letters": 20} for i, c in enumerate(raw_calls)]
+        return [{"type": "wheel", "index": 0, "label": "PP/Express Round", "calls": calls}], \
+            [{"calls": raw_calls}]
+    land = {"player": "Ann", "letter": "N", "outcome": "hit", "wedge": "EXPRESS", "count": 2}
+    got = G.express_pickups(*rnd([land, {"player": "Ann", "letter": "T", "outcome": "hit", "spun": False},
+                                  {"player": "Ann", "outcome": "solve"}]))[0]
+    check(got["choice"] == "boarded" and got["ride"] == "solved" and got["filled"] == 6,
+          "a run marked spun: false, then a solve: boarded and solved; 6 of 20 showing")
+    got = G.express_pickups(*rnd([land, {"player": "Ann", "letter": "D", "outcome": "miss", "spun": False},
+                                  {"player": "Ann", "outcome": "bankrupt"}]))[0]
+    check(got["choice"] == "boarded" and got["ride"] == "crashed", "a miss aboard, then BANKRUPT: crashed")
+    got = G.express_pickups(*rnd([dict(land, note="Will they hop aboard...NO"),
+                                  {"player": "Ann", "letter": "G", "outcome": "hit"}]))[0]
+    check(got["choice"] == "declined", "'hop aboard...NO' is a decline, though it says aboard")
+    got = G.express_pickups(*rnd([dict(land, note="but doesn't hop aboard"), {"player": "Ann", "outcome": "solve"}]))[0]
+    check(got["choice"] == "declined", "'doesn't hop aboard' is a decline")
+
+
 def main():
     test_mdw()
     test_floor()
@@ -353,6 +377,7 @@ def main():
     test_name_collisions()
     test_solved_round_is_not_a_fragment()
     test_prize_wedges()
+    test_express()
     print("\n%d checks passed" % len(OK))
 
 

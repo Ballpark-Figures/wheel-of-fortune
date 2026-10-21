@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 11
+VERSION = 12
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -585,6 +585,72 @@ def prize_wedge_pickups(rounds, extracted):
                         "uncertain": incomplete or not solvers})
     return out
 
+
+_BOARD_NOTE = re.compile(r"aboard|boards?\b|boarding|take[sn]? the express|rides?\b", re.I)
+_DECLINE_NOTE = re.compile(r"declin|pass(es|ed)?\b|turn(s|ed)? (it )?down|no thanks|kept spinning"
+                           r"|(n[o']t|never) (\w+ )?(go(ing)? |hop |climb |get )?(on )?(a?board|ride)"
+                           r"|aboard\W*\.{2,}\s*no\b|whether", re.I)
+
+
+def express_pickups(rounds, extracted):
+    """Every Express pickup in the game and what the holder did with it (2026-10-21, for the
+    prize-round notebook). A PICKUP is a correct consonant on a spin that landed on EXPRESS.
+
+    BOARDED OR DECLINED comes from what the READER recorded, in this order (`how` says which):
+      1. `spun`: the spec has readers mark every call of an Express run `spun: false`, so the
+         holder's next consonant `spun: false` = boarded, and one with a wedge or
+         `spun: true` = declined (they spun again);
+      2. the reader's NOTE on the landing or the two calls after it: a decline ("declines",
+         "passes", "did not board", "hop aboard...NO") wins, else a boarding ("climbs aboard")
+         -- some readers marked a run in the note and not in `spun`;
+      3. a next consonant with `spun` unmarked = declined, since the spec requires the mark on
+         a run.
+    Otherwise `choice` is None. `filled` / `total`: letters showing after the landing letter.
+    `ride`: for a boarded pickup, `solved` (the holder solved before the turn ended),
+    `crashed` (a BANKRUPT ended it), or `other`. `won_round`: the holder solved the round."""
+    out = []
+    for r, er in zip(rounds, extracted):
+        if r["type"] not in MONEY_TYPES:
+            continue
+        raw = (er or {}).get("calls") or []
+        calls = r["calls"]
+        solvers = [c["player"] for c in calls if c["outcome"] == "solve"]
+        for i, c in enumerate(calls):
+            if V.normalize_wedge((c["wedge"] or "").strip() or "-") != "EXPRESS" or c["outcome"] != "hit":
+                continue
+            rc = raw[i] if i < len(raw) else {}
+            turn = []
+            for j in range(i + 1, len(calls)):
+                if calls[j]["player"] != c["player"]:
+                    break
+                turn.append((calls[j], raw[j] if j < len(raw) else {}))
+            nxt = next(((x, y) for x, y in turn
+                        if x["letter"] and str(x["letter"]).upper() not in "AEIOU"
+                        and x["outcome"] not in ("solve", "wrong_solve")), None)
+            note = " ".join(str(z.get("note") or "") for z in [rc] + [y for _, y in turn[:2]])
+            said_board, said_decline = bool(_BOARD_NOTE.search(note)), bool(_DECLINE_NOTE.search(note))
+            choice = how = None
+            if nxt and nxt[1].get("spun") is False:
+                choice, how = "boarded", "spun: false"
+            elif nxt and (nxt[0]["wedge"] or nxt[1].get("spun") is True):
+                choice, how = "declined", "spun again"
+            elif said_decline:
+                choice, how = "declined", "reader's note"
+            elif said_board:
+                choice, how = "boarded", "reader's note"
+            elif nxt:
+                choice, how = "declined", "next consonant not marked spun: false"
+            ride = None
+            if choice == "boarded":
+                ends = [x["outcome"] for x, _ in turn]
+                ride = "solved" if "solve" in ends else "crashed" if "bankrupt" in ends else "other"
+            filled = c.get("letters_filled")
+            out.append({"round_index": r["index"], "round_label": r["label"], "call_seq": c["seq"],
+                        "holder": c["player"], "choice": choice, "how": how, "ride": ride,
+                        "filled": None if filled is None else filled + (c.get("count") or 0),
+                        "total": c.get("total_letters"),
+                        "won_round": bool(solvers) and solvers[-1] == c["player"]})
+    return out
 
 def _same_player(written, call):
     """Whether a prize's `player` names the call's player (canonical or as written)."""
@@ -1567,6 +1633,7 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     apply_bonus_reread(game, rounds, BONUS.get(game["episode_id"]))
     game["mdw"] = mdw_pickups(rounds)
     game["prize_wedges"] = prize_wedge_pickups(rounds, [er for _, er, _ in walked])
+    game["express"] = express_pickups(rounds, [er for _, er, _ in walked])
     game["theme"] = game_theme(game, task)
     return game
 
