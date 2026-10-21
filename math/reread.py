@@ -456,6 +456,108 @@ def load_bonus(run=RUN4):
     return out
 
 
+THEME_BRIEF = """# Theme-week re-read (reread5): does this week play by different rules?
+
+Each task file `tasks/<key>.json` is ONE theme week of Wheel of Fortune in one season: its
+title as the recap's header prints it (`title`), the season, how many episodes carry it, and
+the OPENING of the recap of the week's first episode (`opening`, the first ~5,000 characters of
+an andynwof.wordpress.com recap). The opening is all you get; say so when it is not enough.
+
+THE QUESTION: compared with STANDARD Wheel of Fortune play of that era, do the rules differ this
+week? Prizes changing with the theme do NOT count -- every week has themed trips and gifts. What
+counts is a change to HOW THE GAME IS PLAYED OR SCORED, for example:
+
+- teams instead of individual contestants (couples, families, friends, a celebrity partner);
+- a different minimum or consolation (e.g. "$5K minimum for charities");
+- changed money: altered wedge values, doubled amounts, a "Big Money" format, a multiplier;
+- an extra or changed round, jackpot rule, tournament or progressive format, a week-long
+  cumulative total, or a celebrity / charity format;
+- anything else the recap says is different about how this week is played.
+
+Answer ONLY from the opening. Never use outside knowledge of the show.
+
+Write `results/<key>.json`:
+
+    {"key": "...", "rules_differ": "yes" | "no" | "unclear",
+     "kinds": ["teams", "minimum", "money", "format", "other"],   // [] when "no"
+     "how": "one line: what differs",
+     "quote": "the EXACT text from the opening that shows it (character for character), or ''",
+     "note": ""}
+
+"unclear" when the opening does not say either way (a bare title and straight into play is
+"no" unless the title itself names a rule, like "Big Money Week" -- then "unclear" with a note).
+A quote that does not appear verbatim in `opening` is discarded.
+"""
+
+RUN5 = BASE / "data" / "local" / "extraction" / "reread5"
+_EP_TITLE = re.compile(r"EPISODE\s*#\s*\d+\s*:\s*([^\n]{2,80}?)(?:\s{2,}|\n|\$1K|\$1,000|Toss)")
+
+
+def week_title(text):
+    """The theme-week title from a recap's `EPISODE #N: <TITLE>` header, normalised, or None.
+    Input preparation only (the header is a structured line, not prose): which titles change
+    the rules is the READER's answer (reread5), never this."""
+    m = _EP_TITLE.search(text or "")
+    return re.sub(r"[^A-Z0-9 &'!]", "", m.group(1).upper()).strip() if m else None
+
+
+def theme_key(title, season):
+    return "%s__S%s" % (re.sub(r"[^A-Z0-9]+", "_", title).strip("_"), season)
+
+
+def export_theme(run, chars=5000):
+    """One task per (title, season): the earliest episode's recap opening."""
+    sys.path.insert(0, str(BASE))
+    import games as G
+    run = pathlib.Path(run)
+    (run / "tasks").mkdir(parents=True, exist_ok=True)
+    (run / "results").mkdir(parents=True, exist_ok=True)
+    (run / "BRIEF.md").write_text(THEME_BRIEF)
+    groups = {}
+    for g in G.load_games():
+        if g["label"] != "broadcast":
+            continue
+        text = json.loads((CENSUS / "tasks" / ("task_%d.json" % g["episode_id"])).read_text()).get("episode_text")
+        t = week_title(text)
+        if not t:
+            continue
+        k = theme_key(t, g["season"])
+        groups.setdefault(k, {"title": t, "season": g["season"], "eps": []})["eps"].append(
+            (g["air_date"] or "9999", g["episode_id"], text))
+    for k, v in sorted(groups.items()):
+        first = min(v["eps"])
+        (run / "tasks" / ("%s.json" % k)).write_text(json.dumps({
+            "key": k, "title": v["title"], "season": v["season"], "episodes": len(v["eps"]),
+            "episode_ids": sorted(e[1] for e in v["eps"]), "sample_episode": first[1],
+            "opening": first[2][:chars]}, indent=1))
+    print("%d task files -> %s" % (len(groups), run / "tasks"))
+
+
+def load_theme(run=RUN5):
+    """{key: entry} from reread5, a quote kept only when verbatim in the opening. RAISES when
+    the run is missing, as `load` does."""
+    run = pathlib.Path(run)
+    if not (run / "results").is_dir():
+        raise FileNotFoundError(
+            "no re-read results at %s -- it is gitignored LLM output, so copy the run from "
+            "the machine that has it (it cannot be rebuilt without re-reading)" % (run / "results"))
+    out = {}
+    for p in sorted((run / "results").glob("*.json")):
+        try:
+            res = json.loads(p.read_text())
+            task = json.loads((run / "tasks" / p.name).read_text())
+        except (OSError, ValueError):
+            continue
+        if res.get("rules_differ") not in ("yes", "no", "unclear"):
+            continue
+        q = res.get("quote") or ""
+        if q and norm(q) not in norm(task["opening"]):
+            res = dict(res, quote="", quote_dropped=True)
+        out[p.stem] = dict(res, episode_ids=task["episode_ids"], title=task["title"],
+                           season=task["season"])
+    return out
+
+
 def export(run):
     sys.path.insert(0, str(BASE))
     import games as G
@@ -591,7 +693,7 @@ def check_ledger(run):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("export", "check", "export-wrong", "check-wrong", "export-adjudicate",
-                                    "export-bonus"))
+                                    "export-bonus", "export-theme"))
     ap.add_argument("--run", default=None)
     a = ap.parse_args(argv)
     if a.cmd in ("export", "check"):
@@ -600,6 +702,8 @@ def main(argv=None):
         export_adjudicate(a.run or str(RUN3))
     elif a.cmd == "export-bonus":
         export_bonus(a.run or str(RUN4))
+    elif a.cmd == "export-theme":
+        export_theme(a.run or str(RUN5))
     else:
         (export_wrong if a.cmd == "export-wrong" else check_ledger)(a.run or str(RUN2))
 

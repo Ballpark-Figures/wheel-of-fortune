@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 9
+VERSION = 10
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -511,6 +511,72 @@ def mdw_pickups(rounds):
                     h["end"] = "lost: did not solve"
                     held.remove(h)
     return out
+
+
+def is_prize_wedge(wedge):
+    """A PRIZE WEDGE -- a named trip, car, certificate or spree -- as the validator defines
+    it (`wedge_cash`): a wedge `normalize_wedge` does not recognise as cash or a token, and
+    not a 1/2 CAR plate."""
+    w = (wedge or "").strip()
+    return bool(w) and V.normalize_wedge(w) is None and not re.search(r"1/2|½|HALF", w.upper())
+
+
+def prize_wedge_pickups(rounds):
+    """Every prize-wedge pickup in the game and how it ended (2026-10-21, for the prize-round
+    notebook). A PICKUP is a correct letter on a spin that landed on a prize wedge. Unlike the
+    Million Dollar Wedge, a prize wedge pays off at the end of ITS OWN ROUND: it is `kept` when
+    its holder solved that round with no BANKRUPT of theirs after the pickup; otherwise
+    `lost: did not solve` or `lost: bankrupt`. `uncertain` when the round is not in full order
+    or has no solve."""
+    out = []
+    for r in rounds:
+        if r["type"] not in MONEY_TYPES:
+            continue
+        calls = r["calls"]
+        incomplete = r["ordering"] != "exact" or any(c["outcome"] == "gap" for c in calls)
+        solvers = [c["player"] for c in calls if c["outcome"] == "solve"]
+        for i, c in enumerate(calls):
+            if not (is_prize_wedge(c["wedge"]) and c["outcome"] == "hit"):
+                continue
+            later = calls[i + 1:]
+            if any(x["player"] == c["player"] and x["outcome"] == "bankrupt"
+                   and x["phase"] != "speed_up" for x in later):
+                end = "lost: bankrupt"
+            elif solvers and solvers[-1] == c["player"]:
+                end = "kept"
+            else:
+                end = "lost: did not solve"
+            out.append({"round_index": r["index"], "wheel_round": r["wheel_round"],
+                        "round_label": r["label"], "call_seq": c["seq"], "wedge": c["wedge"],
+                        "holder": c["player"], "end": end,
+                        "uncertain": incomplete or not solvers})
+    return out
+
+
+THEME = {}                                    # filled by `build` from `reread.load_theme()`
+
+
+def game_theme(game, task):
+    """The game's theme week: its title from the recap header, the theme re-read's verdict
+    for that title and season (reread5), and `weird_rules` -- the flag the notebooks' theme
+    filter keys off (the user, 2026-10-21: drop theme weeks with unusual rules wherever an
+    analysis needs a FULL game). Set for a TEAM week, a round carrying a letter multiplier
+    (`known_wrong`), or a week the reader marked `yes` or `unclear`. A game with no title, or
+    whose title the re-read has not reached, is `classified: False` and NOT flagged."""
+    import reread
+    title = reread.week_title(task.get("episode_text"))
+    entry = THEME.get(reread.theme_key(title, game["season"])) if title else None
+    mult = any(r.get("money_status") == "known_wrong" for r in game["rounds"])
+    why = []
+    if game.get("team_week"):
+        why.append("team week")
+    if mult:
+        why.append("letter multiplier")
+    if entry and entry["rules_differ"] in ("yes", "unclear"):
+        why.append("theme week (%s): %s" % (entry["rules_differ"], entry.get("how") or ""))
+    return {"title": title, "rules_differ": entry["rules_differ"] if entry else None,
+            "kinds": entry.get("kinds") if entry else None, "classified": entry is not None,
+            "weird_rules": bool(why), "why": why}
 
 
 # ---------------------------------------------------------------------------------------
@@ -1460,6 +1526,8 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     apply_adjudication(game, rounds, ADJ.get(game["episode_id"]) or {})
     apply_bonus_reread(game, rounds, BONUS.get(game["episode_id"]))
     game["mdw"] = mdw_pickups(rounds)
+    game["prize_wedges"] = prize_wedge_pickups(rounds)
+    game["theme"] = game_theme(game, task)
     return game
 
 
@@ -1702,12 +1770,13 @@ def build(run=RUN, structure=STRUCT, out=None, verbose=True):
                                 "final_others_pg": bool(_OTHERS_PG.search(body))}
             teams[d["id"]] = rp.is_team_episode(d.get("rounds") or [])
     fp = _fingerprint(run)
-    global REREAD, LEDGER, ADJ, BONUS
+    global REREAD, LEDGER, ADJ, BONUS, THEME
     import reread
     REREAD = reread.load()
     LEDGER = reread.load_ledger()
     ADJ = reread.load_adjudications()
     BONUS = reread.load_bonus()
+    THEME = reread.load_theme()
     t0 = time.time()
     n = missing_status = 0
     tmp = out.with_suffix(".tmp")
