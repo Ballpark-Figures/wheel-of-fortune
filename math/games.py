@@ -535,9 +535,10 @@ def prize_wedge_pickups(rounds, extracted):
     never from the solve alone, which once called a prize the reader recorded as missed
     "kept". `lost: bankrupt` / `lost: did not solve` say how a pickup that was not kept ended.
 
-    `worth`: the kept prize's value, for moving it to another player. The reader's own figure
-    for it; else, when it is the holder's only won prize in the round, the round's banked prize
-    total. None otherwise (`worth_why` says why). `uncertain`: the round is not in full order
+    `worth`: the prize's value, for moving it to another player -- kept or not, since the
+    prize-round notebook also asks what a pickup would have been worth to someone else. The
+    reader's own figure for it; else, for a kept prize that is the holder's only won prize in
+    the round, the round's banked prize total. None otherwise (`worth_why` says why). `uncertain`: the round is not in full order
     or has no solve."""
     out = []
     for r, er in zip(rounds, extracted):
@@ -566,16 +567,18 @@ def prize_wedge_pickups(rounds, extracted):
             else:
                 end = "lost: did not solve"
             worth = why = None
-            if end == "kept":
-                figs = [V._num(pz.get("figure")) for pz in won]
-                b = (r["banked"] or {}).get(c["player"]) or {}
-                if len(won) == 1 and figs[0] is not None:
-                    worth = int(figs[0])
-                elif len(won) == 1 and b.get("prizes") and not b.get("prizes_unknown"):
-                    worth = b["prizes"]
-                else:
-                    why = ("%d prizes won in the round" % len(won)) if len(won) > 1 \
-                        else "worth not in the round (backed out of the game total, if at all)"
+            which = won if end == "kept" else mine
+            b = (r["banked"] or {}).get(c["player"]) or {}
+            if len(which) == 1 and V._num(which[0].get("figure")) is not None:
+                worth = int(V._num(which[0].get("figure")))
+            elif end == "kept" and len(won) == 1 and b.get("prizes") and not b.get("prizes_unknown"):
+                worth = b["prizes"]
+            elif len(which) > 1:
+                why = "%d prizes recorded for the holder in the round" % len(which)
+            elif end == "kept":
+                why = "worth not in the round (backed out of the game total, if at all)"
+            else:
+                why = "the reader recorded no worth for the prize that was not kept"
             out.append({"round_index": r["index"], "wheel_round": r["wheel_round"],
                         "round_label": r["label"], "call_seq": c["seq"], "wedge": c["wedge"],
                         "holder": c["player"], "end": end, "worth": worth, "worth_why": why,

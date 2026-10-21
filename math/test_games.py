@@ -327,8 +327,9 @@ def test_prize_wedges():
     check(len(got) == 1 and got[0]["end"] == "kept" and got[0]["worth"] == 8000,
           "a won trip on its wedge: kept, worth the reader's figure")
     r, er = rnd("GREECE", [dict(trip, state="missed")])
-    check(G.prize_wedge_pickups([r], [er])[0]["end"] != "kept",
-          "solved, but the reader recorded the prize as missed: NOT kept")
+    got = G.prize_wedge_pickups([r], [er])[0]
+    check(got["end"] != "kept" and got["worth"] == 8000,
+          "solved, but the reader recorded the prize as missed: NOT kept, still worth its figure")
     r, er = rnd("LAURA GELLER", [{"player": "Ann", "item": "Laura Geller gift tag", "state": "won"}])
     check(G.prize_wedge_pickups([r], [er]) == [], "a gift tag is not a prize-wedge pickup")
     r, er = rnd("YEAR OF FUN", [])
