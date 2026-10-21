@@ -281,6 +281,9 @@ def load_regular_calls(run=RUN, as_dataframe=True, drop_fan_games=True, drop_una
     figure going on screen can restrict to `structure`. `player` is the summary's one
     spelling per player (`build_calls.canonical_players`); `player_as_written` is the
     reader's. `money_status`, `value_applied` and `value_source` are each call's money.
+    `wedge`, `token_used` (`WC`, `FS`, `DOUBLE PLAY`) and `flip` (a Mystery Wedge's `won`,
+    `lost` or `declined`) are the reader's, per call; `express_boarded` is True on every call
+    of a round in which someone boarded the Express (`game["express"]`).
     """
     import collections
     if games is None:
@@ -297,6 +300,8 @@ def load_regular_calls(run=RUN, as_dataframe=True, drop_fan_games=True, drop_una
                 dropped[why] += 1
                 continue
             kept_rounds += 1
+            boarded = any(e["round_index"] == r["index"] and e["choice"] == "boarded"
+                          for e in g.get("express") or [])
             for c in r["calls"]:
                 rows.append({
                     "episode_id": g["episode_id"],
@@ -321,6 +326,10 @@ def load_regular_calls(run=RUN, as_dataframe=True, drop_fan_games=True, drop_una
                     "money_status": r["money_status"],
                     "value_applied": c["value_applied"],
                     "value_source": c["value_source"],
+                    "wedge": c["wedge"],
+                    "token_used": c.get("token_used"),
+                    "flip": c.get("flip"),
+                    "express_boarded": boarded,
                 })
     if report:
         total = kept_rounds + sum(dropped.values())
