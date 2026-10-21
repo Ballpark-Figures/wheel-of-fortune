@@ -311,6 +311,37 @@ def test_recap_drops_tossup():
     check(judge(537), "ep537: 'jump to $12,100', final $9,100 -- toss-up money is safe from Bankrupt")
 
 
+def test_prize_wedges():
+    """A pickup counts only with a prize the reader recorded for its holder in that round, and
+    is kept only when that prize was won (the user, 2026-10-21)."""
+    def rnd(wedge, prizes, banked=None):
+        calls = [{"seq": 0, "player": "Ann", "player_as_written": "Ann", "outcome": "hit",
+                  "wedge": wedge, "phase": "wheel"},
+                 {"seq": 1, "player": "Ann", "player_as_written": "Ann", "outcome": "solve",
+                  "wedge": None, "phase": "wheel"}]
+        return ({"type": "wheel", "index": 0, "wheel_round": 1, "label": "Round 1", "calls": calls,
+                 "ordering": "exact", "banked": banked or {}}, {"prizes": prizes})
+    trip = {"player": "Ann", "item": "Greece trip", "state": "won", "figure": "$8,000"}
+    r, er = rnd("GREECE", [trip])
+    got = G.prize_wedge_pickups([r], [er])
+    check(len(got) == 1 and got[0]["end"] == "kept" and got[0]["worth"] == 8000,
+          "a won trip on its wedge: kept, worth the reader's figure")
+    r, er = rnd("GREECE", [dict(trip, state="missed")])
+    check(G.prize_wedge_pickups([r], [er])[0]["end"] != "kept",
+          "solved, but the reader recorded the prize as missed: NOT kept")
+    r, er = rnd("LAURA GELLER", [{"player": "Ann", "item": "Laura Geller gift tag", "state": "won"}])
+    check(G.prize_wedge_pickups([r], [er]) == [], "a gift tag is not a prize-wedge pickup")
+    r, er = rnd("YEAR OF FUN", [])
+    check(G.prize_wedge_pickups([r], [er]) == [], "no prize recorded: not a prize-wedge pickup")
+    r, er = rnd("GREECE", [dict(trip, figure=None)], {"Ann": {"prizes": 7500, "prizes_unknown": 0}})
+    check(G.prize_wedge_pickups([r], [er])[0]["worth"] == 7500,
+          "no figure, the only won prize: worth is the round's banked prize total")
+    r, er = rnd("GREECE", [dict(trip, figure=None), {"player": "Ann", "item": "Spa trip", "state": "won"}],
+                {"Ann": {"prizes": 12000, "prizes_unknown": 0}})
+    check(G.prize_wedge_pickups([r], [er])[0]["worth"] is None,
+          "two prizes won and no figure for the wedge's: no worth")
+
+
 def main():
     test_mdw()
     test_floor()
@@ -320,6 +351,7 @@ def main():
     test_recap_drops_tossup()
     test_name_collisions()
     test_solved_round_is_not_a_fragment()
+    test_prize_wedges()
     print("\n%d checks passed" % len(OK))
 
 

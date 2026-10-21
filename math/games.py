@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 10
+VERSION = 11
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -521,15 +521,26 @@ def is_prize_wedge(wedge):
     return bool(w) and V.normalize_wedge(w) is None and not re.search(r"1/2|½|HALF", w.upper())
 
 
-def prize_wedge_pickups(rounds):
+def prize_wedge_pickups(rounds, extracted):
     """Every prize-wedge pickup in the game and how it ended (2026-10-21, for the prize-round
-    notebook). A PICKUP is a correct letter on a spin that landed on a prize wedge. Unlike the
-    Million Dollar Wedge, a prize wedge pays off at the end of ITS OWN ROUND: it is `kept` when
-    its holder solved that round with no BANKRUPT of theirs after the pickup; otherwise
-    `lost: did not solve` or `lost: bankrupt`. `uncertain` when the round is not in full order
+    notebook). A PICKUP is a correct letter on a spin that landed on a wedge `is_prize_wedge`
+    accepts. Unlike the Million Dollar Wedge, a prize wedge pays off at the end of ITS OWN
+    ROUND.
+
+    THE READER'S PRIZE RECORD DECIDES (the user, 2026-10-21). `is_prize_wedge` is only a test
+    of the wedge's NAME, and it also accepts gift tags (LAURA GELLER), the XL wedge and the
+    S43 Year of Fun wedge, which are not prize wedges. So a pickup counts only when the
+    reader recorded a PRIZE for its holder in that round (any state; gift tags, tokens and
+    half-car tags do not count), and it is `kept` only when that prize's state is `won` --
+    never from the solve alone, which once called a prize the reader recorded as missed
+    "kept". `lost: bankrupt` / `lost: did not solve` say how a pickup that was not kept ended.
+
+    `worth`: the kept prize's value, for moving it to another player. The reader's own figure
+    for it; else, when it is the holder's only won prize in the round, the round's banked prize
+    total. None otherwise (`worth_why` says why). `uncertain`: the round is not in full order
     or has no solve."""
     out = []
-    for r in rounds:
+    for r, er in zip(rounds, extracted):
         if r["type"] not in MONEY_TYPES:
             continue
         calls = r["calls"]
@@ -538,19 +549,45 @@ def prize_wedge_pickups(rounds):
         for i, c in enumerate(calls):
             if not (is_prize_wedge(c["wedge"]) and c["outcome"] == "hit"):
                 continue
+            mine = [pz for pz in (er or {}).get("prizes") or []
+                    if isinstance(pz, dict) and _same_player(pz.get("player"), c)
+                    and not V._GIFT_TAG_ITEM.search(str(pz.get("item") or ""))
+                    and not _TOKEN_ITEM.search(str(pz.get("item") or ""))
+                    and not _HALF_CAR_ITEM.search(str(pz.get("item") or ""))]
+            if not mine:
+                continue                       # no prize recorded: not a prize wedge
+            won = [pz for pz in mine if pz.get("state") == "won"]
             later = calls[i + 1:]
-            if any(x["player"] == c["player"] and x["outcome"] == "bankrupt"
-                   and x["phase"] != "speed_up" for x in later):
-                end = "lost: bankrupt"
-            elif solvers and solvers[-1] == c["player"]:
+            if won:
                 end = "kept"
+            elif any(x["player"] == c["player"] and x["outcome"] == "bankrupt"
+                     and x["phase"] != "speed_up" for x in later):
+                end = "lost: bankrupt"
             else:
                 end = "lost: did not solve"
+            worth = why = None
+            if end == "kept":
+                figs = [V._num(pz.get("figure")) for pz in won]
+                b = (r["banked"] or {}).get(c["player"]) or {}
+                if len(won) == 1 and figs[0] is not None:
+                    worth = int(figs[0])
+                elif len(won) == 1 and b.get("prizes") and not b.get("prizes_unknown"):
+                    worth = b["prizes"]
+                else:
+                    why = ("%d prizes won in the round" % len(won)) if len(won) > 1 \
+                        else "worth not in the round (backed out of the game total, if at all)"
             out.append({"round_index": r["index"], "wheel_round": r["wheel_round"],
                         "round_label": r["label"], "call_seq": c["seq"], "wedge": c["wedge"],
-                        "holder": c["player"], "end": end,
+                        "holder": c["player"], "end": end, "worth": worth, "worth_why": why,
                         "uncertain": incomplete or not solvers})
     return out
+
+
+def _same_player(written, call):
+    """Whether a prize's `player` names the call's player (canonical or as written)."""
+    w = V.first_name(str(written or ""))
+    return bool(w) and w in (V.first_name(str(call["player"] or "")),
+                             V.first_name(str(call.get("player_as_written") or "")))
 
 
 THEME = {}                                    # filled by `build` from `reread.load_theme()`
@@ -1526,7 +1563,7 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     apply_adjudication(game, rounds, ADJ.get(game["episode_id"]) or {})
     apply_bonus_reread(game, rounds, BONUS.get(game["episode_id"]))
     game["mdw"] = mdw_pickups(rounds)
-    game["prize_wedges"] = prize_wedge_pickups(rounds)
+    game["prize_wedges"] = prize_wedge_pickups(rounds, [er for _, er, _ in walked])
     game["theme"] = game_theme(game, task)
     return game
 
