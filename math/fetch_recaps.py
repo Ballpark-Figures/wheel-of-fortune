@@ -11,6 +11,11 @@ The corpus is regenerable from a public API, so it lives under math/data/local/
 Usage:
     python3 math/fetch_recaps.py              # full corpus
     python3 math/fetch_recaps.py --limit 3    # smoke test, 3 pages
+    python3 math/fetch_recaps.py --new        # only posts newer than the corpus on disk
+
+`--new` walks newest-first and stops at the first page holding a post already on disk. It
+writes `page_0000_<stamp>_NN.json`, which sorts BEFORE the full-corpus pages, so a post
+present in both is read from the newer copy (build_structure keeps the first it sees).
 """
 
 import argparse
@@ -56,7 +61,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0, help="stop after N pages")
     ap.add_argument("--restart", action="store_true", help="ignore the saved cursor")
+    ap.add_argument("--new", action="store_true",
+                    help="fetch only posts newer than what is already on disk")
     args = ap.parse_args()
+    if args.new:
+        return fetch_new()
 
     PAGES.mkdir(parents=True, exist_ok=True)
 
@@ -108,6 +117,35 @@ def main():
     CURSOR.write_text(json.dumps({"handle": handle, "page": page_no}))
     print(f"\n{total_posts} posts in {time.time() - started:.0f}s "
           f"across {page_no} page(s) -> {PAGES}")
+
+
+def fetch_new():
+    have = set()
+    for p in PAGES.glob("page_*.json"):
+        have |= {x["ID"] for x in json.loads(p.read_text()).get("posts", [])}
+    if not have:
+        sys.exit("no corpus on disk -- run a full fetch first")
+    stamp = time.strftime("%Y%m%d%H%M%S")
+    handle, n, new = None, 0, 0
+    while True:
+        params = {"number": PER_PAGE, "fields": FIELDS, "order_by": "date", "order": "DESC"}
+        if handle:
+            params["page_handle"] = handle
+        data = fetch(params)
+        posts = data.get("posts", [])
+        if not posts:
+            break
+        n += 1
+        fresh = [x for x in posts if x["ID"] not in have]
+        dest = PAGES / f"page_0000_{stamp}_{n:02d}.json"
+        dest.write_text(json.dumps(data, ensure_ascii=False))
+        new += len(fresh)
+        print(f"page {n}: {len(posts)} posts, {len(fresh)} new -> {dest.name}", flush=True)
+        handle = data.get("meta", {}).get("next_page")
+        if len(fresh) < len(posts) or handle is None:
+            break
+        time.sleep(DELAY_S)
+    print(f"{new} new posts")
 
 
 if __name__ == "__main__":
