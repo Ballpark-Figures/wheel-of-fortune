@@ -59,7 +59,7 @@ RUN = BASE / "data" / "local" / "extraction" / "census1"
 STRUCT = BASE / "data" / "local" / "andynwof" / "structure.ndjson"
 FILENAME = "games.ndjson"
 # Bump when the summary's shape or a rule in it changes, so an old file is refused.
-VERSION = 12
+VERSION = 13
 
 MONEY_TYPES = ("wheel", "speed_up")
 
@@ -650,6 +650,40 @@ def express_pickups(rounds, extracted):
                         "filled": None if filled is None else filled + (c.get("count") or 0),
                         "total": c.get("total_letters"),
                         "won_round": bool(solvers) and solvers[-1] == c["player"]})
+    return out
+
+def prizes_won(rounds, extracted):
+    """Every main-game prize a SOLVER won, one entry each (2026-10-21, for the prize
+    notebook). Counted as `_solver_prizes` counts them -- a reader's `state: won` prize of the
+    round's solver, leaving out gift tags (their value is in the cash), tokens (Wild Card,
+    MDW) and a held half-car tag -- so the entries are the prizes behind `banked.prizes`.
+
+    `worth`: the reader's figure for it; else, when it is the solver's only won prize in the
+    round, the round's banked prize total (which can come from the standings,
+    `worth_source: round`); else None. Bonus-round prizes are not here."""
+    out = []
+    for r, er in zip(rounds, extracted):
+        who = r.get("solver")
+        if not who or r["type"] not in MONEY_TYPES + ("toss_up",):
+            continue
+        key = V.first_name(str(who))
+        mine = [pz for pz in (er or {}).get("prizes") or []
+                if isinstance(pz, dict) and pz.get("state") == "won"
+                and V.first_name(str(pz.get("player") or "")) == key
+                and not (pz.get("held_half") or V._GIFT_TAG_ITEM.search(str(pz.get("item") or ""))
+                         or _TOKEN_ITEM.search(str(pz.get("item") or "")))]
+        b = (r["banked"] or {}).get(who) or {}
+        for pz in mine:
+            fig = V._num(pz.get("figure"))
+            if fig is not None:
+                worth, src = int(fig), "reader"
+            elif len(mine) == 1 and b.get("prizes") and not b.get("prizes_unknown"):
+                worth, src = b["prizes"], "round"
+            else:
+                worth, src = None, None
+            out.append({"round_index": r["index"], "round_label": r["label"],
+                        "wheel_round": r["wheel_round"], "player": who,
+                        "item": pz.get("item"), "worth": worth, "worth_source": src})
     return out
 
 def _same_player(written, call):
@@ -1634,6 +1668,7 @@ def _build_game(res, path, task, struct, status, cats, team, structure=STRUCT):
     game["mdw"] = mdw_pickups(rounds)
     game["prize_wedges"] = prize_wedge_pickups(rounds, [er for _, er, _ in walked])
     game["express"] = express_pickups(rounds, [er for _, er, _ in walked])
+    game["prizes"] = prizes_won(rounds, [er for _, er, _ in walked])
     game["theme"] = game_theme(game, task)
     return game
 
