@@ -11,12 +11,13 @@ SERIES_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#4a3aa7',   # the bonus noteb
 
 
 def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='rounds', bin_pct=5,
-                           show_counts=True):
+                           show_counts=True, colors=None):
     """`groups` is a list of (label, stats), each `stats` a DataFrame with columns `filled`,
     `total` and `success` (bool). Each bar is a `bin_pct`-wide bin of filled / total (a fully
     revealed puzzle falls in the last bin); its height is the % of `success`, and the number
     above it is how many `unit` are in the bin (left off with `show_counts=False`). Several
-    groups are drawn side by side."""
+    groups are drawn side by side. `colors` is one colour per group (default `SERIES_COLORS`,
+    which holds eight; pass your own, e.g. from a colour map, for more or for ordered groups)."""
     fig, ax = plt.subplots(figsize=(12, 4.5))
     slot = bin_pct * 0.85 / len(groups)
     for g, (label, stats) in enumerate(groups):
@@ -25,7 +26,7 @@ def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='round
         by_bin = stats.groupby(b)['success'].agg(['mean', 'size'])
         x = (by_bin.index * bin_pct + bin_pct / 2
              + (g - (len(groups) - 1) / 2) * slot)
-        ax.bar(x, 100 * by_bin['mean'], width=slot * 0.92, color=SERIES_COLORS[g],
+        ax.bar(x, 100 * by_bin['mean'], width=slot * 0.92, color=(colors or SERIES_COLORS)[g],
                label=f'{label} ({len(stats):,} {unit})')
         for xi, m, n in zip(x, by_bin['mean'], by_bin['size']) if show_counts else ():
             ax.text(xi, 100 * m + 1.5, f'{n:,}', ha='center', va='bottom', fontsize=7,
