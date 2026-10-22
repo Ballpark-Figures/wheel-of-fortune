@@ -1,26 +1,26 @@
 {
-  "posts_total": 8944,
+  "posts_total": 8980,
   "post_kinds": {
-    "syndicated": 6394,
-    "non_recap": 1216,
+    "syndicated": 6415,
+    "non_recap": 1225,
     "daytime": 1012,
-    "celebrity": 150,
+    "celebrity": 156,
     "uk": 94,
     "aussie": 61,
     "wheel2000": 17
   },
-  "syndicated_recaps": 6394,
-  "recaps_with_rounds": 6377,
-  "recaps_with_penalty_box": 6339,
-  "rounds_total": 49056,
+  "syndicated_recaps": 6415,
+  "recaps_with_rounds": 6398,
+  "recaps_with_penalty_box": 6360,
+  "rounds_total": 49219,
   "rounds_by_type": {
-    "wheel": 21927,
-    "toss_up": 14979,
-    "bonus": 6368,
-    "speed_up": 5778,
+    "wheel": 21997,
+    "toss_up": 15030,
+    "bonus": 6389,
+    "speed_up": 5799,
     "puzzler": 4
   },
-  "board_states_total": 63880,
+  "board_states_total": 64168,
   "by_season": {
     "10": {
       "recaps": 129,
@@ -227,10 +227,10 @@
       "rounds_with_boards": 1528
     },
     "44": {
-      "recaps": 6,
-      "with_penalty_box": 6,
-      "with_rounds": 6,
-      "rounds_with_boards": 40
+      "recaps": 27,
+      "with_penalty_box": 27,
+      "with_rounds": 27,
+      "rounds_with_boards": 194
     },
     "None": {
       "recaps": 32,
