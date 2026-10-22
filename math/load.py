@@ -220,6 +220,18 @@ REGULAR_RESULT = {"solve": "success", "wrong_solve": "failure", "miss": "failure
                   "repeat": "repeat", "timeout": "timeout"}
 
 
+def attempts(df, repeat_is_failure=False, timeout_is_failure=False):
+    """The calls of `load_regular_calls()` that count as an ATTEMPT -- a success (a correct
+    solve) or a failure (a wrong answer or a missed letter; a repeated letter and running out
+    of time too when asked) -- with `success` True/False. Everything else (a correct letter, a
+    Bankrupt, Lose a Turn ...) is neither. Shared by the regular-play and vowels-and-consonants
+    notebooks, which both default the two flags to True (the user's call, 2026-10-21)."""
+    failures = {'failure'} | ({'repeat'} if repeat_is_failure else set()) \
+               | ({'timeout'} if timeout_is_failure else set())
+    df = df[df['result'].isin({'success'} | failures)]
+    return df.assign(success=df['result'] == 'success')
+
+
 def regular_round_problem(r):
     """Why a wheel/Speed-Up round's board state can't be trusted at every call, or None.
 
