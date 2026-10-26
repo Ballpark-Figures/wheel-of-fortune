@@ -1,6 +1,7 @@
 """SCRATCH: the wheel, built up in stages.
 
-  a static — the colourless S44 Round 1 wheel, outlines only
+  a static  — the S44 Round 1 wheel
+  b sparkle — the same, with glitter on the Wild Card, Top Dollar and MDW
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
@@ -23,3 +24,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def static(self):
         self.add(Wheel())
+
+    # b : the wheel with glitter on its sparkly spaces
+    @still
+    def sparkle(self):
+        self.add(Wheel(sparkle=True))
