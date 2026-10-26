@@ -156,8 +156,8 @@ class Wheel(VGroup):
         Pieces (a $, a word, a card, one stacked character) are laid from the rim inward,
         each at full size unless the wedge is too narrow where it sits, in which case it
         takes the largest size that leaves `fill` of the wedge's width. So characters in
-        a narrow wedge taper toward the hub, except in a widened item, which keeps one
-        size throughout. If the label then runs into the hub, the whole of it shrinks
+        a narrow wedge taper toward the hub, except in a widened item, whose characters
+        keep their height and narrow instead. If the label then runs into the hub, the whole of it shrinks
         about its top.
         """
         items = LABELS.get(name)
@@ -181,21 +181,16 @@ class Wheel(VGroup):
         for n_item, item in enumerate(items):
             group = VGroup()
             pieces = self._pieces(item, color, third)
-            # A widened item (BANKRUPT) keeps its characters one size: the smallest any
-            # of them would take tapering, so none tapers and all still fit.
-            uniform = None
-            if len(item) > 2 and not third:
-                y_try, uniform = y, 1.0
-                for n_piece, (piece, _) in enumerate(pieces):
-                    if n_item or n_piece:
-                        y_try -= CHAR_GAP if n_piece else ITEM_GAP
-                    uniform = min(uniform, fit(piece, y_try))
-                    y_try -= piece.height * fit(piece, y_try)
+            # A widened item (BANKRUPT) keeps its characters' full height; where the
+            # wedge is too narrow, only their width gives.
+            narrow_only = len(item) > 2 and not third
             for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
                     y -= CHAR_GAP if n_piece else ITEM_GAP
-                if uniform is not None:
-                    piece.scale(uniform)
+                if narrow_only:
+                    w = allowed(y - piece.height)
+                    if piece.width > w:
+                        piece.stretch_to_fit_width(w)
                 elif fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
