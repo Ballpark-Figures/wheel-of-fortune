@@ -23,11 +23,15 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 # The Top Dollar wedge, sparkly on the real wheel, is a little lighter than the same
 # colour elsewhere on this one.
 SPARKLY_LIGHTEN = 0.3
+MYSTERY_TOP = LIGHT_BLUE                    # the Mystery Wedge shades from blue at the rim
+MYSTERY_BOTTOM = LIGHT_PURPLE               #   to purple at the hub
+MYSTERY_BADGE = interpolate_color(LIGHT_BLUE, BLACK, 0.35)  # the "?" circle: darker blue
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
     "PRIZE": (WHEEL_SILVER, BLACK),
+    "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
@@ -37,10 +41,26 @@ UNDER_WILD = "$500"                         # the Wild Card sits on a $500
 MDW_POS = LAYOUT.index("MDW/BANKRUPT")
 UNDER_MDW = ("$500", (WHEEL_PINK, BLACK))   # taking the MDW uncovers a pink $500
 PRIZE_POS = 20                              # the purple $500 after the red $800
+LAT_POS = LAYOUT.index("LOSE A TURN")
+MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-clockwise)
+               (LAT_POS - 1 + 12) % 24)     # 2: directly opposite it
+# Top Dollar: its label and (fill, text colour) by value. It sits where LAYOUT has
+# "$2,500", and is a little lighter than the same colour elsewhere on the wheel.
+TD_POS = LAYOUT.index("$2,500")
+TOP_DOLLAR = {
+    2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
+    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.5),
+                                        WHITE, SPARKLY_LIGHTEN), BLACK)),  # red-purple
+}
+# Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
+ROUNDS = {
+    1: {"top_dollar": 2500, "mystery": False},
+    2: {"top_dollar": 3500, "mystery": True},
+}
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
-    1: (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK),  # $2,500
+    # 1: Top Dollar, from TOP_DOLLAR
     2: (LIGHT_GREEN, BLACK),        # WILD CARD (on a $500)
     3: (LIGHT_YELLOW, BLACK),       # $900
     4: (LIGHT_RED, BLACK),          # $700
@@ -65,13 +85,15 @@ POSITION_COLORS = {
 # How each space's label is written, rim first, as on the real wheel. Items:
 #   ("v", s)    characters stacked along the radius
 # Any item may take a third element, a dict of options:
-#   stretch     widen each character by this factor, in a full space only (not a third)
+#   stretch     widen each character by this factor, in a full space only (not a third);
+#               near the hub its characters keep their height and only narrow
 #   match_prev  the item's characters take the size the item before it was given
 #   fill        the label is stretched lengthwise to reach all the way to the hub
 #   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
 #   ("card", s) a small card with a word across it
+#   ("badge", s) a filled circle (MYSTERY_BADGE) with a character in it
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
 BANKRUPT_STRETCH = 2.0      # a full BANKRUPT space's letters, widened by this much
 PRIZE_STRETCH = 1.6         # PRIZE, likewise
@@ -85,6 +107,7 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
+    "MYSTERY": [("badge", "?"), ("$",), ("n", "1000", {"stretch": 1.0})],
 }
 
 WHEEL_RADIUS = 3.8
@@ -104,6 +127,7 @@ THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
 CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
 WILD_WEIGHT = HEAVY          # WILD's letters: Inter Black, heavier than the labels' Bold
 WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
+BADGE_RADIUS = 0.17          # the Mystery Wedge's "?" circle, before fitting the wedge
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
@@ -122,14 +146,28 @@ class Wheel(VGroup):
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
 
-    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *,
-                 wild_card=True, mdw=True, prize=False, **kwargs):
-        """wild_card=False: the Wild Card has been taken, uncovering its $500.
+    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *, round=1,
+                 wild_card=True, mdw=True, prize=False, mystery_1=None,
+                 mystery_2=None, top_dollar=None, **kwargs):
+        """round: the round whose wheel this is; it sets the defaults in ROUNDS (Top
+        Dollar, the Mystery Wedges), and any option passed explicitly overrides them.
+        top_dollar: the Top Dollar value, a key of TOP_DOLLAR.
+        wild_card=False: the Wild Card has been taken, uncovering its $500.
         mdw=False: the MDW and its two BANKRUPTs have been taken, uncovering a pink $500.
-        prize=True: a silver PRIZE wedge sits on the purple $500 after the red $800."""
+        prize=True: a silver PRIZE wedge sits on the purple $500 after the red $800.
+        mystery_1=True: a Mystery Wedge on LOSE A TURN's left; mystery_2=True: one
+        directly opposite that."""
         super().__init__(**kwargs)
         self.layout = list(layout)
         position_colors = dict(POSITION_COLORS)
+        defaults = ROUNDS[round]
+        if top_dollar is None:
+            top_dollar = defaults["top_dollar"]
+        if mystery_1 is None:
+            mystery_1 = defaults["mystery"]
+        if mystery_2 is None:
+            mystery_2 = defaults["mystery"]
+        self.layout[TD_POS], position_colors[TD_POS] = TOP_DOLLAR[top_dollar]
         if not wild_card:
             self.layout[WILD_POS] = UNDER_WILD
         if not mdw:
@@ -138,6 +176,10 @@ class Wheel(VGroup):
         if prize:
             self.layout[PRIZE_POS] = "PRIZE"
             position_colors.pop(PRIZE_POS, None)
+        for on, pos in zip((mystery_1, mystery_2), MYSTERY_POS):
+            if on:
+                self.layout[pos] = "MYSTERY"
+                position_colors.pop(pos, None)
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
         n = len(self.layout)
@@ -180,10 +222,16 @@ class Wheel(VGroup):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
         if not colors:
             return
-        self.fills.add(AnnularSector(
+        sector = AnnularSector(
             inner_radius=self.hub_radius, outer_radius=self.radius,
-            start_angle=edge_angle - width, angle=width,
-            fill_color=colors[0], fill_opacity=1, stroke_width=0))
+            start_angle=edge_angle - width, angle=width, stroke_width=0)
+        if isinstance(colors[0], (list, tuple)):
+            # a gradient, first colour at the rim, last at the hub
+            sector.set_fill(list(colors[0]), opacity=1)
+            sector.set_sheen_direction(-self._dir(edge_angle - width / 2))
+        else:
+            sector.set_fill(colors[0], opacity=1)
+        self.fills.add(sector)
 
     def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False):
         """`name`'s label, built upright with the rim at the top, then turned into place.
@@ -239,7 +287,10 @@ class Wheel(VGroup):
                     room = allowed(y - piece.height)
                     if first is None:
                         first, g = room, min(1.0, room / widest)
-                    f = g * room / first
+                    if opts["stretch"] > 1:
+                        f = g * room / first    # widened letters taper with the wedge
+                    else:
+                        f = min(1.0, room / piece.width)  # others narrow only to fit
                     if f < 1:
                         piece.stretch(f, 0)
                         thin = stem * (MIN_STEM - opts["stretch"] * f)
@@ -306,6 +357,12 @@ class Wheel(VGroup):
             return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color), False)]
         if kind == "h":
             return [(self._text(item[1], LABEL_FONT_SIZE, color), False)]
+        if kind == "badge":
+            disc = Circle(radius=BADGE_RADIUS, stroke_width=0, fill_color=MYSTERY_BADGE,
+                          fill_opacity=1)
+            mark = self._text(item[1], LABEL_FONT_SIZE, color)
+            mark.scale_to_fit_height(BADGE_RADIUS * 1.2).move_to(disc)
+            return [(VGroup(disc, mark), False)]
         if kind == "card":
             # As tall as the "$" and the digit it covers on a value's label, so the
             # digits below it line up with the other values' last two.

@@ -1,9 +1,10 @@
 """SCRATCH: the wheel, built up in stages.
 
-  a static    — the S44 Round 1 wheel
+  a static    — the S44 Round 1 wheel (the default)
   b no_wild   — the Wild Card taken, its $500 uncovered
   c no_mdw    — the MDW and its BANKRUPTs taken, a pink $500 uncovered
   d prize     — a silver PRIZE wedge on the purple $500 after the red $800
+  e round2    — Round 2's wheel: $3,500 Top Dollar, both Mystery Wedges
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
@@ -41,3 +42,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def prize(self):
         self.add(Wheel(prize=True))
+
+    # e : Round 2's wheel
+    @still
+    def round2(self):
+        self.add(Wheel(round=2))
