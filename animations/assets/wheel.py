@@ -43,6 +43,11 @@ POSITION_COLORS = {
     15: (LIGHT_PURPLE, BLACK),      # $650, on the lower BANKRUPT's right
     16: (LIGHT_ORANGE, BLACK),      # $850
     17: (LIGHT_BLUE, BLACK),        # $700
+    19: (LIGHT_RED, BLACK),         # $800, after LOSE A TURN
+    20: (LIGHT_PURPLE, BLACK),      # $500
+    21: (WHEEL_PINK, BLACK),        # $650
+    22: (LIGHT_GREEN, BLACK),       # $500
+    23: (LIGHT_ORANGE, BLACK),      # $900
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
