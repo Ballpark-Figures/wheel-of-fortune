@@ -1,4 +1,4 @@
-"""The puzzle board: four rows of tiles (12, 14, 14, 12) inside a gold pill-shaped frame.
+"""The puzzle board: four rows of tiles (12, 14, 14, 12) on a filled gold pill shape.
 
 Each tile is green with a black border; the thin gaps between the borders show light
 green. The 12-tile rows sit centred over the 14-tile rows, so their tiles line up with
@@ -12,7 +12,6 @@ TILE_W = 0.78
 TILE_H = 0.98
 TILE_GAP = 0.06             # the light green between neighbouring tiles' borders
 TILE_STROKE = 3             # each tile's black border
-FRAME_STROKE = 14           # the gold frame
 FRAME_HEIGHT = 5.2          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 13.2
 
@@ -58,10 +57,9 @@ class Board(VGroup):
                                            0]))
 
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
-                                      corner_radius=FRAME_HEIGHT / 2,
-                                      stroke_color=BOARD_GOLD, stroke_width=FRAME_STROKE,
-                                      fill_opacity=0)
-        self.add(self.slivers, self.tiles, self.frame)
+                                      corner_radius=FRAME_HEIGHT / 2, stroke_width=0,
+                                      fill_color=BOARD_GOLD, fill_opacity=1)
+        self.add(self.frame, self.slivers, self.tiles)
 
     def tile(self, row, col):
         return self.tiles[row][col - self._cols[row]]
