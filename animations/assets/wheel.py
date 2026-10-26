@@ -42,6 +42,7 @@ OUTLINED = {
 TD_OUTLINE = (WHITE, 3)     # Top Dollar's, whatever its value
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
+WILD_CARD_BORDER = (WHITE, 3)   # the card's edge (colour, width)
 # Spaces that change during a game (Wheel's wild_card / mdw / prize options).
 WILD_POS = LAYOUT.index("WILD CARD")
 UNDER_WILD = "$500"                         # the Wild Card sits on a $500
@@ -425,7 +426,8 @@ class Wheel(VGroup):
                                        weight=WILD_WEIGHT)
                             for ch in item[1]]).arrange(RIGHT, buff=0)
             card = RoundedRectangle(width=word.width, height=height,
-                                    corner_radius=0.06, stroke_width=0,
+                                    corner_radius=0.06, stroke_color=WILD_CARD_BORDER[0],
+                                    stroke_width=WILD_CARD_BORDER[1],
                                     fill_color=WILD_CARD_FILL, fill_opacity=1)
             return [(VGroup(card, word.move_to(card)), True)]
         # "v"/"n": stacked characters, a space leaving a short gap
