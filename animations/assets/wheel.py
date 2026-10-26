@@ -129,7 +129,7 @@ MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may g
                             # multiple of plain Inter Bold's (widened letters are 1.6)
 MYSTERY_DOLLAR_SCALE = 1.5  # the Mystery Wedge's $, relative to a value's
 MYSTERY_GAP = 0.03          # the space between its ?, $ and 1000
-FULL_MDW_DOLLAR_SCALE = 2.5 # the full MDW's large $, relative to a value's
+FULL_MDW_DOLLAR_SCALE = 1.7 # the full MDW's large $, relative to a value's
 FULL_MDW_GAP = 0.05         # the space between its ONE, MILLION, $ and DOLLARS
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
@@ -138,7 +138,7 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
-    "FULL MDW": [("h", "ONE", {"size": 0.6}), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
+    "FULL MDW": [("h", "ONE", {"size": 0.35}), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
                  ("$", "", {"scale": FULL_MDW_DOLLAR_SCALE, "gap": FULL_MDW_GAP}),
                  ("h", "DOLLARS", {"gap": FULL_MDW_GAP})],
     "EXPRESS": [("h", "EXPRESS", {"tall": 1.4, "weight": HEAVY}),
