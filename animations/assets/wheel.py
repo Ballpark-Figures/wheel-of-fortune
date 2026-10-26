@@ -6,7 +6,7 @@ The MDW/BANKRUPT space is ONE space split into three thirds: BANKRUPT, the Milli
 Dollar Wedge, BANKRUPT.
 """
 from manim import *
-from bpkfigures.style import crisp_text
+from bpkfigures.style import crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN
 
 LAYOUT = [
@@ -21,6 +21,13 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (MDW_GREEN, BLACK),
+}
+# (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
+# rather than to every space of that name. Wins over SPACE_COLORS.
+POSITION_COLORS = {
+    10: (LIGHT_YELLOW, BLACK),      # $600, next clockwise from the MDW/BANKRUPT space
+    11: (LIGHT_PURPLE, BLACK),      # $550
+    12: (LIGHT_ORANGE, BLACK),      # $500
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
@@ -66,7 +73,8 @@ class Wheel(VGroup):
     read upside down), and shrunk only as far as it needs to fit its wedge.
     A silver ring sits outside the rim, carrying PEG_COUNT pegs evenly spaced, one on
     every space boundary.
-    The hub is teal; spaces in SPACE_COLORS are filled, with their own text colour.
+    The hub is teal; spaces in POSITION_COLORS or SPACE_COLORS are filled, with their
+    own text colour.
     Role handles: `.rim`, `.ring`, `.pegs`, `.hub`, `.fills`, `.dividers` (one per space boundary), `.third_lines`,
     `.labels` (one per space, a split space's labels grouped in order), and
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
@@ -92,19 +100,22 @@ class Wheel(VGroup):
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
             if not parts:
-                self._fill(name, self._edge_angle(i), self.step)
+                colors = POSITION_COLORS.get(i) or SPACE_COLORS.get(name)
+                self._fill(colors, self._edge_angle(i), self.step)
                 self.labels.add(self._label(name, self.space_angle(i), self.step,
-                                            self._text_color(name, color)))
+                                            colors[1] if colors else color))
                 continue
             k = len(parts)
             for j, part in enumerate(parts):
-                self._fill(part, self._edge_angle(i) - self.step * j / k, self.step / k)
+                self._fill(SPACE_COLORS.get(part),
+                           self._edge_angle(i) - self.step * j / k, self.step / k)
             for j in range(1, k):
                 self.third_lines.add(self._spoke(
                     self._edge_angle(i) - self.step * j / k, color, THIRD_STROKE))
             self.labels.add(VGroup(*[
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
-                            self.step / k, self._text_color(part, color),
+                            self.step / k,
+                            SPACE_COLORS[part][1] if part in SPACE_COLORS else color,
                             fill=THIRD_WIDTH_FILL)
                 for j, part in enumerate(parts)
             ]))
@@ -119,18 +130,14 @@ class Wheel(VGroup):
         self.add(self.ring, self.pegs, self.fills, self.dividers, self.third_lines,
                  self.hub, self.rim, self.labels)
 
-    def _fill(self, name, edge_angle, width):
-        """A coloured sector for `name`, if it has a colour, from `edge_angle` clockwise."""
-        if name not in SPACE_COLORS:
+    def _fill(self, colors, edge_angle, width):
+        """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
+        if not colors:
             return
         self.fills.add(AnnularSector(
             inner_radius=self.hub_radius, outer_radius=self.radius,
             start_angle=edge_angle - width, angle=width,
-            fill_color=SPACE_COLORS[name][0], fill_opacity=1, stroke_width=0))
-
-    @staticmethod
-    def _text_color(name, default):
-        return SPACE_COLORS[name][1] if name in SPACE_COLORS else default
+            fill_color=colors[0], fill_opacity=1, stroke_width=0))
 
     def _spoke(self, angle, color, width):
         d = self._dir(angle)
