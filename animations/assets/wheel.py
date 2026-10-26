@@ -36,14 +36,16 @@ POSITION_COLORS = {
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
-#   ("v", s)    characters stacked along the radius
+#   ("v", s)    characters stacked along the radius; an optional third element widens
+#               each character by that factor, in a full space only (not a third)
 #   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
 #   ("card", s) a small card with a word across it
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
+BANKRUPT_STRETCH = 1.6      # a full BANKRUPT space's letters, widened by this much
 LABELS = {
-    "BANKRUPT": [("v", "BANKRUPT")],
+    "BANKRUPT": [("v", "BANKRUPT", BANKRUPT_STRETCH)],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A"), ("v", "TURN")],
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
@@ -121,7 +123,7 @@ class Wheel(VGroup):
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
                             self.step / k,
                             SPACE_COLORS[part][1] if part in SPACE_COLORS else color,
-                            fill=THIRD_WIDTH_FILL)
+                            fill=THIRD_WIDTH_FILL, third=True)
                 for j, part in enumerate(parts)
             ]))
         self.ring = Annulus(inner_radius=radius, outer_radius=radius + RING_WIDTH,
@@ -148,7 +150,7 @@ class Wheel(VGroup):
         d = self._dir(angle)
         return Line(self.hub_radius * d, self.radius * d, color=color, stroke_width=width)
 
-    def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL):
+    def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False):
         """`name`'s label, built upright with the rim at the top, then turned into place.
 
         Pieces (a $, a word, a card, one stacked character) are laid from the rim inward,
@@ -170,7 +172,7 @@ class Wheel(VGroup):
         col = VGroup()
         for n_item, item in enumerate(items):
             group = VGroup()
-            for n_piece, (piece, fixed_height) in enumerate(self._pieces(item, color)):
+            for n_piece, (piece, fixed_height) in enumerate(self._pieces(item, color, third)):
                 if n_item or n_piece:
                     y -= CHAR_GAP if n_piece else ITEM_GAP
                 if fixed_height:
@@ -198,7 +200,7 @@ class Wheel(VGroup):
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
 
-    def _pieces(self, item, color):
+    def _pieces(self, item, color, third=False):
         """(mobject, fixed_height) for each piece of a label item, rim first."""
         kind = item[0]
         if kind == "$":
@@ -218,8 +220,9 @@ class Wheel(VGroup):
             return [(VGroup(card, word.move_to(card)), True)]
         # "v"/"n": stacked characters, a space leaving a short gap
         size = VALUE_FONT_SIZE if kind == "n" else LABEL_FONT_SIZE
+        stretch = item[2] if len(item) > 2 and not third else 1.0
         return [(Rectangle(width=0.01, height=0.12, stroke_width=0, fill_opacity=0)
-                 if ch == " " else self._text(ch, size, color), False)
+                 if ch == " " else self._text(ch, size, color).stretch(stretch, 0), False)
                 for ch in item[1]]
 
     @staticmethod
