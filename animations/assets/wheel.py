@@ -209,8 +209,8 @@ POINTER_GAP = 0.04          # tip to the ring
 # The flapper: a white teardrop hanging from the yellow pointer into the ring, its tip
 # between the two pegs at the top. A circle at the top, joined to the tip by the two
 # tangent lines, so it is a triangle plus about 60% of a circle.
-FLAPPER_RADIUS = 0.07       # the round top
-FLAPPER_REACH = 0.22        # from the circle's centre down to the tip
+FLAPPER_RADIUS = 0.14       # the round top
+FLAPPER_REACH = 0.44        # from the circle's centre down to the tip
 FLAPPER_COLOR = WHITE
 FLAPPER_OUTLINE = (BLACK, 2)    # (colour, width)
 
