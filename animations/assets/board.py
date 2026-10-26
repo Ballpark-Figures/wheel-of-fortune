@@ -4,8 +4,10 @@ Each tile is green with a black border; the thin gaps between the borders show l
 green. The 12-tile rows sit centred over the 14-tile rows, so their tiles line up with
 the middle twelve columns.
 """
+from itertools import combinations
+
 from manim import *
-from bpkfigures.style import LIGHT_BLUE
+from bpkfigures.style import LIGHT_BLUE, crisp_text
 from config import BOARD_GREEN, BOARD_SLIVER, BOARD_GOLD
 
 ROWS = (12, 14, 14, 12)
@@ -18,6 +20,49 @@ INNER_STROKE = 6            # a blue line down the middle of it: black, blue, bl
 INNER_COLOR = LIGHT_BLUE
 FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 14.2
+
+
+# A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.
+PUZZLE_ROWS = {1: (1,), 2: (1, 2), 3: (0, 1, 2), 4: (0, 1, 2, 3)}
+MARK_FONT_SIZE = 40         # punctuation shown on its white tile
+
+
+def layout(phrase):
+    """Where `phrase` goes on the board: a list of (row, col, char), col in the
+    14-column grid, one entry per non-space character.
+
+    The phrase is split between words over as many lines as fit (at most 4), then as
+    evenly as possible: the split whose longest line is shortest, ties going to the
+    one whose line lengths are closest together. The lines form a left-aligned block,
+    placed so the longest line is centred (one spot right of centre if its length is
+    odd); a line in a 12-tile row must stay within that row's tiles.
+    """
+    words = phrase.upper().split()
+    widest = max(ROWS)
+    for n in range(min(4, len(words)), 0, -1):
+        rows = PUZZLE_ROWS[n]
+        best = None
+        for cuts in combinations(range(1, len(words)), n - 1):
+            bounds = (0, *cuts, len(words))
+            lines = [" ".join(words[a:b]) for a, b in zip(bounds, bounds[1:])]
+            longest = max(len(l) for l in lines)
+            start = -(-(widest - longest) // 2)        # ceil: odd lengths sit right
+            if not all(_fits(r, start, len(l)) for r, l in zip(rows, lines)):
+                continue
+            mean = sum(len(l) for l in lines) / n
+            score = (longest, sum((len(l) - mean) ** 2 for l in lines))
+            if best is None or score < best[0]:
+                best = (score, lines, start)
+        if best:
+            _, lines, start = best
+            return [(r, start + i, ch) for r, line in zip(rows, lines)
+                    for i, ch in enumerate(line) if ch != " "]
+    raise ValueError(f"{phrase!r} does not fit on the board")
+
+
+def _fits(row, start, length):
+    first = (max(ROWS) - ROWS[row]) // 2
+    return start >= first and start + length <= first + ROWS[row]
 
 
 class Board(VGroup):
@@ -106,3 +151,16 @@ class Board(VGroup):
 
     def tile(self, row, col):
         return self.tiles[row][col - self._cols[row]]
+
+    def show_puzzle(self, phrase):
+        """Turn `phrase`'s tiles white (letters hidden), with any punctuation shown on
+        its tile. Returns the VGroup of punctuation marks, also kept as `.marks`."""
+        self.marks = VGroup()
+        for row, col, ch in layout(phrase):
+            t = self.tile(row, col)
+            t.set_fill(WHITE, opacity=1)
+            if not ch.isalnum():
+                self.marks.add(crisp_text(ch, font_size=MARK_FONT_SIZE, color=BLACK,
+                                          weight=BOLD).move_to(t))
+        self.add(self.marks)
+        return self.marks
