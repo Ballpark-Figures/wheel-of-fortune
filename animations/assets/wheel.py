@@ -25,9 +25,9 @@ SPACE_COLORS = {
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
-    10: (LIGHT_YELLOW, BLACK),      # $600, next clockwise from the MDW/BANKRUPT space
-    11: (LIGHT_PURPLE, BLACK),      # $550
-    12: (LIGHT_ORANGE, BLACK),      # $500
+    8: (LIGHT_YELLOW, BLACK),       # $700, on the MDW/BANKRUPT space's left (seen
+    7: (LIGHT_PURPLE, BLACK),       # $500   upright, rim at the top): counter-clockwise
+    6: (LIGHT_ORANGE, BLACK),       # $650
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
