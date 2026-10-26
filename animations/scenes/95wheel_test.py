@@ -8,9 +8,11 @@
   f round3    — Round 3's wheel: $3,500 Top Dollar, Express
   g round4    — Round 4's wheel: $5,000 Top Dollar
   h celebrity — Celebrity Wheel's later rounds: four full Million Dollar Wedges
+  i spin      — the Round 1 wheel, $2,500 at the top, spins clockwise to LOSE A TURN
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
+  spin  — `Wheel.show_at_top` / `Wheel.spin` (speed profile: spin_rate)
 
 Render:  render 95a --fast
 """
@@ -21,10 +23,16 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from assets.wheel import Wheel
+from assets.wheel import Wheel, LAYOUT
 
 
 class WheelTest(WheelOfFortuneScene):
+
+    def setup_scene(self):
+        # the wheel the spin (i) starts from, on screen from its first frame; the
+        # stills ignore it (each renders from an empty frame)
+        self.wheel = Wheel().show_at_top(LAYOUT.index("$2,500"))
+        self.add(self.wheel)
 
     # a : the colourless wheel, static
     @still
@@ -65,3 +73,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def celebrity(self):
         self.add(Wheel(celebrity_mdw=True))
+
+    # i : a spin, the wheel already on screen
+    @subscene
+    def spin(self):
+        self.play(self.wheel.spin(LAYOUT.index("LOSE A TURN"), run_time=7))
