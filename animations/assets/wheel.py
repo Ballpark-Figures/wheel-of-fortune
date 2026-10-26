@@ -9,7 +9,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK
+from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
@@ -49,8 +49,7 @@ MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-
 TD_POS = LAYOUT.index("$2,500")
 TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
-    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.65),
-                                        BLACK, 0.25), BLACK)),  # purple-red, darkened
+    3500: ("$3,500", (TD_MAGENTA, BLACK)),
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
 ROUNDS = {
