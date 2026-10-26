@@ -46,9 +46,13 @@ class Board(VGroup):
         # light green behind the tiles: each row's span, and between two rows, the
         # span they share, so the green shows only BETWEEN borders
         self.slivers = VGroup()
+        # (each row's span reaches the OUTSIDE of its tiles' borders, so it meets the
+        # black band with no gap between two tiles)
+        over = TILE_STROKE / 100
         for r, row in enumerate(self.tiles):
-            self.slivers.add(Rectangle(width=row.width, height=TILE_H, stroke_width=0,
-                                       fill_color=BOARD_SLIVER, fill_opacity=1)
+            self.slivers.add(Rectangle(width=row.width + over, height=TILE_H + over,
+                                       stroke_width=0, fill_color=BOARD_SLIVER,
+                                       fill_opacity=1)
                              .move_to(row))
             if r + 1 < len(self.tiles):
                 below = self.tiles[r + 1]
@@ -63,11 +67,17 @@ class Board(VGroup):
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
                                       corner_radius=FRAME_HEIGHT / 2, stroke_width=0,
                                       fill_color=BOARD_GOLD, fill_opacity=1)
-        # the black band against the tiles' borders, with the blue line down its middle
+        # the black band against the tiles' borders, with the blue line set so the black
+        # inside it (the tiles' outer borders included) matches the black outside it
         # (a stroke of width k is k/100 across)
-        middle = TILE_STROKE / 200 + OUTLINE_STROKE / 200
-        self.outline = self._outline(middle, BLACK, OUTLINE_STROKE)
-        self.inner = self._outline(middle, INNER_COLOR, INNER_STROKE)
+        edge = TILE_STROKE / 200                       # the tiles' borders' outside
+        seam = 0.02                 # the band reaches this far over the tiles' borders,
+                                    # so no hairline shows where the two edges meet
+        self.outline = self._outline(edge + OUTLINE_STROKE / 200 - seam / 2, BLACK,
+                                     OUTLINE_STROKE + seam * 100)
+        black = (OUTLINE_STROKE - INNER_STROKE + TILE_STROKE / 2) / 2   # each side's
+        self.inner = self._outline(edge + (black - TILE_STROKE / 2) / 100
+                                   + INNER_STROKE / 200, INNER_COLOR, INNER_STROKE)
         self.add(self.frame, self.slivers, self.tiles, self.outline, self.inner)
 
     def _outline(self, d, color, width):
