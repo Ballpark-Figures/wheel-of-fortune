@@ -76,11 +76,9 @@ LABELS = {
 
 WHEEL_RADIUS = 3.8
 HUB_FRACTION = 0.4           # the centre circle's radius, as a fraction of the wheel's
-WHEEL_STROKE = 4
 RING_WIDTH = 0.2            # the silver ring outside the rim
 PEG_COUNT = 72              # evenly spaced, one on every space boundary
 PEG_RADIUS = 0.055
-THIRD_STROKE = 2
 LABEL_FONT_SIZE = 30
 VALUE_FONT_SIZE = 42        # a dollar value's digits
 DOLLAR_SCALE = 0.5          # the $ over a value, relative to the digits
@@ -95,7 +93,7 @@ CARD_INSET = 0.1            # the WILD card's margin around its word, each dimen
 
 
 class Wheel(VGroup):
-    """Colourless wheel: rim, hub, one boundary line per space, thinner lines for thirds.
+    """The wheel: coloured spaces with no border lines, a teal hub, a silver pegged ring.
 
     Space 0 is centred at the top and the order runs CLOCKWISE. Each label is written
     from the rim toward the hub, upright relative to its space (so the bottom spaces
@@ -104,8 +102,7 @@ class Wheel(VGroup):
     every space boundary.
     The hub is teal; spaces in POSITION_COLORS or SPACE_COLORS are filled, with their
     own text colour.
-    Role handles: `.rim`, `.ring`, `.pegs`, `.hub`, `.fills`, `.dividers` (one per space boundary), `.third_lines`,
-    `.labels` (one per space, a split space's labels grouped in order), and
+    Role handles: `.ring`, `.pegs`, `.hub`, `.fills`, `.labels` (one per space, a split space's labels grouped in order), and
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
 
@@ -117,14 +114,9 @@ class Wheel(VGroup):
         n = len(self.layout)
         self.step = TAU / n
 
-        self.rim = Circle(radius=radius, color=color, stroke_width=WHEEL_STROKE)
-        self.hub = Circle(radius=self.hub_radius, color=color, stroke_width=WHEEL_STROKE,
+        self.hub = Circle(radius=self.hub_radius, stroke_width=0,
                           fill_color=HUB_TEAL, fill_opacity=1)
         self.fills = VGroup()
-        self.dividers = VGroup(*[
-            self._spoke(self._edge_angle(i), color, WHEEL_STROKE) for i in range(n)
-        ])
-        self.third_lines = VGroup()
         self.labels = VGroup()
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
@@ -138,9 +130,6 @@ class Wheel(VGroup):
             for j, part in enumerate(parts):
                 self._fill(SPACE_COLORS.get(part),
                            self._edge_angle(i) - self.step * j / k, self.step / k)
-            for j in range(1, k):
-                self.third_lines.add(self._spoke(
-                    self._edge_angle(i) - self.step * j / k, color, THIRD_STROKE))
             self.labels.add(VGroup(*[
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
                             self.step / k,
@@ -156,8 +145,7 @@ class Wheel(VGroup):
                 radius=PEG_RADIUS, color=PEG_GRAY)
             for k in range(PEG_COUNT)
         ])
-        self.add(self.ring, self.pegs, self.fills, self.dividers, self.third_lines,
-                 self.hub, self.rim, self.labels)
+        self.add(self.ring, self.pegs, self.fills, self.hub, self.labels)
 
     def _fill(self, colors, edge_angle, width):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
@@ -167,10 +155,6 @@ class Wheel(VGroup):
             inner_radius=self.hub_radius, outer_radius=self.radius,
             start_angle=edge_angle - width, angle=width,
             fill_color=colors[0], fill_opacity=1, stroke_width=0))
-
-    def _spoke(self, angle, color, width):
-        d = self._dir(angle)
-        return Line(self.hub_radius * d, self.radius * d, color=color, stroke_width=width)
 
     def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False):
         """`name`'s label, built upright with the rim at the top, then turned into place.
