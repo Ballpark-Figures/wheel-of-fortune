@@ -43,5 +43,8 @@ class BoardTest(WheelOfFortuneScene):
     # c : two letters called, in alternating directions
     @subscene
     def reveal(self):
-        self.play(self.board.reveal("L"))
-        self.play(self.board.reveal("A"))
+        for letter in ("L", "A"):
+            reveal = self.board.reveal(letter)
+            for t in reveal.light_times:          # a note as each tile lights
+                self.sfx("glock", at=t)
+            self.play(reveal)

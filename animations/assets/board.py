@@ -215,6 +215,8 @@ class _Reveal(Animation):
             run_time = self.total
         group = VGroup(*[m for cell in cells for m in cell])
         super().__init__(group, run_time=run_time, rate_func=linear)
+        # when each tile lights, in seconds from the start (for a sound per tile)
+        self.light_times = [k * REVEAL_STEP * run_time / self.total for k in range(n)]
 
     def interpolate_mobject(self, alpha):
         t = alpha * self.total
