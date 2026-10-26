@@ -13,15 +13,15 @@ TILE_W = 0.78
 TILE_H = 0.98
 TILE_GAP = 0.1              # the light green between neighbouring tiles' borders
 TILE_STROKE = 6             # each tile's black border
-OUTLINE_STROKE = 14         # the thick black line round the whole tile region
-INNER_STROKE = 6            # the blue line just inside it, against the tiles
+OUTLINE_STROKE = 20         # the thick black band round the whole tile region
+INNER_STROKE = 6            # a blue line down the middle of it: black, blue, black
 INNER_COLOR = LIGHT_BLUE
 FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 14.2
 
 
 class Board(VGroup):
-    """Role handles: `.frame`, `.slivers`, `.inner` (blue), `.outline` (black), and `.tiles` (a VGroup per row, left to
+    """Role handles: `.frame`, `.slivers`, `.outline` (black), `.inner` (the blue down its middle), and `.tiles` (a VGroup per row, left to
     right), plus `.tile(row, col)` with col counted in the 14-column grid (so the
     12-tile rows run from column 1 to 12)."""
 
@@ -63,14 +63,12 @@ class Board(VGroup):
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
                                       corner_radius=FRAME_HEIGHT / 2, stroke_width=0,
                                       fill_color=BOARD_GOLD, fill_opacity=1)
-        # the blue line against the tiles' borders, then the black line against the blue
+        # the black band against the tiles' borders, with the blue line down its middle
         # (a stroke of width k is k/100 across)
-        tile_edge = TILE_STROKE / 200
-        self.inner = self._outline(tile_edge + INNER_STROKE / 200, INNER_COLOR,
-                                   INNER_STROKE)
-        self.outline = self._outline(tile_edge + INNER_STROKE / 100 + OUTLINE_STROKE / 200,
-                                     BLACK, OUTLINE_STROKE)
-        self.add(self.frame, self.slivers, self.tiles, self.inner, self.outline)
+        middle = TILE_STROKE / 200 + OUTLINE_STROKE / 200
+        self.outline = self._outline(middle, BLACK, OUTLINE_STROKE)
+        self.inner = self._outline(middle, INNER_COLOR, INNER_STROKE)
+        self.add(self.frame, self.slivers, self.tiles, self.outline, self.inner)
 
     def _outline(self, d, color, width):
         """A line round the outer edge of the tiles, its centre `d` outside their
