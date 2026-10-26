@@ -8,7 +8,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN
+from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN, WHEEL_PINK
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "$500", "$900", "$700", "WILD CARD", "$650", "$500",
@@ -37,6 +37,8 @@ POSITION_COLORS = {
     6: (LIGHT_ORANGE, BLACK),       # $650
     10: (LIGHT_RED, BLACK),         # $600, on the MDW/BANKRUPT space's right
     11: (LIGHT_BLUE, BLACK),        # $550
+    12: (LIGHT_GREEN, BLACK),       # $500
+    13: (WHEEL_PINK, BLACK),        # $600
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
