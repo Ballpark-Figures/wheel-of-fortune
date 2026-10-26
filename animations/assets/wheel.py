@@ -26,7 +26,7 @@ SPACE_COLORS = {
     "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
-WILD_CARD_TEXT = WHITE
+WILD_CARD_TEXT = LIGHT_GREEN
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
@@ -88,7 +88,7 @@ LABEL_RIM_GAP = 0.12        # rim to the label's first item
 LABEL_HUB_GAP = 0.12        # label's last item to the hub
 WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge's width
 THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
-CARD_WIDTH_FILL = 0.92      # the WILD card's width, as a fraction of the wedge's
+CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
