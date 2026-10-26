@@ -203,8 +203,8 @@ def spin_rate(ramp=SPIN_RAMP, ease=SPIN_EASE):
 # clockwise. They do not turn with the wheel.
 POINTERS = ((PI / 2, LIGHT_YELLOW), (PI / 2 - PI / 3, LIGHT_BLUE),
             (PI / 2 + PI / 3, LIGHT_RED))
-POINTER_WIDTH = 0.36        # across the base
-POINTER_LENGTH = 0.5        # base to tip: longer than wide, so the aim reads
+POINTER_WIDTH = 0.8         # across the base
+POINTER_LENGTH = 0.5        # base to tip
 POINTER_GAP = 0.04          # tip to the ring
 
 
