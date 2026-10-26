@@ -65,16 +65,27 @@ class Board(VGroup):
 
     def _outline(self):
         """The thick black line round the outer edge of the tiles: a stepped shape,
-        wider through the 14-tile rows. Assumes ROWS is narrow, wide, wide, narrow."""
+        wider through the 14-tile rows, set outward so that its inner edge just meets
+        the tiles' own borders. Assumes ROWS is narrow, wide, wide, narrow."""
         top, wide1, wide2, bottom = self.tiles
         a, b = top.get_right()[0], wide1.get_right()[0]
         y_top, y_bot = top.get_top()[1], bottom.get_bottom()[1]
-        y1 = (top.get_bottom()[1] + wide1.get_top()[1]) / 2
-        y2 = (wide2.get_bottom()[1] + bottom.get_top()[1]) / 2
+        y1, y2 = wide1.get_top()[1], wide2.get_bottom()[1]
         corners = [(-a, y_top), (a, y_top), (a, y1), (b, y1), (b, y2), (a, y2),
                    (a, y_bot), (-a, y_bot), (-a, y2), (-b, y2), (-b, y1), (-a, y1)]
-        line = Polygon(*[[x, y, 0] for x, y in corners], stroke_color=BLACK,
-                       stroke_width=OUTLINE_STROKE, fill_opacity=0)
+        # each corner moves out along both its edges' outward normals (the path runs
+        # clockwise, so outward is to its left); a stroke of width k is k/100 across
+        d = (OUTLINE_STROKE + TILE_STROKE) / 200
+        pts = [np.array([x, y, 0.0]) for x, y in corners]
+        out = []
+        for i, v in enumerate(pts):
+            n = 0
+            for e in (v - pts[i - 1], pts[(i + 1) % len(pts)] - v):
+                e = e / np.linalg.norm(e)
+                n = n + np.array([-e[1], e[0], 0.0])
+            out.append(v + d * n)
+        line = Polygon(*out, stroke_color=BLACK, stroke_width=OUTLINE_STROKE,
+                       fill_opacity=0)
         line.joint_type = LineJointType.MITER
         return line
 
