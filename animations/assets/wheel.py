@@ -212,6 +212,7 @@ POINTER_GAP = 0.04          # tip to the ring
 FLAPPER_RADIUS = 0.07       # the round top
 FLAPPER_REACH = 0.22        # from the circle's centre down to the tip
 FLAPPER_COLOR = WHITE
+FLAPPER_OUTLINE = (BLACK, 2)    # (colour, width)
 
 
 class Pointers(VGroup):
@@ -245,8 +246,11 @@ class Pointers(VGroup):
         arc = [c + rho * np.array([np.cos(start + sweep * k / 40),
                                    np.sin(start + sweep * k / 40), 0.0])
                for k in range(41)]
-        return Polygon(tip, *arc, stroke_width=0, fill_color=FLAPPER_COLOR,
+        flap = Polygon(tip, *arc, stroke_color=FLAPPER_OUTLINE[0],
+                       stroke_width=FLAPPER_OUTLINE[1], fill_color=FLAPPER_COLOR,
                        fill_opacity=1)
+        flap.joint_type = LineJointType.ROUND
+        return flap
 
 
 class Wheel(VGroup):
