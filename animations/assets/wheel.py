@@ -67,7 +67,7 @@ LABELS = {
 }
 
 WHEEL_RADIUS = 3.8
-HUB_FRACTION = 0.5          # the centre circle's radius, as a fraction of the wheel's
+HUB_FRACTION = 1 / 3         # the centre circle's radius, as a fraction of the wheel's
 WHEEL_STROKE = 4
 RING_WIDTH = 0.2            # the silver ring outside the rim
 PEG_COUNT = 72              # evenly spaced, one on every space boundary
