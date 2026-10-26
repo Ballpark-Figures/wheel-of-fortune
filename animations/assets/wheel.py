@@ -17,6 +17,7 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 
 # How each space's label is written, rim first, as on the real wheel. Items:
 #   ("v", s)    characters stacked along the radius
+#   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
 #   ("card", s) a small card with a word across it
@@ -24,7 +25,7 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT")],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A"), ("v", "TURN")],
-    "WILD CARD": [("card", "WILD"), ("v", "00")],
+    "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
 }
 
@@ -34,14 +35,16 @@ WHEEL_STROKE = 4
 THIRD_STROKE = 2
 CARD_STROKE = 2
 LABEL_FONT_SIZE = 30
-DOLLAR_SCALE = 0.6          # the $ over a value, relative to the digits
+VALUE_FONT_SIZE = 36        # a dollar value's digits
+DOLLAR_SCALE = 0.5          # the $ over a value, relative to the digits
 CHAR_GAP = 0.05             # gap between stacked characters
 ITEM_GAP = 0.1              # gap between a label's items ($, words, card)
 LABEL_RIM_GAP = 0.12        # rim to the label's first item
 LABEL_HUB_GAP = 0.12        # label's last item to the hub
 WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge's width
 THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
-CARD_PAD = 0.2              # the WILD card's width beyond its word
+CARD_WIDTH_FILL = 0.92      # the WILD card's width, as a fraction of the wedge's
+CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
 class Wheel(VGroup):
@@ -101,7 +104,7 @@ class Wheel(VGroup):
         """
         items = LABELS.get(name)
         if items is None:
-            items = [("$",), ("v", name[1:].replace(",", ""))] if name.startswith("$") \
+            items = [("$",), ("n", name[1:].replace(",", ""))] if name.startswith("$") \
                 else [("v", name)]
 
         def allowed(r):
@@ -118,11 +121,10 @@ class Wheel(VGroup):
                 if fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
-                    w = allowed(y - card.height)
-                    if card.width > w:
-                        card.stretch_to_fit_width(w)
-                    if word.width > w - CARD_PAD:
-                        word.scale_to_fit_width(w - CARD_PAD)
+                    w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
+                    card.stretch_to_fit_width(w)
+                    word.scale(min((w - CARD_INSET) / word.width,
+                                   (card.height - CARD_INSET) / word.height))
                     word.move_to(card)
                 else:
                     s = 1.0
@@ -145,23 +147,24 @@ class Wheel(VGroup):
         """(mobject, fixed_height) for each piece of a label item, rim first."""
         kind = item[0]
         if kind == "$":
-            return [(self._text("$", LABEL_FONT_SIZE * DOLLAR_SCALE, color), False)]
+            return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color), False)]
         if kind == "h":
             return [(self._text(item[1], LABEL_FONT_SIZE, color), False)]
         if kind == "card":
             # As tall as the "$" and the digit it covers on a value's label, so the
             # digits below it line up with the other values' last two.
-            height = (self._text("$", LABEL_FONT_SIZE * DOLLAR_SCALE, color).height
-                      + ITEM_GAP + self._text("5", LABEL_FONT_SIZE, color).height
+            height = (self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color).height
+                      + ITEM_GAP + self._text("5", VALUE_FONT_SIZE, color).height
                       + CHAR_GAP - ITEM_GAP)
             word = self._text(item[1], LABEL_FONT_SIZE, color)
-            card = RoundedRectangle(width=word.width + CARD_PAD, height=height,
+            card = RoundedRectangle(width=word.width, height=height,
                                     corner_radius=0.06, color=color,
                                     stroke_width=CARD_STROKE)
             return [(VGroup(card, word.move_to(card)), True)]
-        # "v": stacked characters, a space leaving a short gap
+        # "v"/"n": stacked characters, a space leaving a short gap
+        size = VALUE_FONT_SIZE if kind == "n" else LABEL_FONT_SIZE
         return [(Rectangle(width=0.01, height=0.12, stroke_width=0, fill_opacity=0)
-                 if ch == " " else self._text(ch, LABEL_FONT_SIZE, color), False)
+                 if ch == " " else self._text(ch, size, color), False)
                 for ch in item[1]]
 
     @staticmethod
