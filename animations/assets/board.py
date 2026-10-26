@@ -12,12 +12,13 @@ TILE_W = 0.78
 TILE_H = 0.98
 TILE_GAP = 0.06             # the light green between neighbouring tiles' borders
 TILE_STROKE = 3             # each tile's black border
+OUTLINE_STROKE = 14         # the thick black line round the whole tile region
 FRAME_HEIGHT = 5.2          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 13.2
 
 
 class Board(VGroup):
-    """Role handles: `.frame`, `.slivers`, and `.tiles` (a VGroup per row, left to
+    """Role handles: `.frame`, `.slivers`, `.outline`, and `.tiles` (a VGroup per row, left to
     right), plus `.tile(row, col)` with col counted in the 14-column grid (so the
     12-tile rows run from column 1 to 12)."""
 
@@ -59,7 +60,23 @@ class Board(VGroup):
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
                                       corner_radius=FRAME_HEIGHT / 2, stroke_width=0,
                                       fill_color=BOARD_GOLD, fill_opacity=1)
-        self.add(self.frame, self.slivers, self.tiles)
+        self.outline = self._outline()
+        self.add(self.frame, self.slivers, self.tiles, self.outline)
+
+    def _outline(self):
+        """The thick black line round the outer edge of the tiles: a stepped shape,
+        wider through the 14-tile rows. Assumes ROWS is narrow, wide, wide, narrow."""
+        top, wide1, wide2, bottom = self.tiles
+        a, b = top.get_right()[0], wide1.get_right()[0]
+        y_top, y_bot = top.get_top()[1], bottom.get_bottom()[1]
+        y1 = (top.get_bottom()[1] + wide1.get_top()[1]) / 2
+        y2 = (wide2.get_bottom()[1] + bottom.get_top()[1]) / 2
+        corners = [(-a, y_top), (a, y_top), (a, y1), (b, y1), (b, y2), (a, y2),
+                   (a, y_bot), (-a, y_bot), (-a, y2), (-b, y2), (-b, y1), (-a, y1)]
+        line = Polygon(*[[x, y, 0] for x, y in corners], stroke_color=BLACK,
+                       stroke_width=OUTLINE_STROKE, fill_opacity=0)
+        line.joint_type = LineJointType.MITER
+        return line
 
     def tile(self, row, col):
         return self.tiles[row][col - self._cols[row]]
