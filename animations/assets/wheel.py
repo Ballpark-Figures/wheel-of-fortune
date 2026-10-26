@@ -26,7 +26,7 @@ SPACE_COLORS = {
     "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
-WILD_CARD_TEXT = LIGHT_GREEN
+WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
@@ -222,6 +222,8 @@ class Wheel(VGroup):
                     card, word = piece
                     w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
                     card.stretch_to_fit_width(w)
+                    # the word runs along the card's rising diagonal
+                    word.rotate(np.arctan2(card.height, w))
                     word.scale(min((w - CARD_INSET) / word.width,
                                    (card.height - CARD_INSET) / word.height))
                     word.move_to(card)
