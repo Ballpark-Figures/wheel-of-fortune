@@ -7,7 +7,7 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
-                              LIGHT_RED, LIGHT_BLUE)
+                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN
 
 LAYOUT = [
@@ -22,10 +22,14 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (MDW_GREEN, BLACK),
+    "WILD CARD": (LIGHT_BLUE, BLACK),
 }
+WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
+WILD_CARD_TEXT = WHITE
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
+    2: (LIGHT_GREEN, BLACK),        # $500
     3: (LIGHT_YELLOW, BLACK),       # $900, on the Wild Card's left
     4: (LIGHT_RED, BLACK),          # $700
     8: (LIGHT_YELLOW, BLACK),       # $700, on the MDW/BANKRUPT space's left (seen
@@ -58,7 +62,6 @@ RING_WIDTH = 0.2            # the silver ring outside the rim
 PEG_COUNT = 72              # evenly spaced, one on every space boundary
 PEG_RADIUS = 0.055
 THIRD_STROKE = 2
-CARD_STROKE = 2
 LABEL_FONT_SIZE = 30
 VALUE_FONT_SIZE = 36        # a dollar value's digits
 DOLLAR_SCALE = 0.5          # the $ over a value, relative to the digits
@@ -226,10 +229,10 @@ class Wheel(VGroup):
             height = (self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color).height
                       + ITEM_GAP + self._text("5", VALUE_FONT_SIZE, color).height
                       + CHAR_GAP - ITEM_GAP)
-            word = self._text(item[1], LABEL_FONT_SIZE, color)
+            word = self._text(item[1], LABEL_FONT_SIZE, WILD_CARD_TEXT)
             card = RoundedRectangle(width=word.width, height=height,
-                                    corner_radius=0.06, color=color,
-                                    stroke_width=CARD_STROKE)
+                                    corner_radius=0.06, stroke_width=0,
+                                    fill_color=WILD_CARD_FILL, fill_opacity=1)
             return [(VGroup(card, word.move_to(card)), True)]
         # "v"/"n": stacked characters, a space leaving a short gap
         size = VALUE_FONT_SIZE if kind == "n" else LABEL_FONT_SIZE
