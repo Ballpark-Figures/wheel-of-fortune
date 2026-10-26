@@ -206,18 +206,18 @@ POINTERS = ((PI / 2, LIGHT_YELLOW), (PI / 2 - PI / 3, LIGHT_BLUE),
 POINTER_WIDTH = 3.0         # across the base
 POINTER_LENGTH = 0.8        # base to tip
 POINTER_GAP = 0.04          # tip to the ring
-# The flapper: a white teardrop hanging from the yellow pointer into the ring, its tip
-# between the two pegs at the top. A circle at the top, joined to the tip by the two
+# The flappers: a white teardrop hanging from each pointer into the ring, its tip between
+# two pegs. A circle at the top, joined to the tip by the two
 # tangent lines, so it is a triangle plus about 60% of a circle.
-FLAPPER_RADIUS = 0.14       # the round top
-FLAPPER_REACH = 0.44        # from the circle's centre down to the tip
+FLAPPER_RADIUS = 0.105      # the round top
+FLAPPER_REACH = 0.33        # from the circle's centre down to the tip
 FLAPPER_COLOR = WHITE
 FLAPPER_OUTLINE = (BLACK, 2)    # (colour, width)
 
 
 class Pointers(VGroup):
-    """The pointers round `wheel`, and the flapper under the yellow one. Role handles:
-    `.yellow`, `.blue`, `.red`, `.flapper`."""
+    """The pointers round `wheel`, each with its flapper. Role handles: `.yellow`,
+    `.blue`, `.red`, and `.flappers` (in the same order)."""
 
     def __init__(self, wheel, **kwargs):
         super().__init__(**kwargs)
@@ -231,10 +231,13 @@ class Pointers(VGroup):
                              base - side * POINTER_WIDTH / 2, stroke_width=0,
                              fill_color=color, fill_opacity=1))
         self.yellow, self.blue, self.red = self
-        # the flapper's tip at the middle of the ring, where the pegs are
+        # each flapper's tip at the middle of the ring, where the pegs are: built at the
+        # top, then turned to its pointer
         tip = center + UP * (wheel.radius + RING_WIDTH / 2)
-        self.flapper = self._flapper(tip)
-        self.add(self.flapper)
+        self.flappers = VGroup(*[
+            self._flapper(tip).rotate(angle - PI / 2, about_point=center)
+            for angle, _ in POINTERS])
+        self.add(self.flappers)
 
     @staticmethod
     def _flapper(tip):
