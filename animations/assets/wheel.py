@@ -62,7 +62,7 @@ POSITION_COLORS = {
 #   ("$",)      the small dollar sign over a value
 #   ("card", s) a small card with a word across it
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
-BANKRUPT_STRETCH = 1.6      # a full BANKRUPT space's letters, widened by this much
+BANKRUPT_STRETCH = 2.0      # a full BANKRUPT space's letters, widened by this much
 TURN_STRETCH = 1.6          # LOSE A TURN's TURN, likewise
 MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may get, as a
                             # multiple of plain Inter Bold's (widened letters are 1.6)
@@ -89,6 +89,7 @@ LABEL_HUB_GAP = 0.12        # label's last item to the hub
 WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge's width
 THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
 CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
+WILD_WEIGHT = HEAVY          # WILD's letters: Inter Black, heavier than the labels' Bold
 WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
@@ -282,7 +283,8 @@ class Wheel(VGroup):
             height = (self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color).height
                       + ITEM_GAP + self._text("5", VALUE_FONT_SIZE, color).height
                       + CHAR_GAP - ITEM_GAP)
-            word = VGroup(*[self._text(ch, LABEL_FONT_SIZE, WILD_CARD_TEXT)
+            word = VGroup(*[self._text(ch, LABEL_FONT_SIZE, WILD_CARD_TEXT,
+                                       weight=WILD_WEIGHT)
                             for ch in item[1]]).arrange(RIGHT, buff=0)
             card = RoundedRectangle(width=word.width, height=height,
                                     corner_radius=0.06, stroke_width=0,
@@ -296,8 +298,8 @@ class Wheel(VGroup):
                 for ch in item[1]]
 
     @staticmethod
-    def _text(s, font_size, color):
-        return crisp_text(s, font_size=font_size, color=color, weight=BOLD)
+    def _text(s, font_size, color, weight=BOLD):
+        return crisp_text(s, font_size=font_size, color=color, weight=weight)
 
     @staticmethod
     def _dir(a):
