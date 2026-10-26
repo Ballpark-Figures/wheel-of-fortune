@@ -217,6 +217,9 @@ class _Reveal(Animation):
         super().__init__(group, run_time=run_time, rate_func=linear)
         # when each tile lights, in seconds from the start (for a sound per tile)
         self.light_times = [k * REVEAL_STEP * run_time / self.total for k in range(n)]
+        # ...and when each shows its letter
+        self.show_times = [(k * REVEAL_STEP + REVEAL_DELAY) * run_time / self.total
+                           for k in range(n)]
 
     def interpolate_mobject(self, alpha):
         t = alpha * self.total
