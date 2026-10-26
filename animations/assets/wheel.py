@@ -8,8 +8,7 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
-                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE,
-                              ACCENT_FILL)
+                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
 
 LAYOUT = [
@@ -33,7 +32,7 @@ SPACE_COLORS = {
     "LOSE A TURN": (WHITE, BLACK),
     "PRIZE": (WHEEL_SILVER, BLACK),
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
-    "EXPRESS": (ACCENT_FILL, LIGHT_YELLOW),
+    "EXPRESS": (interpolate_color(LIGHT_BLUE, WHITE, 0.35), LIGHT_YELLOW),  # paler blue
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
@@ -94,6 +93,8 @@ POSITION_COLORS = {
 #   match_prev  the item's characters take the size the item before it was given
 #   fill        the label is stretched lengthwise to reach all the way to the hub
 #   scale       ("$" only) the dollar sign's size, relative to the usual
+#   tall        ("h" only) the word stretched taller by this factor
+#   weight      ("h" only) a font weight in place of BOLD
 #   gap         the space before this item, in place of ITEM_GAP
 #   squash      if the label runs into the hub, this item alone is made shorter to fit,
 #               and its characters all narrow by one factor (no taper) to fit the wedge
@@ -117,7 +118,7 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
-    "EXPRESS": [("h", "EXPRESS"),
+    "EXPRESS": [("h", "EXPRESS", {"tall": 1.4, "weight": HEAVY}),
                 ("$", "", {"scale": MYSTERY_DOLLAR_SCALE, "gap": MYSTERY_GAP}),
                 ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
     "MYSTERY": [("badge", "?"),
@@ -392,7 +393,10 @@ class Wheel(VGroup):
             scale = item[2].get("scale", 1.0) if len(item) > 2 else 1.0
             return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE * scale, color), False)]
         if kind == "h":
-            return [(self._text(item[1], LABEL_FONT_SIZE, color), False)]
+            opts = item[2] if len(item) > 2 else {}
+            word = self._text(item[1], LABEL_FONT_SIZE, color,
+                              weight=opts.get("weight", BOLD))
+            return [(word.stretch(opts.get("tall", 1.0), 1), False)]
         if kind == "badge":
             disc = Circle(radius=BADGE_RADIUS, stroke_width=0, fill_color=MYSTERY_BADGE,
                           fill_opacity=1)
