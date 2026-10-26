@@ -34,10 +34,12 @@ SPACE_COLORS = {
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
     "EXPRESS": (interpolate_color(LIGHT_BLUE, WHITE, 0.35), LIGHT_YELLOW),  # paler blue
 }
-OUTLINED = {"EXPRESS": BLACK}  # spaces whose text has an outline, and its colour
-TD_OUTLINE = WHITE          # Top Dollar's text outline, whatever its value
-TD_OUTLINE_WIDTH = 3
-OUTLINE_WIDTH = 5
+# Text outlines (colour, width): drawn behind the letters, so they keep their size.
+OUTLINED = {
+    "EXPRESS": (BLACK, 5),
+    "PRIZE": (WHITE, 3),
+}
+TD_OUTLINE = (WHITE, 3)     # Top Dollar's, whatever its value
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
 # Spaces that change during a game (Wheel's wild_card / mdw / prize options).
@@ -224,13 +226,9 @@ class Wheel(VGroup):
                 self._fill(colors, self._edge_angle(i), self.step)
                 label = self._label(name, self.space_angle(i), self.step,
                                     colors[1] if colors else color)
-                if i == TD_POS:
-                    outline, width = TD_OUTLINE, TD_OUTLINE_WIDTH
-                else:
-                    outline, width = OUTLINED.get(name), OUTLINE_WIDTH
+                outline = TD_OUTLINE if i == TD_POS else OUTLINED.get(name)
                 if outline is not None:
-                    # drawn behind the fill, so the letters keep their full size
-                    label.set_stroke(outline, width=width, background=True)
+                    label.set_stroke(outline[0], width=outline[1], background=True)
                 self.labels.add(label)
                 continue
             k = len(parts)
