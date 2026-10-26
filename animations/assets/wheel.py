@@ -9,7 +9,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, PRIZE_GOLD
+from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
@@ -27,7 +27,7 @@ SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
-    "PRIZE": (PRIZE_GOLD, BLACK),
+    "PRIZE": (WHEEL_SILVER, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
@@ -126,7 +126,7 @@ class Wheel(VGroup):
                  wild_card=True, mdw=True, prize=False, **kwargs):
         """wild_card=False: the Wild Card has been taken, uncovering its $500.
         mdw=False: the MDW and its two BANKRUPTs have been taken, uncovering a pink $500.
-        prize=True: a gold PRIZE wedge sits on the purple $500 after the red $800."""
+        prize=True: a silver PRIZE wedge sits on the purple $500 after the red $800."""
         super().__init__(**kwargs)
         self.layout = list(layout)
         position_colors = dict(POSITION_COLORS)
