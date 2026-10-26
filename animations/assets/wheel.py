@@ -149,7 +149,7 @@ LABELS = {
                 ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
 }
 
-WHEEL_RADIUS = 3.8
+WHEEL_RADIUS = 3.5          # leaves room above the ring for the pointers
 HUB_FRACTION = 0.4           # the centre circle's radius, as a fraction of the wheel's
 RING_WIDTH = 0.2            # the silver ring outside the rim
 PEG_COUNT = 72              # evenly spaced, one on every space boundary
@@ -196,6 +196,33 @@ def spin_rate(ramp=SPIN_RAMP, ease=SPIN_EASE):
         u = (s - ramp) / (1 - ramp)
         return vmax * (ramp / 2 + (1 - ramp) / (ease + 1) * (1 - (1 - u) ** (ease + 1)))
     return rate
+
+
+# The three contestants' pointers, outside the ring, pointing at the hub. Yellow is at
+# the top (the one a spin lands on); blue 60 degrees clockwise of it, red 60 counter-
+# clockwise. They do not turn with the wheel.
+POINTERS = ((PI / 2, LIGHT_YELLOW), (PI / 2 - PI / 3, LIGHT_BLUE),
+            (PI / 2 + PI / 3, LIGHT_RED))
+POINTER_WIDTH = 0.36        # across the base
+POINTER_LENGTH = 0.5        # base to tip: longer than wide, so the aim reads
+POINTER_GAP = 0.04          # tip to the ring
+
+
+class Pointers(VGroup):
+    """The pointers round `wheel`. Role handles: `.yellow`, `.blue`, `.red`."""
+
+    def __init__(self, wheel, **kwargs):
+        super().__init__(**kwargs)
+        center = wheel.ring.get_center()
+        tip_r = wheel.radius + RING_WIDTH + POINTER_GAP
+        for angle, color in POINTERS:
+            out = np.array([np.cos(angle), np.sin(angle), 0.0])
+            side = np.array([-out[1], out[0], 0.0])
+            base = center + out * (tip_r + POINTER_LENGTH)
+            self.add(Polygon(center + out * tip_r, base + side * POINTER_WIDTH / 2,
+                             base - side * POINTER_WIDTH / 2, stroke_width=0,
+                             fill_color=color, fill_opacity=1))
+        self.yellow, self.blue, self.red = self
 
 
 class Wheel(VGroup):

@@ -13,6 +13,7 @@
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
   spin  — `Wheel.show_at_top` / `Wheel.spin` (speed profile: spin_rate)
+  pointers — assets/wheel.py `Pointers`
 
 Render:  render 95a --fast
 """
@@ -23,7 +24,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from assets.wheel import Wheel, LAYOUT
+from assets.wheel import Wheel, Pointers, LAYOUT
 
 
 class WheelTest(WheelOfFortuneScene):
@@ -32,47 +33,52 @@ class WheelTest(WheelOfFortuneScene):
         # the wheel the spin (i) starts from, on screen from its first frame; the
         # stills ignore it (each renders from an empty frame)
         self.wheel = Wheel().show_at_top(LAYOUT.index("$2,500"))
-        self.add(self.wheel)
+        self.pointers = Pointers(self.wheel)
+        self.add(self.wheel, self.pointers)
+
+    def _show(self, wheel):
+        """A still's wheel, with its pointers."""
+        self.add(wheel, Pointers(wheel))
 
     # a : the colourless wheel, static
     @still
     def static(self):
-        self.add(Wheel())
+        self._show(Wheel())
 
     # b : the Wild Card taken
     @still
     def no_wild(self):
-        self.add(Wheel(wild_card=False))
+        self._show(Wheel(wild_card=False))
 
     # c : the MDW taken
     @still
     def no_mdw(self):
-        self.add(Wheel(mdw=False))
+        self._show(Wheel(mdw=False))
 
     # d : a prize wedge on the wheel
     @still
     def prize(self):
-        self.add(Wheel(prize=True))
+        self._show(Wheel(prize=True))
 
     # e : Round 2's wheel
     @still
     def round2(self):
-        self.add(Wheel(round=2))
+        self._show(Wheel(round=2))
 
     # f : Round 3's wheel
     @still
     def round3(self):
-        self.add(Wheel(round=3))
+        self._show(Wheel(round=3))
 
     # g : Round 4's wheel
     @still
     def round4(self):
-        self.add(Wheel(round=4))
+        self._show(Wheel(round=4))
 
     # h : Celebrity Wheel's four full Million Dollar Wedges
     @still
     def celebrity(self):
-        self.add(Wheel(celebrity_mdw=True))
+        self._show(Wheel(celebrity_mdw=True))
 
     # i : a spin, the wheel already on screen
     @subscene
