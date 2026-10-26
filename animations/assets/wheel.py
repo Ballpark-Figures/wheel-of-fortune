@@ -156,8 +156,9 @@ class Wheel(VGroup):
         Pieces (a $, a word, a card, one stacked character) are laid from the rim inward,
         each at full size unless the wedge is too narrow where it sits, in which case it
         takes the largest size that leaves `fill` of the wedge's width. So characters in
-        a narrow wedge taper toward the hub. If the label then runs into the hub, the
-        whole of it shrinks about its top.
+        a narrow wedge taper toward the hub, except in a widened item, which keeps one
+        size throughout. If the label then runs into the hub, the whole of it shrinks
+        about its top.
         """
         items = LABELS.get(name)
         if items is None:
@@ -170,12 +171,32 @@ class Wheel(VGroup):
         top = self.radius - LABEL_RIM_GAP
         y = top
         col = VGroup()
+        def fit(piece, y):
+            """The largest scale <= 1 at which `piece`, its top at y, fits the wedge."""
+            s = 1.0
+            for _ in range(4):
+                s = min(1.0, allowed(y - piece.height * s) / piece.width)
+            return s
+
         for n_item, item in enumerate(items):
             group = VGroup()
-            for n_piece, (piece, fixed_height) in enumerate(self._pieces(item, color, third)):
+            pieces = self._pieces(item, color, third)
+            # A widened item (BANKRUPT) keeps its characters one size: the smallest any
+            # of them would take tapering, so none tapers and all still fit.
+            uniform = None
+            if len(item) > 2 and not third:
+                y_try, uniform = y, 1.0
+                for n_piece, (piece, _) in enumerate(pieces):
+                    if n_item or n_piece:
+                        y_try -= CHAR_GAP if n_piece else ITEM_GAP
+                    uniform = min(uniform, fit(piece, y_try))
+                    y_try -= piece.height * fit(piece, y_try)
+            for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
                     y -= CHAR_GAP if n_piece else ITEM_GAP
-                if fixed_height:
+                if uniform is not None:
+                    piece.scale(uniform)
+                elif fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
                     w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
@@ -184,10 +205,7 @@ class Wheel(VGroup):
                                    (card.height - CARD_INSET) / word.height))
                     word.move_to(card)
                 else:
-                    s = 1.0
-                    for _ in range(4):
-                        s = min(1.0, allowed(y - piece.height * s) / piece.width)
-                    piece.scale(s)
+                    piece.scale(fit(piece, y))
                 piece.move_to(UP * (y - piece.height / 2))
                 y -= piece.height
                 group.add(piece)
