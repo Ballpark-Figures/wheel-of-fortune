@@ -9,6 +9,12 @@ WHEEL_PINK = "#FF7EB6"      # the light palette has no pink; this matches its br
 TD_MAGENTA = "#B5429E"      # the $3,500 Top Dollar, sampled from a photo of the S44 wheel
 
 
+# The puzzle board.
+BOARD_GREEN = "#2E8B4A"        # an empty tile
+BOARD_SLIVER = "#8FD9A0"       # the light green between the tiles' black borders
+BOARD_GOLD = "#F2C230"         # the pill-shaped frame round the board
+
+
 class WheelOfFortuneScene(BpkScene):
     def construct(self):
         self.camera.background_color = BG_COLOR
