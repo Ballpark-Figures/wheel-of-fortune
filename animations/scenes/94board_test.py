@@ -48,5 +48,5 @@ class BoardTest(WheelOfFortuneScene):
             for t in reveal.light_times:          # a note as each tile lights
                 self.sfx("glock", at=t)
             for t in reveal.show_times:           # a soft thud as each shows its letter
-                self.sfx("thud", at=t, gain=-18)
+                self.sfx("thud", at=t, gain=-12)
             self.play(reveal)
