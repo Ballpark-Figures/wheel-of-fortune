@@ -160,7 +160,11 @@ class Board(VGroup):
             t = self.tile(row, col)
             t.set_fill(WHITE, opacity=1)
             if not ch.isalnum():
+                # set on the baseline a capital centred on the tile would use, so an
+                # apostrophe sits high and a period low, as in type
+                cap = crisp_text("H", font_size=MARK_FONT_SIZE, weight=BOLD).height
+                base = (t.get_x(), t.get_y() - cap / 2)
                 self.marks.add(crisp_text(ch, font_size=MARK_FONT_SIZE, color=BLACK,
-                                          weight=BOLD).move_to(t))
+                                          weight=BOLD, baseline_at=base))
         self.add(self.marks)
         return self.marks
