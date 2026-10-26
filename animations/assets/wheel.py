@@ -211,8 +211,17 @@ POINTER_GAP = 0.04          # tip to the ring
 # tangent lines, so it is a triangle plus about 60% of a circle.
 FLAPPER_RADIUS = 0.105      # the round top
 FLAPPER_REACH = 0.33        # from the circle's centre down to the tip
+FLAPPER_LIFT = 0.03         # the tip's distance outside the pegs' centres: shallow
+                            # enough that a peg slips past before the next stop
 FLAPPER_COLOR = WHITE
 FLAPPER_OUTLINE = (BLACK, 2)    # (colour, width)
+# How the flappers move (Pointers.track). Each pivots on its round top, on a spring that
+# pulls it back to pointing at the hub; a peg that reaches it pushes it aside, and it
+# rides along the peg until the peg slips past its tip. At speed the next peg arrives
+# before it can fall back, so it rides high; as the wheel slows it drops between pegs.
+FLAPPER_SPRING_HZ = 8.0     # how fast it springs back: its natural frequency
+FLAPPER_DAMPING = 0.4       # 0 swings forever, 1 returns without overshooting
+FLAPPER_STEPS = 10          # physics steps per frame, so the frame rate barely matters
 
 
 class Pointers(VGroup):
@@ -231,13 +240,112 @@ class Pointers(VGroup):
                              base - side * POINTER_WIDTH / 2, stroke_width=0,
                              fill_color=color, fill_opacity=1))
         self.yellow, self.blue, self.red = self
-        # each flapper's tip at the middle of the ring, where the pegs are: built at the
+        # each flapper's tip among the pegs, just outside their centres: built at the
         # top, then turned to its pointer
-        tip = center + UP * (wheel.radius + RING_WIDTH / 2)
+        tip = center + UP * (wheel.radius + RING_WIDTH / 2 + FLAPPER_LIFT)
         self.flappers = VGroup(*[
             self._flapper(tip).rotate(angle - PI / 2, about_point=center)
             for angle, _ in POINTERS])
         self.add(self.flappers)
+
+        # for track(): each flapper's hinge, and its outline as seen from the hinge, at
+        # rest and drawn at the top (distance, and angle from straight down, + to the
+        # right); then its swing and swing speed
+        self._center = center
+        self._peg_r = wheel.radius + RING_WIDTH / 2
+        self._hinge_r = self._peg_r + FLAPPER_LIFT + FLAPPER_REACH
+        hinge = tip + UP * FLAPPER_REACH
+        pts = self._outline(tip) - hinge
+        self._out_d = np.hypot(pts[:, 0], pts[:, 1])
+        self._out_a = np.arctan2(pts[:, 0], -pts[:, 1])
+        self._swing = np.zeros(len(POINTERS))
+        self._speed = np.zeros(len(POINTERS))
+        self._wheel = None
+        self._last = None
+
+    # ── flapper physics ─────────────────────────────────────────────────────────
+
+    def track(self, wheel):
+        """Make the flappers react to `wheel`'s pegs from now on (an updater; call it
+        in a subscene body, before the wheel moves)."""
+        self._wheel = wheel
+        self._last = None
+        self.add_updater(Pointers._step)
+        return self
+
+    def untrack(self):
+        self.remove_updater(Pointers._step)
+        return self
+
+    def _peg_angle(self):
+        """The angle of the wheel's first peg now: how far the wheel has turned."""
+        p = self._wheel.pegs[0].get_center() - self._center
+        return np.arctan2(p[1], p[0])
+
+    def _step(self, dt):
+        now = self._peg_angle()
+        if self._last is None or dt <= 0:
+            self._last = now
+            return
+        # the turn since the last frame, unwrapped, spread over the steps
+        turn = (now - self._last + PI) % TAU - PI
+        start = self._last
+        self._last = now
+        k = TAU * FLAPPER_SPRING_HZ
+        c = 2 * FLAPPER_DAMPING * k
+        h = dt / FLAPPER_STEPS
+        old = self._swing.copy()
+        for n in range(1, FLAPPER_STEPS + 1):
+            first = start + turn * n / FLAPPER_STEPS
+            pegs = first - np.arange(PEG_COUNT) * TAU / PEG_COUNT
+            for f, (angle, _) in enumerate(POINTERS):
+                # spring, then the pegs as a hard stop
+                self._speed[f] += (-k * k * self._swing[f] - c * self._speed[f]) * h
+                swing = self._swing[f] + self._speed[f] * h
+                need = self._pushed_to(pegs - angle, swing)
+                if need > swing:
+                    self._speed[f] = max(self._speed[f], (need - self._swing[f]) / h)
+                    swing = need
+                self._swing[f] = swing
+        for f, flap in enumerate(self.flappers):
+            hinge = self._center + self._dir(POINTERS[f][0]) * self._hinge_r
+            flap.rotate(self._swing[f] - old[f], about_point=hinge)
+
+    def _pushed_to(self, rel, swing):
+        """The least swing that keeps every peg behind the flapper out of it. `rel` is
+        each peg's angle from the flapper's pointer (clockwise motion makes it fall)."""
+        x = -self._peg_r * np.sin(rel)                  # pegs, with the pointer at the top
+        y = self._peg_r * np.cos(rel) - self._hinge_r                     # from the hinge
+        d = np.hypot(x, y)
+        psi = np.arctan2(x, -y)                         # from straight down, + right
+        r = PEG_RADIUS
+        near = (d < self._out_d.max() + r) & (psi < swing) & (np.abs(psi) < PI / 2)
+        need = swing
+        for dp, pp in zip(d[near], psi[near]):
+            cos = (self._out_d ** 2 + dp ** 2 - r ** 2) / (2 * self._out_d * dp)
+            hit = np.abs(cos) < 1
+            if hit.any():
+                need = max(need, np.max(pp - self._out_a[hit] + np.arccos(cos[hit])))
+        return need
+
+    @staticmethod
+    def _dir(a):
+        return np.array([np.cos(a), np.sin(a), 0.0])
+
+    @staticmethod
+    def _outline(tip):
+        """Points round the flapper's edge, drawn at the top: the two straight sides
+        sampled finely, and the round top."""
+        rho, reach = FLAPPER_RADIUS, FLAPPER_REACH
+        c = tip + UP * reach
+        half = PI / 2 - np.arcsin(rho / reach)
+        start, sweep = -PI / 2 + half, TAU - 2 * half
+        arc = [c + rho * np.array([np.cos(start + sweep * k / 40),
+                                   np.sin(start + sweep * k / 40), 0.0])
+               for k in range(41)]
+        sides = [tip + (q - tip) * t for q in (arc[0], arc[-1])
+                 for t in np.linspace(0, 1, 20)]
+        return np.array(sides + arc)
 
     @staticmethod
     def _flapper(tip):

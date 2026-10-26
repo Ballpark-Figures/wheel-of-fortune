@@ -13,7 +13,7 @@
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
   spin  — `Wheel.show_at_top` / `Wheel.spin` (speed profile: spin_rate)
-  pointers — assets/wheel.py `Pointers`
+  pointers — assets/wheel.py `Pointers`; `track` makes the flappers react to the pegs
 
 Render:  render 95a --fast
 """
@@ -83,4 +83,5 @@ class WheelTest(WheelOfFortuneScene):
     # i : a spin, the wheel already on screen
     @subscene
     def spin(self):
+        self.pointers.track(self.wheel)
         self.play(self.wheel.spin(LAYOUT.index("LOSE A TURN"), run_time=7))
