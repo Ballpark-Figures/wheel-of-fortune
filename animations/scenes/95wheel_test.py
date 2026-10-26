@@ -5,6 +5,7 @@
   c no_mdw    — the MDW and its BANKRUPTs taken, a pink $500 uncovered
   d prize     — a silver PRIZE wedge on the purple $500 after the red $800
   e round2    — Round 2's wheel: $3,500 Top Dollar, both Mystery Wedges
+  f round3    — Round 3's wheel: $3,500 Top Dollar, Express
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
@@ -47,3 +48,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def round2(self):
         self.add(Wheel(round=2))
+
+    # f : Round 3's wheel
+    @still
+    def round3(self):
+        self.add(Wheel(round=3))

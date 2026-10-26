@@ -8,7 +8,8 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
-                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
+                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE,
+                              ACCENT_FILL)
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
 
 LAYOUT = [
@@ -32,6 +33,7 @@ SPACE_COLORS = {
     "LOSE A TURN": (WHITE, BLACK),
     "PRIZE": (WHEEL_SILVER, BLACK),
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
+    "EXPRESS": (ACCENT_FILL, LIGHT_YELLOW),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
@@ -41,6 +43,7 @@ UNDER_WILD = "$500"                         # the Wild Card sits on a $500
 MDW_POS = LAYOUT.index("MDW/BANKRUPT")
 UNDER_MDW = ("$500", (WHEEL_PINK, BLACK))   # taking the MDW uncovers a pink $500
 PRIZE_POS = 20                              # the purple $500 after the red $800
+EXPRESS_POS = 4                             # the red $700 right of the yellow $900
 LAT_POS = LAYOUT.index("LOSE A TURN")
 MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-clockwise)
                (LAT_POS - 1 + 12) % 24)     # 2: directly opposite it
@@ -51,10 +54,12 @@ TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
     3500: ("$3,500", (TD_MAGENTA, BLACK)),
 }
-# Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
+# Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar; Round 3
+# swaps the Mystery Wedges for Express.
 ROUNDS = {
-    1: {"top_dollar": 2500, "mystery": False},
-    2: {"top_dollar": 3500, "mystery": True},
+    1: {"top_dollar": 2500, "mystery": False, "express": False},
+    2: {"top_dollar": 3500, "mystery": True, "express": False},
+    3: {"top_dollar": 3500, "mystery": False, "express": True},
 }
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
@@ -112,6 +117,9 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
+    "EXPRESS": [("h", "EXPRESS"),
+                ("$", "", {"scale": MYSTERY_DOLLAR_SCALE, "gap": MYSTERY_GAP}),
+                ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
     "MYSTERY": [("badge", "?"),
                 ("$", "", {"scale": MYSTERY_DOLLAR_SCALE, "gap": MYSTERY_GAP}),
                 ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
@@ -155,7 +163,7 @@ class Wheel(VGroup):
 
     def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *, round=1,
                  wild_card=True, mdw=True, prize=False, mystery_1=None,
-                 mystery_2=None, top_dollar=None, **kwargs):
+                 mystery_2=None, top_dollar=None, express=None, **kwargs):
         """round: the round whose wheel this is; it sets the defaults in ROUNDS (Top
         Dollar, the Mystery Wedges), and any option passed explicitly overrides them.
         top_dollar: the Top Dollar value, a key of TOP_DOLLAR.
@@ -163,7 +171,8 @@ class Wheel(VGroup):
         mdw=False: the MDW and its two BANKRUPTs have been taken, uncovering a pink $500.
         prize=True: a silver PRIZE wedge sits on the purple $500 after the red $800.
         mystery_1=True: a Mystery Wedge on LOSE A TURN's left; mystery_2=True: one
-        directly opposite that."""
+        directly opposite that.
+        express=True: Express on the red $700 right of the yellow $900."""
         super().__init__(**kwargs)
         self.layout = list(layout)
         position_colors = dict(POSITION_COLORS)
@@ -174,6 +183,8 @@ class Wheel(VGroup):
             mystery_1 = defaults["mystery"]
         if mystery_2 is None:
             mystery_2 = defaults["mystery"]
+        if express is None:
+            express = defaults["express"]
         self.layout[TD_POS], position_colors[TD_POS] = TOP_DOLLAR[top_dollar]
         if not wild_card:
             self.layout[WILD_POS] = UNDER_WILD
@@ -183,6 +194,9 @@ class Wheel(VGroup):
         if prize:
             self.layout[PRIZE_POS] = "PRIZE"
             position_colors.pop(PRIZE_POS, None)
+        if express:
+            self.layout[EXPRESS_POS] = "EXPRESS"
+            position_colors.pop(EXPRESS_POS, None)
         for on, pos in zip((mystery_1, mystery_2), MYSTERY_POS):
             if on:
                 self.layout[pos] = "MYSTERY"
