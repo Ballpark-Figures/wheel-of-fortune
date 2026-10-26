@@ -9,7 +9,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN, WHEEL_PINK
+from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
@@ -20,9 +20,12 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 
 # (fill, text colour) for the spaces that have one; any other space is unfilled, with
 # the wheel's line colour for its text.
+# The Top Dollar wedge and the MDW, sparkly on the real wheel, are a little lighter than
+# the same colour elsewhere on this one.
+SPARKLY_LIGHTEN = 0.3
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
-    "MDW": (MDW_GREEN, BLACK),
+    "MDW": (interpolate_color(LIGHT_GREEN, WHITE, SPARKLY_LIGHTEN), BLACK),
     "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
@@ -30,7 +33,7 @@ WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
-    1: (LIGHT_BLUE, BLACK),         # $2,500
+    1: (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK),  # $2,500
     2: (LIGHT_GREEN, BLACK),        # WILD CARD (on a $500)
     3: (LIGHT_YELLOW, BLACK),       # $900
     4: (LIGHT_RED, BLACK),          # $700
@@ -90,18 +93,6 @@ WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge'
 THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
 CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
 WILD_WEIGHT = HEAVY          # WILD's letters: Inter Black, heavier than the labels' Bold
-# Glitter: specks scattered over the sparkly spaces (Wheel(sparkle=True)). Each speck is a
-# tint of the surface's own colour: mostly lighter, some darker, a few near-white. The
-# random seed is fixed, so every render scatters them identically.
-SPARKLY_SPACES = {"$2,500", "MDW"}  # whole spaces; the Wild Card sparkles on its card
-GLITTER_DENSITY = 130       # specks per square unit
-GLITTER_RADII = (0.008, 0.024)
-GLITTER_OPACITY = (0.45, 1.0)
-GLITTER_SEED = 7
-# Sheen (Wheel(sheen=True)): the sparkly surfaces shade from their colour to a lighter one,
-# lit from the same side everywhere, so they read as metallic.
-SHEEN_FACTOR = 0.6
-SHEEN_DIRECTION = UL
 WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
@@ -116,17 +107,13 @@ class Wheel(VGroup):
     every space boundary.
     The hub is teal; spaces in POSITION_COLORS or SPACE_COLORS are filled, with their
     own text colour.
-    With sparkle=True, SPARKLY_SPACES and the Wild Card's card are covered in glitter;
-    with sheen=True, they shade to a lighter tint, like metal.
-    Role handles: `.ring`, `.pegs`, `.hub`, `.fills`, `.glitter`, `.labels` (one per space, a split space's labels grouped in order), and
+    Role handles: `.ring`, `.pegs`, `.hub`, `.fills`, `.labels` (one per space,
+    a split space's labels grouped in order), and
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
 
-    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, sparkle=False,
-                 sheen=False, **kwargs):
+    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, **kwargs):
         super().__init__(**kwargs)
-        self.sparkle = sparkle
-        self.sheen = sheen
         self.layout = list(layout)
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
@@ -136,18 +123,12 @@ class Wheel(VGroup):
         self.hub = Circle(radius=self.hub_radius, stroke_width=0,
                           fill_color=HUB_TEAL, fill_opacity=1)
         self.fills = VGroup()
-        self.glitter = VGroup()
         self.labels = VGroup()
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
             if not parts:
                 colors = POSITION_COLORS.get(i) or SPACE_COLORS.get(name)
                 self._fill(colors, self._edge_angle(i), self.step)
-                if sheen and name in SPARKLY_SPACES:
-                    self.fills[-1].set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
-                if sparkle and name in SPARKLY_SPACES:
-                    self._glitter_sector(colors[0], self._edge_angle(i), self.step,
-                                         seed=GLITTER_SEED + 10 * i)
                 self.labels.add(self._label(name, self.space_angle(i), self.step,
                                             colors[1] if colors else color))
                 continue
@@ -155,12 +136,6 @@ class Wheel(VGroup):
             for j, part in enumerate(parts):
                 self._fill(SPACE_COLORS.get(part),
                            self._edge_angle(i) - self.step * j / k, self.step / k)
-                if sheen and part in SPARKLY_SPACES:
-                    self.fills[-1].set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
-                if sparkle and part in SPARKLY_SPACES:
-                    self._glitter_sector(SPACE_COLORS[part][0],
-                                         self._edge_angle(i) - self.step * j / k,
-                                         self.step / k, seed=GLITTER_SEED + 10 * i + j)
             self.labels.add(VGroup(*[
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
                             self.step / k,
@@ -176,38 +151,7 @@ class Wheel(VGroup):
                 radius=PEG_RADIUS, color=PEG_GRAY)
             for k in range(PEG_COUNT)
         ])
-        self.add(self.ring, self.pegs, self.fills, self.glitter, self.hub, self.labels)
-
-    @staticmethod
-    def _specks(base, points, rng):
-        """Glitter specks at `points`, tinted from `base`."""
-        base = ManimColor(base)
-        specks = VGroup()
-        for p in points:
-            u = rng.random()
-            if u < 0.6:
-                c = interpolate_color(base, WHITE, rng.uniform(0.2, 0.6))
-            elif u < 0.85:
-                c = interpolate_color(base, BLACK, rng.uniform(0.1, 0.35))
-            else:
-                c = interpolate_color(base, WHITE, 0.85)
-            specks.add(Dot(p, radius=rng.uniform(*GLITTER_RADII), color=c,
-                           fill_opacity=rng.uniform(*GLITTER_OPACITY)))
-        return specks
-
-    def _glitter_sector(self, base, edge_angle, width, seed):
-        """Glitter over the sector from `edge_angle` clockwise, specks wholly inside."""
-        rng = np.random.default_rng(seed)
-        m = GLITTER_RADII[1]
-        r0, r1 = self.hub_radius + m, self.radius - m
-        count = int(GLITTER_DENSITY * width / 2 * (r1 ** 2 - r0 ** 2))
-        points = []
-        for _ in range(count):
-            r = np.sqrt(rng.uniform(r0 ** 2, r1 ** 2))
-            pad = m / r
-            a = rng.uniform(edge_angle - width + pad, edge_angle - pad)
-            points.append(r * self._dir(a))
-        self.glitter.add(self._specks(base, points, rng))
+        self.add(self.ring, self.pegs, self.fills, self.hub, self.labels)
 
     def _fill(self, colors, edge_angle, width):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
@@ -285,10 +229,6 @@ class Wheel(VGroup):
                     w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
                     card.stretch_to_fit_width(w)
                     self._diagonal_word(word, card, w)
-                    if self.sheen:
-                        card.set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
-                    if self.sparkle:
-                        piece.submobjects.insert(1, self._card_glitter(card))
                 else:
                     k = fit(piece, y)
                     prev_scale = min(k, match) if match is not None else k
@@ -305,17 +245,6 @@ class Wheel(VGroup):
 
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
-
-    def _card_glitter(self, card):
-        """Glitter over the Wild Card, specks wholly inside it."""
-        rng = np.random.default_rng(GLITTER_SEED + 1000)
-        m = GLITTER_RADII[1]
-        w, h = card.width - 2 * m, card.height - 2 * m
-        count = int(GLITTER_DENSITY * card.width * card.height)
-        c = card.get_center()
-        points = [c + np.array([rng.uniform(-w / 2, w / 2), rng.uniform(-h / 2, h / 2), 0])
-                  for _ in range(count)]
-        return self._specks(WILD_CARD_FILL, points, rng)
 
     @staticmethod
     def _diagonal_word(word, card, width):
