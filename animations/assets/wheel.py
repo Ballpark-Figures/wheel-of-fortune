@@ -8,9 +8,8 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
-                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE,
-                              ACCENT_GOLD)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK
+                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
+from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, PRIZE_GOLD
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
@@ -28,7 +27,7 @@ SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
-    "PRIZE": (ACCENT_GOLD, BLACK),
+    "PRIZE": (PRIZE_GOLD, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
@@ -68,12 +67,14 @@ POSITION_COLORS = {
 # Any item may take a third element, a dict of options:
 #   stretch     widen each character by this factor, in a full space only (not a third)
 #   match_prev  the item's characters take the size the item before it was given
+#   fill        the label is stretched lengthwise to reach all the way to the hub
 #   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
 #   ("card", s) a small card with a word across it
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
 BANKRUPT_STRETCH = 2.0      # a full BANKRUPT space's letters, widened by this much
+PRIZE_STRETCH = 1.6         # PRIZE, likewise
 TURN_STRETCH = 1.6          # LOSE A TURN's TURN, likewise
 MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may get, as a
                             # multiple of plain Inter Bold's (widened letters are 1.6)
@@ -83,7 +84,7 @@ LABELS = {
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
-    "PRIZE": [("v", "PRIZE")],
+    "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
 }
 
 WHEEL_RADIUS = 3.8
@@ -264,6 +265,8 @@ class Wheel(VGroup):
         if y < bottom:
             col.scale((top - bottom) / (top - y), about_point=UP * top,
                       scale_stroke=True)
+        elif any(len(it) > 2 and it[2].get("fill") for it in items):
+            col.stretch((top - bottom) / (top - y), 1, about_point=UP * top)
 
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
