@@ -9,7 +9,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
+from config import WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
@@ -244,7 +244,7 @@ class Wheel(VGroup):
                 for j, part in enumerate(parts)
             ]))
         self.ring = Annulus(inner_radius=radius, outer_radius=radius + RING_WIDTH,
-                            fill_color=WHEEL_SILVER, fill_opacity=1, stroke_width=0)
+                            fill_color=RING_SILVER, fill_opacity=1, stroke_width=0)
         peg_r = radius + RING_WIDTH / 2
         self.pegs = VGroup(*[
             Dot(peg_r * self._dir(self._edge_angle(0) - k * TAU / PEG_COUNT),
