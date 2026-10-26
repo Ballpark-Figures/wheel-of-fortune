@@ -262,6 +262,9 @@ class Pointers(VGroup):
         self._speed = np.zeros(len(POINTERS))
         self._wheel = None
         self._last = None
+        self._clock = 0.0           # seconds of tracking so far
+        self._touch = -1            # the peg last pushing the yellow flapper
+        self._hits = []             # when a new peg reached it, not yet taken
 
     # ── flapper physics ─────────────────────────────────────────────────────────
 
@@ -272,6 +275,14 @@ class Pointers(VGroup):
         self._last = None
         self.add_updater(Pointers._step)
         return self
+
+    def take_hits(self):
+        """The peg hits since the last call, each as seconds before NOW (negative), for
+        `scene.sfx(name, at=...)` right after the play. Only the yellow flapper's: the
+        pointers are a whole number of pegs apart, so all three are hit together."""
+        out = [t - self._clock for t in self._hits]
+        self._hits = []
+        return out
 
     def untrack(self):
         self.remove_updater(Pointers._step)
@@ -295,6 +306,8 @@ class Pointers(VGroup):
         c = 2 * FLAPPER_DAMPING * k
         h = dt / FLAPPER_STEPS
         old = self._swing.copy()
+        t0 = self._clock
+        self._clock += dt
         for n in range(1, FLAPPER_STEPS + 1):
             first = start + turn * n / FLAPPER_STEPS
             pegs = first - np.arange(PEG_COUNT) * TAU / PEG_COUNT
@@ -302,8 +315,11 @@ class Pointers(VGroup):
                 # spring, then the pegs as a hard stop
                 self._speed[f] += (-k * k * self._swing[f] - c * self._speed[f]) * h
                 swing = self._swing[f] + self._speed[f] * h
-                need = self._pushed_to(pegs - angle, swing)
+                need, peg = self._pushed_to(pegs - angle, swing)
                 if need > swing:
+                    if f == 0 and peg != self._touch:
+                        self._touch = peg
+                        self._hits.append(t0 + h * n)
                     self._speed[f] = max(self._speed[f], (need - self._swing[f]) / h)
                     swing = need
                 self._swing[f] = swing
@@ -312,21 +328,25 @@ class Pointers(VGroup):
             flap.rotate(self._swing[f] - old[f], about_point=hinge)
 
     def _pushed_to(self, rel, swing):
-        """The least swing that keeps every peg behind the flapper out of it. `rel` is
-        each peg's angle from the flapper's pointer (clockwise motion makes it fall)."""
+        """The least swing that keeps every peg behind the flapper out of it, and which
+        peg sets it (-1 if none). `rel` is each peg's angle from the flapper's pointer
+        (clockwise motion makes it fall)."""
         x = -self._peg_r * np.sin(rel)                  # pegs, with the pointer at the top
         y = self._peg_r * np.cos(rel) - self._hinge_r                     # from the hinge
         d = np.hypot(x, y)
         psi = np.arctan2(x, -y)                         # from straight down, + right
         r = PEG_RADIUS
         near = (d < self._out_d.max() + r) & (psi < swing) & (np.abs(psi) < PI / 2)
-        need = swing
-        for dp, pp in zip(d[near], psi[near]):
+        need, peg = swing, -1
+        for k in np.nonzero(near)[0]:
+            dp, pp = d[k], psi[k]
             cos = (self._out_d ** 2 + dp ** 2 - r ** 2) / (2 * self._out_d * dp)
             hit = np.abs(cos) < 1
             if hit.any():
-                need = max(need, np.max(pp - self._out_a[hit] + np.arccos(cos[hit])))
-        return need
+                n = np.max(pp - self._out_a[hit] + np.arccos(cos[hit]))
+                if n > need:
+                    need, peg = n, k
+        return need, peg
 
     @staticmethod
     def _dir(a):

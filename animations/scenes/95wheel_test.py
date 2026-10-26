@@ -85,3 +85,5 @@ class WheelTest(WheelOfFortuneScene):
     def spin(self):
         self.pointers.track(self.wheel)
         self.play(self.wheel.spin(LAYOUT.index("LOSE A TURN"), run_time=7))
+        for at in self.pointers.take_hits():     # a tap each time a peg hits a flapper
+            self.sfx("peg", at=at)
