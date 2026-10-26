@@ -42,7 +42,7 @@ OUTLINED = {
 TD_OUTLINE = (WHITE, 3)     # Top Dollar's, whatever its value
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
-WILD_CARD_BORDER = (WHITE, 3)   # the card's edge (colour, width)
+WILD_CARD_BORDER = (WHITE, 1.5)   # the card's edge (colour, width)
 # Spaces that change during a game (Wheel's wild_card / mdw / prize options).
 WILD_POS = LAYOUT.index("WILD CARD")
 UNDER_WILD = "$500"                         # the Wild Card sits on a $500
