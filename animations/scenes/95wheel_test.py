@@ -7,6 +7,7 @@
   e round2    — Round 2's wheel: $3,500 Top Dollar, both Mystery Wedges
   f round3    — Round 3's wheel: $3,500 Top Dollar, Express
   g round4    — Round 4's wheel: $5,000 Top Dollar
+  h celebrity — Celebrity Wheel's later rounds: four full Million Dollar Wedges
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
@@ -59,3 +60,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def round4(self):
         self.add(Wheel(round=4))
+
+    # h : Celebrity Wheel's four full Million Dollar Wedges
+    @still
+    def celebrity(self):
+        self.add(Wheel(celebrity_mdw=True))

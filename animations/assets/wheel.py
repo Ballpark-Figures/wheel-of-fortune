@@ -33,11 +33,13 @@ SPACE_COLORS = {
     "PRIZE": (WHEEL_SILVER, BLACK),
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
     "EXPRESS": (interpolate_color(LIGHT_BLUE, WHITE, 0.35), LIGHT_YELLOW),  # paler blue
+    "FULL MDW": (LIGHT_GREEN, BLACK),
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
 OUTLINED = {
     "EXPRESS": (BLACK, 5),
     "PRIZE": (WHITE, 3),
+    "FULL MDW": (WHITE, 3),
 }
 TD_OUTLINE = (WHITE, 3)     # Top Dollar's, whatever its value
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
@@ -53,6 +55,12 @@ EXPRESS_POS = 4                             # the red $700 right of the yellow $
 LAT_POS = LAYOUT.index("LOSE A TURN")
 MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-clockwise)
                (LAT_POS - 1 + 12) % 24)     # 2: directly opposite it
+# Celebrity Wheel's later rounds: four full Million Dollar Wedges, the first on LOSE A
+# TURN's left, one opposite it, and one 5 spaces either side of the first (left is
+# counter-clockwise).
+_FIRST_MDW = LAT_POS - 1
+CELEBRITY_MDW_POS = (_FIRST_MDW, (_FIRST_MDW + 12) % 24,
+                     (_FIRST_MDW - 5) % 24, (_FIRST_MDW + 5) % 24)
 # Top Dollar: its label and (fill, text colour) by value. It sits where LAYOUT has
 # "$2,500"; the $2,500 is a little lighter than the same blue elsewhere on the wheel.
 TD_POS = LAYOUT.index("$2,500")
@@ -120,6 +128,8 @@ MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may g
                             # multiple of plain Inter Bold's (widened letters are 1.6)
 MYSTERY_DOLLAR_SCALE = 1.5  # the Mystery Wedge's $, relative to a value's
 MYSTERY_GAP = 0.03          # the space between its ?, $ and 1000
+FULL_MDW_DOLLAR_SCALE = 2.5 # the full MDW's large $, relative to a value's
+FULL_MDW_GAP = 0.05         # the space between its ONE, MILLION, $ and DOLLARS
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
@@ -127,6 +137,9 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
+    "FULL MDW": [("h", "ONE"), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
+                 ("$", "", {"scale": FULL_MDW_DOLLAR_SCALE, "gap": FULL_MDW_GAP}),
+                 ("h", "DOLLARS", {"gap": FULL_MDW_GAP})],
     "EXPRESS": [("h", "EXPRESS", {"tall": 1.4, "weight": HEAVY}),
                 ("$", "", {"scale": MYSTERY_DOLLAR_SCALE, "gap": MYSTERY_GAP}),
                 ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
@@ -173,7 +186,8 @@ class Wheel(VGroup):
 
     def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *, round=1,
                  wild_card=True, mdw=True, prize=False, mystery_1=None,
-                 mystery_2=None, top_dollar=None, express=None, **kwargs):
+                 mystery_2=None, top_dollar=None, express=None, celebrity_mdw=False,
+                 **kwargs):
         """round: the round whose wheel this is; it sets the defaults in ROUNDS (Top
         Dollar, the Mystery Wedges), and any option passed explicitly overrides them.
         top_dollar: the Top Dollar value, a key of TOP_DOLLAR.
@@ -182,6 +196,8 @@ class Wheel(VGroup):
         prize=True: a silver PRIZE wedge sits on the purple $500 after the red $800.
         mystery_1=True: a Mystery Wedge on LOSE A TURN's left; mystery_2=True: one
         directly opposite that.
+        celebrity_mdw=True: Celebrity Wheel's four full Million Dollar Wedges
+        (CELEBRITY_MDW_POS), in place of whatever is there.
         express=True: Express on the red $700 right of the yellow $900."""
         super().__init__(**kwargs)
         self.layout = list(layout)
@@ -211,6 +227,10 @@ class Wheel(VGroup):
             if on:
                 self.layout[pos] = "MYSTERY"
                 position_colors.pop(pos, None)
+        if celebrity_mdw:
+            for pos in CELEBRITY_MDW_POS:
+                self.layout[pos] = "FULL MDW"
+                position_colors.pop(pos, None)
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
         n = len(self.layout)
@@ -230,6 +250,8 @@ class Wheel(VGroup):
                 outline = TD_OUTLINE if i == TD_POS else OUTLINED.get(name)
                 if outline is not None:
                     label.set_stroke(outline[0], width=outline[1], background=True)
+                    for m in label.family_members_with_points():
+                        m.joint_type = LineJointType.ROUND  # no spikes at sharp corners
                 self.labels.add(label)
                 continue
             k = len(parts)
