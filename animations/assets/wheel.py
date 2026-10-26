@@ -49,7 +49,7 @@ MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-
 TD_POS = LAYOUT.index("$2,500")
 TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
-    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.75),
+    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.65),
                                         BLACK, 0.25), BLACK)),  # purple-red, darkened
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
