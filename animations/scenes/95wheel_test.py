@@ -3,7 +3,7 @@
   a static    — the S44 Round 1 wheel
   b no_wild   — the Wild Card taken, its $500 uncovered
   c no_mdw    — the MDW and its BANKRUPTs taken, a pink $500 uncovered
-  d prize     — a dark blue PRIZE wedge on the purple $500 after the red $800
+  d prize     — a silver PRIZE wedge on the purple $500 after the red $800
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
