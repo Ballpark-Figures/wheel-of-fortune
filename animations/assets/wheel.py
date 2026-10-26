@@ -62,6 +62,8 @@ POSITION_COLORS = {
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
 BANKRUPT_STRETCH = 1.6      # a full BANKRUPT space's letters, widened by this much
 TURN_STRETCH = 1.6          # LOSE A TURN's TURN, likewise
+MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may get, as a
+                            # multiple of plain Inter Bold's (widened letters are 1.6)
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
@@ -201,24 +203,34 @@ class Wheel(VGroup):
             group = VGroup()
             pieces = self._pieces(item, color, third)
             # A widened item (BANKRUPT, TURN) keeps its characters' full height; where
-            # the wedge is too narrow, only their width gives. Narrowing thins their
-            # vertical strokes, so each narrowed character is outlined in its own colour
-            # by exactly the thickness lost: its strokes match the full-width ones.
+            # the wedge is too narrow, only their width gives. Each character narrows in
+            # proportion to the wedge's width where it sits, relative to the first
+            # character's, so the letters taper with the wedge (and, if the widest
+            # would not fit even at the first, all narrow by that much more). Narrowing
+            # thins vertical
+            # strokes; once they would be thinner than MIN_STEM times plain Inter
+            # Bold's, each character is outlined in its own colour by the difference.
             opts = item[2] if len(item) > 2 else {}
             narrow_only = "stretch" in opts and not third
             if narrow_only:
-                stem = self._text("I", LABEL_FONT_SIZE, color).width * opts["stretch"]
+                stem = self._text("I", LABEL_FONT_SIZE, color).width
+                widest = max(p.width for p, _ in pieces)
+                first = None
             match = prev_scale if opts.get("match_prev") else None
             for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
                     y -= CHAR_GAP if n_piece else ITEM_GAP
                 if narrow_only:
-                    w = allowed(y - piece.height)
-                    if piece.width > w:
-                        lost = stem * (1 - w / piece.width)
-                        piece.stretch_to_fit_width(w)
-                        # a stroke of width k adds k/100 of a unit across every stroke
-                        piece.set_stroke(color, width=lost * 100)
+                    room = allowed(y - piece.height)
+                    if first is None:
+                        first, g = room, min(1.0, room / widest)
+                    f = g * room / first
+                    if f < 1:
+                        piece.stretch(f, 0)
+                        thin = stem * (MIN_STEM - opts["stretch"] * f)
+                        if thin > 0:
+                            # a stroke of width k adds k/100 of a unit across a stroke
+                            piece.set_stroke(color, width=thin * 100)
                 elif fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
