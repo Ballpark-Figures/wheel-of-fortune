@@ -204,7 +204,7 @@ def spin_rate(ramp=SPIN_RAMP, ease=SPIN_EASE):
 POINTERS = ((PI / 2, LIGHT_YELLOW), (PI / 2 - PI / 3, LIGHT_BLUE),
             (PI / 2 + PI / 3, LIGHT_RED))
 POINTER_WIDTH = 3.0         # across the base
-POINTER_LENGTH = 0.8        # base to tip
+POINTER_LENGTH = 0.76       # base to tip: the yellow one's base on the frame's top
 POINTER_GAP = 0.04          # tip to the ring
 # The flappers: a white teardrop hanging from each pointer into the ring, its tip between
 # two pegs. A circle at the top, joined to the tip by the two
