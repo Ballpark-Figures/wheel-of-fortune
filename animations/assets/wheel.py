@@ -51,8 +51,10 @@ POSITION_COLORS = {
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
-#   ("v", s)    characters stacked along the radius; an optional third element widens
-#               each character by that factor, in a full space only (not a third)
+#   ("v", s)    characters stacked along the radius
+# Any item may take a third element, a dict of options:
+#   stretch     widen each character by this factor, in a full space only (not a third)
+#   match_prev  the item's characters take the size the item before it was given
 #   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
@@ -60,8 +62,8 @@ POSITION_COLORS = {
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
 BANKRUPT_STRETCH = 1.6      # a full BANKRUPT space's letters, widened by this much
 LABELS = {
-    "BANKRUPT": [("v", "BANKRUPT", BANKRUPT_STRETCH)],
-    "LOSE A TURN": [("h", "LOSE"), ("v", "A"), ("v", "TURN")],
+    "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
+    "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}), ("v", "TURN")],
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
 }
@@ -74,7 +76,7 @@ PEG_COUNT = 72              # evenly spaced, one on every space boundary
 PEG_RADIUS = 0.055
 THIRD_STROKE = 2
 LABEL_FONT_SIZE = 30
-VALUE_FONT_SIZE = 36        # a dollar value's digits
+VALUE_FONT_SIZE = 42        # a dollar value's digits
 DOLLAR_SCALE = 0.5          # the $ over a value, relative to the digits
 CHAR_GAP = 0.05             # gap between stacked characters
 ITEM_GAP = 0.1              # gap between a label's items ($, words, card)
@@ -192,12 +194,15 @@ class Wheel(VGroup):
                 s = min(1.0, allowed(y - piece.height * s) / piece.width)
             return s
 
+        prev_scale = 1.0
         for n_item, item in enumerate(items):
             group = VGroup()
             pieces = self._pieces(item, color, third)
             # A widened item (BANKRUPT) keeps its characters' full height; where the
             # wedge is too narrow, only their width gives.
-            narrow_only = len(item) > 2 and not third
+            opts = item[2] if len(item) > 2 else {}
+            narrow_only = "stretch" in opts and not third
+            match = prev_scale if opts.get("match_prev") else None
             for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
                     y -= CHAR_GAP if n_piece else ITEM_GAP
@@ -214,7 +219,9 @@ class Wheel(VGroup):
                                    (card.height - CARD_INSET) / word.height))
                     word.move_to(card)
                 else:
-                    piece.scale(fit(piece, y))
+                    k = fit(piece, y)
+                    prev_scale = min(k, match) if match is not None else k
+                    piece.scale(prev_scale)
                 piece.move_to(UP * (y - piece.height / 2))
                 y -= piece.height
                 group.add(piece)
@@ -247,7 +254,7 @@ class Wheel(VGroup):
             return [(VGroup(card, word.move_to(card)), True)]
         # "v"/"n": stacked characters, a space leaving a short gap
         size = VALUE_FONT_SIZE if kind == "n" else LABEL_FONT_SIZE
-        stretch = item[2] if len(item) > 2 and not third else 1.0
+        stretch = 1.0 if third or len(item) < 3 else item[2].get("stretch", 1.0)
         return [(Rectangle(width=0.01, height=0.12, stroke_width=0, fill_opacity=0)
                  if ch == " " else self._text(ch, size, color).stretch(stretch, 0), False)
                 for ch in item[1]]
