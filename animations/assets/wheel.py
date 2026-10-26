@@ -89,6 +89,7 @@ LABEL_HUB_GAP = 0.12        # label's last item to the hub
 WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge's width
 THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
 CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
+WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
@@ -222,11 +223,7 @@ class Wheel(VGroup):
                     card, word = piece
                     w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
                     card.stretch_to_fit_width(w)
-                    # the word runs along the card's rising diagonal
-                    word.rotate(np.arctan2(card.height, w))
-                    word.scale(min((w - CARD_INSET) / word.width,
-                                   (card.height - CARD_INSET) / word.height))
-                    word.move_to(card)
+                    self._diagonal_word(word, card, w)
                 else:
                     k = fit(piece, y)
                     prev_scale = min(k, match) if match is not None else k
@@ -244,6 +241,34 @@ class Wheel(VGroup):
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
 
+    @staticmethod
+    def _diagonal_word(word, card, width):
+        """Lay `word`'s letters, each upright, from the card's top left to its bottom
+        right, at the largest size where no two neighbours touch."""
+        W, H = width - CARD_INSET, card.height - CARD_INSET
+        lw = max(m.width for m in word)
+        lh = max(m.height for m in word)
+        n = len(word)
+
+        def ok(s):
+            if lw * s > W or lh * s > H:
+                return False
+            if n == 1:
+                return True
+            dx, dy = (W - lw * s) / (n - 1), (H - lh * s) / (n - 1)
+            return dx >= lw * s + WILD_GAP or dy >= lh * s + WILD_GAP
+
+        lo, hi = 0.0, min(W / lw, H / lh)
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        s = lo
+        dx = (W - lw * s) / (n - 1) if n > 1 else 0
+        dy = (H - lh * s) / (n - 1) if n > 1 else 0
+        start = card.get_center() + np.array([-(W - lw * s) / 2, (H - lh * s) / 2, 0])
+        for i, letter in enumerate(word):
+            letter.scale(s).move_to(start + np.array([i * dx, -i * dy, 0]))
+
     def _pieces(self, item, color, third=False):
         """(mobject, fixed_height) for each piece of a label item, rim first."""
         kind = item[0]
@@ -257,7 +282,8 @@ class Wheel(VGroup):
             height = (self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color).height
                       + ITEM_GAP + self._text("5", VALUE_FONT_SIZE, color).height
                       + CHAR_GAP - ITEM_GAP)
-            word = self._text(item[1], LABEL_FONT_SIZE, WILD_CARD_TEXT)
+            word = VGroup(*[self._text(ch, LABEL_FONT_SIZE, WILD_CARD_TEXT)
+                            for ch in item[1]]).arrange(RIGHT, buff=0)
             card = RoundedRectangle(width=word.width, height=height,
                                     corner_radius=0.06, stroke_width=0,
                                     fill_color=WILD_CARD_FILL, fill_opacity=1)
