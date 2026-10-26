@@ -23,6 +23,7 @@ SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (MDW_GREEN, BLACK),
     "WILD CARD": (LIGHT_BLUE, BLACK),
+    "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = WHITE
@@ -39,6 +40,9 @@ POSITION_COLORS = {
     11: (LIGHT_BLUE, BLACK),        # $550
     12: (LIGHT_GREEN, BLACK),       # $500
     13: (WHEEL_PINK, BLACK),        # $600
+    15: (LIGHT_PURPLE, BLACK),      # $650, on the lower BANKRUPT's right
+    16: (LIGHT_ORANGE, BLACK),      # $850
+    17: (LIGHT_BLUE, BLACK),        # $700
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
