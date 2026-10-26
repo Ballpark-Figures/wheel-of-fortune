@@ -49,7 +49,8 @@ MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-
 TD_POS = LAYOUT.index("$2,500")
 TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
-    3500: ("$3,500", (interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.5), BLACK)),  # red-purple
+    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.5),
+                                        BLACK, 0.25), BLACK)),  # red-purple, darkened
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
 ROUNDS = {
@@ -88,6 +89,8 @@ POSITION_COLORS = {
 #               near the hub its characters keep their height and only narrow
 #   match_prev  the item's characters take the size the item before it was given
 #   fill        the label is stretched lengthwise to reach all the way to the hub
+#   scale       ("$" only) the dollar sign's size, relative to the usual
+#   gap         the space before this item, in place of ITEM_GAP
 #   squash      if the label runs into the hub, this item alone is made shorter to fit,
 #               and its characters all narrow by one factor (no taper) to fit the wedge
 #   ("n", s)    digits stacked along the radius, at the values' larger size
@@ -101,6 +104,8 @@ PRIZE_STRETCH = 1.6         # PRIZE, likewise
 TURN_STRETCH = 1.6          # LOSE A TURN's TURN, likewise
 MIN_STEM = 1.0              # thinnest a narrowed widened letter's strokes may get, as a
                             # multiple of plain Inter Bold's (widened letters are 1.6)
+MYSTERY_DOLLAR_SCALE = 1.5  # the Mystery Wedge's $, relative to a value's
+MYSTERY_GAP = 0.03          # the space between its ?, $ and 1000
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
@@ -108,7 +113,9 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
-    "MYSTERY": [("badge", "?"), ("$",), ("n", "1000", {"squash": True})],
+    "MYSTERY": [("badge", "?"),
+                ("$", "", {"scale": MYSTERY_DOLLAR_SCALE, "gap": MYSTERY_GAP}),
+                ("n", "1000", {"squash": True, "gap": MYSTERY_GAP})],
 }
 
 WHEEL_RADIUS = 3.8
@@ -283,7 +290,7 @@ class Wheel(VGroup):
             match = prev_scale if opts.get("match_prev") else None
             for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
-                    y -= CHAR_GAP if n_piece else ITEM_GAP
+                    y -= CHAR_GAP if n_piece else opts.get("gap", ITEM_GAP)
                 if narrow_only:
                     room = allowed(y - piece.height)
                     if first is None:
@@ -369,7 +376,8 @@ class Wheel(VGroup):
         """(mobject, fixed_height) for each piece of a label item, rim first."""
         kind = item[0]
         if kind == "$":
-            return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE, color), False)]
+            scale = item[2].get("scale", 1.0) if len(item) > 2 else 1.0
+            return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE * scale, color), False)]
         if kind == "h":
             return [(self._text(item[1], LABEL_FONT_SIZE, color), False)]
         if kind == "badge":
