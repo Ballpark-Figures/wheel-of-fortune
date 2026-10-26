@@ -20,12 +20,12 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 
 # (fill, text colour) for the spaces that have one; any other space is unfilled, with
 # the wheel's line colour for its text.
-# The Top Dollar wedge and the MDW, sparkly on the real wheel, are a little lighter than
-# the same colour elsewhere on this one.
+# The Top Dollar wedge, sparkly on the real wheel, is a little lighter than the same
+# colour elsewhere on this one.
 SPARKLY_LIGHTEN = 0.3
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
-    "MDW": (interpolate_color(LIGHT_GREEN, WHITE, SPARKLY_LIGHTEN), BLACK),
+    "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
