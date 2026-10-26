@@ -93,11 +93,15 @@ WILD_WEIGHT = HEAVY          # WILD's letters: Inter Black, heavier than the lab
 # Glitter: specks scattered over the sparkly spaces (Wheel(sparkle=True)). Each speck is a
 # tint of the surface's own colour: mostly lighter, some darker, a few near-white. The
 # random seed is fixed, so every render scatters them identically.
-GLITTER_SPACES = {"$2,500", "MDW"}  # whole spaces; the Wild Card glitters on its card
+SPARKLY_SPACES = {"$2,500", "MDW"}  # whole spaces; the Wild Card sparkles on its card
 GLITTER_DENSITY = 130       # specks per square unit
 GLITTER_RADII = (0.008, 0.024)
 GLITTER_OPACITY = (0.45, 1.0)
 GLITTER_SEED = 7
+# Sheen (Wheel(sheen=True)): the sparkly surfaces shade from their colour to a lighter one,
+# lit from the same side everywhere, so they read as metallic.
+SHEEN_FACTOR = 0.6
+SHEEN_DIRECTION = UL
 WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
@@ -112,15 +116,17 @@ class Wheel(VGroup):
     every space boundary.
     The hub is teal; spaces in POSITION_COLORS or SPACE_COLORS are filled, with their
     own text colour.
-    With sparkle=True, GLITTER_SPACES and the Wild Card's card are covered in glitter.
+    With sparkle=True, SPARKLY_SPACES and the Wild Card's card are covered in glitter;
+    with sheen=True, they shade to a lighter tint, like metal.
     Role handles: `.ring`, `.pegs`, `.hub`, `.fills`, `.glitter`, `.labels` (one per space, a split space's labels grouped in order), and
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
 
     def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, sparkle=False,
-                 **kwargs):
+                 sheen=False, **kwargs):
         super().__init__(**kwargs)
         self.sparkle = sparkle
+        self.sheen = sheen
         self.layout = list(layout)
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
@@ -137,7 +143,9 @@ class Wheel(VGroup):
             if not parts:
                 colors = POSITION_COLORS.get(i) or SPACE_COLORS.get(name)
                 self._fill(colors, self._edge_angle(i), self.step)
-                if sparkle and name in GLITTER_SPACES:
+                if sheen and name in SPARKLY_SPACES:
+                    self.fills[-1].set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
+                if sparkle and name in SPARKLY_SPACES:
                     self._glitter_sector(colors[0], self._edge_angle(i), self.step,
                                          seed=GLITTER_SEED + 10 * i)
                 self.labels.add(self._label(name, self.space_angle(i), self.step,
@@ -147,7 +155,9 @@ class Wheel(VGroup):
             for j, part in enumerate(parts):
                 self._fill(SPACE_COLORS.get(part),
                            self._edge_angle(i) - self.step * j / k, self.step / k)
-                if sparkle and part in GLITTER_SPACES:
+                if sheen and part in SPARKLY_SPACES:
+                    self.fills[-1].set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
+                if sparkle and part in SPARKLY_SPACES:
                     self._glitter_sector(SPACE_COLORS[part][0],
                                          self._edge_angle(i) - self.step * j / k,
                                          self.step / k, seed=GLITTER_SEED + 10 * i + j)
@@ -275,6 +285,8 @@ class Wheel(VGroup):
                     w = allowed(y - card.height) * CARD_WIDTH_FILL / fill
                     card.stretch_to_fit_width(w)
                     self._diagonal_word(word, card, w)
+                    if self.sheen:
+                        card.set_sheen(SHEEN_FACTOR, SHEEN_DIRECTION)
                     if self.sparkle:
                         piece.submobjects.insert(1, self._card_glitter(card))
                 else:
