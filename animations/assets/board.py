@@ -11,13 +11,13 @@ from config import BOARD_GREEN, BOARD_SLIVER, BOARD_GOLD
 ROWS = (12, 14, 14, 12)
 TILE_W = 0.78
 TILE_H = 0.98
-TILE_GAP = 0.06             # the light green between neighbouring tiles' borders
-TILE_STROKE = 3             # each tile's black border
+TILE_GAP = 0.1              # the light green between neighbouring tiles' borders
+TILE_STROKE = 6             # each tile's black border
 OUTLINE_STROKE = 14         # the thick black line round the whole tile region
 INNER_STROKE = 6            # the blue line just inside it, against the tiles
 INNER_COLOR = LIGHT_BLUE
-FRAME_HEIGHT = 5.2          # the frame's height; its ends are half-circles
-FRAME_WIDTH = 13.2
+FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
+FRAME_WIDTH = 14.2
 
 
 class Board(VGroup):
