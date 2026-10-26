@@ -111,6 +111,7 @@ POSITION_COLORS = {
 #   fill        the label is stretched lengthwise to reach all the way to the hub
 #   scale       ("$" only) the dollar sign's size, relative to the usual
 #   tall        ("h" only) the word stretched taller by this factor
+#   size        ("h" only) the font size, relative to LABEL_FONT_SIZE
 #   weight      ("h" only) a font weight in place of BOLD
 #   gap         the space before this item, in place of ITEM_GAP
 #   squash      if the label runs into the hub, this item alone is made shorter to fit,
@@ -137,7 +138,7 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
-    "FULL MDW": [("h", "ONE"), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
+    "FULL MDW": [("h", "ONE", {"size": 0.6}), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
                  ("$", "", {"scale": FULL_MDW_DOLLAR_SCALE, "gap": FULL_MDW_GAP}),
                  ("h", "DOLLARS", {"gap": FULL_MDW_GAP})],
     "EXPRESS": [("h", "EXPRESS", {"tall": 1.4, "weight": HEAVY}),
@@ -429,7 +430,7 @@ class Wheel(VGroup):
             return [(self._text("$", VALUE_FONT_SIZE * DOLLAR_SCALE * scale, color), False)]
         if kind == "h":
             opts = item[2] if len(item) > 2 else {}
-            word = self._text(item[1], LABEL_FONT_SIZE, color,
+            word = self._text(item[1], LABEL_FONT_SIZE * opts.get("size", 1.0), color,
                               weight=opts.get("weight", BOLD))
             return [(word.stretch(opts.get("tall", 1.0), 1), False)]
         if kind == "badge":
