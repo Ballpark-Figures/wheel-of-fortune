@@ -8,7 +8,8 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
-                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
+                              LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE,
+                              ACCENT_GOLD)
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK
 
 LAYOUT = [
@@ -27,9 +28,16 @@ SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
+    "PRIZE": (ACCENT_GOLD, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
+# Spaces that change during a game (Wheel's wild_card / mdw / prize options).
+WILD_POS = LAYOUT.index("WILD CARD")
+UNDER_WILD = "$500"                         # the Wild Card sits on a $500
+MDW_POS = LAYOUT.index("MDW/BANKRUPT")
+UNDER_MDW = ("$500", (WHEEL_PINK, BLACK))   # taking the MDW uncovers a pink $500
+PRIZE_POS = 20                              # the purple $500 after the red $800
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
@@ -75,6 +83,7 @@ LABELS = {
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
+    "PRIZE": [("v", "PRIZE")],
 }
 
 WHEEL_RADIUS = 3.8
@@ -112,9 +121,22 @@ class Wheel(VGroup):
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
 
-    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, **kwargs):
+    def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *,
+                 wild_card=True, mdw=True, prize=False, **kwargs):
+        """wild_card=False: the Wild Card has been taken, uncovering its $500.
+        mdw=False: the MDW and its two BANKRUPTs have been taken, uncovering a pink $500.
+        prize=True: a gold PRIZE wedge sits on the purple $500 after the red $800."""
         super().__init__(**kwargs)
         self.layout = list(layout)
+        position_colors = dict(POSITION_COLORS)
+        if not wild_card:
+            self.layout[WILD_POS] = UNDER_WILD
+        if not mdw:
+            self.layout[MDW_POS] = UNDER_MDW[0]
+            position_colors[MDW_POS] = UNDER_MDW[1]
+        if prize:
+            self.layout[PRIZE_POS] = "PRIZE"
+            position_colors.pop(PRIZE_POS, None)
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
         n = len(self.layout)
@@ -127,7 +149,7 @@ class Wheel(VGroup):
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
             if not parts:
-                colors = POSITION_COLORS.get(i) or SPACE_COLORS.get(name)
+                colors = position_colors.get(i) or SPACE_COLORS.get(name)
                 self._fill(colors, self._edge_angle(i), self.step)
                 self.labels.add(self._label(name, self.space_angle(i), self.step,
                                             colors[1] if colors else color))
