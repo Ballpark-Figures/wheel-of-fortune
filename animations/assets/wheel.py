@@ -39,7 +39,9 @@ CHAR_GAP = 0.05             # gap between stacked characters
 ITEM_GAP = 0.1              # gap between a label's items ($, words, card)
 LABEL_RIM_GAP = 0.12        # rim to the label's first item
 LABEL_HUB_GAP = 0.12        # label's last item to the hub
-WIDTH_FILL = 0.8            # widest an item may be, as a fraction of the wedge's width
+WIDTH_FILL = 0.8            # widest a piece may be, as a fraction of the wedge's width
+THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
+CARD_PAD = 0.2              # the WILD card's width beyond its word
 
 
 class Wheel(VGroup):
@@ -79,7 +81,7 @@ class Wheel(VGroup):
                     self._edge_angle(i) - self.step * j / k, color, THIRD_STROKE))
             self.labels.add(VGroup(*[
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
-                            self.step / k, color)
+                            self.step / k, color, fill=THIRD_WIDTH_FILL)
                 for j, part in enumerate(parts)
             ]))
         self.add(self.dividers, self.third_lines, self.hub, self.rim, self.labels)
@@ -88,57 +90,79 @@ class Wheel(VGroup):
         d = self._dir(angle)
         return Line(self.hub_radius * d, self.radius * d, color=color, stroke_width=width)
 
-    def _label(self, name, angle, width_angle, color):
-        """`name`'s label, built upright with the rim at the top, then turned into place."""
+    def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL):
+        """`name`'s label, built upright with the rim at the top, then turned into place.
+
+        Pieces (a $, a word, a card, one stacked character) are laid from the rim inward,
+        each at full size unless the wedge is too narrow where it sits, in which case it
+        takes the largest size that leaves `fill` of the wedge's width. So characters in
+        a narrow wedge taper toward the hub. If the label then runs into the hub, the
+        whole of it shrinks about its top.
+        """
         items = LABELS.get(name)
         if items is None:
             items = [("$",), ("v", name[1:].replace(",", ""))] if name.startswith("$") \
                 else [("v", name)]
 
-        col = VGroup(*[self._item(item, color) for item in items])
+        def allowed(r):
+            return fill * 2 * r * np.tan(width_angle / 2)
+
         top = self.radius - LABEL_RIM_GAP
-        span = top - (self.hub_radius + LABEL_HUB_GAP)
+        y = top
+        col = VGroup()
+        for n_item, item in enumerate(items):
+            group = VGroup()
+            for n_piece, (piece, fixed_height) in enumerate(self._pieces(item, color)):
+                if n_item or n_piece:
+                    y -= CHAR_GAP if n_piece else ITEM_GAP
+                if fixed_height:
+                    # the card: its height is fixed, only its width gives
+                    card, word = piece
+                    w = allowed(y - card.height)
+                    if card.width > w:
+                        card.stretch_to_fit_width(w)
+                    if word.width > w - CARD_PAD:
+                        word.scale_to_fit_width(w - CARD_PAD)
+                    word.move_to(card)
+                else:
+                    s = 1.0
+                    for _ in range(4):
+                        s = min(1.0, allowed(y - piece.height * s) / piece.width)
+                    piece.scale(s)
+                piece.move_to(UP * (y - piece.height / 2))
+                y -= piece.height
+                group.add(piece)
+            col.add(group)
 
-        def stack():
-            col.arrange(DOWN, buff=ITEM_GAP)
-            col.move_to(UP * top, aligned_edge=UP)
-
-        # Each item shrinks on its own to fit the wedge's width at its lowest point,
-        # then the whole label shrinks (about the top) if it runs into the hub. Every
-        # shrink moves items outward, where the wedge is wider, so the widths still fit.
-        stack()
-        for m in col:
-            allowed = WIDTH_FILL * 2 * m.get_bottom()[1] * np.tan(width_angle / 2)
-            if m.width > allowed:
-                m.scale(allowed / m.width)
-            stack()
-        if col.height > span:
-            col.scale(span / col.height, about_point=UP * top)
+        bottom = self.hub_radius + LABEL_HUB_GAP
+        if y < bottom:
+            col.scale((top - bottom) / (top - y), about_point=UP * top)
 
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
 
-    def _item(self, item, color):
+    def _pieces(self, item, color):
+        """(mobject, fixed_height) for each piece of a label item, rim first."""
         kind = item[0]
         if kind == "$":
-            return self._text("$", LABEL_FONT_SIZE * DOLLAR_SCALE, color)
+            return [(self._text("$", LABEL_FONT_SIZE * DOLLAR_SCALE, color), False)]
         if kind == "h":
-            return self._text(item[1], LABEL_FONT_SIZE, color)
+            return [(self._text(item[1], LABEL_FONT_SIZE, color), False)]
         if kind == "card":
+            # As tall as the "$" and the digit it covers on a value's label, so the
+            # digits below it line up with the other values' last two.
+            height = (self._text("$", LABEL_FONT_SIZE * DOLLAR_SCALE, color).height
+                      + ITEM_GAP + self._text("5", LABEL_FONT_SIZE, color).height
+                      + CHAR_GAP - ITEM_GAP)
             word = self._text(item[1], LABEL_FONT_SIZE, color)
-            card = RoundedRectangle(width=word.width + 0.2, height=word.height + 0.3,
+            card = RoundedRectangle(width=word.width + CARD_PAD, height=height,
                                     corner_radius=0.06, color=color,
-                                    stroke_width=CARD_STROKE).move_to(word)
-            return VGroup(card, word)
-        # "v": stacked characters, a space leaving a gap one character tall
-        chars = VGroup()
-        for ch in item[1]:
-            if ch == " ":
-                chars.add(Rectangle(width=0.01, height=0.12, stroke_width=0,
-                                    fill_opacity=0))
-            else:
-                chars.add(self._text(ch, LABEL_FONT_SIZE, color))
-        return chars.arrange(DOWN, buff=CHAR_GAP)
+                                    stroke_width=CARD_STROKE)
+            return [(VGroup(card, word.move_to(card)), True)]
+        # "v": stacked characters, a space leaving a short gap
+        return [(Rectangle(width=0.01, height=0.12, stroke_width=0, fill_opacity=0)
+                 if ch == " " else self._text(ch, LABEL_FONT_SIZE, color), False)
+                for ch in item[1]]
 
     @staticmethod
     def _text(s, font_size, color):
