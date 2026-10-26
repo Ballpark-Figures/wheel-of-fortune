@@ -61,9 +61,11 @@ POSITION_COLORS = {
 #   ("card", s) a small card with a word across it
 # The Wild Card sits on a $500 space; the card covers the 5, so "00" shows below it.
 BANKRUPT_STRETCH = 1.6      # a full BANKRUPT space's letters, widened by this much
+TURN_STRETCH = 1.6          # LOSE A TURN's TURN, likewise
 LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
-    "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}), ("v", "TURN")],
+    "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
+                    ("v", "TURN", {"stretch": TURN_STRETCH})],
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
 }
@@ -198,10 +200,14 @@ class Wheel(VGroup):
         for n_item, item in enumerate(items):
             group = VGroup()
             pieces = self._pieces(item, color, third)
-            # A widened item (BANKRUPT) keeps its characters' full height; where the
-            # wedge is too narrow, only their width gives.
+            # A widened item (BANKRUPT, TURN) keeps its characters' full height; where
+            # the wedge is too narrow, only their width gives. Narrowing thins their
+            # vertical strokes, so each narrowed character is outlined in its own colour
+            # by exactly the thickness lost: its strokes match the full-width ones.
             opts = item[2] if len(item) > 2 else {}
             narrow_only = "stretch" in opts and not third
+            if narrow_only:
+                stem = self._text("I", LABEL_FONT_SIZE, color).width * opts["stretch"]
             match = prev_scale if opts.get("match_prev") else None
             for n_piece, (piece, fixed_height) in enumerate(pieces):
                 if n_item or n_piece:
@@ -209,7 +215,10 @@ class Wheel(VGroup):
                 if narrow_only:
                     w = allowed(y - piece.height)
                     if piece.width > w:
+                        lost = stem * (1 - w / piece.width)
                         piece.stretch_to_fit_width(w)
+                        # a stroke of width k adds k/100 of a unit across every stroke
+                        piece.set_stroke(color, width=lost * 100)
                 elif fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
@@ -229,7 +238,8 @@ class Wheel(VGroup):
 
         bottom = self.hub_radius + LABEL_HUB_GAP
         if y < bottom:
-            col.scale((top - bottom) / (top - y), about_point=UP * top)
+            col.scale((top - bottom) / (top - y), about_point=UP * top,
+                      scale_stroke=True)
 
         col.rotate(angle - PI / 2, about_point=ORIGIN)
         return col
