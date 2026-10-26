@@ -7,6 +7,7 @@ Dollar Wedge, BANKRUPT.
 """
 from manim import *
 from bpkfigures.style import crisp_text
+from config import WHEEL_SILVER, PEG_GRAY
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "$500", "$900", "$700", "WILD CARD", "$650", "$500",
@@ -32,6 +33,9 @@ LABELS = {
 WHEEL_RADIUS = 3.8
 HUB_FRACTION = 0.5          # the centre circle's radius, as a fraction of the wheel's
 WHEEL_STROKE = 4
+RING_WIDTH = 0.28           # the silver ring outside the rim
+PEG_COUNT = 72              # evenly spaced, one on every space boundary
+PEG_RADIUS = 0.055
 THIRD_STROKE = 2
 CARD_STROKE = 2
 LABEL_FONT_SIZE = 30
@@ -53,7 +57,9 @@ class Wheel(VGroup):
     Space 0 is centred at the top and the order runs CLOCKWISE. Each label is written
     from the rim toward the hub, upright relative to its space (so the bottom spaces
     read upside down), and shrunk only as far as it needs to fit its wedge.
-    Role handles: `.rim`, `.hub`, `.dividers` (one per space boundary), `.third_lines`,
+    A silver ring sits outside the rim, carrying PEG_COUNT pegs evenly spaced, one on
+    every space boundary.
+    Role handles: `.rim`, `.ring`, `.pegs`, `.hub`, `.dividers` (one per space boundary), `.third_lines`,
     `.labels` (one per space, a split space's labels grouped in order), and
     `.space_angle(i)` (the angle of space i's centre, radians, manim convention).
     """
@@ -87,7 +93,16 @@ class Wheel(VGroup):
                             self.step / k, color, fill=THIRD_WIDTH_FILL)
                 for j, part in enumerate(parts)
             ]))
-        self.add(self.dividers, self.third_lines, self.hub, self.rim, self.labels)
+        self.ring = Annulus(inner_radius=radius, outer_radius=radius + RING_WIDTH,
+                            fill_color=WHEEL_SILVER, fill_opacity=1, stroke_width=0)
+        peg_r = radius + RING_WIDTH / 2
+        self.pegs = VGroup(*[
+            Dot(peg_r * self._dir(self._edge_angle(0) - k * TAU / PEG_COUNT),
+                radius=PEG_RADIUS, color=PEG_GRAY)
+            for k in range(PEG_COUNT)
+        ])
+        self.add(self.ring, self.pegs, self.dividers, self.third_lines, self.hub,
+                 self.rim, self.labels)
 
     def _spoke(self, angle, color, width):
         d = self._dir(angle)
