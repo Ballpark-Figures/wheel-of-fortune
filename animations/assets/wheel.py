@@ -170,6 +170,34 @@ BADGE_RADIUS = 0.2           # the Mystery Wedge's "?" circle, before fitting th
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
+# ── how a spin moves ─────────────────────────────────────────────────────────────
+# A spin is a short push up to top speed, then a long slowdown to a stop. The speed rises
+# smoothly (half a cosine) over the first SPIN_RAMP of the time, then falls as
+# (1 - u) ** SPIN_EASE over the rest, u running 0 to 1. SPIN_EASE = 1 is a constant
+# slowdown (plain friction) and stops abruptly; larger values spend longer creeping at
+# the end, the way a wheel ticks slowly past its last few pegs.
+SPIN_RAMP = 0.12            # the push, as a fraction of the spin's time
+SPIN_EASE = 1.7
+SPIN_PEAK_RPS = 0.8         # top speed (revolutions a second) the default turns aim for
+
+
+def spin_area(ramp=SPIN_RAMP, ease=SPIN_EASE):
+    """The distance covered at a peak speed of 1 over a time of 1."""
+    return ramp / 2 + (1 - ramp) / (ease + 1)
+
+
+def spin_rate(ramp=SPIN_RAMP, ease=SPIN_EASE):
+    """The spin's rate function: the fraction of its rotation done at time fraction s."""
+    vmax = 1 / spin_area(ramp, ease)
+
+    def rate(s):
+        if s <= ramp:
+            return vmax * (s / 2 - ramp / TAU * np.sin(PI * s / ramp))
+        u = (s - ramp) / (1 - ramp)
+        return vmax * (ramp / 2 + (1 - ramp) / (ease + 1) * (1 - (1 - u) ** (ease + 1)))
+    return rate
+
+
 class Wheel(VGroup):
     """The wheel: coloured spaces with no border lines, a teal hub, a silver pegged ring.
 
@@ -202,6 +230,7 @@ class Wheel(VGroup):
         express=True: Express on the red $700 right of the yellow $900."""
         super().__init__(**kwargs)
         self.layout = list(layout)
+        self.turned = 0.0           # the wheel's rotation so far, counter-clockwise
         position_colors = dict(POSITION_COLORS)
         defaults = ROUNDS[round]
         if top_dollar is None:
@@ -463,6 +492,38 @@ class Wheel(VGroup):
     @staticmethod
     def _text(s, font_size, color, weight=BOLD):
         return crisp_text(s, font_size=font_size, color=color, weight=weight)
+
+    # ── spinning ────────────────────────────────────────────────────────────────
+    # The pointer is at the top. A POSITION is a space index plus an offset within it:
+    # `land` runs from -0.5 (the space's counter-clockwise edge) to +0.5 (its clockwise
+    # edge), 0 its centre. A third of a split space is at land -1/3, 0, +1/3.
+
+    def show_at_top(self, space, land=0.0):
+        """Turn the wheel, instantly, so `space` (at `land`) is under the pointer."""
+        target = (space + land) * self.step
+        self.rotate(target - self.turned, about_point=self.ring.get_center())
+        self.turned = target
+        return self
+
+    def spin(self, end, run_time, *, start=None, land=0.0, turns=None):
+        """A clockwise spin from where the wheel is (or from `start`, set instantly) to
+        `end` (at `land`) under the pointer, over `run_time` seconds.
+
+        The wheel makes `turns` whole extra revolutions on the way; by default as many
+        as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate().
+        Returns the animation; the wheel's recorded orientation assumes it is played.
+        """
+        if start is not None:
+            self.show_at_top(start)
+        target = (end + land) * self.step
+        part = (self.turned - target) % TAU            # the last, partial turn
+        if turns is None:
+            revs = SPIN_PEAK_RPS * run_time * spin_area()
+            turns = max(1, round(revs - part / TAU))
+        angle = part + TAU * turns
+        self.turned = target
+        return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
+                        run_time=run_time, rate_func=spin_rate())
 
     @staticmethod
     def _dir(a):
