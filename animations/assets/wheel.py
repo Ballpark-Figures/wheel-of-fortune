@@ -45,12 +45,11 @@ LAT_POS = LAYOUT.index("LOSE A TURN")
 MYSTERY_POS = (LAT_POS - 1,                 # 1: on LOSE A TURN's left (counter-clockwise)
                (LAT_POS - 1 + 12) % 24)     # 2: directly opposite it
 # Top Dollar: its label and (fill, text colour) by value. It sits where LAYOUT has
-# "$2,500", and is a little lighter than the same colour elsewhere on the wheel.
+# "$2,500"; the $2,500 is a little lighter than the same blue elsewhere on the wheel.
 TD_POS = LAYOUT.index("$2,500")
 TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
-    3500: ("$3,500", (interpolate_color(interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.5),
-                                        WHITE, SPARKLY_LIGHTEN), BLACK)),  # red-purple
+    3500: ("$3,500", (interpolate_color(LIGHT_RED, LIGHT_PURPLE, 0.5), BLACK)),  # red-purple
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar.
 ROUNDS = {
@@ -89,6 +88,8 @@ POSITION_COLORS = {
 #               near the hub its characters keep their height and only narrow
 #   match_prev  the item's characters take the size the item before it was given
 #   fill        the label is stretched lengthwise to reach all the way to the hub
+#   squash      if the label runs into the hub, this item alone is made shorter to fit,
+#               and its characters all narrow by one factor (no taper) to fit the wedge
 #   ("n", s)    digits stacked along the radius, at the values' larger size
 #   ("h", s)    a word written across the wedge
 #   ("$",)      the small dollar sign over a value
@@ -107,7 +108,7 @@ LABELS = {
     "WILD CARD": [("card", "WILD"), ("n", "00")],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
-    "MYSTERY": [("badge", "?"), ("$",), ("n", "1000", {"stretch": 1.0})],
+    "MYSTERY": [("badge", "?"), ("$",), ("n", "1000", {"squash": True})],
 }
 
 WHEEL_RADIUS = 3.8
@@ -127,7 +128,7 @@ THIRD_WIDTH_FILL = 0.92     # the same, in a split space's thin thirds
 CARD_WIDTH_FILL = 0.75      # the WILD card's width, as a fraction of the wedge's
 WILD_WEIGHT = HEAVY          # WILD's letters: Inter Black, heavier than the labels' Bold
 WILD_GAP = 0.02             # least clearance between neighbouring letters of WILD
-BADGE_RADIUS = 0.17          # the Mystery Wedge's "?" circle, before fitting the wedge
+BADGE_RADIUS = 0.2           # the Mystery Wedge's "?" circle, before fitting the wedge
 CARD_INSET = 0.1            # the WILD card's margin around its word, each dimension
 
 
@@ -297,6 +298,8 @@ class Wheel(VGroup):
                         if thin > 0:
                             # a stroke of width k adds k/100 of a unit across a stroke
                             piece.set_stroke(color, width=thin * 100)
+                elif opts.get("squash"):
+                    pass                        # sized as a whole, after placement
                 elif fixed_height:
                     # the card: its height is fixed, only its width gives
                     card, word = piece
@@ -313,6 +316,18 @@ class Wheel(VGroup):
             col.add(group)
 
         bottom = self.hub_radius + LABEL_HUB_GAP
+        squash = [n for n, it in enumerate(items) if len(it) > 2 and it[2].get("squash")]
+        if squash:
+            grp = col[squash[0]]
+            g_top = grp.get_top()[1]
+            if y < bottom:
+                h = g_top - grp.get_bottom()[1]
+                grp.stretch((h - (bottom - y)) / h, 1, about_point=UP * g_top)
+                y = bottom
+            widest = max(m.width for m in grp)
+            f = min(1.0, allowed(grp.get_bottom()[1]) / widest)
+            for m in grp:
+                m.stretch(f, 0)
         if y < bottom:
             col.scale((top - bottom) / (top - y), about_point=UP * top,
                       scale_stroke=True)
@@ -361,7 +376,7 @@ class Wheel(VGroup):
             disc = Circle(radius=BADGE_RADIUS, stroke_width=0, fill_color=MYSTERY_BADGE,
                           fill_opacity=1)
             mark = self._text(item[1], LABEL_FONT_SIZE, color)
-            mark.scale_to_fit_height(BADGE_RADIUS * 1.2).move_to(disc)
+            mark.scale_to_fit_height(BADGE_RADIUS * 1.5).move_to(disc)
             return [(VGroup(disc, mark), False)]
         if kind == "card":
             # As tall as the "$" and the digit it covers on a value's label, so the
