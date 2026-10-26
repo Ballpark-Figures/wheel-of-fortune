@@ -25,6 +25,7 @@ FRAME_WIDTH = 14.2
 # A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.
 PUZZLE_ROWS = {1: (1,), 2: (1, 2), 3: (0, 1, 2), 4: (0, 1, 2, 3)}
 MARK_FONT_SIZE = 40         # punctuation shown on its white tile
+LETTER_FONT_SIZE = 64       # a revealed letter
 
 
 def layout(phrase):
@@ -154,17 +155,71 @@ class Board(VGroup):
 
     def show_puzzle(self, phrase):
         """Turn `phrase`'s tiles white (letters hidden), with any punctuation shown on
-        its tile. Returns the VGroup of punctuation marks, also kept as `.marks`."""
+        its tile. Returns the VGroup of punctuation marks, also kept as `.marks`; the
+        hidden letters wait in `.letters`, for reveal()."""
+        self.puzzle = layout(phrase)
         self.marks = VGroup()
-        for row, col, ch in layout(phrase):
+        self.letters = {}
+        for row, col, ch in self.puzzle:
             t = self.tile(row, col)
             t.set_fill(WHITE, opacity=1)
-            if not ch.isalnum():
-                # set on the baseline a capital centred on the tile would use, so an
-                # apostrophe sits high and a period low, as in type
-                cap = crisp_text("H", font_size=MARK_FONT_SIZE, weight=BOLD).height
-                base = (t.get_x(), t.get_y() - cap / 2)
-                self.marks.add(crisp_text(ch, font_size=MARK_FONT_SIZE, color=BLACK,
-                                          weight=BOLD, baseline_at=base))
-        self.add(self.marks)
+            if ch.isalnum():
+                self.letters[row, col] = self._glyph(ch, t, LETTER_FONT_SIZE).set_opacity(0)
+            else:
+                self.marks.add(self._glyph(ch, t, MARK_FONT_SIZE))
+        self.add(self.marks, *self.letters.values())
+        self._reveals = 0
         return self.marks
+
+    @staticmethod
+    def _glyph(ch, tile, font_size):
+        """`ch` on `tile`, set on the baseline a capital centred on the tile would use,
+        so letters sit centred and an apostrophe high, a period low, as in type."""
+        cap = crisp_text("H", font_size=font_size, weight=BOLD).height
+        base = (tile.get_x(), tile.get_y() - cap / 2)
+        return crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
+                          baseline_at=base)
+
+    def reveal(self, letter, run_time=None):
+        """The animation for `letter` being called: its tiles light up blue one at a
+        time, then each turns back to white showing the letter. Successive calls
+        alternate direction, the first left to right (by column, top row first).
+
+        On the default timetable, tile k lights at k * REVEAL_STEP seconds and shows
+        its letter REVEAL_DELAY after that; `run_time` scales the whole timetable.
+        """
+        letter = letter.upper()
+        spots = sorted(((c, r) for r, c, ch in self.puzzle if ch == letter))
+        if self._reveals % 2:
+            spots.reverse()
+        self._reveals += 1
+        cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
+        return _Reveal(cells, run_time)
+
+
+# A letter's reveal: each tile lights REVEAL_STEP after the last, and shows its letter
+# REVEAL_DELAY after it lights.
+REVEAL_STEP = 1.0
+REVEAL_DELAY = 1.5
+LIT_COLOR = LIGHT_BLUE
+
+
+class _Reveal(Animation):
+    """Tiles lighting and showing their letters on a timetable (Board.reveal)."""
+
+    def __init__(self, cells, run_time=None):
+        self.cells = cells
+        n = len(cells)
+        self.total = (n - 1) * REVEAL_STEP + REVEAL_DELAY if n else REVEAL_STEP
+        if run_time is None:
+            run_time = self.total
+        group = VGroup(*[m for cell in cells for m in cell])
+        super().__init__(group, run_time=run_time, rate_func=linear)
+
+    def interpolate_mobject(self, alpha):
+        t = alpha * self.total
+        for k, (tile, glyph) in enumerate(self.cells):
+            lit = k * REVEAL_STEP
+            shown = t >= lit + REVEAL_DELAY - 1e-9
+            tile.set_fill(LIT_COLOR if lit <= t and not shown else WHITE, opacity=1)
+            glyph.set_opacity(1 if shown else 0)
