@@ -6,7 +6,8 @@ The MDW/BANKRUPT space is ONE space split into three thirds: BANKRUPT, the Milli
 Dollar Wedge, BANKRUPT.
 """
 from manim import *
-from bpkfigures.style import crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE
+from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
+                              LIGHT_RED, LIGHT_BLUE)
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN
 
 LAYOUT = [
@@ -25,9 +26,13 @@ SPACE_COLORS = {
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
+    3: (LIGHT_YELLOW, BLACK),       # $900, on the Wild Card's left
+    4: (LIGHT_RED, BLACK),          # $700
     8: (LIGHT_YELLOW, BLACK),       # $700, on the MDW/BANKRUPT space's left (seen
     7: (LIGHT_PURPLE, BLACK),       # $500   upright, rim at the top): counter-clockwise
     6: (LIGHT_ORANGE, BLACK),       # $650
+    10: (LIGHT_RED, BLACK),         # $600, on the MDW/BANKRUPT space's right
+    11: (LIGHT_BLUE, BLACK),        # $550
 }
 
 # How each space's label is written, rim first, as on the real wheel. Items:
