@@ -2189,8 +2189,11 @@ via the Mystery and Express wedges only, and the $2,500/$3,500/$5,000 top values
 Source: the user, read off the WoF History Wiki's wheel layout, 2026-10-21 (the wiki returns
 HTTP 402 to the agent's fetcher). 24 spaces, in order around the wheel:
 
-`BANKRUPT, $2,500, $500, $900, $700, WILD CARD, $650, $500, $700, MDW/BANKRUPT, $600, $550,
+`BANKRUPT, $2,500, WILD CARD, $900, $700, $500, $650, $500, $700, MDW/BANKRUPT, $600, $550,
 $500, $600, BANKRUPT, $650, $850, $700, LOSE A TURN, $800, $500, $650, $500, $900`
+
+(Corrected by the user 2026-10-25: the Wild Card is on the $500 next to the $2,500, not
+the third space after it. The spaces' values are unchanged, so the figures below stand.)
 
 - **Under the Wild Card: $500 a letter.** Published ("moved to the green $500 ... in Season 30,
   at which point it also began offering $500 per consonant"; `validate_extraction.WEDGE_CASH`),

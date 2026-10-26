@@ -1,7 +1,8 @@
 """The wheel: its space-by-space layout and a colourless outline builder.
 
 LAYOUT is the S44 Round 1 wheel, transcribed by the user from the WoF History Wiki
-(math/RULES.md, "The Round 1 wheel, S44"). 24 spaces, in order around the wheel.
+(math/RULES.md, "The Round 1 wheel, S44"), with the user's correction of 2026-10-25: the
+Wild Card is on the $500 next to the $2,500. 24 spaces, clockwise.
 The MDW/BANKRUPT space is ONE space split into three thirds: BANKRUPT, the Million
 Dollar Wedge, BANKRUPT.
 """
@@ -11,7 +12,7 @@ from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORAN
 from config import WHEEL_SILVER, PEG_GRAY, HUB_TEAL, MDW_GREEN, WHEEL_PINK
 
 LAYOUT = [
-    "BANKRUPT", "$2,500", "$500", "$900", "$700", "WILD CARD", "$650", "$500",
+    "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
     "$700", "MDW/BANKRUPT", "$600", "$550", "$500", "$600", "BANKRUPT", "$650",
     "$850", "$700", "LOSE A TURN", "$800", "$500", "$650", "$500", "$900",
 ]
@@ -22,7 +23,6 @@ SPLIT_SPACES = {"MDW/BANKRUPT": ["BANKRUPT", "MDW", "BANKRUPT"]}
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (MDW_GREEN, BLACK),
-    "WILD CARD": (LIGHT_BLUE, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
 }
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
@@ -30,9 +30,11 @@ WILD_CARD_TEXT = WHITE
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
 POSITION_COLORS = {
-    2: (LIGHT_GREEN, BLACK),        # $500
-    3: (LIGHT_YELLOW, BLACK),       # $900, on the Wild Card's left
+    1: (LIGHT_BLUE, BLACK),         # $2,500
+    2: (LIGHT_GREEN, BLACK),        # WILD CARD (on a $500)
+    3: (LIGHT_YELLOW, BLACK),       # $900
     4: (LIGHT_RED, BLACK),          # $700
+    5: (LIGHT_BLUE, BLACK),         # $500
     8: (LIGHT_YELLOW, BLACK),       # $700, on the MDW/BANKRUPT space's left (seen
     7: (LIGHT_PURPLE, BLACK),       # $500   upright, rim at the top): counter-clockwise
     6: (LIGHT_ORANGE, BLACK),       # $650
