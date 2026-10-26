@@ -56,13 +56,15 @@ TD_POS = LAYOUT.index("$2,500")
 TOP_DOLLAR = {
     2500: ("$2,500", (interpolate_color(LIGHT_BLUE, WHITE, SPARKLY_LIGHTEN), BLACK)),
     3500: ("$3,500", (TD_MAGENTA, BLACK)),
+    5000: ("$5,000", (WHEEL_SILVER, BLACK)),
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar; Round 3
-# swaps the Mystery Wedges for Express.
+# swaps the Mystery Wedges for Express; Round 4 has neither, and a $5,000 Top Dollar.
 ROUNDS = {
     1: {"top_dollar": 2500, "mystery": False, "express": False},
     2: {"top_dollar": 3500, "mystery": True, "express": False},
     3: {"top_dollar": 3500, "mystery": False, "express": True},
+    4: {"top_dollar": 5000, "mystery": False, "express": False},
 }
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.

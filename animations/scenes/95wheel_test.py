@@ -6,6 +6,7 @@
   d prize     — a silver PRIZE wedge on the purple $500 after the red $800
   e round2    — Round 2's wheel: $3,500 Top Dollar, both Mystery Wedges
   f round3    — Round 3's wheel: $3,500 Top Dollar, Express
+  g round4    — Round 4's wheel: $5,000 Top Dollar
 
 REUSE MAP
   wheel — assets/wheel.py `Wheel` (layout from math/RULES.md, S44 Round 1)
@@ -53,3 +54,8 @@ class WheelTest(WheelOfFortuneScene):
     @still
     def round3(self):
         self.add(Wheel(round=3))
+
+    # g : Round 4's wheel
+    @still
+    def round4(self):
+        self.add(Wheel(round=4))
