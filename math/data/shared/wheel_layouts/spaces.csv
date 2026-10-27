@@ -455,30 +455,30 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 19,1,21,700,cash,teal green,,R1_1999-2000,carried,agreed
 19,1,22,300,cash,orange,,R1_1999-2000,carried,agreed
 19,1,23,600,cash,purple,,R1_1999-2000,carried,agreed
-20,1,0,1000,cash,green (glitter),,R1_1999-2000,carried,agreed
-20,1,1,300,cash,yellow,,R1_1999-2000,carried,agreed
-20,1,2,600,cash,red,,R1_1999-2000,carried,agreed
-20,1,3,300,cash,gold,,R1_1999-2000,carried,agreed
-20,1,4,500,cash,teal green,,R1_1999-2000,carried,agreed
-20,1,5,800,cash,orange,,R1_1999-2000,carried,agreed
-20,1,6,550,cash,purple,,R1_1999-2000,carried,agreed
-20,1,7,400,cash,yellow,,R1_1999-2000,carried,agreed
-20,1,8,300,cash,pink,,R1_1999-2000,carried,agreed
-20,1,9,900,cash,red,,R1_1999-2000,carried,agreed
-20,1,10,500,cash,gold,,R1_1999-2000,carried,agreed
-20,1,11,300,cash,teal green,Free Spin token covering the leading digit (only '00' visible),R1_1999-2000,carried,filled_from R1_1998-1999
-20,1,12,900,cash,orange,,R1_1999-2000,carried,agreed
-20,1,13,BANKRUPT,special,black,,R1_1999-2000,carried,agreed
-20,1,14,600,cash,purple,,R1_1999-2000,carried,agreed
-20,1,15,400,cash,yellow,,R1_1999-2000,carried,agreed
-20,1,16,300,cash,pink,,R1_1999-2000,carried,agreed
-20,1,17,LOSE A TURN,special,white,,R1_1999-2000,carried,agreed
-20,1,18,800,cash,red,,R1_1999-2000,carried,agreed
-20,1,19,350,cash,purple,,R1_1999-2000,carried,agreed
-20,1,20,450,cash,pink,,R1_1999-2000,carried,agreed
-20,1,21,700,cash,teal green,,R1_1999-2000,carried,agreed
-20,1,22,300,cash,orange,,R1_1999-2000,carried,agreed
-20,1,23,600,cash,purple,,R1_1999-2000,carried,agreed
+20,1,0,2500,cash,blue (glitter),,R1_2003-2006,landings_fit,agreed
+20,1,1,300,cash,yellow,,R1_2003-2006,landings_fit,agreed
+20,1,2,600,cash,red,,R1_2003-2006,landings_fit,agreed
+20,1,3,300,cash,gold/orange-yellow,,R1_2003-2006,landings_fit,agreed
+20,1,4,500,cash,teal green,,R1_2003-2006,landings_fit,agreed
+20,1,5,BANKRUPT/10000/BANKRUPT,special,black/gold,"$10,000 wedge",R1_2003-2006,landings_fit,agreed
+20,1,6,550,cash,purple,,R1_2003-2006,landings_fit,agreed
+20,1,7,400,cash,yellow,,R1_2003-2006,landings_fit,agreed
+20,1,8,300,cash,pink,,R1_2003-2006,landings_fit,agreed
+20,1,9,900,cash,red,,R1_2003-2006,landings_fit,agreed
+20,1,10,500,cash,gold/orange-yellow,,R1_2003-2006,landings_fit,agreed
+20,1,11,300,cash,teal green,green Free Spin token covering leading digit ($?00 visible),R1_2003-2006,landings_fit,filled_from R3_2004-2005
+20,1,12,900,cash,orange,,R1_2003-2006,landings_fit,agreed
+20,1,13,BANKRUPT,special,black,,R1_2003-2006,landings_fit,agreed
+20,1,14,600,cash,purple,,R1_2003-2006,landings_fit,agreed
+20,1,15,400,cash,yellow,,R1_2003-2006,landings_fit,agreed
+20,1,16,300,cash,pink,,R1_2003-2006,landings_fit,agreed
+20,1,17,LOSE A TURN,special,white,,R1_2003-2006,landings_fit,agreed
+20,1,18,800,cash,red,,R1_2003-2006,landings_fit,agreed
+20,1,19,350,cash,purple,,R1_2003-2006,landings_fit,agreed
+20,1,20,450,cash,pink,,R1_2003-2006,landings_fit,agreed
+20,1,21,700,cash,teal green,,R1_2003-2006,landings_fit,agreed
+20,1,22,300,cash,orange,,R1_2003-2006,landings_fit,agreed
+20,1,23,600,cash,purple,,R1_2003-2006,landings_fit,agreed
 21,1,0,2500,cash,blue (glitter),,R1_2003-2006,diagram,agreed
 21,1,1,300,cash,yellow,,R1_2003-2006,diagram,agreed
 21,1,2,600,cash,red,,R1_2003-2006,diagram,agreed
@@ -865,7 +865,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 36,1,23,BANKRUPT,special,black,,R1_2015-present,diagram,agreed
 37,1,0,2500,cash,light blue (glitter),,R1_2015-present,diagram,agreed
 37,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,diagram,filled_from R4_2015-present
-37,1,2,600,cash,yellow,,R1_2015-present,diagram,agreed
+37,1,2,900,cash,yellow,,R1_2015-present,landings_S37_yellow_900,agreed
 37,1,3,700,cash,red,,R1_2015-present,diagram,agreed
 37,1,4,600,cash,light blue,,R1_2015-present,diagram,agreed
 37,1,5,650,cash,orange,,R1_2015-present,diagram,agreed
@@ -889,7 +889,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 37,1,23,BANKRUPT,special,black,,R1_2015-present,diagram,agreed
 38,1,0,2500,cash,light blue (glitter),,R1_2015-present,diagram,agreed
 38,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,diagram,filled_from R4_2015-present
-38,1,2,600,cash,yellow,,R1_2015-present,diagram,agreed
+38,1,2,900,cash,yellow,,R1_2015-present,landings_S37_yellow_900,agreed
 38,1,3,700,cash,red,,R1_2015-present,diagram,agreed
 38,1,4,600,cash,light blue,,R1_2015-present,diagram,agreed
 38,1,5,650,cash,orange,,R1_2015-present,diagram,agreed
@@ -1511,30 +1511,30 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 19,2,21,700,cash,green,,R2_1999-2000,carried,agreed
 19,2,22,300,cash,orange,,R2_1999-2000,carried,agreed
 19,2,23,600,cash,purple,,R2_1999-2000,carried,agreed
-20,2,0,2500,cash,blue glitter,,R2_1999-2000,carried,agreed
-20,2,1,300,cash,yellow,,R2_1999-2000,carried,agreed
-20,2,2,600,cash,red,,R2_1999-2000,carried,agreed
-20,2,3,BANKRUPT/10000/BANKRUPT,special,black / gold / black,"$10,000 wedge",R2_1999-2000,carried,agreed
-20,2,4,500,cash,green,,R2_1999-2000,carried,agreed
-20,2,5,800,cash,orange,,R2_1999-2000,carried,agreed
-20,2,6,550,cash,purple,,R2_1999-2000,carried,agreed
-20,2,7,400,cash,yellow,,R2_1999-2000,carried,agreed
-20,2,8,300,cash,pink,,R2_1999-2000,carried,agreed
-20,2,9,900,cash,red,,R2_1999-2000,carried,agreed
-20,2,10,500,cash,gold,,R2_1999-2000,carried,agreed
-20,2,11,300,cash,green,Free Spin token covering the first digit (visible: $?00),R2_1999-2000,carried,filled_from R3_1997-1998
-20,2,12,900,cash,orange,,R2_1999-2000,carried,agreed
-20,2,13,BANKRUPT,special,black,,R2_1999-2000,carried,agreed
-20,2,14,600,cash,purple,,R2_1999-2000,carried,agreed
-20,2,15,400,cash,yellow,,R2_1999-2000,carried,agreed
-20,2,16,300,cash,pink,,R2_1999-2000,carried,agreed
-20,2,17,LOSE A TURN,special,white,,R2_1999-2000,carried,agreed
-20,2,18,800,cash,red,,R2_1999-2000,carried,agreed
-20,2,19,350,cash,purple,,R2_1999-2000,carried,agreed
-20,2,20,450,cash,pink,,R2_1999-2000,carried,agreed
-20,2,21,700,cash,green,,R2_1999-2000,carried,agreed
-20,2,22,300,cash,orange,,R2_1999-2000,carried,agreed
-20,2,23,600,cash,purple,,R2_1999-2000,carried,agreed
+20,2,0,3500,cash,pink (glitter),,R2_2003-2005,landings_fit,agreed
+20,2,1,300,cash,yellow,,R2_2003-2005,landings_fit,agreed
+20,2,2,600,cash,red,,R2_2003-2005,landings_fit,agreed
+20,2,3,BANKRUPT,special,black,,R2_2003-2005,landings_fit,agreed
+20,2,4,JACKPOT,special,dark red (glitter),gold Jackpot triangle logo,R2_2003-2005,landings_fit,agreed
+20,2,5,800,cash,orange,,R2_2003-2005,landings_fit,agreed
+20,2,6,550,cash,purple,,R2_2003-2005,landings_fit,agreed
+20,2,7,400,cash,yellow,,R2_2003-2005,landings_fit,agreed
+20,2,8,300,cash,pink,,R2_2003-2005,landings_fit,agreed
+20,2,9,900,cash,red,,R2_2003-2005,landings_fit,agreed
+20,2,10,500,cash,light orange,,R2_2003-2005,landings_fit,agreed
+20,2,11,300,cash,teal green,Free Spin token (green circle) covering the first digit; '$' and '_00' visible,R2_2003-2005,landings_fit,filled_from R1_2003-2006
+20,2,12,900,cash,orange,,R2_2003-2005,landings_fit,agreed
+20,2,13,BANKRUPT,special,black,,R2_2003-2005,landings_fit,agreed
+20,2,14,600,cash,purple,,R2_2003-2005,landings_fit,agreed
+20,2,15,400,cash,yellow,,R2_2003-2005,landings_fit,agreed
+20,2,16,300,cash,pink,,R2_2003-2005,landings_fit,agreed
+20,2,17,LOSE A TURN,special,white,,R2_2003-2005,landings_fit,agreed
+20,2,18,800,cash,red,,R2_2003-2005,landings_fit,agreed
+20,2,19,350,cash,purple,,R2_2003-2005,landings_fit,agreed
+20,2,20,450,cash,pink,,R2_2003-2005,landings_fit,agreed
+20,2,21,700,cash,teal green,,R2_2003-2005,landings_fit,agreed
+20,2,22,300,cash,orange,,R2_2003-2005,landings_fit,agreed
+20,2,23,600,cash,purple,,R2_2003-2005,landings_fit,agreed
 21,2,0,3500,cash,pink (glitter),,R2_2003-2005,diagram,agreed
 21,2,1,300,cash,yellow,,R2_2003-2005,diagram,agreed
 21,2,2,600,cash,red,,R2_2003-2005,diagram,agreed
@@ -1921,7 +1921,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 36,2,23,BANKRUPT,special,black,,R2_2015-present,diagram,agreed
 37,2,0,3500,cash,magenta (glitter),,R2_2015-present,diagram,agreed
 37,2,1,500,cash,green,Wild card (magenta) covering the $ and first digit; visible '_00',R2_2015-present,diagram,filled_from R1_2015-present
-37,2,2,600,cash,yellow,,R2_2015-present,diagram,agreed
+37,2,2,900,cash,yellow,,R2_2015-present,landings_S37_yellow_900,agreed
 37,2,3,700,cash,red,,R2_2015-present,diagram,agreed
 37,2,4,1000,mystery,purple,Mystery wedge ('?' medallion),R2_2015-present,diagram,agreed
 37,2,5,650,cash,orange,,R2_2015-present,diagram,agreed
@@ -1945,7 +1945,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 37,2,23,BANKRUPT,special,black,,R2_2015-present,diagram,agreed
 38,2,0,3500,cash,magenta (glitter),,R2_2015-present,diagram,agreed
 38,2,1,500,cash,green,Wild card (magenta) covering the $ and first digit; visible '_00',R2_2015-present,diagram,filled_from R1_2015-present
-38,2,2,600,cash,yellow,,R2_2015-present,diagram,agreed
+38,2,2,900,cash,yellow,,R2_2015-present,landings_S37_yellow_900,agreed
 38,2,3,700,cash,red,,R2_2015-present,diagram,agreed
 38,2,4,1000,mystery,purple,Mystery wedge ('?' medallion),R2_2015-present,diagram,agreed
 38,2,5,650,cash,orange,,R2_2015-present,diagram,agreed
@@ -4033,7 +4033,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 36,4,23,BANKRUPT,special,black,,R4_2015-present,diagram,agreed
 37,4,0,5000,cash,silver (glitter),,R4_2015-present,diagram,agreed
 37,4,1,500,cash,green,,R4_2015-present,diagram,agreed
-37,4,2,600,cash,yellow,,R4_2015-present,diagram,ruled
+37,4,2,900,cash,yellow,,R4_2015-present,landings_S37_yellow_900,ruled
 37,4,3,700,cash,red,,R4_2015-present,diagram,agreed
 37,4,4,600,cash,light blue,,R4_2015-present,diagram,agreed
 37,4,5,650,cash,orange,,R4_2015-present,diagram,agreed
@@ -4057,7 +4057,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 37,4,23,BANKRUPT,special,black,,R4_2015-present,diagram,agreed
 38,4,0,5000,cash,silver (glitter),,R4_2015-present,diagram,agreed
 38,4,1,500,cash,green,,R4_2015-present,diagram,agreed
-38,4,2,600,cash,yellow,,R4_2015-present,diagram,ruled
+38,4,2,900,cash,yellow,,R4_2015-present,landings_S37_yellow_900,ruled
 38,4,3,700,cash,red,,R4_2015-present,diagram,agreed
 38,4,4,600,cash,light blue,,R4_2015-present,diagram,agreed
 38,4,5,650,cash,orange,,R4_2015-present,diagram,agreed

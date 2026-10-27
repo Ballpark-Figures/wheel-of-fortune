@@ -188,16 +188,31 @@ def by_season(diagrams):
     return cover
 
 
+# Decided from LANDING FREQUENCIES (the recaps' stated cash landings, per value relative
+# to the single $800 or $550; investigated 2026-10-26), where no drawing covers a season:
+#  - S20, Rounds 1-2: the S21-era drawings fit S20's landings clearly better than the S17
+#    drawing carried forward (one $800, two $900s). S18-S19 fit NEITHER: the $1,000 is
+#    never landed on from S18 and one $900 is gone, but what replaced them cannot be told
+#    from frequencies, so S18-S19 stay carried from S17 and are known to be imperfect.
+#  - S37-S38: the yellow $600 is already $900 (one $900 landed on as often as the $800
+#    through S36, twice as often from S37, in Rounds 1, 3 and 4).
+LANDINGS_COVER = {(20, 1): "R1_2003-2006", (20, 2): "R2_2003-2005"}
+YELLOW_900_FROM = 37
+
+
 def main():
     diagrams = load()
     fill_hidden(diagrams)
     cover = by_season(diagrams)
+    cover.update(LANDINGS_COVER)
     rounds = sorted({r for (_, r) in cover})
     rows, gaps = [], []
     for r in rounds:
         last = None
         for season in range(1, LAST_SEASON + 1):
             name, how = cover.get((season, r)), "diagram"
+            if (season, r) in LANDINGS_COVER:
+                how = "landings_fit"
             # S2-S5 have no Round 4 diagram; the 1983 file is "Round 3-4", i.e. the later
             # rounds shared Round 3's wheel, so a season's own Round 3 wheel is used.
             if name is None and r == 4 and (season, 3) in cover:
@@ -213,6 +228,8 @@ def main():
             last = name
             for i, s in enumerate(diagrams[name]):
                 value, step = s["value"], how
+                if YELLOW_900_FROM <= season <= PRESENT_END and s["color"] == "yellow" and value == 600:
+                    value, step = 900, "landings_S37_yellow_900"
                 if season > PRESENT_END:
                     value, step = S44_ROUND1[i], "user_S44_wheel"
                     if i == 0:
