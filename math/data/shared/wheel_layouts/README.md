@@ -42,16 +42,15 @@ It is built by `math/build_wheel_layouts.py`, which documents every rule it appl
 - **"2015-present" is read as S33-S38.** The Season Changes sections of S37 and S38
   list no wheel change.
 - **Every round from S39 is the user's S44 wheel** (`animations/assets/wheel.py`). It
-  differs from the 2015 drawings in three spaces: Free Play is $850 (S39, documented),
-  the yellow $600 is $900, and a light-blue $600 is $500.
+  differs from the 2015 drawings in two spaces: Free Play is $850 (S39, documented) and
+  the yellow $600 is $900.
 - **Settled from landing frequencies** (stated cash landings per value, relative to the
   single $800; `coverage` starts `landings`): the yellow $900 arrived in **S37**, and
   Rounds 1-2 in **S20** use the S21-era drawings, which fit S20's landings better.
-- **Landings DISAGREE with the S44 wheel on one space**: from S37 to S44 contestants land
-  on $600 about three times as often as on the $800 in Rounds 1 and 3, which fits three
-  $600 spaces, not the S44 wheel's two. Most likely the light-blue space between the red
-  $700 and the orange $650 ($600 in the 2015 drawing, $500 on the S44 wheel). Left as
-  the S44 wheel has it, pending the user.
+- **The landings also corrected the S44 wheel** (2026-10-26, confirmed by the user): the
+  light-blue space between the red $700 and the orange $650 is $600, not $500. Contestants
+  landed on $600 about three times as often as on the $800 from S37 to S44, i.e. three
+  $600 spaces; the scene's wheel had two.
 - **S18-S19, Rounds 1-2, are known to be imperfect**: carried from S17, but landings show
   the $1,000 and one $900 gone from Round 1 (one $500 and one $900 from Round 2), and
   cannot say what replaced them.

@@ -915,7 +915,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 39,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 39,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 39,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-39,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+39,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 39,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 39,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 39,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -939,7 +939,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 40,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 40,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 40,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-40,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+40,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 40,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 40,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 40,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -963,7 +963,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 41,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 41,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 41,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-41,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+41,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 41,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 41,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 41,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -987,7 +987,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 42,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 42,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 42,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-42,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+42,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 42,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 42,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 42,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -1011,7 +1011,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 43,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 43,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 43,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-43,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+43,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 43,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 43,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 43,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -1035,7 +1035,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 44,1,1,500,cash,green,Wild card covering the $ and leading digit (only '00' visible),R1_2015-present,user_S44_wheel,filled_from R4_2015-present
 44,1,2,900,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
 44,1,3,700,cash,red,,R1_2015-present,user_S44_wheel,agreed
-44,1,4,500,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
+44,1,4,600,cash,light blue,,R1_2015-present,user_S44_wheel,agreed
 44,1,5,650,cash,orange,,R1_2015-present,user_S44_wheel,agreed
 44,1,6,500,cash,purple,,R1_2015-present,user_S44_wheel,agreed
 44,1,7,700,cash,yellow,,R1_2015-present,user_S44_wheel,agreed
@@ -3027,7 +3027,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 39,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 39,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 39,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-39,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+39,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 39,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 39,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 39,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -3051,7 +3051,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 40,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 40,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 40,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-40,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+40,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 40,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 40,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 40,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -3075,7 +3075,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 41,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 41,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 41,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-41,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+41,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 41,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 41,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 41,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -3099,7 +3099,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 42,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 42,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 42,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-42,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+42,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 42,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 42,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 42,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -3123,7 +3123,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 43,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 43,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 43,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-43,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+43,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 43,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 43,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 43,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -3147,7 +3147,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 44,3,1,500,cash,green,Wild card covering $ and first digit (?00 visible),R3_2015-present,user_S44_wheel,filled_from R2_2015-present
 44,3,2,900,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
 44,3,3,1000,express,blue,Express wedge,R3_2015-present,user_S44_wheel,agreed
-44,3,4,500,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
+44,3,4,600,cash,light blue,,R3_2015-present,user_S44_wheel,agreed
 44,3,5,650,cash,orange,,R3_2015-present,user_S44_wheel,agreed
 44,3,6,500,cash,purple,,R3_2015-present,user_S44_wheel,agreed
 44,3,7,700,cash,yellow,,R3_2015-present,user_S44_wheel,agreed
@@ -4083,7 +4083,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 39,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 39,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 39,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-39,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+39,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 39,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 39,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 39,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed
@@ -4107,7 +4107,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 40,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 40,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 40,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-40,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+40,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 40,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 40,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 40,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed
@@ -4131,7 +4131,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 41,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 41,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 41,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-41,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+41,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 41,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 41,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 41,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed
@@ -4155,7 +4155,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 42,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 42,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 42,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-42,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+42,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 42,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 42,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 42,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed
@@ -4179,7 +4179,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 43,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 43,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 43,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-43,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+43,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 43,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 43,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 43,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed
@@ -4203,7 +4203,7 @@ season,round,position,value,kind,color,overlay,diagram,coverage,reading
 44,4,1,500,cash,green,,R4_2015-present,user_S44_wheel,agreed
 44,4,2,900,cash,yellow,,R4_2015-present,user_S44_wheel,ruled
 44,4,3,700,cash,red,,R4_2015-present,user_S44_wheel,agreed
-44,4,4,500,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
+44,4,4,600,cash,light blue,,R4_2015-present,user_S44_wheel,agreed
 44,4,5,650,cash,orange,,R4_2015-present,user_S44_wheel,agreed
 44,4,6,500,cash,purple,,R4_2015-present,user_S44_wheel,agreed
 44,4,7,700,cash,yellow,,R4_2015-present,user_S44_wheel,agreed

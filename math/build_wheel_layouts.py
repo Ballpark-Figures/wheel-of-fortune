@@ -26,10 +26,10 @@ read as through S38):
   - S39 on: Free Play is replaced by a yellow $850 (the History Wiki's Season 39 page).
   - Every round S39-S44 is the user's S44 wheel, as built in the scene asset
     animations/assets/wheel.py (Round 1's spaces are also in math/RULES.md, "The Round 1
-    wheel, S44"). It differs from the 2015 diagrams in two more spaces besides the $850
-    (a yellow $600 is $900; a light-blue $600 is $500). When those two changed is NOT
-    documented; S39 is assumed, with the $850. Round 1 landings suggest the yellow $900
-    arrived in S37, so S37-S38 are the least certain seasons in the table.
+    wheel, S44"). It differs from the 2015 diagrams in one more space besides the $850
+    (the yellow $600 is $900). When that changed is NOT
+    documented in any source; Round 1 landings show the yellow $900
+    arrived in S37 (YELLOW_900_FROM).
 
 Writes data/shared/wheel_layouts/spaces.csv, one row per (season, round, position).
 
@@ -66,7 +66,7 @@ RULINGS = {
 
 # The user's S44 Round 1 wheel (RULES.md), rotated to start at the $2,500 like the
 # diagrams; the Wild Card sits on a $500.
-S44_ROUND1 = [2500, 500, 900, 700, 500, 650, 500, 700, "MDW/BANKRUPT", 600, 550, 500, 600,
+S44_ROUND1 = [2500, 500, 900, 700, 600, 650, 500, 700, "MDW/BANKRUPT", 600, 550, 500, 600,
               "BANKRUPT", 650, 850, 700, "LOSE A TURN", 800, 500, 650, 500, 900, "BANKRUPT"]
 # Rounds 2-4 from the same scene asset (animations/assets/wheel.py, ROUNDS): the same base
 # wheel, top dollar $3,500 / $3,500 / $5,000, Mystery Wedges in Round 2 (on LOSE A TURN's

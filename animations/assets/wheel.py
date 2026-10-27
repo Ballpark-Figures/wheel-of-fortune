@@ -2,7 +2,8 @@
 
 LAYOUT is the S44 Round 1 wheel, transcribed by the user from the WoF History Wiki
 (math/RULES.md, "The Round 1 wheel, S44"), with the user's correction of 2026-10-25: the
-Wild Card is on the $500 next to the $2,500. 24 spaces, clockwise.
+Wild Card is on the $500 next to the $2,500, and of 2026-10-26: the light-blue space
+between the red $700 and the orange $650 is $600, not $500. 24 spaces, clockwise.
 The MDW/BANKRUPT space is ONE space split into three thirds: BANKRUPT, the Million
 Dollar Wedge, BANKRUPT.
 """
@@ -12,7 +13,7 @@ from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORAN
 from config import WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
 
 LAYOUT = [
-    "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$500", "$650", "$500",
+    "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$600", "$650", "$500",
     "$700", "MDW/BANKRUPT", "$600", "$550", "$500", "$600", "BANKRUPT", "$650",
     "$850", "$700", "LOSE A TURN", "$800", "$500", "$650", "$500", "$900",
 ]
@@ -84,7 +85,7 @@ POSITION_COLORS = {
     2: (LIGHT_GREEN, BLACK),        # WILD CARD (on a $500)
     3: (LIGHT_YELLOW, BLACK),       # $900
     4: (LIGHT_RED, BLACK),          # $700
-    5: (LIGHT_BLUE, BLACK),         # $500
+    5: (LIGHT_BLUE, BLACK),         # $600
     8: (LIGHT_YELLOW, BLACK),       # $700, on the MDW/BANKRUPT space's left (seen
     7: (LIGHT_PURPLE, BLACK),       # $500   upright, rim at the top): counter-clockwise
     6: (LIGHT_ORANGE, BLACK),       # $650

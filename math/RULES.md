@@ -2189,11 +2189,14 @@ via the Mystery and Express wedges only, and the $2,500/$3,500/$5,000 top values
 Source: the user, read off the WoF History Wiki's wheel layout, 2026-10-21 (the wiki returns
 HTTP 402 to the agent's fetcher). 24 spaces, in order around the wheel:
 
-`BANKRUPT, $2,500, WILD CARD, $900, $700, $500, $650, $500, $700, MDW/BANKRUPT, $600, $550,
+`BANKRUPT, $2,500, WILD CARD, $900, $700, $600, $650, $500, $700, MDW/BANKRUPT, $600, $550,
 $500, $600, BANKRUPT, $650, $850, $700, LOSE A TURN, $800, $500, $650, $500, $900`
 
 (Corrected by the user 2026-10-25: the Wild Card is on the $500 next to the $2,500, not
-the third space after it. The spaces' values are unchanged, so the figures below stand.)
+the third space after it. Corrected again 2026-10-26: the light-blue space between the red
+$700 and the orange $650 is **$600**, not $500. Landing frequencies showed three $600
+spaces S37-S44, the 2015 wheel drawing has it at $600, and the user confirmed. The
+expected-cash figures below are recomputed for it.)
 
 - **Under the Wild Card: $500 a letter.** Published ("moved to the green $500 ... in Season 30,
   at which point it also began offering $500 per consonant"; `validate_extraction.WEDGE_CASH`),
@@ -2205,8 +2208,10 @@ the third space after it. The spaces' values are unchanged, so the figures below
   $0 and close).
 - **Expected cash per consonant on a spin that is not BANKRUPT or LOSE A TURN, with no prize
   wedge on the wheel and the MDW counted as $0** (the user's question, 2026-10-21): the 20
-  cash spaces (the Wild Card's $500 included) sum to $14,750, over a weight of 20 + 1/3 (the
-  MDW third) = **$44,250 / 61 = $725.41**. Leaving the MDW third out entirely gives $737.50.
+  cash spaces (the Wild Card's $500 included) sum to $14,850, over a weight of 20 + 1/3 (the
+  MDW third) = **$44,550 / 61 = $730.33**. Leaving the MDW third out entirely gives $742.50.
+  (Before the 2026-10-26 correction of the light-blue $500 to $600 these were $725.41 and
+  $737.50.)
 
 **Why this table exists, and what it is NOT for.** It was written after a derived wheel
 space was almost rejected as impossible. `build_calls` turns a per-call TOTAL into the
