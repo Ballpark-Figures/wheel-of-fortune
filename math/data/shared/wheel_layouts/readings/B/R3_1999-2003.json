@@ -1,0 +1,174 @@
+{
+ "image": "R3_1999-2003.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "pink (glitter)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "JACKPOT",
+   "color": "dark red",
+   "overlay": "small gold JACKPOT tag near the rim",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "amber",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "teal green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "teal green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Bottom-half digits rotated 180 deg; 6 vs 9 resolved by which end faces the $ at the rim. Jackpot space is a plain dark-red wedge with a small gold JACKPOT tag near the rim and no dollar value printed."
+}

@@ -1,0 +1,174 @@
+{
+ "image": "R2_2005-2006.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "pink (glitter)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "JACKPOT",
+   "color": "silver (glitter)",
+   "overlay": "Jackpot logo (red triangle with star)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "amber orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "teal green",
+   "overlay": "Free Spin token covering the leading digit; visible $?00",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 900,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "teal green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Green hub. Top space pink glitter. Space 5 is a silver glitter JACKPOT wedge (red triangle logo, no dollar value). Space 12 (teal green) has a Free Spin token covering the leading digit; only two zeros visible ($?00). Stray colour bands outside the wheel at right are image artifacts."
+}

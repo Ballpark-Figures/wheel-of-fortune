@@ -1,0 +1,174 @@
+{
+ "image": "R3_1998-1999.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "pink (sparkle)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "JACKPOT",
+   "color": "dark red",
+   "overlay": "Hasbro Interactive sponsor logo",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 250,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 250,
+   "color": "gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "teal green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 250,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "teal green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Top-dollar $3500 is sparkly pink. Space 5 is a dark-red JACKPOT wedge with no dollar value printed, carrying a Hasbro Interactive sponsor logo."
+}

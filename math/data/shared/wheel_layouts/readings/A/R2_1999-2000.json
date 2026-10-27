@@ -1,0 +1,178 @@
+{
+ "image": "R2_1999-2000.png",
+ "spaces": [
+  {
+   "value": 2500,
+   "color": "blue glitter",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "black / gold / black",
+   "overlay": "$10,000 wedge",
+   "split": [
+    "BANKRUPT",
+    "10000",
+    "BANKRUPT"
+   ],
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Free Spin token covering the first digit (visible: $?00)",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 900,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Top $2500 is blue glitter. Free Spin token covers the first digit of the green space after the gold $500 (only '$?00' visible). Split middle third is gold glitter $10000."
+}

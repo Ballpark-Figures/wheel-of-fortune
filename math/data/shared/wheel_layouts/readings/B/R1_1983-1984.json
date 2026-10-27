@@ -1,0 +1,174 @@
+{
+ "image": "R1_1983-1984.png",
+ "spaces": [
+  {
+   "value": 1000,
+   "color": "light green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "light orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 200,
+   "color": "pale yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "FREE SPIN",
+   "color": "olive gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 100,
+   "color": "light orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 200,
+   "color": "pale yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 1500,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "olive gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "pale yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 250,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 200,
+   "color": "olive gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 150,
+   "color": "blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "pale yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 250,
+   "color": "olive gold",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 750,
+   "color": "pale yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 175,
+   "color": "blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 200,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Read from per-space crops rotated upright; digits counted. FREE SPIN printed as words on an olive-gold space. Values $100 and $175 are three digits, $1500 and $1000 four."
+}

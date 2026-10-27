@@ -1,0 +1,174 @@
+{
+ "image": "R2_2007-2008.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "magenta (glitter)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "JACKPOT",
+   "color": "silver",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink/salmon",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "green",
+   "overlay": "green Free Spin token over the $ sign",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "pink/salmon",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink/salmon",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Wild card covering $ and first digit (?00 visible)",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Hub green. Top space $3500 magenta glitter. Jackpot space silver with gold star and JACKPOT banner (no amount). Green $300 has a Free Spin token over its $ sign (300 still readable). Green space before $300 orange has a Wild card over the $ and first digit; only '00' visible, value null."
+}

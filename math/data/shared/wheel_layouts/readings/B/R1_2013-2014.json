@@ -1,0 +1,178 @@
+{
+ "image": "R1_2013-2014.png",
+ "spaces": [
+  {
+   "value": 2500,
+   "color": "light blue (sparkle)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "WILD card (hides $ and first digit; '00' visible)",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 900,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "black/green",
+   "overlay": null,
+   "split": [
+    "BANKRUPT",
+    "ONE MILLION",
+    "BANKRUPT"
+   ],
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "1/2 CAR tag (hides first digit; '$' and '00' visible)",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 900,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 650,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "FREE PLAY",
+   "color": "light cyan",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "1/2 CAR tag (hides first digit; '$' and '00' visible)",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Top-dollar $2500 sparkly light blue. Space 2 (green) under a magenta WILD card hiding $ and first digit ('00' visible). Space 9 is BANKRUPT / ONE MILLION (green) / BANKRUPT. Spaces 12 and 22 (green) carry 1/2 CAR plate tags hiding the first digit ('$' and '00' visible)."
+}

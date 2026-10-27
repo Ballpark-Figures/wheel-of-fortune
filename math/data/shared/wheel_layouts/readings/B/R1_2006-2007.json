@@ -1,0 +1,178 @@
+{
+ "image": "R1_2006-2007.png",
+ "spaces": [
+  {
+   "value": 2500,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "green",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "black with gold centre",
+   "overlay": "$10,000 wedge",
+   "split": [
+    "BANKRUPT",
+    "$10000",
+    "BANKRUPT"
+   ],
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Free Spin token between '$' and digits, only '00' visible",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 900,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Wild card (magenta) covering '$' and leading digit, '00' visible",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Light-blue glitter 2500 at top. One space split BANKRUPT / $10000 (gold, no comma) / BANKRUPT between green 500 and purple 550. Green space at ~5 o'clock: Free Spin token between '$' and digits, only '00' visible. Green space at ~10 o'clock: WILD card covering '$' and leading digit, '00' visible."
+}

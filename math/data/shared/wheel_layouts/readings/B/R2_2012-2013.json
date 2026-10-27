@@ -1,0 +1,178 @@
+{
+ "image": "R2_2012-2013.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "magenta",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Wild card (leading digit hidden; '00' visible)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 700,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 1000,
+   "color": "purple",
+   "overlay": "Mystery wedge ($1000, red '?' disc)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "black/green",
+   "overlay": "Million-Dollar wedge",
+   "split": [
+    "BANKRUPT",
+    "ONE MILLION",
+    "BANKRUPT"
+   ],
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "1/2 CAR tag (leading digit hidden; '$' and '00' visible)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 650,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "FREE PLAY",
+   "color": "light cyan",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 1000,
+   "color": "purple",
+   "overlay": "Mystery wedge ($1000, red '?' disc)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 500,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "1/2 CAR tag (leading digit hidden; '$' and '00' visible)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Top space is sparkly magenta $3500. Green spaces under the Wild card and the two 1/2 CAR tags show only '$ ... 00'; leading digit hidden, so value null. Two purple Mystery wedges print $1000 with red '?' discs."
+}

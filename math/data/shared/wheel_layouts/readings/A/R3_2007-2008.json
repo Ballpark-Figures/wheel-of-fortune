@@ -1,0 +1,174 @@
+{
+ "image": "R3_2007-2008.png",
+ "spaces": [
+  {
+   "value": 3500,
+   "color": "magenta (glitter)",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 1000,
+   "color": "lavender purple",
+   "overlay": "Mystery wedge (red ? medallion), $1000 printed on the wedge",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 550,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 400,
+   "color": "yellow",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "salmon pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 1000,
+   "color": "lavender purple",
+   "overlay": "Mystery wedge (red ? medallion), $1000 printed on the wedge",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "green",
+   "overlay": "Free Spin token (over the dollar sign)",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 900,
+   "color": "salmon pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BANKRUPT",
+   "color": "black",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "BIG MONEY",
+   "color": "dark blue (light-dot pattern)",
+   "overlay": "green BIG MONEY sign",
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 300,
+   "color": "light blue",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": "LOSE A TURN",
+   "color": "white",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 800,
+   "color": "red",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 350,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 450,
+   "color": "salmon pink",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": null,
+   "color": "green",
+   "overlay": "Wild card (magenta) hiding the dollar sign and leading digit; visible ?00",
+   "split": null,
+   "unsure": true
+  },
+  {
+   "value": 300,
+   "color": "orange",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  },
+  {
+   "value": 600,
+   "color": "purple",
+   "overlay": null,
+   "split": null,
+   "unsure": false
+  }
+ ],
+ "notes": "Green hub. Top space magenta glitter. Two purple Mystery wedges ($1000 printed, red ? medallion) at spaces 4 and 10. Space 15 is a dark-blue BIG MONEY wedge (green BIG MONEY sign, rows of red/white/cyan light dots), no dollar value. Free Spin token on space 11 sits over the dollar sign (300 fully visible). Wild card on space 21 hides the dollar sign and leading digit ($?00)."
+}
