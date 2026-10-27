@@ -135,11 +135,61 @@ def play_order(words, pr, first=LETTERS):
     return order, calls
 
 
-def greedy_tier_order(orders, occurrences, verbose=True):
+# Bump whenever `play_order` or the rule behind it changes, so saved play orders made by
+# the old rule are not reused.
+PLAY_VERSION = 1
+
+
+def cached_plays(answers, rates, versions, directory):
+    """Every puzzle's play order for each of `versions` ({name: first-call letters}),
+    computed once and saved under `directory`, then read back on later runs.
+
+    The file is named by a digest of the puzzle list, the versions and PLAY_VERSION, so
+    different dates or puzzles, or a changed rule, compute afresh rather than reusing
+    orders made for something else. Returns {name: (orders, occurrences, greedy_calls)}.
+    """
+    import hashlib
+    import json
+    import pathlib
+    from bonus_analysis import answer_words
+
+    answers = list(answers)
+    stamp = json.dumps([PLAY_VERSION, answers, {k: "".join(v) for k, v in versions.items()}])
+    digest = hashlib.sha256(stamp.encode()).hexdigest()[:16]
+    path = pathlib.Path(directory) / f"play_orders_{digest}.json"
+    if path.exists():
+        saved = json.load(open(path))
+        print(f"read saved play orders: {path.name} ({len(answers):,} puzzles)")
+        return {k: ([list(o) for o in v["orders"]], v["occurrences"], v["greedy_calls"])
+                for k, v in saved["versions"].items()}
+    out = {}
+    for name, first in versions.items():
+        orders, occs, ncalls = [], [], []
+        for a in answers:
+            words = answer_words(a) or []
+            order, n = play_order(words, rates, first)
+            text = "".join(words)
+            orders.append(order)
+            occs.append([text.count(c) for c in order])
+            ncalls.append(n)
+        out[name] = (orders, occs, ncalls)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    json.dump({"play_version": PLAY_VERSION, "puzzles": len(answers),
+               "versions": {k: {"orders": ["".join(o) for o in v[0]], "occurrences": v[1],
+                                "greedy_calls": v[2]} for k, v in out.items()}}, open(tmp, "w"))
+    tmp.replace(path)                                   # atomic: no half-written file
+    print(f"computed and saved play orders: {path.name} ({len(answers):,} puzzles)")
+    return out
+
+
+def greedy_tier_order(orders, occurrences, verbose=True, gap_line=0.5):
     """Hangman's `greedy_min_pairs`, over puzzles. `orders[i]` is puzzle i's play order
     (letters); `occurrences[i][j]` how many times orders[i][j] occurs in the puzzle.
     Returns a list of row dicts: step, added, set, set_before_outside,
-    pairs_outside_before_set, top2_diff."""
+    pairs_outside_before_set, top2_diff. The printout leaves a blank line after any step
+    whose `top2_diff` exceeds `gap_line` (hangman's 0.5), to make big gaps easy to see;
+    it changes nothing in the result."""
     n = len(orders)
     maxlen = max((len(o) for o in orders), default=0)
     order_mat = np.full((n, maxlen), 26, dtype=np.int64)
@@ -197,6 +247,6 @@ def greedy_tier_order(orders, occurrences, verbose=True):
         if verbose:
             print(f"  step {step + 1:2d}: +{letter}   set={setstr:<26}  "
                   f"set_before_outside={b_avg:7.4f}   pairs={p_avg:7.4f}   top2_diff={gap:7.4f}")
-            if second_tot is not None and gap > 0.5:
+            if second_tot is not None and gap > gap_line:
                 print()
     return rows
