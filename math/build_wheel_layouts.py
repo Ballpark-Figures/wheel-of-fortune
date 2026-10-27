@@ -24,12 +24,12 @@ Seasons no diagram covers are carried from the nearest earlier diagram of that r
 and marked `carried`; see GAPS in the printout. After the last diagram ("2015-present",
 read as through S38):
   - S39 on: Free Play is replaced by a yellow $850 (the History Wiki's Season 39 page).
-  - Round 1 S39-S44 is the user's own transcription of the S44 Round 1 wheel
-    (math/RULES.md, "The Round 1 wheel, S44"). It differs from the 2015 diagram in two
-    more spaces besides the $850 (a yellow $600 is $900; a light-blue $600 is $500), and
-    when those changed is NOT known; S39 is assumed, with the $850, and marked.
-  - Rounds 2-4 S39-S44 are the 2015 diagrams with the same three substitutions, marked
-    `inferred`: no source shows those rounds after 2015.
+  - Every round S39-S44 is the user's S44 wheel, as built in the scene asset
+    animations/assets/wheel.py (Round 1's spaces are also in math/RULES.md, "The Round 1
+    wheel, S44"). It differs from the 2015 diagrams in two more spaces besides the $850
+    (a yellow $600 is $900; a light-blue $600 is $500). When those two changed is NOT
+    documented; S39 is assumed, with the $850. Round 1 landings suggest the yellow $900
+    arrived in S37, so S37-S38 are the least certain seasons in the table.
 
 Writes data/shared/wheel_layouts/spaces.csv, one row per (season, round, position).
 
@@ -68,8 +68,14 @@ RULINGS = {
 # diagrams; the Wild Card sits on a $500.
 S44_ROUND1 = [2500, 500, 900, 700, 500, 650, 500, 700, "MDW/BANKRUPT", 600, 550, 500, 600,
               "BANKRUPT", 650, 850, 700, "LOSE A TURN", 800, 500, 650, 500, 900, "BANKRUPT"]
-# What changed from the 2015 diagrams by S44, as (2015 colour, 2015 value) -> S44 value.
-POST_2015 = {("yellow", 600): 900, ("light blue", 600): 500, ("light cyan", "FREE PLAY"): 850}
+# Rounds 2-4 from the same scene asset (animations/assets/wheel.py, ROUNDS): the same base
+# wheel, top dollar $3,500 / $3,500 / $5,000, Mystery Wedges in Round 2 (on LOSE A TURN's
+# left and directly opposite it) and Express in Round 3 (the red $700 right of the yellow
+# $900). Positions here count from the $2,500, one less than wheel.py's, which start at
+# the BANKRUPT before it. Like the diagrams, a Mystery or Express space records the $1,000
+# printed on its front.
+S44_TOP_DOLLAR = {1: 2500, 2: 3500, 3: 3500, 4: 5000}
+S44_WEDGES = {(2, 16): "Mystery wedge", (2, 4): "Mystery wedge", (3, 3): "Express wedge"}
 
 
 def label(space):
@@ -208,12 +214,11 @@ def main():
             for i, s in enumerate(diagrams[name]):
                 value, step = s["value"], how
                 if season > PRESENT_END:
-                    if r == 1:
-                        value, step = S44_ROUND1[i], "user_S44_round1"
-                    elif (s["color"], value) in POST_2015:
-                        value, step = POST_2015[(s["color"], value)], "inferred_post_2015"
-                    else:
-                        step = "inferred_post_2015"
+                    value, step = S44_ROUND1[i], "user_S44_wheel"
+                    if i == 0:
+                        value = S44_TOP_DOLLAR[r]
+                    if (r, i) in S44_WEDGES:
+                        value, s = 1000, dict(s, overlay=S44_WEDGES[(r, i)])
                 if value == "MDW/BANKRUPT":
                     value = "BANKRUPT/ONE MILLION/BANKRUPT"
                 overlay = s["overlay"] or ""

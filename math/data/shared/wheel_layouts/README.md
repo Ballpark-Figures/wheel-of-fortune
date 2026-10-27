@@ -14,8 +14,8 @@ It is built by `math/build_wheel_layouts.py`, which documents every rule it appl
   Card, ½ Car, Surprise) leaves it `cash`, with the token in `overlay`.
 - `diagram`: which drawing the row comes from. `coverage`: `diagram` (drawn for that
   season), `carried` (no drawing; the round's previous one is used), `round3_wheel`
-  (S2-S5 Round 4 uses the season's Round 3 wheel), `user_S44_round1`,
-  `inferred_post_2015`. `reading`: `agreed`, `ruled`, `one_reader`, or `filled_from`.
+  (S2-S5 Round 4 uses the season's Round 3 wheel), or `user_S44_wheel`.
+  `reading`: `agreed`, `ruled`, `one_reader`, or `filled_from`.
 
 ## Sources
 - **The diagrams**: Twilight Sparkle's Retro Media Library, "History of Wheel of
@@ -41,11 +41,11 @@ It is built by `math/build_wheel_layouts.py`, which documents every rule it appl
   Round 4 in S2-S5 (that season's Round 3 wheel).
 - **"2015-present" is read as S33-S38.** The Season Changes sections of S37 and S38
   list no wheel change.
-- **Round 1 from S39 is the user's S44 wheel.** It differs from the 2015 drawing in
-  three spaces: Free Play is $850 (S39, documented), the yellow $600 is $900, and a
-  light-blue $600 is $500. When the last two changed is not documented. Round 1
-  landings suggest the yellow $900 arrived in S37.
-- **Rounds 2-4 from S39 are inferred**: the 2015 drawings with the same three changes.
+- **Every round from S39 is the user's S44 wheel** (`animations/assets/wheel.py`). It
+  differs from the 2015 drawings in three spaces: Free Play is $850 (S39, documented),
+  the yellow $600 is $900, and a light-blue $600 is $500. When the last two changed is
+  not documented; S39 is assumed. Round 1 landings suggest the yellow $900 arrived in
+  S37, so **S37-S38 are the least certain seasons**.
 - **Mid-season changes are not modelled**: each era's drawing applies to the whole of
   every season it covers.
 - **Cardboard is incomplete**: only what the drawings show. Theme-week wedges are not
