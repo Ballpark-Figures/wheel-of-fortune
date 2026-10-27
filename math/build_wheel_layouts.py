@@ -175,6 +175,44 @@ def fill_hidden(diagrams):
                 s["value"], s["how"] = 500, "filled_by_rule wild_card_on_green_500_from_S30"
 
 
+def is_wedge(s):
+    """A wedge laid over an ordinary space: Mystery, Express, Jackpot, Big Money, or the
+    Million-Dollar Wedge. (The $10,000 wedge sat on a BANKRUPT, so nothing cash is under
+    it; a Free Spin or Free Play SPACE is a space of its own.)"""
+    v = s["value"]
+    return (kind(v, s["overlay"]) in ("mystery", "express")
+            or v in ("JACKPOT", "BIG MONEY") or "ONE MILLION" in str(v))
+
+
+def fill_base(diagrams):
+    """Each space's `base`: the default value underneath it. A cash space's own value; a
+    wedge's is the same space in another diagram where nothing covers it, aligned as in
+    `fill_hidden` and matched on a neighbour; anything else has none."""
+    def plain(s):
+        return isinstance(s["value"], int) and not is_wedge(s)
+
+    names = list(diagrams)
+    for name in names:
+        _, f, l = parse(name)
+        d = diagrams[name]
+        for i, s in enumerate(d):
+            s["base"], s["base_how"] = (s["value"], "") if plain(s) else (None, "")
+            if not is_wedge(s):
+                continue
+            cands = sorted((n for n in names if n != name),
+                           key=lambda n: (abs(parse(n)[1] - f) + abs(parse(n)[2] - l), n))
+            for other in cands:
+                o = diagrams[other]
+                shift = max(range(24), key=lambda k: sum(d[j]["value"] == o[(j + k) % 24]["value"]
+                                                         for j in range(24) if j != i))
+                c = o[(i + shift) % 24]
+                left_ok = d[i - 1]["value"] == o[(i - 1 + shift) % 24]["value"]
+                right_ok = d[(i + 1) % 24]["value"] == o[(i + 1 + shift) % 24]["value"]
+                if plain(c) and (left_ok or right_ok):
+                    s["base"], s["base_how"] = c["value"], f"under the wedge: {other}"
+                    break
+
+
 def by_season(diagrams):
     """{(season, round): (diagram, how)}: the narrowest diagram covering each."""
     cover = {}
@@ -203,6 +241,7 @@ YELLOW_900_FROM = 37
 def main():
     diagrams = load()
     fill_hidden(diagrams)
+    fill_base(diagrams)
     cover = by_season(diagrams)
     cover.update(LANDINGS_COVER)
     rounds = sorted({r for (_, r) in cover})
@@ -228,14 +267,19 @@ def main():
             last = name
             for i, s in enumerate(diagrams[name]):
                 value, step = s["value"], how
+                base, base_how = s["base"], s["base_how"]
                 if YELLOW_900_FROM <= season <= PRESENT_END and s["color"] == "yellow" and value == 600:
-                    value, step = 900, "landings_S37_yellow_900"
+                    value, base, step = 900, 900, "landings_S37_yellow_900"
                 if season > PRESENT_END:
                     value, step = S44_ROUND1[i], "user_S44_wheel"
+                    base, base_how = (value, "") if isinstance(value, int) else (None, "")
                     if i == 0:
-                        value = S44_TOP_DOLLAR[r]
+                        value = base = S44_TOP_DOLLAR[r]
                     if (r, i) in S44_WEDGES:
                         value, s = 1000, dict(s, overlay=S44_WEDGES[(r, i)])
+                        base_how = "under the wedge: the S44 wheel"
+                    if value == "MDW/BANKRUPT":   # wheel.py UNDER_MDW: a pink $500
+                        base, base_how = 500, "under the wedge: the S44 wheel"
                 if value == "MDW/BANKRUPT":
                     value = "BANKRUPT/ONE MILLION/BANKRUPT"
                 overlay = s["overlay"] or ""
@@ -245,8 +289,10 @@ def main():
                 # its S14 text layout lists the $400 where the diagram draws SURPRISE.
                 if value == "SURPRISE":
                     value, overlay = (200 if season <= 13 else 400), "Surprise tag"
+                    base = value
                 rows.append({"season": season, "round": r, "position": i, "value": value,
-                             "kind": kind(value, overlay),
+                             "kind": kind(value, overlay), "base_value": base,
+                             "base_source": base_how,
                              "color": s["color"], "overlay": overlay,
                              "diagram": name, "coverage": step, "reading": s["how"]})
     DIR.mkdir(parents=True, exist_ok=True)

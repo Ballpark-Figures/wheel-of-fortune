@@ -12,6 +12,12 @@ It is built by `math/build_wheel_layouts.py`, which documents every rule it appl
   `express` for those wedges, whose `value` is the $1,000 (or $500) printed on their
   front; `special` for everything else. A token lying on a cash space (Free Spin, Wild
   Card, ½ Car, Surprise) leaves it `cash`, with the token in `overlay`.
+- `base_value`: the DEFAULT value, underneath any special wedge: a cash space's own value;
+  for a Mystery, Express, Jackpot, Big Money or Million-Dollar wedge, the same space in
+  another drawing of the era where nothing covers it (`base_source` names it); blank
+  where nothing cash is underneath (BANKRUPT, LOSE A TURN, a Free Spin or Free Play
+  space, and the $10,000 wedge, which sat on a BANKRUPT). Scene 93's histogram counts
+  this column.
 - `diagram`: which drawing the row comes from. `coverage`: `diagram` (drawn for that
   season), `carried` (no drawing; the round's previous one is used), `round3_wheel`
   (S2-S5 Round 4 uses the season's Round 3 wheel), or `user_S44_wheel`.
