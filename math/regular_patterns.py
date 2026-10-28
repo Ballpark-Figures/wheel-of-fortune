@@ -1,0 +1,152 @@
+"""Regular-play word patterns under every subset of a family of called letters -- for the
+regular-play notebook (2026-10-28), after the bonus notebook's pattern tables.
+
+A board depends on the SET of letters called, not their order, and a called letter that is not
+in a word still matters: its blanks then rule that letter out. So `T__` with only T called and
+`T__` with T and N called are different evidence (the second cannot be TON). For every subset
+of `family` (the empty set included), every word of every puzzle shows a pattern: the called
+letters where they are, `_` for every other letter, apostrophes and hyphens where they are.
+Each pattern is read as a whole word, and as its 2-, 3- and 4-letter starts and endings when the
+word has at least `min_affix` letters (`bonus_analysis.segments`).
+
+Per (called set, kind, pattern) with at least `min_count` appearances (`min_apostrophe` for a
+pattern with an apostrophe, since those words are rare):
+  - the WORDS behind it (the actual whole word, start or ending), most common first;
+  - the NEXT LETTERS: for each letter not called, the share of the appearances whose blanks hold
+    it, highest first.
+
+The same pattern under different called sets is MERGED into one row when the sets "agree": the
+same top word and the same top next letter, each pair of shares within `same_pts` points or both
+at least `dominant_share`. Each row says which called sets it covers.
+
+Patterns with no blank are left out (nothing is hidden), and so, unless `all_blank`, are
+ALL-BLANK ones (no called letter showing: `___` with T called) that are not predictable; they are
+common and split into many rows as each ruled-out letter shifts their shares. A predictable one
+(`_'_` is I'M) is kept, which is how every empty-set row gets in. Under the EMPTY set a pattern is only
+kept when its top word is over `dominant_share` (the user's rule: no letter called says little,
+except in shapes like `_'_`).
+"""
+import itertools
+from collections import Counter, defaultdict
+
+import pandas as pd
+
+from bonus_analysis import DASH, answer_words, letter_count, segments, table_name
+
+KINDS = [('whole', 0)] + [('end', n) for n in (2, 3, 4)] + [('start', n) for n in (2, 3, 4)]
+
+
+def board_pattern(word, called):
+    return ''.join(ch if (not ch.isalpha() or ch in called) else '_' for ch in word)
+
+
+def subsets(family):
+    return [frozenset(c) for r in range(len(family) + 1) for c in itertools.combinations(family, r)]
+
+
+def count_patterns(answers, family, min_affix):
+    """{(called, kind, n, key): [appearances, Counter(actual), Counter(next letter)]}."""
+    words = Counter(w for a in answers for w in answer_words(a) or [] if any(ch.isalpha() for ch in w))
+    out = defaultdict(lambda: [0, Counter(), Counter()])
+    for called in subsets(family):
+        for word, n_word in words.items():
+            pattern = board_pattern(word, called)
+            for kind, n, key, actual, _ in segments(pattern, word, min_affix):
+                if '_' not in key:
+                    continue
+                cell = out[called, kind, n, key]
+                cell[0] += n_word
+                cell[1][actual] += n_word
+                hidden = {w for p, w in zip(key.strip(DASH), actual) if p == '_'}
+                for letter in hidden:
+                    cell[2][letter] += n_word
+    return out
+
+
+def _top(counter, total):
+    if not counter:
+        return None, 0.0
+    value, n = min(counter.items(), key=lambda kv: (-kv[1], kv[0]))
+    return value, 100 * n / total
+
+
+def _agree(a, b, same_pts, dominant_pct):
+    (va, pa), (vb, pb) = a, b
+    return va == vb and (abs(pa - pb) <= same_pts or (pa >= dominant_pct and pb >= dominant_pct))
+
+
+def _describe(called_sets, shown, family):
+    """The family letters beyond the shown ones that are 'either way' (calling them or not never
+    leaves the group), and which combinations of the rest the group covers ('-' for none)."""
+    others = [l for l in family if l not in shown]
+    group = set(called_sets)
+    free = [l for l in others if all((s ^ {l}) in group for s in group)]
+    fixed = [l for l in others if l not in free]
+    combos = sorted({''.join(sorted(s & set(fixed), key=family.index)) or '-' for s in group},
+                    key=lambda c: (len(c.strip('-')), c))
+    return ''.join(free), ', '.join(combos), fixed
+
+
+def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_next=3,
+                 same_pts=5, dominant_share=0.75, all_blank=False, min_apostrophe=None):
+    """{table name: DataFrame}, one row per merged group of called sets per pattern; and how
+    many rows were hidden as ALL-BLANK (no called letter in the pattern) unless `all_blank`.
+    A pattern with an apostrophe needs `min_apostrophe` appearances instead of `min_count`
+    (apostrophe words are rare); None uses `min_count` for them too."""
+    family = list(family)
+    dominant_pct = 100 * dominant_share
+    counts = count_patterns(answers, family, min_affix)
+    by_pattern = defaultdict(list)
+    for (called, kind, n, key), (total, actual, nxt) in counts.items():
+        if total < (min_apostrophe if min_apostrophe is not None and "'" in key else min_count):
+            continue
+        word = _top(actual, total)
+        if not called and word[1] <= dominant_pct:
+            continue
+        by_pattern[kind, n, key].append((called, total, actual, nxt, word, _top(nxt, total)))
+
+    tables, hidden = {}, Counter()
+    for kind, n in KINDS:
+        rows = []
+        for (k2, n2, key), cells in by_pattern.items():
+            if (k2, n2) != (kind, n):
+                continue
+            shown = {ch for ch in key if ch.isalpha()}
+            cells.sort(key=lambda c: (len(c[0]), [family.index(l) for l in sorted(c[0], key=family.index)]))
+            groups = []
+            for c in cells:
+                for g in groups:
+                    if _agree(g[0][4], c[4], same_pts, dominant_pct) and _agree(g[0][5], c[5], same_pts, dominant_pct):
+                        g.append(c)
+                        break
+                else:
+                    groups.append([c])
+            if not all_blank and not any(ch.isalpha() for ch in key):
+                kept = [g for g in groups if g[0][4][1] > dominant_pct]
+                hidden[table_name(kind, n, min_affix)] += len(groups) - len(kept)
+                groups = kept
+            for g in groups:
+                called, total, actual, nxt, word, _ = g[0]
+                free, combos, fixed = _describe([c[0] for c in g], shown, family)
+                row = {'pattern': key, 'letters': letter_count(key) if kind == 'whole' else None,
+                       'shown': ''.join(sorted(shown, key=lambda l: family.index(l) if l in family else 99)),
+                       'either way': free,
+                       'and of the rest': f"{''.join(fixed)}: {combos}" if fixed else '',
+                       'called sets': len(g), 'appearances': total,
+                       'predictable': word[1] > dominant_pct}
+                ranked = sorted(actual.items(), key=lambda kv: (-kv[1], kv[0]))[:max_words]
+                for i in range(max_words):
+                    row[f'word{i + 1}'] = ranked[i][0] if i < len(ranked) else ''
+                    row[f'pct{i + 1}'] = round(100 * ranked[i][1] / total, 1) if i < len(ranked) else None
+                letters = sorted(nxt.items(), key=lambda kv: (-kv[1], kv[0]))[:n_next]
+                for i in range(n_next):
+                    row[f'next{i + 1}'] = letters[i][0] if i < len(letters) else ''
+                    row[f'next{i + 1} %'] = round(100 * letters[i][1] / total, 1) if i < len(letters) else None
+                rows.append(row)
+        t = pd.DataFrame(rows)
+        if not t.empty:
+            t = t.sort_values(['appearances', 'pattern'], ascending=[False, True]).reset_index(drop=True)
+            if kind != 'whole':
+                t = t.drop(columns='letters')
+        tables[table_name(kind, n, min_affix)] = t
+    return tables, hidden
