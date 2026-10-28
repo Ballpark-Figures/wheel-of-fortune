@@ -219,6 +219,37 @@ def score(fit, cells, before, held, current, seats, band, me):
     return total
 
 
+def pickups(games, margin_ok):
+    """One row per Mystery pickup with the choice recorded, from the game summary (so a round
+    the loader drops, e.g. a Mystery/Crossword round, is still here), in games whose Mystery
+    round is Round 2: whether they flipped, the letter's appearances, the share of the puzzle
+    filled in after it, the round money they held (their `value_applied` since their last
+    Bankrupt) and the season. `margin`, to the higher-ranked opponent before the round, only
+    for games where `margin_ok(g)` holds (their scores are trusted), else None."""
+    rows = []
+    for g in games:
+        i = mystery_index(g)
+        if i is None:
+            continue
+        before = scores_before(g, i) if margin_ok(g) and len(g['players']) == 3 else None
+        held = collections.Counter()
+        for c in sorted(g['rounds'][i]['calls'], key=lambda c: c['seq']):
+            p = c['player']
+            if c.get('wedge') == 'MW' and c['outcome'] == 'hit' and c.get('flip') in ('won', 'lost', 'declined'):
+                filled, total, count = c.get('letters_filled'), c.get('total_letters'), c.get('count')
+                rows.append({
+                    'episode_id': g['episode_id'], 'season': g['season'], 'flipped': c['flip'] != 'declined',
+                    'appearances': count,
+                    'filled after %': (100 * (filled + (count or 0)) / total) if filled is not None and total else None,
+                    'held': held[p],
+                    'margin': (before[p] - max(v for q, v in before.items() if q != p)) if before and p in before else None})
+            if c['outcome'] == 'bankrupt':
+                held[p] = 0
+            elif c.get('value_applied') is not None:
+                held[p] += c['value_applied']
+    return pd.DataFrame(rows)
+
+
 def decide(rounds, cells, fit, width, mystery_value=1000, flip_value=10000):
     """One row per Mystery pickup with the flip recorded: the chance of winning the game if
     declined, if the flip is won and if it is lost; the flip's average; what was done
