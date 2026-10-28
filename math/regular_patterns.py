@@ -20,7 +20,8 @@ same top word and the same top next letter, each pair of shares within `same_pts
 at least `dominant_share`. Each row says which called sets it covers.
 
 With `predictable_only` (the default, the user's choice), only PREDICTABLE rows are kept: the
-top word over `dominant_share`. Otherwise patterns with no blank are left out (nothing is
+top word, OR the top next letter, over `dominant_share` (a pattern whose words vary can still
+all but promise one letter: `_____N_` is mostly -ING, so I and G). `predictable by` says which. Otherwise patterns with no blank are left out (nothing is
 hidden), and so, unless `all_blank`, are
 ALL-BLANK ones (no called letter showing: `___` with T called) that are not predictable; they are
 common and split into many rows as each ruled-out letter shifts their shares. A predictable one
@@ -96,8 +97,8 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
     many rows were hidden as ALL-BLANK (no called letter in the pattern) unless `all_blank`.
     A pattern with an apostrophe needs `min_apostrophe` appearances instead of `min_count`
     (apostrophe words are rare); None uses `min_count` for them too. With `predictable_only`
-    (the user's choice, 2026-10-28), only rows whose top word is over `dominant_share` are kept,
-    and how many others were dropped is counted too."""
+    (the user's choice, 2026-10-28), only PREDICTABLE rows are kept -- the top word OR the top
+    next letter over `dominant_share` -- and how many others were dropped is counted too."""
     family = list(family)
     dominant_pct = 100 * dominant_share
     counts = count_patterns(answers, family, min_affix)
@@ -127,11 +128,11 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
                 else:
                     groups.append([c])
             if not all_blank and not any(ch.isalpha() for ch in key):
-                kept = [g for g in groups if g[0][4][1] > dominant_pct]
+                kept = [g for g in groups if g[0][4][1] > dominant_pct or g[0][5][1] > dominant_pct]
                 hidden[table_name(kind, n, min_affix)] += len(groups) - len(kept)
                 groups = kept
             if predictable_only:
-                kept = [g for g in groups if g[0][4][1] > dominant_pct]
+                kept = [g for g in groups if g[0][4][1] > dominant_pct or g[0][5][1] > dominant_pct]
                 unpredictable[table_name(kind, n, min_affix)] += len(groups) - len(kept)
                 groups = kept
             for g in groups:
@@ -142,7 +143,9 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
                        'either way': free,
                        'and of the rest': f"{''.join(fixed)}: {combos}" if fixed else '',
                        'called sets': len(g), 'appearances': total,
-                       'predictable': word[1] > dominant_pct}
+                       'predictable': word[1] > dominant_pct or g[0][5][1] > dominant_pct,
+                       'predictable by': ' & '.join(x for x, ok in (('word', word[1] > dominant_pct),
+                                                                    ('next letter', g[0][5][1] > dominant_pct)) if ok)}
                 ranked = sorted(actual.items(), key=lambda kv: (-kv[1], kv[0]))[:max_words]
                 for i in range(max_words):
                     row[f'word{i + 1}'] = ranked[i][0] if i < len(ranked) else ''
