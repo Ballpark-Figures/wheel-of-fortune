@@ -16,8 +16,10 @@ pattern with an apostrophe, since those words are rare):
     it, highest first.
 
 The same pattern under different called sets is MERGED into one row when the sets "agree": the
-same top word and the same top next letter, each pair of shares within `same_pts` points or both
-at least `dominant_share`. Each row says which called sets it covers.
+same things over `dominant_share` (the same top word and/or the same top next letter, whatever
+the shares; the user's rule, 2026-10-28), or, where neither has anything over it, the same top
+word and top next letter each within `same_pts` points. Each row says which called sets it covers,
+and the range of the predictable shares across them.
 
 With `predictable_only` (the default, the user's choice), only PREDICTABLE rows are kept: the
 top word, OR the top next letter, over `dominant_share` (a pattern whose words vary can still
@@ -78,6 +80,23 @@ def _agree(a, b, same_pts, dominant_pct):
     return va == vb and (abs(pa - pb) <= same_pts or (pa >= dominant_pct and pb >= dominant_pct))
 
 
+def _over(cell, dominant_pct):
+    """What is over the threshold in a cell: the top word and/or the top next letter."""
+    word, nxt = cell[4], cell[5]
+    return frozenset([('word', word[0])] * (word[1] > dominant_pct) + [('next', nxt[0])] * (nxt[1] > dominant_pct))
+
+
+def _same(a, b, same_pts, dominant_pct):
+    """Two called sets read the same for a pattern when the same things are over the threshold
+    (the same top word, and/or the same top next letter; the user's rule, 2026-10-28). Where
+    neither has anything over it, the same top word and top next letter, each within
+    `same_pts` points."""
+    oa, ob = _over(a, dominant_pct), _over(b, dominant_pct)
+    if oa or ob:
+        return oa == ob
+    return _agree(a[4], b[4], same_pts, dominant_pct) and _agree(a[5], b[5], same_pts, dominant_pct)
+
+
 def _describe(called_sets, shown, family):
     """The family letters beyond the shown ones that DON'T MATTER (calling them or not never
     leaves the group); and for the rest, which combinations of them the group covers, e.g.
@@ -123,7 +142,7 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
             groups = []
             for c in cells:
                 for g in groups:
-                    if _agree(g[0][4], c[4], same_pts, dominant_pct) and _agree(g[0][5], c[5], same_pts, dominant_pct):
+                    if _same(g[0], c, same_pts, dominant_pct):
                         g.append(c)
                         break
                 else:
@@ -148,6 +167,9 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
                        'predictable': word[1] > dominant_pct or g[0][5][1] > dominant_pct,
                        'predictable by': ' & '.join(x for x, ok in (('word', word[1] > dominant_pct),
                                                                     ('next letter', g[0][5][1] > dominant_pct)) if ok)}
+                for what, i in (('word', 4), ('next letter', 5)):
+                    shares = [c[i][1] for c in g if c[i][1] > dominant_pct]
+                    row[f'{what} % range'] = (f'{min(shares):.1f}-{max(shares):.1f}' if len(g) > 1 else f'{shares[0]:.1f}') if shares else ''
                 letters = sorted(nxt.items(), key=lambda kv: (-kv[1], kv[0]))[:n_next]
                 for i in range(n_next):
                     row[f'next{i + 1}'] = letters[i][0] if i < len(letters) else ''
