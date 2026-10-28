@@ -2202,6 +2202,12 @@ expected-cash figures below are recomputed for it.)
   at which point it also began offering $500 per consonant"; `validate_extraction.WEDGE_CASH`),
   and every recap that states a Wild Card landing's figure in Round 1, S42-S44, gives $500 a
   letter (e.g. ep171857 `P×3 (WC + $1,500)`), apart from two that fold in a bonus.
+- **A prize, when the round has one, sits on the purple $500 after the red $800** (index 19 of
+  `build_wheel_layouts.S44_ROUND1`; the scene asset's `PRIZE_POS = 20` in
+  `animations/assets/wheel.py`, which counts from the BANKRUPT before the $2,500, shown in
+  `95wheel_test.py`'s `prize` beat). Recorded 2026-10-28 at the user's direction. A landing there
+  pays the $500 a letter AND the prize (the modern prize-tag mechanism above);
+  `round1_decision.py` uses it.
 - **The MDW/BANKRUPT space is three thirds: BANKRUPT, the Million Dollar Wedge, BANKRUPT.** The
   MDW third is a third as likely as an ordinary space, and a letter on it pays **$0**: it awards
   the token, not cash (`WEDGE_CASH["MDW"]`; 45 of 46 Round 1 MDW landings in S42-S44 are priced

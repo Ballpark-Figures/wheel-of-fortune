@@ -179,9 +179,10 @@ def cell_table(m):
     return t
 
 
-def after_round2_fit(games):
+def after_round_fit(games):
     """The logistic of the won share on the margin to the higher-ranked opponent ($1,000s),
-    right after Round 2, over `games`; and how many players it was fitted on."""
+    right after the round at index `i`, over `games` as (game, i, ...) tuples; and how many
+    players it was fitted on."""
     obs = []
     for g, i, _ in games:
         share = winners(g)
@@ -190,6 +191,9 @@ def after_round2_fit(games):
     d = pd.DataFrame(obs, columns=['higher', 'lower', 'won'])
     fit = sm.GLM(d['won'], sm.add_constant(d['higher'] / 1000), family=sm.families.Binomial()).fit()
     return fit, len(d)
+
+
+after_round2_fit = after_round_fit     # the Mystery round's index is Round 2's
 
 
 def p_win_game(fit, totals, me):
