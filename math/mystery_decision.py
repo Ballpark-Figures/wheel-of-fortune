@@ -221,12 +221,15 @@ def score(fit, cells, before, held, current, seats, band, me):
 
 def decide(rounds, cells, fit, width, mystery_value=1000, flip_value=10000):
     """One row per Mystery pickup with the flip recorded: the chance of winning the game if
-    declined, if the flip is won and if it is lost; the flip's average; and what was done."""
+    declined, if the flip is won and if it is lost; the flip's average; what was done
+    (`choice`: declined, won or lost); and whether the player went on to win the game (their
+    share of the win, a tie split; None when the game's totals are not all known)."""
     rows, skipped = [], collections.Counter()
     for g, i, seats, r in rounds:
         r = r.reset_index(drop=True)
         money = round_money(r)
         before = scores_before(g, i)
+        share = winners(g)
         for j, c in r.iterrows():
             if c['wedge'] != 'MW' or c['outcome'] != 'hit' or c['flip'] not in ('won', 'lost', 'declined'):
                 continue
@@ -256,5 +259,6 @@ def decide(rounds, cells, fit, width, mystery_value=1000, flip_value=10000):
                          'margin before the round': before[me] - max(v for q, v in before.items() if q != me),
                          'P(win) decline': p['decline'], 'P(win) flip won': p['flip won'],
                          'P(win) flip lost': p['flip lost'], 'P(win) flip': flip,
-                         'flip is better': flip > p['decline'], 'flipped': c['flip'] != 'declined'})
+                         'flip is better': flip > p['decline'], 'flipped': c['flip'] != 'declined',
+                         'choice': c['flip'], 'won the game': None if share is None else share.get(me)})
     return pd.DataFrame(rows), skipped
