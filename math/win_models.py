@@ -7,6 +7,8 @@ filters them): every call of each round it covers, with `episode_id`, `round_lab
 
 - `control_outcomes`: before every call, does the player making it win the round, and win it
   without giving up the turn?
+- `field_clean_solves`: before every call, does the field solve the round with no incorrect
+  guess (a missed letter, a wrong answer) from then on?
 - `turn_start_solvers`: at every turn start, how many turns on the solver is (mod 3).
 - `board_shares`: v, c and L for given calls, the board just BEFORE each.
 - `FlooredLogit` / `fit`: a logistic regression whose chance runs from a floor to 1.
@@ -62,6 +64,22 @@ def control_outcomes(df):
             this_turn[idx] = p == solver and t == turn[-1]
     out = pd.DataFrame({'won': pd.Series(won, dtype=bool), 'won_this_turn': pd.Series(this_turn, dtype=bool)})
     return out, unsolved, too_many
+
+
+def field_clean_solves(df, failures):
+    """Per call up to and including the solve (indexed as `df`): clean, True when no call from
+    this one through the solve, by any player, has an outcome in `failures` (a missed letter, a
+    wrong answer, ...); a Bankrupt or Lose a Turn does not break it. Also returns how many rounds
+    were never solved and how many had more than three names."""
+    rounds, unsolved, too_many = _solved_rounds(df)
+    clean = {}
+    for r in rounds:
+        bad = r['outcome'].isin(failures).to_numpy()
+        # clean from call i on: no failure at i or after
+        after = np.cumsum(bad[::-1])[::-1]
+        for idx, n in zip(r.index, after):
+            clean[idx] = n == 0
+    return pd.Series(clean, dtype=bool, name='clean'), unsolved, too_many
 
 
 def turn_start_solvers(df):
