@@ -64,13 +64,19 @@ def band_label(k, limit):
     return f'{lo:+,} to {hi:+,}'
 
 
-def observations(score, share, limit):
-    """[(higher band, lower band, won share)] for each of the three players at one point."""
+def raw_observations(score, share):
+    """[(margin to the higher-ranked, margin to the lower-ranked, won share)] in dollars, unbanded,
+    for each of the three players at one point."""
     out = []
     for p in score:
         a, b = sorted((score[q] for q in score if q != p), reverse=True)
-        out.append((band(score[p] - a, limit), band(score[p] - b, limit), share[p]))
+        out.append((score[p] - a, score[p] - b, share[p]))
     return out
+
+
+def observations(score, share, limit):
+    """[(higher band, lower band, won share)] for each of the three players at one point."""
+    return [(band(hi, limit), band(lo, limit), s) for hi, lo, s in raw_observations(score, share)]
 
 
 def _shade(pct):
