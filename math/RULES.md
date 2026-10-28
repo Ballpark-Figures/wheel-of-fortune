@@ -2207,7 +2207,7 @@ expected-cash figures below are recomputed for it.)
   `animations/assets/wheel.py`, which counts from the BANKRUPT before the $2,500, shown in
   `95wheel_test.py`'s `prize` beat). Recorded 2026-10-28 at the user's direction. A landing there
   pays the $500 a letter AND the prize (the modern prize-tag mechanism above);
-  `round1_decision.py` uses it.
+  `spin_or_solve.py` uses it.
 - **The MDW/BANKRUPT space is three thirds: BANKRUPT, the Million Dollar Wedge, BANKRUPT.** The
   MDW third is a third as likely as an ordinary space, and a letter on it pays **$0**: it awards
   the token, not cash (`WEDGE_CASH["MDW"]`; 45 of 46 Round 1 MDW landings in S42-S44 are priced
