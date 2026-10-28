@@ -19,7 +19,9 @@ The same pattern under different called sets is MERGED into one row when the set
 same top word and the same top next letter, each pair of shares within `same_pts` points or both
 at least `dominant_share`. Each row says which called sets it covers.
 
-Patterns with no blank are left out (nothing is hidden), and so, unless `all_blank`, are
+With `predictable_only` (the default, the user's choice), only PREDICTABLE rows are kept: the
+top word over `dominant_share`. Otherwise patterns with no blank are left out (nothing is
+hidden), and so, unless `all_blank`, are
 ALL-BLANK ones (no called letter showing: `___` with T called) that are not predictable; they are
 common and split into many rows as each ruled-out letter shifts their shares. A predictable one
 (`_'_` is I'M) is kept, which is how every empty-set row gets in. Under the EMPTY set a pattern is only
@@ -88,11 +90,14 @@ def _describe(called_sets, shown, family):
 
 
 def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_next=3,
-                 same_pts=5, dominant_share=0.75, all_blank=False, min_apostrophe=None):
+                 same_pts=5, dominant_share=0.75, all_blank=False, min_apostrophe=None,
+                 predictable_only=True):
     """{table name: DataFrame}, one row per merged group of called sets per pattern; and how
     many rows were hidden as ALL-BLANK (no called letter in the pattern) unless `all_blank`.
     A pattern with an apostrophe needs `min_apostrophe` appearances instead of `min_count`
-    (apostrophe words are rare); None uses `min_count` for them too."""
+    (apostrophe words are rare); None uses `min_count` for them too. With `predictable_only`
+    (the user's choice, 2026-10-28), only rows whose top word is over `dominant_share` are kept,
+    and how many others were dropped is counted too."""
     family = list(family)
     dominant_pct = 100 * dominant_share
     counts = count_patterns(answers, family, min_affix)
@@ -105,7 +110,7 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
             continue
         by_pattern[kind, n, key].append((called, total, actual, nxt, word, _top(nxt, total)))
 
-    tables, hidden = {}, Counter()
+    tables, hidden, unpredictable = {}, Counter(), Counter()
     for kind, n in KINDS:
         rows = []
         for (k2, n2, key), cells in by_pattern.items():
@@ -124,6 +129,10 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
             if not all_blank and not any(ch.isalpha() for ch in key):
                 kept = [g for g in groups if g[0][4][1] > dominant_pct]
                 hidden[table_name(kind, n, min_affix)] += len(groups) - len(kept)
+                groups = kept
+            if predictable_only:
+                kept = [g for g in groups if g[0][4][1] > dominant_pct]
+                unpredictable[table_name(kind, n, min_affix)] += len(groups) - len(kept)
                 groups = kept
             for g in groups:
                 called, total, actual, nxt, word, _ = g[0]
@@ -149,4 +158,4 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
             if kind != 'whole':
                 t = t.drop(columns='letters')
         tables[table_name(kind, n, min_affix)] = t
-    return tables, hidden
+    return tables, hidden, unpredictable
