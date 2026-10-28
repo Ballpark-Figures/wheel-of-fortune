@@ -79,15 +79,16 @@ def _agree(a, b, same_pts, dominant_pct):
 
 
 def _describe(called_sets, shown, family):
-    """The family letters beyond the shown ones that are 'either way' (calling them or not never
-    leaves the group), and which combinations of the rest the group covers ('-' for none)."""
+    """The family letters beyond the shown ones that DON'T MATTER (calling them or not never
+    leaves the group); and for the rest, which combinations of them the group covers, e.g.
+    'none; L; S' = none of them called, or only L, or only S."""
     others = [l for l in family if l not in shown]
     group = set(called_sets)
     free = [l for l in others if all((s ^ {l}) in group for s in group)]
     fixed = [l for l in others if l not in free]
-    combos = sorted({''.join(sorted(s & set(fixed), key=family.index)) or '-' for s in group},
-                    key=lambda c: (len(c.strip('-')), c))
-    return ''.join(free), ', '.join(combos), fixed
+    combos = sorted({''.join(sorted(s & set(fixed), key=family.index)) for s in group},
+                    key=lambda c: (len(c), c))
+    return ''.join(free), '; '.join(c or 'none' for c in combos), fixed
 
 
 def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_next=3,
@@ -140,20 +141,21 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
                 free, combos, fixed = _describe([c[0] for c in g], shown, family)
                 row = {'pattern': key, 'letters': letter_count(key) if kind == 'whole' else None,
                        'shown': ''.join(sorted(shown, key=lambda l: family.index(l) if l in family else 99)),
-                       'either way': free,
-                       'and of the rest': f"{''.join(fixed)}: {combos}" if fixed else '',
+                       "doesn't matter": free,
+                       'other letters that matter': ''.join(fixed),
+                       'of those, called': combos if fixed else '',
                        'called sets': len(g), 'appearances': total,
                        'predictable': word[1] > dominant_pct or g[0][5][1] > dominant_pct,
                        'predictable by': ' & '.join(x for x, ok in (('word', word[1] > dominant_pct),
                                                                     ('next letter', g[0][5][1] > dominant_pct)) if ok)}
-                ranked = sorted(actual.items(), key=lambda kv: (-kv[1], kv[0]))[:max_words]
-                for i in range(max_words):
-                    row[f'word{i + 1}'] = ranked[i][0] if i < len(ranked) else ''
-                    row[f'pct{i + 1}'] = round(100 * ranked[i][1] / total, 1) if i < len(ranked) else None
                 letters = sorted(nxt.items(), key=lambda kv: (-kv[1], kv[0]))[:n_next]
                 for i in range(n_next):
                     row[f'next{i + 1}'] = letters[i][0] if i < len(letters) else ''
                     row[f'next{i + 1} %'] = round(100 * letters[i][1] / total, 1) if i < len(letters) else None
+                ranked = sorted(actual.items(), key=lambda kv: (-kv[1], kv[0]))[:max_words]
+                for i in range(max_words):
+                    row[f'word{i + 1}'] = ranked[i][0] if i < len(ranked) else ''
+                    row[f'pct{i + 1}'] = round(100 * ranked[i][1] / total, 1) if i < len(ranked) else None
                 rows.append(row)
         t = pd.DataFrame(rows)
         if not t.empty:
