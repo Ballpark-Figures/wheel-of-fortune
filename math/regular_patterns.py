@@ -7,7 +7,12 @@ in a word still matters: its blanks then rule that letter out. So `T__` with onl
 of `family` (the empty set included), every word of every puzzle shows a pattern: the called
 letters where they are, `_` for every other letter, apostrophes and hyphens where they are.
 Each pattern is read as a whole word, and as its 2-, 3- and 4-letter starts and endings when the
-word has at least `min_affix` letters (`bonus_analysis.segments`).
+word has at least `min_affix` letters (`bonus_analysis.segments`), and, for each n in
+`ngram_sizes`, as every INTERIOR RUN of n characters touching neither the word's first nor its last
+character (`–T_–`). As in the bonus notebook, interior runs are judged second, per called set: an
+occurrence wholly inside a word, start or ending that is predictable BY ITS WORD under that called
+set (at least `min_count` appearances, the top word over `dominant_share`) is not counted (the TIN
+in -TING), while other occurrences of the same run still count.
 
 Per (called set, kind, pattern) with at least `min_count` appearances (`min_apostrophe` for a
 pattern with an apostrophe, since those words are rare):
@@ -36,7 +41,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
-from bonus_analysis import DASH, answer_words, letter_count, segments, table_name
+from bonus_analysis import DASH, answer_words, letter_count, segments_with_containers, table_name
 
 KINDS = [('whole', 0)] + [('end', n) for n in (2, 3, 4)] + [('start', n) for n in (2, 3, 4)]
 
@@ -49,22 +54,55 @@ def subsets(family):
     return [frozenset(c) for r in range(len(family) + 1) for c in itertools.combinations(family, r)]
 
 
-def count_patterns(answers, family, min_affix):
-    """{(called, kind, n, key): [appearances, Counter(actual), Counter(next letter)]}."""
+def _hidden(key, actual):
+    return tuple({w for p, w in zip(key.strip(DASH), actual) if p == '_'})
+
+
+def _add(cell, actual, hidden, n_word):
+    cell[0] += n_word
+    cell[1][actual] += n_word
+    nxt = cell[2]
+    for letter in hidden:
+        nxt[letter] += n_word
+
+
+def _min_for(key, min_count, min_apostrophe):
+    return min_apostrophe if min_apostrophe is not None and "'" in key else min_count
+
+
+def count_patterns(answers, family, min_affix, ngram_sizes=(), min_count=0, min_apostrophe=None,
+                   dominant_share=1.0):
+    """{(called, kind, n, key): [appearances, Counter(actual), Counter(next letter)]}, interior
+    runs included, less their occurrences inside a predictable word, start or ending (module doc)."""
     words = Counter(w for a in answers for w in answer_words(a) or [] if any(ch.isalpha() for ch in w))
+    sets = subsets(family)
     out = defaultdict(lambda: [0, Counter(), Counter()])
-    for called in subsets(family):
-        for word, n_word in words.items():
-            pattern = board_pattern(word, called)
-            for kind, n, key, actual, _ in segments(pattern, word, min_affix):
-                if '_' not in key:
-                    continue
-                cell = out[called, kind, n, key]
-                cell[0] += n_word
-                cell[1][actual] += n_word
-                hidden = {w for p, w in zip(key.strip(DASH), actual) if p == '_'}
-                for letter in hidden:
-                    cell[2][letter] += n_word
+    inner = defaultdict(int)          # (called, kind, n, key, actual, inside, hidden) -> appearances
+    for word, n_word in words.items():
+        letters = set(word)
+        segs_by = {}                  # the board only depends on the called letters IN the word
+        for called in sets:
+            seen = called & letters
+            segs = segs_by.get(seen)
+            if segs is None:
+                segs = segs_by[seen] = [
+                    (kind, n, key, actual, inside, _hidden(key, actual))
+                    for kind, n, key, actual, _, inside in segments_with_containers(
+                        board_pattern(word, called), word, min_affix, ngram_sizes)
+                    if '_' in key]
+            for kind, n, key, actual, inside, hidden in segs:
+                if kind == 'interior':
+                    inner[called, kind, n, key, actual, inside, hidden] += n_word
+                else:
+                    _add(out[called, kind, n, key], actual, hidden, n_word)
+    predictable = set()
+    for (called, kind, n, key), (total, actual, _) in out.items():
+        if total >= _min_for(key, min_count, min_apostrophe) and max(actual.values()) > dominant_share * total:
+            predictable.add((called, (kind, n), key))
+    for (called, kind, n, key, actual, inside, hidden), n_word in inner.items():
+        if inside and any((called, kn, k) in predictable for kn, k in inside):
+            continue
+        _add(out[called, kind, n, key], actual, hidden, n_word)
     return out
 
 
@@ -112,7 +150,7 @@ def _describe(called_sets, shown, family):
 
 def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_next=3,
                  same_pts=5, dominant_share=0.75, all_blank=False, min_apostrophe=None,
-                 predictable_only=True):
+                 predictable_only=True, ngram_sizes=()):
     """{table name: DataFrame}, one row per merged group of called sets per pattern; and how
     many rows were hidden as ALL-BLANK (no called letter in the pattern) unless `all_blank`.
     A pattern with an apostrophe needs `min_apostrophe` appearances instead of `min_count`
@@ -121,10 +159,11 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
     next letter over `dominant_share` -- and how many others were dropped is counted too."""
     family = list(family)
     dominant_pct = 100 * dominant_share
-    counts = count_patterns(answers, family, min_affix)
+    counts = count_patterns(answers, family, min_affix, ngram_sizes, min_count, min_apostrophe,
+                            dominant_share)
     by_pattern = defaultdict(list)
     for (called, kind, n, key), (total, actual, nxt) in counts.items():
-        if total < (min_apostrophe if min_apostrophe is not None and "'" in key else min_count):
+        if total < _min_for(key, min_count, min_apostrophe):
             continue
         word = _top(actual, total)
         if not called and word[1] <= dominant_pct:
@@ -132,7 +171,7 @@ def build_tables(answers, family, min_affix=6, min_count=300, max_words=5, n_nex
         by_pattern[kind, n, key].append((called, total, actual, nxt, word, _top(nxt, total)))
 
     tables, hidden, unpredictable = {}, Counter(), Counter()
-    for kind, n in KINDS:
+    for kind, n in KINDS + [('interior', n) for n in ngram_sizes]:
         rows = []
         for (k2, n2, key), cells in by_pattern.items():
             if (k2, n2) != (kind, n):
