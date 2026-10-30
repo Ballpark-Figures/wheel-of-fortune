@@ -136,7 +136,7 @@ LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
-    "WILD CARD": [("card", "WILD"), ("n", "00")],
+    "WILD CARD": [("card", "WILD"), ("n", "00", {"squash": True})],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
     "FULL MDW": [("h", "ONE", {"size": 0.35}), ("h", "MILLION", {"gap": FULL_MDW_GAP}),
@@ -519,7 +519,10 @@ class Wheel(VGroup):
         """
         items = LABELS.get(name)
         if items is None:
-            items = [("$",), ("n", name[1:].replace(",", ""))] if name.startswith("$") \
+            # a value's digits are sized together, all one size (shortened if they
+            # would run into the hub), so a long value's last digit is not smaller
+            items = [("$",), ("n", name[1:].replace(",", ""), {"squash": True})] \
+                if name.startswith("$") \
                 else [("v", name)]
 
         def allowed(r):
