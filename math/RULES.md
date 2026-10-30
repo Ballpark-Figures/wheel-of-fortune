@@ -2212,6 +2212,11 @@ expected-cash figures below are recomputed for it.)
   MDW third is a third as likely as an ordinary space, and a letter on it pays **$0**: it awards
   the token, not cash (`WEDGE_CASH["MDW"]`; 45 of 46 Round 1 MDW landings in S42-S44 are priced
   $0 and close).
+- **Once the Million Dollar Wedge is taken, the WHOLE space becomes a plain pink $500**
+  (`UNDER_MDW` in `animations/assets/wheel.py`): the wedge piece carries its two BANKRUPT thirds
+  away with it, so the wheel then has 2 BANKRUPT spaces, not 2 2/3 (the user's correction,
+  2026-10-30). The chance a spin loses the turn drops from 11/72 to **9/72**, and the expected
+  cash per consonant on a paying spin becomes ($14,850 + $500) x 3 / 63 = **$730.95**.
 - **Expected cash per consonant on a spin that is not BANKRUPT or LOSE A TURN, with no prize
   wedge on the wheel and the MDW counted as $0** (the user's question, 2026-10-21): the 20
   cash spaces (the Wild Card's $500 included) sum to $14,850, over a weight of 20 + 1/3 (the
