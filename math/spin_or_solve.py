@@ -14,7 +14,9 @@ after that round (`mystery_decision.after_round_fit`):
         money, house minimum) -- the assumption that the next player knows the answer too;
       - any other third: the solver calls the hidden consonant with the most copies (`k`) and
         banks max(round money + value x k (+ the prize), house minimum). The Million Dollar
-        Wedge's third pays $0; the Wild Card's space pays its $500.
+        Wedge's third pays $0; the Wild Card's space pays its $500. With `mdw_taken`, the
+        Million Dollar Wedge has been taken earlier in the round: its whole space, BANKRUPT
+        thirds included, is then a plain $500 (math/RULES.md).
       - ROUND 2's two MYSTERY WEDGES (`build_wheel_layouts.S44_WEDGES`): the solver takes the
         better, for winning the game, of $1,000 a letter and a 50/50 flip ($10,000 flat, or a
         Bankrupt that hands the next player the solve). If someone flipped earlier in the round,
@@ -43,9 +45,10 @@ FLIP_VALUE = 10000        # flat, a won flip
 VOWELS = set('AEIOU')
 
 
-def wheel_thirds(round_number=1, prize=0):
+def wheel_thirds(round_number=1, prize=0, mdw_taken=False):
     """[(thirds, value per letter, prize, kind)] for the S44 wheel of the round; kind is
-    'lose' (Bankrupt or Lose a Turn), 'mystery' or 'cash'."""
+    'lose' (Bankrupt or Lose a Turn), 'mystery' or 'cash'. `mdw_taken`: the Million Dollar
+    Wedge is gone, and its space is a plain $500."""
     layout = list(S44_ROUND1)
     layout[0] = S44_TOP_DOLLAR[round_number]
     for (rnd, pos), wedge in S44_WEDGES.items():
@@ -57,6 +60,8 @@ def wheel_thirds(round_number=1, prize=0):
     for i, s in enumerate(layout):
         if s in ('BANKRUPT', 'LOSE A TURN'):
             out.append((3, 0, 0, 'lose'))
+        elif s == 'MDW/BANKRUPT' and mdw_taken:
+            out.append((3, 500, 0, 'cash'))
         elif s == 'MDW/BANKRUPT':
             out += [(2, 0, 0, 'lose'), (1, 0, 0, 'cash')]
         elif s == 'MYSTERY':
@@ -125,7 +130,7 @@ def cases(calls, games, round_number=1):
     return rows, why
 
 
-def score(case, fit, round_number=1, prize=0):
+def score(case, fit, round_number=1, prize=0, mdw_taken=False):
     """(P(win the game) solving now, P(win) spinning once then solving)."""
     me, nxt, before, held, k = case['me'], case['next'], case['before'], case['held'], case['k']
     mine, theirs = held.get(me, 0), held.get(nxt, 0)
@@ -139,7 +144,7 @@ def score(case, fit, round_number=1, prize=0):
     end[nxt] += max(theirs, HOUSE_MINIMUM)
     p_lose = p_win_game(fit, end, me)
     spin = 0.0
-    for thirds, value, extra, kind in wheel_thirds(round_number, prize):
+    for thirds, value, extra, kind in wheel_thirds(round_number, prize, mdw_taken):
         if kind == 'lose':
             p = p_lose
         elif kind == 'mystery':
@@ -152,12 +157,12 @@ def score(case, fit, round_number=1, prize=0):
     return bank(mine), spin
 
 
-def decide(rows, fit, round_number=1, prize=0):
+def decide(rows, fit, round_number=1, prize=0, mdw_taken=False):
     out = []
     for c in rows:
         if c['k'] == 0:
             continue
-        p_now, p_spin = score(c, fit, round_number, prize)
+        p_now, p_spin = score(c, fit, round_number, prize, mdw_taken)
         mine, theirs = c['held'].get(c['me'], 0), c['held'].get(c['next'], 0)
         out.append({'episode_id': c['episode_id'], 'k': c['k'], 'held': mine, 'next held': theirs,
                     'held + next held': mine + theirs,
