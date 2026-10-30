@@ -194,6 +194,20 @@ def show_joint(cv, unit, cmap, min_n=50):
     print(f"With it: b_vc = {ivc:.5f} (p = {inter.pvalues['vc']:.2g}); likelihood-ratio test of the interaction: "
           f"chi2 = {2 * (inter.llf - main.llf):.1f} on 1 df.")
 
+    # Without the split: the share filled in, t = v + c, alone. It is the model above with b_v = b_c,
+    # so the likelihood-ratio test of the split is a test of the two slopes being equal.
+    total = sm.Logit(y, sm.add_constant((X['v'] + X['c']).rename('t'))).fit(disp=False)
+    ta, tb = total.params['const'], total.params['t']
+    t50 = -ta / tb
+    grad = np.array([-1 / tb, ta / tb ** 2])            # d(t50)/d(a, b)
+    t50_se = float(np.sqrt(grad @ total.cov_params().to_numpy() @ grad))
+    split_chi2 = 2 * (main.llf - total.llf)
+    from scipy.stats import chi2
+    print(f"Without the split (t = share filled in, v + c): a = {ta:.4f}, b = {tb:.4f} per point "
+          f"(p = {total.pvalues['t']:.2g}); 50% at {t50:.1f}% filled in (95% interval "
+          f"{t50 - 1.96 * t50_se:.1f} to {t50 + 1.96 * t50_se:.1f}). Likelihood-ratio test of the split "
+          f"(b_v = b_c): chi2 = {split_chi2:.1f} on 1 df, p = {chi2.sf(split_chi2, 1):.2g}.")
+
     rows = []
     for k in sorted(cv['cband'].unique()):
         c_mid = 5 * k + 2.5
