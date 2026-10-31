@@ -94,8 +94,8 @@ def board(spaces, called):
 def ride(words, called, can_solve, best_letter, p_miss=None):
     """Walk an Express ride from the board where the letters `called` have been called.
 
-    Returns (solves, crashes): `solves` is a list of (chance, ride money) for each step at which
-    the shared solve moment arrives; `crashes` a list of (chance, money spent on the ride,
+    Returns (solves, crashes): `solves` is a list of (chance, ride money, % of the puzzle showing)
+    for each step at which the shared solve moment arrives; `crashes` a list of (chance, money spent on the ride,
     called letters at the crash). Ride money is the consonants called on the ride at $1,000 per
     appearance plus every consonant still hidden at the solve moment, less $250 per vowel
     bought. With `p_miss` None the misses are greedy's (the letter is not in the puzzle);
@@ -111,12 +111,13 @@ def ride(words, called, can_solve, best_letter, p_miss=None):
     while True:
         now = max(able, can_solve(*board(spaces, called)))
         if now > able:
-            solves.append((reach * (now - able), money + RIDE_VALUE * hidden_cons(called)))
+            solves.append((reach * (now - able), money + RIDE_VALUE * hidden_cons(called),
+                           100 * sum(ch in called for ch in spaces) / len(spaces)))
             able = now
         left = present - called
         if not left or reach * (1 - able) <= 1e-12:
             if reach * (1 - able) > 1e-12:      # nothing left to call: the board is full, solve
-                solves.append((reach * (1 - able), money))
+                solves.append((reach * (1 - able), money, 100.0))
             break
         if p_miss is None:
             l, _, _ = best_letter(words, called, LETTERS)
@@ -194,7 +195,7 @@ def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answ
 
         def solve_value(solves):
             total = 0.0
-            for chance, ride_money in solves:
+            for chance, ride_money, _ in solves:
                 end = dict(before)
                 end[me] += max(held.get(me, 0) + ride_money, 0) + prize
                 total += chance * md.p_win_game(fit, end, me)
@@ -211,7 +212,9 @@ def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answ
         for name, pm in (('greedy', None), ('fitted', p_miss)):
             solves, crashes = ride(words, called, can_solve, best_letter, pm)
             cv = crash_value(crashes)
-            out[f'{name}: P(solve on the ride)'] = sum(ch for ch, _ in solves)
+            out[f'{name}: P(solve on the ride)'] = sum(ch for ch, _, _ in solves)
+            out[f'{name}: filled % at the solve'] = (sum(ch * f for ch, _, f in solves) / out[f'{name}: P(solve on the ride)']
+                                                     if out[f'{name}: P(solve on the ride)'] else None)
             out[f'{name}: P(win) board'] = None if cv is None else solve_value(solves) + cv
         if p_decline is None or out['greedy: P(win) board'] is None or out['fitted: P(win) board'] is None:
             skipped['a band and seat with no measurement'] += 1
@@ -222,3 +225,36 @@ def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answ
         out['won the game'] = None if share is None else share.get(me)
         rows.append(out)
     return pd.DataFrame(rows), skipped
+
+
+def ride_calls(picks, answer_words):
+    """One row per letter called on an actual Express ride (the holder's calls after a pickup
+    they boarded, until play passes): the board before it (v, c, L), whether it was a vowel,
+    and whether it missed (a `miss` or a `repeat`; the crash's Bankrupt is recorded as a
+    separate call). Also one row per ride that ended in a solve on it: the % of the puzzle
+    showing at the solve."""
+    calls, solves = [], []
+    for g, i, seats, r, j, e in picks:
+        if e['choice'] != 'boarded':
+            continue
+        words = [w for w in answer_words(g['rounds'][i]['answer']) or [] if any(ch in LETTERS for ch in w)]
+        spaces = [ch for w in words for ch in w if ch in LETTERS]
+        if not spaces:
+            continue
+        me = r.at[j, 'player']
+        called = {str(l).upper() for l in r.iloc[:j + 1]['letter'].dropna()}
+        for k in range(j + 1, len(r)):
+            c = r.loc[k]
+            if c['player'] != me:
+                break
+            if c['outcome'] == 'solve':
+                solves.append({'episode_id': g['episode_id'], 'filled %': 100 * sum(ch in called for ch in spaces) / len(spaces)})
+                break
+            if pd.isna(c['letter']) or c['outcome'] not in ('hit', 'buy_vowel_hit', 'miss', 'repeat'):
+                continue
+            l = str(c['letter']).upper()
+            v, cc = board(spaces, called)
+            calls.append({'episode_id': g['episode_id'], 'v': v, 'c': cc, 'L': len(spaces), 'vowel': l in VOWELS,
+                          'missed': c['outcome'] in ('miss', 'repeat'), 'filled %': v + cc})
+            called.add(l)
+    return pd.DataFrame(calls), pd.DataFrame(solves)
