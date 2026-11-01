@@ -11,13 +11,17 @@ next. Then (math/RULES.md, "EXPRESS"):
     puzzle is solved; a wrong letter is a BANKRUPT (round money to $0; the vowel that causes it
     is not charged) and control passes to the next player.
 
-The ride is walked letter by letter on the real puzzle (`ride`), two ways that differ ONLY in
+The ride is walked letter by letter on the real puzzle (`ride`), in ways that differ ONLY in
 how a call misses:
   - GREEDY: the likeliest letter of all (`best_letter`, the strategy table's choice) on the
     board as it stands; it misses when that letter is not in the puzzle.
   - FITTED: each call misses with the chance `p_miss(v, c, L, vowel)` from a logistic fitted on
     regular play's letter calls; when it hits, the letter is the likeliest one among those
     actually in the puzzle, so the board grows exactly as greedy's would.
+  - RIDE (2026-10-31): the same, with the miss chance fitted on actual Express rides
+    (`ride_calls`). Those rides include riders who already know the answer and are filling in
+    consonants, so this rate applies to EVERY call, the consonants after the solve moment
+    included (`every_call`).
 The SOLVE MOMENT is shared by all three players: one threshold u, uniform on [0, 1], read off the
 attempt model (`can_solve(v, c)`), as in the strategy table. Once the board reaches it, the
 rider buys no more vowels, calls every remaining consonant at $1,000 per appearance, and solves;
@@ -91,28 +95,50 @@ def board(spaces, called):
             100 * sum(ch in called for ch in spaces if ch not in VOWELS) / n)
 
 
-def ride(words, called, can_solve, best_letter, p_miss=None):
+def ride(words, called, can_solve, best_letter, p_miss=None, every_call=False):
     """Walk an Express ride from the board where the letters `called` have been called.
 
-    Returns (solves, crashes): `solves` is a list of (chance, ride money, % of the puzzle showing)
-    for each step at which the shared solve moment arrives; `crashes` a list of (chance, money spent on the ride,
-    called letters at the crash). Ride money is the consonants called on the ride at $1,000 per
-    appearance plus every consonant still hidden at the solve moment, less $250 per vowel
-    bought. With `p_miss` None the misses are greedy's (the letter is not in the puzzle);
-    otherwise each call misses with p_miss(v, c, L, is_vowel) and hits with the likeliest
-    letter that is in the puzzle."""
+    Returns (solves, crashes): `solves` is a list of (chance, ride money, % of the puzzle showing
+    at the solve moment), `crashes` a list of (chance, money spent on the ride, called letters at
+    the crash). Ride money is the consonants called on the ride at $1,000 per appearance, less
+    $250 per vowel bought; every consonant still hidden at the solve moment is called after it.
+    With `p_miss` None the misses are greedy's (the letter is not in the puzzle); otherwise each
+    call misses with p_miss(v, c, L, is_vowel) and hits with the likeliest letter that is in the
+    puzzle. With `every_call` (a miss rate fitted on actual rides, which already folds in the
+    riders who know the answer), the consonants called AFTER the solve moment carry that rate
+    too, so a rider can still crash on them; otherwise they are safe."""
     spaces = [ch for w in words for ch in w if ch in LETTERS]
     present = set(spaces)
     count = collections.Counter(spaces)
     called = frozenset(called)
-    hidden_cons = lambda cl: sum(n for l, n in count.items() if l not in VOWELS and l not in cl)
-    reach, able, money = 1.0, 0.0, 0
+    filled = lambda cl: 100 * sum(ch in cl for ch in spaces) / len(spaces)
     solves, crashes = [], []
+
+    def knows(chance, cl, money):
+        """The rider knows the answer: call every remaining consonant, then solve."""
+        at = filled(cl)
+        if not every_call:
+            solves.append((chance, money + RIDE_VALUE * sum(n for l, n in count.items()
+                                                             if l not in VOWELS and l not in cl), at))
+            return
+        while chance > 1e-12:
+            left = {l for l in present - cl if l not in VOWELS}
+            if not left:
+                break
+            l, _, _ = best_letter(words, cl, left)
+            q = p_miss(*board(spaces, cl), len(spaces), False)
+            crashes.append((chance * q, money, cl))
+            chance *= 1 - q
+            money += RIDE_VALUE * count[l]
+            cl = cl | {l}
+        if chance > 1e-12:
+            solves.append((chance, money, at))
+
+    reach, able, money = 1.0, 0.0, 0
     while True:
         now = max(able, can_solve(*board(spaces, called)))
         if now > able:
-            solves.append((reach * (now - able), money + RIDE_VALUE * hidden_cons(called),
-                           100 * sum(ch in called for ch in spaces) / len(spaces)))
+            knows(reach * (now - able), called, money)
             able = now
         left = present - called
         if not left or reach * (1 - able) <= 1e-12:
@@ -126,8 +152,7 @@ def ride(words, called, can_solve, best_letter, p_miss=None):
                 break
         else:
             l, _, _ = best_letter(words, called, left)
-            v, c = board(spaces, called)
-            q = p_miss(v, c, len(spaces), l in VOWELS)
+            q = p_miss(*board(spaces, called), len(spaces), l in VOWELS)
             crashes.append((reach * (1 - able) * q, money, called))
             reach *= 1 - q
         money += -VOWEL_COST if l in VOWELS else RIDE_VALUE * count[l]
@@ -151,9 +176,10 @@ def pickups(rounds, games_by_id):
     return out
 
 
-def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answer_words):
+def decide(picks, cells, fit, width, can_solve, best_letter, models, prize, answer_words):
     """For each pickup: the chance the holder wins the game if they decline, and if they board
-    under each ride model (greedy, fitted), with the ride's chance of solving; what they did;
+    under each ride model in `models` ({name: (p_miss or None for greedy, every_call)}), with
+    the ride's chance of solving; what they did;
     the round money they held; and the wedges or tokens a crash would take (recorded only)."""
     rows, skipped = [], collections.Counter()
     for g, i, seats, r, j, e in picks:
@@ -209,17 +235,17 @@ def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answ
                'won the round': e['won_round'], 'P(win) decline': p_decline,
                'held_tokens': '; '.join(sorted({str(x['wedge']) for x in r.iloc[:j + 1].to_dict('records')
                                                   if x['player'] == me and x['wedge'] and _TOKENS.search(str(x['wedge']))}))}
-        for name, pm in (('greedy', None), ('fitted', p_miss)):
-            solves, crashes = ride(words, called, can_solve, best_letter, pm)
+        for name, (pm, every) in models.items():
+            solves, crashes = ride(words, called, can_solve, best_letter, pm, every)
             cv = crash_value(crashes)
             out[f'{name}: P(solve on the ride)'] = sum(ch for ch, _, _ in solves)
             out[f'{name}: filled % at the solve'] = (sum(ch * f for ch, _, f in solves) / out[f'{name}: P(solve on the ride)']
                                                      if out[f'{name}: P(solve on the ride)'] else None)
             out[f'{name}: P(win) board'] = None if cv is None else solve_value(solves) + cv
-        if p_decline is None or out['greedy: P(win) board'] is None or out['fitted: P(win) board'] is None:
+        if p_decline is None or any(out[f'{name}: P(win) board'] is None for name in models):
             skipped['a band and seat with no measurement'] += 1
             continue
-        for name in ('greedy', 'fitted'):
+        for name in models:
             out[f'{name}: board is better'] = out[f'{name}: P(win) board'] > p_decline
         share = winners(g)
         out['won the game'] = None if share is None else share.get(me)
