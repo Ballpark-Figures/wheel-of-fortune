@@ -139,3 +139,16 @@ def fit(y, X, floor):
         return start
     return FlooredLogit(y, X, floor).fit(start_params=start.params.to_numpy(), method='bfgs',
                                          maxiter=1000, disp=False)
+
+
+def attempt_solver(df, att, solve_early=True):
+    """The attempt model and the solve chance it gives (moved here from the regular-play
+    notebook's strategy cell, 2026-10-31, unchanged): a logistic of an attempt's success on v and
+    c, over `att` (`load.attempts` on the calls `df`); `can_solve(v, c)` is its chance of success
+    on a board, read as the CDF of the board at which a player becomes able to solve. With
+    `solve_early` False, can_solve is always 0. Returns (the fitted model, can_solve)."""
+    X = board_shares(df, att.index).assign(const=1.0)[['const', 'v', 'c']]
+    model = sm.Logit(att['success'].astype(int), X).fit(disp=False)
+    a, bv, bc = model.params
+    can_solve = (lambda v, c: expit(a + bv * v + bc * c)) if solve_early else (lambda v, c: 0.0)
+    return model, can_solve

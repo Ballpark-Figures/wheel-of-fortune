@@ -230,6 +230,7 @@ def decide(picks, cells, fit, width, can_solve, best_letter, models, prize, answ
         p_decline = md.score(fit, cells, before, held, me, seats, band, me)
         out = {'episode_id': g['episode_id'], 'air_date': g['air_date'], 'player': me, 'band': band,
                'letters': copies, 'round money': held.get(me, 0) - RIDE_VALUE * copies,
+               'margin before the round': before[me] - max(v for q, v in before.items() if q != me),
                'filled %': 100 * sum(ch in called for ch in spaces) / len(spaces),
                'choice': e['choice'], 'boarded': e['choice'] == 'boarded', 'ride': e['ride'],
                'won the round': e['won_round'], 'P(win) decline': p_decline,
