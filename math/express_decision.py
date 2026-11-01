@@ -227,14 +227,16 @@ def decide(picks, cells, fit, width, can_solve, best_letter, p_miss, prize, answ
     return pd.DataFrame(rows), skipped
 
 
-def ride_calls(picks, answer_words):
+def ride_calls(picks, answer_words, can_solve=None):
     """One row per letter called on an actual Express ride (the holder's calls after a pickup
     they boarded, until play passes): the board before it (v, c, L), whether it was a vowel,
     and whether it missed (a `miss` or a `repeat`; the crash's Bankrupt is recorded as a
-    separate call). Also one row per ride that ended in a solve on it: the % of the puzzle
-    showing at the solve."""
+    separate call). With `can_solve`, also `knows`: the chance the rider already knows the
+    answer at that call, the highest attempt-model chance on any board of the round so far (the
+    solve moment's threshold, as in `ride`). Also one row per ride that ended in a solve on it:
+    the % of the puzzle showing at the solve."""
     calls, solves = [], []
-    for g, i, seats, r, j, e in picks:
+    for n_ride, (g, i, seats, r, j, e) in enumerate(picks):
         if e['choice'] != 'boarded':
             continue
         words = [w for w in answer_words(g['rounds'][i]['answer']) or [] if any(ch in LETTERS for ch in w)]
@@ -242,7 +244,11 @@ def ride_calls(picks, answer_words):
         if not spaces:
             continue
         me = r.at[j, 'player']
-        called = {str(l).upper() for l in r.iloc[:j + 1]['letter'].dropna()}
+        called, knows = set(), 0.0
+        for l in r.iloc[:j + 1]['letter'].dropna():
+            called.add(str(l).upper())
+            if can_solve is not None:
+                knows = max(knows, can_solve(*board(spaces, called)))
         for k in range(j + 1, len(r)):
             c = r.loc[k]
             if c['player'] != me:
@@ -254,7 +260,10 @@ def ride_calls(picks, answer_words):
                 continue
             l = str(c['letter']).upper()
             v, cc = board(spaces, called)
-            calls.append({'episode_id': g['episode_id'], 'v': v, 'c': cc, 'L': len(spaces), 'vowel': l in VOWELS,
-                          'missed': c['outcome'] in ('miss', 'repeat'), 'filled %': v + cc})
+            calls.append({'ride': n_ride, 'episode_id': g['episode_id'], 'v': v, 'c': cc, 'L': len(spaces),
+                          'vowel': l in VOWELS, 'missed': c['outcome'] in ('miss', 'repeat'), 'filled %': v + cc,
+                          'knows': knows, 'solved on the ride': e['ride'] == 'solved'})
             called.add(l)
+            if can_solve is not None:
+                knows = max(knows, can_solve(*board(spaces, called)))
     return pd.DataFrame(calls), pd.DataFrame(solves)
