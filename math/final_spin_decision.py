@@ -279,6 +279,19 @@ def decisions(rounds, walk, answer_words, can_solve, width):
                 gain = spaces.count(l) if hit and l not in VOWELS else 0
                 opt[name] = {'letter': l, 'hit': hit, 'a1': a1, 'gain': gain,
                              'cell key': (length_group(len(spaces)), band_of(_filled(spaces, after), width))}
+                # as the player sees it: every number of spaces the letter could fill, with its
+                # chance from the words sharing each blank pattern -> (chance, a1, gain, cell key)
+                v0, c0 = board(called)
+                filled0 = sum(ch in called for ch in spaces)
+                seen = []
+                for n, pn in enumerate(walk.spaces_dist(words, called, l)):
+                    if pn <= 0:
+                        continue
+                    step = 100 * n / len(spaces)
+                    a1n = float(can_solve(v0 + step, c0)) if l in VOWELS else float(can_solve(v0, c0 + step))
+                    seen.append((pn, max(a1n, a0), 0 if l in VOWELS else n,
+                                 (length_group(len(spaces)), band_of(100 * min(filled0 + n, len(spaces)) / len(spaces), width))))
+                opt[name]['seen'] = seen
             others = [seats[p], seats[seats[p]]]
             rows.append({'episode_id': g['episode_id'], 'season': g['season'], 'player': p,
                          'turn': t + 1, 'filled %': _filled(spaces, called), 'length': len(spaces),
@@ -314,14 +327,13 @@ def _win(totals):
     return 1 / len(leaders) if 0 in leaders else 0.0
 
 
-def _p_win(row, name, value, cells):
+def _after_call(row, value, cells, a1, gain, key):
+    """P(win the game) for a decider not able at the turn start, once their letter gives the board
+    `key` (length group, band), solve chance a1 and `gain` consonant appearances."""
     e, a = row['enter'], row['apps']
-    o = row['options'][name]
-    cell, _ = _cell(cells, *o['cell key'])
-    # able at the turn start: the biggest remaining consonant, then solve
-    w_able = _win((e[0] + (a[0] + row['able app']) * value, e[1], e[2]))
-    mine = a[0] + o['gain']
-    s_now = (o['a1'] - row['a0']) / (1 - row['a0']) if row['a0'] < 1 else 0.0
+    cell, _ = _cell(cells, *key)
+    mine = a[0] + gain
+    s_now = (a1 - row['a0']) / (1 - row['a0']) if row['a0'] < 1 else 0.0
     w_now = _win((e[0] + mine * value, e[1], e[2]))
     # play passes: seat 0 is the next player, 1 the one after, 2 the decider
     banks = (a[1], a[2], mine)
@@ -332,16 +344,32 @@ def _p_win(row, name, value, cells):
         w_pass += p * _win(tuple(t))
         p_any += p
     w_pass += max(0.0, 1 - p_any) * _win(e)
-    return row['a0'] * w_able + (1 - row['a0']) * (s_now * w_now + (1 - s_now) * w_pass)
+    return s_now * w_now + (1 - s_now) * w_pass
+
+
+def _p_win(row, name, value, cells, seen=False):
+    """P(win the game) calling option `name`: on the real answer, or (`seen`) averaged over every
+    number of spaces the letter could fill, as the player sees the board."""
+    e, a = row['enter'], row['apps']
+    o = row['options'][name]
+    # able at the turn start: the biggest remaining consonant, then solve
+    w_able = _win((e[0] + (a[0] + row['able app']) * value, e[1], e[2]))
+    if seen:
+        rest = sum(p * _after_call(row, value, cells, a1, gain, key) for p, a1, gain, key in o['seen'])
+    else:
+        rest = _after_call(row, value, cells, o['a1'], o['gain'], o['cell key'])
+    return row['a0'] * w_able + (1 - row['a0']) * rest
 
 
 def score(dec, cells, value):
-    """dec with, at one value per consonant, P(win the game) for each option; and how many option
-    boards had no measured cell for their length group (pooled over lengths instead)."""
+    """dec with, at one value per consonant, P(win the game) for each option, on the real answer
+    (`P(win) ...`) and as the player sees the board (`seen P(win) ...`); and how many option
+    boards on the real answer had no measured cell for their length group (pooled instead)."""
     out = dec[['episode_id', 'season', 'player', 'turn', 'filled %', 'length', 'margin', 'vowel', 'consonant',
                'E vowel', 'E consonant', 'ratio', 'real call', 'a0']].copy()
-    out['P(win) vowel'] = [_p_win(r, 'vowel', value, cells) for _, r in dec.iterrows()]
-    out['P(win) consonant'] = [_p_win(r, 'consonant', value, cells) for _, r in dec.iterrows()]
+    for name in ('vowel', 'consonant'):
+        out[f'P(win) {name}'] = [_p_win(r, name, value, cells) for _, r in dec.iterrows()]
+        out[f'seen P(win) {name}'] = [_p_win(r, name, value, cells, seen=True) for _, r in dec.iterrows()]
     pooled = sum(_cell(cells, *r['options'][n]['cell key'])[1] for _, r in dec.iterrows() for n in ('vowel', 'consonant'))
     return out, pooled
 

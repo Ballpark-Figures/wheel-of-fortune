@@ -14,6 +14,7 @@ holding a letter is 1 - the product over its words of (1 - that rate).
 `word_counts` / `expected_spaces` (added 2026-11-02 for the final-spin model): the same patterns,
 but a letter's EXPECTED NUMBER OF SPACES -- its average count over the words with the pattern,
 each word counted as often as it occurs -- summed over a puzzle's words. Nothing above changed.
+`spaces_dist` gives the whole distribution of the spaces a letter fills, not just its mean.
 """
 import string
 from collections import Counter
@@ -63,6 +64,7 @@ class LetterWalk:
         self._shapes = shapes
         self._rates = {}    # (called letters, pattern): (each letter's share of the words with that pattern, how many)
         self._counts = {}   # (called letters, pattern): each letter's average count in the words with that pattern
+        self._dists = {}    # (called letters, pattern): each letter's distribution of counts in those words
 
     def _matching(self, w, called):
         """The words of w's shape with w's pattern under `called`: (mask, occurrences, has, cnt)."""
@@ -95,6 +97,27 @@ class LetterWalk:
                 self._counts.clear()
             self._counts[key] = (k[match] @ cnt[match]) / int(k[match].sum())
         return self._counts[key]
+
+    def word_count_dist(self, w, called):
+        """P(a letter appears j times) in the words with w's pattern under `called`: a 26 x (most
+        + 1) array, row a letter, column j."""
+        key = (called, pattern_for(w, called))
+        if key not in self._dists:
+            match, k, _, cnt = self._matching(w, called)
+            c, wt = cnt[match], k[match]
+            out = np.array([(wt[:, None] * (c == j)).sum(axis=0) for j in range(c.max() + 1)]).T / wt.sum()
+            if len(self._dists) >= RATES_KEPT:
+                self._dists.clear()
+            self._dists[key] = out
+        return self._dists[key]
+
+    def spaces_dist(self, words, called, letter):
+        """P(the letter fills j spaces in the puzzle), j = 0, 1, ...: each word's distribution for
+        its pattern, the words taken as independent (as `best_letter` takes them)."""
+        out = np.array([1.0])
+        for w in words:
+            out = np.convolve(out, self.word_count_dist(w, called)[_CODE[letter]])
+        return out
 
     def expected_spaces(self, words, called):
         """Each letter's expected number of spaces in the puzzle `words`, A to Z: its average count
