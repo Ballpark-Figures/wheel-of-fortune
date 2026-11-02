@@ -48,8 +48,16 @@ CONSONANT_BONUS = 1000
 # The S44 Round 4 wheel: the base wheel with the $5,000 top dollar. The spin is re-spun until it
 # lands on a dollar value (the user, 2026-11-02), so each cash space is equally likely.
 S44_SPINS = [S44_TOP_DOLLAR[4]] + [s for s in S44_ROUND1[1:] if isinstance(s, int)]
-S44_VALUES = sorted(set(v + CONSONANT_BONUS for v in S44_SPINS))
-S44_WEIGHTS = {v: sum(s + CONSONANT_BONUS == v for s in S44_SPINS) / len(S44_SPINS) for v in S44_VALUES}
+
+
+def s44_values(bonus=CONSONANT_BONUS):
+    """The values per consonant on the S44 Round 4 wheel with `bonus` added to the spin, and
+    each value's share of the cash spaces."""
+    values = sorted(set(v + bonus for v in S44_SPINS))
+    return values, {v: sum(s + bonus == v for s in S44_SPINS) / len(S44_SPINS) for v in values}
+
+
+S44_VALUES, S44_WEIGHTS = s44_values()
 # Puzzle lengths (total letters) for the measured cells: [lo, hi)
 LENGTH_GROUPS = [(0, 15), (15, 20), (20, 25), (25, 1000)]
 
