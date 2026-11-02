@@ -29,7 +29,9 @@ on final-spin turns (`can_solve(v, c)`), as in the strategy table and the Expres
     from that turn start to the solve. When play passes, the next player is seat 0 and the
     decider seat 2; the solver banks the appearances they called before plus that average.
 The decider wins the game when their total ends highest (a tie is a share of a win, as
-`margins.winners`), so P(win the game) needs no logistic here.
+`margins.winners`), so P(win the game) needs no logistic here. Where both options give the same
+P(win) (the game is settled either way), `better` decides by the decider's expected money from
+the round: their chance of solving times what they would bank.
 """
 import collections
 
@@ -328,8 +330,9 @@ def _win(totals):
 
 
 def _after_call(row, value, cells, a1, gain, key):
-    """P(win the game) for a decider not able at the turn start, once their letter gives the board
-    `key` (length group, band), solve chance a1 and `gain` consonant appearances."""
+    """(P(win the game), the decider's expected money from the round) for a decider not able at
+    the turn start, once their letter gives the board `key` (length group, band), solve chance a1
+    and `gain` consonant appearances."""
     e, a = row['enter'], row['apps']
     cell, _ = _cell(cells, *key)
     mine = a[0] + gain
@@ -344,34 +347,55 @@ def _after_call(row, value, cells, a1, gain, key):
         w_pass += p * _win(tuple(t))
         p_any += p
     w_pass += max(0.0, 1 - p_any) * _win(e)
-    return s_now * w_now + (1 - s_now) * w_pass
+    p_me, future_me = cell[2]
+    m_pass = p_me * (mine + future_me) * value
+    return (s_now * w_now + (1 - s_now) * w_pass,
+            s_now * mine * value + (1 - s_now) * m_pass)
 
 
 def _p_win(row, name, value, cells, seen=False):
-    """P(win the game) calling option `name`: on the real answer, or (`seen`) averaged over every
-    number of spaces the letter could fill, as the player sees the board."""
+    """(P(win the game), the decider's expected money from the round) calling option `name`: on
+    the real answer, or (`seen`) averaged over every number of spaces the letter could fill, as the
+    player sees the board."""
     e, a = row['enter'], row['apps']
     o = row['options'][name]
     # able at the turn start: the biggest remaining consonant, then solve
-    w_able = _win((e[0] + (a[0] + row['able app']) * value, e[1], e[2]))
+    able_bank = (a[0] + row['able app']) * value
+    w_able = _win((e[0] + able_bank, e[1], e[2]))
     if seen:
-        rest = sum(p * _after_call(row, value, cells, a1, gain, key) for p, a1, gain, key in o['seen'])
+        parts = [(p, _after_call(row, value, cells, a1, gain, key)) for p, a1, gain, key in o['seen']]
+        rest = (sum(p * r[0] for p, r in parts), sum(p * r[1] for p, r in parts))
     else:
         rest = _after_call(row, value, cells, o['a1'], o['gain'], o['cell key'])
-    return row['a0'] * w_able + (1 - row['a0']) * rest
+    return (row['a0'] * w_able + (1 - row['a0']) * rest[0],
+            row['a0'] * able_bank + (1 - row['a0']) * rest[1])
 
 
 def score(dec, cells, value):
-    """dec with, at one value per consonant, P(win the game) for each option, on the real answer
-    (`P(win) ...`) and as the player sees the board (`seen P(win) ...`); and how many option
-    boards on the real answer had no measured cell for their length group (pooled instead)."""
+    """dec with, at one value per consonant, P(win the game) and the decider's expected money from
+    the round (`EV`) for each option, on the real answer and as the player sees the board
+    (`seen ...`); and how many option boards on the real answer had no measured cell for their
+    length group (pooled instead)."""
     out = dec[['episode_id', 'season', 'player', 'turn', 'filled %', 'length', 'margin', 'vowel', 'consonant',
                'E vowel', 'E consonant', 'ratio', 'real call', 'a0']].copy()
     for name in ('vowel', 'consonant'):
-        out[f'P(win) {name}'] = [_p_win(r, name, value, cells) for _, r in dec.iterrows()]
-        out[f'seen P(win) {name}'] = [_p_win(r, name, value, cells, seen=True) for _, r in dec.iterrows()]
+        for pre, seen in (('', False), ('seen ', True)):
+            r = [_p_win(row, name, value, cells, seen) for _, row in dec.iterrows()]
+            out[f'{pre}P(win) {name}'] = [x[0] for x in r]
+            out[f'{pre}EV {name}'] = [x[1] for x in r]
     pooled = sum(_cell(cells, *r['options'][n]['cell key'])[1] for _, r in dec.iterrows() for n in ('vowel', 'consonant'))
     return out, pooled
+
+
+def better(s, seen=True, tol=1e-4):
+    """'vowel', 'consonant' or 'same' at each decision point: by P(win the game), and where the
+    two are within `tol` (the game is settled either way), by the decider's expected money from
+    the round."""
+    pre = 'seen ' if seen else ''
+    dw = s[f'{pre}P(win) vowel'] - s[f'{pre}P(win) consonant']
+    dm = s[f'{pre}EV vowel'] - s[f'{pre}EV consonant']
+    return pd.Series(np.where(dw > tol, 'vowel', np.where(dw < -tol, 'consonant',
+                     np.where(dm > 0.5, 'vowel', np.where(dm < -0.5, 'consonant', 'same')))), index=s.index)
 
 
 def by_k(scored, ks):
