@@ -10,6 +10,10 @@ place, every other letter blank), each word counted as often as it occurs. A puz
 holding a letter is 1 - the product over its words of (1 - that rate).
 
 `puzzle_answers(df)`: each puzzle's answer, upper-cased, once per puzzle, from the loader's calls.
+
+`word_counts` / `expected_spaces` (added 2026-11-02 for the final-spin model): the same patterns,
+but a letter's EXPECTED NUMBER OF SPACES -- its average count over the words with the pattern,
+each word counted as often as it occurs -- summed over a puzzle's words. Nothing above changed.
 """
 import string
 from collections import Counter
@@ -48,29 +52,55 @@ class LetterWalk:
             shapes.setdefault(pattern_for(x, frozenset()), []).append((x, k))
         for shape, xs in shapes.items():
             has = np.zeros((len(xs), 26), dtype=np.int64)
+            cnt = np.zeros((len(xs), 26), dtype=np.int64)
             for i, (x, _) in enumerate(xs):
                 has[i, [_CODE[l] for l in letter_set(x)]] = 1
+                for ch in x:
+                    if ch in _CODE:
+                        cnt[i, _CODE[ch]] += 1
             shapes[shape] = (np.array([[_CODE.get(ch, 26) for ch in x] for x, _ in xs], dtype=np.int8),
-                             np.array([k for _, k in xs], dtype=np.int64), has)
+                             np.array([k for _, k in xs], dtype=np.int64), has, cnt)
         self._shapes = shapes
         self._rates = {}    # (called letters, pattern): (each letter's share of the words with that pattern, how many)
+        self._counts = {}   # (called letters, pattern): each letter's average count in the words with that pattern
+
+    def _matching(self, w, called):
+        """The words of w's shape with w's pattern under `called`: (mask, occurrences, has, cnt)."""
+        codes, k, has, cnt = self._shapes[pattern_for(w, frozenset())]
+        is_called = np.zeros(27, dtype=bool)
+        is_called[[_CODE[l] for l in called]] = True
+        target = np.array([_CODE[ch] if ch in called else -1 for ch in w], dtype=np.int8)
+        # same pattern: a called letter exactly where w shows one, and nowhere else
+        match = np.where(is_called[codes], codes == target, target == -1).all(axis=1)
+        return match, k, has, cnt
 
     def word_rates(self, w, called):
         """The appearance rate of every letter, A to Z, for w's pattern under `called`, and how many
         words have that pattern."""
         key = (called, pattern_for(w, called))
         if key not in self._rates:
-            codes, k, has = self._shapes[pattern_for(w, frozenset())]
-            is_called = np.zeros(27, dtype=bool)
-            is_called[[_CODE[l] for l in called]] = True
-            target = np.array([_CODE[ch] if ch in called else -1 for ch in w], dtype=np.int8)
-            # same pattern: a called letter exactly where w shows one, and nowhere else
-            match = np.where(is_called[codes], codes == target, target == -1).all(axis=1)
+            match, k, has, _ = self._matching(w, called)
             n = int(k[match].sum())
             if len(self._rates) >= RATES_KEPT:
                 self._rates.clear()
             self._rates[key] = ((k[match] @ has[match]) / n, n)
         return self._rates[key]
+
+    def word_counts(self, w, called):
+        """The average count of every letter, A to Z, in the words with w's pattern under `called`."""
+        key = (called, pattern_for(w, called))
+        if key not in self._counts:
+            match, k, _, cnt = self._matching(w, called)
+            if len(self._counts) >= RATES_KEPT:
+                self._counts.clear()
+            self._counts[key] = (k[match] @ cnt[match]) / int(k[match].sum())
+        return self._counts[key]
+
+    def expected_spaces(self, words, called):
+        """Each letter's expected number of spaces in the puzzle `words`, A to Z: its average count
+        over the words sharing each word's pattern, summed over the words. A called letter's count
+        is the spaces it already fills."""
+        return sum(self.word_counts(w, called) for w in words)
 
     def best_letter(self, words, called, allowed):
         """The likeliest letter of `allowed` not yet called (a tie to the earlier letter), whether it
