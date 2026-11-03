@@ -34,6 +34,12 @@ remaining consonant first would have won the game.
   of that consonant; the best one is the most frequent consonant left at the solve, and they
   are assumed to solve after it just the same. The same house-minimum and tie rules apply.
 
+BOTH QUESTIONS read only last puzzles `load.load_regular_calls` would keep
+(`load.regular_round_problem`): every call recorded in order (`ordering` exact), the calls
+reproducing every printed board (G1), one answer, no crossword. A round whose order the reader
+inferred ('Later...' in the recap) says nothing about what the solver called. The final-spin
+question also leaves out a solve whose previous call the reader placed by inference.
+
 Totals are read from the game summary (`games.py`) as `margins.final_total` reads them.
 """
 
@@ -42,6 +48,7 @@ from collections import Counter
 
 import pandas as pd
 
+from load import regular_round_problem
 from margins import final_total, winners
 
 LAYOUTS = pathlib.Path(__file__).resolve().parent / 'data' / 'shared' / 'wheel_layouts' / 'spaces.csv'
@@ -95,6 +102,10 @@ def candidates(games, low=None):
             continue
         if r['type'] != 'wheel' or r.get('final_spin') or any(c['phase'] != 'wheel' for c in r['calls']):
             why['last puzzle had a final spin'] += 1
+            continue
+        problem = regular_round_problem(r)
+        if problem:
+            why['last puzzle dropped by load_regular_calls: ' + problem] += 1
             continue
         if share is None:
             why['a total is unknown'] += 1
@@ -167,6 +178,10 @@ def no_call_solves(games):
         if not solves or r['calls'][solves[-1]]['phase'] != 'speed_up':
             why['last puzzle not solved under final-spin rules'] += 1
             continue
+        problem = regular_round_problem(r)
+        if problem:
+            why['last puzzle dropped by load_regular_calls: ' + problem] += 1
+            continue
         if share is None:
             why['a total is unknown'] += 1
             continue
@@ -184,6 +199,9 @@ def no_call_solves(games):
             continue
         if before is not None and not before['player']:
             why["can't tell who called the last letter before the solve"] += 1
+            continue
+        if before is not None and 'order' in (before.get('inferred') or []):
+            why['the call before the solve was put there by inference'] += 1
             continue
         left = remaining(r)
         if left is None:
