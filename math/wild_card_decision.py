@@ -201,6 +201,22 @@ def chance_state(g, i, n, rows, seq, seats, best_letter, width):
             'spent': bool(len(mine)) and mine.iloc[0]['token_used'] == 'WC'}
 
 
+def round_value(s, mine, current, band, cells, fit):
+    """At chance `s`, with the holder's round money `mine`, `current` in control and the board
+    in `band`: (the holder's expected bank from the round, their chance of winning the game),
+    over the six ends of the round. None if a measured cell is missing."""
+    found = md.ends(cells, dict(s['held'], **{s['me']: mine}), current, s['seats'], band)
+    if found is None:
+        return None
+    bank = pwin = 0.0
+    for chance, solver, amount in found:
+        end = dict(s['before'])
+        end[solver] += amount
+        bank += chance * amount * (solver == s['me'])
+        pwin += chance * md.p_win_game(fit, end, s['me'])
+    return bank, pwin
+
+
 def chance_gain(s, value, cells, fit, knock_on, thirds):
     """The spend's gain over holding at chance `s` on a space worth `value`, the card aside, in
     dollars, in the four `PARTS`; None if a measured cell is missing."""
@@ -209,20 +225,10 @@ def chance_gain(s, value, cells, fit, knock_on, thirds):
     seen = {}
 
     def value_of(mine, current, band):
-        """(the holder's expected bank from the round, knock_on x their chance of winning the game)."""
         key = (mine, current, band)
         if key not in seen:
-            found = md.ends(cells, dict(s['held'], **{me: mine}), current, s['seats'], band)
-            if found is None:
-                seen[key] = None
-            else:
-                bank = pwin = 0.0
-                for chance, solver, amount in found:
-                    end = dict(before)
-                    end[solver] += amount
-                    bank += chance * amount * (solver == me)
-                    pwin += chance * md.p_win_game(fit, end, me)
-                seen[key] = (bank, knock_on * pwin)
+            found = round_value(s, mine, current, band, cells, fit)
+            seen[key] = None if found is None else (found[0], knock_on * found[1])
         return seen[key]
 
     def call(per_copy):
@@ -411,10 +417,12 @@ def worth_from(rows, picks, scored, values, rule, bonus_value, n):
     return worth(later, picks, held, values, rule, bonus_value)
 
 
-def should_spend(rows, picks, values, rule, bonus_value):
+def should_spend(rows, picks, values, rule, bonus_value, cells=None, fits=None):
     """One row per chance where the holder really still had the card (picked up, not yet spent,
-    no Bankrupt) and a gain as they see the board at its real value (`view`): that gain against
-    the card's worth from the NEXT chance on under `rule`, and whether they spent it."""
+    no Bankrupt) and a gain as they see the board at its real value (`view`): that gain, in
+    money and knock-on, against the card's worth from the NEXT chance on under `rule` (and that
+    worth's bonus part), and whether they spent it. With `cells` and `fits`, also the holder's
+    chance of winning the game holding control after the letter (`P(win) holding control`)."""
     by_pick = collections.defaultdict(list)
     for a, r in enumerate(rows):
         by_pick[r['pick']].append(a)
@@ -427,13 +435,57 @@ def should_spend(rows, picks, values, rule, bonus_value):
                     break
                 continue
             rest = [rows[b] for b in idx[pos + 1:]]
-            keep = worth(rest, picks, [pid], values, rule, bonus_value)[pid]['worth']
+            held = worth(rest, picks, [pid], values, rule, bonus_value)[pid]
+            keep = held['worth']
             g = sum(r['view'].values())
-            out.append({'episode_id': r['episode_id'], 'round': r['round'], 'pickup': r['pickup'],
-                        'value': r['real value'], 'k': r['k'],
-                        'round money': r['held'].get(r['me'], 0) + r['real value'] * r['count'],
-                        'gain from spending': g,
-                        'worth if held': keep, 'should spend': g > keep, 'spent': r['spent']})
+            money = r['held'].get(r['me'], 0) + r['real value'] * r['count']
+            row = {'episode_id': r['episode_id'], 'round': r['round'], 'pickup': r['pickup'],
+                   'value': r['real value'], 'k': r['k'], 'round money': money,
+                   'gain from spending': g,
+                   'gain: money': r['view']['larger value money'] + r['view']['saving the turn money'],
+                   'gain: knock-on': r['view']['larger value knock-on'] + r['view']['saving the turn knock-on'],
+                   'worth if held': keep, 'worth if held: bonus part': held['bonus'],
+                   'should spend': g > keep, 'spent': r['spent']}
+            if cells is not None:
+                row['P(win) holding control'] = round_value(r, money, r['me'], r['band1'],
+                                                            cells[r['round']], fits[r['round']])[1]
+            out.append(row)
             if r['spent']:
                 break
+    return pd.DataFrame(out)
+
+
+def turn_parts(rows, value, cells, fits, knock_on, thirds_of=None):
+    """Why saving the turn is worth what it is: for every chance but a pickup, at a space worth
+    `value`, the "saving the turn" part of `chance_gain` split three ways, each in money and
+    knock-on (the bonus round):
+      - `letter`: the next letter's own worth, which the losing spins never get to call;
+      - `control`: keeping the turn, against handing it to the next player with the money kept;
+      - `round money`: what a Bankrupt takes beyond the turn.
+    The three add up to the part. Also each piece per lost turn (`per lost turn: control`, `per
+    Bankrupt: round money`), the chances of a Bankrupt and a Lose a Turn on the round's S44
+    wheel, the holder's round money after the letter and their chance of winning the game
+    holding control (`P(win) holding control`)."""
+    out = []
+    for r in rows:
+        if r['pickup']:
+            continue
+        n, me, nxt = r['round'], r['me'], r['next']
+        thirds = (thirds_of or {}).get(n) or wheel_thirds(n, split_lose=True)
+        p_bk = sum(t for t, _, _, kind in thirds if kind == 'bankrupt') / 72
+        p_lat = sum(t for t, _, _, kind in thirds if kind == 'lose a turn') / 72
+        after = r['held'].get(me, 0) + value * r['count']
+        at = lambda mine, current, band: round_value(r, mine, current, band, cells[n], fits[n])
+        spend = at(after + value * r['k'], me, r['band2']) if r['k'] else at(after, nxt, r['band1'])
+        keep, passed, broke = at(after, me, r['band1']), at(after, nxt, r['band1']), at(0, nxt, r['band1'])
+        row = {'round': n, 'P(bankrupt)': p_bk, 'P(lose a turn)': p_lat, 'round money': after,
+               'P(win) holding control': keep[1]}
+        for i, unit in ((0, 'money'), (1, 'knock-on')):
+            scale = 1 if i == 0 else knock_on
+            row[f'letter {unit}'] = (p_bk + p_lat) * (spend[i] - keep[i]) * scale
+            row[f'control {unit}'] = (p_bk + p_lat) * (keep[i] - passed[i]) * scale
+            row[f'round money {unit}'] = p_bk * (passed[i] - broke[i]) * scale
+            row[f'per lost turn: control {unit}'] = (keep[i] - passed[i]) * scale
+            row[f'per Bankrupt: round money {unit}'] = (passed[i] - broke[i]) * scale
+        out.append(row)
     return pd.DataFrame(out)
