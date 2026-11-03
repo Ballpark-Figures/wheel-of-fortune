@@ -1095,6 +1095,13 @@ rate. **The recognition step failed, not the rule** — which is why this sectio
 table rather than with a principle.
 
 
+## "SOLVED WITHOUT GUESSING" MEANS NO CALL AT ALL -- A VOWEL IS A GUESS
+(The user's definition, given twice: for the final-spin notebook's "Solving without calling a
+consonant first", and again 2026-11-03 for `early_solves.no_call_solves`.) A solve "without
+guessing a consonant" / "without making a guess" is a solving turn with NOTHING before the solve.
+A turn where the solver called a vowel and then solved is NOT one: the vowel may have given the
+puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
+
 ## Gameplay layout
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 

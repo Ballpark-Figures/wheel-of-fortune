@@ -20,13 +20,15 @@ cash value on that round's wheel would have been enough to win, in rounds with n
 - **Consonants needed** is the fewest further consonant calls that would have done it, calling
   the remaining letters most frequent first.
 
-THE SECOND QUESTION (the user's, 2026-11-03, `vowel_solves`): in a last puzzle solved under
-final-spin rules, the solver called a VOWEL on their solving turn and solved, where calling one
-remaining consonant instead would have won the game.
+THE SECOND QUESTION (the user's, 2026-11-03, `no_call_solves`): in a last puzzle solved under
+final-spin rules, the solver SOLVED WITHOUT CALLING ANYTHING on their solving turn -- no consonant
+and no vowel, since a vowel can itself help solve the puzzle -- and lost, where calling one
+remaining consonant first would have won the game.
 
-- **The solving turn** is the call just before the solve: it must be the solver's own, and a
-  vowel. A solve with no letter of the solver's just before it is left out and counted.
-- **Calling a consonant instead** pays the round's final-spin value (`speed_up_rate`) per space
+- **The solving turn** is the run of the solver's own calls that ends in the solve (as in the
+  final-spin notebook's `solving_turns`). It must hold nothing but the solve. A turn with any
+  call before the solve, a vowel included, is left out and counted.
+- **Calling a consonant first** pays the round's final-spin value (`speed_up_rate`) per space
   of that consonant; the best one is the most frequent consonant left at the solve, and they
   are assumed to solve after it just the same. The same house-minimum and tie rules apply.
 
@@ -150,7 +152,7 @@ def candidates(games, low=None):
     return rows, why
 
 
-def vowel_solves(games):
+def no_call_solves(games):
     """(rows, why) -- one row per game that meets the second question (see the module's
     docstring), and a Counter of why each other game was left out."""
     rows, why = [], Counter()
@@ -174,12 +176,9 @@ def vowel_solves(games):
             why['the solver won or tied'] += 1
             continue
         i = solves[-1]
-        turn = r['calls'][i - 1] if i else None
-        if not turn or turn['player'] != s or not turn['letter']:
-            why["no letter of the solver's own just before the solve"] += 1
-            continue
-        if turn['letter'] not in VOWELS:
-            why['called a consonant on the solving turn'] += 1
+        before = r['calls'][i - 1] if i else None
+        if before is not None and before['player'] == r['calls'][i]['player']:
+            why['the solver called something on the solving turn'] += 1
             continue
         left = remaining(r)
         if left is None:
@@ -205,10 +204,12 @@ def vowel_solves(games):
             why['no single consonant would have won'] += 1
             continue
         best, m = wins[0]
+        prev = (f"{before['player']}: {before['letter'] or ''} {before['outcome']}".replace('  ', ' ')
+                if before else '(none)')
         rows.append({
             'air date': g['air_date'], 'season': g['season'], 'episode': g['episode_id'],
             'round': r['label'], 'category': r['category'], 'answer': r['answer'],
-            'board at the solve': board_text(r['answer'], shown), 'vowel called': turn['letter'],
+            'board at the solve': board_text(r['answer'], shown), 'call before the solve': prev,
             'solver': s, 'solver total': tot[s], 'winner': winner, 'winner total': tot[winner],
             'behind by': gap, 'final-spin value': rate,
             'consonants left': ' '.join(f'{ch}x{k}' if k > 1 else ch for ch, k in cons.most_common()),
