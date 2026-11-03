@@ -151,6 +151,8 @@ REPORTS = {
     "inferred-calls": ("inferred_calls", "coverage",
                        [[str(d / "results")] for d in RUN_DIRS],
                        "every call an agent marked `inferred`, for checking by hand"),
+    "inferred-summary": ("inferred_calls", "coverage", [["--summary"]],
+                         "how much the analyses read is the reader's inference: ordering, inferred calls"),
     "run-diff": ("run_diff", "coverage", None,
                  "A/B two runs over the same episodes  (--before --after)"),
 }

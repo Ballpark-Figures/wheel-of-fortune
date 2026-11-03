@@ -18,12 +18,54 @@ import re
 from collections import Counter
 
 
+def summary():
+    """How much of what the analyses read is the reader's INFERENCE rather than the recap's
+    statement, over the game summary (`games.py`), every broadcast game: rounds by `ordering`,
+    and calls carrying an `inferred` field, both over ALL wheel and Speed-Up rounds and over the
+    rounds `load.load_regular_calls` keeps (`load.regular_round_problem`), which is what every
+    call-level analysis reads."""
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+    from games import load_games, keep
+    from load import regular_round_problem
+
+    def pct(n, d):
+        return "%s of %s (%.1f%%)" % (format(n, ","), format(d, ","), 100 * n / d if d else 0)
+
+    games = [g for g in load_games() if keep(g) and g["label"] == "broadcast"]
+    rounds = [r for g in games for r in g["rounds"] if r["type"] in ("wheel", "speed_up")]
+    print("%s broadcast games, %s wheel and Speed-Up rounds" % (format(len(games), ","), format(len(rounds), ",")))
+    order = Counter(r["ordering"] for r in rounds)
+    print("\nROUNDS BY ORDERING (the reader's verdict on whether the recap gives every call in order)")
+    for k, n in order.most_common():
+        print("  %-10s %s" % (k, pct(n, len(rounds))))
+    problems = Counter(regular_round_problem(r) for r in rounds)
+    print("\nROUNDS load_regular_calls DROPS, by its first reason")
+    for k, n in problems.most_common():
+        print("  %-40s %s" % (k or "kept", pct(n, len(rounds))))
+    for title, rs in (("ALL wheel and Speed-Up rounds", rounds),
+                      ("the rounds load_regular_calls KEEPS", [r for r in rounds if not regular_round_problem(r)])):
+        calls = [c for r in rs for c in r["calls"] if c["outcome"] != "gap"]
+        fields = Counter(f for c in calls for f in (c.get("inferred") or []))
+        print("\nCALLS WITH AN INFERRED FIELD, over %s (gap markers not counted)" % title)
+        print("  any field  %s" % pct(sum(bool(c.get("inferred")) for c in calls), len(calls)))
+        for f, n in fields.most_common():
+            print("  %-10s %s" % (f, pct(n, len(calls))))
+        print("  rounds with at least one: %s" % pct(sum(any(c.get("inferred") for c in r["calls"]) for r in rs), len(rs)))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("results", type=pathlib.Path)
+    ap.add_argument("results", type=pathlib.Path, nargs="?")
     ap.add_argument("--field", default=None,
                     help="only calls inferring this field (e.g. letter)")
+    ap.add_argument("--summary", action="store_true",
+                    help="rates over the game summary instead of a listing")
     args = ap.parse_args()
+    if args.summary:
+        return summary()
+    if args.results is None:
+        ap.error("results is required without --summary")
 
     counts = Counter()
     rows = []
