@@ -20,6 +20,16 @@ cash value on that round's wheel would have been enough to win, in rounds with n
 - **Consonants needed** is the fewest further consonant calls that would have done it, calling
   the remaining letters most frequent first.
 
+THE SECOND QUESTION (the user's, 2026-11-03, `vowel_solves`): in a last puzzle solved under
+final-spin rules, the solver called a VOWEL on their solving turn and solved, where calling one
+remaining consonant instead would have won the game.
+
+- **The solving turn** is the call just before the solve: it must be the solver's own, and a
+  vowel. A solve with no letter of the solver's just before it is left out and counted.
+- **Calling a consonant instead** pays the round's final-spin value (`speed_up_rate`) per space
+  of that consonant; the best one is the most frequent consonant left at the solve, and they
+  are assumed to solve after it just the same. The same house-minimum and tie rules apply.
+
 Totals are read from the game summary (`games.py`) as `margins.final_total` reads them.
 """
 
@@ -137,4 +147,77 @@ def candidates(games, low=None):
     rows = pd.DataFrame(rows)
     if len(rows):
         rows = rows.sort_values(['consonants needed', 'behind by', 'air date']).reset_index(drop=True)
+    return rows, why
+
+
+def vowel_solves(games):
+    """(rows, why) -- one row per game that meets the second question (see the module's
+    docstring), and a Counter of why each other game was left out."""
+    rows, why = [], Counter()
+    for g in games:
+        r, share = last_puzzle(g), winners(g)
+        if r is None:
+            why['no wheel or Speed-Up round'] += 1
+            continue
+        solves = [i for i, c in enumerate(r['calls']) if c['outcome'] == 'solve']
+        if not solves or r['calls'][solves[-1]]['phase'] != 'speed_up':
+            why['last puzzle not solved under final-spin rules'] += 1
+            continue
+        if share is None:
+            why['a total is unknown'] += 1
+            continue
+        s = r.get('solver')
+        if s not in share:
+            why['last puzzle has no solver on the roster'] += 1
+            continue
+        if share[s] > 0:
+            why['the solver won or tied'] += 1
+            continue
+        i = solves[-1]
+        turn = r['calls'][i - 1] if i else None
+        if not turn or turn['player'] != s or not turn['letter']:
+            why["no letter of the solver's own just before the solve"] += 1
+            continue
+        if turn['letter'] not in VOWELS:
+            why['called a consonant on the solving turn'] += 1
+            continue
+        left = remaining(r)
+        if left is None:
+            why['no answer (crossword)'] += 1
+            continue
+        cons, n_left, board, shown = left
+        if board is not None and board != n_left:
+            why['the board at the solve disagrees with the answer'] += 1
+            continue
+        if not cons:
+            why['no consonants left'] += 1
+            continue
+        rate = r.get('speed_up_rate')
+        if not rate:
+            why['no final-spin value recorded'] += 1
+            continue
+        tot = {p: final_total(g['totals'][p]) for p in g['players']}
+        winner = max(tot, key=tot.get)
+        gap = tot[winner] - tot[s]
+        lift = ((r.get('banked') or {}).get(s) or {}).get('floor_lift') or 0
+        wins = [(ch, m) for ch, m in cons.most_common() if max(0, rate * m - lift) > gap]
+        if not wins:
+            why['no single consonant would have won'] += 1
+            continue
+        best, m = wins[0]
+        rows.append({
+            'air date': g['air_date'], 'season': g['season'], 'episode': g['episode_id'],
+            'round': r['label'], 'category': r['category'], 'answer': r['answer'],
+            'board at the solve': board_text(r['answer'], shown), 'vowel called': turn['letter'],
+            'solver': s, 'solver total': tot[s], 'winner': winner, 'winner total': tot[winner],
+            'behind by': gap, 'final-spin value': rate,
+            'consonants left': ' '.join(f'{ch}x{k}' if k > 1 else ch for ch, k in cons.most_common()),
+            'consonants that would have won': ' '.join(ch for ch, _ in wins),
+            'best consonant': best, 'money from it': max(0, rate * m - lift),
+            'house-minimum lift': lift,
+            'url': g['url'],
+        })
+    rows = pd.DataFrame(rows)
+    if len(rows):
+        rows = rows.sort_values(['behind by', 'air date']).reset_index(drop=True)
     return rows, why
