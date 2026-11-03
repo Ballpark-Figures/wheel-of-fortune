@@ -100,6 +100,15 @@ cross-machine history.
     TITLES, which is exactly why they look like coverage. **I recorded "Wayback is a
     dead end" on that basis and it was wrong** — I had tested a thread and generalised
     to the whole domain without checking `/page/`, which is where the data actually is.
+- **THE RECAP HTML CARRIES COLOUR THAT NOTHING READS** (found 2026-11-03). The readers get
+  the `text` field, HTML stripped. The raw post (`data/local/andynwof/pages/*.json`) colours:
+  contestant NAMES by seat (e.g. red / yellow / blue), WHEEL VALUES like the wedge they sit on
+  (`$400` yellow, `$300` pink, `$1K` orange), SOLVES right (green) or wrong (red, matching
+  letters left plain), and round headers. Boards are coloured only in 137 of 9,044 posts, and
+  then the whole board by round, not each letter by caller, so colour does NOT give call order.
+  Unmeasured: how consistent each scheme is by season. Too late for this video; the uses are
+  (1) a deterministic CHECK of the reader's player, wedge and solve fields, no re-read needed,
+  and (2) keeping colour as inline markup in task files for any future read.
 - **CATEGORIES: `categories.py` + `check.py categories`, and the RECAP IS NOT THE BEST
   SOURCE FOR THE NAME.** Measured 2026-10-03 over all 49,032 rounds. The recaps carry a
   category for **100% of wheel rounds (21,901) and 100% of toss-ups (14,975)**, 90.4% of
