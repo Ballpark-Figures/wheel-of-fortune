@@ -141,6 +141,40 @@ def in_date_range(df, start=None, end=None):
     return df[keep]
 
 
+def last_years(df, years):
+    """The rounds with an air date in the last `years` years, up to the latest one."""
+    df = df[df['air_date'].notna()]
+    return df[df['air_date'] > df['air_date'].max() - pd.DateOffset(years=years)]
+
+
+def bonus_win_and_prize(bonus, years):
+    """What a dollar's change in the chance of winning the game is worth in the bonus round
+    (the regular-play notebook's first-consonant section, moved here 2026-11-03 for the Wild
+    Card model): over the last `years` years of `bonus` (`load_filtered`'s rounds), the win rate
+    over rounds with an outcome and the average prize won or not, rounds with no figure and
+    the $1,000,000 (only a Million Dollar Wedge holder can win it) left out."""
+    rounds = last_years(bonus, years)
+    with_outcome = rounds[rounds['outcome'].notna()]
+    figures = rounds['prize_figure'].dropna()
+    return {'rounds': rounds, 'with_outcome': with_outcome, 'figures': figures,
+            'p_win': (with_outcome['outcome'] == 'bonus_win').mean(),
+            'prize': figures[figures < 1_000_000].mean()}
+
+
+def wild_card_bonus_ev(bonus, search, years):
+    """What a Wild Card is worth to a player who reaches the bonus round holding it (the bonus
+    notebook's section, moved here 2026-11-03): the search run's (`search`, its results.csv)
+    best final EWMA with 4 consonants less its best with 3, as a fraction, times the average
+    prize over the last `years` years of `bonus` (`load_filtered`'s rounds), won or not, the
+    $1,000,000 counted at $1,000,000 and rounds with no figure left out."""
+    best = {k: search[search['consonants'] == k].nlargest(1, 'final EWMA %').iloc[0] for k in (3, 4)}
+    gain = (best[4]['final EWMA %'] - best[3]['final EWMA %']) / 100
+    rounds = last_years(bonus, years)
+    values = rounds.loc[rounds['prize_figure'].notna(), 'prize_figure']
+    return {'best': best, 'gain': gain, 'rounds': rounds, 'values': values,
+            'prize': values.mean(), 'ev': gain * values.mean()}
+
+
 def board_stats(df, board_col):
     """Per round: total letters, letters filled in on `board_col`, and whether it was solved."""
     rows = []

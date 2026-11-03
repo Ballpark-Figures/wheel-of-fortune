@@ -139,10 +139,12 @@ def band_of(filled, total, width):
     return int(min(100 // width - 1, (100 * filled / total) // width))
 
 
-def measure(rounds, width):
+def measure(rounds, width, wheel_only=False):
     """One row per (call, seat): the band, the seat relative to the caller (0 current, 1 next,
     2 following), whether it solved, and for the solver, whether it hit a Bankrupt from that
-    call on, what it banked, and the round money it held at the call."""
+    call on, what it banked, and the round money it held at the call. `wheel_only` (added
+    2026-11-03 for the Wild Card model, whose Round 4 is the Speed-Up round) takes states only
+    from calls in wheel play, so a round with a final spin can be measured up to it."""
     rows = []
     for g, i, seats, r in rounds:
         solves = r[r['outcome'] == 'solve']
@@ -153,7 +155,7 @@ def measure(rounds, width):
         money = round_money(r)
         bk_seqs = r.loc[(r['player'] == solver) & (r['outcome'] == 'bankrupt'), 'seq'].to_numpy()
         for (_, c), held in zip(r.iterrows(), money):
-            if c['player'] not in seats or not c['total_letters']:
+            if c['player'] not in seats or not c['total_letters'] or (wheel_only and c['phase'] != 'wheel'):
                 continue
             b = band_of(c['letters_filled'], c['total_letters'], width)
             p = c['player']
@@ -202,10 +204,10 @@ def p_win_game(fit, totals, me):
     return expit(a + b * margin / 1000)
 
 
-def score(fit, cells, before, held, current, seats, band, me):
-    """The chance `me` wins the game, averaged over the six ends of the round, with `current`
-    in control on a board in `band` and round money `held`. None if a cell is missing."""
-    total, players = 0.0, [current, seats[current], seats[seats[current]]]
+def ends(cells, held, current, seats, band):
+    """The six ends of the round, with `current` in control on a board in `band` and round
+    money `held`: [(chance, solver, what the solver banks)]. None if a cell is missing."""
+    out, players = [], [current, seats[current], seats[seats[current]]]
     for k, solver in enumerate(players):
         if (band, k) not in cells.index:
             return None
@@ -217,9 +219,21 @@ def score(fit, cells, before, held, current, seats, band, me):
                 continue
             if pd.isna(p_end) or pd.isna(amount):
                 return None
-            end = dict(before)
-            end[solver] += amount
-            total += c['p_solve'] * p_end * p_win_game(fit, end, me)
+            out.append((c['p_solve'] * p_end, solver, amount))
+    return out
+
+
+def score(fit, cells, before, held, current, seats, band, me):
+    """The chance `me` wins the game, averaged over the six ends of the round (`ends`), with
+    `current` in control on a board in `band` and round money `held`. None if a cell is missing."""
+    found = ends(cells, held, current, seats, band)
+    if found is None:
+        return None
+    total = 0.0
+    for chance, solver, amount in found:
+        end = dict(before)
+        end[solver] += amount
+        total += chance * p_win_game(fit, end, me)
     return total
 
 

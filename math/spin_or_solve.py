@@ -45,27 +45,34 @@ FLIP_VALUE = 10000        # flat, a won flip
 VOWELS = set('AEIOU')
 
 
-def wheel_thirds(round_number=1, prize=0, mdw_taken=False):
+def wheel_thirds(round_number=1, prize=0, mdw_taken=False, split_lose=False):
     """[(thirds, value per letter, prize, kind)] for the S44 wheel of the round; kind is
-    'lose' (Bankrupt or Lose a Turn), 'mystery' or 'cash'. `mdw_taken`: the Million Dollar
-    Wedge is gone, and its space is a plain $500."""
+    'lose' (Bankrupt or Lose a Turn), 'mystery', 'express' or 'cash'. `mdw_taken`: the Million
+    Dollar Wedge is gone, and its space is a plain $500. `split_lose` (added 2026-11-03 for the
+    Wild Card model) gives 'bankrupt' and 'lose a turn' in place of 'lose'. Round 3's Express
+    space is 'express' at the $1,000 printed on it."""
     layout = list(S44_ROUND1)
     layout[0] = S44_TOP_DOLLAR[round_number]
     for (rnd, pos), wedge in S44_WEDGES.items():
         if rnd == round_number and wedge == 'Mystery wedge':
             layout[pos] = 'MYSTERY'
+        elif rnd == round_number and wedge == 'Express wedge':
+            layout[pos] = 'EXPRESS'
         elif rnd == round_number:
             raise ValueError(f'no rule for {wedge} in round {round_number}')
+    bankrupt = 'bankrupt' if split_lose else 'lose'
     out = []
     for i, s in enumerate(layout):
         if s in ('BANKRUPT', 'LOSE A TURN'):
-            out.append((3, 0, 0, 'lose'))
+            out.append((3, 0, 0, s.lower() if split_lose else 'lose'))
         elif s == 'MDW/BANKRUPT' and mdw_taken:
             out.append((3, 500, 0, 'cash'))
         elif s == 'MDW/BANKRUPT':
-            out += [(2, 0, 0, 'lose'), (1, 0, 0, 'cash')]
+            out += [(2, 0, 0, bankrupt), (1, 0, 0, 'cash')]
         elif s == 'MYSTERY':
             out.append((3, MYSTERY_VALUE, 0, 'mystery'))
+        elif s == 'EXPRESS':
+            out.append((3, MYSTERY_VALUE, 0, 'express'))
         else:
             out.append((3, s, prize if prize and i == PRIZE_INDEX else 0, 'cash'))
     assert sum(t for t, *_ in out) == 72
