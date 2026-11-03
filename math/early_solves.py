@@ -27,7 +27,9 @@ remaining consonant first would have won the game.
 
 - **The solving turn** is the run of the solver's own calls that ends in the solve (as in the
   final-spin notebook's `solving_turns`). It must hold nothing but the solve. A turn with any
-  call before the solve, a vowel included, is left out and counted.
+  call before the solve, a vowel included, is left out and counted, and so is a solve whose
+  previous call has no caller recorded (the recap lists letters without who called them, so the
+  last one may have been the solver's).
 - **Calling a consonant first** pays the round's final-spin value (`speed_up_rate`) per space
   of that consonant; the best one is the most frequent consonant left at the solve, and they
   are assumed to solve after it just the same. The same house-minimum and tie rules apply.
@@ -179,6 +181,9 @@ def no_call_solves(games):
         before = r['calls'][i - 1] if i else None
         if before is not None and before['player'] == r['calls'][i]['player']:
             why['the solver called something on the solving turn'] += 1
+            continue
+        if before is not None and not before['player']:
+            why["can't tell who called the last letter before the solve"] += 1
             continue
         left = remaining(r)
         if left is None:
