@@ -1025,6 +1025,24 @@ explained by the mechanism — the S38 spin was $500, and the S27 case is a dud 
 a non-cash wedge. This is the same shape as the `sweep_order` and Wild-Card-notation
 mistakes: a two-point spread in a derived quantity read as a rule change.
 
+### THE WILD CARD, AS THIS MODEL USES IT (2026-11-03, for `math/wild_card_decision.py`)
+
+Published (Wikipedia, "Wheel of Fortune (American game show)"): the Wild Card sits over a space
+in the first three rounds; a Bankrupt in a later round takes a Wild Card (or Million Dollar Wedge)
+claimed in an earlier one. Neither the wiki nor a search said whether it returns to the wheel, or
+what it can be spent on, so these were measured over the game summaries of every broadcast S30+
+game read (2,729 games):
+
+| rule | measured |
+|---|---|
+| **ONE PER GAME: once collected it does not come back**, even after a Bankrupt takes it | 1,516 games with one pickup, 1,213 with none, **0 with two** |
+| **A WRONG LETTER ON IT DOES NOT COLLECT IT** | of 210 games with a wrong letter on it, none has the misser spend it or play it in the bonus round unless a later correct letter picked it up (90 games had one; 120 had no later pickup) |
+| **IT IS SPENT STRAIGHT AFTER THE HOLDER'S CORRECT LETTER ON CASH, in wheel play** | of 124 spends, the call before is the same player's: a hit with no wedge 102, on Top Dollar 13, on XL 2, a bought vowel 7. **Never after a Mystery, Express, Million Dollar Wedge or prize spin**, and none in Speed-Up play |
+| it is spent in any money round's wheel play | money round of the spend: 1 (17), 2 (39), 3 (47), 4 (17, two of them in a Speed-Up round before the final spin), 5 (2); the other 2 in labels the probe did not list |
+
+**Not established**: whether the card can be spent after a bought vowel on the same spin (the
+seven cases above), which the model does not offer.
+
 ### THE SPONSOR LETTER (`SL`) BONUS IS A FLAT $1,000 — this replaces the "$3,000 bonus" **[SPEC]**
 
 `SL Bonus of four T's for $3K` is not a $3,000 award. It is the call's ordinary value plus
