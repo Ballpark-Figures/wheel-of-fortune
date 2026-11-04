@@ -15,7 +15,7 @@ BEAT MAP
              a $500 pops out of each F as it shows and flies to red's box, which counts
              up as each lands
   f vowel  — red buys E: its bubble grows as the $500 wedge leaves off the left; then
-             -$250 pops out of red's box, which counts down to $750
+             −$250 pops out of red's box, which counts down to $750, with the register
   g show_e — the Es light and show; the bubble fades as the first lights
 
 NUMBERS: none from the pipeline. The phrase, category and the call (F) are the script's;
@@ -41,7 +41,8 @@ REUSE MAP
   reveal                  — assets/board.py `Board.reveal` (its default timetable), glock
                             and thud as 01intro.py:94-97
   money flying            — assets/scoreboard.py `money_flights`
-  a vowel's cost          — assets/scoreboard.py `money_out`
+  a vowel's cost          — config.py `play_cost` (scoreboard.py `money_out`, with
+                            01h's register as the count starts)
   wedge leaving (f)       — assets/scoreboard.py `wedge_out` / `ScoreboardView.drop_wedge`
   ENTRANCES / EXITS
     boxes in (a)          — a shift down from above the frame, as the script asks (01c's
@@ -63,7 +64,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.scoreboard import (ScoreboardView, to_wheel_view, from_wheel_view,
                                place_wheel, take_wedge, spin_dims, guess_bubble,
-                               bubble_out, money_flights, money_out, wedge_out)
+                               bubble_out, money_flights, wedge_out)
 from assets.wheel import Wheel, Pointers, LAYOUT, REGULAR_SPIN
 
 PHRASE = "WHEEL OF\nFORTUNE"        # the script: WHEEL OF on one line
@@ -181,7 +182,7 @@ class Rules(WheelOfFortuneScene):
         self.play(GrowFromPoint(self.bubble, self.bubble.tip_dot.get_center()),
                   wedge_out(self.view), run_time=0.7)
         self.remove(self.view.drop_wedge())     # off the frame now: gone for good
-        self.play(money_out(self.view.boxes.box(SPINNER), VOWEL_COST), run_time=1.2)
+        self.play_cost(self.view.boxes.box(SPINNER), VOWEL_COST, run_time=1.2)
 
     # g : the Es show; the bubble goes as the first lights
     @subscene

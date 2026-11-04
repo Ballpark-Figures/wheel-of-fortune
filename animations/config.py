@@ -32,6 +32,7 @@ QUICK_WHOOSH_PEAK = 0.20
 SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
+REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
 
 
 class WheelOfFortuneScene(BpkScene):
@@ -49,3 +50,10 @@ class WheelOfFortuneScene(BpkScene):
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
         self.play(reveal, *also, run_time=reveal.run_time)
+
+    def play_cost(self, box, amount, run_time):
+        """A cost (e.g. a vowel): scoreboard.money_out's "−$amount" popping out of
+        `box` as it counts down, with the cash register as the count starts."""
+        from assets.scoreboard import money_out, OUT_COUNT
+        self.sfx(REGISTER[0], at=OUT_COUNT[0] * run_time, gain=REGISTER[1])
+        self.play(money_out(box, amount), run_time=run_time)

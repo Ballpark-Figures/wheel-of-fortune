@@ -464,9 +464,9 @@ OUT_FADE = 0.65             # and the fade's start
 
 
 def money_out(box, amount, **kwargs):
-    """The animation of a cost (e.g. a vowel's 250): "-$250" popping out of the bottom of
-    `box`, then drifting down and fading, while the box counts down by `amount`. kwargs
-    (run_time) go to the animation."""
+    """The animation of a cost (e.g. a vowel's 250): "−$250" popping out of the bottom
+    of `box`, then drifting down and fading, while the box counts down by `amount`. kwargs
+    (run_time) go to the animation. Play it with its sound by the scene's play_cost."""
     return _MoneyOut(box, amount, **kwargs)
 
 
@@ -477,7 +477,7 @@ class _MoneyOut(Animation):
     def __init__(self, box, amount, **kwargs):
         self.box, self.amount = box, amount
         self.v0 = box.counter.tracker.get_value()
-        self.label = _money_label("-" + money(amount))
+        self.label = _money_label("\u2212" + money(amount))   # a real minus sign
         self.shape = self.label.copy()
         self.label.set_opacity(0)
         kwargs.setdefault("rate_func", linear)
