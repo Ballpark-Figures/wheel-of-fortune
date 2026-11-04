@@ -181,13 +181,16 @@ class Board(VGroup):
         return crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
                           baseline_at=base)
 
-    def reveal(self, letter, run_time=None):
+    def reveal(self, letter, run_time=None, *, step=None, delay=None):
         """The animation for `letter` being called: its tiles light up blue one at a
         time, then each turns back to white showing the letter. Successive calls
         alternate direction, the first left to right (by column, top row first).
 
         On the default timetable, tile k lights at k * REVEAL_STEP seconds and shows
         its letter REVEAL_DELAY after that; `run_time` scales the whole timetable.
+        `step` and `delay` set the two in seconds instead (the run time follows), e.g.
+        step == delay with the calls played back to back lights every tile of every
+        call at the same interval.
         """
         letter = letter.upper()
         spots = sorted(((c, r) for r, c, ch in self.puzzle if ch == letter))
@@ -196,15 +199,18 @@ class Board(VGroup):
         self._reveals += 1
         self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
-        return _Reveal(cells, run_time)
+        return _Reveal(cells, run_time, step=step, delay=delay)
 
-    def reveal_rest(self, run_time=None):
+    def reveal_rest(self, run_time=None, *, lit=True, step=None, delay=None):
         """The animation for the puzzle being solved: every letter not yet shown, left to
-        right (by column, top row first), each lighting and showing as in reveal()."""
+        right (by column, top row first), each lighting and showing as in reveal(), or
+        with lit=False simply showing, one after another (no blue)."""
         spots = sorted((c, r) for r, c in self.letters if (r, c) not in self._shown)
         self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
-        return _Reveal(cells, run_time)
+        if not lit:
+            delay = 0.0 if step is not None else None
+        return _Reveal(cells, run_time, step=step, delay=delay, lit=lit)
 
 
 # A letter's reveal: each tile lights REVEAL_STEP after the last, and shows its letter
@@ -215,26 +221,31 @@ LIT_COLOR = LIGHT_BLUE
 
 
 class _Reveal(Animation):
-    """Tiles lighting and showing their letters on a timetable (Board.reveal)."""
+    """Tiles lighting and showing their letters on a timetable (Board.reveal).
 
-    def __init__(self, cells, run_time=None):
-        self.cells = cells
+    It animates a stand-in Mobject and sets the tiles itself, so playing it never
+    pulls the tiles out of the Board into the scene's own list."""
+
+    def __init__(self, cells, run_time=None, *, step=None, delay=None, lit=True):
+        self.cells, self.lit = cells, lit
         n = len(cells)
-        self.total = (n - 1) * REVEAL_STEP + REVEAL_DELAY if n else REVEAL_STEP
+        self.step = REVEAL_STEP if step is None else step
+        self.delay = (REVEAL_DELAY if lit else 0.0) if delay is None else delay
+        self.total = max((n - 1) * self.step + self.delay, self.step) if n else self.step
         if run_time is None:
             run_time = self.total
-        group = VGroup(*[m for cell in cells for m in cell])
-        super().__init__(group, run_time=run_time, rate_func=linear)
+        super().__init__(Mobject(), run_time=run_time, rate_func=linear)
         # when each tile lights, in seconds from the start (for a sound per tile)
-        self.light_times = [k * REVEAL_STEP * run_time / self.total for k in range(n)]
+        self.light_times = [k * self.step * run_time / self.total for k in range(n)]
         # ...and when each shows its letter
-        self.show_times = [(k * REVEAL_STEP + REVEAL_DELAY) * run_time / self.total
+        self.show_times = [(k * self.step + self.delay) * run_time / self.total
                            for k in range(n)]
 
     def interpolate_mobject(self, alpha):
         t = alpha * self.total
         for k, (tile, glyph) in enumerate(self.cells):
-            lit = k * REVEAL_STEP
-            shown = t >= lit + REVEAL_DELAY - 1e-9
-            tile.set_fill(LIT_COLOR if lit <= t and not shown else WHITE, opacity=1)
+            lit = k * self.step
+            shown = t >= lit + self.delay - 1e-9
+            blue = self.lit and lit <= t and not shown
+            tile.set_fill(LIT_COLOR if blue else WHITE, opacity=1)
             glyph.set_opacity(1 if shown else 0)

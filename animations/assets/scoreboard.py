@@ -3,32 +3,44 @@ and the category under it (`ScoreboardView`), and its layout with the wheel unde
 (the WHEEL VIEW constants and helpers below).
 
 A score box is a rounded rectangle in its seat's colour (the pointers' LIGHT_RED,
-LIGHT_YELLOW, LIGHT_BLUE), its seat's name across the top as if it were the player's
-(RED, YELLOW, BLUE: the user's call, 2026-11-04), and its money below, a CrispCounter
-centred in the box. A box starts empty: the money appears with its first count.
+LIGHT_YELLOW, LIGHT_BLUE) with a gold border, its seat's name across the top as if it
+were the player's (RED, YELLOW, BLUE), white outlined in black, and its money below at
+the same size, a CrispCounter centred in the box (the user's calls, 2026-11-04). A box
+starts empty: the money appears with its first count. The boxes sit low enough to
+overlap the board's gold frame a little, in front of it.
+
+The category is white in a navy pill with a gold border, under the board.
+
+EVERY SCALE HERE SCALES STROKES TOO (scale_stroke=True), so a border keeps its
+proportion to what it borders as the view shrinks or grows.
 """
 from manim import *
-from bpkfigures.style import LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, CrispCounter, crisp_text
+from bpkfigures.style import (LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, BG_COLOR, CrispCounter,
+                              crisp_text)
+from config import BOARD_GOLD
 from assets.board import Board
 
 SEATS = ("red", "yellow", "blue")           # left to right, as on the show
 SEAT_COLORS = {"red": LIGHT_RED, "yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE}
 
 BOX_W = 3.4
-BOX_H = 1.2
+BOX_H = 1.3
 BOX_CORNER = 0.18
-BOX_STROKE = (BLACK, 4)     # (colour, width)
+BOX_STROKE = (BOARD_GOLD, 8)    # (colour, width): the board frame's gold
 BOX_SPACING = 4.5           # centre to centre
-NAME_FONT_SIZE = 26
-NAME_Y = 0.3                # the name's centre, from the box's
-MONEY_FONT_SIZE = 46
-MONEY_Y = -0.17             # the money's centre, from the box's
+TEXT_FONT_SIZE = 38         # the name and the money alike
+NAME_OUTLINE = (BLACK, 5)   # (colour, width), behind the letters
+NAME_Y = 0.27               # the name's centre, from the box's
+MONEY_Y = -0.27             # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
 BOARD_Y = 0.05
-BOXES_Y = 3.6
+BOX_OVERLAP = 0.15          # how far the boxes reach down over the board's frame
 CATEGORY_Y = -3.35
-CATEGORY_FONT_SIZE = 44
+CATEGORY_FONT_SIZE = 40
+PILL_H = 0.85
+PILL_PAD = 0.45             # the pill's ends past the text, each side
+PILL_STROKE = (BOARD_GOLD, 8)
 
 
 def money(v):
@@ -46,13 +58,17 @@ class ScoreBox(VGroup):
         self.seat = seat
         self.rect = RoundedRectangle(width=BOX_W * scale, height=BOX_H * scale,
                                      corner_radius=BOX_CORNER * scale,
-                                     stroke_color=BOX_STROKE[0], stroke_width=BOX_STROKE[1],
+                                     stroke_color=BOX_STROKE[0],
+                                     stroke_width=BOX_STROKE[1] * scale,
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
-        self.name = crisp_text(seat.upper(), font_size=NAME_FONT_SIZE * scale, color=BLACK,
+        self.name = crisp_text(seat.upper(), font_size=TEXT_FONT_SIZE * scale, color=WHITE,
                                weight=BOLD).move_to(UP * NAME_Y * scale)
+        self.name.set_stroke(NAME_OUTLINE[0], width=NAME_OUTLINE[1] * scale, background=True)
+        for m in self.name.family_members_with_points():
+            m.joint_type = LineJointType.ROUND      # no spikes at sharp corners
         self.add(self.rect, self.name)
         self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
-                                    font_size=MONEY_FONT_SIZE * scale, color=BLACK,
+                                    font_size=TEXT_FONT_SIZE * scale, color=BLACK,
                                     weight=BOLD, fmt=money, align=ORIGIN)
         self.shown = False
 
@@ -60,7 +76,7 @@ class ScoreBox(VGroup):
         """Put the readout where the box is now, at the box's present size."""
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
-        self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=MONEY_FONT_SIZE * k)
+        self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=TEXT_FONT_SIZE * k)
         if not self.shown:
             self.add(self.counter.mob)
             self.shown = True
@@ -71,9 +87,9 @@ class ScoreBox(VGroup):
         self._sync()
         return self
 
-    def count_anim(self, value, *, flash="auto"):
+    def count_anim(self, value, *, flash="none"):
         """The readout counting to `value`, to play alongside anything else; call
-        end_count() after the play."""
+        end_count() after the play. No colour flash by default (the user's call)."""
         self._sync()
         return self.counter.count_anim(value, flash=flash)
 
@@ -93,6 +109,21 @@ class ScoreBoxes(VGroup):
         return getattr(self, seat)
 
 
+class CategoryPill(VGroup):
+    """The category, white, in a navy pill with a gold border. `.pill`, `.text`."""
+
+    def __init__(self, category, **kwargs):
+        super().__init__(**kwargs)
+        self.text = crisp_text(category, font_size=CATEGORY_FONT_SIZE, color=WHITE,
+                               weight=BOLD)
+        self.pill = RoundedRectangle(width=self.text.width + 2 * PILL_PAD + PILL_H / 2,
+                                     height=PILL_H, corner_radius=PILL_H / 2,
+                                     stroke_color=PILL_STROKE[0],
+                                     stroke_width=PILL_STROKE[1], fill_color=BG_COLOR,
+                                     fill_opacity=1)
+        self.add(self.pill, self.text.move_to(self.pill))
+
+
 class ScoreboardView(VGroup):
     """The board, the score boxes over it and the category under it, filling the frame.
     Role handles: `.boxes`, `.board`, `.category`."""
@@ -101,38 +132,44 @@ class ScoreboardView(VGroup):
         super().__init__(**kwargs)
         self.board = Board()
         self.board.show_puzzle(phrase)              # before scaling: its letters scale too
-        self.board.scale(BOARD_SCALE).move_to(UP * BOARD_Y)
-        self.boxes = ScoreBoxes().move_to(UP * BOXES_Y)
-        self.category = crisp_text(category, font_size=CATEGORY_FONT_SIZE, color=WHITE,
-                                   weight=BOLD).move_to(UP * CATEGORY_Y)
-        self.add(self.board, self.boxes, self.category)
+        self.board.scale(BOARD_SCALE, scale_stroke=True).move_to(UP * BOARD_Y)
+        self.boxes = ScoreBoxes()
+        self.boxes.move_to(UP * (self.board.frame.get_top()[1] - BOX_OVERLAP
+                                 + self.boxes.height / 2))
+        self.category = CategoryPill(category).move_to(UP * CATEGORY_Y)
+        self.add(self.board, self.category, self.boxes)
 
 
 # ── the wheel view: the scoreboard view on top, the wheel's top half below ──────────
 VIEW_SCALE = 0.62           # the scoreboard view, shrunk to fit over the wheel
-VIEW_Y = 1.95               # its centre
+VIEW_Y = 2.05               # its centre
 WHEEL_SCALE = 0.8
 WHEEL_CENTER_Y = -4.5       # on the frame's bottom edge: only the top half shows
 WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
 
 
-def to_wheel_view(view):
-    """The scoreboard view's move up into the wheel view (an animation)."""
-    return view.animate.scale(VIEW_SCALE).move_to(UP * VIEW_Y)
+def to_wheel_view(view, **kwargs):
+    """The scoreboard view's move up into the wheel view (an animation; kwargs, e.g. a
+    rate_func, go to it)."""
+    return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * VIEW_Y)
 
 
 def place_wheel(wheel, pointers):
     """Scale the wheel and its pointers for the wheel view and put them below the frame,
     ready to rise; returns the rise (a vector) for Wheel.spin."""
     group = VGroup(wheel, pointers)
-    group.scale(WHEEL_SCALE, about_point=wheel.ring.get_center())
+    group.scale(WHEEL_SCALE, about_point=wheel.ring.get_center(), scale_stroke=True)
     group.shift(UP * WHEEL_START_Y - wheel.ring.get_center())
     return UP * (WHEEL_CENTER_Y - WHEEL_START_Y)
 
 
-def fade_to(mob, opacity, **kwargs):
-    """`mob`'s opacity running from 1 to `opacity`, touching nothing else -- so it can
-    play on a part of something that moves or carries updaters (a FadeOut would hold
-    its position)."""
+def fade_to(mob, opacity, start=1.0, **kwargs):
+    """`mob`'s opacity running from `start` to `opacity`, touching nothing else -- so it
+    can play on a part of something that moves or carries updaters. It animates a
+    stand-in Mobject: playing `mob` itself would make the scene pull `mob` out of its
+    group (a Pointers so broken up stops running its updater: no flapper, no sound)."""
     return UpdateFromAlphaFunc(
-        mob, lambda m, a: m.set_opacity(interpolate(1, opacity, a)), **kwargs)
+        Mobject(), lambda _, a: mob.set_opacity(interpolate(start, opacity, a)), **kwargs)
+
+
+DIM = 0.2                   # the house dim-the-rest opacity (wordle's word_stacks.DIM)

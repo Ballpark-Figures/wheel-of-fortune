@@ -520,13 +520,15 @@ class Wheel(VGroup):
         self.fills = VGroup()
         self.labels = VGroup()
         self._space_fills = [[] for _ in self.layout]     # space i's sectors, for space()
+        self._label_colors = {}                           # a whole space's text colour
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
             if not parts:
                 colors = position_colors.get(i) or SPACE_COLORS.get(name)
                 self._fill(colors, self._edge_angle(i), self.step, i)
+                self._label_colors[i] = colors[1] if colors else color
                 label = self._label(name, self.space_angle(i), self.step,
-                                    colors[1] if colors else color)
+                                    self._label_colors[i])
                 outline = TD_OUTLINE if i == td_pos else OUTLINED.get(name)
                 if outline is not None:
                     label.set_stroke(outline[0], width=outline[1], background=True)
@@ -563,20 +565,19 @@ class Wheel(VGroup):
         """Every space's fill and label but space i's."""
         return VGroup(*[self.space(j) for j in range(len(self.layout)) if j != i])
 
-    def digit_for_dollar(self, i, digit):
-        """For a value space i: (its "$", `digit` built to stand where the "$" is, the
-        size and colour of the value's first digit), to transform one into the other
-        ($700 into 1700). Build it once the wheel has stopped with space i upright."""
-        dollar, digits = self.labels[i][0][0], self.labels[i][1]
-        first = digits[0]
-        new = self._text(digit, VALUE_FONT_SIZE, first.get_color())
-        new.stretch_to_fit_height(first.height).stretch_to_fit_width(
-            new.width * first.width / self._text(digits_of(self.layout[i])[0],
-                                                 VALUE_FONT_SIZE, BLACK).width)
-        # the gap between digits, scaled like the digits
-        gap = digits[0].get_bottom() - digits[1].get_top()
-        new.move_to(first.get_center() + (first.get_top() - first.get_bottom()) + gap)
-        return dollar, new
+    def relabel(self, i, digits):
+        """For value space i: (its label, the label it would have if its value were
+        `digits` with no "$", e.g. "1700"), the new one sized to fit the wedge as any
+        label is and placed where the wheel is now. The new one is grouped like the old
+        -- its first digit standing for the "$", the rest for the old digits -- so
+        Transform(old, new) turns the "$" into that digit and moves the others to fit."""
+        new = self._label(digits, self.space_angle(i), self.step, self._label_colors[i],
+                          items=[("n", digits, {"squash": True})])
+        new.rotate(self.turned, about_point=ORIGIN)
+        k = self.ring.width / (2 * (self.radius + RING_WIDTH))
+        new.scale(k, about_point=ORIGIN, scale_stroke=True).shift(self.ring.get_center())
+        d = new[0]
+        return self.labels[i], VGroup(VGroup(d[0]), VGroup(*d[1:]))
 
     def _fill(self, colors, edge_angle, width, space=None):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
@@ -595,7 +596,8 @@ class Wheel(VGroup):
         if space is not None:
             self._space_fills[space].append(sector)
 
-    def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False):
+    def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False,
+               items=None):
         """`name`'s label, built upright with the rim at the top, then turned into place.
 
         Pieces (a $, a word, a card, one stacked character) are laid from the rim inward,
@@ -605,7 +607,8 @@ class Wheel(VGroup):
         keep their height and narrow instead. If the label then runs into the hub, the whole of it shrinks
         about its top.
         """
-        items = LABELS.get(name)
+        if items is None:
+            items = LABELS.get(name)
         if items is None:
             # a value's digits are sized together, all one size (shortened if they
             # would run into the hub), so a long value's last digit is not smaller
@@ -820,11 +823,6 @@ class Wheel(VGroup):
     def _edge_angle(self, i):
         """Leading (counter-clockwise) edge of space i."""
         return self.space_angle(i) + self.step / 2
-
-
-def digits_of(name):
-    """A value space's digits, "$1,700" -> "1700"."""
-    return name[1:].replace(",", "")
 
 
 class _RisingSpin(Animation):
