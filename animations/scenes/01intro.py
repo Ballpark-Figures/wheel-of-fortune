@@ -2,7 +2,7 @@
 WADERS without calling a consonant and loses by $100.
 
 BEAT MAP
-  a open     — the blank board with the empty RED / YELLOW / BLUE score boxes, on
+  a open     — the blank board with the empty red, yellow and blue score boxes, on
                screen from the first frame (nothing moves)
   b letters  — S, T, R, D, E, P, F, every tile at the same interval, each player's
                round money counting
@@ -64,7 +64,7 @@ BIG_Y = -0.6
 OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
-LABEL_LENGTH = 0.85         # the 1700, as a share of the $700 label's length
+LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
 SPIN_EASE = 1.1             # the spin's slowdown: lower settles sooner, with less creep
                             # (the wheel asset's default is 1.7)
 
@@ -131,7 +131,7 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 4.5             # the spin and its play, in lockstep
+        spin_time = 3.2             # the spin and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
                   self.wheel.spin(DATA["landing"], run_time=spin_time, ramp=0,
                                   ease=SPIN_EASE, rise=self.rise, rise_share=RISE_SHARE,
@@ -167,7 +167,7 @@ class Intro(WheelOfFortuneScene):
         self._setup_send()
         leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers)
         self.play(leaving.animate.shift(OFF_LEFT), self.big.animate.shift(OFF_LEFT),
-                  run_time=1.5)
+                  run_time=1.0)
 
     # g : the small boxes bump into the large ones, which count to the final scores
     @subscene

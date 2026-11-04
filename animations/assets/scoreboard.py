@@ -3,9 +3,9 @@ and the category under it (`ScoreboardView`), and its layout with the wheel unde
 (the WHEEL VIEW constants and helpers below).
 
 A score box is a rounded rectangle in its seat's colour (the pointers' LIGHT_RED,
-LIGHT_YELLOW, LIGHT_BLUE) with a black border, its seat's name small across the top as
-if it were the player's (RED, YELLOW, BLUE), and its money larger below, both black
-(the first version's sizes, which the user preferred); the money is a CrispCounter centred in the box (the user's calls,
+LIGHT_YELLOW, LIGHT_BLUE) with a black border and its money in black at its centre, no
+name (the first version's sizes, which the user preferred; the names were dropped
+2026-11-04); the money is a CrispCounter centred in the box (the user's calls,
 2026-11-04). A box starts empty: the money appears with its first count. The boxes sit
 just above the board, clear of its frame.
 
@@ -28,10 +28,8 @@ BOX_H = 1.2
 BOX_CORNER = 0.18
 BOX_STROKE = (BLACK, 4)     # (colour, width)
 BOX_SPACING = 4.5           # centre to centre
-NAME_FONT_SIZE = 26
-NAME_Y = 0.3                # the name's centre, from the box's
 MONEY_FONT_SIZE = 46
-MONEY_Y = -0.17             # the money's centre, from the box's
+MONEY_Y = 0.0               # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
 BOARD_Y = 0.05
@@ -49,7 +47,7 @@ def money(v):
 
 
 class ScoreBox(VGroup):
-    """Role handles: `.rect`, `.name`, `.counter` (its `.mob` joins the box at the first
+    """Role handles: `.rect`, `.counter` (its `.mob` joins the box at the first
     count or `set_value`)."""
 
     def __init__(self, seat, scale=1.0, **kwargs):
@@ -60,9 +58,7 @@ class ScoreBox(VGroup):
                                      stroke_color=BOX_STROKE[0],
                                      stroke_width=BOX_STROKE[1] * scale,
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
-        self.name = crisp_text(seat.upper(), font_size=NAME_FONT_SIZE * scale, color=BLACK,
-                               weight=BOLD).move_to(UP * NAME_Y * scale)
-        self.add(self.rect, self.name)
+        self.add(self.rect)
         self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
                                     font_size=MONEY_FONT_SIZE * scale, color=BLACK,
                                     weight=BOLD, fmt=money, align=ORIGIN)
