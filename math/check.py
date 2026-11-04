@@ -128,6 +128,8 @@ REPORTS = {
         "what a paid category bonus was worth, by season, printed vs worked out"),
     "space-1000": ("space_1000", "rules", [],
         "which seasons have a plain $1,000 wheel space, counted from reader hits"),
+    "wheel-landings": ("wheel_landings", "rules", None,
+        "does a season's wheel in spaces.csv match the recaps' stated landings (--season N)"),
     "money-fails": ("money_fails", "coverage", [],
         "the money rounds that do NOT add up, sorted: recap error, small slip, or by wedge"),
     "round-coverage": ("round_coverage", "coverage", [],

@@ -169,6 +169,7 @@ class Board(VGroup):
                 self.marks.add(self._glyph(ch, t, MARK_FONT_SIZE))
         self.add(self.marks, *self.letters.values())
         self._reveals = 0
+        self._shown = set()
         return self.marks
 
     @staticmethod
@@ -193,6 +194,15 @@ class Board(VGroup):
         if self._reveals % 2:
             spots.reverse()
         self._reveals += 1
+        self._shown.update((r, c) for c, r in spots)
+        cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
+        return _Reveal(cells, run_time)
+
+    def reveal_rest(self, run_time=None):
+        """The animation for the puzzle being solved: every letter not yet shown, left to
+        right (by column, top row first), each lighting and showing as in reveal()."""
+        spots = sorted((c, r) for r, c in self.letters if (r, c) not in self._shown)
+        self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
         return _Reveal(cells, run_time)
 

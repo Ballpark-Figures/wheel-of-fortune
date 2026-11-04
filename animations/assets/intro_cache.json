@@ -1,0 +1,197 @@
+{
+ "source": "games.load_games(), episode 37283; math/data/shared/wheel_layouts/spaces.csv",
+ "episode_id": 37283,
+ "air_date": "2018-09-20",
+ "season": 36,
+ "url": "https://andynwof.wordpress.com/2018/09/20/wof-recap-september-20-2018/",
+ "category": "WHAT ARE YOU WEARING?",
+ "answer": "WATERPROOF WADERS",
+ "names": {
+  "red": "Abbey",
+  "yellow": "Mike",
+  "blue": "Terece"
+ },
+ "solver": "yellow",
+ "rate": 1700,
+ "calls": [
+  {
+   "letter": "S",
+   "seat": "yellow",
+   "count": 1,
+   "round_money": 1700
+  },
+  {
+   "letter": "T",
+   "seat": "blue",
+   "count": 1,
+   "round_money": 1700
+  },
+  {
+   "letter": "R",
+   "seat": "red",
+   "count": 3,
+   "round_money": 5100
+  },
+  {
+   "letter": "D",
+   "seat": "yellow",
+   "count": 1,
+   "round_money": 3400
+  },
+  {
+   "letter": "E",
+   "seat": "red",
+   "count": 2,
+   "round_money": 5100
+  },
+  {
+   "letter": "P",
+   "seat": "yellow",
+   "count": 1,
+   "round_money": 5100
+  },
+  {
+   "letter": "F",
+   "seat": "blue",
+   "count": 1,
+   "round_money": 3400
+  }
+ ],
+ "pre_round": {
+  "red": 11500,
+  "yellow": 6300,
+  "blue": 1100
+ },
+ "final": {
+  "red": 11500,
+  "yellow": 11400,
+  "blue": 1100
+ },
+ "wheel": {
+  "season": 36,
+  "round": 4,
+  "spaces": [
+   [
+    "5000",
+    "cash",
+    "silver (glitter)"
+   ],
+   [
+    "500",
+    "cash",
+    "green"
+   ],
+   [
+    "600",
+    "cash",
+    "yellow"
+   ],
+   [
+    "700",
+    "cash",
+    "red"
+   ],
+   [
+    "600",
+    "cash",
+    "light blue"
+   ],
+   [
+    "650",
+    "cash",
+    "orange"
+   ],
+   [
+    "500",
+    "cash",
+    "purple"
+   ],
+   [
+    "700",
+    "cash",
+    "yellow"
+   ],
+   [
+    "500",
+    "cash",
+    "pink/salmon"
+   ],
+   [
+    "600",
+    "cash",
+    "red"
+   ],
+   [
+    "550",
+    "cash",
+    "light blue"
+   ],
+   [
+    "500",
+    "cash",
+    "green"
+   ],
+   [
+    "600",
+    "cash",
+    "pink/salmon"
+   ],
+   [
+    "BANKRUPT",
+    "special",
+    "black"
+   ],
+   [
+    "650",
+    "cash",
+    "purple"
+   ],
+   [
+    "FREE PLAY",
+    "special",
+    "light cyan"
+   ],
+   [
+    "700",
+    "cash",
+    "light blue"
+   ],
+   [
+    "LOSE A TURN",
+    "special",
+    "white"
+   ],
+   [
+    "800",
+    "cash",
+    "red"
+   ],
+   [
+    "500",
+    "cash",
+    "purple"
+   ],
+   [
+    "650",
+    "cash",
+    "pink/salmon"
+   ],
+   [
+    "500",
+    "cash",
+    "green"
+   ],
+   [
+    "900",
+    "cash",
+    "orange"
+   ],
+   [
+    "BANKRUPT",
+    "special",
+    "black"
+   ]
+  ]
+ },
+ "landing": 7
+}

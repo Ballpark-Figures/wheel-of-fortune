@@ -27,13 +27,16 @@ SPARKLY_LIGHTEN = 0.3
 MYSTERY_TOP = LIGHT_BLUE                    # the Mystery Wedge shades from blue at the rim
 MYSTERY_BOTTOM = LIGHT_PURPLE               #   to purple at the hub
 MYSTERY_BADGE = interpolate_color(LIGHT_BLUE, BLACK, 0.35)  # the "?" circle: darker blue
+EXPRESS_BLUE = interpolate_color(LIGHT_BLUE, WHITE, 0.35)   # paler blue
 SPACE_COLORS = {
     "BANKRUPT": (BLACK, WHITE),
     "MDW": (LIGHT_GREEN, BLACK),
     "LOSE A TURN": (WHITE, BLACK),
     "PRIZE": (WHEEL_SILVER, BLACK),
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
-    "EXPRESS": (interpolate_color(LIGHT_BLUE, WHITE, 0.35), LIGHT_YELLOW),  # paler blue
+    "EXPRESS": (EXPRESS_BLUE, LIGHT_YELLOW),
+    # spaces.csv's "light cyan"; the user's call (2026-11-04): Express's pale blue
+    "FREE PLAY": (EXPRESS_BLUE, BLACK),
     "FULL MDW": (LIGHT_GREEN, BLACK),
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
@@ -103,6 +106,42 @@ POSITION_COLORS = {
     23: (LIGHT_ORANGE, BLACK),      # $900
 }
 
+# spaces.csv's colour names, as this wheel's colours (the user's call, 2026-11-04: each
+# the nearest colour already here). A name missing from this table RAISES in
+# spaces_layout, so no colour is ever made up for one.
+CSV_COLORS = {
+    "green": LIGHT_GREEN, "yellow": LIGHT_YELLOW, "red": LIGHT_RED,
+    "light blue": LIGHT_BLUE, "orange": LIGHT_ORANGE, "purple": LIGHT_PURPLE,
+    "pink": WHEEL_PINK, "pink/salmon": WHEEL_PINK,
+}
+
+
+def spaces_layout(spaces):
+    """A wheel's (layout, colors, top_dollar_pos) for `Wheel`, from one round's spaces as
+    spaces.csv lists them, in position order: (value, kind, color) each. A cash space
+    is "$N,NNN" in its csv colour; a word space (BANKRUPT, LOSE A TURN, FREE PLAY) takes
+    SPACE_COLORS. The Top Dollar is the space whose value is in TOP_DOLLAR, with its
+    colours there. Only cash and word spaces are handled: a wedge raises."""
+    layout, colors, td = [], {}, None
+    for i, (value, kind, color) in enumerate(spaces):
+        if kind == "cash":
+            v = int(value)
+            if i == 0 and v in TOP_DOLLAR:
+                td = i
+                layout.append(TOP_DOLLAR[v][0])
+                colors[i] = TOP_DOLLAR[v][1]
+                continue
+            if color not in CSV_COLORS:
+                raise ValueError(f"no wheel colour for spaces.csv's {color!r}")
+            layout.append(f"${v:,}")
+            colors[i] = (CSV_COLORS[color], BLACK)
+        elif value in SPACE_COLORS and value in LABELS:
+            layout.append(value)
+        else:
+            raise ValueError(f"spaces_layout cannot draw {value!r} ({kind})")
+    return layout, colors, td
+
+
 # How each space's label is written, rim first, as on the real wheel. Items:
 #   ("v", s)    characters stacked along the radius
 # Any item may take a third element, a dict of options:
@@ -136,6 +175,8 @@ LABELS = {
     "BANKRUPT": [("v", "BANKRUPT", {"stretch": BANKRUPT_STRETCH})],
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
+    # written like LOSE A TURN (a placeholder: no reference image of the S36 space yet)
+    "FREE PLAY": [("h", "FREE"), ("v", "PLAY", {"stretch": TURN_STRETCH})],
     "WILD CARD": [("card", "WILD"), ("n", "00", {"squash": True})],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
@@ -192,6 +233,8 @@ def spin_rate(ramp=SPIN_RAMP, ease=SPIN_EASE):
     vmax = 1 / spin_area(ramp, ease)
 
     def rate(s):
+        if ramp == 0:                                   # already at top speed
+            return 1 - (1 - s) ** (ease + 1)
         if s <= ramp:
             return vmax * (s / 2 - ramp / TAU * np.sin(PI * s / ramp))
         u = (s - ramp) / (1 - ramp)
@@ -253,6 +296,7 @@ class Pointers(VGroup):
         # rest and drawn at the top (distance, and angle from straight down, + to the
         # right); then its swing and swing speed
         self._center = center
+        self._ring_width = wheel.ring.width
         self._peg_r = wheel.radius + RING_WIDTH / 2
         self._hinge_r = self._peg_r + FLAPPER_LIFT + FLAPPER_REACH
         hinge = tip + UP * FLAPPER_REACH
@@ -285,13 +329,18 @@ class Pointers(VGroup):
         self._hits = []
         return out
 
+    def others(self):
+        """The red and blue pointers with their flappers: all but the yellow, the one a
+        spin lands on."""
+        return VGroup(self.blue, self.red, self.flappers[1], self.flappers[2])
+
     def untrack(self):
         self.remove_updater(Pointers._step)
         return self
 
     def _peg_angle(self):
         """The angle of the wheel's first peg now: how far the wheel has turned."""
-        p = self._wheel.pegs[0].get_center() - self._center
+        p = self._wheel.pegs[0].get_center() - self._wheel.ring.get_center()
         return np.arctan2(p[1], p[0])
 
     def _step(self, dt):
@@ -324,8 +373,12 @@ class Pointers(VGroup):
                     self._speed[f] = max(self._speed[f], (need - self._swing[f]) / h)
                     swing = need
                 self._swing[f] = swing
+        # the wheel's centre now, so the pointers may move with it (and change size: the
+        # physics runs in the size they were built at)
+        center = self._wheel.ring.get_center()
+        k = self._wheel.ring.width / self._ring_width
         for f, flap in enumerate(self.flappers):
-            hinge = self._center + self._dir(POINTERS[f][0]) * self._hinge_r
+            hinge = center + k * self._dir(POINTERS[f][0]) * self._hinge_r
             flap.rotate(self._swing[f] - old[f], about_point=hinge)
 
     def _pushed_to(self, rel, swing):
@@ -403,7 +456,7 @@ class Wheel(VGroup):
     def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *, round=1,
                  wild_card=True, mdw=True, prize=False, mystery_1=None,
                  mystery_2=None, top_dollar=None, express=None, celebrity_mdw=False,
-                 **kwargs):
+                 colors=None, top_dollar_pos=None, **kwargs):
         """round: the round whose wheel this is; it sets the defaults in ROUNDS (Top
         Dollar, the Mystery Wedges), and any option passed explicitly overrides them.
         top_dollar: the Top Dollar value, a key of TOP_DOLLAR.
@@ -414,10 +467,16 @@ class Wheel(VGroup):
         directly opposite that.
         celebrity_mdw=True: Celebrity Wheel's four full Million Dollar Wedges
         (CELEBRITY_MDW_POS), in place of whatever is there.
-        express=True: Express on the red $700 right of the yellow $900."""
+        express=True: Express on the red $700 right of the yellow $900.
+        colors: {position: (fill, text colour)} for a `layout` that is not the S44 wheel
+        (e.g. from spaces_layout); every S44 option above is then ignored, and
+        top_dollar_pos names the Top Dollar space (for its outline), if any."""
         super().__init__(**kwargs)
         self.layout = list(layout)
         self.turned = 0.0           # the wheel's rotation so far, counter-clockwise
+        if colors is not None:
+            self._build(dict(colors), top_dollar_pos, radius, color)
+            return
         position_colors = dict(POSITION_COLORS)
         defaults = ROUNDS[round]
         if top_dollar is None:
@@ -448,6 +507,9 @@ class Wheel(VGroup):
             for pos in CELEBRITY_MDW_POS:
                 self.layout[pos] = "FULL MDW"
                 position_colors.pop(pos, None)
+        self._build(position_colors, TD_POS, radius, color)
+
+    def _build(self, position_colors, td_pos, radius, color):
         self.radius = radius
         self.hub_radius = radius * HUB_FRACTION
         n = len(self.layout)
@@ -457,14 +519,15 @@ class Wheel(VGroup):
                           fill_color=HUB_TEAL, fill_opacity=1)
         self.fills = VGroup()
         self.labels = VGroup()
+        self._space_fills = [[] for _ in self.layout]     # space i's sectors, for space()
         for i, name in enumerate(self.layout):
             parts = SPLIT_SPACES.get(name)
             if not parts:
                 colors = position_colors.get(i) or SPACE_COLORS.get(name)
-                self._fill(colors, self._edge_angle(i), self.step)
+                self._fill(colors, self._edge_angle(i), self.step, i)
                 label = self._label(name, self.space_angle(i), self.step,
                                     colors[1] if colors else color)
-                outline = TD_OUTLINE if i == TD_POS else OUTLINED.get(name)
+                outline = TD_OUTLINE if i == td_pos else OUTLINED.get(name)
                 if outline is not None:
                     label.set_stroke(outline[0], width=outline[1], background=True)
                     for m in label.family_members_with_points():
@@ -474,7 +537,7 @@ class Wheel(VGroup):
             k = len(parts)
             for j, part in enumerate(parts):
                 self._fill(SPACE_COLORS.get(part),
-                           self._edge_angle(i) - self.step * j / k, self.step / k)
+                           self._edge_angle(i) - self.step * j / k, self.step / k, i)
             self.labels.add(VGroup(*[
                 self._label(part, self._edge_angle(i) - self.step * (j + 0.5) / k,
                             self.step / k,
@@ -492,7 +555,30 @@ class Wheel(VGroup):
         ])
         self.add(self.ring, self.pegs, self.fills, self.hub, self.labels)
 
-    def _fill(self, colors, edge_angle, width):
+    def space(self, i):
+        """Space i's fill(s) and label, as a VGroup (the pieces stay in the wheel)."""
+        return VGroup(*self._space_fills[i], self.labels[i])
+
+    def other_spaces(self, i):
+        """Every space's fill and label but space i's."""
+        return VGroup(*[self.space(j) for j in range(len(self.layout)) if j != i])
+
+    def digit_for_dollar(self, i, digit):
+        """For a value space i: (its "$", `digit` built to stand where the "$" is, the
+        size and colour of the value's first digit), to transform one into the other
+        ($700 into 1700). Build it once the wheel has stopped with space i upright."""
+        dollar, digits = self.labels[i][0][0], self.labels[i][1]
+        first = digits[0]
+        new = self._text(digit, VALUE_FONT_SIZE, first.get_color())
+        new.stretch_to_fit_height(first.height).stretch_to_fit_width(
+            new.width * first.width / self._text(digits_of(self.layout[i])[0],
+                                                 VALUE_FONT_SIZE, BLACK).width)
+        # the gap between digits, scaled like the digits
+        gap = digits[0].get_bottom() - digits[1].get_top()
+        new.move_to(first.get_center() + (first.get_top() - first.get_bottom()) + gap)
+        return dollar, new
+
+    def _fill(self, colors, edge_angle, width, space=None):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
         if not colors:
             return
@@ -506,6 +592,8 @@ class Wheel(VGroup):
         else:
             sector.set_fill(colors[0], opacity=1)
         self.fills.add(sector)
+        if space is not None:
+            self._space_fills[space].append(sector)
 
     def _label(self, name, angle, width_angle, color, fill=WIDTH_FILL, third=False):
         """`name`'s label, built upright with the rim at the top, then turned into place.
@@ -695,12 +783,16 @@ class Wheel(VGroup):
         self.turned = target
         return self
 
-    def spin(self, end, run_time, *, start=None, land=0.0, turns=None):
+    def spin(self, end, run_time, *, start=None, land=0.0, turns=None, ramp=SPIN_RAMP,
+             rise=None, rise_share=0.3, riders=()):
         """A clockwise spin from where the wheel is (or from `start`, set instantly) to
         `end` (at `land`) under the pointer, over `run_time` seconds.
 
         The wheel makes `turns` whole extra revolutions on the way; by default as many
-        as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate().
+        as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate(ramp):
+        ramp=0 starts at top speed, for a wheel that comes on screen already spinning.
+        `rise`: a shift the wheel makes while it spins, over the first `rise_share` of the
+        time (smoothly), carrying `riders` (its pointers) along unturned.
         Returns the animation; the wheel's recorded orientation assumes it is played.
         """
         if start is not None:
@@ -708,12 +800,15 @@ class Wheel(VGroup):
         target = (end + land) * self.step
         part = (self.turned - target) % TAU            # the last, partial turn
         if turns is None:
-            revs = SPIN_PEAK_RPS * run_time * spin_area()
+            revs = SPIN_PEAK_RPS * run_time * spin_area(ramp)
             turns = max(1, round(revs - part / TAU))
         angle = part + TAU * turns
         self.turned = target
-        return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
-                        run_time=run_time, rate_func=spin_rate())
+        if rise is None:
+            return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
+                            run_time=run_time, rate_func=spin_rate(ramp))
+        return _RisingSpin(self, -angle, spin_rate(ramp), np.array(rise), rise_share,
+                           riders, run_time)
 
     @staticmethod
     def _dir(a):
@@ -725,3 +820,30 @@ class Wheel(VGroup):
     def _edge_angle(self, i):
         """Leading (counter-clockwise) edge of space i."""
         return self.space_angle(i) + self.step / 2
+
+
+def digits_of(name):
+    """A value space's digits, "$1,700" -> "1700"."""
+    return name[1:].replace(",", "")
+
+
+class _RisingSpin(Animation):
+    """A spin that also moves the wheel (Wheel.spin with `rise`): each frame turns the
+    wheel by the spin's progress since the last about its centre, then shifts it and its
+    riders by the rise's. Incremental, so the riders' own updaters (the flappers) keep
+    their state."""
+
+    def __init__(self, wheel, angle, rate, rise, share, riders, run_time):
+        self.angle, self.spin_rate, self.rise, self.share = angle, rate, rise, share
+        self.riders = list(riders)
+        self._done = (0.0, 0.0)
+        super().__init__(wheel, run_time=run_time, rate_func=linear)
+
+    def interpolate_mobject(self, alpha):
+        turn = self.spin_rate(alpha)
+        moved = smooth(min(1.0, alpha / self.share)) if self.share > 0 else 1.0
+        d_turn, d_move = turn - self._done[0], moved - self._done[1]
+        self._done = (turn, moved)
+        self.mobject.rotate(self.angle * d_turn, about_point=self.mobject.ring.get_center())
+        for m in [self.mobject, *self.riders]:
+            m.shift(self.rise * d_move)
