@@ -16,10 +16,15 @@ BEAT MAP
   g bump     — the large boxes rise to the vertical centre as the small ones come down
                and slide in behind them, red's and blue's ticking down to $0 on the
                way (only the solver banks); the large count to the final scores
+  h replay   — the TOTAL boxes move up to where the small boxes were; the board and
+               category come back from the left as they were before the solve
+  i w        — the Ws light blue and show, with their sounds, as yellow's total counts
+               up by their money (what calling a W would have paid)
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
-Round 4 wheel; see that file for each). The landing $700 is the user's choice.
+Round 4 wheel; see that file for each). The landing $700 is the user's choice. The W's
+money in (i) is the cache's `missed`: the Ws in the answer times the Speed-Up rate.
 
 COUNTERS NEVER FLASH (the user's call, 2026-11-04): ScoreBox.count_anim's default.
 
@@ -39,6 +44,10 @@ REUSE MAP
   dim, $ to 1             — `Wheel.other_spaces`, the ring and pegs, and the red and
                             blue pointers to scoreboard.WHEEL_DIM (0.45: the user found
                             the house 0.2 too strong here); `Wheel.relabel`
+  sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: f, h) and
+                            QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
+                            the letter thud for each letter in e
+  TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
     pointers dim (d)      — `fade_to` WHEEL_DIM, red and blue only, as the wheel rises
@@ -56,7 +65,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.intro_data import load
-from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM,
+from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
                                to_wheel_view, from_wheel_view, place_wheel, fade_to,
                                slide)
 from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
@@ -69,6 +78,7 @@ OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
+TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
 
 
 class Intro(WheelOfFortuneScene):
@@ -80,6 +90,8 @@ class Intro(WheelOfFortuneScene):
     solve    — the rest of the letters show
     send     — off left; the pre-round boxes in from the right
     bump     — small boxes into large; the large count to the final scores
+    replay   — totals up top; the board back as it was before the solve
+    w        — the Ws show as yellow's total counts up
     """
 
     def setup_scene(self):
@@ -118,6 +130,7 @@ class Intro(WheelOfFortuneScene):
         pill = self.view.category
         rise = pill.get_top()[1] + config.frame_y_radius
         pill.shift(DOWN * rise)
+        self.sfx(QUICK_WHOOSH_SFX, at=0.8 / 2 - QUICK_WHOOSH_PEAK, gain=QUICK_WHOOSH_GAIN)
         self.play(pill.animate.shift(UP * rise), run_time=0.8)
 
     def _setup_spin(self):
@@ -133,7 +146,7 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 2.5             # the end of a regular spin, and its play, in lockstep
+        spin_time = 2.0             # the end of a regular spin, and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
                   self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
                                   rise=self.rise, rise_share=RISE_SHARE,
@@ -147,14 +160,16 @@ class Intro(WheelOfFortuneScene):
         rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
                       self.wheel.pegs)
         label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH)
-        self.play(fade_to(rest, WHEEL_DIM, self.wheel), Transform(label, new), run_time=0.8)
+        self.play(fade_to(rest, WHEEL_DIM, self.wheel), Transform(label, new), run_time=0.6)
         self.pointers.untrack()
 
     # e : the rest of the letters show, left to right, as the wheel goes back down and
     #     the board returns to full screen
     @subscene
     def solve(self):
-        reveal = self.view.board.reveal_rest(lit=False, step=0.1)
+        reveal = self.view.board.reveal_rest(1.0, lit=False, step=0.1)
+        for t in reveal.show_times:                 # the letter sound, for each letter
+            self.sfx("thud", at=t, gain=-18)
         # the reveal LAST: the view's move also interpolates the tiles' colours, and the
         # last animation to set them each frame wins
         self.play(from_wheel_view(self.view),
@@ -162,7 +177,8 @@ class Intro(WheelOfFortuneScene):
                   reveal, run_time=1.0)
 
     def _setup_send(self):
-        self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING).move_to(UP * BIG_Y)
+        self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING,
+                              title="TOTAL").move_to(UP * BIG_Y)
         for s in SEATS:
             self.big.box(s).set_value(DATA["pre_round"][s])
         self.big.shift(-OFF_LEFT)
@@ -172,6 +188,7 @@ class Intro(WheelOfFortuneScene):
     def send(self):
         self._setup_send()
         leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers)
+        self.sfx(WHOOSH_SFX, at=1.5 / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
         self.play(leaving.animate.shift(OFF_LEFT), self.big.animate.shift(OFF_LEFT),
                   run_time=1.5)
 
@@ -179,6 +196,7 @@ class Intro(WheelOfFortuneScene):
     @subscene
     def bump(self):
         small = self.view.boxes
+        self.home = [box.get_center() for box in small]     # for (h)
         small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
         lift = UP * -self.big.get_y()   # the big boxes, up to the frame's vertical centre
         anims = [self.big.animate(rate_func=rush_into).shift(lift)]   # moving until they meet
@@ -195,3 +213,34 @@ class Intro(WheelOfFortuneScene):
                   run_time=0.8)
         for s in SEATS:
             self.big.box(s).end_count()
+        # hidden behind the big boxes now, and they will move away: gone for good
+        self.view.remove(small)
+        self.remove(small, *small)
+
+    # h : the totals up top; the board back as it was before the solve
+    @subscene
+    def replay(self):
+        board = self.view.board
+        board.undo_rest()               # off screen: the board as it was before the solve
+        bottom = self.home[0][1] - BOX_H / 2
+        big = self.big.box(SEATS[0])
+        k = min(BOX_W / big.rect.width,
+                (config.frame_y_radius - TOP_MARGIN - bottom) / big.rect.height)
+        moves = [self.big.box(s).animate.scale(k, scale_stroke=True)
+                 .move_to([home[0], bottom + big.rect.height * k / 2, 0])
+                 for s, home in zip(SEATS, self.home)]
+        self.sfx(WHOOSH_SFX, at=1.5 / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
+        self.play(*moves, VGroup(board, self.view.category).animate.shift(-OFF_LEFT),
+                  run_time=1.5)
+
+    # i : the Ws show as yellow's total counts up by what they would have paid
+    @subscene
+    def w(self):
+        reveal = self.view.board.reveal(DATA["missed"]["letter"], step=0.35, delay=0.35)
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx("thud", at=t, gain=-18)
+        total = self.big.box(DATA["solver"])
+        self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
+        total.end_count()

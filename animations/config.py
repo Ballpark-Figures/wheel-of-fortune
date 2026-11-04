@@ -15,6 +15,16 @@ BOARD_SLIVER = "#8FD9A0"       # the light green between the tiles' black border
 BOARD_GOLD = "#F2C230"         # the pill-shaped frame round the board
 
 
+# Whooshes, as wordle plays them (wordle/animations/assets/stacks_view.py). Each is placed
+# so its loudest moment lands at the middle of the move: at=run_time/2 - its PEAK.
+WHOOSH_SFX = "whoosh"           # the standard whoosh, under a big move
+WHOOSH_GAIN = -14.0
+WHOOSH_PEAK = 0.5               # s into the file where it is loudest
+QUICK_WHOOSH_SFX = "whoosh-mids"    # the short one
+QUICK_WHOOSH_GAIN = -17.0
+QUICK_WHOOSH_PEAK = 0.20
+
+
 class WheelOfFortuneScene(BpkScene):
     def construct(self):
         self.camera.background_color = BG_COLOR

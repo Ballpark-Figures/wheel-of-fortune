@@ -193,5 +193,11 @@
    ]
   ]
  },
- "landing": 7
+ "landing": 7,
+ "missed": {
+  "letter": "W",
+  "count": 2,
+  "money": 3400,
+  "total": 14800
+ }
 }

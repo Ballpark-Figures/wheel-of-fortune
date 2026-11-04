@@ -218,9 +218,20 @@ class Board(VGroup):
         spots = sorted((c, r) for r, c in self.letters if (r, c) not in self._shown)
         self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
+        self._rest = [(r, c) for c, r in spots]
         if not lit:
             delay = 0.0 if step is not None else None
         return _Reveal(cells, run_time, step=step, delay=delay, lit=lit, owner=self)
+
+
+    def undo_rest(self):
+        """Hide again, at once, the letters the last reveal_rest() showed: the board as
+        it stood before the solve."""
+        for rc in getattr(self, "_rest", []):
+            self.letters[rc].set_opacity(0)
+            self._shown.discard(rc)
+        self._rest = []
+        return self
 
 
 # A letter's reveal: each tile lights REVEAL_STEP after the last, and shows its letter

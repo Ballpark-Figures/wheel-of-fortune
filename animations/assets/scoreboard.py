@@ -33,6 +33,10 @@ MONEY_Y = 0.0               # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
 BOARD_Y = 0.05
+TITLE_FONT_SIZE = 26        # a titled box's title (TOTAL), over its money
+TITLED_H = 1.55             # a titled box's height (BOX_H, plus room for the title)
+TITLE_Y = 0.43              # the title's centre, from the box's
+TITLED_MONEY_Y = -0.15      # the money's, in a titled box
 BOX_GAP = 0.34              # between the boxes and the board's frame
 CATEGORY_FONT_SIZE = 40
 PILL_H = 0.85
@@ -50,16 +54,22 @@ class ScoreBox(VGroup):
     """Role handles: `.rect`, `.counter` (its `.mob` joins the box at the first
     count or `set_value`)."""
 
-    def __init__(self, seat, scale=1.0, **kwargs):
+    def __init__(self, seat, scale=1.0, title=None, **kwargs):
         super().__init__(**kwargs)
         self.seat = seat
-        self.rect = RoundedRectangle(width=BOX_W * scale, height=BOX_H * scale,
+        self.money_y = MONEY_Y if title is None else TITLED_MONEY_Y
+        self.rect = RoundedRectangle(width=BOX_W * scale,
+                                     height=(BOX_H if title is None else TITLED_H) * scale,
                                      corner_radius=BOX_CORNER * scale,
                                      stroke_color=BOX_STROKE[0],
                                      stroke_width=BOX_STROKE[1] * scale,
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
         self.add(self.rect)
-        self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
+        if title is not None:
+            self.title = crisp_text(title, font_size=TITLE_FONT_SIZE * scale, color=BLACK,
+                                    weight=BOLD).move_to(UP * TITLE_Y * scale)
+            self.add(self.title)
+        self.counter = CrispCounter("", ValueTracker(0), left=0, y=self.money_y * scale,
                                     font_size=MONEY_FONT_SIZE * scale, color=BLACK,
                                     weight=BOLD, fmt=money, align=ORIGIN)
         self.shown = False
@@ -68,7 +78,8 @@ class ScoreBox(VGroup):
         """Put the readout where the box is now, at the box's present size."""
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
-        self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=MONEY_FONT_SIZE * k)
+        self.counter.place(left=c[0], y=c[1] + self.money_y * k,
+                           font_size=MONEY_FONT_SIZE * k)
         if not self.shown:
             self.add(self.counter.mob)
             self.shown = True
@@ -93,7 +104,7 @@ class ScoreBox(VGroup):
     def _anchor(self):
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
-        self.counter.left, self.counter.y = c[0], c[1] + MONEY_Y * k
+        self.counter.left, self.counter.y = c[0], c[1] + self.money_y * k
         self.counter.font_size = MONEY_FONT_SIZE * k
 
     def end_count(self):
@@ -103,8 +114,8 @@ class ScoreBox(VGroup):
 class ScoreBoxes(VGroup):
     """The three boxes in a row, red, yellow, blue. `.red`, `.yellow`, `.blue`."""
 
-    def __init__(self, scale=1.0, spacing=BOX_SPACING, **kwargs):
-        super().__init__(*[ScoreBox(s, scale) for s in SEATS], **kwargs)
+    def __init__(self, scale=1.0, spacing=BOX_SPACING, title=None, **kwargs):
+        super().__init__(*[ScoreBox(s, scale, title) for s in SEATS], **kwargs)
         self.arrange(RIGHT, buff=spacing - BOX_W * scale)
         self.red, self.yellow, self.blue = self
 
