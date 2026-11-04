@@ -85,7 +85,7 @@ OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
 COUNT_GAIN = -12.0          # (h) the slide whistle under yellow's total counting up
-WHISTLE_RISE_AT = 0.45      # s into whistle-up where its slide up begins (measured)
+WHISTLE_RISE_AT = 0.0       # s into whistle-up where its slide up begins (measured: at once)
 TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
 
 
