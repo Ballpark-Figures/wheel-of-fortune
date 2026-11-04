@@ -343,7 +343,8 @@ def guess_bubble(view, letter):
     """`letter`'s speech bubble, hangman's look, near the top left: its tail's tip at the
     frame's left edge and its top just under the boxes (where the board's rounded end
     leaves room). Enter it as hangman does: GrowFromPoint(b, b.tip_dot.get_center())."""
-    b = speech_bubble(letter.upper(), font_size=BUBBLE_FONT_SIZE, tail="left")
+    b = speech_bubble(letter.upper(), font_size=BUBBLE_FONT_SIZE, tail="left",
+                      weight=BOLD)          # bold, as the board's letters (the user's call)
     top = view.boxes.get_bottom()[1] - BUBBLE_BOX_GAP
     b.shift(np.array([BUBBLE_TIP_X - b.tip_dot.get_x(), top - b.get_top()[1], 0]))
     return b
