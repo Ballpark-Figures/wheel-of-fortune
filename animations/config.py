@@ -61,11 +61,14 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(REGISTER[0], gain=REGISTER[1])
         self.play(money_out(box, amount), run_time=run_time)
 
-    def play_bubble(self, bubble, *also, run_time):
+    def play_bubble(self, bubble, *also, run_time, grow_time=None):
         """A speech bubble (scoreboard.guess_bubble) growing from its tail's tip, as in
-        hangman, with the ping; `also`: animations to play alongside."""
+        hangman, with the ping; `also`: animations to play alongside, over the whole
+        `run_time`; the bubble grows over its first `grow_time` (default: all of it)."""
+        grow = {} if grow_time is None else {
+            "rate_func": squish_rate_func(smooth, 0, min(1, grow_time / run_time))}
         self.sfx(PING[0], gain=PING[1])
-        self.play(GrowFromPoint(bubble, bubble.tip_dot.get_center()), *also,
+        self.play(GrowFromPoint(bubble, bubble.tip_dot.get_center(), **grow), *also,
                   run_time=run_time)
 
     def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,

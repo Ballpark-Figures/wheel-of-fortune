@@ -16,7 +16,8 @@ BEAT MAP
   e score_f  — the Fs light and show (01b's sounds); the bubble fades as the first
                lights; a $500 pops out of each F's tile as it lights blue and flies to
                red's box, which counts up as each lands
-  f spin_700 — the $500 wedge leaves off the left as red spins again, as in (b), landing
+  f spin_700 — the $500 wedge leaves off the left (0.7s, as in i and m) as red spins
+               again, as in (b), landing
                on a $700; the wheel goes down and the $700 wedge takes the corner, as in (c)
   g guess_t  — red calls T
   h score_t  — the T shows; $700 flies to red's box
@@ -25,9 +26,10 @@ BEAT MAP
   j score_e  — the Es light and show; the bubble fades as the first lights
   k spin_600 — red spins again, landing on a $600, which takes the corner
   l guess_s  — red calls S
-  m score_s  — S is not in the puzzle: the bubble fades as an S box rises from below the
-               frame into the bottom-right corner, where it stays for the round; then the
-               turn passes to yellow (red's box dims, yellow's comes up)
+  m score_s  — S is not in the puzzle: all at once, the bubble fades, an S box (a board
+               tile's size) rises from below the frame into the bottom-right corner, where
+               it stays for the round, the $600 wedge leaves off the left, and the turn
+               passes to yellow (red's box dims, yellow's comes up)
 
 NUMBERS: none from the pipeline. The phrase, category and calls are the script's; the
 $500, $700 and $600 are labels of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH of
@@ -57,9 +59,10 @@ REUSE MAP
                             pill rise, 01intro.py:130-135, the other way)
     view, wheel (b, c, f, k) — `play_spin` / `play_return`
     wedge in (c, f, k)    — `take_wedge`, with the wheel's move down
-    wedge out (f, i)      — `wedge_out`, off the left
+    wedge out (f, i, m)   — `wedge_out`, off the left, 0.7s each
     bubble in             — config.py `play_bubble`: GrowFromPoint from its tip (hangman
-                            02rules.py:117) with wordle's intro ping
+                            02rules.py:117) with wordle's intro ping, in 0.3s (wordle
+                            01's called-out words, 01*.py:629)
     bubble out            — `bubble_out` (a FadeOut, hangman 02rules.py:141), from the
                             first tile lighting, or with the miss box (m)
     miss box in (m)       — a rise from below the frame, as the script asks
@@ -108,7 +111,7 @@ class Rules(WheelOfFortuneScene):
     score_e  — the Es show; the bubble goes
     spin_600 — spin to $600; the $600 wedge in
     guess_s  — red's S bubble
-    score_s  — no S: the S box rises into the bottom-right corner; the turn to yellow
+    score_s  — no S: the S box in, the $600 out, the turn to yellow, together
     """
 
     def setup_scene(self):
@@ -141,10 +144,11 @@ class Rules(WheelOfFortuneScene):
                          run_time=run_time)
         self.view.set_wedge(wedge)
 
-    def _guess(self, letter, *also, run_time):
-        """Red calls `letter`: its bubble grows (with anything in `also`)."""
+    def _guess(self, letter, *also, run_time, grow_time=None):
+        """Red calls `letter`: its bubble grows over `grow_time` (default: all of
+        `run_time`), with anything in `also`."""
         self.bubble = guess_bubble(self.view, letter)
-        self.play_bubble(self.bubble, *also, run_time=run_time)
+        self.play_bubble(self.bubble, *also, run_time=run_time, grow_time=grow_time)
 
     def _score(self, letter, value=None, run_time=None, *, travel_time=None,
                count_time=None):
@@ -166,10 +170,11 @@ class Rules(WheelOfFortuneScene):
                   *money, run_time=reveal.run_time)
         self.bubble = None
 
-    def _wedge_leaving(self):
-        """The current wedge out of the view, and its move off the left."""
+    def _wedge_leaving(self, run_time, total):
+        """The current wedge out of the view, and its move off the left over the first
+        `run_time` of a play `total` long."""
         self.leaving = self.view.drop_wedge()
-        return wedge_out(self.leaving)
+        return wedge_out(self.leaving, run_time, total)
 
     def _wedge_gone(self):
         self.remove(self.leaving)       # off the frame now: gone for good
@@ -205,7 +210,7 @@ class Rules(WheelOfFortuneScene):
     # d : red calls F
     @subscene
     def guess_f(self):
-        self._guess("F", run_time=0.7)
+        self._guess("F", run_time=0.3)
 
     # e : the Fs show; the bubble goes as the first lights; $500 flies to red's box
     @subscene
@@ -215,14 +220,14 @@ class Rules(WheelOfFortuneScene):
     # f : the $500 wedge out as red spins to $700; the $700 wedge in
     @subscene
     def spin_700(self):
-        self._spin(700, self._wedge_leaving(), spin_time=2.5, settle=0.3)
+        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.3), spin_time=2.5, settle=0.3)
         self._wedge_gone()
         self._return(700, run_time=1.0)
 
     # g : red calls T
     @subscene
     def guess_t(self):
-        self._guess("T", run_time=0.7)
+        self._guess("T", run_time=0.3)
 
     # h : the T shows; $700 flies to red's box
     @subscene
@@ -232,7 +237,7 @@ class Rules(WheelOfFortuneScene):
     # i : red buys E: the bubble as the wedge leaves; then −$250 out of red's box
     @subscene
     def guess_e(self):
-        self._guess("E", self._wedge_leaving(), run_time=0.7)
+        self._guess("E", self._wedge_leaving(0.7, 0.7), run_time=0.7, grow_time=0.3)
         self._wedge_gone()
         self.play_cost(self.view.boxes.box(SPINNER), VOWEL_COST, run_time=1.2)
 
@@ -250,13 +255,14 @@ class Rules(WheelOfFortuneScene):
     # l : red calls S
     @subscene
     def guess_s(self):
-        self._guess("S", run_time=0.7)
+        self._guess("S", run_time=0.3)
 
     # m : no S: the S box rises into the bottom-right corner; the turn passes to yellow
     @subscene
     def score_s(self):
         box, rise = miss_box(self.view, "S")
-        self.play(rise, bubble_out(self.bubble, 0, 0.5, 0.5), run_time=0.5)
+        self.play(rise, bubble_out(self.bubble, 0, 0.5, 0.7), self._wedge_leaving(0.7, 0.7),
+                  pass_turn(self.view.boxes, NEXT), run_time=0.7)
+        self._wedge_gone()
         self.view.add_miss(box)
         self.bubble = None
-        self.play(pass_turn(self.view.boxes, NEXT), run_time=0.5)

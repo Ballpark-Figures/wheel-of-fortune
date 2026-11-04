@@ -18,7 +18,7 @@ SCORING: `money_flights` pops the wedge's value out of each letter as it shows a
 it to the player's box, which counts up as each one lands.
 
 A WRONG LETTER gets a box in the bottom-right corner (`miss_box`, a board tile with the
-letter, MISS_SCALE times the board's), rising from below the frame; the next goes to its
+letter, the board's size), rising from below the frame; the next goes to its
 left. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
 
 THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
@@ -263,10 +263,13 @@ def from_wheel_view(view, **kwargs):
                                         scale_stroke=True).shift(view.full_center - c)
 
 
-def wedge_out(wedge, **kwargs):
+def wedge_out(wedge, run_time=None, total=None, **kwargs):
     """`wedge` (the view's, taken out of it by view.drop_wedge() FIRST, so the view can
     move in the same play) moving off the frame's left edge (an animation; kwargs, e.g.
-    a rate_func, go to it). Remove it from the scene after the play."""
+    a rate_func, go to it). Remove it from the scene after the play. In a play `total`
+    long, it takes the first `run_time` of it."""
+    if run_time is not None and total is not None:
+        kwargs.setdefault("rate_func", squish_rate_func(smooth, 0, min(1, run_time / total)))
     return wedge.animate(**kwargs).shift(
         LEFT * (wedge.get_right()[0] + config.frame_x_radius + 0.1))
 
@@ -348,9 +351,8 @@ def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVER
     f = spin_time / total
     early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
     rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
-    own = VGroup(*[m for m in pointers.submobjects + pointers.flappers.submobjects
-                   if m not in pointers.others(seat)])
-    dims = [_fades([(pointers.others(seat), WHEEL_DIM), (own, 1.0)], pointers,
+    dims = [_fades([(pointers.others(seat), WHEEL_DIM), (pointers.of(seat), 1.0)],
+                   pointers,
                    rate_func=early),
             fade_to(rest, WHEEL_DIM, wheel,
                     rate_func=landing_rate(spin_time, total, overlap))]
@@ -406,7 +408,8 @@ def guess_bubble(view, letter):
     frame's left edge and its top just under the boxes (where the board's rounded end
     leaves room). Enter it as hangman does: GrowFromPoint(b, b.tip_dot.get_center())."""
     b = speech_bubble(letter.upper(), font_size=BUBBLE_FONT_SIZE, tail="left",
-                      weight=BOLD)          # bold, as the board's letters (the user's call)
+                      weight=BOLD,          # bold, as the board's letters (the user's call)
+                      text_color=BLACK)     # black, not hangman's navy (the user's call)
     top = view.boxes.get_bottom()[1] - BUBBLE_BOX_GAP
     b.shift(np.array([BUBBLE_TIP_X - b.tip_dot.get_x(), top - b.get_top()[1], 0]))
     return b
@@ -564,7 +567,8 @@ class _MoneyOut(Animation):
 
 
 # ── a wrong letter: its box in the bottom-right corner ───────────────────────────
-MISS_SCALE = 1.5            # a wrong letter's box, relative to a tile on the board
+MISS_SCALE = 1.0            # a wrong letter's box, relative to a tile on the board:
+                            # the same size (the user's call), leaving room for more
 MISS_GAP = 0.15             # between two wrong letters' boxes
 
 

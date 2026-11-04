@@ -336,6 +336,11 @@ class Pointers(VGroup):
         self._hits = []
         return out
 
+    def of(self, seat):
+        """`seat`'s pointer and flapper."""
+        k = ("yellow", "blue", "red").index(seat)
+        return VGroup(self[k], self.flappers[k])
+
     def others(self, seat="yellow"):
         """Every pointer and flapper but `seat`'s (the spinner's): pointers first, then
         flappers, each in POINTERS order (yellow, blue, red)."""
