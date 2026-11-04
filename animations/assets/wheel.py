@@ -602,7 +602,10 @@ class Wheel(VGroup):
         old = self._label(self.layout[i], PI / 2, self.step, self._label_colors[i])
         new = self._label(digits, PI / 2, self.step, self._label_colors[i],
                           items=[("n", digits, {"squash": True})])
-        new.scale(length * old.height / new.height, scale_stroke=True).move_to(old)
+        # its hub end where the old one's is, as every label's is: the room it gives up
+        # comes off the rim end
+        new.scale(length * old.height / new.height, scale_stroke=True)
+        new.move_to(old, aligned_edge=DOWN)
         d = new[0]
         return old, VGroup(VGroup(d[0]), VGroup(*d[1:]))
 

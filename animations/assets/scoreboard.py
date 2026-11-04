@@ -32,7 +32,6 @@ MONEY_FONT_SIZE = 46
 MONEY_Y = 0.0               # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
-BOARD_Y = 0.05
 TITLE_FONT_SIZE = 26        # a titled box's title (TOTAL), over its money
 TITLED_H = 1.55             # a titled box's height (BOX_H, plus room for the title)
 TITLE_Y = 0.43              # the title's centre, from the box's
@@ -146,18 +145,28 @@ class ScoreboardView(VGroup):
         super().__init__(**kwargs)
         self.board = Board()
         self.board.show_puzzle(phrase)              # before scaling: its letters scale too
-        self.board.scale(BOARD_SCALE, scale_stroke=True).move_to(UP * BOARD_Y)
+        self.board.scale(BOARD_SCALE, scale_stroke=True)
         self.board.set_z_index(-1)      # always behind the boxes (they pass over it)
         self.boxes = ScoreBoxes()
-        # halfway between the board's frame and the frame's top edge
-        self.boxes.move_to(UP * (self.board.frame.get_top()[1] + config.frame_y_radius) / 2)
-        self.box_gap = config.frame_y_radius - self.boxes.get_top()[1]  # above and below
-        # halfway between the board's frame and the frame's bottom edge
-        y = (self.board.frame.get_bottom()[1] - config.frame_y_radius) / 2
-        self.category = CategoryPill(category).move_to(UP * y)
+        self.category = CategoryPill(category)
+        y_boxes, y_board, y_category, self.box_gap = self.column(self.boxes.height)
+        self.boxes.move_to(UP * y_boxes)
+        self.board.move_to(UP * y_board)
+        self.category.move_to(UP * y_category)
         for box in self.boxes:
             box.set_value(0)            # each box shows $0 from the start
         self.add(self.board, self.category, self.boxes)
+
+    def column(self, box_h):
+        """(boxes' y, board's y, category's y, gap) for a row of boxes `box_h` tall: the
+        frame's top, the boxes, the board, the category and the frame's bottom equally
+        spaced (the user's call, 2026-11-04), the board and category at their size now.
+        So a taller row of boxes (the TOTALs) moves the board and category down."""
+        top = config.frame_y_radius
+        board_h, pill_h = self.board.frame.height, self.category.height
+        gap = (2 * top - box_h - board_h - pill_h) / 4
+        return (top - gap - box_h / 2, top - 2 * gap - box_h - board_h / 2,
+                -top + gap + pill_h / 2, gap)
 
 
 # ── the wheel view: the scoreboard view on top, the wheel's top half below ──────────
@@ -172,7 +181,7 @@ def to_wheel_view(view, **kwargs):
     rate_func, go to it)."""
     view.full_center = view.get_center()        # for from_wheel_view
     # its top as far below the frame's as it is at full size, scaled: so the boxes stay
-    # halfway between the frame's top and the board's
+    # so the gaps stay equal (column), scaled
     y = config.frame_y_radius - view.box_gap * VIEW_SCALE - view.height * VIEW_SCALE / 2
     return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * y)
 

@@ -71,6 +71,7 @@ from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX
                                to_wheel_view, from_wheel_view, place_wheel, fade_to,
                                slide)
 from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
+from bpkfigures.sfx import sfx_path, wav_info
 
 DATA = load()
 BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
@@ -85,8 +86,7 @@ OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
 COUNT_GAIN = -12.0          # (h) the slide whistle under yellow's total counting up
-WHISTLE_RISE_AT = 0.0       # s into whistle-up where its slide up begins (measured: at once)
-TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
+WHISTLE_UP_LENGTH = wav_info(sfx_path("whistle-up"))[0]   # read from the file
 
 
 class Intro(WheelOfFortuneScene):
@@ -226,13 +226,15 @@ class Intro(WheelOfFortuneScene):
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
         self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
-        # the whistle's slide up starts as yellow's total starts counting (after this play)
-        self.sfx("whistle-up", at=0.7 - WHISTLE_RISE_AT, gain=COUNT_GAIN)
-        self.play(*anims, run_time=0.7)
+        # the whistle ENDS as yellow's total reaches its final figure, the end of the count
+        # played after this one (bump_time + count_time from now)
+        bump_time, count_time = 0.7, 0.8
+        self.sfx("whistle-up", at=bump_time + count_time - WHISTLE_UP_LENGTH, gain=COUNT_GAIN)
+        self.play(*anims, run_time=bump_time)
         for s in SEATS:
             small.box(s).end_count()
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
-                  run_time=0.8)
+                  run_time=count_time)
         for s in SEATS:
             self.big.box(s).end_count()
         # hidden behind the big boxes now, and they will move away: gone for good
@@ -244,16 +246,18 @@ class Intro(WheelOfFortuneScene):
     def replay(self):
         board = self.view.board
         board.undo_rest()               # off screen: the board as it was before the solve
-        # halfway between the board's frame and the frame's top, as the small boxes were
-        top = board.frame.get_top()[1]
-        y = (top + config.frame_y_radius) / 2
+        # the TOTALs at the small boxes' width, and the column re-spaced for their height:
+        # top, boxes, board, category, bottom equally apart
         big = self.big.box(SEATS[0])
-        k = min(BOX_W / big.rect.width,
-                (config.frame_y_radius - top - 2 * TOP_MARGIN) / big.rect.height)
-        moves = [self.big.box(s).animate.scale(k, scale_stroke=True).move_to([home[0], y, 0])
-                 for s, home in zip(SEATS, self.home)]
+        k = BOX_W / big.rect.width
+        y_boxes, y_board, y_category, _ = self.view.column(big.rect.height * k)
+        moves = [self.big.box(s).animate.scale(k, scale_stroke=True)
+                 .move_to([home[0], y_boxes, 0]) for s, home in zip(SEATS, self.home)]
         self.sfx(WHOOSH_SFX, at=1.5 / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
-        self.play(*moves, VGroup(board, self.view.category).animate.shift(-OFF_LEFT),
+        self.play(*moves,
+                  board.animate.shift(-OFF_LEFT + UP * (y_board - board.get_y())),
+                  self.view.category.animate.shift(
+                      -OFF_LEFT + UP * (y_category - self.view.category.get_y())),
                   run_time=1.5)
 
     # j : the Ws show as yellow's total counts up by what they would have paid
