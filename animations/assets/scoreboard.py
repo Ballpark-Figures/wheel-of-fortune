@@ -31,7 +31,7 @@ proportion to what it borders as the view shrinks or grows.
 """
 from manim import *
 from bpkfigures.style import (LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, BG_COLOR, CrispCounter,
-                              crisp_text)
+                              crisp_text, CRIMSON)
 from bpkfigures.speech_bubble import speech_bubble
 from config import BOARD_GOLD
 from assets.board import Board, TILE_W, TILE_H, TILE_STROKE, LETTER_FONT_SIZE
@@ -575,8 +575,9 @@ class _MoneyOut(Animation):
 MISS_SCALE = 1.0            # a wrong letter's box, relative to a tile on the board:
                             # the same size (the user's call), leaving room for more
 MISS_GAP = 0.15             # between two wrong letters' boxes
-MISS_BORDER = LIGHT_RED     # a wrong letter's box's border (the user's call: the
-                            # light palette's red)
+MISS_BORDER = CRIMSON       # a wrong letter's box's border: style.py's CRIMSON, a
+                            # counter's going-down colour (the user's call, over
+                            # LIGHT_RED, which they tried and liked less)
 
 
 def miss_box(view, letter, **kwargs):
