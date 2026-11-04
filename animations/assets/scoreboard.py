@@ -11,6 +11,12 @@ just above the board, clear of its frame.
 
 The category is white in a navy pill with a gold border, under the board.
 
+A CALLED LETTER is a speech bubble in hangman's look (`guess_bubble`: the shared
+speech_bubble, hangman's font size and left tail), growing from its tail's tip at the
+frame's left edge, under the red box; `bubble_out` fades it as the reveal starts.
+SCORING: `money_flights` pops the wedge's value out of each letter as it shows and flies
+it to the player's box, which counts up as each one lands.
+
 THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
 size it has on the wheel in the wheel view: `take_wedge` copies the landed space off the
 wheel and turns and moves it there, and `ScoreboardView.set_wedge` makes it part of the
@@ -22,6 +28,7 @@ proportion to what it borders as the view shrinks or grows.
 from manim import *
 from bpkfigures.style import (LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, BG_COLOR, CrispCounter,
                               crisp_text)
+from bpkfigures.speech_bubble import speech_bubble
 from config import BOARD_GOLD
 from assets.board import Board
 
@@ -324,3 +331,96 @@ def slide(mob, by, **kwargs):
         m.shift(by * (a - done[0]))
         done[0] = a
     return UpdateFromAlphaFunc(mob, step, **kwargs)
+
+
+# ── a called letter: the speech bubble (hangman's: game_board.bubble) ──────────────
+BUBBLE_FONT_SIZE = 56       # hangman's BUBBLE_FS
+BUBBLE_TIP_X = -7.9         # hangman's: the tail's tip at the frame's left edge
+BUBBLE_BOX_GAP = 0.2        # the bubble's top, below the boxes' bottom
+
+
+def guess_bubble(view, letter):
+    """`letter`'s speech bubble, hangman's look, near the top left: its tail's tip at the
+    frame's left edge and its top just under the boxes (where the board's rounded end
+    leaves room). Enter it as hangman does: GrowFromPoint(b, b.tip_dot.get_center())."""
+    b = speech_bubble(letter.upper(), font_size=BUBBLE_FONT_SIZE, tail="left")
+    top = view.boxes.get_bottom()[1] - BUBBLE_BOX_GAP
+    b.shift(np.array([BUBBLE_TIP_X - b.tip_dot.get_x(), top - b.get_top()[1], 0]))
+    return b
+
+
+def bubble_out(bubble, start, run_time, total):
+    """The bubble fading out (hangman's exit) from `start` seconds into a play `total`
+    long, over `run_time` seconds of it: e.g. start=reveal.light_times[0] for "as the
+    first blue box shows up"."""
+    return FadeOut(bubble, rate_func=squish_rate_func(smooth, start / total,
+                                                      min(1, (start + run_time) / total)))
+
+
+# ── scoring: the value flies from each letter to the box ───────────────────────────
+FLIGHT_Z = 2                # over the board and the boxes
+FLIGHT_POP = 0.3            # the share of a flight spent popping out of its letter
+FLIGHT_RISE = 0.35          # how far it rises out of the letter as it pops
+FLIGHT_OVERSHOOT = 0.2      # the pop's overshoot, as a share of full size
+FLIGHT_LANDING = 0.6        # its size as it reaches the box
+
+
+def money_flights(reveal, box, value, *, travel_time, count_time):
+    """The animation of `value` (e.g. a wedge's 500) popping out of each letter of
+    `reveal` (a Board.reveal) as it shows, in the box's money style, and flying to `box`,
+    which counts up by `value` over `count_time` as each one lands, `travel_time` after
+    its letter showed. Play it in the SAME play as `reveal`, both at the reveal's
+    run_time, and build the reveal with tail=travel_time + count_time so the last one
+    lands and counts inside it."""
+    return _MoneyFlights(reveal, box, value, travel_time, count_time)
+
+
+class _MoneyFlights(Animation):
+    """money_flights. Its mobject holds the box (redrawn as it counts) and the flying
+    values; clean-up takes the values out of the scene."""
+
+    def __init__(self, reveal, box, value, travel, count):
+        times = [t * reveal.total / reveal.run_time for t in reveal.show_times]
+        assert not times or times[-1] + travel + count <= reveal.total + 1e-6, \
+            "build the reveal with tail=travel_time + count_time"
+        self.box, self.value, self.travel, self.count = box, value, travel, count
+        self.hits = [t + travel for t in times]
+        self.starts = [g.get_center() for _, g in reveal.cells]
+        self.times = times
+        self.total = reveal.total
+        self.v0 = box.counter.tracker.get_value()
+        self.labels = [crisp_text(money(value), font_size=MONEY_FONT_SIZE, color=BLACK,
+                                  weight=BOLD).set_stroke(WHITE, 6, background=True)
+                       .set_z_index(FLIGHT_Z) for _ in times]
+        self.shapes = [m.copy() for m in self.labels]
+        for m in self.labels:
+            m.set_opacity(0)
+        super().__init__(VGroup(box, *self.labels), run_time=reveal.run_time,
+                         rate_func=linear)
+
+    def interpolate_mobject(self, alpha):
+        t = alpha * self.total
+        end = self.box.rect.get_center()
+        for label, shape, t0, start in zip(self.labels, self.shapes, self.times,
+                                           self.starts):
+            u = (t - t0) / self.travel
+            if not 0 <= u < 1:
+                label.set_opacity(0)
+                continue
+            out = start + UP * FLIGHT_RISE
+            if u < FLIGHT_POP:
+                a = u / FLIGHT_POP
+                k = smooth(a) + FLIGHT_OVERSHOOT * np.sin(PI * a)
+                where = interpolate(start, out, smooth(a))
+            else:
+                a = smooth((u - FLIGHT_POP) / (1 - FLIGHT_POP))
+                k = interpolate(1, FLIGHT_LANDING, a)
+                where = interpolate(out, end, a)
+            label.become(shape).scale(max(k, 1e-3)).move_to(where)
+        v = self.v0 + sum(self.value * smooth(min(1, max(0, (t - h) / self.count)))
+                          for h in self.hits)
+        if abs(v - self.box.counter.tracker.get_value()) > 1e-6:
+            self.box.set_value(v)
+
+    def clean_up_from_scene(self, scene):
+        scene.remove(*self.labels)

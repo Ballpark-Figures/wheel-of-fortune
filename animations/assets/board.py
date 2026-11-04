@@ -200,7 +200,7 @@ class Board(VGroup):
             glyph.stretch_to_fit_width(NARROWED[ch])
         return glyph
 
-    def reveal(self, letter, run_time=None, *, step=None, delay=None):
+    def reveal(self, letter, run_time=None, *, step=None, delay=None, tail=0.0):
         """The animation for `letter` being called: its tiles light up blue one at a
         time, then each turns back to white showing the letter. Successive calls
         alternate direction, the first left to right (by column, top row first).
@@ -209,7 +209,9 @@ class Board(VGroup):
         its letter REVEAL_DELAY after that; `run_time` scales the whole timetable.
         `step` and `delay` set the two in seconds instead (the run time follows), e.g.
         step == delay with the calls played back to back lights every tile of every
-        call at the same interval.
+        call at the same interval. `tail`: seconds of stillness added after the last
+        letter shows, so the reveal can share a play with something that outlasts it
+        (scoreboard.money_flights).
         """
         letter = letter.upper()
         spots = sorted(((c, r) for r, c, ch in self.puzzle if ch == letter))
@@ -218,7 +220,7 @@ class Board(VGroup):
         self._reveals += 1
         self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
-        return _Reveal(cells, run_time, step=step, delay=delay, owner=self)
+        return _Reveal(cells, run_time, step=step, delay=delay, owner=self, tail=tail)
 
     def reveal_rest(self, run_time=None, *, lit=True, step=None, delay=None):
         """The animation for the puzzle being solved: every letter not yet shown, left to
@@ -260,12 +262,13 @@ class _Reveal(Animation):
     follows them), so every letter would appear at once at the end of the play."""
 
     def __init__(self, cells, run_time=None, *, step=None, delay=None, lit=True,
-                 owner):
+                 owner, tail=0.0):
         self.cells, self.lit = cells, lit
         n = len(cells)
         self.step = REVEAL_STEP if step is None else step
         self.delay = (REVEAL_DELAY if lit else 0.0) if delay is None else delay
         self.total = max((n - 1) * self.step + self.delay, self.step) if n else self.step
+        self.total += tail
         if run_time is None:
             run_time = self.total
         super().__init__(owner, run_time=run_time, rate_func=linear)

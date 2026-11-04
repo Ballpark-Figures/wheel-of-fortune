@@ -9,10 +9,15 @@ BEAT MAP
              pointer, the rest of the wheel dimming as it stops
   c wedge  — the wheel goes back down and the board returns to full screen, as in 01e,
              while the $500 wedge turns upright, grows and moves to the bottom-left corner
+  d guess  — red calls F: a speech bubble (hangman's) grows from the left edge, near
+             the top left
+  e score  — the Fs light and show (01b's sounds); the bubble fades as the first lights;
+             a $500 pops out of each F as it shows and flies to red's box, which counts
+             up as each lands
 
-NUMBERS: none from the pipeline. The phrase and category are the script's; the $500 is
-a label of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH $500 (LANDING) is the agent's
-pick, flagged for the user.
+NUMBERS: none from the pipeline. The phrase, category and the call (F) are the script's;
+the $500 is a label of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH $500 (LANDING) is
+the agent's pick, flagged for the user. Red's money is that value per F on the board.
 
 REUSE MAP
   board, category, boxes  — assets/scoreboard.py `ScoreboardView` (01intro.py:117), the
@@ -27,11 +32,19 @@ REUSE MAP
   the current wedge       — assets/scoreboard.py `take_wedge` / `ScoreboardView.set_wedge`
   sounds                  — config.py's QUICK_WHOOSH_* for each box (as 01c's pill,
                             01intro.py:133), WHOOSH_* under (c) (as 01e, 01intro.py:176)
+  bubble                  — assets/scoreboard.py `guess_bubble` (hangman's game_board.bubble
+                            look: bpkfigures speech_bubble, font 56, tail left)
+  reveal                  — assets/board.py `Board.reveal` (its default timetable), glock
+                            and thud as 01intro.py:94-97
+  money flying            — assets/scoreboard.py `money_flights`
   ENTRANCES / EXITS
     boxes in (a)          — a shift down from above the frame, as the script asks (01c's
                             pill rise, 01intro.py:130-135, the other way)
     view, wheel (b, c)    — as 01d / 01e (01intro.py:160, 177-179)
     wedge (c)             — `take_wedge`, with the wheel's move down
+    bubble in (d)         — GrowFromPoint from its tip, hangman 02rules.py:117
+    bubble out (e)        — `bubble_out` (a FadeOut, hangman 02rules.py:141), from the
+                            first tile lighting
 
 Render:  render 02a --fast
 """
@@ -43,7 +56,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.scoreboard import (ScoreboardView, to_wheel_view, from_wheel_view,
-                               place_wheel, take_wedge, spin_dims)
+                               place_wheel, take_wedge, spin_dims, guess_bubble,
+                               bubble_out, money_flights)
 from assets.wheel import Wheel, Pointers, LAYOUT, REGULAR_SPIN
 
 PHRASE = "WHEEL OF\nFORTUNE"        # the script: WHEEL OF on one line
@@ -51,6 +65,8 @@ CATEGORY = "FUN & GAMES"
 SPINNER = "red"
 LANDING = 7                 # the purple $500 (LAYOUT[7]); the agent's pick of the four
 assert LAYOUT[LANDING] == "$500"
+VALUE = int(LAYOUT[LANDING].strip("$").replace(",", ""))
+CALL = "F"
 RISE_SHARE = 1.0            # as 01intro.py: the wheel stops as the move up ends
 SETTLE = 0.3                # the play runs on this long after the wheel stops
 SPIN_PEAK = 2.0             # as 01intro.py: revs a second at top speed
@@ -61,6 +77,8 @@ class Rules(WheelOfFortuneScene):
     boxes — the $0 boxes come down from the top, one at a time
     spin  — shrink up as the wheel rises spinning; lands on $500 under red; dims
     wedge — the wheel down, the board back; the wedge to the bottom-left corner
+    guess — red's F bubble
+    score — the Fs show; the bubble goes; $500 flies from each F to red's box
     """
 
     def setup_scene(self):
@@ -122,3 +140,26 @@ class Rules(WheelOfFortuneScene):
                   VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
                   move, run_time=1.0)
         self.view.set_wedge(wedge)
+
+    # d : red calls F: the speech bubble
+    @subscene
+    def guess(self):
+        self.bubble = guess_bubble(self.view, CALL)
+        self.play(GrowFromPoint(self.bubble, self.bubble.tip_dot.get_center()),
+                  run_time=0.7)
+
+    # e : the Fs show; the bubble goes as the first lights; $500 flies to red's box
+    @subscene
+    def score(self):
+        travel, count = 0.8, 0.3
+        reveal = self.view.board.reveal(CALL, tail=travel + count)
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal,
+                  bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
+                  money_flights(reveal, self.view.boxes.box(SPINNER), VALUE,
+                                travel_time=travel, count_time=count),
+                  run_time=reveal.run_time)
+        self.bubble = None
