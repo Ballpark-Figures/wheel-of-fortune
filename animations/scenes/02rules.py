@@ -5,7 +5,7 @@ BEAT MAP
   a boxes  — the board and category on from the first frame; the red, yellow and blue
              $0 boxes come down from the top one at a time, a short whoosh each
   b spin   — everything shrinks up as the wheel rises already spinning, as in 01d, for
-             red: yellow's and blue's pointers dim, and it lands on a $500 under red's
+             red: yellow's and blue's pointers and boxes dim (red's turn), and it lands on a $500 under red's
              pointer, the rest of the wheel dimming as it stops
   c wedge  — the wheel goes back down and the board returns to full screen, as in 01e,
              while the $500 wedge turns upright, grows and moves to the bottom-left corner
@@ -23,7 +23,7 @@ REUSE MAP
                             `Wheel.spin` as 01intro.py:160-166 (its constants copied
                             below), `Wheel.top_for` to land under red, `Pointers.track`,
                             peg sounds as 01intro.py:172-173
-  dims                    — assets/scoreboard.py `spin_dims` (01d's, for any seat)
+  dims                    — assets/scoreboard.py `spin_dims(boxes=)` (01d's, for any seat)
   the current wedge       — assets/scoreboard.py `take_wedge` / `ScoreboardView.set_wedge`
   sounds                  — config.py's QUICK_WHOOSH_* for each box (as 01c's pill,
                             01intro.py:133), WHOOSH_* under (c) (as 01e, 01intro.py:176)
@@ -106,7 +106,8 @@ class Rules(WheelOfFortuneScene):
                                   full=REGULAR_SPIN, peak=SPIN_PEAK, rise=self.rise,
                                   rise_share=RISE_SHARE, riders=[self.pointers],
                                   rate_func=squish_rate_func(linear, 0, f)),
-                  *spin_dims(self.wheel, self.pointers, LANDING, SPINNER, spin_time, total),
+                  *spin_dims(self.wheel, self.pointers, LANDING, SPINNER, spin_time, total,
+                             boxes=self.view.boxes),
                   run_time=total)
         for at in self.pointers.take_hits():
             self.sfx("peg", at=at, gain=-12)

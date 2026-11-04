@@ -126,6 +126,10 @@ class ScoreBoxes(VGroup):
     def box(self, seat):
         return getattr(self, seat)
 
+    def others(self, seat):
+        """Every box but `seat`'s, in seat order."""
+        return VGroup(*[self.box(s) for s in SEATS if s != seat])
+
 
 class CategoryPill(VGroup):
     """The category, white, in a navy pill with a gold border. `.pill`, `.text`."""
@@ -280,17 +284,34 @@ def landing_rate(spin_time, total, overlap=DIM_OVERLAP):
     return squish_rate_func(smooth, (spin_time - overlap) / total, 1)
 
 
-def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVERLAP):
+def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVERLAP,
+              boxes=None):
     """The dims of a spin by `seat` that lands on space `landing`, to play alongside the
     spin in one play `total` long whose spin takes the first `spin_time`: the other two
-    seats' pointers and flappers to WHEEL_DIM early in the spin, and every other space,
-    the ring and the pegs to WHEEL_DIM as it lands (landing_rate)."""
+    seats' pointers and flappers (and, given `boxes`, their score boxes: it is `seat`'s
+    turn) to WHEEL_DIM early in the spin, and every other space, the ring and the pegs
+    to WHEEL_DIM as it lands (landing_rate). List them AFTER any `.animate` of the view
+    in the play (to_wheel_view), which would otherwise put the boxes' opacity back."""
     f = spin_time / total
+    early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
     rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
-    return [fade_to(pointers.others(seat), WHEEL_DIM, pointers,
-                    rate_func=squish_rate_func(smooth, 0.1 * f, 0.35 * f)),
+    dims = [fade_to(pointers.others(seat), WHEEL_DIM, pointers, rate_func=early),
             fade_to(rest, WHEEL_DIM, wheel,
                     rate_func=landing_rate(spin_time, total, overlap))]
+    if boxes is not None:
+        dims.append(turn_dim(boxes, seat, rate_func=early))
+    return dims
+
+
+def turn_dim(boxes, seat, **kwargs):
+    """It is `seat`'s turn: the other seats' boxes to WHEEL_DIM (an animation; kwargs,
+    e.g. a rate_func, go to it)."""
+    return fade_to(boxes.others(seat), WHEEL_DIM, boxes, **kwargs)
+
+
+def turn_undim(boxes, seat, **kwargs):
+    """`seat`'s turn is over: the other seats' boxes back from WHEEL_DIM to full."""
+    return fade_to(boxes.others(seat), 1.0, boxes, start=WHEEL_DIM, **kwargs)
 
 
 def slide(mob, by, **kwargs):

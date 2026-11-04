@@ -11,7 +11,8 @@ BEAT MAP
                on the yellow $700; as it stops, the rest of the wheel dims and $700
                becomes 1700
   e back     — the wheel goes back down and the board returns to full screen
-  f solve    — the remaining letters show, left to right (no blue; the letter thud)
+  f solve    — the remaining letters show, left to right (no blue; the letter thud),
+               red's and blue's boxes coming back to full (the turn is over)
   g send     — all but the score boxes leave left; larger boxes with the pre-round
                scores come in from the right
   h bump     — the large boxes rise to the vertical centre as the small ones come down
@@ -55,7 +56,8 @@ REUSE MAP
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
-    pointers dim (d)      — `spin_dims`: red's and blue's, as the wheel rises
+    pointers, boxes dim (d) — `spin_dims(boxes=)`: red's and blue's, as the wheel rises
+    boxes back (f)        — `turn_undim`, alongside play_solve
     view out, big boxes in (f) — a shift left, together
     small boxes out (g)   — `slide` in behind their big boxes (z below them), no fade,
                             counting as they go (`count_anim(follow=True)`)
@@ -72,7 +74,8 @@ from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
                                to_wheel_view, from_wheel_view, place_wheel, slide,
-                               spin_dims, landing_rate)
+                               spin_dims, landing_rate,
+                               turn_undim)
 from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
 
 DATA = load()
@@ -172,7 +175,7 @@ class Intro(WheelOfFortuneScene):
                                   riders=[self.pointers],
                                   rate_func=squish_rate_func(linear, 0, f)),
                   *spin_dims(self.wheel, self.pointers, DATA["landing"], "yellow",
-                             spin_time, total),
+                             spin_time, total, boxes=self.view.boxes),
                   self.wheel.relabel_anim(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH,
                                           rate_func=landing_rate(spin_time, total)),
                   # after the spin: see doc
@@ -192,7 +195,8 @@ class Intro(WheelOfFortuneScene):
     # f : the rest of the letters show, left to right
     @subscene
     def solve(self):
-        self.play_solve(self.view.board, step=0.1)
+        self.play_solve(self.view.board, step=0.1,
+                        also=[turn_undim(self.view.boxes, DATA["solver"])])
 
     def _setup_send(self):
         self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING,
