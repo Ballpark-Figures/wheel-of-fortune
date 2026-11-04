@@ -21,22 +21,23 @@ from config import BOARD_GOLD
 from assets.board import Board
 
 SEATS = ("red", "yellow", "blue")           # left to right, as on the show
-SEAT_COLORS = {"red": LIGHT_RED, "yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE}
+BOX_DARKEN = 0.25          # each box's colour, this far toward black from the pointer's
+SEAT_COLORS = {s: interpolate_color(c, BLACK, BOX_DARKEN) for s, c in
+               (("red", LIGHT_RED), ("yellow", LIGHT_YELLOW), ("blue", LIGHT_BLUE))}
 
-BOX_W = 3.4
-BOX_H = 1.3
-BOX_CORNER = 0.18
+BOX_W = 2.7
+BOX_H = 1.8
+BOX_CORNER = 0.45
 BOX_STROKE = (BOARD_GOLD, 8)    # (colour, width): the board frame's gold
 BOX_SPACING = 4.5           # centre to centre
-TEXT_FONT_SIZE = 38         # the name and the money alike
-NAME_OUTLINE = (BLACK, 5)   # (colour, width), behind the letters
-NAME_Y = 0.27               # the name's centre, from the box's
-MONEY_Y = -0.27             # the money's centre, from the box's
+TEXT_FONT_SIZE = 40         # the name and the money alike
+TEXT_OUTLINE = (BLACK, 5)   # (colour, width), behind the letters of both
+NAME_Y = 0.36               # the name's centre, from the box's
+MONEY_Y = -0.36             # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
 BOARD_Y = 0.05
 BOX_OVERLAP = 0.15          # how far the boxes reach down over the board's frame
-CATEGORY_Y = -3.35
 CATEGORY_FONT_SIZE = 40
 PILL_H = 0.85
 PILL_PAD = 0.45             # the pill's ends past the text, each side
@@ -63,19 +64,21 @@ class ScoreBox(VGroup):
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
         self.name = crisp_text(seat.upper(), font_size=TEXT_FONT_SIZE * scale, color=WHITE,
                                weight=BOLD).move_to(UP * NAME_Y * scale)
-        self.name.set_stroke(NAME_OUTLINE[0], width=NAME_OUTLINE[1] * scale, background=True)
+        self.name.set_stroke(TEXT_OUTLINE[0], width=TEXT_OUTLINE[1] * scale, background=True)
         for m in self.name.family_members_with_points():
             m.joint_type = LineJointType.ROUND      # no spikes at sharp corners
         self.add(self.rect, self.name)
         self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
-                                    font_size=TEXT_FONT_SIZE * scale, color=BLACK,
-                                    weight=BOLD, fmt=money, align=ORIGIN)
+                                    font_size=TEXT_FONT_SIZE * scale, color=WHITE,
+                                    weight=BOLD, fmt=money, align=ORIGIN,
+                                    outline=(TEXT_OUTLINE[0], TEXT_OUTLINE[1] * scale))
         self.shown = False
 
     def _sync(self):
         """Put the readout where the box is now, at the box's present size."""
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
+        self.counter.outline = (TEXT_OUTLINE[0], TEXT_OUTLINE[1] * k)
         self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=TEXT_FONT_SIZE * k)
         if not self.shown:
             self.add(self.counter.mob)
@@ -133,16 +136,19 @@ class ScoreboardView(VGroup):
         self.board = Board()
         self.board.show_puzzle(phrase)              # before scaling: its letters scale too
         self.board.scale(BOARD_SCALE, scale_stroke=True).move_to(UP * BOARD_Y)
+        self.board.set_z_index(-1)      # always behind the boxes, which overlap its frame
         self.boxes = ScoreBoxes()
         self.boxes.move_to(UP * (self.board.frame.get_top()[1] - BOX_OVERLAP
                                  + self.boxes.height / 2))
-        self.category = CategoryPill(category).move_to(UP * CATEGORY_Y)
+        # halfway between the board's frame and the frame's bottom edge
+        y = (self.board.frame.get_bottom()[1] - config.frame_y_radius) / 2
+        self.category = CategoryPill(category).move_to(UP * y)
         self.add(self.board, self.category, self.boxes)
 
 
 # ── the wheel view: the scoreboard view on top, the wheel's top half below ──────────
-VIEW_SCALE = 0.62           # the scoreboard view, shrunk to fit over the wheel
-VIEW_Y = 2.05               # its centre
+VIEW_SCALE = 0.58           # the scoreboard view, shrunk to fit over the wheel
+VIEW_TOP = 4.35             # its top
 WHEEL_SCALE = 0.8
 WHEEL_CENTER_Y = -4.5       # on the frame's bottom edge: only the top half shows
 WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
@@ -151,7 +157,8 @@ WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
 def to_wheel_view(view, **kwargs):
     """The scoreboard view's move up into the wheel view (an animation; kwargs, e.g. a
     rate_func, go to it)."""
-    return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * VIEW_Y)
+    y = VIEW_TOP - view.height * VIEW_SCALE / 2
+    return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * y)
 
 
 def place_wheel(wheel, pointers):
@@ -163,13 +170,16 @@ def place_wheel(wheel, pointers):
     return UP * (WHEEL_CENTER_Y - WHEEL_START_Y)
 
 
-def fade_to(mob, opacity, start=1.0, **kwargs):
-    """`mob`'s opacity running from `start` to `opacity`, touching nothing else -- so it
-    can play on a part of something that moves or carries updaters. It animates a
-    stand-in Mobject: playing `mob` itself would make the scene pull `mob` out of its
-    group (a Pointers so broken up stops running its updater: no flapper, no sound)."""
+def fade_to(mob, opacity, owner, start=1.0, **kwargs):
+    """`mob`'s opacity running from `start` to `opacity`, touching nothing else, so it can
+    play on a part of something that moves or carries updaters. `owner` is the on-screen
+    mobject `mob` is part of (the Pointers, the Wheel), and is what the animation names:
+    naming `mob` itself, a loose group of parts, makes the scene pull them out of their
+    group (a Pointers so broken up stops running its updater: no flapper, no sound), and
+    naming a stand-in leaves `mob` out of what is redrawn, so the fade would jump."""
     return UpdateFromAlphaFunc(
-        Mobject(), lambda _, a: mob.set_opacity(interpolate(start, opacity, a)), **kwargs)
+        owner, lambda _, a: mob.set_opacity(interpolate(start, opacity, a)), **kwargs)
 
 
-DIM = 0.2                   # the house dim-the-rest opacity (wordle's word_stacks.DIM)
+WHEEL_DIM = 0.45            # the wheel's other spaces, ring and pointers once it stops
+                            # (the user, 2026-11-04: less extreme than the house 0.2)

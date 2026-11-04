@@ -7,7 +7,7 @@ the middle twelve columns.
 from itertools import combinations
 
 from manim import *
-from bpkfigures.style import LIGHT_BLUE, crisp_text
+from bpkfigures.style import LIGHT_BLUE, BG_COLOR, crisp_text
 from config import BOARD_GREEN, BOARD_SLIVER, BOARD_GOLD
 
 ROWS = (12, 14, 14, 12)
@@ -20,6 +20,7 @@ INNER_STROKE = 6            # a blue line down the middle of it: black, blue, bl
 INNER_COLOR = LIGHT_BLUE
 FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 14.2
+FRAME_STROKE = 10           # the frame's gold border; inside it, the background's navy
 
 
 # A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.
@@ -111,8 +112,9 @@ class Board(VGroup):
                                            0]))
 
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
-                                      corner_radius=FRAME_HEIGHT / 2, stroke_width=0,
-                                      fill_color=BOARD_GOLD, fill_opacity=1)
+                                      corner_radius=FRAME_HEIGHT / 2,
+                                      stroke_color=BOARD_GOLD, stroke_width=FRAME_STROKE,
+                                      fill_color=BG_COLOR, fill_opacity=1)
         # the black band against the tiles' borders, with the blue line set so the black
         # inside it (the tiles' outer borders included) matches the black outside it
         # (a stroke of width k is k/100 across)
@@ -199,7 +201,7 @@ class Board(VGroup):
         self._reveals += 1
         self._shown.update((r, c) for c, r in spots)
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
-        return _Reveal(cells, run_time, step=step, delay=delay)
+        return _Reveal(cells, run_time, step=step, delay=delay, owner=self)
 
     def reveal_rest(self, run_time=None, *, lit=True, step=None, delay=None):
         """The animation for the puzzle being solved: every letter not yet shown, left to
@@ -210,7 +212,7 @@ class Board(VGroup):
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
         if not lit:
             delay = 0.0 if step is not None else None
-        return _Reveal(cells, run_time, step=step, delay=delay, lit=lit)
+        return _Reveal(cells, run_time, step=step, delay=delay, lit=lit, owner=self)
 
 
 # A letter's reveal: each tile lights REVEAL_STEP after the last, and shows its letter
@@ -223,10 +225,14 @@ LIT_COLOR = LIGHT_BLUE
 class _Reveal(Animation):
     """Tiles lighting and showing their letters on a timetable (Board.reveal).
 
-    It animates a stand-in Mobject and sets the tiles itself, so playing it never
-    pulls the tiles out of the Board into the scene's own list."""
+    Its mobject is the whole Board (`owner`), and it sets the tiles itself. The Board,
+    not a group of its tiles: playing a group of a Board's parts makes the scene pull them
+    out of the Board, and playing a stand-in instead leaves the tiles out of what the
+    renderer redraws each frame (manim redraws only an animation's mobjects and what
+    follows them), so every letter would appear at once at the end of the play."""
 
-    def __init__(self, cells, run_time=None, *, step=None, delay=None, lit=True):
+    def __init__(self, cells, run_time=None, *, step=None, delay=None, lit=True,
+                 owner):
         self.cells, self.lit = cells, lit
         n = len(cells)
         self.step = REVEAL_STEP if step is None else step
@@ -234,7 +240,7 @@ class _Reveal(Animation):
         self.total = max((n - 1) * self.step + self.delay, self.step) if n else self.step
         if run_time is None:
             run_time = self.total
-        super().__init__(Mobject(), run_time=run_time, rate_func=linear)
+        super().__init__(owner, run_time=run_time, rate_func=linear)
         # when each tile lights, in seconds from the start (for a sound per tile)
         self.light_times = [k * self.step * run_time / self.total for k in range(n)]
         # ...and when each shows its letter

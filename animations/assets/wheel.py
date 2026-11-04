@@ -321,11 +321,14 @@ class Pointers(VGroup):
         self.add_updater(Pointers._step)
         return self
 
-    def take_hits(self):
+    def take_hits(self, min_top=None):
         """The peg hits since the last call, each as seconds before NOW (negative), for
         `scene.sfx(name, at=...)` right after the play. Only the yellow flapper's: the
-        pointers are a whole number of pegs apart, so all three are hit together."""
-        out = [t - self._clock for t in self._hits]
+        pointers are a whole number of pegs apart, so all three are hit together.
+        min_top: only the hits made while the top of the wheel's ring was above this y
+        (e.g. the frame's bottom edge, for no sound before the wheel is on screen)."""
+        out = [t - self._clock for t, top in self._hits
+               if min_top is None or top > min_top]
         self._hits = []
         return out
 
@@ -369,7 +372,7 @@ class Pointers(VGroup):
                 if need > swing:
                     if f == 0 and peg != self._touch:
                         self._touch = peg
-                        self._hits.append(t0 + h * n)
+                        self._hits.append((t0 + h * n, self._wheel.ring.get_top()[1]))
                     self._speed[f] = max(self._speed[f], (need - self._swing[f]) / h)
                     swing = need
                 self._swing[f] = swing
@@ -566,18 +569,23 @@ class Wheel(VGroup):
         return VGroup(*[self.space(j) for j in range(len(self.layout)) if j != i])
 
     def relabel(self, i, digits):
-        """For value space i: (its label, the label it would have if its value were
-        `digits` with no "$", e.g. "1700"), the new one sized to fit the wedge as any
-        label is and placed where the wheel is now. The new one is grouped like the old
-        -- its first digit standing for the "$", the rest for the old digits -- so
-        Transform(old, new) turns the "$" into that digit and moves the others to fit."""
+        """For value space i, stopped at the top: (its label, the label it would have if
+        its value were `digits` with no "$", e.g. "1700"), the new one sized to fit the
+        wedge as any label is, then shrunk about its top to the old label's length, so
+        it fills the same stretch of the wedge. It is grouped like the old -- its first
+        digit standing for the "$", the rest for the old digits -- so Transform(old, new)
+        turns the "$" into that digit and resizes and moves the others to fit."""
         new = self._label(digits, self.space_angle(i), self.step, self._label_colors[i],
                           items=[("n", digits, {"squash": True})])
         new.rotate(self.turned, about_point=ORIGIN)
         k = self.ring.width / (2 * (self.radius + RING_WIDTH))
         new.scale(k, about_point=ORIGIN, scale_stroke=True).shift(self.ring.get_center())
+        old = self.labels[i]
+        if new.height > old.height:
+            new.scale(old.height / new.height, about_edge=UP, scale_stroke=True)
+        new.move_to(old, aligned_edge=UP)
         d = new[0]
-        return self.labels[i], VGroup(VGroup(d[0]), VGroup(*d[1:]))
+        return old, VGroup(VGroup(d[0]), VGroup(*d[1:]))
 
     def _fill(self, colors, edge_angle, width, space=None):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""

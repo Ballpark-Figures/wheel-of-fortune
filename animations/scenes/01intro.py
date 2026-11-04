@@ -8,11 +8,12 @@ BEAT MAP
                round money counting
   c category — the category, in its pill, comes up from the bottom
   d spin     — everything shrinks up while the wheel rises already spinning; it lands
-               on the yellow $700; the other spaces dim, and $700 becomes 1700
+               on the yellow $700; the rest of the wheel dims, and $700 becomes 1700
   e solve    — the remaining letters show, left to right (no blue, no sound)
   f send     — all but the score boxes leave left; larger boxes with the pre-round
                scores come in from the right
-  g bump     — the small boxes bump into the large ones, which count to the final scores
+  g bump     — the small boxes slide in behind the large ones, which count to the final
+               scores
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
@@ -31,13 +32,14 @@ REUSE MAP
   wheel, spin, pointers   — assets/wheel.py `Wheel` from `spaces_layout`, `Wheel.spin`
                             (ramp=0, rise), `Pointers.track` / `others`, peg sounds as
                             95wheel_test.py:85-89, quieter
-  dim, $ to 1             — `Wheel.other_spaces` to scoreboard.DIM (0.2, the house
-                            dim-the-rest, wordle word_stacks.DIM); `Wheel.relabel`
+  dim, $ to 1             — `Wheel.other_spaces`, the ring and pegs, and the red and
+                            blue pointers to scoreboard.WHEEL_DIM (0.45: the user found
+                            the house 0.2 too strong here); `Wheel.relabel`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
-    pointers out (d)      — `fade_to`, red and blue only, as the wheel rises
+    pointers dim (d)      — `fade_to` WHEEL_DIM, red and blue only, as the wheel rises
     view out, big boxes in (f) — a shift left, together
-    small boxes out (g)   — move into the big box, growing to its size, fading
+    small boxes out (g)   — slide in behind their big boxes (z below them), no fade
 
 Render:  render 01a --fast
 """
@@ -49,8 +51,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.intro_data import load
-from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, DIM, to_wheel_view,
-                               place_wheel, fade_to)
+from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM,
+                               to_wheel_view, place_wheel, fade_to)
 from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
@@ -126,13 +128,16 @@ class Intro(WheelOfFortuneScene):
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
                   self.wheel.spin(DATA["landing"], run_time=7, ramp=0, rise=self.rise,
                                   rise_share=RISE_SHARE, riders=[self.pointers]),
-                  fade_to(self.pointers.others(), 0,
+                  fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
                           rate_func=squish_rate_func(smooth, 0.1, 0.35)),
                   run_time=7)
-        for at in self.pointers.take_hits():
+        # no sound until the wheel's ring shows above the frame's bottom edge
+        for at in self.pointers.take_hits(min_top=-config.frame_y_radius):
             self.sfx("peg", at=at, gain=-12)
         self.pointers.untrack()
-        self.play(fade_to(self.wheel.other_spaces(DATA["landing"]), DIM), run_time=0.8)
+        rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
+                      self.wheel.pegs)
+        self.play(fade_to(rest, WHEEL_DIM, self.wheel), run_time=0.8)
         label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]))
         self.play(Transform(label, new), run_time=0.8)
 
@@ -160,11 +165,8 @@ class Intro(WheelOfFortuneScene):
     @subscene
     def bump(self):
         small = self.view.boxes
-        self.play(*[small.box(s).animate.move_to(self.big.box(s))
-                    .scale(self.big.box(s).rect.width / small.box(s).rect.width,
-                           scale_stroke=True)
-                    .set_opacity(0)
-                    for s in SEATS],
+        small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
+        self.play(*[small.box(s).animate.move_to(self.big.box(s)) for s in SEATS],
                   rate_func=rush_into, run_time=0.6)
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
                   run_time=1.2)
