@@ -131,7 +131,7 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 3.2             # the spin and its play, in lockstep
+        spin_time = 2.5             # the spin and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
                   self.wheel.spin(DATA["landing"], run_time=spin_time, ramp=0,
                                   ease=SPIN_EASE, rise=self.rise, rise_share=RISE_SHARE,
@@ -139,15 +139,14 @@ class Intro(WheelOfFortuneScene):
                   fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
                           rate_func=squish_rate_func(smooth, 0.1, 0.35)),
                   run_time=spin_time)
-        # no sound until the wheel's ring shows above the frame's bottom edge
-        for at in self.pointers.take_hits(min_top=-config.frame_y_radius):
+        for at in self.pointers.take_hits():    # from the start, the user's call
             self.sfx("peg", at=at, gain=-12)
-        self.pointers.untrack()
+        # the flappers stay live through the dim, so the yellow one springs back upright
         rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
                       self.wheel.pegs)
-        self.play(fade_to(rest, WHEEL_DIM, self.wheel), run_time=0.8)
         label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH)
-        self.play(Transform(label, new), run_time=0.8)
+        self.play(fade_to(rest, WHEEL_DIM, self.wheel), Transform(label, new), run_time=0.8)
+        self.pointers.untrack()
 
     # e : the rest of the letters show, left to right
     @subscene
@@ -167,7 +166,7 @@ class Intro(WheelOfFortuneScene):
         self._setup_send()
         leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers)
         self.play(leaving.animate.shift(OFF_LEFT), self.big.animate.shift(OFF_LEFT),
-                  run_time=1.0)
+                  run_time=1.5)
 
     # g : the small boxes bump into the large ones, which count to the final scores
     @subscene
@@ -182,10 +181,10 @@ class Intro(WheelOfFortuneScene):
                                rate_func=rush_into))
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
-        self.play(*anims, run_time=1.0)
+        self.play(*anims, run_time=0.7)
         for s in SEATS:
             small.box(s).end_count()
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
-                  run_time=1.2)
+                  run_time=0.8)
         for s in SEATS:
             self.big.box(s).end_count()

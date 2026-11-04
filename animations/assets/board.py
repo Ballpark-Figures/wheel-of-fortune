@@ -27,9 +27,10 @@ FRAME_FILL = CYAN_BG        # Figures cyan background (the user's call, 2026-11-
 # A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.
 PUZZLE_ROWS = {1: (1,), 2: (1, 2), 3: (0, 1, 2), 4: (0, 1, 2, 3)}
 MARK_FONT_SIZE = 40         # punctuation shown on its white tile
-LETTER_FONT_SIZE = 50       # a revealed letter: smaller than the tile, as on the show,
-                            # so even W (0.69 wide at this size) sits inside a tile's
-                            # border (0.78 less its 0.06 stroke) unaltered
+LETTER_FONT_SIZE = 58       # a revealed letter, a little smaller than the tile, as on the
+                            # show (O is 0.55 wide at this size, in a 0.78 tile)
+NARROWED = {"W": 0.64}      # letters too wide for a tile at this size, compressed
+                            # horizontally to this width (W is 0.80; the user's call)
 
 
 def layout(phrase):
@@ -183,8 +184,11 @@ class Board(VGroup):
         so letters sit centred and an apostrophe high, a period low, as in type."""
         cap = crisp_text("H", font_size=font_size, weight=BOLD).height
         base = (tile.get_x(), tile.get_y() - cap / 2)
-        return crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
-                          baseline_at=base)
+        glyph = crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
+                           baseline_at=base)
+        if ch in NARROWED and glyph.width > NARROWED[ch]:
+            glyph.stretch_to_fit_width(NARROWED[ch])
+        return glyph
 
     def reveal(self, letter, run_time=None, *, step=None, delay=None):
         """The animation for `letter` being called: its tiles light up blue one at a
