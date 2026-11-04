@@ -17,9 +17,9 @@ frame's left edge, under the red box; `bubble_out` fades it as the reveal starts
 SCORING: `money_flights` pops the wedge's value out of each letter as it shows and flies
 it to the player's box, which counts up as each one lands.
 
-A WRONG LETTER gets a box in the bottom-right corner (`miss_box`, a board tile with the
-letter, the board's size), rising from below the frame; the next goes to its
-left. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
+A WRONG LETTER gets a box in the bottom right, just right of the category (`miss_box`,
+a board tile's size with the letter, a MISS_BORDER border), rising from below the
+frame; the next goes to its right. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
 
 THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
 size it has on the wheel in the wheel view: `take_wedge` copies the landed space off the
@@ -31,7 +31,7 @@ proportion to what it borders as the view shrinks or grows.
 """
 from manim import *
 from bpkfigures.style import (LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, BG_COLOR, CrispCounter,
-                              crisp_text)
+                              crisp_text, CRIMSON)
 from bpkfigures.speech_bubble import speech_bubble
 from config import BOARD_GOLD
 from assets.board import Board, TILE_W, TILE_H, TILE_STROKE, LETTER_FONT_SIZE
@@ -180,14 +180,16 @@ class ScoreboardView(VGroup):
         self.wedge = None
         self.misses = VGroup()          # the wrong letters, in the bottom-right corner
         self.full_board_left = self.board.frame.get_left()[0]
+        self.full_category_right = self.category.get_right()[0]
+        self.full_category_y = self.category.get_y()
 
     def miss_spot(self, k, width, height):
         """The centre for the k-th wrong letter's box (k from 0), `width` x `height`, in
-        the bottom-right corner of the view at full size: the first with its right and
-        bottom edges a column gap from the frame's, each next one a gap to the left."""
-        right = config.frame_x_radius - self.box_gap - k * (width + MISS_GAP)
-        return np.array([right - width / 2,
-                         -config.frame_y_radius + self.box_gap + height / 2, 0.0])
+        the view's bottom right at full size, level with the category: the first a column
+        gap right of the category, each next one MISS_GAP to the right of the last (the
+        user's call: room for more to its right)."""
+        left = self.full_category_right + self.box_gap + k * (width + MISS_GAP)
+        return np.array([left + width / 2, self.full_category_y, 0.0])
 
     def add_miss(self, box):
         """`box` (from miss_box, after its play) joins the view's wrong letters, so it
@@ -328,8 +330,11 @@ def _opacity(mob):
     return mob.family_members_with_points()[0].get_fill_opacity()
 
 
-WHEEL_DIM = 0.45            # the wheel's other spaces, ring and pointers once it stops
-                            # (the user, 2026-11-04: less extreme than the house 0.2)
+WHEEL_DIM = 0.45            # the wheel's other spaces, ring and the other seats' boxes
+                            # once it stops (the user, 2026-11-04: less extreme than the
+                            # house 0.2)
+POINTER_DIM = 0.2           # the other seats' pointers and flappers: fainter (the user,
+                            # 2026-11-04: more faded than WHEEL_DIM; the house 0.2)
 DIM_OVERLAP = 0.5           # the wheel's dim starts this long before the spin stops
 
 
@@ -344,14 +349,14 @@ def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVER
               boxes=None):
     """The dims of a spin by `seat` that lands on space `landing`, to play alongside the
     spin in one play `total` long whose spin takes the first `spin_time`: the other two
-    seats' pointers and flappers (and, given `boxes`, their score boxes: it is `seat`'s
-    turn) to WHEEL_DIM early in the spin, and every other space, the ring and the pegs
+    seats' pointers and flappers to POINTER_DIM (and, given `boxes`, their score boxes to
+    WHEEL_DIM: it is `seat`'s turn) early in the spin, and every other space, the ring and the pegs
     to WHEEL_DIM as it lands (landing_rate). List them AFTER any `.animate` of the view
     in the play (to_wheel_view), which would otherwise put the boxes' opacity back."""
     f = spin_time / total
     early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
     rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
-    dims = [_fades([(pointers.others(seat), WHEEL_DIM), (pointers.of(seat), 1.0)],
+    dims = [_fades([(pointers.others(seat), POINTER_DIM), (pointers.of(seat), 1.0)],
                    pointers,
                    rate_func=early),
             fade_to(rest, WHEEL_DIM, wheel,
@@ -570,15 +575,17 @@ class _MoneyOut(Animation):
 MISS_SCALE = 1.0            # a wrong letter's box, relative to a tile on the board:
                             # the same size (the user's call), leaving room for more
 MISS_GAP = 0.15             # between two wrong letters' boxes
+MISS_BORDER = CRIMSON       # a wrong letter's box's border (the user asked for red;
+                            # style.py's CRIMSON, a counter's going-down colour)
 
 
 def miss_box(view, letter, **kwargs):
-    """(box, animation): `letter`'s box (a white board tile, the board's black border and
-    letter) and its rise from below the frame to its spot in the view's bottom-right
-    corner (miss_spot, after any already there); kwargs (e.g. a rate_func) go to the
+    """(box, animation): `letter`'s box (a white board tile with a MISS_BORDER border and
+    the board's letter) and its rise from below the frame to its spot in the view's bottom
+    right (miss_spot, after any already there); kwargs (e.g. a rate_func) go to the
     animation. Call view.add_miss(box) after the play."""
     k = MISS_SCALE * BOARD_SCALE    # the board's tiles at full size, times MISS_SCALE
-    tile = Rectangle(width=TILE_W, height=TILE_H, stroke_color=BLACK,
+    tile = Rectangle(width=TILE_W, height=TILE_H, stroke_color=MISS_BORDER,
                      stroke_width=TILE_STROKE, fill_color=WHITE, fill_opacity=1)
     box = VGroup(tile, Board._glyph(letter.upper(), tile, LETTER_FONT_SIZE))
     box.scale(k, scale_stroke=True)

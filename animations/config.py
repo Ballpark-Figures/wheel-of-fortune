@@ -33,6 +33,8 @@ SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
+WRONG = ("wrong", 0.0)          # (name, gain): a letter not in the puzzle (the user's
+                                # Code Fail 06, 2026-11-04)
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
@@ -112,3 +114,14 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(from_wheel_view(view), VGroup(wheel, pointers).animate.shift(-rise),
                   *also, run_time=run_time)
+
+    def play_miss(self, view, letter, seat, *also, run_time):
+        """`letter` is not in the puzzle: the wrong sound, as its box (scoreboard.miss_box)
+        rises into the view's wrong letters and the turn passes to `seat`
+        (scoreboard.pass_turn), together; `also`: animations alongside (e.g. the bubble
+        leaving, the wedge leaving)."""
+        from assets.scoreboard import miss_box, pass_turn
+        box, rise = miss_box(view, letter)
+        self.sfx(WRONG[0], gain=WRONG[1])
+        self.play(rise, pass_turn(view.boxes, seat), *also, run_time=run_time)
+        view.add_miss(box)

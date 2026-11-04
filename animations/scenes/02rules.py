@@ -26,9 +26,10 @@ BEAT MAP
   j score_e  — the Es light and show; the bubble fades as the first lights
   k spin_600 — red spins again, landing on a $600, which takes the corner
   l guess_s  — red calls S
-  m score_s  — S is not in the puzzle: all at once, the bubble fades, an S box (a board
-               tile's size) rises from below the frame into the bottom-right corner, where
-               it stays for the round, the $600 wedge leaves off the left, and the turn
+  m score_s  — S is not in the puzzle: all at once, with the wrong sound, the bubble
+               fades, an S box (a board tile's size, red border) rises from below the frame
+               to just right of the category, where it stays for the round (later misses go
+               to its right), the $600 wedge leaves off the left, and the turn
                passes to yellow (red's box dims, yellow's comes up)
 
 NUMBERS: none from the pipeline. The phrase, category and calls are the script's; the
@@ -52,8 +53,8 @@ REUSE MAP
                             and thud as 01b (01intro.py:94-97)
   money flying            — assets/scoreboard.py `money_flights`
   a vowel's cost          — config.py `play_cost` (scoreboard.py `money_out`, the register)
-  a wrong letter          — assets/scoreboard.py `miss_box` / `ScoreboardView.add_miss`
-  the turn passing        — assets/scoreboard.py `pass_turn`
+  a wrong letter          — config.py `play_miss` (scoreboard.py `miss_box` /
+                            `ScoreboardView.add_miss`, `pass_turn`, the wrong sound)
   ENTRANCES / EXITS
     boxes in (a)          — a shift down from above the frame, as the script asks (01c's
                             pill rise, 01intro.py:130-135, the other way)
@@ -77,8 +78,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.scoreboard import (ScoreboardView, place_wheel, take_wedge, guess_bubble,
-                               bubble_out, money_flights, flight_tail, wedge_out,
-                               miss_box, pass_turn)
+                               bubble_out, money_flights, flight_tail, wedge_out)
 from assets.wheel import Wheel, Pointers, LAYOUT
 from assets.board import REVEAL_DELAY
 
@@ -260,9 +260,7 @@ class Rules(WheelOfFortuneScene):
     # m : no S: the S box rises into the bottom-right corner; the turn passes to yellow
     @subscene
     def score_s(self):
-        box, rise = miss_box(self.view, "S")
-        self.play(rise, bubble_out(self.bubble, 0, 0.5, 0.7), self._wedge_leaving(0.7, 0.7),
-                  pass_turn(self.view.boxes, NEXT), run_time=0.7)
+        self.play_miss(self.view, "S", NEXT, bubble_out(self.bubble, 0, 0.5, 0.7),
+                       self._wedge_leaving(0.7, 0.7), run_time=0.7)
         self._wedge_gone()
-        self.view.add_miss(box)
         self.bubble = None
