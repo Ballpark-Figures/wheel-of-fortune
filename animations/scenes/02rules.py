@@ -14,10 +14,14 @@ BEAT MAP
   e score  — the Fs light and show (01b's sounds); the bubble fades as the first lights;
              a $500 pops out of each F as it shows and flies to red's box, which counts
              up as each lands
+  f vowel  — red buys E: its bubble grows as the $500 wedge leaves off the left; then
+             -$250 pops out of red's box, which counts down to $750
+  g show_e — the Es light and show; the bubble fades as the first lights
 
 NUMBERS: none from the pipeline. The phrase, category and the call (F) are the script's;
 the $500 is a label of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH $500 (LANDING) is
-the agent's pick, flagged for the user. Red's money is that value per F on the board.
+the agent's pick, flagged for the user. Red's money is that value per F on the board;
+a vowel costs VOWEL_COST, the script's $250.
 
 REUSE MAP
   board, category, boxes  — assets/scoreboard.py `ScoreboardView` (01intro.py:117), the
@@ -37,6 +41,8 @@ REUSE MAP
   reveal                  — assets/board.py `Board.reveal` (its default timetable), glock
                             and thud as 01intro.py:94-97
   money flying            — assets/scoreboard.py `money_flights`
+  a vowel's cost          — assets/scoreboard.py `money_out`
+  wedge leaving (f)       — assets/scoreboard.py `wedge_out` / `ScoreboardView.drop_wedge`
   ENTRANCES / EXITS
     boxes in (a)          — a shift down from above the frame, as the script asks (01c's
                             pill rise, 01intro.py:130-135, the other way)
@@ -57,7 +63,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.scoreboard import (ScoreboardView, to_wheel_view, from_wheel_view,
                                place_wheel, take_wedge, spin_dims, guess_bubble,
-                               bubble_out, money_flights)
+                               bubble_out, money_flights, money_out, wedge_out)
 from assets.wheel import Wheel, Pointers, LAYOUT, REGULAR_SPIN
 
 PHRASE = "WHEEL OF\nFORTUNE"        # the script: WHEEL OF on one line
@@ -67,6 +73,8 @@ LANDING = 7                 # the purple $500 (LAYOUT[7]); the agent's pick of t
 assert LAYOUT[LANDING] == "$500"
 VALUE = int(LAYOUT[LANDING].strip("$").replace(",", ""))
 CALL = "F"
+VOWEL = "E"
+VOWEL_COST = 250            # the script: a vowel costs $250
 RISE_SHARE = 1.0            # as 01intro.py: the wheel stops as the move up ends
 SETTLE = 0.3                # the play runs on this long after the wheel stops
 SPIN_PEAK = 2.0             # as 01intro.py: revs a second at top speed
@@ -79,6 +87,8 @@ class Rules(WheelOfFortuneScene):
     wedge — the wheel down, the board back; the wedge to the bottom-left corner
     guess — red's F bubble
     score — the Fs show; the bubble goes; $500 flies from each F to red's box
+    vowel — the E bubble as the wedge leaves; -$250 out of red's box
+    show_e — the Es show; the bubble goes
     """
 
     def setup_scene(self):
@@ -161,5 +171,27 @@ class Rules(WheelOfFortuneScene):
                   bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
                   money_flights(reveal, self.view.boxes.box(SPINNER), VALUE,
                                 travel_time=travel, count_time=count),
+                  run_time=reveal.run_time)
+        self.bubble = None
+
+    # f : red buys E: the bubble as the wedge leaves; then -$250 out of red's box
+    @subscene
+    def vowel(self):
+        self.bubble = guess_bubble(self.view, VOWEL)
+        self.play(GrowFromPoint(self.bubble, self.bubble.tip_dot.get_center()),
+                  wedge_out(self.view), run_time=0.7)
+        self.remove(self.view.drop_wedge())     # off the frame now: gone for good
+        self.play(money_out(self.view.boxes.box(SPINNER), VOWEL_COST), run_time=1.2)
+
+    # g : the Es show; the bubble goes as the first lights
+    @subscene
+    def show_e(self):
+        reveal = self.view.board.reveal(VOWEL)
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal,
+                  bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
                   run_time=reveal.run_time)
         self.bubble = None

@@ -196,6 +196,16 @@ class ScoreboardView(VGroup):
         self.wedge = wedge
         self.add(wedge)
 
+    def drop_wedge(self):
+        """The current wedge leaves the view (after wedge_out's play): no wedge now.
+        Returns it, for the scene to remove (out of the view first, so removing it does
+        not break the view apart)."""
+        w = self.wedge
+        if w is not None:
+            self.remove(w)
+        self.wedge = None
+        return w
+
     def column(self, box_h):
         """(boxes' y, board's y, category's y, gap) for a row of boxes `box_h` tall: the
         frame's top, the boxes, the board, the category and the frame's bottom equally
@@ -232,6 +242,14 @@ def from_wheel_view(view, **kwargs):
     c = view.core().get_center()
     return view.animate(**kwargs).scale(1 / VIEW_SCALE, about_point=c,
                                         scale_stroke=True).shift(view.full_center - c)
+
+
+def wedge_out(view, **kwargs):
+    """The current wedge moving off the frame's left edge (an animation; kwargs, e.g. a
+    rate_func, go to it). Call view.drop_wedge() after the play."""
+    w = view.wedge
+    return w.animate(**kwargs).shift(LEFT * (w.get_right()[0] + config.frame_x_radius
+                                             + 0.1))
 
 
 WEDGE_Z = 1                 # the current wedge, over everything it passes
@@ -360,6 +378,18 @@ def bubble_out(bubble, start, run_time, total):
 
 # ── scoring: the value flies from each letter to the box ───────────────────────────
 FLIGHT_Z = 2                # over the board and the boxes
+
+
+def _money_label(text):
+    """A value on the move (money_flights, money_out): the boxes' black bold money, with
+    a white outline so it reads over the board and the navy."""
+    return crisp_text(text, font_size=MONEY_FONT_SIZE, color=BLACK, weight=BOLD
+                      ).set_stroke(WHITE, 6, background=True).set_z_index(FLIGHT_Z)
+
+
+def _pop(a):
+    """A pop's size over its progress `a` (0 to 1): from nothing, past full, to full."""
+    return max(smooth(a) + FLIGHT_OVERSHOOT * np.sin(PI * a), 1e-3)
 FLIGHT_POP = 0.3            # the share of a flight spent popping out of its letter
 FLIGHT_RISE = 0.35          # how far it rises out of the letter as it pops
 FLIGHT_OVERSHOOT = 0.2      # the pop's overshoot, as a share of full size
@@ -390,9 +420,7 @@ class _MoneyFlights(Animation):
         self.times = times
         self.total = reveal.total
         self.v0 = box.counter.tracker.get_value()
-        self.labels = [crisp_text(money(value), font_size=MONEY_FONT_SIZE, color=BLACK,
-                                  weight=BOLD).set_stroke(WHITE, 6, background=True)
-                       .set_z_index(FLIGHT_Z) for _ in times]
+        self.labels = [_money_label(money(value)) for _ in times]
         self.shapes = [m.copy() for m in self.labels]
         for m in self.labels:
             m.set_opacity(0)
@@ -411,13 +439,13 @@ class _MoneyFlights(Animation):
             out = start + UP * FLIGHT_RISE
             if u < FLIGHT_POP:
                 a = u / FLIGHT_POP
-                k = smooth(a) + FLIGHT_OVERSHOOT * np.sin(PI * a)
+                k = _pop(a)
                 where = interpolate(start, out, smooth(a))
             else:
                 a = smooth((u - FLIGHT_POP) / (1 - FLIGHT_POP))
                 k = interpolate(1, FLIGHT_LANDING, a)
                 where = interpolate(out, end, a)
-            label.become(shape).scale(max(k, 1e-3)).move_to(where)
+            label.become(shape).scale(k).move_to(where)
         v = self.v0 + sum(self.value * smooth(min(1, max(0, (t - h) / self.count)))
                           for h in self.hits)
         if abs(v - self.box.counter.tracker.get_value()) > 1e-6:
@@ -425,3 +453,52 @@ class _MoneyFlights(Animation):
 
     def clean_up_from_scene(self, scene):
         scene.remove(*self.labels)
+
+
+# ── a cost: money popping out of the box ─────────────────────────────────────────
+OUT_DROP = 0.75             # how far below the box's bottom the cost pops out to
+OUT_DRIFT = 0.3             # ...and drifts on, down, as it fades
+OUT_POP = 0.3               # the shares of money_out's time: the pop,
+OUT_COUNT = (0.25, 0.8)     # the box's count down (start, end),
+OUT_FADE = 0.65             # and the fade's start
+
+
+def money_out(box, amount, **kwargs):
+    """The animation of a cost (e.g. a vowel's 250): "-$250" popping out of the bottom of
+    `box`, then drifting down and fading, while the box counts down by `amount`. kwargs
+    (run_time) go to the animation."""
+    return _MoneyOut(box, amount, **kwargs)
+
+
+class _MoneyOut(Animation):
+    """money_out. Its mobject holds the box (redrawn as it counts) and the cost; clean-up
+    takes the cost out of the scene."""
+
+    def __init__(self, box, amount, **kwargs):
+        self.box, self.amount = box, amount
+        self.v0 = box.counter.tracker.get_value()
+        self.label = _money_label("-" + money(amount))
+        self.shape = self.label.copy()
+        self.label.set_opacity(0)
+        kwargs.setdefault("rate_func", linear)
+        super().__init__(VGroup(box, self.label), **kwargs)
+
+    def interpolate_mobject(self, alpha):
+        start = self.box.rect.get_center()
+        out = np.array([start[0], self.box.rect.get_bottom()[1] - OUT_DROP, 0])
+        if alpha < OUT_POP:
+            a = alpha / OUT_POP
+            self.label.become(self.shape).scale(_pop(a)).move_to(
+                interpolate(start, out, smooth(a)))
+        else:
+            a = smooth((alpha - OUT_POP) / (1 - OUT_POP))
+            fade = smooth(max(0, (alpha - OUT_FADE) / (1 - OUT_FADE)))
+            self.label.become(self.shape).move_to(out + DOWN * OUT_DRIFT * a)
+            self.label.set_opacity(1 - fade)
+        c0, c1 = OUT_COUNT
+        v = self.v0 - self.amount * smooth(min(1, max(0, (alpha - c0) / (c1 - c0))))
+        if abs(v - self.box.counter.tracker.get_value()) > 1e-6:
+            self.box.set_value(v)
+
+    def clean_up_from_scene(self, scene):
+        scene.remove(self.label)
