@@ -12,10 +12,10 @@ BEAT MAP
   d guess  — red calls F: a speech bubble (hangman's) grows from the left edge, near
              the top left
   e score  — the Fs light and show (01b's sounds); the bubble fades as the first lights;
-             a $500 pops out of each F as it shows and flies to red's box, which counts
-             up as each lands
+             a $500 pops out of each F's tile as it lights blue and flies to red's box,
+             which counts up as each lands
   f vowel  — red buys E: its bubble grows as the $500 wedge leaves off the left; then
-             −$250 pops out of red's box, which counts down to $750, with the register
+             −$250 pops out of red's box (the register), which counts down to $750
   g show_e — the Es light and show; the bubble fades as the first lights
 
 NUMBERS: none from the pipeline. The phrase, category and the call (F) are the script's;
@@ -65,8 +65,10 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.scoreboard import (ScoreboardView, to_wheel_view, from_wheel_view,
                                place_wheel, take_wedge, spin_dims, guess_bubble,
-                               bubble_out, money_flights, wedge_out)
+                               bubble_out, money_flights, flight_tail,
+                               wedge_out)
 from assets.wheel import Wheel, Pointers, LAYOUT, REGULAR_SPIN
+from assets.board import REVEAL_DELAY
 
 PHRASE = "WHEEL OF\nFORTUNE"        # the script: WHEEL OF on one line
 CATEGORY = "FUN & GAMES"
@@ -163,7 +165,7 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def score(self):
         travel, count = 0.8, 0.3
-        reveal = self.view.board.reveal(CALL, tail=travel + count)
+        reveal = self.view.board.reveal(CALL, tail=flight_tail(travel, count, REVEAL_DELAY))
         for t in reveal.light_times:
             self.sfx("glock", at=t, gain=-10)
         for t in reveal.show_times:

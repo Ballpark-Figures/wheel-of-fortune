@@ -56,9 +56,9 @@ class WheelOfFortuneScene(BpkScene):
 
     def play_cost(self, box, amount, run_time):
         """A cost (e.g. a vowel): scoreboard.money_out's "−$amount" popping out of
-        `box` as it counts down, with the cash register as the count starts."""
-        from assets.scoreboard import money_out, OUT_COUNT
-        self.sfx(REGISTER[0], at=OUT_COUNT[0] * run_time, gain=REGISTER[1])
+        `box` as it counts down, with the cash register as it starts (the user's call)."""
+        from assets.scoreboard import money_out
+        self.sfx(REGISTER[0], gain=REGISTER[1])
         self.play(money_out(box, amount), run_time=run_time)
 
     def play_bubble(self, bubble, *also, run_time):

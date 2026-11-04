@@ -390,6 +390,16 @@ def _money_label(text):
 def _pop(a):
     """A pop's size over its progress `a` (0 to 1): from nothing, past full, to full."""
     return max(smooth(a) + FLIGHT_OVERSHOOT * np.sin(PI * a), 1e-3)
+
+
+POP_FADE_IN = 0.2           # a pop's share spent fading in: a value scaled to nearly
+                            # nothing still renders as a speck, so it starts unseen
+
+
+def _popped(label, shape, a, where):
+    """`label` as `shape` at progress `a` of its pop, at `where`."""
+    label.become(shape).scale(_pop(a), scale_stroke=True).move_to(where)
+    label.set_opacity(min(1.0, a / POP_FADE_IN))
 FLIGHT_POP = 0.3            # the share of a flight spent popping out of its letter
 FLIGHT_RISE = 0.35          # how far it rises out of the letter as it pops
 FLIGHT_OVERSHOOT = 0.2      # the pop's overshoot, as a share of full size
@@ -397,13 +407,19 @@ FLIGHT_LANDING = 0.6        # its size as it reaches the box
 
 
 def money_flights(reveal, box, value, *, travel_time, count_time):
-    """The animation of `value` (e.g. a wedge's 500) popping out of each letter of
-    `reveal` (a Board.reveal) as it shows, in the box's money style, and flying to `box`,
+    """The animation of `value` (e.g. a wedge's 500) popping out of each tile of `reveal`
+    (a Board.reveal) as it lights blue, in the box's money style, and flying to `box`,
     which counts up by `value` over `count_time` as each one lands, `travel_time` after
-    its letter showed. Play it in the SAME play as `reveal`, both at the reveal's
-    run_time, and build the reveal with tail=travel_time + count_time so the last one
-    lands and counts inside it."""
+    its tile lit. Play it in the SAME play as `reveal`, both at the reveal's run_time;
+    if the last one would land and count after the reveal ends, build the reveal with a
+    tail long enough for it (`flight_tail`)."""
     return _MoneyFlights(reveal, box, value, travel_time, count_time)
+
+
+def flight_tail(travel_time, count_time, delay):
+    """The tail a reveal needs (Board.reveal's `tail`) for money_flights to finish inside
+    it: what the last flight and count outlast its tile's `delay` (lit to shown) by."""
+    return max(0.0, travel_time + count_time - delay)
 
 
 class _MoneyFlights(Animation):
@@ -411,9 +427,10 @@ class _MoneyFlights(Animation):
     values; clean-up takes the values out of the scene."""
 
     def __init__(self, reveal, box, value, travel, count):
-        times = [t * reveal.total / reveal.run_time for t in reveal.show_times]
+        # from each tile lighting blue (the user's call), not its letter showing
+        times = [t * reveal.total / reveal.run_time for t in reveal.light_times]
         assert not times or times[-1] + travel + count <= reveal.total + 1e-6, \
-            "build the reveal with tail=travel_time + count_time"
+            "build the reveal with tail=flight_tail(...)"
         self.box, self.value, self.travel, self.count = box, value, travel, count
         self.hits = [t + travel for t in times]
         self.starts = [g.get_center() for _, g in reveal.cells]
@@ -439,13 +456,12 @@ class _MoneyFlights(Animation):
             out = start + UP * FLIGHT_RISE
             if u < FLIGHT_POP:
                 a = u / FLIGHT_POP
-                k = _pop(a)
-                where = interpolate(start, out, smooth(a))
+                _popped(label, shape, a, interpolate(start, out, smooth(a)))
             else:
                 a = smooth((u - FLIGHT_POP) / (1 - FLIGHT_POP))
-                k = interpolate(1, FLIGHT_LANDING, a)
-                where = interpolate(out, end, a)
-            label.become(shape).scale(k).move_to(where)
+                label.become(shape).scale(interpolate(1, FLIGHT_LANDING, a),
+                                          scale_stroke=True).move_to(
+                    interpolate(out, end, a))
         v = self.v0 + sum(self.value * smooth(min(1, max(0, (t - h) / self.count)))
                           for h in self.hits)
         if abs(v - self.box.counter.tracker.get_value()) > 1e-6:
@@ -488,8 +504,7 @@ class _MoneyOut(Animation):
         out = np.array([start[0], self.box.rect.get_bottom()[1] - OUT_DROP, 0])
         if alpha < OUT_POP:
             a = alpha / OUT_POP
-            self.label.become(self.shape).scale(_pop(a)).move_to(
-                interpolate(start, out, smooth(a)))
+            _popped(self.label, self.shape, a, interpolate(start, out, smooth(a)))
         else:
             a = smooth((alpha - OUT_POP) / (1 - OUT_POP))
             fade = smooth(max(0, (alpha - OUT_FADE) / (1 - OUT_FADE)))
