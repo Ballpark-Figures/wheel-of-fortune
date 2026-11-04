@@ -21,6 +21,7 @@ BEAT MAP
                category come back from the left as they were before the solve
   j w        — the Ws light blue and show, with their sounds, as yellow's total counts
                up by their money (what calling a W would have paid)
+  k finish   — the rest of the letters show, left to right, as in f
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
@@ -48,7 +49,8 @@ REUSE MAP
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: f, h) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
                             the letter thud for each letter in e and as the boxes meet
-                            in h; whistle-up under yellow's total counting up in h
+                            in h; the register's bell as yellow's total reaches its
+                            figure in h
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
@@ -71,7 +73,6 @@ from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX
                                to_wheel_view, from_wheel_view, place_wheel, fade_to,
                                slide)
 from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
-from bpkfigures.sfx import sfx_path, wav_info
 
 DATA = load()
 BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
@@ -85,8 +86,8 @@ SETTLE = 0.3                # (d) the play runs on this long after the wheel sto
 OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it stops
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
-COUNT_GAIN = -12.0          # (h) the slide whistle under yellow's total counting up
-WHISTLE_UP_LENGTH = wav_info(sfx_path("whistle-up"))[0]   # read from the file
+COUNT_GAIN = -12.0          # (h) the register as yellow's total reaches its figure
+REGISTER_BELL_AT = 0.26     # s into `register` where its bell is loudest (measured)
 
 
 class Intro(WheelOfFortuneScene):
@@ -101,6 +102,7 @@ class Intro(WheelOfFortuneScene):
     bump     — small boxes into large; the large count to the final scores
     replay   — totals up top; the board back as it was before the solve
     w        — the Ws show as yellow's total counts up
+    finish   — the rest of the letters show
     """
 
     def setup_scene(self):
@@ -226,10 +228,10 @@ class Intro(WheelOfFortuneScene):
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
         self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
-        # the whistle ENDS as yellow's total reaches its final figure, the end of the count
-        # played after this one (bump_time + count_time from now)
+        # the register's bell lands as yellow's total reaches its final figure, the end of
+        # the count played after this one (bump_time + count_time from now)
         bump_time, count_time = 0.7, 0.8
-        self.sfx("whistle-up", at=bump_time + count_time - WHISTLE_UP_LENGTH, gain=COUNT_GAIN)
+        self.sfx("register", at=bump_time + count_time - REGISTER_BELL_AT, gain=COUNT_GAIN)
         self.play(*anims, run_time=bump_time)
         for s in SEATS:
             small.box(s).end_count()
@@ -271,3 +273,11 @@ class Intro(WheelOfFortuneScene):
         total = self.big.box(DATA["solver"])
         self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
         total.end_count()
+
+    # k : the rest of the letters show, left to right, as in (f)
+    @subscene
+    def finish(self):
+        reveal = self.view.board.reveal_rest(lit=False, step=0.1)
+        for t in reveal.show_times:                 # the letter sound, for each letter
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal, run_time=reveal.total)
