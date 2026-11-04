@@ -7,7 +7,7 @@ the middle twelve columns.
 from itertools import combinations
 
 from manim import *
-from bpkfigures.style import LIGHT_BLUE, BG_COLOR, crisp_text
+from bpkfigures.style import LIGHT_BLUE, CYAN_BG, crisp_text
 from config import BOARD_GREEN, BOARD_SLIVER, BOARD_GOLD
 
 ROWS = (12, 14, 14, 12)
@@ -20,7 +20,8 @@ INNER_STROKE = 6            # a blue line down the middle of it: black, blue, bl
 INNER_COLOR = LIGHT_BLUE
 FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 14.2
-FRAME_STROKE = 10           # the frame's gold border; inside it, the background's navy
+FRAME_STROKE = 10           # the frame's gold border; inside it, the old Ballpark
+FRAME_FILL = CYAN_BG        # Figures cyan background (the user's call, 2026-11-04)
 
 
 # A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.
@@ -114,7 +115,7 @@ class Board(VGroup):
         self.frame = RoundedRectangle(width=FRAME_WIDTH, height=FRAME_HEIGHT,
                                       corner_radius=FRAME_HEIGHT / 2,
                                       stroke_color=BOARD_GOLD, stroke_width=FRAME_STROKE,
-                                      fill_color=BG_COLOR, fill_opacity=1)
+                                      fill_color=FRAME_FILL, fill_opacity=1)
         # the black band against the tiles' borders, with the blue line set so the black
         # inside it (the tiles' outer borders included) matches the black outside it
         # (a stroke of width k is k/100 across)

@@ -12,8 +12,9 @@ BEAT MAP
   e solve    — the remaining letters show, left to right (no blue, no sound)
   f send     — all but the score boxes leave left; larger boxes with the pre-round
                scores come in from the right
-  g bump     — the small boxes slide in behind the large ones, which count to the final
-               scores
+  g bump     — the large boxes rise to the vertical centre as the small ones come down
+               and slide in behind them, red's and blue's ticking down to $0 on the
+               way (only the solver banks); the large count to the final scores
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
@@ -39,7 +40,8 @@ REUSE MAP
     category in (c)       — a rise from below the frame, as the script asks
     pointers dim (d)      — `fade_to` WHEEL_DIM, red and blue only, as the wheel rises
     view out, big boxes in (f) — a shift left, together
-    small boxes out (g)   — slide in behind their big boxes (z below them), no fade
+    small boxes out (g)   — `slide` in behind their big boxes (z below them), no fade,
+                            counting as they go (`count_anim(follow=True)`)
 
 Render:  render 01a --fast
 """
@@ -52,7 +54,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM,
-                               to_wheel_view, place_wheel, fade_to)
+                               to_wheel_view, place_wheel, fade_to, slide)
 from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
@@ -60,7 +62,9 @@ BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
 BIG_SPACING = 5.0
 BIG_Y = -0.6
 OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
-RISE_SHARE = 0.3            # the share of the spin spent rising (and the view shrinking)
+RISE_SHARE = 0.4            # the share of the spin spent rising (and the view shrinking)
+SPIN_EASE = 1.1             # the spin's slowdown: lower settles sooner, with less creep
+                            # (the wheel asset's default is 1.7)
 
 
 class Intro(WheelOfFortuneScene):
@@ -125,12 +129,14 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
+        spin_time = 4.5             # the spin and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
-                  self.wheel.spin(DATA["landing"], run_time=7, ramp=0, rise=self.rise,
-                                  rise_share=RISE_SHARE, riders=[self.pointers]),
+                  self.wheel.spin(DATA["landing"], run_time=spin_time, ramp=0,
+                                  ease=SPIN_EASE, rise=self.rise, rise_share=RISE_SHARE,
+                                  riders=[self.pointers]),
                   fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
                           rate_func=squish_rate_func(smooth, 0.1, 0.35)),
-                  run_time=7)
+                  run_time=spin_time)
         # no sound until the wheel's ring shows above the frame's bottom edge
         for at in self.pointers.take_hits(min_top=-config.frame_y_radius):
             self.sfx("peg", at=at, gain=-12)
@@ -166,8 +172,17 @@ class Intro(WheelOfFortuneScene):
     def bump(self):
         small = self.view.boxes
         small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
-        self.play(*[small.box(s).animate.move_to(self.big.box(s)) for s in SEATS],
-                  rate_func=rush_into, run_time=0.6)
+        lift = UP * -self.big.get_y()   # the big boxes, up to the frame's vertical centre
+        anims = [self.big.animate.shift(lift)]
+        for s in SEATS:
+            box, big = small.box(s), self.big.box(s)
+            anims.append(slide(box, big.get_center() + lift - box.get_center(),
+                               rate_func=rush_into))
+            if s != DATA["solver"]:         # their round money is lost: down to $0
+                anims.append(box.count_anim(0, follow=True))
+        self.play(*anims, run_time=1.0)
+        for s in SEATS:
+            small.box(s).end_count()
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
                   run_time=1.2)
         for s in SEATS:

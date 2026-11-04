@@ -36,12 +36,13 @@ SPACE_COLORS = {
     "MYSTERY": ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK),
     "EXPRESS": (EXPRESS_BLUE, LIGHT_YELLOW),
     # spaces.csv's "light cyan"; the user's call (2026-11-04): Express's pale blue
-    "FREE PLAY": (EXPRESS_BLUE, BLACK),
+    "FREE PLAY": (EXPRESS_BLUE, LIGHT_YELLOW),     # Express's text too
     "FULL MDW": (LIGHT_GREEN, BLACK),
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
 OUTLINED = {
     "EXPRESS": (BLACK, 5),
+    "FREE PLAY": (BLACK, 5),
     "PRIZE": (WHITE, 3),
     "FULL MDW": (WHITE, 3),
 }
@@ -795,12 +796,14 @@ class Wheel(VGroup):
         return self
 
     def spin(self, end, run_time, *, start=None, land=0.0, turns=None, ramp=SPIN_RAMP,
+             ease=SPIN_EASE,
              rise=None, rise_share=0.3, riders=()):
         """A clockwise spin from where the wheel is (or from `start`, set instantly) to
         `end` (at `land`) under the pointer, over `run_time` seconds.
 
         The wheel makes `turns` whole extra revolutions on the way; by default as many
-        as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate(ramp):
+        as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate(ramp, ease)
+        (a smaller ease spends less time creeping at the end):
         ramp=0 starts at top speed, for a wheel that comes on screen already spinning.
         `rise`: a shift the wheel makes while it spins, over the first `rise_share` of the
         time (smoothly), carrying `riders` (its pointers) along unturned.
@@ -811,14 +814,14 @@ class Wheel(VGroup):
         target = (end + land) * self.step
         part = (self.turned - target) % TAU            # the last, partial turn
         if turns is None:
-            revs = SPIN_PEAK_RPS * run_time * spin_area(ramp)
+            revs = SPIN_PEAK_RPS * run_time * spin_area(ramp, ease)
             turns = max(1, round(revs - part / TAU))
         angle = part + TAU * turns
         self.turned = target
         if rise is None:
             return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
-                            run_time=run_time, rate_func=spin_rate(ramp))
-        return _RisingSpin(self, -angle, spin_rate(ramp), np.array(rise), rise_share,
+                            run_time=run_time, rate_func=spin_rate(ramp, ease))
+        return _RisingSpin(self, -angle, spin_rate(ramp, ease), np.array(rise), rise_share,
                            riders, run_time)
 
     @staticmethod

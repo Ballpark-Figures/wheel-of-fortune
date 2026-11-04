@@ -2,12 +2,12 @@
 and the category under it (`ScoreboardView`), and its layout with the wheel under it
 (the WHEEL VIEW constants and helpers below).
 
-A score box is a rounded rectangle in its seat's colour (the pointers' LIGHT_RED,
-LIGHT_YELLOW, LIGHT_BLUE) with a gold border, its seat's name across the top as if it
-were the player's (RED, YELLOW, BLUE), white outlined in black, and its money below at
-the same size, a CrispCounter centred in the box (the user's calls, 2026-11-04). A box
-starts empty: the money appears with its first count. The boxes sit low enough to
-overlap the board's gold frame a little, in front of it.
+A score box is a rounded, nearly square rectangle in its seat's colour (the pointers'
+LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE) with a black border, its seat's name across the top
+as if it were the player's (RED, YELLOW, BLUE), and its money below at the same size,
+both black; the money is a CrispCounter centred in the box (the user's calls,
+2026-11-04). A box starts empty: the money appears with its first count. The boxes sit
+just above the board, clear of its frame.
 
 The category is white in a navy pill with a gold border, under the board.
 
@@ -21,23 +21,20 @@ from config import BOARD_GOLD
 from assets.board import Board
 
 SEATS = ("red", "yellow", "blue")           # left to right, as on the show
-BOX_DARKEN = 0.25          # each box's colour, this far toward black from the pointer's
-SEAT_COLORS = {s: interpolate_color(c, BLACK, BOX_DARKEN) for s, c in
-               (("red", LIGHT_RED), ("yellow", LIGHT_YELLOW), ("blue", LIGHT_BLUE))}
+SEAT_COLORS = {"red": LIGHT_RED, "yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE}
 
 BOX_W = 2.7
 BOX_H = 1.8
 BOX_CORNER = 0.45
-BOX_STROKE = (BOARD_GOLD, 8)    # (colour, width): the board frame's gold
+BOX_STROKE = (BLACK, 4)     # (colour, width)
 BOX_SPACING = 4.5           # centre to centre
 TEXT_FONT_SIZE = 40         # the name and the money alike
-TEXT_OUTLINE = (BLACK, 5)   # (colour, width), behind the letters of both
 NAME_Y = 0.36               # the name's centre, from the box's
 MONEY_Y = -0.36             # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
-BOARD_Y = 0.05
-BOX_OVERLAP = 0.15          # how far the boxes reach down over the board's frame
+BOARD_Y = -0.25
+BOX_GAP = 0.15              # between the boxes and the board's frame
 CATEGORY_FONT_SIZE = 40
 PILL_H = 0.85
 PILL_PAD = 0.45             # the pill's ends past the text, each side
@@ -62,23 +59,18 @@ class ScoreBox(VGroup):
                                      stroke_color=BOX_STROKE[0],
                                      stroke_width=BOX_STROKE[1] * scale,
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
-        self.name = crisp_text(seat.upper(), font_size=TEXT_FONT_SIZE * scale, color=WHITE,
+        self.name = crisp_text(seat.upper(), font_size=TEXT_FONT_SIZE * scale, color=BLACK,
                                weight=BOLD).move_to(UP * NAME_Y * scale)
-        self.name.set_stroke(TEXT_OUTLINE[0], width=TEXT_OUTLINE[1] * scale, background=True)
-        for m in self.name.family_members_with_points():
-            m.joint_type = LineJointType.ROUND      # no spikes at sharp corners
         self.add(self.rect, self.name)
         self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
-                                    font_size=TEXT_FONT_SIZE * scale, color=WHITE,
-                                    weight=BOLD, fmt=money, align=ORIGIN,
-                                    outline=(TEXT_OUTLINE[0], TEXT_OUTLINE[1] * scale))
+                                    font_size=TEXT_FONT_SIZE * scale, color=BLACK,
+                                    weight=BOLD, fmt=money, align=ORIGIN)
         self.shown = False
 
     def _sync(self):
         """Put the readout where the box is now, at the box's present size."""
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
-        self.counter.outline = (TEXT_OUTLINE[0], TEXT_OUTLINE[1] * k)
         self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=TEXT_FONT_SIZE * k)
         if not self.shown:
             self.add(self.counter.mob)
@@ -90,11 +82,22 @@ class ScoreBox(VGroup):
         self._sync()
         return self
 
-    def count_anim(self, value, *, flash="none"):
+    def count_anim(self, value, *, flash="none", follow=False):
         """The readout counting to `value`, to play alongside anything else; call
-        end_count() after the play. No colour flash by default (the user's call)."""
+        end_count() after the play. No colour flash by default (the user's call).
+        follow=True: the box is moving during the count (see `slide`), and the readout
+        moves with it."""
         self._sync()
+        if follow:
+            # added before the counter's own updater, so it runs first each frame
+            self.counter.mob.add_updater(lambda m: self._anchor())
         return self.counter.count_anim(value, flash=flash)
+
+    def _anchor(self):
+        k = self.rect.width / BOX_W
+        c = self.rect.get_center()
+        self.counter.left, self.counter.y = c[0], c[1] + MONEY_Y * k
+        self.counter.font_size = TEXT_FONT_SIZE * k
 
     def end_count(self):
         self.counter.end_count()
@@ -136,9 +139,9 @@ class ScoreboardView(VGroup):
         self.board = Board()
         self.board.show_puzzle(phrase)              # before scaling: its letters scale too
         self.board.scale(BOARD_SCALE, scale_stroke=True).move_to(UP * BOARD_Y)
-        self.board.set_z_index(-1)      # always behind the boxes, which overlap its frame
+        self.board.set_z_index(-1)      # always behind the boxes (they pass over it)
         self.boxes = ScoreBoxes()
-        self.boxes.move_to(UP * (self.board.frame.get_top()[1] - BOX_OVERLAP
+        self.boxes.move_to(UP * (self.board.frame.get_top()[1] + BOX_GAP
                                  + self.boxes.height / 2))
         # halfway between the board's frame and the frame's bottom edge
         y = (self.board.frame.get_bottom()[1] - config.frame_y_radius) / 2
@@ -183,3 +186,15 @@ def fade_to(mob, opacity, owner, start=1.0, **kwargs):
 
 WHEEL_DIM = 0.45            # the wheel's other spaces, ring and pointers once it stops
                             # (the user, 2026-11-04: less extreme than the house 0.2)
+
+
+def slide(mob, by, **kwargs):
+    """`mob` moving by `by` (an animation), shifted a step each frame rather than
+    interpolated, so its parts' updaters keep running (a box's counter ticking as it
+    moves, ScoreBox.count_anim(follow=True)); `.animate` would suspend them."""
+    done = [0.0]
+
+    def step(m, a):
+        m.shift(by * (a - done[0]))
+        done[0] = a
+    return UpdateFromAlphaFunc(mob, step, **kwargs)
