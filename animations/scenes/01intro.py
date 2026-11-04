@@ -46,11 +46,11 @@ REUSE MAP
   dim, $ to 1             — `Wheel.other_spaces`, the ring and pegs, and the red and
                             blue pointers to scoreboard.WHEEL_DIM (0.45: the user found
                             the house 0.2 too strong here); `Wheel.relabel`
-  sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: f, h) and
+  sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: e, g, i) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
-                            the letter thud for each letter in e and as the boxes meet
-                            in h; the register's bell as yellow's total reaches its
-                            figure in h
+                            the letter thud for each letter in f and k and as the boxes
+                            meet in h; the register as yellow's total starts counting
+                            in h
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
@@ -86,8 +86,7 @@ SETTLE = 0.3                # (d) the play runs on this long after the wheel sto
 OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it stops
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
-COUNT_GAIN = -12.0          # (h) the register as yellow's total reaches its figure
-REGISTER_BELL_AT = 0.26     # s into `register` where its bell is loudest (measured)
+COUNT_GAIN = -12.0          # (h) the register as yellow's total counts up
 
 
 class Intro(WheelOfFortuneScene):
@@ -185,6 +184,7 @@ class Intro(WheelOfFortuneScene):
     # e : the wheel goes back down and the board returns to full screen
     @subscene
     def back(self):
+        self.sfx(WHOOSH_SFX, at=max(0, 1.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(from_wheel_view(self.view),
                   VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
                   run_time=1.0)
@@ -228,10 +228,10 @@ class Intro(WheelOfFortuneScene):
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
         self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
-        # the register's bell lands as yellow's total reaches its final figure, the end of
-        # the count played after this one (bump_time + count_time from now)
+        # the register starts as yellow's total starts counting up, in the play after
+        # this one (bump_time from now)
         bump_time, count_time = 0.7, 0.8
-        self.sfx("register", at=bump_time + count_time - REGISTER_BELL_AT, gain=COUNT_GAIN)
+        self.sfx("register", at=bump_time, gain=COUNT_GAIN)
         self.play(*anims, run_time=bump_time)
         for s in SEATS:
             small.box(s).end_count()
