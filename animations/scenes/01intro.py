@@ -9,7 +9,8 @@ BEAT MAP
   c category — the category, in its pill, comes up from the bottom
   d spin     — everything shrinks up while the wheel rises already spinning; it lands
                on the yellow $700; the rest of the wheel dims, and $700 becomes 1700
-  e solve    — the remaining letters show, left to right (no blue, no sound)
+  e solve    — the remaining letters show, left to right (no blue, no sound), as the
+               wheel goes back down and the board returns to full screen
   f send     — all but the score boxes leave left; larger boxes with the pre-round
                scores come in from the right
   g bump     — the large boxes rise to the vertical centre as the small ones come down
@@ -28,10 +29,12 @@ REUSE MAP
                             quieter) / `reveal_rest(lit=False)`
   score boxes, category   — assets/scoreboard.py `ScoreboardView` (`ScoreBoxes`,
                             `CategoryPill`; money is a bpkfigures CrispCounter, centred)
-  wheel view              — assets/scoreboard.py `to_wheel_view`, `place_wheel` (both
+  wheel view              — assets/scoreboard.py `to_wheel_view` / `from_wheel_view`,
+                            `place_wheel` (all
                             scale strokes, so borders keep their proportions)
   wheel, spin, pointers   — assets/wheel.py `Wheel` from `spaces_layout`, `Wheel.spin`
-                            (ramp=0, rise), `Pointers.track` / `others`, peg sounds as
+                            (the last 2.5s of a REGULAR_SPIN, rising), `Pointers.track`
+                            / `others`, peg sounds as
                             95wheel_test.py:85-89, quieter
   dim, $ to 1             — `Wheel.other_spaces`, the ring and pegs, and the red and
                             blue pointers to scoreboard.WHEEL_DIM (0.45: the user found
@@ -54,8 +57,9 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM,
-                               to_wheel_view, place_wheel, fade_to, slide)
-from assets.wheel import Wheel, Pointers, spaces_layout
+                               to_wheel_view, from_wheel_view, place_wheel, fade_to,
+                               slide)
+from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
 
 DATA = load()
 BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
@@ -65,8 +69,6 @@ OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
-SPIN_EASE = 1.1             # the spin's slowdown: lower settles sooner, with less creep
-                            # (the wheel asset's default is 1.7)
 
 
 class Intro(WheelOfFortuneScene):
@@ -131,10 +133,10 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 2.5             # the spin and its play, in lockstep
+        spin_time = 2.5             # the end of a regular spin, and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
-                  self.wheel.spin(DATA["landing"], run_time=spin_time, ramp=0,
-                                  ease=SPIN_EASE, rise=self.rise, rise_share=RISE_SHARE,
+                  self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
+                                  rise=self.rise, rise_share=RISE_SHARE,
                                   riders=[self.pointers]),
                   fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
                           rate_func=squish_rate_func(smooth, 0.1, 0.35)),
@@ -148,11 +150,16 @@ class Intro(WheelOfFortuneScene):
         self.play(fade_to(rest, WHEEL_DIM, self.wheel), Transform(label, new), run_time=0.8)
         self.pointers.untrack()
 
-    # e : the rest of the letters show, left to right
+    # e : the rest of the letters show, left to right, as the wheel goes back down and
+    #     the board returns to full screen
     @subscene
     def solve(self):
         reveal = self.view.board.reveal_rest(lit=False, step=0.1)
-        self.play(reveal, run_time=reveal.total)
+        # the reveal LAST: the view's move also interpolates the tiles' colours, and the
+        # last animation to set them each frame wins
+        self.play(from_wheel_view(self.view),
+                  VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
+                  reveal, run_time=1.0)
 
     def _setup_send(self):
         self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING).move_to(UP * BIG_Y)

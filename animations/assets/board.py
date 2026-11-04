@@ -7,7 +7,7 @@ the middle twelve columns.
 from itertools import combinations
 
 from manim import *
-from bpkfigures.style import LIGHT_BLUE, CYAN_BG, crisp_text
+from bpkfigures.style import LIGHT_BLUE, crisp_text
 from config import BOARD_GREEN, BOARD_SLIVER, BOARD_GOLD
 
 ROWS = (12, 14, 14, 12)
@@ -20,8 +20,9 @@ INNER_STROKE = 6            # a blue line down the middle of it: black, blue, bl
 INNER_COLOR = LIGHT_BLUE
 FRAME_HEIGHT = 5.8          # the frame's height; its ends are half-circles
 FRAME_WIDTH = 14.2
-FRAME_STROKE = 10           # the frame's gold border; inside it, the old Ballpark
-FRAME_FILL = CYAN_BG        # Figures cyan background (the user's call, 2026-11-04)
+FRAME_STROKE = 10           # the frame's gold border
+FRAME_FILL = LIGHT_BLUE     # inside it: the blue of the blue box, pointer and lit tile
+                            # (the user's call, 2026-11-04)
 
 
 # A puzzle's rows, by its number of lines: short puzzles keep to the long middle rows.

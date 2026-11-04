@@ -223,6 +223,7 @@ CARD_INSET = 0.1            # the WILD card's margin around its word, each dimen
 SPIN_RAMP = 0.12            # the push, as a fraction of the spin's time
 SPIN_EASE = 1.7
 SPIN_PEAK_RPS = 0.8         # top speed (revolutions a second) the default turns aim for
+REGULAR_SPIN = 7.0          # a whole spin's length, push to stop (95wheel_test's)
 
 
 def spin_area(ramp=SPIN_RAMP, ease=SPIN_EASE):
@@ -796,7 +797,7 @@ class Wheel(VGroup):
         return self
 
     def spin(self, end, run_time, *, start=None, land=0.0, turns=None, ramp=SPIN_RAMP,
-             ease=SPIN_EASE,
+             ease=SPIN_EASE, full=None,
              rise=None, rise_share=0.3, riders=()):
         """A clockwise spin from where the wheel is (or from `start`, set instantly) to
         `end` (at `land`) under the pointer, over `run_time` seconds.
@@ -804,7 +805,11 @@ class Wheel(VGroup):
         The wheel makes `turns` whole extra revolutions on the way; by default as many
         as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate(ramp, ease)
         (a smaller ease spends less time creeping at the end):
-        ramp=0 starts at top speed, for a wheel that comes on screen already spinning.
+        ramp=0 starts at top speed.
+        `full`: the animation is only the LAST `run_time` seconds of a spin lasting `full`
+        (e.g. REGULAR_SPIN), so a wheel coming on screen already spinning slows exactly
+        as any spin does. The part before is turned through at once, when this is called
+        (so call it while the wheel is out of sight).
         `rise`: a shift the wheel makes while it spins, over the first `rise_share` of the
         time (smoothly), carrying `riders` (its pointers) along unturned.
         Returns the animation; the wheel's recorded orientation assumes it is played.
@@ -813,16 +818,24 @@ class Wheel(VGroup):
             self.show_at_top(start)
         target = (end + land) * self.step
         part = (self.turned - target) % TAU            # the last, partial turn
+        length = run_time if full is None else full
         if turns is None:
-            revs = SPIN_PEAK_RPS * run_time * spin_area(ramp, ease)
+            revs = SPIN_PEAK_RPS * length * spin_area(ramp, ease)
             turns = max(1, round(revs - part / TAU))
         angle = part + TAU * turns
+        rate = spin_rate(ramp, ease)
+        if full is not None:
+            s0 = 1 - run_time / full                    # where the shown part starts
+            before = rate(s0)
+            self.rotate(-angle * before, about_point=self.ring.get_center())
+            angle *= 1 - before
+            whole = rate
+            rate = lambda u: (whole(s0 + u * (1 - s0)) - before) / (1 - before)
         self.turned = target
         if rise is None:
             return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
-                            run_time=run_time, rate_func=spin_rate(ramp, ease))
-        return _RisingSpin(self, -angle, spin_rate(ramp, ease), np.array(rise), rise_share,
-                           riders, run_time)
+                            run_time=run_time, rate_func=rate)
+        return _RisingSpin(self, -angle, rate, np.array(rise), rise_share, riders, run_time)
 
     @staticmethod
     def _dir(a):

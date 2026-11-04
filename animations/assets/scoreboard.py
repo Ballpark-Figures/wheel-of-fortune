@@ -6,7 +6,7 @@ A score box is a rounded rectangle in its seat's colour (the pointers' LIGHT_RED
 LIGHT_YELLOW, LIGHT_BLUE) with a black border and its money in black at its centre, no
 name (the first version's sizes, which the user preferred; the names were dropped
 2026-11-04); the money is a CrispCounter centred in the box (the user's calls,
-2026-11-04). A box starts empty: the money appears with its first count. The boxes sit
+2026-11-04). A box starts at $0. The boxes sit
 just above the board, clear of its frame.
 
 The category is white in a navy pill with a gold border, under the board.
@@ -143,6 +143,8 @@ class ScoreboardView(VGroup):
         # halfway between the board's frame and the frame's bottom edge
         y = (self.board.frame.get_bottom()[1] - config.frame_y_radius) / 2
         self.category = CategoryPill(category).move_to(UP * y)
+        for box in self.boxes:
+            box.set_value(0)            # each box shows $0 from the start
         self.add(self.board, self.category, self.boxes)
 
 
@@ -157,8 +159,15 @@ WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
 def to_wheel_view(view, **kwargs):
     """The scoreboard view's move up into the wheel view (an animation; kwargs, e.g. a
     rate_func, go to it)."""
+    view.full_center = view.get_center()        # for from_wheel_view
     y = VIEW_TOP - view.height * VIEW_SCALE / 2
     return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * y)
+
+
+def from_wheel_view(view, **kwargs):
+    """The scoreboard view back to filling the frame, where it was before to_wheel_view."""
+    return view.animate(**kwargs).scale(1 / VIEW_SCALE, scale_stroke=True).move_to(
+        view.full_center)
 
 
 def place_wheel(wheel, pointers):
