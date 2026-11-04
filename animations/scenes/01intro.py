@@ -78,6 +78,8 @@ OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
+SPIN_PEAK = 1.6             # (d) the spin's top speed, revs a second: twice a regular
+                            # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
 TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
 
 
@@ -130,8 +132,9 @@ class Intro(WheelOfFortuneScene):
         pill = self.view.category
         rise = pill.get_top()[1] + config.frame_y_radius
         pill.shift(DOWN * rise)
-        self.sfx(QUICK_WHOOSH_SFX, at=0.8 / 2 - QUICK_WHOOSH_PEAK, gain=QUICK_WHOOSH_GAIN)
-        self.play(pill.animate.shift(UP * rise), run_time=0.8)
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, 0.5 / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
+        self.play(pill.animate.shift(UP * rise), run_time=0.5)
 
     def _setup_spin(self):
         layout, colors, td = spaces_layout(DATA["wheel"]["spaces"])
@@ -146,9 +149,10 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 2.0             # the end of a regular spin, and its play, in lockstep
+        spin_time = 2.5             # the end of a regular spin, and its play, in lockstep
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
                   self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
+                                  peak=SPIN_PEAK,
                                   rise=self.rise, rise_share=RISE_SHARE,
                                   riders=[self.pointers]),
                   fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
@@ -206,6 +210,7 @@ class Intro(WheelOfFortuneScene):
                                rate_func=rush_into))
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
+        self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
         self.play(*anims, run_time=0.7)
         for s in SEATS:
             small.box(s).end_count()
@@ -222,12 +227,13 @@ class Intro(WheelOfFortuneScene):
     def replay(self):
         board = self.view.board
         board.undo_rest()               # off screen: the board as it was before the solve
-        bottom = self.home[0][1] - BOX_H / 2
+        # halfway between the board's frame and the frame's top, as the small boxes were
+        top = board.frame.get_top()[1]
+        y = (top + config.frame_y_radius) / 2
         big = self.big.box(SEATS[0])
         k = min(BOX_W / big.rect.width,
-                (config.frame_y_radius - TOP_MARGIN - bottom) / big.rect.height)
-        moves = [self.big.box(s).animate.scale(k, scale_stroke=True)
-                 .move_to([home[0], bottom + big.rect.height * k / 2, 0])
+                (config.frame_y_radius - top - 2 * TOP_MARGIN) / big.rect.height)
+        moves = [self.big.box(s).animate.scale(k, scale_stroke=True).move_to([home[0], y, 0])
                  for s, home in zip(SEATS, self.home)]
         self.sfx(WHOOSH_SFX, at=1.5 / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
         self.play(*moves, VGroup(board, self.view.category).animate.shift(-OFF_LEFT),

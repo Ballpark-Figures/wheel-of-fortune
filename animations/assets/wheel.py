@@ -797,7 +797,7 @@ class Wheel(VGroup):
         return self
 
     def spin(self, end, run_time, *, start=None, land=0.0, turns=None, ramp=SPIN_RAMP,
-             ease=SPIN_EASE, full=None,
+             ease=SPIN_EASE, full=None, peak=SPIN_PEAK_RPS,
              rise=None, rise_share=0.3, riders=()):
         """A clockwise spin from where the wheel is (or from `start`, set instantly) to
         `end` (at `land`) under the pointer, over `run_time` seconds.
@@ -806,6 +806,7 @@ class Wheel(VGroup):
         as give a peak speed near SPIN_PEAK_RPS. Its speed follows spin_rate(ramp, ease)
         (a smaller ease spends less time creeping at the end):
         ramp=0 starts at top speed.
+        `peak`: the top speed the default turns aim for, in revolutions a second.
         `full`: the animation is only the LAST `run_time` seconds of a spin lasting `full`
         (e.g. REGULAR_SPIN), so a wheel coming on screen already spinning slows exactly
         as any spin does. The part before is turned through at once, when this is called
@@ -820,7 +821,7 @@ class Wheel(VGroup):
         part = (self.turned - target) % TAU            # the last, partial turn
         length = run_time if full is None else full
         if turns is None:
-            revs = SPIN_PEAK_RPS * length * spin_area(ramp, ease)
+            revs = peak * length * spin_area(ramp, ease)
             turns = max(1, round(revs - part / TAU))
         angle = part + TAU * turns
         rate = spin_rate(ramp, ease)

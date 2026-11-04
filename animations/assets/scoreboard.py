@@ -37,7 +37,7 @@ TITLE_FONT_SIZE = 26        # a titled box's title (TOTAL), over its money
 TITLED_H = 1.55             # a titled box's height (BOX_H, plus room for the title)
 TITLE_Y = 0.43              # the title's centre, from the box's
 TITLED_MONEY_Y = -0.15      # the money's, in a titled box
-BOX_GAP = 0.34              # between the boxes and the board's frame
+
 CATEGORY_FONT_SIZE = 40
 PILL_H = 0.85
 PILL_PAD = 0.45             # the pill's ends past the text, each side
@@ -149,8 +149,9 @@ class ScoreboardView(VGroup):
         self.board.scale(BOARD_SCALE, scale_stroke=True).move_to(UP * BOARD_Y)
         self.board.set_z_index(-1)      # always behind the boxes (they pass over it)
         self.boxes = ScoreBoxes()
-        self.boxes.move_to(UP * (self.board.frame.get_top()[1] + BOX_GAP
-                                 + self.boxes.height / 2))
+        # halfway between the board's frame and the frame's top edge
+        self.boxes.move_to(UP * (self.board.frame.get_top()[1] + config.frame_y_radius) / 2)
+        self.box_gap = config.frame_y_radius - self.boxes.get_top()[1]  # above and below
         # halfway between the board's frame and the frame's bottom edge
         y = (self.board.frame.get_bottom()[1] - config.frame_y_radius) / 2
         self.category = CategoryPill(category).move_to(UP * y)
@@ -161,7 +162,6 @@ class ScoreboardView(VGroup):
 
 # ── the wheel view: the scoreboard view on top, the wheel's top half below ──────────
 VIEW_SCALE = 0.58           # the scoreboard view, shrunk to fit over the wheel
-VIEW_TOP = 4.35             # its top
 WHEEL_SCALE = 0.8
 WHEEL_CENTER_Y = -4.5       # on the frame's bottom edge: only the top half shows
 WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
@@ -171,7 +171,9 @@ def to_wheel_view(view, **kwargs):
     """The scoreboard view's move up into the wheel view (an animation; kwargs, e.g. a
     rate_func, go to it)."""
     view.full_center = view.get_center()        # for from_wheel_view
-    y = VIEW_TOP - view.height * VIEW_SCALE / 2
+    # its top as far below the frame's as it is at full size, scaled: so the boxes stay
+    # halfway between the frame's top and the board's
+    y = config.frame_y_radius - view.box_gap * VIEW_SCALE - view.height * VIEW_SCALE / 2
     return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * y)
 
 
