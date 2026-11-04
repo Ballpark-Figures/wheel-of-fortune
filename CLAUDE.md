@@ -1112,6 +1112,10 @@ A turn where the solver called a vowel and then solved is NOT one: the vowel may
 puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
 
 ## Gameplay layout
+- **A puzzle being solved plays the `tada` sound, by default, in every scene** (the user's
+  call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
+  the remaining letters appear left to right with no blue lead-in, each with the letter
+  thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve.
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 
 ## Style

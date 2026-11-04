@@ -25,7 +25,25 @@ QUICK_WHOOSH_GAIN = -17.0
 QUICK_WHOOSH_PEAK = 0.20
 
 
+# A puzzle being solved: every solve in this video plays SOLVE_SFX as its letters start
+# to show, over the letter thud for each one (the user's call, 2026-11-04). Use play_solve.
+SOLVE_SFX = "tada"
+SOLVE_GAIN = -10.0
+LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
+
+
 class WheelOfFortuneScene(BpkScene):
     def construct(self):
         self.camera.background_color = BG_COLOR
         super().construct()
+
+    def play_solve(self, board, step, run_time=None):
+        """The puzzle on `board` solved: every letter not yet shown appears, left to
+        right, `step` seconds apart (no blue lead-in), each with the letter thud, and
+        SOLVE_SFX as the first appears. `run_time` (default: the letters' own timetable)
+        scales the whole thing."""
+        reveal = board.reveal_rest(run_time, lit=False, step=step)
+        for t in reveal.show_times:
+            self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
+        self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
+        self.play(reveal, run_time=reveal.run_time)

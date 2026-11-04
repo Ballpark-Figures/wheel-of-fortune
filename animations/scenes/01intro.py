@@ -48,8 +48,8 @@ REUSE MAP
                             the house 0.2 too strong here); `Wheel.relabel`
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: e, g, i) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
-                            the letter thud for each letter in f and k and as the boxes
-                            meet in h; the register as yellow's total starts counting
+                            config.py's play_solve in f and k (each letter's thud and
+                            the solve's tada); the letter thud as the boxes meet in h; the register as yellow's total starts counting
                             in h
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
@@ -195,10 +195,7 @@ class Intro(WheelOfFortuneScene):
     # f : the rest of the letters show, left to right
     @subscene
     def solve(self):
-        reveal = self.view.board.reveal_rest(lit=False, step=0.1)
-        for t in reveal.show_times:                 # the letter sound, for each letter
-            self.sfx("thud", at=t, gain=-18)
-        self.play(reveal, run_time=reveal.total)
+        self.play_solve(self.view.board, step=0.1)
 
     def _setup_send(self):
         self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING,
@@ -281,7 +278,4 @@ class Intro(WheelOfFortuneScene):
     # k : the rest of the letters show, left to right, as in (f)
     @subscene
     def finish(self):
-        reveal = self.view.board.reveal_rest(lit=False, step=0.1)
-        for t in reveal.show_times:                 # the letter sound, for each letter
-            self.sfx("thud", at=t, gain=-18)
-        self.play(reveal, run_time=reveal.total)
+        self.play_solve(self.view.board, step=0.1)
