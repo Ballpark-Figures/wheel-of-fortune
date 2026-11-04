@@ -27,9 +27,9 @@ BEAT MAP
   k spin_600 — red spins again, landing on a $600, which takes the corner
   l guess_s  — red calls S
   m score_s  — S is not in the puzzle: all at once, with the wrong sound, the bubble
-               fades, an S box (a board tile's size, red border) rises from below the frame
-               to just right of the category, where it stays for the round (later misses go
-               to its right), the $600 wedge leaves off the left, and the turn
+               fades, an S box (a board tile's size, red border) comes in from the right to
+               the column right of the board, its top level with the board's, where it
+               stays for the round (later misses go below it), the $600 wedge leaves off the left, and the turn
                passes to yellow (red's box dims, yellow's comes up)
 
 NUMBERS: none from the pipeline. The phrase, category and calls are the script's; the
@@ -66,7 +66,7 @@ REUSE MAP
                             01's called-out words, 01*.py:629)
     bubble out            — `bubble_out` (a FadeOut, hangman 02rules.py:141), from the
                             first tile lighting, or with the miss box (m)
-    miss box in (m)       — a rise from below the frame, as the script asks
+    miss box in (m)       — in from the right edge (the user's call)
 
 Render:  render 02a --fast
 """
@@ -111,7 +111,7 @@ class Rules(WheelOfFortuneScene):
     score_e  — the Es show; the bubble goes
     spin_600 — spin to $600; the $600 wedge in
     guess_s  — red's S bubble
-    score_s  — no S: the S box in, the $600 out, the turn to yellow, together
+    score_s  — no S: the S box in from the right, the $600 out, the turn to yellow
     """
 
     def setup_scene(self):

@@ -117,7 +117,7 @@ class WheelOfFortuneScene(BpkScene):
 
     def play_miss(self, view, letter, seat, *also, run_time):
         """`letter` is not in the puzzle: the wrong sound, as its box (scoreboard.miss_box)
-        rises into the view's wrong letters and the turn passes to `seat`
+        comes in from the right to the view's wrong letters and the turn passes to `seat`
         (scoreboard.pass_turn), together; `also`: animations alongside (e.g. the bubble
         leaving, the wedge leaving)."""
         from assets.scoreboard import miss_box, pass_turn

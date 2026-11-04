@@ -17,9 +17,9 @@ frame's left edge, under the red box; `bubble_out` fades it as the reveal starts
 SCORING: `money_flights` pops the wedge's value out of each letter as it shows and flies
 it to the player's box, which counts up as each one lands.
 
-A WRONG LETTER gets a box in the bottom right, just right of the category (`miss_box`,
-a board tile's size with the letter, a MISS_BORDER border), rising from below the
-frame; the next goes to its right. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
+A WRONG LETTER gets a box in the column right of the board, the first level with the
+board's top (`miss_box`, a board tile's size with the letter, a MISS_BORDER border),
+coming in from the right; the next goes below it. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
 
 THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
 size it has on the wheel in the wheel view: `take_wedge` copies the landed space off the
@@ -180,16 +180,16 @@ class ScoreboardView(VGroup):
         self.wedge = None
         self.misses = VGroup()          # the wrong letters, in the bottom-right corner
         self.full_board_left = self.board.frame.get_left()[0]
-        self.full_category_right = self.category.get_right()[0]
-        self.full_category_y = self.category.get_y()
+        self.full_board_top = self.board.frame.get_top()[1]
 
     def miss_spot(self, k, width, height):
         """The centre for the k-th wrong letter's box (k from 0), `width` x `height`, in
-        the view's bottom right at full size, level with the category: the first a column
-        gap right of the category, each next one MISS_GAP to the right of the last (the
-        user's call: room for more to its right)."""
-        left = self.full_category_right + self.box_gap + k * (width + MISS_GAP)
-        return np.array([left + width / 2, self.full_category_y, 0.0])
+        the column right of the board, at full size: its right edge a column gap from the
+        frame's (as the wedge's left edge is, on the left), the first's top level with the
+        board's top, each next one MISS_GAP below the last (the user's call)."""
+        top = self.full_board_top - k * (height + MISS_GAP)
+        return np.array([config.frame_x_radius - self.box_gap - width / 2,
+                         top - height / 2, 0.0])
 
     def add_miss(self, box):
         """`box` (from miss_box, after its play) joins the view's wrong letters, so it
@@ -581,8 +581,8 @@ MISS_BORDER = CRIMSON       # a wrong letter's box's border (the user asked for 
 
 def miss_box(view, letter, **kwargs):
     """(box, animation): `letter`'s box (a white board tile with a MISS_BORDER border and
-    the board's letter) and its rise from below the frame to its spot in the view's bottom
-    right (miss_spot, after any already there); kwargs (e.g. a rate_func) go to the
+    the board's letter) and its move in from the frame's right edge to its spot in the
+    column right of the board (miss_spot, below any already there); kwargs (e.g. a rate_func) go to the
     animation. Call view.add_miss(box) after the play."""
     k = MISS_SCALE * BOARD_SCALE    # the board's tiles at full size, times MISS_SCALE
     tile = Rectangle(width=TILE_W, height=TILE_H, stroke_color=MISS_BORDER,
@@ -590,5 +590,5 @@ def miss_box(view, letter, **kwargs):
     box = VGroup(tile, Board._glyph(letter.upper(), tile, LETTER_FONT_SIZE))
     box.scale(k, scale_stroke=True)
     end = view.miss_spot(len(view.misses), box.width, box.height)
-    box.move_to(end).shift(DOWN * (box.get_top()[1] + config.frame_y_radius))
+    box.move_to(end).shift(RIGHT * (config.frame_x_radius - box.get_left()[0]))
     return box, box.animate(**kwargs).move_to(end)
