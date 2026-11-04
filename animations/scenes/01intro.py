@@ -21,8 +21,10 @@ BEAT MAP
   i replay   — the TOTAL boxes move up to where the small boxes were; the board and
                category come back from the left as they were before the solve
   j w        — the Ws light blue and show, with their sounds, as yellow's total counts
-               up by their money (what calling a W would have paid)
-  k finish   — the rest of the letters show, left to right, as in f
+               up by their money (what calling a W would have paid); red's and blue's
+               totals fade (yellow's turn)
+  k finish   — the rest of the letters show, left to right, as in f, red's and blue's
+               totals coming back
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
@@ -57,7 +59,8 @@ REUSE MAP
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
     pointers, boxes dim (d) — `spin_dims(boxes=)`: red's and blue's, as the wheel rises
-    boxes back (f)        — `turn_undim`, alongside play_solve
+    boxes back (f, k)     — `turn_undim`, alongside play_solve
+    totals dim (j)        — `pass_turn`, over the reveal's first 0.5s
     view out, big boxes in (f) — a shift left, together
     small boxes out (g)   — `slide` in behind their big boxes (z below them), no fade,
                             counting as they go (`count_anim(follow=True)`)
@@ -73,7 +76,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
-                               place_wheel, slide, landing_rate, turn_undim)
+                               place_wheel, slide, landing_rate, turn_undim,
+                               pass_turn)
 from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
@@ -255,11 +259,16 @@ class Intro(WheelOfFortuneScene):
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         total = self.big.box(DATA["solver"])
-        self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
+        # yellow's turn again: red's and blue's totals fade over the first 0.5s
+        self.play(reveal, total.count_anim(DATA["missed"]["total"]),
+                  pass_turn(self.big, DATA["solver"],
+                            rate_func=squish_rate_func(smooth, 0, min(1, 0.5 / reveal.total))),
+                  run_time=reveal.total)
         total.end_count()
         self.wait(1.5)              # the last glock rings out, as at the end of (b)
 
     # k : the rest of the letters show, left to right, as in (f)
     @subscene
     def finish(self):
-        self.play_solve(self.view.board, step=0.1)
+        self.play_solve(self.view.board, step=0.1,
+                        also=[turn_undim(self.big, DATA["solver"])])
