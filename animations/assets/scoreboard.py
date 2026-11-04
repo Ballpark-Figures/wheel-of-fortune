@@ -17,6 +17,10 @@ frame's left edge, under the red box; `bubble_out` fades it as the reveal starts
 SCORING: `money_flights` pops the wedge's value out of each letter as it shows and flies
 it to the player's box, which counts up as each one lands.
 
+A WRONG LETTER gets a box in the bottom-right corner (`miss_box`, a board tile with the
+letter, MISS_SCALE times the board's), rising from below the frame; the next goes to its
+left. `ScoreboardView.add_miss` makes it part of the view for the rest of the round.
+
 THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
 size it has on the wheel in the wheel view: `take_wedge` copies the landed space off the
 wheel and turns and moves it there, and `ScoreboardView.set_wedge` makes it part of the
@@ -30,7 +34,7 @@ from bpkfigures.style import (LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE, BG_COLOR, Cri
                               crisp_text)
 from bpkfigures.speech_bubble import speech_bubble
 from config import BOARD_GOLD
-from assets.board import Board
+from assets.board import Board, TILE_W, TILE_H, TILE_STROKE, LETTER_FONT_SIZE
 
 SEATS = ("red", "yellow", "blue")           # left to right, as on the show
 SEAT_COLORS = {"red": LIGHT_RED, "yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE}
@@ -174,7 +178,22 @@ class ScoreboardView(VGroup):
             box.set_value(0)            # each box shows $0 from the start
         self.add(self.board, self.category, self.boxes)
         self.wedge = None
+        self.misses = VGroup()          # the wrong letters, in the bottom-right corner
         self.full_board_left = self.board.frame.get_left()[0]
+
+    def miss_spot(self, k, width, height):
+        """The centre for the k-th wrong letter's box (k from 0), `width` x `height`, in
+        the bottom-right corner of the view at full size: the first with its right and
+        bottom edges a column gap from the frame's, each next one a gap to the left."""
+        right = config.frame_x_radius - self.box_gap - k * (width + MISS_GAP)
+        return np.array([right - width / 2,
+                         -config.frame_y_radius + self.box_gap + height / 2, 0.0])
+
+    def add_miss(self, box):
+        """`box` (from miss_box, after its play) joins the view's wrong letters, so it
+        moves with the view for the rest of the round."""
+        self.misses.add(box)
+        self.add(box)
 
     def core(self):
         """The board, boxes and category: what the view is laid out by (a wedge in the
@@ -197,8 +216,8 @@ class ScoreboardView(VGroup):
         self.add(wedge)
 
     def drop_wedge(self):
-        """The current wedge leaves the view (after wedge_out's play): no wedge now.
-        Returns it, for the scene to remove (out of the view first, so removing it does
+        """The current wedge leaves the view: no wedge now. Returns it, for wedge_out
+        and then for the scene to remove (out of the view first, so removing it does
         not break the view apart)."""
         w = self.wedge
         if w is not None:
@@ -244,12 +263,12 @@ def from_wheel_view(view, **kwargs):
                                         scale_stroke=True).shift(view.full_center - c)
 
 
-def wedge_out(view, **kwargs):
-    """The current wedge moving off the frame's left edge (an animation; kwargs, e.g. a
-    rate_func, go to it). Call view.drop_wedge() after the play."""
-    w = view.wedge
-    return w.animate(**kwargs).shift(LEFT * (w.get_right()[0] + config.frame_x_radius
-                                             + 0.1))
+def wedge_out(wedge, **kwargs):
+    """`wedge` (the view's, taken out of it by view.drop_wedge() FIRST, so the view can
+    move in the same play) moving off the frame's left edge (an animation; kwargs, e.g.
+    a rate_func, go to it). Remove it from the scene after the play."""
+    return wedge.animate(**kwargs).shift(
+        LEFT * (wedge.get_right()[0] + config.frame_x_radius + 0.1))
 
 
 WEDGE_Z = 1                 # the current wedge, over everything it passes
@@ -286,15 +305,24 @@ def place_wheel(wheel, pointers):
     return UP * (WHEEL_CENTER_Y - WHEEL_START_Y)
 
 
-def fade_to(mob, opacity, owner, start=1.0, **kwargs):
+def fade_to(mob, opacity, owner, start=None, **kwargs):
     """`mob`'s opacity running from `start` to `opacity`, touching nothing else, so it can
     play on a part of something that moves or carries updaters. `owner` is the on-screen
     mobject `mob` is part of (the Pointers, the Wheel), and is what the animation names:
     naming `mob` itself, a loose group of parts, makes the scene pull them out of their
     group (a Pointers so broken up stops running its updater: no flapper, no sound), and
-    naming a stand-in leaves `mob` out of what is redrawn, so the fade would jump."""
+    naming a stand-in leaves `mob` out of what is redrawn, so the fade would jump.
+    `start`: the opacity it runs from; by default, `mob`'s now (so fading to where it
+    already is changes nothing)."""
+    if start is None:
+        start = _opacity(mob)
     return UpdateFromAlphaFunc(
         owner, lambda _, a: mob.set_opacity(interpolate(start, opacity, a)), **kwargs)
+
+
+def _opacity(mob):
+    """`mob`'s opacity now: its first drawn piece's fill's."""
+    return mob.family_members_with_points()[0].get_fill_opacity()
 
 
 WHEEL_DIM = 0.45            # the wheel's other spaces, ring and pointers once it stops
@@ -320,18 +348,34 @@ def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVER
     f = spin_time / total
     early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
     rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
-    dims = [fade_to(pointers.others(seat), WHEEL_DIM, pointers, rate_func=early),
+    own = VGroup(*[m for m in pointers.submobjects + pointers.flappers.submobjects
+                   if m not in pointers.others(seat)])
+    dims = [_fades([(pointers.others(seat), WHEEL_DIM), (own, 1.0)], pointers,
+                   rate_func=early),
             fade_to(rest, WHEEL_DIM, wheel,
                     rate_func=landing_rate(spin_time, total, overlap))]
     if boxes is not None:
-        dims.append(turn_dim(boxes, seat, rate_func=early))
+        dims.append(pass_turn(boxes, seat, rate_func=early))
     return dims
 
 
-def turn_dim(boxes, seat, **kwargs):
-    """It is `seat`'s turn: the other seats' boxes to WHEEL_DIM (an animation; kwargs,
-    e.g. a rate_func, go to it)."""
-    return fade_to(boxes.others(seat), WHEEL_DIM, boxes, **kwargs)
+def _fades(targets, owner, **kwargs):
+    """One animation fading each (mob, opacity) of `targets` from where it is now, all
+    parts of `owner` (see fade_to)."""
+    starts = [_opacity(m) for m, _ in targets]
+
+    def step(_, a):
+        for (m, o), o0 in zip(targets, starts):
+            m.set_opacity(interpolate(o0, o, a))
+    return UpdateFromAlphaFunc(owner, step, **kwargs)
+
+
+def pass_turn(boxes, seat, **kwargs):
+    """It is `seat`'s turn now: its box to full and the others' to WHEEL_DIM, each from
+    where it is (an animation; kwargs, e.g. a rate_func or run_time, go to it). A turn
+    passing after a miss, or a spin's start (spin_dims)."""
+    return _fades([(boxes.box(s), 1.0 if s == seat else WHEEL_DIM) for s in SEATS],
+                  boxes, **kwargs)
 
 
 def turn_undim(boxes, seat, **kwargs):
@@ -517,3 +561,23 @@ class _MoneyOut(Animation):
 
     def clean_up_from_scene(self, scene):
         scene.remove(self.label)
+
+
+# ── a wrong letter: its box in the bottom-right corner ───────────────────────────
+MISS_SCALE = 1.5            # a wrong letter's box, relative to a tile on the board
+MISS_GAP = 0.15             # between two wrong letters' boxes
+
+
+def miss_box(view, letter, **kwargs):
+    """(box, animation): `letter`'s box (a white board tile, the board's black border and
+    letter) and its rise from below the frame to its spot in the view's bottom-right
+    corner (miss_spot, after any already there); kwargs (e.g. a rate_func) go to the
+    animation. Call view.add_miss(box) after the play."""
+    k = MISS_SCALE * BOARD_SCALE    # the board's tiles at full size, times MISS_SCALE
+    tile = Rectangle(width=TILE_W, height=TILE_H, stroke_color=BLACK,
+                     stroke_width=TILE_STROKE, fill_color=WHITE, fill_opacity=1)
+    box = VGroup(tile, Board._glyph(letter.upper(), tile, LETTER_FONT_SIZE))
+    box.scale(k, scale_stroke=True)
+    end = view.miss_spot(len(view.misses), box.width, box.height)
+    box.move_to(end).shift(DOWN * (box.get_top()[1] + config.frame_y_radius))
+    return box, box.animate(**kwargs).move_to(end)

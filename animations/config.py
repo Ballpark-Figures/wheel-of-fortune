@@ -67,3 +67,45 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(PING[0], gain=PING[1])
         self.play(GrowFromPoint(bubble, bubble.tip_dot.get_center()), *also,
                   run_time=run_time)
+
+    def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,
+                  settle, peak=2.0, rise_share=1.0):
+        """`seat` spins: the scoreboard view shrinks up as `wheel` (below the frame, placed
+        by scoreboard.place_wheel; `rise` its rise) comes up already spinning, the last
+        `spin_time` seconds of a regular spin, and stops with space `landing` under
+        `seat`'s pointer; the play runs on `settle` seconds more as the flapper swings
+        upright. scoreboard.spin_dims dims the other seats' pointers and boxes and, as it
+        lands, the rest of the wheel; the wheel is put back to full first (off screen),
+        so it can spin again. `also`: animations to play alongside, after the spin (e.g.
+        a relabel, which reads the wheel's pose). Peg sounds from the start. `peak`: the
+        spin's top speed, revs a second (2.5x a regular spin's 0.8, so more of it turns);
+        `rise_share`: the share of the spin spent rising (all of it: it stops as it
+        arrives)."""
+        from assets.scoreboard import to_wheel_view, spin_dims
+        from assets.wheel import REGULAR_SPIN
+        wheel.undim()
+        self.add(wheel, pointers)
+        pointers.track(wheel)
+        total = spin_time + settle
+        f = spin_time / total       # the spin's share of the play
+        self.play(to_wheel_view(view, rate_func=squish_rate_func(smooth, 0, f)),
+                  wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
+                             full=REGULAR_SPIN, peak=peak, rise=rise,
+                             rise_share=rise_share, riders=[pointers],
+                             rate_func=squish_rate_func(linear, 0, f)),
+                  *spin_dims(wheel, pointers, landing, seat, spin_time, total,
+                             boxes=view.boxes),
+                  *also,
+                  run_time=total)
+        for at in pointers.take_hits():
+            self.sfx("peg", at=at, gain=-12)
+        pointers.untrack()
+
+    def play_return(self, view, wheel, pointers, rise, *also, run_time):
+        """The wheel back down below the frame and the scoreboard view back to full
+        screen, under the standard whoosh; `also`: animations alongside (e.g. take_wedge's
+        move, which carries the landed wedge to the corner)."""
+        from assets.scoreboard import from_wheel_view
+        self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+        self.play(from_wheel_view(view), VGroup(wheel, pointers).animate.shift(-rise),
+                  *also, run_time=run_time)

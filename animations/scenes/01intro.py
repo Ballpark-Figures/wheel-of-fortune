@@ -37,8 +37,8 @@ REUSE MAP
                             quieter) / `reveal_rest(lit=False)`
   score boxes, category   — assets/scoreboard.py `ScoreboardView` (`ScoreBoxes`,
                             `CategoryPill`; money is a bpkfigures CrispCounter, centred)
-  wheel view              — assets/scoreboard.py `to_wheel_view` / `from_wheel_view`,
-                            `place_wheel` (all
+  wheel view              — config.py `play_spin` / `play_return` (scoreboard.py
+                            `to_wheel_view` / `from_wheel_view`), `place_wheel` (all
                             scale strokes, so borders keep their proportions)
   wheel, spin, pointers   — assets/wheel.py `Wheel` from `spaces_layout`, `Wheel.spin`
                             (the last 2.5s of a REGULAR_SPIN, rising), `Pointers.track`
@@ -73,10 +73,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
-                               to_wheel_view, from_wheel_view, place_wheel, slide,
-                               spin_dims, landing_rate,
-                               turn_undim)
-from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
+                               place_wheel, slide, landing_rate, turn_undim)
+from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
 BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
@@ -86,7 +84,6 @@ OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
-SETTLE = 0.3                # (d) the play runs on this long after the wheel stops
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
 COUNT_GAIN = -12.0          # (h) the register as yellow's total counts up
@@ -161,36 +158,22 @@ class Intro(WheelOfFortuneScene):
     @subscene
     def spin(self):
         self._setup_spin()
-        self.add(self.wheel, self.pointers)
-        self.pointers.track(self.wheel)
-        # one play: the spin (and the move up) over its first spin_time, the dim and the
-        # 1700 over the last DIM_OVERLAP of the spin and SETTLE after it, while the flapper
-        # makes its last swing upright
-        spin_time = 2.5             # the end of a regular spin (its length on screen)
-        total = spin_time + SETTLE
-        f = spin_time / total       # the spin's share of the play
-        self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, f)),
-                  self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
-                                  peak=SPIN_PEAK, rise=self.rise, rise_share=RISE_SHARE,
-                                  riders=[self.pointers],
-                                  rate_func=squish_rate_func(linear, 0, f)),
-                  *spin_dims(self.wheel, self.pointers, DATA["landing"], "yellow",
-                             spin_time, total, boxes=self.view.boxes),
-                  self.wheel.relabel_anim(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH,
-                                          rate_func=landing_rate(spin_time, total)),
-                  # after the spin: see doc
-                  run_time=total)
-        for at in self.pointers.take_hits():    # from the start, the user's call
-            self.sfx("peg", at=at, gain=-12)
-        self.pointers.untrack()
+        # the dim and the 1700 over the last DIM_OVERLAP of the spin and the settle after
+        # it, while the flapper makes its last swing upright
+        spin_time, settle = 2.5, 0.3
+        self.play_spin(self.view, self.wheel, self.pointers, self.rise, DATA["landing"],
+                       "yellow",
+                       self.wheel.relabel_anim(DATA["landing"], str(DATA["rate"]),
+                                               LABEL_LENGTH,
+                                               rate_func=landing_rate(spin_time,
+                                                                      spin_time + settle)),
+                       spin_time=spin_time, settle=settle, peak=SPIN_PEAK,
+                       rise_share=RISE_SHARE)
 
     # e : the wheel goes back down and the board returns to full screen
     @subscene
     def back(self):
-        self.sfx(WHOOSH_SFX, at=max(0, 1.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
-        self.play(from_wheel_view(self.view),
-                  VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
-                  run_time=1.0)
+        self.play_return(self.view, self.wheel, self.pointers, self.rise, run_time=1.0)
 
     # f : the rest of the letters show, left to right
     @subscene

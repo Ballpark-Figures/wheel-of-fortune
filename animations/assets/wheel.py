@@ -566,6 +566,11 @@ class Wheel(VGroup):
         ])
         self.add(self.ring, self.pegs, self.fills, self.hub, self.labels)
 
+    def undim(self):
+        """Every piece back to full opacity at once (before another spin, off screen)."""
+        self.set_opacity(1)
+        return self
+
     def space(self, i):
         """Space i's fill(s) and label, as a VGroup (the pieces stay in the wheel)."""
         return VGroup(*self._space_fills[i], self.labels[i])
