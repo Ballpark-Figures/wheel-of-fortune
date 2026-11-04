@@ -588,6 +588,32 @@ class Wheel(VGroup):
         d = new[0]
         return old, VGroup(VGroup(d[0]), VGroup(*d[1:]))
 
+    def relabel_anim(self, i, digits, length=1.0, **kwargs):
+        """The animation of value space i's label turning into `digits` with no "$" (as
+        relabel() makes it: grouped so the "$" becomes the first digit, the length
+        `length` times the old label's), which may play while the wheel is still
+        turning: each frame it is drawn where space i is now. Play it AFTER the spin in
+        the same play, so it reads the wheel's pose once the spin has moved it."""
+        return _Relabel(self, i, digits, length, **kwargs)
+
+    def _local_labels(self, i, digits, length):
+        """Space i's label and its `digits` relabel, built upright with the space at the
+        top of an unturned, unscaled wheel centred at the origin."""
+        old = self._label(self.layout[i], PI / 2, self.step, self._label_colors[i])
+        new = self._label(digits, PI / 2, self.step, self._label_colors[i],
+                          items=[("n", digits, {"squash": True})])
+        new.scale(length * old.height / new.height, scale_stroke=True).move_to(old)
+        d = new[0]
+        return old, VGroup(VGroup(d[0]), VGroup(*d[1:]))
+
+    def pose(self):
+        """(centre, scale, turn) of the wheel now: where it is, how much it has been
+        scaled since it was built, and how far it has turned (radians, anticlockwise)."""
+        c = self.ring.get_center()
+        p = self.pegs[0].get_center() - c
+        turn = np.arctan2(p[1], p[0]) - self._edge_angle(0)
+        return c, self.ring.width / (2 * (self.radius + RING_WIDTH)), turn
+
     def _fill(self, colors, edge_angle, width, space=None):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
         if not colors:
@@ -798,7 +824,7 @@ class Wheel(VGroup):
 
     def spin(self, end, run_time, *, start=None, land=0.0, turns=None, ramp=SPIN_RAMP,
              ease=SPIN_EASE, full=None, peak=SPIN_PEAK_RPS,
-             rise=None, rise_share=0.3, riders=()):
+             rise=None, rise_share=0.3, riders=(), rate_func=linear):
         """A clockwise spin from where the wheel is (or from `start`, set instantly) to
         `end` (at `land`) under the pointer, over `run_time` seconds.
 
@@ -813,6 +839,8 @@ class Wheel(VGroup):
         (so call it while the wheel is out of sight).
         `rise`: a shift the wheel makes while it spins, over the first `rise_share` of the
         time (smoothly), carrying `riders` (its pointers) along unturned.
+        `rate_func` maps the play's time onto the spin's (with `rise`): e.g.
+        squish_rate_func(linear, 0, f) runs the whole spin in the first f of a longer play.
         Returns the animation; the wheel's recorded orientation assumes it is played.
         """
         if start is not None:
@@ -836,7 +864,8 @@ class Wheel(VGroup):
         if rise is None:
             return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
                             run_time=run_time, rate_func=rate)
-        return _RisingSpin(self, -angle, rate, np.array(rise), rise_share, riders, run_time)
+        return _RisingSpin(self, -angle, rate, np.array(rise), rise_share, riders, run_time,
+                           rate_func)
 
     @staticmethod
     def _dir(a):
@@ -856,13 +885,14 @@ class _RisingSpin(Animation):
     riders by the rise's. Incremental, so the riders' own updaters (the flappers) keep
     their state."""
 
-    def __init__(self, wheel, angle, rate, rise, share, riders, run_time):
+    def __init__(self, wheel, angle, rate, rise, share, riders, run_time, rate_func=linear):
         self.angle, self.spin_rate, self.rise, self.share = angle, rate, rise, share
         self.riders = list(riders)
         self._done = (0.0, 0.0)
-        super().__init__(wheel, run_time=run_time, rate_func=linear)
+        super().__init__(wheel, run_time=run_time, rate_func=rate_func)
 
     def interpolate_mobject(self, alpha):
+        alpha = self.rate_func(alpha)
         turn = self.spin_rate(alpha)
         moved = smooth(min(1.0, alpha / self.share)) if self.share > 0 else 1.0
         d_turn, d_move = turn - self._done[0], moved - self._done[1]
@@ -870,3 +900,39 @@ class _RisingSpin(Animation):
         self.mobject.rotate(self.angle * d_turn, about_point=self.mobject.ring.get_center())
         for m in [self.mobject, *self.riders]:
             m.shift(self.rise * d_move)
+
+
+
+class _Relabel(Animation):
+    """Wheel.relabel_anim: space i's label morphing into its relabel, drawn each frame in
+    the wheel's current pose (the shapes are built in the wheel's own frame, upright at
+    the top, then turned to the space and placed where the wheel is)."""
+
+    def __init__(self, wheel, i, digits, length, **kwargs):
+        self.wheel, self.i = wheel, i
+        start, end = wheel._local_labels(i, digits, length)
+        start.align_data(end)
+        self.start_shape, self.end_shape = start, end
+        self.to_space = wheel.space_angle(i) - PI / 2
+        super().__init__(wheel, **kwargs)
+
+    def begin(self):
+        pass                        # nothing to copy: each frame is drawn from the shapes
+
+    def finish(self):
+        self.interpolate(1)
+
+    def clean_up_from_scene(self, scene):
+        pass
+
+    def interpolate(self, alpha):
+        a = self.rate_func(alpha)
+        m = self.start_shape.copy()
+        # piece by piece: Mobject.interpolate moves only its own points, not its children's
+        for piece, s0, s1 in zip(m.get_family(), self.start_shape.get_family(),
+                                 self.end_shape.get_family()):
+            piece.interpolate(s0, s1, a)
+        c, k, turn = self.wheel.pose()
+        m.rotate(self.to_space + turn, about_point=ORIGIN)
+        m.scale(k, about_point=ORIGIN, scale_stroke=True).shift(c)
+        self.wheel.labels[self.i].become(m)

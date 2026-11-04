@@ -8,23 +8,24 @@ BEAT MAP
                round money counting
   c category — the category, in its pill, comes up from the bottom
   d spin     — everything shrinks up while the wheel rises already spinning; it lands
-               on the yellow $700; the rest of the wheel dims, and $700 becomes 1700
-  e solve    — the remaining letters show, left to right (no blue, no sound), as the
-               wheel goes back down and the board returns to full screen
-  f send     — all but the score boxes leave left; larger boxes with the pre-round
+               on the yellow $700; as it stops, the rest of the wheel dims and $700
+               becomes 1700
+  e back     — the wheel goes back down and the board returns to full screen
+  f solve    — the remaining letters show, left to right (no blue; the letter thud)
+  g send     — all but the score boxes leave left; larger boxes with the pre-round
                scores come in from the right
-  g bump     — the large boxes rise to the vertical centre as the small ones come down
+  h bump     — the large boxes rise to the vertical centre as the small ones come down
                and slide in behind them, red's and blue's ticking down to $0 on the
                way (only the solver banks); the large count to the final scores
-  h replay   — the TOTAL boxes move up to where the small boxes were; the board and
+  i replay   — the TOTAL boxes move up to where the small boxes were; the board and
                category come back from the left as they were before the solve
-  i w        — the Ws light blue and show, with their sounds, as yellow's total counts
+  j w        — the Ws light blue and show, with their sounds, as yellow's total counts
                up by their money (what calling a W would have paid)
 
 NUMBERS: every one from assets/intro_cache.json, written by assets/intro_data.py (the
 game summary's Speed-Up for episode 37283, the recap's seat colours, spaces.csv's S36
 Round 4 wheel; see that file for each). The landing $700 is the user's choice. The W's
-money in (i) is the cache's `missed`: the Ws in the answer times the Speed-Up rate.
+money in (j) is the cache's `missed`: the Ws in the answer times the Speed-Up rate.
 
 COUNTERS NEVER FLASH (the user's call, 2026-11-04): ScoreBox.count_anim's default.
 
@@ -47,7 +48,7 @@ REUSE MAP
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: f, h) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
                             the letter thud for each letter in e and as the boxes meet
-                            in g; whistle-up / whistle-down under the counts in g and i
+                            in h; whistle-up under yellow's total counting up in h
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
@@ -79,9 +80,12 @@ OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
-SPIN_PEAK = 1.6             # (d) the spin's top speed, revs a second: twice a regular
+SETTLE = 0.3                # (d) the play runs on this long after the wheel stops
+OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it stops
+SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
-COUNT_GAIN = -12.0          # (g, i) the slide whistles under a count, up or down
+COUNT_GAIN = -12.0          # (h) the slide whistle under yellow's total counting up
+WHISTLE_RISE_AT = 0.45      # s into whistle-up where its slide up begins (measured)
 TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
 
 
@@ -91,6 +95,7 @@ class Intro(WheelOfFortuneScene):
     letters  — S, T, R, D, E, P, F at even intervals, the round money counting
     category — the category pill comes up from the bottom
     spin     — shrink up as the wheel rises spinning; lands on $700; dim; 1700
+    back     — the wheel down, the board back to full screen
     solve    — the rest of the letters show
     send     — off left; the pre-round boxes in from the right
     bump     — small boxes into large; the large count to the final scores
@@ -151,36 +156,44 @@ class Intro(WheelOfFortuneScene):
         self._setup_spin()
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
-        spin_time = 2.5             # the end of a regular spin, and its play, in lockstep
-        self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, RISE_SHARE)),
-                  self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
-                                  peak=SPIN_PEAK,
-                                  rise=self.rise, rise_share=RISE_SHARE,
-                                  riders=[self.pointers]),
-                  fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
-                          rate_func=squish_rate_func(smooth, 0.1, 0.35)),
-                  run_time=spin_time)
-        for at in self.pointers.take_hits():    # from the start, the user's call
-            self.sfx("peg", at=at, gain=-12)
-        # the flappers stay live through the dim, so the yellow one springs back upright
+        # one play: the spin (and the move up) over its first spin_time, the dim and the
+        # 1700 over the last OVERLAP of the spin and SETTLE after it, while the flapper
+        # makes its last swing upright
+        spin_time = 2.5             # the end of a regular spin (its length on screen)
+        total = spin_time + SETTLE
+        f = spin_time / total       # the spin's share of the play
         rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
                       self.wheel.pegs)
-        label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH)
-        self.play(fade_to(rest, WHEEL_DIM, self.wheel), Transform(label, new), run_time=0.6)
+        emphasis = squish_rate_func(smooth, (spin_time - OVERLAP) / total, 1)
+        self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, f)),
+                  self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
+                                  peak=SPIN_PEAK, rise=self.rise, rise_share=RISE_SHARE,
+                                  riders=[self.pointers],
+                                  rate_func=squish_rate_func(linear, 0, f)),
+                  fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
+                          rate_func=squish_rate_func(smooth, 0.1 * f, 0.35 * f)),
+                  fade_to(rest, WHEEL_DIM, self.wheel, rate_func=emphasis),
+                  self.wheel.relabel_anim(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH,
+                                          rate_func=emphasis),   # after the spin: see doc
+                  run_time=total)
+        for at in self.pointers.take_hits():    # from the start, the user's call
+            self.sfx("peg", at=at, gain=-12)
         self.pointers.untrack()
 
-    # e : the rest of the letters show, left to right, as the wheel goes back down and
-    #     the board returns to full screen
+    # e : the wheel goes back down and the board returns to full screen
     @subscene
-    def solve(self):
-        reveal = self.view.board.reveal_rest(1.0, lit=False, step=0.1)
-        for t in reveal.show_times:                 # the letter sound, for each letter
-            self.sfx("thud", at=t, gain=-18)
-        # the reveal LAST: the view's move also interpolates the tiles' colours, and the
-        # last animation to set them each frame wins
+    def back(self):
         self.play(from_wheel_view(self.view),
                   VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
-                  reveal, run_time=1.0)
+                  run_time=1.0)
+
+    # f : the rest of the letters show, left to right
+    @subscene
+    def solve(self):
+        reveal = self.view.board.reveal_rest(lit=False, step=0.1)
+        for t in reveal.show_times:                 # the letter sound, for each letter
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal, run_time=reveal.total)
 
     def _setup_send(self):
         self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING,
@@ -189,7 +202,7 @@ class Intro(WheelOfFortuneScene):
             self.big.box(s).set_value(DATA["pre_round"][s])
         self.big.shift(-OFF_LEFT)
 
-    # f : all but the score boxes off left; the pre-round boxes in from the right
+    # g : all but the score boxes off left; the pre-round boxes in from the right
     @subscene
     def send(self):
         self._setup_send()
@@ -198,7 +211,7 @@ class Intro(WheelOfFortuneScene):
         self.play(leaving.animate.shift(OFF_LEFT), self.big.animate.shift(OFF_LEFT),
                   run_time=1.5)
 
-    # g : the small boxes bump into the large ones, which count to the final scores
+    # h : the small boxes bump into the large ones, which count to the final scores
     @subscene
     def bump(self):
         small = self.view.boxes
@@ -213,11 +226,11 @@ class Intro(WheelOfFortuneScene):
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
         self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
-        self.sfx("whistle-down", gain=COUNT_GAIN)   # red and blue ticking down
+        # the whistle's slide up starts as yellow's total starts counting (after this play)
+        self.sfx("whistle-up", at=0.7 - WHISTLE_RISE_AT, gain=COUNT_GAIN)
         self.play(*anims, run_time=0.7)
         for s in SEATS:
             small.box(s).end_count()
-        self.sfx("whistle-up", gain=COUNT_GAIN)     # yellow's total counting up
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
                   run_time=0.8)
         for s in SEATS:
@@ -226,7 +239,7 @@ class Intro(WheelOfFortuneScene):
         self.view.remove(small)
         self.remove(small, *small)
 
-    # h : the totals up top; the board back as it was before the solve
+    # i : the totals up top; the board back as it was before the solve
     @subscene
     def replay(self):
         board = self.view.board
@@ -243,7 +256,7 @@ class Intro(WheelOfFortuneScene):
         self.play(*moves, VGroup(board, self.view.category).animate.shift(-OFF_LEFT),
                   run_time=1.5)
 
-    # i : the Ws show as yellow's total counts up by what they would have paid
+    # j : the Ws show as yellow's total counts up by what they would have paid
     @subscene
     def w(self):
         reveal = self.view.board.reveal(DATA["missed"]["letter"], step=0.35, delay=0.35)
@@ -252,6 +265,5 @@ class Intro(WheelOfFortuneScene):
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         total = self.big.box(DATA["solver"])
-        self.sfx("whistle-up", gain=COUNT_GAIN)     # the total counting up
         self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
         total.end_count()
