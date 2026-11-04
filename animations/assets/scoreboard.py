@@ -224,22 +224,27 @@ def from_wheel_view(view, **kwargs):
 
 
 WEDGE_Z = 1                 # the current wedge, over everything it passes
+WEDGE_SCALE = 1.5           # the current wedge in the corner, relative to its size on
+                            # the wheel in the wheel view (the user asked for it bigger)
 
 
 def take_wedge(view, wheel, i, **kwargs):
     """(wedge, animation): a copy of wheel space i, its fill and label, and its move from
     the wheel to the view's corner (wedge_spot), turning upright on the way (rim at the
-    top) and keeping its size; kwargs (e.g. a rate_func) go to the animation. The wheel
-    keeps its own space. Call view.set_wedge(wedge) after the play."""
+    top) and growing to WEDGE_SCALE times its size on the wheel; kwargs (e.g. a
+    rate_func) go to the animation. The wheel keeps its own space. Call
+    view.set_wedge(wedge) after the play."""
     wedge = wheel.space(i).copy().set_z_index(WEDGE_Z)
     _, _, turn = wheel.pose()
     angle = (PI / 2 - wheel.space_angle(i) - turn + PI) % TAU - PI   # the shortest way
-    upright = wedge.copy().rotate(angle)
+    upright = wedge.copy().rotate(angle).scale(WEDGE_SCALE, scale_stroke=True)
     end = view.wedge_spot(upright.width, upright.height)
     start, c0 = wedge.copy(), wedge.get_center()
 
     def step(m, a):
-        m.become(start).rotate(angle * a).move_to(interpolate(c0, end, a))
+        m.become(start).rotate(angle * a).scale(interpolate(1, WEDGE_SCALE, a),
+                                                 scale_stroke=True)
+        m.move_to(interpolate(c0, end, a))
     return wedge, UpdateFromAlphaFunc(wedge, step, **kwargs)
 
 
@@ -265,6 +270,27 @@ def fade_to(mob, opacity, owner, start=1.0, **kwargs):
 
 WHEEL_DIM = 0.45            # the wheel's other spaces, ring and pointers once it stops
                             # (the user, 2026-11-04: less extreme than the house 0.2)
+DIM_OVERLAP = 0.5           # the wheel's dim starts this long before the spin stops
+
+
+def landing_rate(spin_time, total, overlap=DIM_OVERLAP):
+    """The rate_func, in a play `total` long whose spin takes the first `spin_time`, for
+    what emphasises the landing: from `overlap` before the wheel stops to the play's end
+    (spin_dims' wheel dim; anything to go with it, e.g. 01's relabel)."""
+    return squish_rate_func(smooth, (spin_time - overlap) / total, 1)
+
+
+def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVERLAP):
+    """The dims of a spin by `seat` that lands on space `landing`, to play alongside the
+    spin in one play `total` long whose spin takes the first `spin_time`: the other two
+    seats' pointers and flappers to WHEEL_DIM early in the spin, and every other space,
+    the ring and the pegs to WHEEL_DIM as it lands (landing_rate)."""
+    f = spin_time / total
+    rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
+    return [fade_to(pointers.others(seat), WHEEL_DIM, pointers,
+                    rate_func=squish_rate_func(smooth, 0.1 * f, 0.35 * f)),
+            fade_to(rest, WHEEL_DIM, wheel,
+                    rate_func=landing_rate(spin_time, total, overlap))]
 
 
 def slide(mob, by, **kwargs):

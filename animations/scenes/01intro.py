@@ -43,9 +43,10 @@ REUSE MAP
                             (the last 2.5s of a REGULAR_SPIN, rising), `Pointers.track`
                             / `others`, peg sounds as
                             95wheel_test.py:85-89, quieter
-  dim, $ to 1             — `Wheel.other_spaces`, the ring and pegs, and the red and
-                            blue pointers to scoreboard.WHEEL_DIM (0.45: the user found
-                            the house 0.2 too strong here); `Wheel.relabel`
+  dim, $ to 1             — scoreboard.py `spin_dims` (the other spaces, ring, pegs
+                            and the other seats' pointers to WHEEL_DIM, 0.45: the user
+                            found the house 0.2 too strong); `Wheel.relabel_anim` on
+                            `landing_rate`
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: e, g, i) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
                             config.py's play_solve in f and k (each letter's thud and
@@ -54,7 +55,7 @@ REUSE MAP
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
-    pointers dim (d)      — `fade_to` WHEEL_DIM, red and blue only, as the wheel rises
+    pointers dim (d)      — `spin_dims`: red's and blue's, as the wheel rises
     view out, big boxes in (f) — a shift left, together
     small boxes out (g)   — `slide` in behind their big boxes (z below them), no fade,
                             counting as they go (`count_anim(follow=True)`)
@@ -70,8 +71,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
-                               to_wheel_view, from_wheel_view, place_wheel, fade_to,
-                               slide)
+                               to_wheel_view, from_wheel_view, place_wheel, slide,
+                               spin_dims, landing_rate)
 from assets.wheel import Wheel, Pointers, spaces_layout, REGULAR_SPIN
 
 DATA = load()
@@ -83,7 +84,6 @@ RISE_SHARE = 1.0            # the share of the spin spent rising (and the view s
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
 SETTLE = 0.3                # (d) the play runs on this long after the wheel stops
-OVERLAP = 0.5               # (d) the dim and the 1700 start this long before it stops
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
 COUNT_GAIN = -12.0          # (h) the register as yellow's total counts up
@@ -161,24 +161,21 @@ class Intro(WheelOfFortuneScene):
         self.add(self.wheel, self.pointers)
         self.pointers.track(self.wheel)
         # one play: the spin (and the move up) over its first spin_time, the dim and the
-        # 1700 over the last OVERLAP of the spin and SETTLE after it, while the flapper
+        # 1700 over the last DIM_OVERLAP of the spin and SETTLE after it, while the flapper
         # makes its last swing upright
         spin_time = 2.5             # the end of a regular spin (its length on screen)
         total = spin_time + SETTLE
         f = spin_time / total       # the spin's share of the play
-        rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
-                      self.wheel.pegs)
-        emphasis = squish_rate_func(smooth, (spin_time - OVERLAP) / total, 1)
         self.play(to_wheel_view(self.view, rate_func=squish_rate_func(smooth, 0, f)),
                   self.wheel.spin(DATA["landing"], run_time=spin_time, full=REGULAR_SPIN,
                                   peak=SPIN_PEAK, rise=self.rise, rise_share=RISE_SHARE,
                                   riders=[self.pointers],
                                   rate_func=squish_rate_func(linear, 0, f)),
-                  fade_to(self.pointers.others(), WHEEL_DIM, self.pointers,
-                          rate_func=squish_rate_func(smooth, 0.1 * f, 0.35 * f)),
-                  fade_to(rest, WHEEL_DIM, self.wheel, rate_func=emphasis),
+                  *spin_dims(self.wheel, self.pointers, DATA["landing"], "yellow",
+                             spin_time, total),
                   self.wheel.relabel_anim(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH,
-                                          rate_func=emphasis),   # after the spin: see doc
+                                          rate_func=landing_rate(spin_time, total)),
+                  # after the spin: see doc
                   run_time=total)
         for at in self.pointers.take_hits():    # from the start, the user's call
             self.sfx("peg", at=at, gain=-12)

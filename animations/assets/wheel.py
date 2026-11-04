@@ -335,10 +335,12 @@ class Pointers(VGroup):
         self._hits = []
         return out
 
-    def others(self):
-        """The red and blue pointers with their flappers: all but the yellow, the one a
-        spin lands on."""
-        return VGroup(self.blue, self.red, self.flappers[1], self.flappers[2])
+    def others(self, seat="yellow"):
+        """Every pointer and flapper but `seat`'s (the spinner's): pointers first, then
+        flappers, each in POINTERS order (yellow, blue, red)."""
+        seats = ("yellow", "blue", "red")
+        keep = [k for k, s in enumerate(seats) if s != seat]
+        return VGroup(*[self[k] for k in keep], *[self.flappers[k] for k in keep])
 
     def untrack(self):
         self.remove_updater(Pointers._step)
