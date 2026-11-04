@@ -10,7 +10,8 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA
+from config import (WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA,
+                    BLACK_BACKING)
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$600", "$650", "$500",
@@ -632,6 +633,10 @@ class Wheel(VGroup):
             sector.set_sheen_direction(-self._dir(edge_angle - width / 2))
         else:
             sector.set_fill(colors[0], opacity=1)
+            if ManimColor(colors[0]).to_hex() == "#000000":
+                # a black space fades toward the navy behind the wheel and stays black, so
+                # it gets an opaque grey backing (never dimmed: not in space()) to fade to
+                self.fills.add(sector.copy().set_fill(BLACK_BACKING, opacity=1))
         self.fills.add(sector)
         if space is not None:
             self._space_fills[space].append(sector)
