@@ -28,6 +28,9 @@ FRAME_FILL = CYAN_BG        # Figures cyan background (the user's call, 2026-11-
 PUZZLE_ROWS = {1: (1,), 2: (1, 2), 3: (0, 1, 2), 4: (0, 1, 2, 3)}
 MARK_FONT_SIZE = 40         # punctuation shown on its white tile
 LETTER_FONT_SIZE = 64       # a revealed letter
+LETTER_MAX_WIDTH = 0.64     # a letter wider than this is narrowed to it (W is 0.88 at
+                            # this size, wider than the 0.78 tile; M 0.71; A, the next
+                            # widest, 0.62 and untouched)
 
 
 def layout(phrase):
@@ -181,8 +184,11 @@ class Board(VGroup):
         so letters sit centred and an apostrophe high, a period low, as in type."""
         cap = crisp_text("H", font_size=font_size, weight=BOLD).height
         base = (tile.get_x(), tile.get_y() - cap / 2)
-        return crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
-                          baseline_at=base)
+        glyph = crisp_text(ch, font_size=font_size, color=BLACK, weight=BOLD,
+                           baseline_at=base)
+        if ch.isalpha() and glyph.width > LETTER_MAX_WIDTH:
+            glyph.stretch_to_fit_width(LETTER_MAX_WIDTH)
+        return glyph
 
     def reveal(self, letter, run_time=None, *, step=None, delay=None):
         """The animation for `letter` being called: its tiles light up blue one at a

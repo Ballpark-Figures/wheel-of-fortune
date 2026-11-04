@@ -62,7 +62,9 @@ BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
 BIG_SPACING = 5.0
 BIG_Y = -0.6
 OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
-RISE_SHARE = 0.4            # the share of the spin spent rising (and the view shrinking)
+RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
+                            # all of it, so the wheel stops as the move ends
+LABEL_LENGTH = 0.85         # the 1700, as a share of the $700 label's length
 SPIN_EASE = 1.1             # the spin's slowdown: lower settles sooner, with less creep
                             # (the wheel asset's default is 1.7)
 
@@ -144,7 +146,7 @@ class Intro(WheelOfFortuneScene):
         rest = VGroup(self.wheel.other_spaces(DATA["landing"]), self.wheel.ring,
                       self.wheel.pegs)
         self.play(fade_to(rest, WHEEL_DIM, self.wheel), run_time=0.8)
-        label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]))
+        label, new = self.wheel.relabel(DATA["landing"], str(DATA["rate"]), LABEL_LENGTH)
         self.play(Transform(label, new), run_time=0.8)
 
     # e : the rest of the letters show, left to right
@@ -173,7 +175,7 @@ class Intro(WheelOfFortuneScene):
         small = self.view.boxes
         small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
         lift = UP * -self.big.get_y()   # the big boxes, up to the frame's vertical centre
-        anims = [self.big.animate.shift(lift)]
+        anims = [self.big.animate(rate_func=rush_into).shift(lift)]   # moving until they meet
         for s in SEATS:
             box, big = small.box(s), self.big.box(s)
             anims.append(slide(box, big.get_center() + lift - box.get_center(),

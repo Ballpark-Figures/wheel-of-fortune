@@ -155,6 +155,7 @@ def spaces_layout(spaces):
 #   size        ("h" only) the font size, relative to LABEL_FONT_SIZE
 #   weight      ("h" only) a font weight in place of BOLD
 #   gap         the space before this item, in place of ITEM_GAP
+#   color       the item's text colour, in place of the space's
 #   squash      if the label runs into the hub, this item alone is made shorter to fit,
 #               and its characters all narrow by one factor (no taper) to fit the wedge
 #   ("n", s)    digits stacked along the radius, at the values' larger size
@@ -177,7 +178,7 @@ LABELS = {
     "LOSE A TURN": [("h", "LOSE"), ("v", "A", {"match_prev": True}),
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
     # written like LOSE A TURN (a placeholder: no reference image of the S36 space yet)
-    "FREE PLAY": [("h", "FREE"), ("v", "PLAY", {"stretch": TURN_STRETCH})],
+    "FREE PLAY": [("h", "FREE", {"tall": 1.8}), ("h", "PLAY", {"tall": 1.8, "color": WHITE})],
     "WILD CARD": [("card", "WILD"), ("n", "00", {"squash": True})],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
@@ -569,11 +570,11 @@ class Wheel(VGroup):
         """Every space's fill and label but space i's."""
         return VGroup(*[self.space(j) for j in range(len(self.layout)) if j != i])
 
-    def relabel(self, i, digits):
+    def relabel(self, i, digits, length=1.0):
         """For value space i, stopped at the top: (its label, the label it would have if
         its value were `digits` with no "$", e.g. "1700"), the new one sized to fit the
-        wedge as any label is, then shrunk about its top to the old label's length, so
-        it fills the same stretch of the wedge. It is grouped like the old -- its first
+        wedge as any label is, then shrunk to `length` times the old label's length and
+        centred on the stretch of the wedge the old one filled. It is grouped like the old -- its first
         digit standing for the "$", the rest for the old digits -- so Transform(old, new)
         turns the "$" into that digit and resizes and moves the others to fit."""
         new = self._label(digits, self.space_angle(i), self.step, self._label_colors[i],
@@ -582,9 +583,7 @@ class Wheel(VGroup):
         k = self.ring.width / (2 * (self.radius + RING_WIDTH))
         new.scale(k, about_point=ORIGIN, scale_stroke=True).shift(self.ring.get_center())
         old = self.labels[i]
-        if new.height > old.height:
-            new.scale(old.height / new.height, about_edge=UP, scale_stroke=True)
-        new.move_to(old, aligned_edge=UP)
+        new.scale(length * old.height / new.height, scale_stroke=True).move_to(old)
         d = new[0]
         return old, VGroup(VGroup(d[0]), VGroup(*d[1:]))
 
@@ -641,7 +640,8 @@ class Wheel(VGroup):
         prev_scale = 1.0
         for n_item, item in enumerate(items):
             group = VGroup()
-            pieces = self._pieces(item, color, third)
+            pieces = self._pieces(item, (item[2] if len(item) > 2 else {}).get("color", color),
+                                  third)
             # A widened item (BANKRUPT, TURN) keeps its characters' full height; where
             # the wedge is too narrow, only their width gives. Each character narrows in
             # proportion to the wedge's width where it sits, relative to the first

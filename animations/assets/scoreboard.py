@@ -2,10 +2,10 @@
 and the category under it (`ScoreboardView`), and its layout with the wheel under it
 (the WHEEL VIEW constants and helpers below).
 
-A score box is a rounded, nearly square rectangle in its seat's colour (the pointers'
-LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE) with a black border, its seat's name across the top
-as if it were the player's (RED, YELLOW, BLUE), and its money below at the same size,
-both black; the money is a CrispCounter centred in the box (the user's calls,
+A score box is a rounded rectangle in its seat's colour (the pointers' LIGHT_RED,
+LIGHT_YELLOW, LIGHT_BLUE) with a black border, its seat's name small across the top as
+if it were the player's (RED, YELLOW, BLUE), and its money larger below, both black
+(the first version's sizes, which the user preferred); the money is a CrispCounter centred in the box (the user's calls,
 2026-11-04). A box starts empty: the money appears with its first count. The boxes sit
 just above the board, clear of its frame.
 
@@ -23,18 +23,19 @@ from assets.board import Board
 SEATS = ("red", "yellow", "blue")           # left to right, as on the show
 SEAT_COLORS = {"red": LIGHT_RED, "yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE}
 
-BOX_W = 2.7
-BOX_H = 1.8
-BOX_CORNER = 0.45
+BOX_W = 3.4
+BOX_H = 1.2
+BOX_CORNER = 0.18
 BOX_STROKE = (BLACK, 4)     # (colour, width)
 BOX_SPACING = 4.5           # centre to centre
-TEXT_FONT_SIZE = 40         # the name and the money alike
-NAME_Y = 0.36               # the name's centre, from the box's
-MONEY_Y = -0.36             # the money's centre, from the box's
+NAME_FONT_SIZE = 26
+NAME_Y = 0.3                # the name's centre, from the box's
+MONEY_FONT_SIZE = 46
+MONEY_Y = -0.17             # the money's centre, from the box's
 
 BOARD_SCALE = 0.9
-BOARD_Y = -0.25
-BOX_GAP = 0.15              # between the boxes and the board's frame
+BOARD_Y = 0.05
+BOX_GAP = 0.34              # between the boxes and the board's frame
 CATEGORY_FONT_SIZE = 40
 PILL_H = 0.85
 PILL_PAD = 0.45             # the pill's ends past the text, each side
@@ -59,11 +60,11 @@ class ScoreBox(VGroup):
                                      stroke_color=BOX_STROKE[0],
                                      stroke_width=BOX_STROKE[1] * scale,
                                      fill_color=SEAT_COLORS[seat], fill_opacity=1)
-        self.name = crisp_text(seat.upper(), font_size=TEXT_FONT_SIZE * scale, color=BLACK,
+        self.name = crisp_text(seat.upper(), font_size=NAME_FONT_SIZE * scale, color=BLACK,
                                weight=BOLD).move_to(UP * NAME_Y * scale)
         self.add(self.rect, self.name)
         self.counter = CrispCounter("", ValueTracker(0), left=0, y=MONEY_Y * scale,
-                                    font_size=TEXT_FONT_SIZE * scale, color=BLACK,
+                                    font_size=MONEY_FONT_SIZE * scale, color=BLACK,
                                     weight=BOLD, fmt=money, align=ORIGIN)
         self.shown = False
 
@@ -71,7 +72,7 @@ class ScoreBox(VGroup):
         """Put the readout where the box is now, at the box's present size."""
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
-        self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=TEXT_FONT_SIZE * k)
+        self.counter.place(left=c[0], y=c[1] + MONEY_Y * k, font_size=MONEY_FONT_SIZE * k)
         if not self.shown:
             self.add(self.counter.mob)
             self.shown = True
@@ -97,7 +98,7 @@ class ScoreBox(VGroup):
         k = self.rect.width / BOX_W
         c = self.rect.get_center()
         self.counter.left, self.counter.y = c[0], c[1] + MONEY_Y * k
-        self.counter.font_size = TEXT_FONT_SIZE * k
+        self.counter.font_size = MONEY_FONT_SIZE * k
 
     def end_count(self):
         self.counter.end_count()
