@@ -133,6 +133,9 @@ class Intro(WheelOfFortuneScene):
                 box.end_count()
             else:
                 self.play(reveal, run_time=reveal.total)
+        # a still hold, so the last glock rings out before the clip ends (the user's call;
+        # a glock at -10 dB stays above the edit's -60 dBFS cut-off for ~2.8s)
+        self.wait(1.5)
 
     # c : the category comes up from the bottom
     @subscene
@@ -273,6 +276,7 @@ class Intro(WheelOfFortuneScene):
         total = self.big.box(DATA["solver"])
         self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
         total.end_count()
+        self.wait(1.5)              # the last glock rings out, as at the end of (b)
 
     # k : the rest of the letters show, left to right, as in (f)
     @subscene
