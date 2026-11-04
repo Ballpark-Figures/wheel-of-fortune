@@ -33,6 +33,9 @@ SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
+PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
+                                # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
+                                # ping for a word called out
 
 
 class WheelOfFortuneScene(BpkScene):
@@ -57,3 +60,10 @@ class WheelOfFortuneScene(BpkScene):
         from assets.scoreboard import money_out, OUT_COUNT
         self.sfx(REGISTER[0], at=OUT_COUNT[0] * run_time, gain=REGISTER[1])
         self.play(money_out(box, amount), run_time=run_time)
+
+    def play_bubble(self, bubble, *also, run_time):
+        """A speech bubble (scoreboard.guess_bubble) growing from its tail's tip, as in
+        hangman, with the ping; `also`: animations to play alongside."""
+        self.sfx(PING[0], gain=PING[1])
+        self.play(GrowFromPoint(bubble, bubble.tip_dot.get_center()), *also,
+                  run_time=run_time)

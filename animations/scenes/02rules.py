@@ -49,7 +49,8 @@ REUSE MAP
                             pill rise, 01intro.py:130-135, the other way)
     view, wheel (b, c)    — as 01d / 01e (01intro.py:160, 177-179)
     wedge (c)             — `take_wedge`, with the wheel's move down
-    bubble in (d)         — GrowFromPoint from its tip, hangman 02rules.py:117
+    bubble in (d, f)      — config.py `play_bubble`: GrowFromPoint from its tip (hangman
+                            02rules.py:117) with wordle's intro ping
     bubble out (e)        — `bubble_out` (a FadeOut, hangman 02rules.py:141), from the
                             first tile lighting
 
@@ -156,8 +157,7 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def guess(self):
         self.bubble = guess_bubble(self.view, CALL)
-        self.play(GrowFromPoint(self.bubble, self.bubble.tip_dot.get_center()),
-                  run_time=0.7)
+        self.play_bubble(self.bubble, run_time=0.7)
 
     # e : the Fs show; the bubble goes as the first lights; $500 flies to red's box
     @subscene
@@ -179,8 +179,7 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def vowel(self):
         self.bubble = guess_bubble(self.view, VOWEL)
-        self.play(GrowFromPoint(self.bubble, self.bubble.tip_dot.get_center()),
-                  wedge_out(self.view), run_time=0.7)
+        self.play_bubble(self.bubble, wedge_out(self.view), run_time=0.7)
         self.remove(self.view.drop_wedge())     # off the frame now: gone for good
         self.play_cost(self.view.boxes.box(SPINNER), VOWEL_COST, run_time=1.2)
 
