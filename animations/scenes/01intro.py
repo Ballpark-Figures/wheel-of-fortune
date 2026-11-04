@@ -46,7 +46,8 @@ REUSE MAP
                             the house 0.2 too strong here); `Wheel.relabel`
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: f, h) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
-                            the letter thud for each letter in e
+                            the letter thud for each letter in e and as the boxes meet
+                            in g; whistle-up / whistle-down under the counts in g and i
   TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
@@ -80,6 +81,7 @@ RISE_SHARE = 1.0            # the share of the spin spent rising (and the view s
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
 SPIN_PEAK = 1.6             # (d) the spin's top speed, revs a second: twice a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
+COUNT_GAIN = -12.0          # (g, i) the slide whistles under a count, up or down
 TOP_MARGIN = 0.15           # (h) the TOTAL boxes' clearance from the frame's top
 
 
@@ -211,9 +213,11 @@ class Intro(WheelOfFortuneScene):
             if s != DATA["solver"]:         # their round money is lost: down to $0
                 anims.append(box.count_anim(0, follow=True))
         self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
+        self.sfx("whistle-down", gain=COUNT_GAIN)   # red and blue ticking down
         self.play(*anims, run_time=0.7)
         for s in SEATS:
             small.box(s).end_count()
+        self.sfx("whistle-up", gain=COUNT_GAIN)     # yellow's total counting up
         self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
                   run_time=0.8)
         for s in SEATS:
@@ -248,5 +252,6 @@ class Intro(WheelOfFortuneScene):
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         total = self.big.box(DATA["solver"])
+        self.sfx("whistle-up", gain=COUNT_GAIN)     # the total counting up
         self.play(reveal, total.count_anim(DATA["missed"]["total"]), run_time=reveal.total)
         total.end_count()
