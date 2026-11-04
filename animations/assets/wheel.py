@@ -874,6 +874,12 @@ class Wheel(VGroup):
     def _dir(a):
         return np.array([np.cos(a), np.sin(a), 0.0])
 
+    def top_for(self, space, seat):
+        """The space to put at the top (under the yellow pointer, where spin() lands) for
+        `space` to stop under `seat`'s pointer ("yellow", "blue" or "red")."""
+        angle = dict(zip(("yellow", "blue", "red"), (a for a, _ in POINTERS)))[seat]
+        return (space - round((PI / 2 - angle) / self.step)) % len(self.layout)
+
     def space_angle(self, i):
         return PI / 2 - i * self.step
 

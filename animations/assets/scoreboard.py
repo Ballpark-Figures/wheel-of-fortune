@@ -11,6 +11,11 @@ just above the board, clear of its frame.
 
 The category is white in a navy pill with a gold border, under the board.
 
+THE CURRENT WEDGE sits in the view's bottom-left corner (`wedge_spot`), upright, at the
+size it has on the wheel in the wheel view: `take_wedge` copies the landed space off the
+wheel and turns and moves it there, and `ScoreboardView.set_wedge` makes it part of the
+view (replacing any earlier one), so it moves and scales with the view after that.
+
 EVERY SCALE HERE SCALES STROKES TOO (scale_stroke=True), so a border keeps its
 proportion to what it borders as the view shrinks or grows.
 """
@@ -139,7 +144,8 @@ class CategoryPill(VGroup):
 
 class ScoreboardView(VGroup):
     """The board, the score boxes over it and the category under it, filling the frame.
-    Role handles: `.boxes`, `.board`, `.category`."""
+    Role handles: `.boxes`, `.board`, `.category`, `.wedge` (the current wedge, or None).
+    """
 
     def __init__(self, phrase, category, **kwargs):
         super().__init__(**kwargs)
@@ -156,6 +162,28 @@ class ScoreboardView(VGroup):
         for box in self.boxes:
             box.set_value(0)            # each box shows $0 from the start
         self.add(self.board, self.category, self.boxes)
+        self.wedge = None
+        self.full_board_left = self.board.frame.get_left()[0]
+
+    def core(self):
+        """The board, boxes and category: what the view is laid out by (a wedge in the
+        corner is left out, so it never moves them)."""
+        return VGroup(self.board, self.boxes, self.category)
+
+    def wedge_spot(self, width, height):
+        """The centre for an upright wedge `width` x `height` in the bottom-left corner of
+        the view at full size: its left and bottom edges as far from the frame's as the
+        column's gaps (`column`)."""
+        return np.array([-config.frame_x_radius + self.box_gap + width / 2,
+                         -config.frame_y_radius + self.box_gap + height / 2, 0.0])
+
+    def set_wedge(self, wedge):
+        """Make `wedge` (from take_wedge, after its play) the current wedge, part of the
+        view; an earlier one leaves the view and the scene's frame is the caller's."""
+        if self.wedge is not None:
+            self.remove(self.wedge)
+        self.wedge = wedge
+        self.add(wedge)
 
     def column(self, box_h):
         """(boxes' y, board's y, category's y, gap) for a row of boxes `box_h` tall: the
@@ -179,17 +207,40 @@ WHEEL_START_Y = -8.3        # below the frame, pointers and all, before it rises
 def to_wheel_view(view, **kwargs):
     """The scoreboard view's move up into the wheel view (an animation; kwargs, e.g. a
     rate_func, go to it)."""
-    view.full_center = view.get_center()        # for from_wheel_view
+    core = view.core()                          # laid out by these, never by a wedge
+    view.full_center = c = core.get_center()    # for from_wheel_view
     # its top as far below the frame's as it is at full size, scaled: so the boxes stay
     # so the gaps stay equal (column), scaled
-    y = config.frame_y_radius - view.box_gap * VIEW_SCALE - view.height * VIEW_SCALE / 2
-    return view.animate(**kwargs).scale(VIEW_SCALE, scale_stroke=True).move_to(UP * y)
+    y = config.frame_y_radius - view.box_gap * VIEW_SCALE - core.height * VIEW_SCALE / 2
+    return view.animate(**kwargs).scale(VIEW_SCALE, about_point=c,
+                                        scale_stroke=True).shift(UP * y - c)
 
 
 def from_wheel_view(view, **kwargs):
     """The scoreboard view back to filling the frame, where it was before to_wheel_view."""
-    return view.animate(**kwargs).scale(1 / VIEW_SCALE, scale_stroke=True).move_to(
-        view.full_center)
+    c = view.core().get_center()
+    return view.animate(**kwargs).scale(1 / VIEW_SCALE, about_point=c,
+                                        scale_stroke=True).shift(view.full_center - c)
+
+
+WEDGE_Z = 1                 # the current wedge, over everything it passes
+
+
+def take_wedge(view, wheel, i, **kwargs):
+    """(wedge, animation): a copy of wheel space i, its fill and label, and its move from
+    the wheel to the view's corner (wedge_spot), turning upright on the way (rim at the
+    top) and keeping its size; kwargs (e.g. a rate_func) go to the animation. The wheel
+    keeps its own space. Call view.set_wedge(wedge) after the play."""
+    wedge = wheel.space(i).copy().set_z_index(WEDGE_Z)
+    _, _, turn = wheel.pose()
+    angle = (PI / 2 - wheel.space_angle(i) - turn + PI) % TAU - PI   # the shortest way
+    upright = wedge.copy().rotate(angle)
+    end = view.wedge_spot(upright.width, upright.height)
+    start, c0 = wedge.copy(), wedge.get_center()
+
+    def step(m, a):
+        m.become(start).rotate(angle * a).move_to(interpolate(c0, end, a))
+    return wedge, UpdateFromAlphaFunc(wedge, step, **kwargs)
 
 
 def place_wheel(wheel, pointers):

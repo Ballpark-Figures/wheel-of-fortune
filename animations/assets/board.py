@@ -43,9 +43,18 @@ def layout(phrase):
     one whose line lengths are closest together. The lines form a left-aligned block,
     placed so the longest line is centred (one spot right of centre if its length is
     odd); a line in a 12-tile row must stay within that row's tiles.
+    A "\n" in `phrase` fixes the lines instead ("WHEEL OF\nFORTUNE"), placed the same way.
     """
-    words = phrase.upper().split()
     widest = max(ROWS)
+    if "\n" in phrase:
+        lines = [" ".join(l.split()) for l in phrase.upper().split("\n")]
+        rows = PUZZLE_ROWS[len(lines)]
+        start = -(-(widest - max(len(l) for l in lines)) // 2)
+        if not all(_fits(r, start, len(l)) for r, l in zip(rows, lines)):
+            raise ValueError(f"{phrase!r} does not fit on the board")
+        return [(r, start + i, ch) for r, line in zip(rows, lines)
+                for i, ch in enumerate(line) if ch != " "]
+    words = phrase.upper().split()
     for n in range(min(4, len(words)), 0, -1):
         rows = PUZZLE_ROWS[n]
         best = None
