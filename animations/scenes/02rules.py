@@ -64,7 +64,7 @@ BEAT MAP
                motion (the user's call): R1 stops at its place, and R2, R3 and R4 carry
                on out from under the one before, each to its place in the row
   zc speed_boards — solved boards spelling FORTUNE FRENZY (over R1) and TRIPLE TOSS-UP
-               (over the R3-R4 gap) come down from the top, one at a time
+               (over R4) come down from the top, one at a time
   zd bonus_wheel — the bonus wheel spins up from the bottom to sit under the row (the
                user's layout, 2026-11-05). Everything comes in straight to its final
                place: nothing on screen moves to make room (the user's call)
@@ -162,7 +162,7 @@ ROUNDS_X = (-6.0, -2.0, 2.0, 6.0)   # the round wheels' centres, R1 to R4
 WHEEL_D = 3.0               # a round wheel's (and the bonus wheel's) ring, across
 SPEED_BOARD_W = 3.2         # a speed-round board's frame, across
 SPEED_BOARDS = (("FORTUNE FRENZY", ROUNDS_X[0]),                    # over R1
-                ("TRIPLE TOSS-UP", (ROUNDS_X[2] + ROUNDS_X[3]) / 2))  # over R3-R4's gap
+                ("TRIPLE TOSS-UP", ROUNDS_X[3]))                    # over R4 (the user)
 
 
 def _montage():
@@ -541,7 +541,7 @@ class Rules(WheelOfFortuneScene):
                  gain=QUICK_WHOOSH_GAIN)
         self.play(b.animate.shift(DOWN * b.drop), run_time=run_time)
 
-    # zc : FORTUNE FRENZY down from the top, over R1; TRIPLE TOSS-UP over R3 and R4
+    # zc : FORTUNE FRENZY down from the top, over R1; TRIPLE TOSS-UP over R4
     @subscene
     def speed_boards(self):
         self._setup_speed_boards()
