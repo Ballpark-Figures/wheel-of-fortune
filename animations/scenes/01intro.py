@@ -55,7 +55,8 @@ REUSE MAP
                             config.py's play_solve in f and k (each letter's thud and
                             the solve's tada); the letter thud as the boxes meet in h; the register as yellow's total starts counting
                             in h
-  TOTAL boxes             — `ScoreBoxes(title="TOTAL")`
+  TOTAL boxes             — scoreboard.py `total_boxes`; config.py `play_send` (g) and
+                            `play_bump` (h), shared with 02
   ENTRANCES / EXITS (no content scene in this video yet to copy):
     category in (c)       — a rise from below the frame, as the script asks
     pointers, boxes dim (d) — `spin_dims(boxes=)`: red's and blue's, as the wheel rises
@@ -75,22 +76,17 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.intro_data import load
-from assets.scoreboard import (ScoreboardView, ScoreBoxes, SEATS, WHEEL_DIM, BOX_W, BOX_H,
-                               place_wheel, slide, landing_rate, turn_undim,
-                               pass_turn)
+from assets.scoreboard import (ScoreboardView, SEATS, WHEEL_DIM, BOX_W, BOX_H,
+                               place_wheel, landing_rate, turn_undim, pass_turn,
+                               total_boxes, OFF_LEFT)
 from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
-BIG_SCALE = 1.3             # the pre-round boxes, relative to the small ones
-BIG_SPACING = 5.0
-BIG_Y = -0.6
-OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
 RISE_SHARE = 1.0            # the share of the spin spent rising (and the view shrinking):
                             # all of it, so the wheel stops as the move ends
 LABEL_LENGTH = 0.93         # the 1700, as a share of the $700 label's length
 SPIN_PEAK = 2.0             # (d) the spin's top speed, revs a second: 2.5x a regular
                             # spin's (wheel.SPIN_PEAK_RPS, 0.8), so more of it turns
-COUNT_GAIN = -12.0          # (h) the register as yellow's total counts up
 
 
 class Intro(WheelOfFortuneScene):
@@ -186,50 +182,21 @@ class Intro(WheelOfFortuneScene):
                         also=[turn_undim(self.view.boxes, DATA["solver"])])
 
     def _setup_send(self):
-        self.big = ScoreBoxes(scale=BIG_SCALE, spacing=BIG_SPACING,
-                              title="TOTAL").move_to(UP * BIG_Y)
-        for s in SEATS:
-            self.big.box(s).set_value(DATA["pre_round"][s])
-        self.big.shift(-OFF_LEFT)
+        self.big = total_boxes(DATA["pre_round"])
 
     # g : all but the score boxes off left; the pre-round boxes in from the right
     @subscene
     def send(self):
         self._setup_send()
         leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers)
-        self.sfx(WHOOSH_SFX, at=1.5 / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
-        self.play(leaving.animate.shift(OFF_LEFT), self.big.animate.shift(OFF_LEFT),
-                  run_time=1.5)
+        self.play_send(leaving, self.big, run_time=1.5)
 
     # h : the small boxes bump into the large ones, which count to the final scores
     @subscene
     def bump(self):
-        small = self.view.boxes
-        self.home = [box.get_center() for box in small]     # for (h)
-        small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
-        lift = UP * -self.big.get_y()   # the big boxes, up to the frame's vertical centre
-        anims = [self.big.animate(rate_func=rush_into).shift(lift)]   # moving until they meet
-        for s in SEATS:
-            box, big = small.box(s), self.big.box(s)
-            anims.append(slide(box, big.get_center() + lift - box.get_center(),
-                               rate_func=rush_into))
-            if s != DATA["solver"]:         # their round money is lost: down to $0
-                anims.append(box.count_anim(0, follow=True))
-        self.sfx("thud", at=0.7, gain=-18)     # as they meet: the letter-appearing thud
-        # the register starts as yellow's total starts counting up, in the play after
-        # this one (bump_time from now)
-        bump_time, count_time = 0.7, 0.8
-        self.sfx("register", at=bump_time, gain=COUNT_GAIN)
-        self.play(*anims, run_time=bump_time)
-        for s in SEATS:
-            small.box(s).end_count()
-        self.play(*[self.big.box(s).count_anim(DATA["final"][s]) for s in SEATS],
-                  run_time=count_time)
-        for s in SEATS:
-            self.big.box(s).end_count()
-        # hidden behind the big boxes now, and they will move away: gone for good
-        self.view.remove(small)
-        self.remove(small, *small)
+        self.home = [box.get_center() for box in self.view.boxes]     # for (i)
+        self.play_bump(self.view, self.big, DATA["solver"], DATA["final"], bump_time=0.7,
+                       count_time=0.8)
 
     # i : the totals up top; the board back as it was before the solve
     @subscene

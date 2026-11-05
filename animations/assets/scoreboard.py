@@ -239,6 +239,24 @@ class ScoreboardView(VGroup):
                 -top + gap + pill_h / 2, gap)
 
 
+# ── the round's totals: larger TOTAL boxes (01g-h, 02's end; config.py play_send /
+# play_bump) ───────────────────────────────────────────────────────────────────────
+TOTALS_SCALE = 1.3          # the TOTAL boxes, relative to the small ones
+TOTALS_SPACING = 5.0
+TOTALS_Y = -0.6
+OFF_LEFT = LEFT * 17        # far enough to clear the frame from anywhere on it
+
+
+def total_boxes(values):
+    """The TOTAL boxes showing `values` ({seat: money}), off the frame's right, ready to
+    come in as everything else goes off the left (config.py play_send)."""
+    big = ScoreBoxes(scale=TOTALS_SCALE, spacing=TOTALS_SPACING,
+                     title="TOTAL").move_to(UP * TOTALS_Y)
+    for s in SEATS:
+        big.box(s).set_value(values[s])
+    return big.shift(-OFF_LEFT)
+
+
 # ── the wheel view: the scoreboard view on top, the wheel's top half below ──────────
 VIEW_SCALE = 0.58           # the scoreboard view, shrunk to fit over the wheel
 WHEEL_SCALE = 0.8

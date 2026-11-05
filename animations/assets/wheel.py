@@ -933,6 +933,103 @@ class Wheel(VGroup):
         return self.space_angle(i) + self.step / 2
 
 
+# ── the bonus wheel (the user's description, 2026-11-05) ─────────────────────────────
+# 24 light-blue spaces split by black lines; a black ring with two silver pegs a space;
+# a silver centre. Each space carries one item, yellow outlined in black, with a silver
+# line under it for its envelope. Clockwise from space 0 at the top:
+BONUS_ITEMS = [*"AMERICA'S", "*", *"GAME", "**", *"SPIN", "&", *"WIN", "***"]
+assert len(BONUS_ITEMS) == 24
+BONUS_FILL = LIGHT_BLUE
+BONUS_TEXT = LIGHT_YELLOW
+BONUS_OUTLINE = (BLACK, 5)          # the items' outline (colour, width), as Express's
+BONUS_LINE = (BLACK, 4)             # between two spaces (colour, width)
+BONUS_RING = BLACK
+BONUS_PEG = RING_SILVER
+BONUS_PEG_COUNT = 48                # two a space, one on every boundary
+BONUS_HUB = RING_SILVER
+BONUS_HUB_FRACTION = 0.3
+BONUS_FONT_SIZE = 48
+BONUS_ITEM_FILL = 0.75              # widest an item may be, as a share of the space's width
+BONUS_STARS_FILL = 0.95             # ...a pair or triangle of stars: more, as they have to share it
+BONUS_STAR = 0.3                    # a star's outer radius (a group shrinks to fit its space)
+BONUS_STAR_GAP = 0.08               # between two stars of a space
+ENVELOPE = (RING_SILVER, 6)         # the envelope's line (colour, width)
+ENVELOPE_GAP = 0.15                 # item to envelope line
+ENVELOPE_LENGTH = 0.9
+
+
+class BonusWheel(Wheel):
+    """The bonus wheel, spinning as a Wheel does (spin, show_at_top, top_for, pose).
+    Role handles as Wheel's: `.ring`, `.pegs`, `.hub`, `.fills`, `.labels` (each space's
+    item and envelope line), plus `.lines` (the black lines between spaces)."""
+
+    def __init__(self, radius=WHEEL_RADIUS, **kwargs):
+        VGroup.__init__(self, **kwargs)
+        self.layout = list(BONUS_ITEMS)
+        self.turned = 0.0
+        self.radius = radius
+        self.hub_radius = radius * BONUS_HUB_FRACTION
+        n = len(self.layout)
+        self.step = TAU / n
+        self._space_fills = [[] for _ in self.layout]
+        self.fills = VGroup()
+        for i in range(n):
+            self._fill((BONUS_FILL, BONUS_TEXT), self._edge_angle(i), self.step, i)
+        self.lines = VGroup(*[
+            Line(self.hub_radius * self._dir(self._edge_angle(i)),
+                 radius * self._dir(self._edge_angle(i)),
+                 stroke_color=BONUS_LINE[0], stroke_width=BONUS_LINE[1])
+            for i in range(n)])
+        self.hub = Circle(radius=self.hub_radius, stroke_width=0, fill_color=BONUS_HUB,
+                          fill_opacity=1)
+        self.labels = VGroup(*[self._bonus_label(item, self.space_angle(i))
+                               for i, item in enumerate(self.layout)])
+        self.ring = Annulus(inner_radius=radius, outer_radius=radius + RING_WIDTH,
+                            fill_color=BONUS_RING, fill_opacity=1, stroke_width=0)
+        peg_r = radius + RING_WIDTH / 2
+        self.pegs = VGroup(*[
+            Dot(peg_r * self._dir(self._edge_angle(0) - k * TAU / BONUS_PEG_COUNT),
+                radius=PEG_RADIUS, color=BONUS_PEG)
+            for k in range(BONUS_PEG_COUNT)])
+        self.borders = VGroup()
+        self.add(self.ring, self.pegs, self.fills, self.lines, self.hub, self.labels)
+
+    def _bonus_label(self, item, angle):
+        """`item` (a character, or "*"s for that many stars) and its envelope line,
+        built upright with the rim at the top, then turned into place. The item is as
+        large as BONUS_FONT_SIZE allows within BONUS_ITEM_FILL of the space's width where
+        it sits; two stars sit side by side, three in a triangle, one on top."""
+        if item.startswith("*"):
+            stars = [Star(5, outer_radius=BONUS_STAR, color=BONUS_TEXT, fill_opacity=1,
+                          stroke_width=0) for _ in item]
+            d = 2 * BONUS_STAR + BONUS_STAR_GAP
+            if len(stars) == 2:
+                VGroup(*stars).arrange(RIGHT, buff=BONUS_STAR_GAP)
+            elif len(stars) == 3:
+                stars[0].move_to(UP * d * np.sqrt(3) / 4)
+                stars[1].move_to(DOWN * d * np.sqrt(3) / 4 + LEFT * d / 2)
+                stars[2].move_to(DOWN * d * np.sqrt(3) / 4 + RIGHT * d / 2)
+            piece = VGroup(*stars)
+        else:
+            piece = self._text(item, BONUS_FONT_SIZE, BONUS_TEXT)
+        top = self.radius - LABEL_RIM_GAP
+        fill = BONUS_STARS_FILL if len(item) > 1 else BONUS_ITEM_FILL
+        for _ in range(4):          # the largest scale <= 1 that fits where it sits
+            r = top - piece.height
+            room = fill * 2 * r * np.tan(self.step / 2)
+            if piece.width <= room:
+                break
+            piece.scale(room / piece.width)
+        piece.move_to(UP * (top - piece.height / 2))
+        piece.set_stroke(BONUS_OUTLINE[0], width=BONUS_OUTLINE[1], background=True)
+        for m in piece.family_members_with_points():
+            m.joint_type = LineJointType.ROUND
+        y = piece.get_bottom()[1] - ENVELOPE_GAP
+        envelope = Line(UP * y, UP * max(y - ENVELOPE_LENGTH, self.hub_radius + 0.1),
+                        stroke_color=ENVELOPE[0], stroke_width=ENVELOPE[1])
+        return VGroup(piece, envelope).rotate(angle - PI / 2, about_point=ORIGIN)
+
+
 class _RisingSpin(Animation):
     """A spin that also moves the wheel (Wheel.spin with `rise`): each frame turns the
     wheel by the spin's progress since the last about its centre, then shifts it and its

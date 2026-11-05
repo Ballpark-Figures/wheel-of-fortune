@@ -130,6 +130,44 @@ class WheelOfFortuneScene(BpkScene):
         self.play(from_wheel_view(view), VGroup(wheel, pointers).animate.shift(-rise),
                   *also, run_time=run_time)
 
+    def play_send(self, leaving, big, run_time):
+        """Everything in `leaving` off the left as the TOTAL boxes `big`
+        (scoreboard.total_boxes) come in from the right, under the standard whoosh."""
+        from assets.scoreboard import OFF_LEFT
+        self.sfx(WHOOSH_SFX, at=run_time / 2 - WHOOSH_PEAK, gain=WHOOSH_GAIN)
+        self.play(leaving.animate.shift(OFF_LEFT), big.animate.shift(OFF_LEFT),
+                  run_time=run_time)
+
+    def play_bump(self, view, big, solver, final, *, bump_time, count_time):
+        """The view's small boxes bump into the TOTAL boxes `big`: the big ones rise to
+        the frame's vertical centre as the small ones slide in behind them, the others'
+        ticking down to $0 on the way (only `solver` banks), with the letter thud as
+        they meet; then the big ones count to `final` ({seat: money}), with the
+        register. The small boxes are gone after."""
+        from assets.scoreboard import SEATS, slide
+        small = view.boxes
+        small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
+        lift = UP * -big.get_y()    # the big boxes, up to the frame's vertical centre
+        anims = [big.animate(rate_func=rush_into).shift(lift)]   # moving until they meet
+        for s in SEATS:
+            box, b = small.box(s), big.box(s)
+            anims.append(slide(box, b.get_center() + lift - box.get_center(),
+                               rate_func=rush_into))
+            if s != solver:                 # their round money is lost: down to $0
+                anims.append(box.count_anim(0, follow=True))
+        self.sfx(LETTER_THUD[0], at=bump_time, gain=LETTER_THUD[1])    # as they meet
+        # the register starts as the totals start counting, in the play after this one
+        self.sfx(REGISTER[0], at=bump_time, gain=REGISTER[1])
+        self.play(*anims, run_time=bump_time)
+        for s in SEATS:
+            small.box(s).end_count()
+        self.play(*[big.box(s).count_anim(final[s]) for s in SEATS], run_time=count_time)
+        for s in SEATS:
+            big.box(s).end_count()
+        # hidden behind the big boxes now, and they will move away: gone for good
+        view.remove(small)
+        self.remove(small, *small)
+
     def play_miss(self, view, letter, seat, *also, run_time):
         """`letter` is not in the puzzle: the wrong sound, as its box (scoreboard.miss_box)
         comes in from the right to the view's wrong letters and the turn passes to `seat`
