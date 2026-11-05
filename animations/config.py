@@ -37,8 +37,9 @@ WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the 
                                 # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
 LOSE_A_TURN = ("lose-turn", 0.0)    # (name, gain): a spin landing on LOSE A TURN (the
                                     # user's Code Fail 09, 2026-11-05)
-BANKRUPT = ("whistle-down", 0.0)    # (name, gain): a spin landing on BANKRUPT (the user,
-                                    # 2026-11-05)
+BANKRUPT = ("bankrupt-whistle", 0.0)    # (name, gain): a spin landing on BANKRUPT (the
+                                        # user, 2026-11-05: Slide Whistle, Short Up and
+                                        # Down, its 3s whistle, over whistle-down)
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
@@ -78,7 +79,7 @@ class WheelOfFortuneScene(BpkScene):
                   run_time=run_time)
 
     def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,
-                  settle, peak=2.0, rise_share=1.0):
+                  settle, peak=2.0, rise_share=1.0, in_place=False):
         """`seat` spins: the scoreboard view shrinks up as `wheel` (below the frame, placed
         by scoreboard.place_wheel; `rise` its rise) comes up already spinning, the last
         `spin_time` seconds of a regular spin, and stops with space `landing` under
@@ -89,19 +90,27 @@ class WheelOfFortuneScene(BpkScene):
         a relabel, which reads the wheel's pose). Peg sounds from the start. `peak`: the
         spin's top speed, revs a second (2.5x a regular spin's 0.8, so more of it turns);
         `rise_share`: the share of the spin spent rising (all of it: it stops as it
-        arrives)."""
+        arrives).
+        `in_place`: the view is already the wheel view (the last spin lost the turn and
+        it stayed): the wheel spins from rest where it is, the whole spin in `spin_time`,
+        and the last landing's dims lift as it starts (spin_dims)."""
         from assets.scoreboard import to_wheel_view, spin_dims
         from assets.wheel import REGULAR_SPIN
-        wheel.undim()
-        self.add(wheel, pointers)
-        pointers.track(wheel)
         total = spin_time + settle
         f = spin_time / total       # the spin's share of the play
-        self.play(to_wheel_view(view, rate_func=squish_rate_func(smooth, 0, f)),
-                  wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
-                             full=REGULAR_SPIN, peak=peak, rise=rise,
-                             rise_share=rise_share, riders=[pointers],
-                             rate_func=squish_rate_func(linear, 0, f)),
+        if in_place:
+            moves = [wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
+                                peak=peak, rate_func=squish_rate_func(linear, 0, f))]
+        else:
+            wheel.undim()
+            self.add(wheel, pointers)
+            moves = [to_wheel_view(view, rate_func=squish_rate_func(smooth, 0, f)),
+                     wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
+                                full=REGULAR_SPIN, peak=peak, rise=rise,
+                                rise_share=rise_share, riders=[pointers],
+                                rate_func=squish_rate_func(linear, 0, f))]
+        pointers.track(wheel)
+        self.play(*moves,
                   *spin_dims(wheel, pointers, landing, seat, spin_time, total,
                              boxes=view.boxes),
                   *also,

@@ -354,18 +354,27 @@ def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVER
     WHEEL_DIM: it is `seat`'s turn) early in the spin, and every other space, the ring and the pegs
     to WHEEL_DIM as it lands (landing_rate), as the landed space's black border forms.
     List them AFTER any `.animate` of the view in the play (to_wheel_view), which would
-    otherwise put the boxes' opacity back."""
+    otherwise put the boxes' opacity back.
+    A wheel already dimmed by an earlier landing (a spin from the wheel view, play_spin's
+    in_place) comes back to full, and that landing's border goes, early in the spin."""
     f = spin_time / total
     early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
     landed = landing_rate(spin_time, total, overlap)
-    rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
-    border = wheel.border(landing)
-    dims = [_fades([(pointers.others(seat), POINTER_DIM), (pointers.of(seat), 1.0)],
-                   pointers,
-                   rate_func=early),
-            fade_to(rest, WHEEL_DIM, wheel, rate_func=landed),
-            UpdateFromAlphaFunc(wheel, lambda _, a: border.set_stroke(opacity=a),
-                                rate_func=landed)]
+    n = len(wheel.labels)
+    parts = [(wheel.space(i), 1.0 if i == landing else WHEEL_DIM) for i in range(n)]
+    parts += [(wheel.ring, WHEEL_DIM), (wheel.pegs, WHEEL_DIM)]
+    starts = [_opacity(m) for m, _ in parts]
+    borders = [(b, b.get_stroke_opacity(), 1.0 if i == landing else 0.0)
+               for i, b in enumerate(wheel.borders)]
+
+    def wheel_step(_, a):
+        e, l = early(a), landed(a)
+        for (m, o1), o0 in zip(parts, starts):
+            m.set_opacity(interpolate(interpolate(o0, 1.0, e), o1, l))
+        for b, o0, o1 in borders:
+            b.set_stroke(opacity=interpolate(interpolate(o0, 0.0, e), o1, l))
+    dims = [pass_pointers(pointers, seat, rate_func=early),
+            UpdateFromAlphaFunc(wheel, wheel_step)]
     if boxes is not None:
         dims.append(pass_turn(boxes, seat, rate_func=early))
     return dims
@@ -388,6 +397,13 @@ def pass_turn(boxes, seat, **kwargs):
     passing after a miss, or a spin's start (spin_dims)."""
     return _fades([(boxes.box(s), 1.0 if s == seat else WHEEL_DIM) for s in SEATS],
                   boxes, **kwargs)
+
+
+def pass_pointers(pointers, seat, **kwargs):
+    """`seat`'s pointer and flapper to full and the others' to POINTER_DIM, each from
+    where it is: the turn passing while the wheel is on screen (kwargs go to it)."""
+    return _fades([(pointers.others(seat), POINTER_DIM), (pointers.of(seat), 1.0)],
+                  pointers, **kwargs)
 
 
 def turn_undim(boxes, seat, **kwargs):
