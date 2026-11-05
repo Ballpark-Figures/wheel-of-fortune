@@ -299,6 +299,15 @@ class Pointers(VGroup):
             self._flapper(tip).rotate(angle - PI / 2, about_point=center)
             for angle, _ in POINTERS])
         self.add(self.flappers)
+        # each flapper's hinge as a point that moves and scales with the pointers, so a
+        # flapper always turns about its own pivot (worked out each frame from the ring's
+        # box instead, the pivot wobbled as the ring turned and the flappers crept off
+        # centre over a scene)
+        hinge_top = tip + UP * FLAPPER_REACH
+        self.hinges = VGroup(*[
+            VectorizedPoint(hinge_top).rotate(angle - PI / 2, about_point=center)
+            for angle, _ in POINTERS])
+        self.add(self.hinges)
 
         # for track(): each flapper's hinge, and its outline as seen from the hinge, at
         # rest and drawn at the top (distance, and angle from straight down, + to the
@@ -391,13 +400,10 @@ class Pointers(VGroup):
                     self._speed[f] = max(self._speed[f], (need - self._swing[f]) / h)
                     swing = need
                 self._swing[f] = swing
-        # the wheel's centre now, so the pointers may move with it (and change size: the
+        # each about its own hinge point, which moves and scales with the pointers (the
         # physics runs in the size they were built at)
-        center = self._wheel.ring.get_center()
-        k = self._wheel.ring.width / self._ring_width
         for f, flap in enumerate(self.flappers):
-            hinge = center + k * self._dir(POINTERS[f][0]) * self._hinge_r
-            flap.rotate(self._swing[f] - old[f], about_point=hinge)
+            flap.rotate(self._swing[f] - old[f], about_point=self.hinges[f].get_center())
 
     def _pushed_to(self, rel, swing):
         """The least swing that keeps every peg behind the flapper out of it, and which
@@ -902,8 +908,10 @@ class Wheel(VGroup):
             rate = lambda u: (whole(s0 + u * (1 - s0)) - before) / (1 - before)
         self.turned = target
         if rise is None:
-            return Rotating(self, angle=-angle, about_point=self.ring.get_center(),
-                            run_time=run_time, rate_func=rate)
+            # a spin in place is a rising spin with no rise: incremental, and it keeps
+            # `rate_func` (manim's Rotating took only the spin's own rate, so a spin
+            # squished into the start of a longer play ran over all of it)
+            rise, rise_share = ORIGIN, 0
         return _RisingSpin(self, -angle, rate, np.array(rise), rise_share, riders, run_time,
                            rate_func)
 
