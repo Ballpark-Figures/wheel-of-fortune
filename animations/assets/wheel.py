@@ -79,12 +79,14 @@ TOP_DOLLAR = {
     5000: ("$5,000", (WHEEL_SILVER, BLACK)),
 }
 # Each round's wheel. Round 2 adds the Mystery Wedges and a $3,500 Top Dollar; Round 3
-# swaps the Mystery Wedges for Express; Round 4 has neither, and a $5,000 Top Dollar.
+# swaps the Mystery Wedges for Express; Round 4 has neither, and a $5,000 Top Dollar, and
+# no Wild Card: it is on the wheel in the first three rounds only (published; and from S26
+# on, no landing on it past Round 3 in 4,435 such rounds: check.py wild-card-rounds).
 ROUNDS = {
-    1: {"top_dollar": 2500, "mystery": False, "express": False},
-    2: {"top_dollar": 3500, "mystery": True, "express": False},
-    3: {"top_dollar": 3500, "mystery": False, "express": True},
-    4: {"top_dollar": 5000, "mystery": False, "express": False},
+    1: {"top_dollar": 2500, "mystery": False, "express": False, "wild_card": True},
+    2: {"top_dollar": 3500, "mystery": True, "express": False, "wild_card": True},
+    3: {"top_dollar": 3500, "mystery": False, "express": True, "wild_card": True},
+    4: {"top_dollar": 5000, "mystery": False, "express": False, "wild_card": False},
 }
 # (fill, text colour) by POSITION in LAYOUT, for colours that belong to one space
 # rather than to every space of that name. Wins over SPACE_COLORS.
@@ -478,11 +480,11 @@ class Wheel(VGroup):
     """
 
     def __init__(self, radius=WHEEL_RADIUS, color=WHITE, layout=LAYOUT, *, round=1,
-                 wild_card=True, mdw=True, prize=False, mystery_1=None,
+                 wild_card=None, mdw=True, prize=False, mystery_1=None,
                  mystery_2=None, top_dollar=None, express=None, celebrity_mdw=False,
                  colors=None, top_dollar_pos=None, **kwargs):
         """round: the round whose wheel this is; it sets the defaults in ROUNDS (Top
-        Dollar, the Mystery Wedges), and any option passed explicitly overrides them.
+        Dollar, the Mystery Wedges, Express, the Wild Card), and any option passed explicitly overrides them.
         top_dollar: the Top Dollar value, a key of TOP_DOLLAR.
         wild_card=False: the Wild Card has been taken, uncovering its $500.
         mdw=False: the MDW and its two BANKRUPTs have been taken, uncovering a pink $500.
@@ -511,6 +513,8 @@ class Wheel(VGroup):
             mystery_2 = defaults["mystery"]
         if express is None:
             express = defaults["express"]
+        if wild_card is None:
+            wild_card = defaults["wild_card"]
         self.layout[TD_POS], position_colors[TD_POS] = TOP_DOLLAR[top_dollar]
         if not wild_card:
             self.layout[WILD_POS] = UNDER_WILD
