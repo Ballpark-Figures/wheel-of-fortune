@@ -231,7 +231,7 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def spin(self):
         self._setup_spin()
-        self._spin(500, spin_time=2.5, settle=0.3)
+        self._spin(500, spin_time=2.5, settle=0.8)
 
     # c : the wheel down and the board back, the wedge to the bottom-left corner
     @subscene
@@ -251,7 +251,7 @@ class Rules(WheelOfFortuneScene):
     # f : the $500 wedge out as red spins to $700; the $700 wedge in
     @subscene
     def spin_700(self):
-        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.3), spin_time=2.5, settle=0.3)
+        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.8), spin_time=2.5, settle=0.8)
         self._wedge_gone()
         self._return(700, run_time=1.0)
 
@@ -280,7 +280,7 @@ class Rules(WheelOfFortuneScene):
     # k : red spins to $600; the $600 wedge in
     @subscene
     def spin_600(self):
-        self._spin(600, spin_time=2.5, settle=0.3)
+        self._spin(600, spin_time=2.5, settle=0.8)
         self._return(600, run_time=1.0)
 
     # l : red calls S
@@ -299,20 +299,20 @@ class Rules(WheelOfFortuneScene):
     # n : yellow spins LOSE A TURN; the turn passes to blue
     @subscene
     def spin_lose_turn(self):
-        self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.3)
+        self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.8)
         self._pass("blue", run_time=0.5)
 
     # o : blue spins BANKRUPT from the wheel view, with nothing to lose; the turn to red
     @subscene
     def spin_bankrupt(self):
-        self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=3.0, settle=0.3,
+        self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=3.0, settle=0.8,
                         in_place=True)
         self._pass(SPINNER, run_time=0.5)
 
     # p : red spins BANKRUPT: red's box counts down to $0; the turn passes to yellow
     @subscene
     def spin_bankrupt_red(self):
-        self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=3.0, settle=0.3,
+        self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=3.0, settle=0.8,
                         in_place=True)
         box = self.view.boxes.box(SPINNER)
         self._pass(NEXT, box.count_anim(0), run_time=1.0)

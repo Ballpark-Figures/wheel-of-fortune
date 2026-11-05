@@ -336,7 +336,9 @@ WHEEL_DIM = 0.45            # the wheel's other spaces, ring and the other seats
 POINTER_DIM = 0.1           # the other seats' pointers and flappers: fainter (the user,
                             # 2026-11-04: more faded than WHEEL_DIM; 2026-11-05: fainter
                             # than the house 0.2)
-DIM_OVERLAP = 0.5           # the wheel's dim starts this long before the spin stops
+DIM_OVERLAP = 0.0           # the wheel's dim starts this long before the spin stops: none,
+                            # it starts as the wheel stops (the user, 2026-11-05; was 0.5),
+                            # so it runs over the play's settle
 
 
 def landing_rate(spin_time, total, overlap=DIM_OVERLAP):
