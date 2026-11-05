@@ -159,14 +159,16 @@ class Rules(WheelOfFortuneScene):
                        SPINNER, *also, spin_time=spin_time, settle=settle, peak=SPIN_PEAK,
                        rise_share=RISE_SHARE)
 
-    def _spin_lose(self, space, seat, sound, *, spin_time, settle, in_place=False):
+    def _spin_lose(self, space, seat, sound, *, spin_time, settle, sound_delay,
+                   in_place=False, turns=None):
         """`seat` spins and lands on `space`, a LOSE A TURN or a BANKRUPT, with `sound`
-        (config.py's (name, gain)) as it stops. `in_place`: from the wheel view, where
-        the last such spin left it, the wheel starting from rest."""
-        self.sfx(sound[0], at=spin_time, gain=sound[1])
+        (config.py's (name, gain)) `sound_delay` seconds after it stops. `in_place`: from
+        the wheel view, where the last such spin left it, the wheel starting from rest,
+        making `turns` whole extra revolutions."""
+        self.sfx(sound[0], at=spin_time + sound_delay, gain=sound[1])
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, space, seat,
                        spin_time=spin_time, settle=settle, peak=SPIN_PEAK,
-                       rise_share=RISE_SHARE, in_place=in_place)
+                       rise_share=RISE_SHARE, in_place=in_place, turns=turns)
 
     def _pass(self, seat, *also, run_time):
         """The turn passes to `seat`, staying in the wheel view: its box and pointer come
@@ -305,7 +307,8 @@ class Rules(WheelOfFortuneScene):
     # n : yellow spins LOSE A TURN
     @subscene
     def spin_lose_turn(self):
-        self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.8)
+        self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.8,
+                        sound_delay=0.2)
 
     # o : the turn passes to blue: yellow off, blue on, the wheel back to full
     @subscene
@@ -315,8 +318,8 @@ class Rules(WheelOfFortuneScene):
     # p : blue spins BANKRUPT from the wheel view, with nothing to lose
     @subscene
     def spin_bankrupt(self):
-        self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=3.0, settle=0.8,
-                        in_place=True)
+        self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=2.0, settle=0.8,
+                        sound_delay=0.2, in_place=True, turns=1)
 
     # q : the turn passes to red; the wheel back to full
     @subscene
@@ -326,8 +329,8 @@ class Rules(WheelOfFortuneScene):
     # r : red spins BANKRUPT
     @subscene
     def spin_bankrupt_red(self):
-        self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=3.0, settle=0.8,
-                        in_place=True)
+        self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=2.0, settle=0.8,
+                        sound_delay=0.2, in_place=True, turns=1)
 
     # s : red's box counts down to $0 as the turn passes to yellow; the wheel back to full
     @subscene

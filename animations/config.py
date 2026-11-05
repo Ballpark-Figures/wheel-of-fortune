@@ -79,7 +79,7 @@ class WheelOfFortuneScene(BpkScene):
                   run_time=run_time)
 
     def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,
-                  settle, peak=2.0, rise_share=1.0, in_place=False):
+                  settle, peak=2.0, rise_share=1.0, in_place=False, turns=None):
         """`seat` spins: the scoreboard view shrinks up as `wheel` (below the frame, placed
         by scoreboard.place_wheel; `rise` its rise) comes up already spinning, the last
         `spin_time` seconds of a regular spin, and stops with space `landing` under
@@ -93,14 +93,16 @@ class WheelOfFortuneScene(BpkScene):
         arrives).
         `in_place`: the view is already the wheel view (the last spin lost the turn and
         it stayed): the wheel spins from rest where it is, the whole spin in `spin_time`,
-        and the last landing's dims lift as it starts (spin_dims)."""
+        and the last landing's dims lift as it starts (spin_dims). `turns`: its whole
+        extra revolutions (Wheel.spin's; by default as many as `peak` gives)."""
         from assets.scoreboard import to_wheel_view, spin_dims
         from assets.wheel import REGULAR_SPIN
         total = spin_time + settle
         f = spin_time / total       # the spin's share of the play
         if in_place:
             moves = [wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
-                                peak=peak, rate_func=squish_rate_func(linear, 0, f))]
+                                peak=peak, turns=turns,
+                                rate_func=squish_rate_func(linear, 0, f))]
         else:
             wheel.undim()
             self.add(wheel, pointers)
