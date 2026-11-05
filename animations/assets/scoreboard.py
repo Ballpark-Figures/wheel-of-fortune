@@ -333,8 +333,9 @@ def _opacity(mob):
 WHEEL_DIM = 0.45            # the wheel's other spaces, ring and the other seats' boxes
                             # once it stops (the user, 2026-11-04: less extreme than the
                             # house 0.2)
-POINTER_DIM = 0.2           # the other seats' pointers and flappers: fainter (the user,
-                            # 2026-11-04: more faded than WHEEL_DIM; the house 0.2)
+POINTER_DIM = 0.1           # the other seats' pointers and flappers: fainter (the user,
+                            # 2026-11-04: more faded than WHEEL_DIM; 2026-11-05: fainter
+                            # than the house 0.2)
 DIM_OVERLAP = 0.5           # the wheel's dim starts this long before the spin stops
 
 

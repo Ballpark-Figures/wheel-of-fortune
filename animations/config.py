@@ -33,8 +33,8 @@ SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
-WRONG = ("wrong", 0.0)          # (name, gain): a letter not in the puzzle (the user's
-                                # Code Fail 06, 2026-11-04)
+WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the user's
+                                # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
