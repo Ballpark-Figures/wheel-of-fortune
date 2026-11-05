@@ -403,9 +403,28 @@ def pass_turn(boxes, seat, **kwargs):
 
 def pass_pointers(pointers, seat, **kwargs):
     """`seat`'s pointer and flapper to full and the others' to POINTER_DIM, each from
-    where it is: the turn passing while the wheel is on screen (kwargs go to it)."""
-    return _fades([(pointers.others(seat), POINTER_DIM), (pointers.of(seat), 1.0)],
+    where it is: the turn passing while the wheel is on screen (kwargs go to it). Seat by
+    seat, so each fades from its own opacity (one start for the two others made a dim
+    one jump up and fade back)."""
+    return _fades([(pointers.of(s), 1.0 if s == seat else POINTER_DIM) for s in SEATS],
                   pointers, **kwargs)
+
+
+def wheel_undim(wheel, **kwargs):
+    """The wheel back to full from a landing's dims, its border going (an animation;
+    kwargs go to it): the turn passing after a LOSE A TURN or BANKRUPT, with the wheel
+    staying on screen."""
+    n = len(wheel.labels)
+    parts = [wheel.space(i) for i in range(n)] + [wheel.ring, wheel.pegs]
+    starts = [_opacity(m) for m in parts]
+    borders = [(b, b.get_stroke_opacity()) for b in wheel.borders]
+
+    def step(_, a):
+        for m, o0 in zip(parts, starts):
+            m.set_opacity(interpolate(o0, 1.0, a))
+        for b, o0 in borders:
+            b.set_stroke(opacity=interpolate(o0, 0.0, a))
+    return UpdateFromAlphaFunc(wheel, step, **kwargs)
 
 
 def turn_undim(boxes, seat, **kwargs):

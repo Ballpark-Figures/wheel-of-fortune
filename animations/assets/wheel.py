@@ -271,7 +271,8 @@ FLAPPER_OUTLINE = (BLACK, 2)    # (colour, width)
 # rides along the peg until the peg slips past its tip. At speed the next peg arrives
 # before it can fall back, so it rides high; as the wheel slows it drops between pegs.
 FLAPPER_SPRING_HZ = 8.0     # how fast it springs back: its natural frequency
-FLAPPER_DAMPING = 0.4       # 0 swings forever, 1 returns without overshooting
+FLAPPER_DAMPING = 0.8       # 0 swings forever, 1 returns without overshooting (the
+                            # user, 2026-11-05: less bounce than the first 0.4)
 FLAPPER_STEPS = 10          # physics steps per frame, so the frame rate barely matters
 
 

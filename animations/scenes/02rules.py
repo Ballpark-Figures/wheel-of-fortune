@@ -33,13 +33,16 @@ BEAT MAP
                passes to yellow (red's box dims, yellow's comes up)
   n spin_lose_turn — yellow spins, as in (b), landing on LOSE A TURN with its sound
                (config.py LOSE_A_TURN); the view STAYS the wheel view (the user's call)
-               as the turn passes to blue, box and pointer
-  o spin_bankrupt — from the wheel view, blue spins BANKRUPT from rest (the slide
-               whistle, config.py BANKRUPT), the last landing's dims lifting as it
-               starts, with nothing to lose; the turn passes to red
-  p spin_bankrupt_red — red spins BANKRUPT, likewise; red's box counts down to $0 as the
-               turn passes to yellow; the scene ends in the wheel view. WHO spins in o and p is the agent's
-               reading of the script's two "Spin Bankrupt" beats, flagged for the user
+  o pass_blue — the turn passes to blue: yellow's box and pointer off, blue's on, and
+               the wheel back to full, its border going (the user: a beat of its own)
+  p spin_bankrupt — from the wheel view, blue spins BANKRUPT from rest (the slide
+               whistle, config.py BANKRUPT), with nothing to lose
+  q pass_red — the turn passes to red, as (o)
+  r spin_bankrupt_red — red spins BANKRUPT, likewise
+  s pass_yellow — red's box counts down to $0 as the turn passes to yellow, as (o); the
+               scene ends in the wheel view. WHO spins in p and r is the agent's reading
+               of the script's two "Spin Bankrupt" beats, and the count-down's place in
+               (s) rather than (r) the agent's, flagged for the user
 
 NUMBERS: none from the pipeline. The phrase, category and calls are the script's; the
 $500, $700 and $600 are labels of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH of
@@ -88,7 +91,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.scoreboard import (ScoreboardView, place_wheel, take_wedge, guess_bubble,
                                bubble_out, money_flights, flight_tail, wedge_out,
-                               pass_turn, pass_pointers)
+                               pass_turn, pass_pointers, wheel_undim)
 from assets.wheel import Wheel, Pointers, LAYOUT
 from assets.board import REVEAL_DELAY
 
@@ -125,9 +128,12 @@ class Rules(WheelOfFortuneScene):
     spin_600 — spin to $600; the $600 wedge in
     guess_s  — red's S bubble
     score_s  — no S: the S box in from the right, the $600 out, the turn to yellow
-    spin_lose_turn    — yellow spins LOSE A TURN (its sound); the turn to blue
-    spin_bankrupt     — blue spins BANKRUPT (the down whistle); the turn to red
-    spin_bankrupt_red — red spins BANKRUPT; red's box counts to $0; the turn to yellow
+    spin_lose_turn    — yellow spins LOSE A TURN (its sound)
+    pass_blue         — the turn to blue; the wheel back to full
+    spin_bankrupt     — blue spins BANKRUPT (the slide whistle), from the wheel view
+    pass_red          — the turn to red; the wheel back to full
+    spin_bankrupt_red — red spins BANKRUPT
+    pass_yellow       — red's box counts to $0; the turn to yellow; the wheel back
     """
 
     def setup_scene(self):
@@ -166,7 +172,7 @@ class Rules(WheelOfFortuneScene):
         """The turn passes to `seat`, staying in the wheel view: its box and pointer come
         up, the others' dim; `also`: e.g. a bankrupt box counting down."""
         self.play(pass_turn(self.view.boxes, seat), pass_pointers(self.pointers, seat),
-                  *also, run_time=run_time)
+                  wheel_undim(self.wheel), *also, run_time=run_time)
 
     def _return(self, value, run_time):
         """The wheel down, the board back, and the landed wedge to the corner."""
@@ -296,24 +302,36 @@ class Rules(WheelOfFortuneScene):
         self._wedge_gone()
         self.bubble = None
 
-    # n : yellow spins LOSE A TURN; the turn passes to blue
+    # n : yellow spins LOSE A TURN
     @subscene
     def spin_lose_turn(self):
         self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.8)
-        self._pass("blue", run_time=0.5)
 
-    # o : blue spins BANKRUPT from the wheel view, with nothing to lose; the turn to red
+    # o : the turn passes to blue: yellow off, blue on, the wheel back to full
+    @subscene
+    def pass_blue(self):
+        self._pass("blue", run_time=0.7)
+
+    # p : blue spins BANKRUPT from the wheel view, with nothing to lose
     @subscene
     def spin_bankrupt(self):
         self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=3.0, settle=0.8,
                         in_place=True)
-        self._pass(SPINNER, run_time=0.5)
 
-    # p : red spins BANKRUPT: red's box counts down to $0; the turn passes to yellow
+    # q : the turn passes to red; the wheel back to full
+    @subscene
+    def pass_red(self):
+        self._pass(SPINNER, run_time=0.7)
+
+    # r : red spins BANKRUPT
     @subscene
     def spin_bankrupt_red(self):
         self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=3.0, settle=0.8,
                         in_place=True)
+
+    # s : red's box counts down to $0 as the turn passes to yellow; the wheel back to full
+    @subscene
+    def pass_yellow(self):
         box = self.view.boxes.box(SPINNER)
         self._pass(NEXT, box.count_anim(0), run_time=1.0)
         box.end_count()
