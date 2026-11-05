@@ -468,11 +468,18 @@ BUBBLE_TIP_X = -7.9         # hangman's: the tail's tip at the frame's left edge
 BUBBLE_BOX_GAP = 0.2        # the bubble's top, below the boxes' bottom
 
 
+ANSWER_FONT_SIZE = 40       # a solve's bubble (the user's call, 2026-11-05: smaller
+                            # than a letter's, over two lines)
+
+
 def guess_bubble(view, letter):
     """`letter`'s speech bubble, hangman's look, near the top left: its tail's tip at the
     frame's left edge and its top just under the boxes (where the board's rounded end
-    leaves room). Enter it as hangman does: GrowFromPoint(b, b.tip_dot.get_center())."""
-    b = speech_bubble(letter.upper(), font_size=BUBBLE_FONT_SIZE, tail="left",
+    leaves room). Enter it as hangman does: GrowFromPoint(b, b.tip_dot.get_center()).
+    A whole answer (more than one character; a "\n" breaks its lines) is set at
+    ANSWER_FONT_SIZE."""
+    size = BUBBLE_FONT_SIZE if len(letter) == 1 else ANSWER_FONT_SIZE
+    b = speech_bubble(letter.upper(), font_size=size, tail="left",
                       weight=BOLD,          # bold, as the board's letters (the user's call)
                       text_color=BLACK)     # black, not hangman's navy (the user's call)
     top = view.boxes.get_bottom()[1] - BUBBLE_BOX_GAP
