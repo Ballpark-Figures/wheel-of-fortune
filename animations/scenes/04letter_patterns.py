@@ -1,0 +1,338 @@
+"""Scene 04: common letter patterns. A table of whole-word patterns and the word each
+usually is; then the letter before a long word's final R and the first letter of a long
+word whose second is T, as pies; then O_, whose ON is eaten once N is known to be missing;
+then a long word's -_N_ ending, its S and T cases eaten in turn.
+
+Follows talking head THC, so it starts on an empty frame. 05 has no animation (its
+voiceover runs on), so 04 ends with the last pie up.
+
+BEAT MAP
+  a title     — "Common Letter Patterns" up from the bottom; the table's first row, T__:
+                THE 92%
+  b row_e     — __E: THE 90%
+  c rows_3    — T_, _N_, __R: TO, AND, FOR
+  d row_a     — _: A
+  e row_a2    — Not first word _: A
+  f ends      — the title and table off the top; from the bottom, ...R on the left (three
+                dotted tiles, fading out to the left, then _R) and _T... on the right
+  g pie_r     — the pie of the letter before the R
+  h pie_t     — the pie of the letter before the T
+  i o_        — all off the top; O_ up from the bottom on the left
+  j pie_o     — the pie of the O_ words on the right
+  k n_miss    — a red-bordered N comes in, as a missed letter does on the board (02m);
+                then the ON wedge is eaten by its neighbours (resize_sectors)
+  l ing       — all off the top; ..._N_ up from the bottom on the left; its pie
+  m no_s      — the cases with an S eaten (with S called)
+  n no_t      — the cases with a T eaten (with T called too)
+
+NUMBERS: every one from assets/letter_patterns_cache.json, written by
+assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
+behind regular.ipynb's pattern tables) over scene 03's puzzles. Starts and endings are of
+words of 6+ letters. A case is its own wedge when over 5% at any stage of its pie, the rest
+Other; each later stage is the same pattern with more letters called, so a removal is
+counted, not renormalised. Every % shown whole.
+
+REUSE MAP
+  title                   — 03i's: crisp_text TITLE_SIZE bold white at TITLE_Y, up from
+                            the bottom by OFF (03first_guess.py:744); here alone, so the
+                            quick whoosh as 03j's rises (03first_guess.py:762)
+  tiles, cells, legends   — assets/tiles.py (03's `_tiles`, `_cell`, `_legend_label`,
+                            `_pie`, `_fits`, promoted there for this scene)
+  table rows              — 03e/q's: rows FadeIn(shift=UP * 0.3), several LaggedStart lag
+                            0.12 (03first_guess.py:631), bpkfigures.table `row_stripes`
+  sends off the top       — 03f/i/t's: everything shift UP * OFF, the new thing up from
+                            DOWN * OFF, under WHOOSH (03first_guess.py:649)
+  pies                    — 03's legend pies (assets/tiles.legend_pie), fan_all as 03p
+                            (03first_guess.py:816); colours PIE_COLORS, Other MUTED_GREY
+  the N                   — scoreboard.miss_box's look (white tile, MISS_BORDER border, the
+                            board's glyph) and 02m's move in from the frame's right edge,
+                            with the WRONG sound (config.play_miss)
+  eaten wedges            — bpkfigures pie_chart `resize_sectors`
+  dotted tiles            — new: a blank tile with a black dot, faded (the script's "3
+                            boxes with dots in the middle of each, with increasing levels
+                            of fading from right to left")
+
+Render:  render 04a --fast
+"""
+from pathlib import Path
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from bpkfigures.table import row_stripes
+from assets.board import Board, TILE_W, TILE_H, TILE_GAP, TILE_STROKE, LETTER_FONT_SIZE
+from assets.scoreboard import MISS_BORDER
+from assets.tiles import tiles, cell, legend_pie, fits, pct
+
+from assets.letter_patterns_data import load
+
+DATA = load()
+ROWS = {r["row"]: r for r in DATA["table"]}
+PIES = DATA["pies"]
+
+OFF = 9.5                              # a shift that takes a thing off the top/bottom
+TITLE_Y, TITLE_SIZE = 3.5, 44          # 03i's title
+
+# ── a-e: the table ────────────────────────────────────────────────────────────
+TABLE_ROWS = ["T__", "__E", "T_", "_N_", "__R", "_", "_ not first"]
+TABLE_TOP, TABLE_PITCH = 2.3, 0.8      # row 1's y, and the row pitch
+TABLE_TILE = 0.55                      # 03e's table tile
+PATTERN_RIGHT = -0.7                   # the patterns' right edge
+WORD_LEFT = 0.3                        # the words' left edge
+PCT_LEFT = 2.6                         # the %s' left edge
+NOT_FIRST = "Not first word"
+CELL_SIZE = 30                         # 03's table text
+STRIPE_PAD = 0.3
+
+# ── f-h: ...R and _T... ───────────────────────────────────────────────────────
+HALF_X = 4.0                           # the halves' centres
+END_Y, END_TILE = 2.8, 0.7
+DOT_FADES = [0.2, 0.45, 0.7]           # the dotted tiles' opacity, outermost first
+DOT_R = 0.09                           # a dot's radius on a full-size tile
+PIE_Y, PIE_R = -0.9, 1.4               # 03r's pies
+
+# ── i-n: O_ and ..._N_ ────────────────────────────────────────────────────────
+SIDE_AT = np.array([-4.5, 0.6, 0])     # the pattern on the left
+SIDE_TILE = 1.2                        # 03o's
+ING_TILE = 0.85                        # ..._N_ is six tiles, so smaller
+MISS_AT = np.array([-4.5, -1.6, 0])    # the N, under O_
+SIDE_PIE_X, SIDE_PIE_R = 3.0, 1.7      # 03p's
+
+PIE_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE, LIGHT_RED, LIGHT_YELLOW]   # 03's
+OTHER_COLOR = MUTED_GREY
+
+
+def _dotted(scale, fade):
+    """A blank tile with a black dot in its middle, faded to `fade`: one of the letters a
+    long word has beyond its start or ending."""
+    t = tiles("_", scale)
+    t.add(Dot(t.cells[0].get_center(), radius=DOT_R * scale, color=BLACK))
+    return t.set_opacity(fade)
+
+
+def _with_dots(shape, scale, ending):
+    """`shape`'s tiles with three dotted tiles before it (`ending`) or after it (a
+    start), the furthest the most faded."""
+    word = tiles(shape, scale)
+    pitch = (TILE_W + TILE_GAP) * scale
+    end, side = (word.cells[0], LEFT) if ending else (word.cells[-1], RIGHT)
+    dots = VGroup()
+    for k, fade in enumerate(reversed(DOT_FADES)):          # nearest first
+        d = _dotted(scale, fade)
+        d.shift(end.get_center() + side * pitch * (k + 1) - d.cells[0].get_center())
+        dots.add(d)
+    return VGroup(dots, word)
+
+
+def _pie(name, stage, region_x, y, radius, *, letter=False, what):
+    """Pie `name` at `stage`: its wedges and values from the cache (a wedge named by its
+    first letter when `letter`)."""
+    p = PIES[name]
+    names = [w if w == "Other" or not letter else w[0] for w in p["wedges"]]
+    colors = PIE_COLORS[:len(names) - 1] + [OTHER_COLOR]
+    return legend_pie(names, p["stages"][stage]["values"], colors, region_x, y, radius,
+                      what=what)
+
+
+def _miss(letter, scale):
+    """scoreboard.miss_box's look: a white board tile, MISS_BORDER border, the glyph."""
+    tile = Rectangle(width=TILE_W, height=TILE_H, stroke_color=MISS_BORDER,
+                     stroke_width=TILE_STROKE, fill_color=WHITE, fill_opacity=1)
+    return VGroup(tile, Board._glyph(letter, tile, LETTER_FONT_SIZE)).scale(
+        scale, scale_stroke=True)
+
+
+class LetterPatterns(WheelOfFortuneScene):
+    """BEAT MAP
+    title   — the title up; the table's first row, T__
+    row_e   — __E
+    rows_3  — T_, _N_, __R
+    row_a   — _
+    row_a2  — Not first word _
+    ends    — all off the top; ...R left and _T... right up from the bottom
+    pie_r   — the letter before the R
+    pie_t   — the letter before the T
+    o_      — all off the top; O_ up on the left
+    pie_o   — the O_ pie on the right
+    n_miss  — the missed N comes in; ON is eaten
+    ing     — all off the top; ..._N_ up on the left; its pie
+    no_s    — the S cases eaten
+    no_t    — the T cases eaten
+    """
+
+    def setup_scene(self):
+        pass
+
+    # ── helpers ───────────────────────────────────────────────────────────────
+    def _rise_sfx(self, run_time):
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
+
+    def _send_sfx(self, run_time):
+        self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+
+    def _row_y(self, i):
+        return TABLE_TOP - i * TABLE_PITCH
+
+    def _rows_in(self, names, run_time):
+        parts = [self.table_parts[n] for n in names]
+        if len(parts) == 1:
+            self.play(FadeIn(parts[0], shift=UP * 0.3), run_time=run_time)
+        else:
+            self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in parts],
+                                  lag_ratio=0.12), run_time=run_time)
+
+    # a : the title up from the bottom; the table's first row
+    def _setup_title(self):
+        self.title = crisp_text("Common Letter Patterns", font_size=TITLE_SIZE, color=WHITE,
+                                weight=BOLD).move_to([0, TITLE_Y, 0])
+        fits(self.title, "the title")
+        self.title.shift(DOWN * OFF)
+        rows, right = {}, PCT_LEFT
+        for i, name in enumerate(TABLE_ROWS):
+            r, y = ROWS[name], self._row_y(i)
+            pattern = tiles(r["pattern"], TABLE_TILE)
+            pattern.move_to([0, y, 0]).align_to(np.array([PATTERN_RIGHT, 0, 0]), RIGHT)
+            word = tiles(r["top"], TABLE_TILE)
+            word.move_to([0, y, 0]).align_to(np.array([WORD_LEFT, 0, 0]), LEFT)
+            p = crisp_text(pct(r["pct"]), font_size=CELL_SIZE, color=WHITE)
+            p.move_to([0, y, 0]).align_to(np.array([PCT_LEFT, 0, 0]), LEFT)
+            row = VGroup(pattern, word, p)
+            if r["not_first"]:
+                row.add(crisp_text(NOT_FIRST, font_size=CELL_SIZE, color=WHITE)
+                        .next_to(pattern, LEFT, buff=0.3))
+            rows[name] = row
+            right = max(right, p.get_right()[0])
+        left = min(row.get_left()[0] for row in rows.values())
+        stripes = row_stripes([self._row_y(i) for i in range(len(TABLE_ROWS))],
+                              left - STRIPE_PAD, right + STRIPE_PAD, TABLE_PITCH)
+        stripes.set_z_index(-1)
+        stripe_of = dict(zip(range(1, len(TABLE_ROWS), 2), stripes))
+        self.table_parts = {name: VGroup(rows[name], *([stripe_of[i]] if i in stripe_of else []))
+                            for i, name in enumerate(TABLE_ROWS)}
+        fits(VGroup(*self.table_parts.values()), "the table")
+
+    @subscene
+    def title(self):
+        self._setup_title()
+        self._rise_sfx(1.2)
+        self.play(self.title.animate.shift(UP * OFF), run_time=1.2)
+        self._rows_in(["T__"], 0.8)
+
+    # b : __E
+    @subscene
+    def row_e(self):
+        self._rows_in(["__E"], 0.8)
+
+    # c : T_, _N_, __R
+    @subscene
+    def rows_3(self):
+        self._rows_in(["T_", "_N_", "__R"], 1.4)
+
+    # d : _
+    @subscene
+    def row_a(self):
+        self._rows_in(["_"], 0.8)
+
+    # e : Not first word _
+    @subscene
+    def row_a2(self):
+        self._rows_in(["_ not first"], 0.8)
+
+    # f : the title and table off the top; ...R and _T... up from the bottom
+    def _setup_ends(self):
+        self.end_r = _with_dots("_R", END_TILE, True).move_to([-HALF_X, END_Y, 0])
+        self.start_t = _with_dots("_T", END_TILE, False).move_to([HALF_X, END_Y, 0])
+        fits(VGroup(self.end_r, self.start_t), "the ends")
+        self.end_r.shift(DOWN * OFF)
+        self.start_t.shift(DOWN * OFF)
+
+    @subscene
+    def ends(self):
+        self._setup_ends()
+        leaving = VGroup(self.title, *self.table_parts.values())
+        self._send_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.end_r.animate.shift(UP * OFF),
+                  self.start_t.animate.shift(UP * OFF), run_time=1.5)
+        self.remove(leaving)
+        self.title = self.table_parts = None
+
+    # g : the letter before the R
+    @subscene
+    def pie_r(self):
+        self.pie_r = _pie("before_r", 0, -HALF_X, PIE_Y, PIE_R, letter=True,
+                          what="the R pie")
+        self.pie_r.fan_all(self, 1.2)
+
+    # h : the letter before the T
+    @subscene
+    def pie_t(self):
+        self.pie_t = _pie("second_t", 0, HALF_X, PIE_Y, PIE_R, letter=True,
+                          what="the T pie")
+        self.pie_t.fan_all(self, 1.2)
+
+    # i : all off the top; O_ up from the bottom on the left
+    def _setup_o_(self):
+        self.side = tiles("O_", SIDE_TILE).move_to(SIDE_AT)
+        fits(self.side, "O_")
+        self.side.shift(DOWN * OFF)
+
+    @subscene
+    def o_(self):
+        self._setup_o_()
+        leaving = VGroup(self.end_r, self.start_t, self.pie_r, self.pie_t)
+        self._send_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.side.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving)
+        self.end_r = self.start_t = self.pie_r = self.pie_t = None
+
+    # j : the O_ pie on the right
+    @subscene
+    def pie_o(self):
+        self.pie = _pie("o_", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the O_ pie")
+        self.pie.fan_all(self, 1.2)
+
+    # k : the missed N comes in, as on the board; then ON is eaten
+    def _setup_n_miss(self):
+        self.miss = _miss("N", SIDE_TILE).move_to(MISS_AT)
+        fits(self.miss, "the N")
+        self.miss.shift(RIGHT * (config.frame_x_radius - self.miss.get_left()[0]))
+        self.miss.set_z_index(1)        # over the pie as it passes
+
+    @subscene
+    def n_miss(self):
+        self._setup_n_miss()
+        self.sfx(WRONG[0], gain=WRONG[1])
+        self.play(self.miss.animate.move_to(MISS_AT), run_time=0.8)
+        self.pie.resize_sectors(self, PIES["o_"]["stages"][1]["values"], 1.2)
+
+    # l : all off the top; ..._N_ up from the bottom on the left; its pie
+    def _setup_ing(self):
+        self.ing = _with_dots("_N_", ING_TILE, True).move_to(SIDE_AT)
+        fits(self.ing, "..._N_")
+        self.ing.shift(DOWN * OFF)
+
+    @subscene
+    def ing(self):
+        self._setup_ing()
+        leaving = VGroup(self.side, self.miss, self.pie)
+        self._send_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.ing.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving)
+        self.side = self.miss = None
+        self.pie = _pie("ing", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the -_N_ pie")
+        self.pie.fan_all(self, 1.2)
+
+    # m : the S cases eaten
+    @subscene
+    def no_s(self):
+        self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
+
+    # n : the T cases eaten
+    @subscene
+    def no_t(self):
+        self.pie.resize_sectors(self, PIES["ing"]["stages"][2]["values"], 1.2)
