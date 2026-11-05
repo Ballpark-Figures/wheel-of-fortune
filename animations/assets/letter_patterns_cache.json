@@ -1,0 +1,368 @@
+{
+ "n_puzzles": 18586,
+ "min_affix": 6,
+ "pie_min": 5.0,
+ "table": [
+  {
+   "row": "T__",
+   "pattern": "T__",
+   "called": "T",
+   "not_first": false,
+   "words": 4565,
+   "top": "THE",
+   "pct": 92.17962760131435
+  },
+  {
+   "row": "__E",
+   "pattern": "__E",
+   "called": "E",
+   "not_first": false,
+   "words": 4681,
+   "top": "THE",
+   "pct": 89.89532151249733
+  },
+  {
+   "row": "T_",
+   "pattern": "T_",
+   "called": "T",
+   "not_first": false,
+   "words": 908,
+   "top": "TO",
+   "pct": 96.58590308370044
+  },
+  {
+   "row": "_N_",
+   "pattern": "_N_",
+   "called": "N",
+   "not_first": false,
+   "words": 1442,
+   "top": "AND",
+   "pct": 88.97364771151179
+  },
+  {
+   "row": "__R",
+   "pattern": "__R",
+   "called": "R",
+   "not_first": false,
+   "words": 741,
+   "top": "FOR",
+   "pct": 64.77732793522267
+  },
+  {
+   "row": "_",
+   "pattern": "_",
+   "called": "",
+   "not_first": false,
+   "words": 2640,
+   "top": "A",
+   "pct": 80.71969696969697
+  },
+  {
+   "row": "_ not first",
+   "pattern": "_",
+   "called": "",
+   "not_first": true,
+   "words": 1853,
+   "top": "A",
+   "pct": 87.64166216945493
+  }
+ ],
+ "pies": {
+  "before_r": {
+   "pattern": "\u2013_R",
+   "kind": "end",
+   "n": 2,
+   "wedges": [
+    "ER",
+    "OR",
+    "AR",
+    "Other"
+   ],
+   "promoted": [],
+   "stages": [
+    {
+     "called": "R",
+     "words": 2751,
+     "values": [
+      80.07997091966557,
+      10.687022900763358,
+      6.870229007633588,
+      2.3627771719374806
+     ],
+     "counts": {
+      "ER": 2203,
+      "OR": 294,
+      "AR": 189,
+      "UR": 37,
+      "IR": 28
+     }
+    }
+   ]
+  },
+  "second_t": {
+   "pattern": "_T\u2013",
+   "kind": "start",
+   "n": 2,
+   "wedges": [
+    "ST",
+    "AT",
+    "Other"
+   ],
+   "promoted": [],
+   "stages": [
+    {
+     "called": "T",
+     "words": 853,
+     "values": [
+      85.4630715123095,
+      9.964830011723329,
+      4.572098475967181
+     ],
+     "counts": {
+      "ST": 729,
+      "AT": 85,
+      "IT": 29,
+      "OT": 6,
+      "UT": 3,
+      "ET": 1
+     }
+    }
+   ]
+  },
+  "o_": {
+   "pattern": "O_",
+   "kind": "whole",
+   "n": 0,
+   "wedges": [
+    "OF",
+    "ON",
+    "OR",
+    "Other"
+   ],
+   "promoted": [
+    "OR"
+   ],
+   "stages": [
+    {
+     "called": "O",
+     "words": 2742,
+     "values": [
+      71.07950401167031,
+      23.15827862873815,
+      4.3763676148796495,
+      1.3858497447118907
+     ],
+     "counts": {
+      "OF": 1949,
+      "ON": 635,
+      "OR": 120,
+      "OH": 29,
+      "OZ": 6,
+      "OX": 2,
+      "OK": 1
+     }
+    },
+    {
+     "called": "ON",
+     "words": 2107,
+     "values": [
+      92.50118652112008,
+      0.0,
+      5.695301376364499,
+      1.8035121025154268
+     ],
+     "counts": {
+      "OF": 1949,
+      "OR": 120,
+      "OH": 29,
+      "OZ": 6,
+      "OX": 2,
+      "OK": 1
+     }
+    }
+   ]
+  },
+  "ing": {
+   "pattern": "\u2013_N_",
+   "kind": "end",
+   "n": 3,
+   "wedges": [
+    "ING",
+    "ENT",
+    "Other"
+   ],
+   "promoted": [],
+   "stages": [
+    {
+     "called": "N",
+     "words": 6694,
+     "values": [
+      66.71646250373469,
+      5.8559904391992825,
+      27.427547057066022
+     ],
+     "counts": {
+      "ING": 4466,
+      "ENT": 392,
+      "ONS": 264,
+      "INE": 251,
+      "AND": 206,
+      "ANT": 133,
+      "INS": 122,
+      "UND": 98,
+      "ONE": 71,
+      "OND": 65,
+      "ANA": 59,
+      "END": 55,
+      "ENS": 48,
+      "ANS": 44,
+      "IND": 37,
+      "INA": 30,
+      "ONG": 30,
+      "ONY": 29,
+      "ONT": 24,
+      "INT": 18,
+      "INO": 17,
+      "ONI": 17,
+      "RNS": 17,
+      "GNE": 16,
+      "INI": 14,
+      "ONA": 14,
+      "ANE": 13,
+      "ANO": 13,
+      "ANY": 13,
+      "ENA": 11,
+      "UNE": 11,
+      "GNA": 10,
+      "UNT": 10,
+      "ANG": 9,
+      "WNS": 9,
+      "INY": 8,
+      "RNE": 8,
+      "ANI": 7,
+      "UNS": 6,
+      "ENE": 5,
+      "ANK": 4,
+      "ENY": 3,
+      "GNS": 2,
+      "INK": 2,
+      "ONO": 2,
+      "UNG": 2,
+      "VNY": 2,
+      "YNE": 2,
+      "ANC": 1,
+      "ENO": 1,
+      "MNS": 1,
+      "UNK": 1,
+      "WNY": 1
+     }
+    },
+    {
+     "called": "NS",
+     "words": 6181,
+     "values": [
+      72.25368063420159,
+      6.342015855039637,
+      21.40430351075878
+     ],
+     "counts": {
+      "ING": 4466,
+      "ENT": 392,
+      "INE": 251,
+      "AND": 206,
+      "ANT": 133,
+      "UND": 98,
+      "ONE": 71,
+      "OND": 65,
+      "ANA": 59,
+      "END": 55,
+      "IND": 37,
+      "INA": 30,
+      "ONG": 30,
+      "ONY": 29,
+      "ONT": 24,
+      "INT": 18,
+      "INO": 17,
+      "ONI": 17,
+      "GNE": 16,
+      "INI": 14,
+      "ONA": 14,
+      "ANE": 13,
+      "ANO": 13,
+      "ANY": 13,
+      "ENA": 11,
+      "UNE": 11,
+      "GNA": 10,
+      "UNT": 10,
+      "ANG": 9,
+      "INY": 8,
+      "RNE": 8,
+      "ANI": 7,
+      "ENE": 5,
+      "ANK": 4,
+      "ENY": 3,
+      "INK": 2,
+      "ONO": 2,
+      "UNG": 2,
+      "VNY": 2,
+      "YNE": 2,
+      "ANC": 1,
+      "ENO": 1,
+      "UNK": 1,
+      "WNY": 1
+     }
+    },
+    {
+     "called": "NST",
+     "words": 5604,
+     "values": [
+      79.69307637401856,
+      0.0,
+      20.30692362598144
+     ],
+     "counts": {
+      "ING": 4466,
+      "INE": 251,
+      "AND": 206,
+      "UND": 98,
+      "ONE": 71,
+      "OND": 65,
+      "ANA": 59,
+      "END": 55,
+      "IND": 37,
+      "INA": 30,
+      "ONG": 30,
+      "ONY": 29,
+      "INO": 17,
+      "ONI": 17,
+      "GNE": 16,
+      "INI": 14,
+      "ONA": 14,
+      "ANE": 13,
+      "ANO": 13,
+      "ANY": 13,
+      "ENA": 11,
+      "UNE": 11,
+      "GNA": 10,
+      "ANG": 9,
+      "INY": 8,
+      "RNE": 8,
+      "ANI": 7,
+      "ENE": 5,
+      "ANK": 4,
+      "ENY": 3,
+      "INK": 2,
+      "ONO": 2,
+      "UNG": 2,
+      "VNY": 2,
+      "YNE": 2,
+      "ANC": 1,
+      "ENO": 1,
+      "UNK": 1,
+      "WNY": 1
+     }
+    }
+   ]
+  }
+ }
+}

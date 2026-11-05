@@ -106,6 +106,26 @@ def count_patterns(answers, family, min_affix, ngram_sizes=(), min_count=0, min_
     return out
 
 
+def pattern_counts(answers, called, kind, n, key, min_affix=6, not_first=False):
+    """Counter(actual) of EVERY appearance of one pattern under one called set: what the
+    whole word, start or ending (`kind`, `n`, as in KINDS) behind `key` actually was, with no
+    threshold and no cut to the top few, for a full pie of the cases. Counted exactly as
+    `count_patterns` counts a whole word, start or ending (same words, same `min_affix`).
+    `not_first` leaves out each puzzle's first word (the first with a letter in it)."""
+    called = frozenset(called)
+    words = Counter()
+    for a in answers:
+        ws = [w for w in answer_words(a) or [] if any(ch.isalpha() for ch in w)]
+        words.update(ws[1:] if not_first else ws)
+    out = Counter()
+    for word, n_word in words.items():
+        for k, m, kk, actual, _, _ in segments_with_containers(board_pattern(word, called), word,
+                                                               min_affix):
+            if (k, m, kk) == (kind, n, key):
+                out[actual] += n_word
+    return out
+
+
 def _top(counter, total):
     if not counter:
         return None, 0.0
