@@ -35,6 +35,10 @@ LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
 WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the user's
                                 # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
+LOSE_A_TURN = ("lose-turn", 0.0)    # (name, gain): a spin landing on LOSE A TURN (the
+                                    # user's Code Fail 09, 2026-11-05)
+BANKRUPT = ("whistle-down", 0.0)    # (name, gain): a spin landing on BANKRUPT (the user,
+                                    # 2026-11-05)
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
