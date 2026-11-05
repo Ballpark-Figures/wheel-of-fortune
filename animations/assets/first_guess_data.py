@@ -7,6 +7,8 @@ render never reads math/.
 
   n_puzzles, n_episodes       -- puzzles and distinct episodes in that set (a)
   first_puzzle                -- the earliest air date's lowest-numbered round (a)
+  answers                     -- every puzzle's answer, by air date then round: the
+                                 grid's boards, the first is first_puzzle (a, b)
   by_length                   -- top 5 letters by % of words of each length 1-10 containing
                                  them, words without an apostrophe (d, e)
   example                     -- EXAMPLE_PHRASE's words through the model: each letter's
@@ -75,7 +77,8 @@ def build():
     answers = fg.puzzle_answers(regular).reset_index(drop=True)
     all_words, by_len, by_shape = fg.word_groups(answers)
 
-    first = puzzles.sort_values(["air_date", "round_label"]).iloc[0]
+    ordered = puzzles.sort_values(["air_date", "round_label"], kind="stable")
+    first = ordered.iloc[0]
 
     by_length = {str(n): [[l, v] for l, v in fg.ranked(fg.shares(by_len[n]))[:TOP_PER_LENGTH]]
                  for n in LENGTHS}
@@ -128,6 +131,7 @@ def build():
             "first_puzzle": {"answer": first["answer"].upper(), "category": first["category"],
                              "air_date": f"{first['air_date']:%Y-%m-%d}",
                              "episode_id": int(first["episode_id"]), "round": first["round_label"]},
+            "answers": [a.upper() for a in ordered["answer"]],
             "by_length": by_length, "example": example, "top_consonant": pie,
             "examples": examples, "shapes": shapes}
 

@@ -1,5 +1,5 @@
-"""Scene 03: the first guess of the first round. The puzzles in the sample as dots; the
-letters most likely in a word of each length; a puzzle's likeliest letters, word by
+"""Scene 03: the first guess of the first round. Every puzzle in the sample as a board;
+the letters most likely in a word of each length; a puzzle's likeliest letters, word by
 word, assuming independence; the model's top consonant over every puzzle, with an
 example puzzle for each; then what an apostrophe tells you.
 
@@ -7,24 +7,28 @@ Follows talking head THB, so it opens with 03a's board already on screen; THC fo
 so it ends with the 2x2 pies up.
 
 BEAT MAP
-  a dots        — the first puzzle's board (blank) is one dot of a large grid; the
-                  whole grid shrinks to fit the frame (a pure zoom about one fixed
-                  point), the board becoming the first dot. 4x5 blocks of 25x40 dots:
-                  the top-left block holds "18,586 Puzzles / 6,291 Episodes", which
-                  fades in after; the other 19 hold the dots, the last only 586
-  b zoom_in     — the text fades; the zoom back in on the first dot, which becomes a
-                  board with a single 6-letter word
-  c to_left     — the rest of the board fades as the 6 tiles move to the middle left
-  d bars        — the top 5 letters for 6-letter words, bars growing up, on the right
-  e table       — the bars go; the table rises in, a row per word length 1-10: the
-                  blanks (right-aligned) and the top 5 letters with their %; the 6
-                  tiles shrink into their row
-  f given       — everything off the top as a half-size board (A GIVEN PUZZLE,
-                  blank) comes up from the bottom on the left
-  g bars_words  — the top 10 letters by the puzzle's chance in a column on the
-                  right; word 1's tiles turn colour 1 and each letter's bar grows by
-                  P(in word 1); word 2 in colour 2, the bars extended by
-                  P(not in 1) * P(in 2); word 3 the same
+  a boards      — the first puzzle's board is one board of a large grid; the whole grid
+                  shrinks to fit the frame (a pure zoom about one fixed point). 4x5
+                  blocks of 25x40 boards, each board its own puzzle's blank tiles, in
+                  air-date order: the top-left block holds "18,586 Puzzles / 6,291
+                  Episodes", which fades in after; the other 19 hold the boards, the last
+                  only 586
+  b zoom_in     — the text fades; the zoom back in, on a board in the middle of the
+                  grid, with a whoosh; while it is still small it becomes a board with a
+                  single 6-letter word
+  c to_left     — the 6 tiles lift off (the board's tiles under them turn green) and
+                  move to the middle left as the rest of the board fades
+  d bars        — the top 5 letters for 6-letter words: bars going up, each letter on a
+                  puzzle tile level with the word's tiles
+  e table       — the bars go down; a row per word length 1-10 rises in: the blanks
+                  (right-aligned) and the top 5 letters at 1% or more, each a tile and
+                  its %; the 6 blanks, d's letters and their %s move into row 6
+  f given       — everything off the top as a half-size board (A GIVEN / PUZZLE, blank)
+                  comes up from the bottom on the left
+  g bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
+                  word 1's tiles turn colour 1 and each letter's bar grows by P(in word
+                  1); word 2 in colour 2, the bars extended by P(not in 1) * P(in 2);
+                  word 3 the same
   h consonants  — the vowels fade; the consonants move up and four more come up from
                   the bottom to make the top 10 consonants
   i title       — everything off the top; "Top Starting Letters" comes up on the left
@@ -32,13 +36,15 @@ BEAT MAP
                   slice as a blank puzzle where T is the top pick comes up on the right
   k n_slice     — the N slice, the puzzle off the top, the N puzzle up from the bottom
   l r_slice     — the R slice, likewise for R
-  m rest        — the S and Other slices, the puzzle off the top
+  m rest        — the S and Other slices, from one origin (fan_group), the puzzle off
+                  the top
   n its         — a blank puzzle with IT'S in it comes up on the right
-  o zoom_its    — everything else fades as the IT'S tiles grow to the centre
-  p its_pie     — the tiles move left; a pie of the __'_ words on the right
+  o zoom_its    — IT'S's tiles lift off and grow, moving to the left, as everything else
+                  fades
+  p its_pie     — a pie of the __'_ words on the right
   q table_s     — the pie off the right; the tiles shrink into a table of the shapes
                   ending in '_ (1-1 to 7-1), right-aligned; "Most Common Letter" and
-                  "S 100%" come in, then the other rows
+                  S's tile with 100% come in, then the other rows
   r pie_31      — every row but 3-1 and 1-1 goes; 3-1 moves to the top of the left
                   half, 1-1 to the top of the right; the pie of the 3-1 words
   s pie_11      — the pie of the 1-1 words
@@ -48,42 +54,46 @@ BEAT MAP
 
 NUMBERS: every one from assets/first_guess_cache.json, written by
 assets/first_guess_data.py from math/first_guess.py (regular.ipynb's word-structure
-model and its puzzles): the counts, the first puzzle, the by-length tops, A GIVEN
-PUZZLE's per-word parts, the top-consonant split, the example puzzles, and the
-apostrophe shapes' top letters and words. Every % is shown whole (the user's call).
+model and its puzzles): the counts, every puzzle's answer (the grid), the by-length
+tops, A GIVEN PUZZLE's per-word parts, the top-consonant split, the example puzzles,
+and the apostrophe shapes' top letters and words. Every % is shown whole, and a
+letter under 1% is left out of e's table (the user's calls).
+
+PIES (the user's notes, 2026-11-05): labels go in a LEGEND column on one side of each
+pie (bpkfigures pie_chart `label_mode="legend"`, added for this scene), so a pie's words
+stay on its own side; words and letters in a legend are puzzle tiles. Slices that come
+in together grow from one origin (fan_group).
+
+EVERY GROUP IS CHECKED TO FIT THE FRAME when it is built (`_fits`): an overflow raises
+rather than rendering off the edge.
 
 REUSE MAP
   boards                  — assets/board.py `Board.show_puzzle` (blank), scaled with
                             scale_stroke as scoreboard.place_wheel does
-  loose tiles (c, o-x, e) — `_tiles`: board.py's TILE_W / TILE_H / TILE_STROKE / TILE_GAP
-                            and `Board._glyph` for the apostrophe, white as a puzzle's
-                            tile. A candidate to promote into board.py (ask first)
-  dots                    — new (the script's): one VMobject per block, fill
-                            LIGHT_BLUE (the board frame's fill), no stroke
+  the grid's boards       — `_sheet`: board.py's own frame, outline and tile shapes,
+                            drawn as a few big VMobjects (one per colour) so 18,586
+                            boards render; boards near the two zoom points show every
+                            tile, the rest a green field with a white bar per word
+  loose tiles             — `_tiles`: board.py's tile and glyph (`Board._glyph`), with
+                            the light green (BOARD_SLIVER) between and around them at
+                            the board's own width. A candidate to promote into board.py
   text                    — crisp_text, white; titles bold
-  bar chart (d)           — bpkfigures.bar_graph `get_bar_chart`, entrance `grow_bars`,
-                            exit `shrink_bars`; bars LIGHT_BLUE (no chart precedent
-                            in this video: flagged)
+  bar chart (d)           — bpkfigures.bar_graph `get_bar_chart` (labels via
+                            label_factory), `grow_bars`, `shrink_bars`; bars LIGHT_BLUE
   stacked bars (g, h)     — bar_graph `get_stacked_bar`, each word's segments grown
-                            with `grow_bars(edge=LEFT)`; word colours
-                            CATEGORICAL_PALETTE[0..2]
+                            with Restore from a collapsed state, as `grow_bars(edge=LEFT)`
+  colours                 — WORD_COLORS / PIE_COLORS: bpkfigures style's LIGHT_PALETTE,
+                            hues far apart (the user asked for colours easier to tell
+                            apart); Other MUTED_GREY
   tables (e, q)           — wordle 10word_lengths.py:503's entrance: rows
                             LaggedStart(FadeIn(shift=UP * 0.3), lag 0.12), with
                             bpkfigures.table `row_stripes`
-  pies (j-x)              — bpkfigures.pie_chart `get_pie_chart`, `hide_all` +
-                            `fan_sectors` for the slice-by-slice build (j-m, with the
-                            new `extra=`), `fan_all` for the rest; slices
-                            CATEGORICAL_PALETTE in order, Other MUTED_GREY
-  sounds                  — config.py WHOOSH_* under the sends off the top (f, i, t)
-                            and the pie off (q); QUICK_WHOOSH_* under each puzzle's
-                            rise (j-n)
-  ENTRANCES / EXITS (no chart or table precedent in this video; the script's
-  directions where it gives them):
-    board in (f, j-n)     — up from below the frame (the script)
-    sends (f, i, k-m, t)  — a shift up off the top (the script; as 02za's boxes)
-    rows / shapes in      — the wordle rise above; the 2x2 shapes rise from the bottom
-    title (i)             — up from the bottom (the script)
-    fades (c, h, o, r)    — FadeOut
+  pies (j-x)              — bpkfigures.pie_chart `get_pie_chart(label_mode="legend")`,
+                            `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
+                            `fan_all` for the rest
+  sounds                  — config.py WHOOSH_* under the zoom in (b), the sends off the
+                            top (f, i, t) and the pie off (q); QUICK_WHOOSH_* under each
+                            puzzle's rise (j-n)
 
 Render:  render 03a --fast
 """
@@ -97,96 +107,147 @@ from config import *
 from bpkfigures.bar_graph import get_bar_chart, grow_bars, shrink_bars, get_stacked_bar
 from bpkfigures.pie_chart import get_pie_chart
 from bpkfigures.table import row_stripes
-from assets.board import (Board, TILE_W, TILE_H, TILE_GAP, TILE_STROKE, MARK_FONT_SIZE,
-                          FRAME_WIDTH)
+from assets.board import (Board, layout, TILE_W, TILE_H, TILE_GAP, TILE_STROKE,
+                          MARK_FONT_SIZE, LETTER_FONT_SIZE, FRAME_WIDTH, FRAME_HEIGHT,
+                          FRAME_STROKE, FRAME_FILL, OUTLINE_STROKE)
+
 from assets.first_guess_data import load
 
 DATA = load()
 
-# ── a, b: the dot grid ────────────────────────────────────────────────────────
-BLOCK_ROWS, BLOCK_COLS = 4, 5          # the script's 4x5 grid of blocks
-DOT_ROWS, DOT_COLS = 25, 40            # each block 25x40 dots (rows x columns)
-DOT_PITCH = 0.072                      # fits 208 pitches across the frame
+FIT_MARGIN = 0.12                      # how close to the frame's edge anything may come
+
+# ── a, b: the grid of boards ──────────────────────────────────────────────────
+BLOCK_ROWS, BLOCK_COLS = 4, 5          # the script's 4x5 grid of blocks (rows x cols)
+BOARD_ROWS, BOARD_COLS = 25, 40        # each block 25x40 boards (rows x cols)
+PITCH_X, PITCH_Y = 1.12, 1.25          # board pitch, in board widths / board heights
 BLOCK_GAP = 2                          # pitches of space between blocks
-DOT_D = 0.05                           # a dot's diameter
-DOT_COLOR = LIGHT_BLUE
+GRID_W, GRID_H = 15.4, 8.4             # the grid fits inside this
 TEXT_BLOCK = (0, 0)                    # the block holding the counts
-COUNT_SIZE = 30
-FADE_FROM, FADE_TO = 12.0, 2.0         # the board fades into the first dot between these
-                                       # zooms (on-screen dot diameter 0.6 to 0.1)
+TEXT_FILL = 0.8                        # the counts fill this much of their block
+TARGET = (2, 2, 12, 20)                # b zooms in on this board (block row, block col,
+                                       # row, col): the middle of the grid
+DETAIL = (20, 14)                      # boards within this many rows / cols of a zoom
+                                       # point show every tile
+DETAIL_FROM, DETAIL_TO = 0.3, 0.9      # on-screen board widths over which the near
+                                       # boards' tiles fade into the plain look
+SWAP_FROM, SWAP_TO = 0.15, 0.6         # b: on-screen board widths over which the middle
+                                       # board becomes the one-word board
 SINGLE_WORD = "XXXXXX"                 # b: one 6-letter word, never shown
 
 # ── c-e: one word length, then the table ──────────────────────────────────────
-WORD_LEFT = np.array([-4.5, 0, 0])     # c: the 6 tiles at the middle left
-BARS_CENTER = np.array([3.6, -0.3, 0])
-BARS_W, BARS_H = 6.0, 4.5
+WORD_AT = np.array([-4.5, 0, 0])       # c: the 6 tiles at the middle left
+BARS_X = 3.6
+BARS_W, BARS_H = 6.0, 3.0
 TABLE_TOP, TABLE_PITCH = 3.6, 0.8      # e: row 1's y, and the row pitch
 TABLE_TILE = 0.55                      # a table tile's scale
 BLANKS_RIGHT = -2.2                    # the blanks' right edge
-CELL_X0, CELL_DX = -1.1, 1.75          # the five letter cells' centres
+CELL_X0, CELL_DX = -1.3, 1.65          # the five letter tiles' centres
 CELL_SIZE = 30
+PCT_BUFF = 0.15                        # a % this far right of its tile
 STRIPE_PAD = 0.3
+MIN_PCT = 1.0                          # e: letters under this % are left out
 
 # ── f-h: A GIVEN PUZZLE ───────────────────────────────────────────────────────
+GIVEN_PHRASE = "A GIVEN\nPUZZLE"       # two lines (the user's call)
 HALF = 0.5                             # a half-size board
 LEFT_BOARD = np.array([-4.0, 0, 0])
-RIGHT_BOARD = np.array([4.0, 0, 0])
+RIGHT_BOARD = np.array([4.2, 0, 0])
 OFF = 9.5                              # a shift that takes a thing off the top/bottom
 LETTER_X = 0.9                         # g: the letter column
 BAR_X0, BAR_FULL = 1.4, 6.2            # a bar's left edge, and a 100% bar's length
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_SIZE = 32
-WORD_COLORS = CATEGORICAL_PALETTE[:3]
-
-# ── i-m: the top-consonant pie ────────────────────────────────────────────────
-TITLE_AT = np.array([-4.0, 3.5, 0])
-TITLE_SIZE = 44
-PIE_AT = np.array([-3.6, -0.6, 0])
-PIE_R = 1.8
-PIE_LABEL = 26
-PIE_LABELS = "callout"          # labels in side columns with leader lines: the
-                                 # outside labels collided (S and Other, the 2x2 pies)
+WORD_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE]
+PIE_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE, LIGHT_RED, LIGHT_YELLOW]
 OTHER_COLOR = MUTED_GREY
 
+# ── i-m: the top-consonant pie ────────────────────────────────────────────────
+TITLE_Y = 3.5
+TITLE_SIZE = 44
+PIE_Y, PIE_R = -0.5, 1.9
+PIE_REGION_X = -3.6                    # the pie and its legend centred here
+LEGEND_TILE = 0.4                      # a legend word's tile scale
+LEGEND_SIZE = 26
+LEGEND_GAP = 0.62
+
 # ── o-x: apostrophes ──────────────────────────────────────────────────────────
-ZOOM_TILE = 2.0                        # o: IT'S's tiles, big at the centre
-SIDE_TILE = 1.2                        # p: at the left
-SHAPE_LEFT = np.array([-4.0, 0, 0])
-SHAPE_PIE_AT = np.array([3.6, 0, 0])
-SHAPE_PIE_R = 1.7
+SIDE_TILE = 1.2                        # o: IT'S's tiles at the left
+SHAPE_LEFT = np.array([-4.5, 0, 0])
+SHAPE_PIE_X, SHAPE_PIE_R = 3.0, 1.7    # p: the pie and its legend centred at this x
 SHAPE_ROWS = ["_'_", "__'_", "___'_", "____'_", "_____'_", "______'_", "_______'_"]
 Q_TOP, Q_PITCH, Q_TILE = 2.4, 0.85, 0.6
 Q_RIGHT = -0.5                         # q: every shape's right edge (right-aligned)
-Q_CELL_X = 2.2
+Q_CELL_X = 2.2                         # q: the letter tile's centre
 Q_HEADER_Y = 3.5
 HALF_TOP = 3.3                         # r: a shape at the top of its half
-R_PIE_X, R_PIE_Y, R_PIE_R = 3.8, -0.8, 1.5
-R_LABEL = 24
+R_PIE_Y, R_PIE_R = -0.8, 1.4
 GRID_SHAPES = ["_'__", "__'__", "___'__", "____'__"]
 GRID_AT = [np.array([-4.0, 3.6, 0]), np.array([4.0, 3.6, 0]),
            np.array([-4.0, -0.3, 0]), np.array([4.0, -0.3, 0])]
-GRID_PIE_DY, GRID_PIE_R = -1.85, 1.0
-GRID_LABEL = 20
+GRID_PIE_DY, GRID_PIE_R = -1.95, 1.0
+GRID_TILE = 0.3                        # a 2x2 legend's tile scale
+GRID_LABEL, GRID_GAP = 20, 0.42
 
 
 def _pct(v):
     return f"{v:.0f}%"
 
 
-def _tiles(shape, scale):
-    """A word's tiles on their own, as a puzzle's (white, black border): `_` a blank,
-    any other character shown on its tile, as Board.show_puzzle does."""
-    g = VGroup()
-    for i, ch in enumerate(shape):
+def _fits(mob, what):
+    """Raise if `mob` reaches past the frame's edge, less FIT_MARGIN."""
+    x, y = config.frame_x_radius - FIT_MARGIN, config.frame_y_radius - FIT_MARGIN
+    l, r = mob.get_left()[0], mob.get_right()[0]
+    b, t = mob.get_bottom()[1], mob.get_top()[1]
+    if l < -x or r > x or b < -y or t > y:
+        raise ValueError(f"{what} does not fit the frame: x {l:.2f}..{r:.2f}, "
+                         f"y {b:.2f}..{t:.2f}")
+    return mob
+
+
+# ── loose tiles ───────────────────────────────────────────────────────────────
+SLIVER_MARGIN = TILE_GAP - TILE_STROKE / 200   # the light green shown round the tiles
+                                               # is as wide as between them
+
+
+def _tiles(text, scale):
+    """A word's tiles on their own, as on a puzzle: white with a black border, `_` a
+    blank, a letter or mark shown on its tile, with the board's light green between and
+    around them. `.cells` are the tiles (each a VGroup of tile and glyph)."""
+    cells = VGroup()
+    for i, ch in enumerate(text):
         t = Rectangle(width=TILE_W, height=TILE_H, stroke_color=BLACK,
                       stroke_width=TILE_STROKE, fill_color=WHITE, fill_opacity=1)
         t.move_to(RIGHT * i * (TILE_W + TILE_GAP))
         cell = VGroup(t)
         if ch != "_":
-            cell.add(Board._glyph(ch, t, MARK_FONT_SIZE))
-        g.add(cell)
+            cell.add(Board._glyph(ch, t, LETTER_FONT_SIZE if ch.isalnum() else MARK_FONT_SIZE))
+        cells.add(cell)
+    back = Rectangle(width=cells.width - TILE_STROKE / 100 + 2 * SLIVER_MARGIN,
+                     height=TILE_H + 2 * SLIVER_MARGIN, fill_color=BOARD_SLIVER,
+                     fill_opacity=1, stroke_width=0).move_to(cells)
+    g = VGroup(back, cells)
+    g.cells, g.back = cells, back
     return g.scale(scale, scale_stroke=True)
+
+
+def _lift(board, cells, scale):
+    """Loose tiles over the board's tiles at `cells` (the word's shape, blanks and
+    marks), and the board's own tiles there turned green and its marks hidden, so
+    nothing is left behind when they move."""
+    chars = {(r, c): ch for r, c, ch in board.puzzle}
+    shape = "".join("_" if chars[rc].isalnum() else chars[rc] for rc in cells)
+    word = _tiles(shape, scale)
+    word.shift(board.tile(*cells[0]).get_center() - word.cells[0].get_center())
+    spots = [board.tile(*rc) for rc in cells]
+    for t in spots:
+        t.set_fill(BOARD_GREEN)
+    for m in board.marks:
+        if any(abs(m.get_x() - t.get_x()) < t.width / 2 and abs(m.get_y() - t.get_y()) < t.height / 2
+               for t in spots):
+            m.set_opacity(0)
+    return word
 
 
 def _board(phrase, scale=1.0, at=ORIGIN):
@@ -206,82 +267,231 @@ def _words(board):
     return out
 
 
-def _dot_home(br, bc, r, c):
-    """A dot's centre in the fitted grid."""
-    w = (BLOCK_COLS * DOT_COLS - 1 + (BLOCK_COLS - 1) * BLOCK_GAP) * DOT_PITCH
-    h = (BLOCK_ROWS * DOT_ROWS - 1 + (BLOCK_ROWS - 1) * BLOCK_GAP) * DOT_PITCH
-    x = -w / 2 + (bc * (DOT_COLS + BLOCK_GAP) + c) * DOT_PITCH
-    y = h / 2 - (br * (DOT_ROWS + BLOCK_GAP) + r) * DOT_PITCH
-    return np.array([x, y, 0.0])
+def _cell(letter, pct, scale, size):
+    """A letter's tile and its %, the % to the tile's right."""
+    tile = _tiles(letter, scale)
+    p = crisp_text(pct, font_size=size, color=WHITE).next_to(tile, RIGHT, buff=PCT_BUFF)
+    g = VGroup(tile, p)
+    g.tile, g.pct = tile, p
+    return g
 
 
-def _grid():
-    """(blocks, first dot, counts text): the puzzles as dots, block by block in reading
-    order, the first dot on its own so the board can become it."""
-    circle = Circle(radius=DOT_D / 2).points
+class _legend_label:
+    """pie_chart's label_factory: a word as puzzle tiles and its % ("Other" as text)."""
+
+    def __init__(self, scale, size):
+        self.scale, self.size = scale, size
+
+    def __call__(self, name, pct):
+        if name == "Other":
+            word = crisp_text("Other", font_size=self.size, color=WHITE)
+        else:
+            word = _tiles(name, self.scale)
+        return VGroup(word, crisp_text(pct, font_size=self.size, color=WHITE)
+                      .next_to(word, RIGHT, buff=PCT_BUFF))
+
+
+def _pie(names, values, colors, region_x, y, radius, *, side="right", scale=LEGEND_TILE,
+         size=LEGEND_SIZE, gap=LEGEND_GAP, what="pie"):
+    """A pie with its legend on `side`, the two together centred on `region_x`, checked to
+    fit the frame. (A PieChart redraws round its own centre, so it is built where it goes:
+    once to measure, then at the place.)"""
+    kw = dict(colors=colors, labels=names, radius=radius, label_mode="legend",
+              legend_side=side, legend_gap=gap, label_factory=_legend_label(scale, size))
+    probe = get_pie_chart(values, center=[0, y, 0], **kw)
+    dx = region_x - probe.get_center()[0]
+    pie = _fits(get_pie_chart(values, center=[dx, y, 0], **kw), what)
+    # the pie keeps its label maker only for resize_sectors, which no pie here uses; a
+    # class from a scene file cannot be pickled, so it would stop every snapshot
+    pie._label_args.pop("label_factory")
+    return pie
+
+
+def _shape_pie(shape, region_x, y, radius, **kw):
+    s = DATA["shapes"][shape]
+    names = [w for w, _ in s["pie"]]
+    values = [v for _, v in s["pie"]]
+    colors = PIE_COLORS[:len(names)]
+    if s["pie_other"] >= 0.05:
+        names.append("Other")
+        values.append(s["pie_other"])
+        colors.append(OTHER_COLOR)
+    return _pie(names, values, colors, region_x, y, radius, what=f"{shape}'s pie", **kw)
+
+
+# ── the grid of boards ────────────────────────────────────────────────────────
+def _board_w():
+    """A board's width in the fitted grid."""
+    bh = FRAME_HEIGHT / FRAME_WIDTH
+    cols = BLOCK_COLS * BOARD_COLS + (BLOCK_COLS - 1) * BLOCK_GAP
+    rows = BLOCK_ROWS * BOARD_ROWS + (BLOCK_ROWS - 1) * BLOCK_GAP
+    w = (cols - 1) * PITCH_X + 1
+    h = ((rows - 1) * PITCH_Y + 1) * bh
+    return min(GRID_W / w, GRID_H / h)
+
+
+BW = _board_w()
+BH = BW * FRAME_HEIGHT / FRAME_WIDTH
+
+
+def _slot(br, bc, r, c):
+    """A board's centre in the fitted grid."""
+    cols = BLOCK_COLS * BOARD_COLS + (BLOCK_COLS - 1) * BLOCK_GAP
+    rows = BLOCK_ROWS * BOARD_ROWS + (BLOCK_ROWS - 1) * BLOCK_GAP
+    gx = bc * (BOARD_COLS + BLOCK_GAP) + c
+    gy = br * (BOARD_ROWS + BLOCK_GAP) + r
+    return np.array([(gx - (cols - 1) / 2) * PITCH_X * BW,
+                     ((rows - 1) / 2 - gy) * PITCH_Y * BH, 0.0])
+
+
+def _slots():
+    """Every board's (block row, block col, row, col), in air-date order: block by block
+    in reading order, skipping the counts' block, row by row inside a block."""
     blocks = [(br, bc) for br in range(BLOCK_ROWS) for bc in range(BLOCK_COLS)
               if (br, bc) != TEXT_BLOCK]
-    left = DATA["n_puzzles"]
-    group, first = VGroup(), None
-    for br, bc in blocks:
-        n = min(left, DOT_ROWS * DOT_COLS)
-        left -= n
-        centres = [_dot_home(br, bc, k // DOT_COLS, k % DOT_COLS) for k in range(n)]
-        if first is None:
-            first = Circle(radius=DOT_D / 2, fill_color=DOT_COLOR, fill_opacity=1,
-                           stroke_width=0).move_to(centres[0])
-            centres = centres[1:]
-        if centres:
-            block = VMobject(fill_color=DOT_COLOR, fill_opacity=1, stroke_width=0)
-            block.set_points(np.concatenate([circle + p for p in centres]))
-            group.add(block)
-    assert left == 0, left
-    tl, br_ = _dot_home(*TEXT_BLOCK, 0, 0), _dot_home(*TEXT_BLOCK, DOT_ROWS - 1, DOT_COLS - 1)
-    text = VGroup(crisp_text(f"{DATA['n_puzzles']:,} Puzzles", font_size=COUNT_SIZE,
+    out = [(br, bc, k // BOARD_COLS, k % BOARD_COLS)
+           for br, bc in blocks for k in range(BOARD_ROWS * BOARD_COLS)]
+    return out[:DATA["n_puzzles"]]
+
+
+def _near(a, b):
+    ga = (a[0] * (BOARD_ROWS + BLOCK_GAP) + a[2], a[1] * (BOARD_COLS + BLOCK_GAP) + a[3])
+    gb = (b[0] * (BOARD_ROWS + BLOCK_GAP) + b[2], b[1] * (BOARD_COLS + BLOCK_GAP) + b[3])
+    return abs(ga[0] - gb[0]) <= DETAIL[0] and abs(ga[1] - gb[1]) <= DETAIL[1]
+
+
+def _layer(points, fill, stroke=None, width=0.0):
+    m = VMobject(fill_color=fill, fill_opacity=1 if fill is not None else 0,
+                 stroke_color=stroke or BLACK, stroke_width=width * BW / FRAME_WIDTH)
+    if points:
+        m.set_points(np.concatenate(points))
+    return m
+
+
+def _sheet(skip):
+    """(plain, detail): every board but those at the indices in `skip`, as a few big
+    VMobjects. `plain`, every board: its frame, a green field and a white bar per word.
+    `detail`, drawn over the boards near a zoom point only: a light green field and
+    every tile, black-bordered. The zoom fades `detail` out as the boards shrink, so
+    near and far boards look the same once small."""
+    t = Board()
+    k = BW / FRAME_WIDTH
+    frame, field = t.frame.points * k, t.outline.points * k
+    tile = {}
+    for r, row in enumerate(t.tiles):
+        for j, m in enumerate(row):
+            tile[r, j + t._cols[r]] = m.points * k
+    zoom_points = [_slots()[0], TARGET]
+    frames, fields, bars, fields_d, greens, whites = [], [], [], [], [], []
+    for i, (slot, answer) in enumerate(zip(_slots(), DATA["answers"])):
+        if i in skip:
+            continue
+        p = _slot(*slot)
+        try:
+            spots = layout(answer)
+        except ValueError:
+            spots = []
+        frames.append(frame + p)
+        fields.append(field + p)
+        runs = []
+        for r, c, _ in spots:
+            if runs and runs[-1][0] == r and runs[-1][2] == c - 1:
+                runs[-1][2] = c
+            else:
+                runs.append([r, c, c])
+        for r, c0, c1 in runs:
+            a, b = tile[r, c0], tile[r, c1]
+            left, right = a[:, 0].min(), b[:, 0].max()
+            bar = Rectangle(width=right - left, height=TILE_H * k).points
+            bars.append(bar + [(left + right) / 2, a[:, 1].mean(), 0] + p)
+        if any(_near(slot, z) for z in zoom_points):
+            fields_d.append(field + p)
+            white = {(r, c) for r, c, _ in spots}
+            for rc, pts in tile.items():
+                (whites if rc in white else greens).append(pts + p)
+    plain = VGroup(_layer(frames, FRAME_FILL, BOARD_GOLD, FRAME_STROKE),
+                   _layer(fields, BOARD_GREEN, BLACK, OUTLINE_STROKE),
+                   _layer(bars, WHITE))
+    detail = VGroup(_layer(fields_d, BOARD_SLIVER, BLACK, OUTLINE_STROKE),
+                    _layer(greens, BOARD_GREEN, BLACK, TILE_STROKE),
+                    _layer(whites, WHITE, BLACK, TILE_STROKE))
+    return plain, detail
+
+
+def _counts():
+    a, b = _slot(*TEXT_BLOCK, 0, 0), _slot(*TEXT_BLOCK, BOARD_ROWS - 1, BOARD_COLS - 1)
+    w, h = abs(b[0] - a[0]) + BW, abs(a[1] - b[1]) + BH
+    text = VGroup(crisp_text(f"{DATA['n_puzzles']:,} Puzzles", font_size=40,
                              color=WHITE, weight=BOLD),
-                  crisp_text(f"{DATA['n_episodes']:,} Episodes", font_size=COUNT_SIZE,
+                  crisp_text(f"{DATA['n_episodes']:,} Episodes", font_size=40,
                              color=WHITE, weight=BOLD))
-    text.arrange(DOWN, aligned_edge=LEFT, buff=0.2).move_to((tl + br_) / 2)
-    return group, first, text
+    text.arrange(DOWN, buff=0.25)
+    text.scale(min(TEXT_FILL * w / text.width, TEXT_FILL * h / text.height))
+    return text.move_to((a + b) / 2)
 
 
-def _zoom(board, grid, first, s0, s1):
-    """The board as the first dot of the grid, zoomed from s0 to s1 (0: the board fills
-    the frame; 1: the grid fits). A pure zoom about the one point that takes the first
-    dot from the centre of the frame to its place; the board's strokes scale with it,
-    and it fades into the dot as it shrinks. The board comes in full size at the
-    origin; the grid and dot at their fitted places."""
-    p = first.get_center()
-    k = DOT_D / FRAME_WIDTH            # the board, fitted, is a dot across
+def _full_opacity(m):
+    """(fill, stroke) opacity of `m` as built, remembered the first time it is asked, so a
+    zoom that starts with it faded out (b, after a) still fades it back to full."""
+    if not hasattr(m, "full_opacity"):
+        m.full_opacity = (m.get_fill_opacity(), m.get_stroke_opacity())
+    return m.full_opacity
+
+
+def _zoom(fixed, boards, p, s0, s1):
+    """A zoom from s0 to s1 (0: a board at p fills the frame; 1: the grid fits), about
+    the one point that takes p from the frame's centre to its place. `fixed`: mobjects,
+    or (mobject, alpha), at their fitted places (their strokes, as they are now, scale
+    with the zoom); `boards`: (Board, alpha) at full size at the origin, put at p.
+    Anything with an alpha is faded by alpha(the on-screen board width)."""
+    k = BW / FRAME_WIDTH
     z0 = 1 / k
-    q = p * z0 / (z0 - 1)              # the fixed point: the dot is at the origin at z0
-    homes = [(m, p + m.points * k, True, m.get_stroke_width() * k,
-              m.get_fill_opacity(), m.get_stroke_opacity())
-             for m in board.get_family() if len(m.points)]
-    homes += [(m, m.points.copy(), False, 0, None, None) for m in [*grid, first]]
+    q = p * z0 / (z0 - 1)
+    fixed = [f if isinstance(f, tuple) else (f, None) for f in fixed]
+    homes = []
+    for mob, alpha in fixed:
+        for m in mob.get_family():
+            if len(m.points):
+                homes.append((m, m.points.copy(), m.get_stroke_width(), alpha,
+                              *_full_opacity(m)))
+    for b, alpha in boards:
+        for m in b.get_family():
+            if len(m.points):
+                homes.append((m, p + m.points * k, m.get_stroke_width() * k, alpha,
+                              *_full_opacity(m)))
 
     def step(_, a):
-        s = s0 + (s1 - s0) * a
-        z = z0 ** (1 - s)
-        fade = float(np.clip((z - FADE_TO) / (FADE_FROM - FADE_TO), 0, 1))
-        for m, home, is_board, w, fo, so in homes:
+        z = z0 ** (1 - (s0 + (s1 - s0) * a))
+        for m, home, w, alpha, fo, so in homes:
             m.points = q + (home - q) * z
-            if is_board:
-                m.set_stroke(width=w * z, opacity=so * fade, family=False)
-                m.set_fill(opacity=fo * fade, family=False)
-        first.set_fill(opacity=1 - fade)
+            m.set_stroke(width=w * z, family=False)
+            if alpha is not None:
+                f = alpha(BW * z)
+                m.set_fill(opacity=fo * f, family=False)
+                m.set_stroke(opacity=so * f, family=False)
 
-    return UpdateFromAlphaFunc(VGroup(board, *grid, first), step)
+    return UpdateFromAlphaFunc(VGroup(*[f for f, _ in fixed], *[b for b, _ in boards]),
+                               step)
+
+
+def _detail(w):
+    """How much of the near boards' tiles show, by the on-screen board width."""
+    return float(np.clip((w - DETAIL_FROM) / (DETAIL_TO - DETAIL_FROM), 0, 1))
+
+
+def _swap(w):
+    """b: how much of the one-word board shows, by the on-screen board width."""
+    return float(np.clip((w - SWAP_FROM) / (SWAP_TO - SWAP_FROM), 0, 1))
 
 
 class FirstGuess(WheelOfFortuneScene):
     """BEAT MAP
-    dots        — the board is a dot; the grid shrinks to fit; the counts fade in
-    zoom_in     — the counts go; back in on the first dot: a board with one 6-letter word
-    to_left     — the board fades as the 6 tiles move to the middle left
-    bars        — the top 5 letters for 6-letter words, bars up, on the right
-    table       — the bars go; the table of lengths 1-10 rises in
-    given       — all off the top; A GIVEN PUZZLE up from the bottom on the left
+    boards      — the board is one of a grid of boards; the grid shrinks to fit; counts
+    zoom_in     — the counts go; in on a middle board, which becomes a one-word board
+    to_left     — the 6 tiles lift off to the middle left as the board fades
+    bars        — the top 5 letters for 6-letter words, bars up, letters on tiles
+    table       — the bars down; the lengths 1-10 rise in, d's letters into row 6
+    given       — all off the top; A GIVEN / PUZZLE up from the bottom on the left
     bars_words  — the top 10 letters; word by word, its colour and its part of each bar
     consonants  — the vowels go; the consonants up, four more up from the bottom
     title       — all off the top; Top Starting Letters up on the left
@@ -290,8 +500,8 @@ class FirstGuess(WheelOfFortuneScene):
     r_slice     — the R slice; N puzzle off, R puzzle up
     rest        — the S and Other slices; the R puzzle off the top
     its         — the IT'S puzzle up on the right
-    zoom_its    — all else fades; IT'S's tiles grow to the centre
-    its_pie     — the tiles left; the __'_ words' pie on the right
+    zoom_its    — all else fades; IT'S's tiles lift off and grow to the left
+    its_pie     — the __'_ words' pie on the right
     table_s     — the pie off; the table of shapes ending in '_
     pie_31      — all but 3-1 and 1-1 go; they move to the tops; the 3-1 pie
     pie_11      — the 1-1 pie
@@ -307,61 +517,68 @@ class FirstGuess(WheelOfFortuneScene):
         self.board = _board(DATA["first_puzzle"]["answer"])
         self.add(self.board)
 
-    # a : the grid shrinks to fit, the board becoming its first dot; the counts
-    def _setup_dots(self):
-        self.grid, self.first_dot, self.counts = _grid()
-        self.zoom = _zoom(self.board, self.grid, self.first_dot, 0, 1)
+    # a : the grid shrinks to fit, the board one of its boards; the counts
+    def _setup_boards(self):
+        target = _slots().index(TARGET)
+        self.sheet, self.detail = _sheet(skip={0, target})
+        self.counts = _counts()
+        self.middle = _board(DATA["answers"][target])   # b's board, its own puzzle
+        self.zoom = _zoom([self.sheet, (self.detail, _detail)], [(self.board, None)],
+                          _slot(*_slots()[0]), 0, 1)
         self.zoom.interpolate(0)
 
     @subscene
-    def dots(self):
-        self._setup_dots()
-        self.add(*self.grid, self.first_dot)
+    def boards(self):
+        self._setup_boards()
+        self.add(self.sheet, self.detail)
         self.bring_to_front(self.board)
         self.play(self.zoom, run_time=5.0)
-        self.remove(self.board)
-        self.board = self.zoom = None
+        self.zoom = None
         self.play(FadeIn(self.counts), run_time=0.8)
 
-    # b : back in on the first dot, which becomes a board with one 6-letter word
+    # b : the zoom in on a middle board, which becomes a board with one 6-letter word
     def _setup_zoom_in(self):
         self.word_board = _board(SINGLE_WORD)
-        self.zoom = _zoom(self.word_board, self.grid, self.first_dot, 1, 0)
+        p = _slot(*TARGET)
+        self.zoom = _zoom([self.sheet, (self.detail, _detail), self.board],
+                          [(self.middle, lambda w: 1 - _swap(w)), (self.word_board, _swap)],
+                          p, 1, 0)
         self.zoom.interpolate(0)
 
     @subscene
     def zoom_in(self):
         self._setup_zoom_in()
         self.play(FadeOut(self.counts), run_time=0.6)
-        self.add(self.word_board)
+        self.add(self.middle, self.word_board)
+        self.sfx(WHOOSH_SFX, at=max(0, 4.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(self.zoom, run_time=4.0)
-        self.remove(*self.grid, self.first_dot)
-        self.grid = self.first_dot = self.counts = self.zoom = None
+        self.remove(self.sheet, self.detail, self.board, self.middle)
+        self.sheet = self.detail = self.board = self.middle = self.counts = self.zoom = None
 
-    # c : the rest of the board fades as the 6 tiles move to the middle left
+    # c : the 6 tiles lift off to the middle left as the rest of the board fades
     def _setup_to_left(self):
-        b = self.word_board
-        cells = _words(b)[0]
-        self.word6 = _tiles("_" * 6, 1.0)
-        for tile, (r, c) in zip(self.word6, cells):
-            tile.move_to(b.tile(r, c))
+        self.word6 = _lift(self.word_board, _words(self.word_board)[0], 1.0)
 
     @subscene
     def to_left(self):
         self._setup_to_left()
         self.add(self.word6)
-        self.play(FadeOut(self.word_board), self.word6.animate.move_to(WORD_LEFT),
+        self.play(FadeOut(self.word_board), self.word6.animate.move_to(WORD_AT),
                   run_time=1.2)
         self.word_board = None
 
-    # d : the top 5 letters for 6-letter words, bars going up
+    # d : the top 5 letters for 6-letter words, bars going up, letters on tiles
     def _setup_bars(self):
         items = [(l, v) for l, v in DATA["by_length"]["6"]]
-        self.chart = get_bar_chart(items, center=BARS_CENTER, width=BARS_W, height=BARS_H,
-                                   y_max=100, bar_color=LIGHT_BLUE, ink_color=WHITE,
+        self.chart = get_bar_chart(items, center=[BARS_X, 0, 0], width=BARS_W,
+                                   height=BARS_H, bar_color=LIGHT_BLUE, ink_color=WHITE,
                                    value_labels=True, value_fmt=_pct,
-                                   label_factory=lambda s: crisp_text(
-                                       s, font_size=LETTER_SIZE, color=WHITE, weight=BOLD))
+                                   label_factory=lambda s: _tiles(s, 1.0),
+                                   value_factory=lambda v: crisp_text(
+                                       _pct(v), font_size=CELL_SIZE, color=WHITE))
+        # the letters level with the word's tiles
+        self.chart.shift(UP * (WORD_AT[1] - self.chart.labels[0].get_y()))
+        _fits(self.chart, "d's chart")
 
     @subscene
     def bars(self):
@@ -369,7 +586,7 @@ class FirstGuess(WheelOfFortuneScene):
         grow_bars(self, self.chart.bars, 1.2, lag=0.08,
                   extra=[FadeIn(self.chart.labels), FadeIn(self.chart.values)])
 
-    # e : the bars go; the table of word lengths rises in, the 6 tiles into their row
+    # e : the bars down; the table rises in, d's letters and %s into row 6
     def _row_y(self, n):
         return TABLE_TOP - (n - 1) * TABLE_PITCH
 
@@ -379,44 +596,51 @@ class FirstGuess(WheelOfFortuneScene):
             y = self._row_y(n)
             blanks = _tiles("_" * n, TABLE_TILE)
             blanks.move_to([0, y, 0]).align_to(np.array([BLANKS_RIGHT, 0, 0]), RIGHT)
-            cells = VGroup(*[
-                crisp_text(f"{l} {_pct(v)}", font_size=CELL_SIZE, color=WHITE)
-                .move_to([CELL_X0 + i * CELL_DX, y, 0])
-                for i, (l, v) in enumerate(DATA["by_length"][str(n)])])
+            cells = VGroup()
+            for l, v in DATA["by_length"][str(n)]:
+                if v < MIN_PCT:
+                    continue
+                c = _cell(l, _pct(v), TABLE_TILE, CELL_SIZE)
+                c.shift([CELL_X0 + len(cells) * CELL_DX - c.tile.get_x(),
+                         y - c.tile.get_y(), 0])
+                cells.add(c)
             self.table_rows[n], self.table_cells[n] = blanks, cells
-        longest = self.table_rows[10]
-        right = CELL_X0 + 4 * CELL_DX + 0.9
+        right = max(c.get_right()[0] for cs in self.table_cells.values() for c in cs)
         stripes = row_stripes([self._row_y(n) for n in range(1, 11)],
-                              longest.get_left()[0] - STRIPE_PAD, right, TABLE_PITCH)
+                              self.table_rows[10].get_left()[0] - STRIPE_PAD,
+                              right + STRIPE_PAD, TABLE_PITCH)
         stripes.set_z_index(-1)
         stripe_of = dict(zip(range(2, 11, 2), stripes))
-        self.table_parts = [VGroup(*([self.table_rows[n]] if n != 6 else []),
-                                   self.table_cells[n],
+        self.table_parts = [VGroup(*([self.table_rows[n], self.table_cells[n]] if n != 6 else []),
                                    *([stripe_of[n]] if n in stripe_of else []))
                             for n in range(1, 11)]
+        _fits(VGroup(*self.table_rows.values(), *self.table_cells.values(), stripes), "e's table")
 
     @subscene
     def table(self):
         self._setup_table()
-        shrink_bars(self, self.chart.bars, 0.6,
-                    extra=[FadeOut(self.chart.labels), FadeOut(self.chart.values)])
-        self.remove(self.chart)
-        self.chart = None
-        target = self.table_rows[6]
-        self.play(self.word6.animate.scale(TABLE_TILE, scale_stroke=True).move_to(target),
+        shrink_bars(self, self.chart.bars, 0.6)
+        self.remove(*self.chart.bars)
+        row6 = self.table_cells[6]
+        movers = [self.word6.animate.scale(TABLE_TILE, scale_stroke=True)
+                  .move_to(self.table_rows[6])]
+        for lab, val, cell in zip(self.chart.labels, self.chart.values, row6):
+            movers.append(lab.animate.scale(TABLE_TILE, scale_stroke=True).move_to(cell.tile))
+            movers.append(val.animate.move_to(cell.pct))
+        self.play(*movers,
                   LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in self.table_parts],
                               lag_ratio=0.12),
                   run_time=1.6)
-        self.remove(self.word6)
-        self.add(target)
-        self.word6 = None
-        self.table_all = VGroup(*self.table_parts, target)
+        # the movers were played as parts, so the scene holds them on their own too
+        self.remove(self.word6, self.chart, *self.chart.labels, *self.chart.values)
+        self.add(self.table_rows[6], row6)
+        self.word6 = self.chart = None
+        self.table_all = VGroup(*self.table_parts, self.table_rows[6], row6)
         self.table_parts = self.table_rows = self.table_cells = None
 
-    # f : everything off the top; A GIVEN PUZZLE up from the bottom on the left
+    # f : everything off the top; A GIVEN / PUZZLE up from the bottom on the left
     def _setup_given(self):
-        ex = DATA["example"]
-        self.given = _board(ex["phrase"], HALF, LEFT_BOARD).shift(DOWN * OFF)
+        self.given = _board(GIVEN_PHRASE, HALF, LEFT_BOARD).shift(DOWN * OFF)
 
     @subscene
     def given(self):
@@ -500,8 +724,17 @@ class FirstGuess(WheelOfFortuneScene):
 
     # i : everything off the top; Top Starting Letters up on the left
     def _setup_title(self):
+        names = [l for l, _ in DATA["top_consonant"]]
+        values = [v for _, v in DATA["top_consonant"]]
+        colors = PIE_COLORS[:len(names) - 1] + [OTHER_COLOR]
+        labels = [n if n != "other" else "Other" for n in names]
+        self.pie = _pie(labels, values, colors, PIE_REGION_X, PIE_Y, PIE_R, side="left",
+                        what="the top-consonant pie")
+        self.pie.hide_all()
         self.title = crisp_text("Top Starting Letters", font_size=TITLE_SIZE, color=WHITE,
-                                weight=BOLD).move_to(TITLE_AT).shift(DOWN * OFF)
+                                weight=BOLD).move_to([PIE_REGION_X, TITLE_Y, 0])
+        _fits(self.title, "the title")
+        self.title.shift(DOWN * OFF)
 
     @subscene
     def title(self):
@@ -514,19 +747,10 @@ class FirstGuess(WheelOfFortuneScene):
         self.given = self.letter_rows = None
 
     # j-m : the top-consonant pie, slice by slice, an example puzzle for each
-    def _setup_t_slice(self):
-        names = [l for l, _ in DATA["top_consonant"]]
-        values = [v for _, v in DATA["top_consonant"]]
-        colors = CATEGORICAL_PALETTE[:len(names) - 1] + [OTHER_COLOR]
-        labels = [n if n != "other" else "Other" for n in names]
-        self.pie = get_pie_chart(values, colors=colors, labels=labels, radius=PIE_R,
-                                 center=PIE_AT, label_font_size=PIE_LABEL,
-                                 label_mode=PIE_LABELS)
-        self.pie.hide_all()
-        self.puzzle = self._example("T")
-
     def _example(self, letter):
-        return _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD).shift(DOWN * OFF)
+        b = _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD)
+        _fits(b, f"the {letter} puzzle")
+        return b.shift(DOWN * OFF)
 
     def _rise_sfx(self, run_time):
         self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
@@ -534,7 +758,7 @@ class FirstGuess(WheelOfFortuneScene):
 
     @subscene
     def t_slice(self):
-        self._setup_t_slice()
+        self.puzzle = self._example("T")
         self._rise_sfx(1.2)
         self.pie.fan_sectors(self, [0], 1.2, extra=[self.puzzle.animate.shift(UP * OFF)])
 
@@ -558,7 +782,7 @@ class FirstGuess(WheelOfFortuneScene):
 
     @subscene
     def rest(self):
-        self.pie.fan_sectors(self, [3, 4], 1.0, extra=[self.puzzle.animate.shift(UP * OFF)])
+        self.pie.fan_group(self, [3, 4], 1.0, extra=[self.puzzle.animate.shift(UP * OFF)])
         self.remove(self.puzzle)
         self.puzzle = None
 
@@ -569,48 +793,26 @@ class FirstGuess(WheelOfFortuneScene):
         self._rise_sfx(1.2)
         self.play(self.puzzle.animate.shift(UP * OFF), run_time=1.2)
 
-    # o : everything else fades as the IT'S tiles grow to the centre
+    # o : IT'S's tiles lift off and grow to the left as everything else fades
     def _setup_zoom_its(self):
         chars = {(r, c): ch for r, c, ch in self.puzzle.puzzle}
         cells = next(w for w in _words(self.puzzle)
                      if "".join(chars[rc] for rc in w) == "IT'S")
-        self.shape = _tiles("__'_", HALF)
-        for tile, (r, c) in zip(self.shape, cells):
-            tile.move_to(self.puzzle.tile(r, c))
+        self.shape = _lift(self.puzzle, cells, HALF)
 
     @subscene
     def zoom_its(self):
         self._setup_zoom_its()
         self.add(self.shape)
         self.play(FadeOut(self.puzzle), FadeOut(self.pie), FadeOut(self.title),
-                  self.shape.animate.scale(ZOOM_TILE / HALF, scale_stroke=True)
-                  .move_to(ORIGIN), run_time=1.6)
+                  self.shape.animate.scale(SIDE_TILE / HALF, scale_stroke=True)
+                  .move_to(SHAPE_LEFT), run_time=1.6)
         self.puzzle = self.pie = self.title = None
 
-    # p : the tiles left; the __'_ words' pie on the right
-    def _shape_pie(self, shape, center, radius, font_size):
-        s = DATA["shapes"][shape]
-        names = [w for w, _ in s["pie"]]
-        values = [v for _, v in s["pie"]]
-        if s["pie_other"] >= 0.05:
-            names.append("Other")
-            values.append(s["pie_other"])
-        colors = [CATEGORICAL_PALETTE[i % len(CATEGORICAL_PALETTE)]
-                  for i in range(len(s["pie"]))]
-        if len(names) > len(s["pie"]):
-            colors.append(OTHER_COLOR)
-        return get_pie_chart(values, colors=colors, labels=names, radius=radius,
-                             center=center, label_font_size=font_size,
-                             label_mode=PIE_LABELS)
-
-    def _setup_its_pie(self):
-        self.pie = self._shape_pie("__'_", SHAPE_PIE_AT, SHAPE_PIE_R, PIE_LABEL)
-
+    # p : the __'_ words' pie on the right
     @subscene
     def its_pie(self):
-        self._setup_its_pie()
-        self.play(self.shape.animate.scale(SIDE_TILE / ZOOM_TILE, scale_stroke=True)
-                  .move_to(SHAPE_LEFT), run_time=1.0)
+        self.pie = _shape_pie("__'_", SHAPE_PIE_X, 0, SHAPE_PIE_R)
         self.pie.fan_all(self, 1.2)
 
     # q : the pie off the right; the table of shapes ending in '_
@@ -624,16 +826,20 @@ class FirstGuess(WheelOfFortuneScene):
             tiles = _tiles(shape, Q_TILE)
             tiles.move_to([0, y, 0]).align_to(np.array([Q_RIGHT, 0, 0]), RIGHT)
             s = DATA["shapes"][shape]
-            cell = crisp_text(f"{s['top_letter']} {_pct(s['top_pct'])}",
-                              font_size=CELL_SIZE, color=WHITE).move_to([Q_CELL_X, y, 0])
+            cell = _cell(s["top_letter"], _pct(s["top_pct"]), Q_TILE, CELL_SIZE)
+            cell.shift([Q_CELL_X - cell.tile.get_x(), y - cell.tile.get_y(), 0])
             self.q_rows.append(tiles)
             self.q_cells.append(cell)
         self.q_header = crisp_text("Most Common Letter", font_size=CELL_SIZE, color=WHITE,
-                                   weight=BOLD).move_to([Q_CELL_X, Q_HEADER_Y, 0])
+                                   weight=BOLD)
+        self.q_header.move_to([VGroup(*self.q_cells).get_x(), Q_HEADER_Y, 0])
         left = self.q_rows[-1].get_left()[0] - STRIPE_PAD
-        right = self.q_header.get_right()[0] + STRIPE_PAD
+        right = max(self.q_header.get_right()[0],
+                    max(c.get_right()[0] for c in self.q_cells)) + STRIPE_PAD
         self.q_stripes = row_stripes([self._q_y(i) for i in range(len(SHAPE_ROWS))],
                                      left, right, Q_PITCH).set_z_index(-1)
+        _fits(VGroup(*self.q_rows, *self.q_cells, self.q_header, self.q_stripes),
+              "q's table")
 
     @subscene
     def table_s(self):
@@ -649,8 +855,7 @@ class FirstGuess(WheelOfFortuneScene):
         self.pie = self.shape = None
         self.play(FadeIn(self.q_header), FadeIn(self.q_cells[mine]), run_time=0.8)
         stripe_of = dict(zip(range(1, len(SHAPE_ROWS), 2), self.q_stripes))
-        parts = [VGroup(*([self.q_rows[i]] if i != mine else []),
-                        *([self.q_cells[i]] if i != mine else []),
+        parts = [VGroup(*([self.q_rows[i], self.q_cells[i]] if i != mine else []),
                         *([stripe_of[i]] if i in stripe_of else []))
                  for i in range(len(SHAPE_ROWS))]
         self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in parts], lag_ratio=0.12),
@@ -658,10 +863,8 @@ class FirstGuess(WheelOfFortuneScene):
 
     # r : all but 3-1 and 1-1 go; they move to the tops of their halves; the 3-1 pie
     def _setup_pie_31(self):
-        self.pie31 = self._shape_pie("___'_", np.array([-R_PIE_X, R_PIE_Y, 0]), R_PIE_R,
-                                     R_LABEL)
-        self.pie11 = self._shape_pie("_'_", np.array([R_PIE_X, R_PIE_Y, 0]), R_PIE_R,
-                                     R_LABEL)
+        self.pie31 = _shape_pie("___'_", -4.0, R_PIE_Y, R_PIE_R)
+        self.pie11 = _shape_pie("_'_", 4.0, R_PIE_Y, R_PIE_R)
 
     @subscene
     def pie_31(self):
@@ -685,7 +888,8 @@ class FirstGuess(WheelOfFortuneScene):
     def _setup_grid_2(self):
         self.grid_shapes = [_tiles(s, Q_TILE).move_to(at).shift(DOWN * OFF)
                             for s, at in zip(GRID_SHAPES, GRID_AT)]
-        self.grid_pies = [self._shape_pie(s, at + UP * GRID_PIE_DY, GRID_PIE_R, GRID_LABEL)
+        self.grid_pies = [_shape_pie(s, at[0], at[1] + GRID_PIE_DY, GRID_PIE_R,
+                                     scale=GRID_TILE, size=GRID_LABEL, gap=GRID_GAP)
                           for s, at in zip(GRID_SHAPES, GRID_AT)]
 
     @subscene
