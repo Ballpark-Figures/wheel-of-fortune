@@ -328,7 +328,7 @@ class Rules(WheelOfFortuneScene):
     # p : blue spins BANKRUPT from the wheel view, with nothing to lose
     @subscene
     def spin_bankrupt(self):
-        self._spin_lose(BANKRUPT_P, "blue", BANKRUPT, spin_time=2.0, settle=0.8,
+        self._spin_lose(BANKRUPT_P, "blue", BANKRUPT, spin_time=2.8, settle=0.8,
                         in_place=True, turns=1)
 
     # q : the turn passes to red; the wheel back to full
@@ -340,8 +340,8 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def spin_bankrupt_red(self):
         self._spin_lose(BANKRUPT_R, SPINNER, BANKRUPT,
-                        self._bankrupt_loss(SPINNER, spin_time=2.0, settle=0.8),
-                        spin_time=2.0, settle=0.8, in_place=True, turns=1)
+                        self._bankrupt_loss(SPINNER, spin_time=2.8, settle=0.8),
+                        spin_time=2.8, settle=0.8, in_place=True, turns=1)
         self.view.boxes.box(SPINNER).end_count()
 
     # s : the turn passes to yellow; the wheel back to full
