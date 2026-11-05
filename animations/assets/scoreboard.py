@@ -352,16 +352,20 @@ def spin_dims(wheel, pointers, landing, seat, spin_time, total, overlap=DIM_OVER
     spin in one play `total` long whose spin takes the first `spin_time`: the other two
     seats' pointers and flappers to POINTER_DIM (and, given `boxes`, their score boxes to
     WHEEL_DIM: it is `seat`'s turn) early in the spin, and every other space, the ring and the pegs
-    to WHEEL_DIM as it lands (landing_rate). List them AFTER any `.animate` of the view
-    in the play (to_wheel_view), which would otherwise put the boxes' opacity back."""
+    to WHEEL_DIM as it lands (landing_rate), as the landed space's black border forms.
+    List them AFTER any `.animate` of the view in the play (to_wheel_view), which would
+    otherwise put the boxes' opacity back."""
     f = spin_time / total
     early = squish_rate_func(smooth, 0.1 * f, 0.35 * f)
+    landed = landing_rate(spin_time, total, overlap)
     rest = VGroup(wheel.other_spaces(landing), wheel.ring, wheel.pegs)
+    border = wheel.border(landing)
     dims = [_fades([(pointers.others(seat), POINTER_DIM), (pointers.of(seat), 1.0)],
                    pointers,
                    rate_func=early),
-            fade_to(rest, WHEEL_DIM, wheel,
-                    rate_func=landing_rate(spin_time, total, overlap))]
+            fade_to(rest, WHEEL_DIM, wheel, rate_func=landed),
+            UpdateFromAlphaFunc(wheel, lambda _, a: border.set_stroke(opacity=a),
+                                rate_func=landed)]
     if boxes is not None:
         dims.append(pass_turn(boxes, seat, rate_func=early))
     return dims

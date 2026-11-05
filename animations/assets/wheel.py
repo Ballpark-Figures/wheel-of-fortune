@@ -51,6 +51,8 @@ TD_OUTLINE = (WHITE, 3)     # Top Dollar's, whatever its value
 WILD_CARD_FILL = ACCENT_PURPLE  # the card itself, on the Wild Card space
 WILD_CARD_TEXT = interpolate_color(LIGHT_GREEN, WHITE, 0.4)  # lightened
 WILD_CARD_BORDER = (WHITE, 1.5)   # the card's edge (colour, width)
+SPACE_BORDER = (BLACK, 8)   # the landed space's outline (colour, width at full size),
+                            # forming as the rest of the wheel dims (the user, 2026-11-05)
 # Spaces that change during a game (Wheel's wild_card / mdw / prize options).
 WILD_POS = LAYOUT.index("WILD CARD")
 UNDER_WILD = "$500"                         # the Wild Card sits on a $500
@@ -569,12 +571,28 @@ class Wheel(VGroup):
                 radius=PEG_RADIUS, color=PEG_GRAY)
             for k in range(PEG_COUNT)
         ])
-        self.add(self.ring, self.pegs, self.fills, self.hub, self.labels)
+        # each space's outline, unseen until it is landed on (border, scoreboard.spin_dims)
+        self.borders = VGroup(*[
+            AnnularSector(inner_radius=self.hub_radius, outer_radius=radius,
+                          start_angle=self._edge_angle(i) - self.step, angle=self.step,
+                          fill_opacity=0, stroke_color=SPACE_BORDER[0],
+                          stroke_width=SPACE_BORDER[1], stroke_opacity=0)
+            for i in range(n)
+        ])
+        for b in self.borders:
+            b.joint_type = LineJointType.MITER
+        self.add(self.ring, self.pegs, self.fills, self.hub, self.labels, self.borders)
 
     def undim(self):
-        """Every piece back to full opacity at once (before another spin, off screen)."""
+        """Every piece back to full opacity at once, and every border back to unseen
+        (before another spin, off screen)."""
         self.set_opacity(1)
+        self.borders.set_fill(opacity=0).set_stroke(opacity=0)
         return self
+
+    def border(self, i):
+        """Space i's outline (unseen until faded in: its stroke opacity is 0)."""
+        return self.borders[i]
 
     def space(self, i):
         """Space i's fill(s) and label, as a VGroup (the pieces stay in the wheel)."""
