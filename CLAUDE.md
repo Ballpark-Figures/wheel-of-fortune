@@ -1116,6 +1116,12 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
   the remaining letters appear left to right with no blue lead-in, each with the letter
   thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve.
+- **A "QUICK FILL" is a letter shown with NONE of a call's apparatus** (the user's
+  definition, 2026-11-05): no spin, no wedge, no speech bubble. The letter's tiles light
+  and show quickly (01b's step == delay timing) while the player's box counts up by the
+  letter's value, which still counts even though no wedge shows it. 01b and scene 02's
+  `_quick` are both quick fills. **Sound is decided per scene** (the user's call): 01b's
+  script asks for a quiet glock and thud; 02's quick fills are silent.
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 
 ## Style

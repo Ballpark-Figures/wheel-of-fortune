@@ -1,7 +1,7 @@
 """Scene 02: the rules, played out on the board for WHEEL OF FORTUNE: the score boxes come
 in; red spins $500 and calls F, spins $700 and calls T, buys E, then spins $600 and calls
 S, which is not in the puzzle, so the turn passes to yellow. Yellow spins LOSE A TURN,
-blue and red BANKRUPT; yellow spins $800, calls H and tries CHEER OF FOOTAGE, which is
+blue and red BANKRUPT; yellow fills an H for $800 and tries CHEER OF FOOTAGE, which is
 wrong; blue fills R, N and L and solves. The totals, then the game's shape: the four
 round wheels, the two speed-round boards, the bonus wheel.
 
@@ -46,33 +46,31 @@ BEAT MAP
                In (r) red's box counts down to $0 as the wheel lands (the user's call).
                WHO spins in p and r is the agent's reading of the script's two "Spin
                Bankrupt" beats, flagged for the user
-  t spin_800 — yellow spins from the wheel view, landing on the red $800 (the user: a
-               spin before H; which $800 is the agent's pick), and it takes the corner
-  u quick_h  — yellow's H, a quick fill as (x) (the user's call): no bubble, no sound,
-               yellow's box counting up by the $800
-  v guess_solve — yellow's bubble: CHEER OF FOOTAGE
-  w wrong_solve — the wrong sound; the bubble fades, the $800 leaves off the left and the
-               turn passes to blue, together
-  x quick_fill — R, N and L show as in 01b, back to back, with no sound (the user's
+  t quick_h  — the wheel goes down and the board comes back (play_return, no wedge);
+               then yellow's H, a QUICK FILL as (w): no spin, no wedge, no bubble, no
+               sound, yellow's box counting up by the user's $800
+  u guess_solve — yellow's bubble: CHEER OF FOOTAGE
+  v wrong_solve — the wrong sound; the bubble fades and the turn passes to blue, together
+  w quick_fill — R, N and L show as in 01b, back to back, with no sound (the user's
                call), blue's box counting by the script's $600, $950 and $500 for each
-  y guess_wheel — blue's bubble: WHEEL OF FORTUNE
-  z solve   — the rest of the letters show (play_solve); the bubble fades; the others'
+  x guess_wheel — blue's bubble: WHEEL OF FORTUNE
+  y solve   — the rest of the letters show (play_solve); the bubble fades; the others'
                boxes back to full
-  za totals  — 01g then 01h: all but the boxes off the left as the TOTAL boxes, all $0,
+  z totals  — 01g then 01h: all but the boxes off the left as the TOTAL boxes, all $0,
                come in from the right; the boxes bump into them, and blue's total counts
                to blue's round money
-  zb totals_off — the TOTAL boxes off the top
-  zc round_wheels — the four round wheels, stacked, spin in from the left in one fluid
+  za totals_off — the TOTAL boxes off the top
+  zb round_wheels — the four round wheels, stacked, spin in from the left in one fluid
                motion (the user's call): R1 stops at its place, and R2, R3 and R4 carry
                on out from under the one before, each to its place in the row
-  zd speed_boards — solved boards spelling FORTUNE FRENZY (over R1) and TRIPLE TOSS-UP
+  zc speed_boards — solved boards spelling FORTUNE FRENZY (over R1) and TRIPLE TOSS-UP
                (over the R3-R4 gap) come down from the top, one at a time
-  ze bonus_wheel — the bonus wheel spins up from the bottom to sit under the row (the
+  zd bonus_wheel — the bonus wheel spins up from the bottom to sit under the row (the
                user's layout, 2026-11-05). Everything comes in straight to its final
                place: nothing on screen moves to make room (the user's call)
 
 NUMBERS: none from the pipeline. The phrase, category, calls and the quick fills'
-$600, $950 and $500 are the script's; the $500, $700, $600 and $800 are labels of the S44
+$600, $950 and $500 and the H's $800 are the user's; the $500, $700 and $600 are labels of the S44
 Round 1 wheel (wheel.LAYOUT), and WHICH of each (LANDINGS) is the agent's pick, flagged
 for the user. The money is each value per letter on the board; a vowel costs
 VOWEL_COST, the script's $250. Blue's total is blue's round money, read off its box.
@@ -143,8 +141,7 @@ NEXT = "yellow"             # whose turn it is after red's miss
 # the agent's picks of each value's spaces on the wheel
 LANDINGS = {500: 7,         # the purple $500
             700: 17,        # the blue $700
-            600: 10,        # the red $600, on the MDW/BANKRUPT space's right
-            800: 19}        # the red $800, yellow's: 9 spaces on from red's BANKRUPT
+            600: 10}        # the red $600, on the MDW/BANKRUPT space's right
 for _v, _i in LANDINGS.items():
     assert LAYOUT[_i] == f"${_v}"
 LOSE_TURN_SPACE = LAYOUT.index("LOSE A TURN")
@@ -203,8 +200,7 @@ class Rules(WheelOfFortuneScene):
     pass_red          — the turn to red; the wheel back to full
     spin_bankrupt_red — red spins BANKRUPT; red's box counts to $0 as it lands
     pass_yellow       — the turn to yellow; the wheel back to full
-    spin_800          — yellow spins $800 from the wheel view; the wedge to the corner
-    quick_h           — yellow's H, quickly, the box counting up by $800
+    quick_h           — the board back; yellow's H, quickly, the box counting up by $800
     guess_solve       — yellow's CHEER OF FOOTAGE bubble
     wrong_solve       — the wrong sound; the bubble and wedge go; the turn to blue
     quick_fill        — blue's R, N, L, quickly, the box counting
@@ -428,33 +424,28 @@ class Rules(WheelOfFortuneScene):
     def pass_yellow(self):
         self._pass(NEXT, run_time=0.7)
 
-    # t : yellow spins $800 from the wheel view; the $800 wedge takes the corner
-    @subscene
-    def spin_800(self):
-        self._spin(800, seat=NEXT, spin_time=2.8, settle=0.8, in_place=True, turns=1)
-        self._return(800, run_time=1.0)
-
-    # u : yellow's H, a quick fill as in (x): yellow's box counts up by the $800
+    # t : the board back; yellow's H, a quick fill as in (w): the box counts up by $800
     @subscene
     def quick_h(self):
+        self.play_return(self.view, self.wheel, self.pointers, self.rise, run_time=1.0)
         self._quick("H", 800, step=0.35, seat=NEXT)
 
-    # v : yellow tries to solve: CHEER OF FOOTAGE
+    # u : yellow tries to solve: CHEER OF FOOTAGE
     @subscene
     def guess_solve(self):
         self._guess(WRONG_SOLVE, run_time=0.3)
 
-    # w : wrong: the wrong sound; the bubble and the $800 go; the turn passes to blue
+    # v : wrong: the wrong sound; the bubble goes; the turn passes to blue
     @subscene
     def wrong_solve(self):
         self.sfx(WRONG[0], gain=WRONG[1])
-        self.play(bubble_out(self.bubble, 0, 0.5, 0.7), self._wedge_leaving(0.7, 0.7),
-                  pass_turn(self.view.boxes, SOLVER), run_time=0.7)
-        self._wedge_gone()
+        self.play(bubble_out(self.bubble, 0, 0.5, 0.7), pass_turn(self.view.boxes, SOLVER),
+                  run_time=0.7)
         self.bubble = None
 
     def _quick(self, letter, value, step, seat=SOLVER):
-        """`seat`'s `letter` (blue's by default) showing as in 01b (no bubble), lit to
+        """A QUICK FILL: `seat`'s `letter` (blue's by default) showing as in 01b (no spin,
+        no wedge, no bubble, no sound), lit to
         shown `step` seconds, its box counting up by `value` for each tile."""
         reveal = self.view.board.reveal(letter, step=step, delay=step)  # no sound (the user)
         box = self.view.boxes.box(seat)
@@ -462,19 +453,19 @@ class Rules(WheelOfFortuneScene):
         self.play(reveal, box.count_anim(to), run_time=reveal.total)
         box.end_count()
 
-    # x : blue's R, N and L, quickly, at the script's $600, $950 and $500
+    # w : blue's R, N and L, quickly, at the script's $600, $950 and $500
     @subscene
     def quick_fill(self):
         self._quick("R", 600, step=0.35)       # 01b's step
         self._quick("N", 950, step=0.35)
         self._quick("L", 500, step=0.35)
 
-    # y : blue solves: WHEEL OF FORTUNE
+    # x : blue solves: WHEEL OF FORTUNE
     @subscene
     def guess_wheel(self):
         self._guess(PHRASE, run_time=0.3)
 
-    # z : the rest of the letters show, with the solve's sound; the bubble goes
+    # y : the rest of the letters show, with the solve's sound; the bubble goes
     @subscene
     def solve(self):
         self.play_solve(self.view.board, step=0.1,
@@ -484,7 +475,7 @@ class Rules(WheelOfFortuneScene):
     def _setup_totals(self):
         self.big = total_boxes({s: 0 for s in SEATS})
 
-    # za : all but the boxes off left, the TOTALs ($0) in; the boxes bump into them
+    # z : all but the boxes off left, the TOTALs ($0) in; the boxes bump into them
     @subscene
     def totals(self):
         self._setup_totals()
@@ -498,7 +489,7 @@ class Rules(WheelOfFortuneScene):
                  for s in SEATS}
         self.play_bump(view, self.big, SOLVER, final, bump_time=0.7, count_time=0.8)
 
-    # zb : the totals off the top
+    # za : the totals off the top
     @subscene
     def totals_off(self):
         rise = config.frame_y_radius - self.big.get_bottom()[1] + 0.1
@@ -520,7 +511,7 @@ class Rules(WheelOfFortuneScene):
             # turning about as far as it would rolling there: whole turns, at least one
             w.turns = max(1, round(np.linalg.norm(w.rise) / (PI * WHEEL_D)))
 
-    # zc : all four in one motion from off the left, stacked: R1 stops first, and each
+    # zb : all four in one motion from off the left, stacked: R1 stops first, and each
     #      later one carries on out from under the one before to its place
     @subscene
     def round_wheels(self):
@@ -550,7 +541,7 @@ class Rules(WheelOfFortuneScene):
                  gain=QUICK_WHOOSH_GAIN)
         self.play(b.animate.shift(DOWN * b.drop), run_time=run_time)
 
-    # zd : FORTUNE FRENZY down from the top, over R1; TRIPLE TOSS-UP over R3 and R4
+    # zc : FORTUNE FRENZY down from the top, over R1; TRIPLE TOSS-UP over R3 and R4
     @subscene
     def speed_boards(self):
         self._setup_speed_boards()
@@ -566,7 +557,7 @@ class Rules(WheelOfFortuneScene):
         w.shift(start - w.ring.get_center())
         w.rise = UP * (y - start[1])
 
-    # ze : the bonus wheel spins up from the bottom to its place under the row
+    # zd : the bonus wheel spins up from the bottom to its place under the row
     @subscene
     def bonus_wheel(self):
         self._setup_bonus()
