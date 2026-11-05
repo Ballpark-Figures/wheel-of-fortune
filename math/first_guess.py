@@ -97,6 +97,23 @@ def misses(words, by_len_r, by_shape_r, letters):
     return miss
 
 
+def stacked_chances(words, by_len_r, by_shape_r, letters):
+    """{letter: [each word's part of the puzzle's chance]}, words in order: the first word's
+    rate, then P(not in any earlier word) * the next word's rate, and so on. The parts sum to
+    1 - misses(...)[letter] (scene 03's bars, added 2026-11-05)."""
+    out = {}
+    for c in letters:
+        parts, none_yet = [], 1.0
+        for w in words:
+            if not letter_set(w):
+                continue
+            r = word_rate(w, by_len_r, by_shape_r)[c]
+            parts.append(none_yet * r)
+            none_yet *= 1 - r
+        out[c] = parts
+    return out
+
+
 def top_letters(answers, by_len, by_shape, letters):
     """Each puzzle's likeliest letter among `letters`, how many puzzles tied, and each
     puzzle's chance of holding that letter (1 - the product of its words' misses)."""
