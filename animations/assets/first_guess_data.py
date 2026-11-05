@@ -15,7 +15,8 @@ render never reads math/.
   top_consonant               -- the model's top consonant over every puzzle, T / N / R / S
                                  and the rest as other (j-m)
   examples                    -- per letter, the most recent puzzle meeting the script's
-                                 criterion whose model top consonant is that letter (j, k, l, n)
+                                 criterion whose model top consonant is that letter, with no
+                                 punctuation but IT'S's apostrophe (j, k, l, n)
   shapes                      -- per apostrophe shape: words, the top letter and %, and the
                                  words above PIE_MIN of the shape (p-x)
 
@@ -50,6 +51,14 @@ def _criteria(fg):
         "R": lambda ws: 5 in lens(ws) and 6 in lens(ws),
         "S": lambda ws: "IT'S" in ws,
     }
+
+
+def _plain(answer, letter):
+    """No punctuation but the one the example is about: letters and spaces only, except
+    the S puzzle's IT'S (the user's call, 2026-11-05)."""
+    if letter == "S":
+        answer = answer.replace("IT'S", "ITS", 1)
+    return all(ch.isalpha() or ch == " " for ch in answer)
 
 
 def build():
@@ -92,7 +101,7 @@ def build():
     for letter, ok in crit.items():
         for _, p in recent.iterrows():
             ws = answer_words(p["answer"].upper()) or []
-            if p["top"] != letter or not ok(ws):
+            if p["top"] != letter or not ok(ws) or not _plain(p["answer"].upper(), letter):
                 continue
             try:
                 layout(p["answer"].upper())
