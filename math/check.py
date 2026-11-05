@@ -120,6 +120,8 @@ REPORTS = {
         "do we have a CATEGORY for every round, and from which source"),
     "money-gaps": ("money_gaps", "coverage", [str(d) for d in RUN_DIRS],
         "is an unpriced round a SOURCE ceiling or OUR backlog"),
+    "wild-card-rounds": ("wild_card_rounds", "rules", [],
+        "which rounds the Wild Card is on the wheel: every landing on it, by money round"),
     "mw-flip": ("mw_flip", "rules", [],
         "what a won Mystery Wedge flip paid -- car, spree or cash -- by air date"),
     "bank-multiplier": ("bank_multiplier", "rules", [],
