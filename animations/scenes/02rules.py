@@ -31,6 +31,14 @@ BEAT MAP
                the column right of the board, its top level with the board's, where it
                stays for the round (later misses go below it), the $600 wedge leaves off the left, and the turn
                passes to yellow (red's box dims, yellow's comes up)
+  n spin_lose_turn — yellow spins, as in (b), landing on LOSE A TURN with its sound
+               (config.py LOSE_A_TURN); the wheel goes down, no wedge taken, as the turn
+               passes to blue
+  o spin_bankrupt — blue spins BANKRUPT (the down whistle, config.py BANKRUPT), with
+               nothing to lose; the turn passes to red
+  p spin_bankrupt_red — red spins BANKRUPT; as the wheel goes down red's box counts down
+               to $0 and the turn passes to yellow. WHO spins in o and p is the agent's
+               reading of the script's two "Spin Bankrupt" beats, flagged for the user
 
 NUMBERS: none from the pipeline. The phrase, category and calls are the script's; the
 $500, $700 and $600 are labels of the S44 Round 1 wheel (wheel.LAYOUT), and WHICH of
@@ -78,7 +86,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from assets.scoreboard import (ScoreboardView, place_wheel, take_wedge, guess_bubble,
-                               bubble_out, money_flights, flight_tail, wedge_out)
+                               bubble_out, money_flights, flight_tail, wedge_out,
+                               pass_turn)
 from assets.wheel import Wheel, Pointers, LAYOUT
 from assets.board import REVEAL_DELAY
 
@@ -92,6 +101,9 @@ LANDINGS = {500: 7,         # the purple $500
             600: 10}        # the red $600, on the MDW/BANKRUPT space's right
 for _v, _i in LANDINGS.items():
     assert LAYOUT[_i] == f"${_v}"
+LOSE_TURN_SPACE = LAYOUT.index("LOSE A TURN")
+BANKRUPT_SPACES = [i for i, s in enumerate(LAYOUT) if s == "BANKRUPT"]   # the two
+                                                    # whole ones: o lands on one, p the other
 VOWEL_COST = 250            # the script: a vowel costs $250
 SPIN_PEAK = 2.0             # as 01intro.py: revs a second at top speed
 RISE_SHARE = 1.0            # as 01intro.py: the wheel stops as the move up ends
@@ -112,6 +124,9 @@ class Rules(WheelOfFortuneScene):
     spin_600 — spin to $600; the $600 wedge in
     guess_s  — red's S bubble
     score_s  — no S: the S box in from the right, the $600 out, the turn to yellow
+    spin_lose_turn    — yellow spins LOSE A TURN (its sound); the turn to blue
+    spin_bankrupt     — blue spins BANKRUPT (the down whistle); the turn to red
+    spin_bankrupt_red — red spins BANKRUPT; red's box counts to $0; the turn to yellow
     """
 
     def setup_scene(self):
@@ -136,6 +151,20 @@ class Rules(WheelOfFortuneScene):
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDINGS[value],
                        SPINNER, *also, spin_time=spin_time, settle=settle, peak=SPIN_PEAK,
                        rise_share=RISE_SHARE)
+
+    def _spin_lose(self, space, seat, sound, *, spin_time, settle):
+        """`seat` spins and lands on `space`, a LOSE A TURN or a BANKRUPT, with `sound`
+        (config.py's (name, gain)) as it stops."""
+        self.sfx(sound[0], at=spin_time, gain=sound[1])
+        self.play_spin(self.view, self.wheel, self.pointers, self.rise, space, seat,
+                       spin_time=spin_time, settle=settle, peak=SPIN_PEAK,
+                       rise_share=RISE_SHARE)
+
+    def _return_lose(self, seat, *also, run_time):
+        """The wheel down and the board back, no wedge taken, as the turn passes to
+        `seat`; `also`: e.g. a bankrupt box counting down."""
+        self.play_return(self.view, self.wheel, self.pointers, self.rise,
+                         pass_turn(self.view.boxes, seat), *also, run_time=run_time)
 
     def _return(self, value, run_time):
         """The wheel down, the board back, and the landed wedge to the corner."""
@@ -264,3 +293,23 @@ class Rules(WheelOfFortuneScene):
                        self._wedge_leaving(0.7, 0.7), run_time=0.7)
         self._wedge_gone()
         self.bubble = None
+
+    # n : yellow spins LOSE A TURN; the turn passes to blue
+    @subscene
+    def spin_lose_turn(self):
+        self._spin_lose(LOSE_TURN_SPACE, NEXT, LOSE_A_TURN, spin_time=2.5, settle=0.3)
+        self._return_lose("blue", run_time=1.0)
+
+    # o : blue spins BANKRUPT, with nothing to lose; the turn passes to red
+    @subscene
+    def spin_bankrupt(self):
+        self._spin_lose(BANKRUPT_SPACES[0], "blue", BANKRUPT, spin_time=2.5, settle=0.3)
+        self._return_lose(SPINNER, run_time=1.0)
+
+    # p : red spins BANKRUPT: red's box counts down to $0; the turn passes to yellow
+    @subscene
+    def spin_bankrupt_red(self):
+        self._spin_lose(BANKRUPT_SPACES[1], SPINNER, BANKRUPT, spin_time=2.5, settle=0.3)
+        box = self.view.boxes.box(SPINNER)
+        self._return_lose(NEXT, box.count_anim(0, follow=True), run_time=1.0)
+        box.end_count()
