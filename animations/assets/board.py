@@ -189,6 +189,17 @@ class Board(VGroup):
         self._shown = set()
         return self.marks
 
+    def show_letters(self, letters):
+        """Show every tile of each of `letters` at once, with no animation: a board that
+        starts partly filled in (06k). They count as shown, so reveal_rest() skips them;
+        reveal()'s left/right alternation is not advanced."""
+        letters = set(letters.upper())
+        for r, c, ch in self.puzzle:
+            if ch in letters:
+                self.letters[r, c].set_opacity(1)
+                self._shown.add((r, c))
+        return self
+
     def words(self):
         """The puzzle's words, each a list of (row, col): runs of tiles in a row.
         Promoted from scene 03's `_words` when scene 05 needed it (03 keeps its copy)."""

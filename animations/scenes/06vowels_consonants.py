@@ -1,0 +1,599 @@
+"""Scene 06: the advantages of vowels and of consonants. Two columns of bullets, with the
+tier list and a board as examples on the left; then how likely a contestant is to know the
+answer by how much of the puzzle is filled in, as a bar chart with its logistic line; then
+by vowels and consonants separately, as a 3D grid of bars with the fitted surface, whose
+50% line is laid flat to read its slope.
+
+Follows talking head THD, so it starts on an empty frame. 07 follows directly and opens by
+moving "scene 6 stuff off the top", so 06 ends with its last frame up: the 50% line, the
+triangle and the x and y axes.
+
+BEAT MAP
+  a vowels_title     — "Vowels" down from the top, left column
+  b consonants_title — "Consonants" down from the top, right column
+  c common           — bullet "Really common" up-fades on the left
+  d tiers_in         — the tier list in from the left, under the bullet
+  e emph_aeio        — every letter but A, E, I, O dims
+  f emph_u           — the spotlight to U
+  g emph_y           — the spotlight to Y
+  h tiers_out        — the tier list off the left
+  i less_risk        — bullet "Less risk of losing turn"
+  j no_more_vowels   — bullet 'Told "No More Vowels"'
+  k board_in         — BALLPARK FIGURES OF SPEECH (BEFORE AND AFTER) up from the bottom on
+                       the left, B A L R I E S O H showing
+  l fill_u           — U is called: its tile lights and shows
+  m board_out        — the board back off the bottom
+  n give_money       — bullet "Give money" on the right
+  o more_helpful     — bullet "More helpful in solving puzzle" on the right
+  p chart            — everything off the top as the chart's frame and title come up; then
+                       the 5% bands' bars grow
+  q quartiles        — the chart switches to four, one per puzzle-length quartile
+  r back             — and back
+  s logistic         — the logistic line drawn over the bars
+  t grid             — everything off the top as the 3D chart's floor comes up (camera
+                       overhead, so it reads flat); the camera tilts as the bars grow
+  u surface          — the fitted surface sweeps in along the consonant axis, each bar
+                       dimming as it passes (the user, from 92)
+  v line50           — the 50% line drawn on the surface
+  w flatten          — the bars, surface, z axis and its label fade; the camera returns
+                       overhead; the line drops to the floor, and the triangle (over -1,
+                       up 1.55) draws along it as it goes (the user, from 92)
+  x triangle         — nothing: the triangle is drawn in w (see FLAGGED)
+
+NUMBERS: every one from assets/vowels_consonants_cache.json, written by
+assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
+of the puzzle filled in, overall and by length quartile; s: the logistic fit on the share
+filled in; t: the vowel x consonant cells with at least 50 attempts; u-x: the fit on both
+shares without the interaction, its 50% line and slope (-1.55). The tier list (d-h) is
+05's (assets/tier_list_cache.json).
+
+ON-SCREEN TEXT: the two titles, the five bullets (column 2's words), the tier list, the
+board and category, the chart's title (column 2's "Chances of Getting Answer by % Filled")
+and its % ticks, the quartile charts' letter ranges, and the 3D chart's axis names.
+
+REUSE MAP
+  titles (a, b, p)       — 03j's look: crisp_text TITLE_SIZE bold white at TITLE_Y
+                           (03first_guess.py:692); down from UP * OFF with the whoosh, the
+                           reverse of 03j's up from the bottom
+  bullets (c, i, j, n, o)— list items: WheelOfFortuneScene.play_items (the rising fade, tut)
+                           (config.py); no bullet precedent in any video, the "•" is new
+  tier list (d-h)        — 05f's: 05tier_list.py `_tier_tile` and TIERS into
+                           bpkfigures.tier_list `filled_list` (05tier_list.py:435), scaled
+                           to the left column; emphasis tier_list `emphasize_letters` (05h)
+  in/out from the side   — shift by OFF_X under the whoosh, as the sends off the top
+  board (k-m)            — 05a's: assets/board.py `Board.show_puzzle` at HALF with its
+                           CategoryPill under it (05tier_list.py:342); the letters already
+                           up by `Board.show_letters` (added for this scene)
+  fill (l)               — 05's `_call`: Board.reveal with the glock as the tile lights and
+                           the thud as it shows (05tier_list.py:278)
+  sends off the top      — 03/05's: shift UP * OFF, the new thing up from DOWN * OFF, under
+                           the whoosh (config.WheelOfFortuneScene.whoosh_sfx)
+  bar chart (p-s)        — bpkfigures.bar_graph `get_bar_chart` (93's), with `x_ticks`
+                           (added for this scene) for the bands' % edges; bars in by
+                           `grow_bars` with BAR_UP (03g)
+  quartile switch (q, r) — a crossfade (new; no precedent)
+  logistic line (s, v)   — Create (new), white; the triangle ACCENT_GOLD
+  3D chart (t-x)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
+                           on config.WheelOfFortune3DScene, as 92threed_test.py; camera
+                           moves with MOVE
+  colours                — bars LIGHT_TEAL (config: the teal in place of LIGHT_BLUE, which
+                           is the board's own blue), surface ACCENT_GOLD (92's)
+
+FLAGGED
+  - x: the script draws the triangle in x; the user asked (on 92) for it to draw during the
+    flatten, so x is empty. Say if x should do something else.
+  - The triangle: 06x says "over 1 and up 1.55"; on a line of slope -1.55 that is over -1
+    (to the left) and up 1.55, drawn at 10x scale (over 10 points, up 15.5) to be visible.
+  - The category is the script's literal BEFORE AND AFTER (the show writes BEFORE & AFTER).
+  - The surface covers only possible boards (consonants + vowels at most 100%), as the
+    fitted model means nothing past that.
+  - No sound on the quartile switch, the lines being drawn, or the surface's sweep: none
+    has a precedent.
+
+Render:  render 06a --fast
+"""
+from pathlib import Path
+import importlib.util
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from bpkfigures.bar_graph import get_bar_chart, grow_bars
+from bpkfigures import tier_list as tl
+from bpkfigures.three_d import picklable, bar_grid, grow_bar_grid
+from assets.board import Board
+from assets.scoreboard import CategoryPill
+from assets.tiles import fits
+
+from assets.vowels_consonants_data import load
+
+# scene 05's module, for its tier list (a module name cannot start with a digit, so it is
+# loaded by path)
+_spec = importlib.util.spec_from_file_location(
+    "tier_list_05", Path(__file__).resolve().parent / "05tier_list.py")
+P05 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P05)
+
+DATA = load()
+TIERS = P05.TIERS
+
+OFF = 9.5                              # a shift that takes a thing off the top/bottom
+OFF_X = 16.0                           # ...off the left/right
+
+# ── a-o: the two columns ──────────────────────────────────────────────────────
+TITLE_Y, TITLE_SIZE = 3.5, 44          # 03j's title
+COL_X = 4.0                            # each column's centre, left at -COL_X
+BULLET_SIZE = 34
+BULLET_LEFT = 3.4                      # a bullet's left edge, this far left of its column's
+                                       # centre
+BULLET_Y0, BULLET_PITCH = 2.55, 0.7    # the first bullet's centre, and the step down
+LEFT_TOP = 1.95                        # the left column's room under its first bullet...
+LEFT_BOTTOM = -4.2                     # ...down to here, for the tier list
+LEFT_W = 7.2                           # ...and this wide
+HALF = 0.5                             # a half-size board (05's)
+PILL_BUFF = 0.3                        # the pill under the board, at full size (05's)
+BOARD_TOP = 0.55                       # the board's top, under the third bullet
+PHRASE = "BALLPARK FIGURES OF SPEECH"  # the script's
+CATEGORY = "BEFORE AND AFTER"
+SHOWING = "BALRIESOH"                  # the script's letters already filled in
+FILL = "U"
+
+# ── p-s: the bar chart ────────────────────────────────────────────────────────
+CHART_TITLE = "Chances of Getting Answer by % Filled"
+CHART_CENTER = np.array([0.4, -0.55, 0])
+CHART_W, CHART_H = 13.6, 5.2
+TICK_SIZE = 22
+Q_CENTERS = [np.array([x, y, 0]) for y in (1.0, -2.45) for x in (-3.4, 4.2)]
+Q_W, Q_H = 6.2, 1.75
+Q_TICK_SIZE = 18
+Q_LABEL_SIZE = 26
+Q_LABEL_BUFF = 0.2
+BAR_RATIO = 0.8
+LINE_STROKE = 6
+
+# ── t-x: the 3D chart ─────────────────────────────────────────────────────────
+C_MAX, V_MAX = 75, 50                  # axis extents, percentage points: the cells' range
+BAND = 5
+UNIT = 0.11                            # scene units per percentage point, both axes, so
+                                       # the line's slope on screen is its true slope
+Z_LEN = 3.0                            # scene units for a success rate of 1
+AX_ORIGIN = np.array([-C_MAX * UNIT / 2, -V_MAX * UNIT / 2, 0.0])
+BAR_FILL = 0.84                        # share of a band a bar covers
+LABEL_SIZE = 28
+TILT_PHI, TILT_THETA = 65 * DEGREES, -60 * DEGREES      # 92's
+TILT_CENTER = np.array([0.0, 0.0, 1.2])
+FLAT_ZOOM = 1.15
+BAR_DIM = 0.25                         # a bar once the surface has swept past it (92's)
+SWEEP_WIDTH = 10                       # points over which a surface tile fades in
+SURFACE_RES = (15, 10)
+TRI_C = 45                             # where the triangle starts on the line (consonants)
+TRI_OVER = 10                          # its run, in points: "over 1" at 10x
+
+
+# ── the fits (cache values, no new math: the fitted models evaluated) ──────────
+def _logistic(x):
+    return 1 / (1 + np.exp(-x))
+
+
+def _p_total(t):
+    f = DATA["total_fit"]
+    return _logistic(f["a"] + f["b"] * t)
+
+
+def _p_joint(c, v):
+    f = DATA["joint_fit"]
+    return _logistic(f["a"] + f["bc"] * c + f["bv"] * v)
+
+
+def _line_v(c):
+    """The joint fit's 50% line: the vowel share at consonant share c."""
+    f = DATA["joint_fit"]
+    return -(f["a"] + f["bc"] * c) / f["bv"]
+
+
+def _line_c(v):
+    f = DATA["joint_fit"]
+    return -(f["a"] + f["bv"] * v) / f["bc"]
+
+
+# ── 3D geometry ───────────────────────────────────────────────────────────────
+def _pt(c, v, z):
+    """A point of the 3D chart: c, v in percentage points, z a success rate."""
+    return AX_ORIGIN + np.array([c * UNIT, v * UNIT, z * Z_LEN])
+
+
+# "Vowels filled in": beside the floor on the right while the chart is 3D (text is never
+# depth-sorted, so at the back it drew over the surface), above the y axis once flat
+VOWEL_NAME_3D = _pt(C_MAX + 14, V_MAX / 2, 0)
+VOWEL_NAME_FLAT = _pt(0, V_MAX + 6, 0)
+
+
+def _surface_point(c, s):              # module level, so the Surface pickles
+    """The fitted surface over the possible boards: s runs 0-1 up to the most vowels a
+    board with c% consonants can have (V_MAX, or 100 - c)."""
+    v = s * min(V_MAX, 100 - c)
+    return _pt(c, v, _p_joint(c, v))
+
+
+def _consonant_at(point):
+    return (point[0] - AX_ORIGIN[0]) / UNIT
+
+
+# ── 2D helpers ────────────────────────────────────────────────────────────────
+def _title(text, x):
+    return crisp_text(text, font_size=TITLE_SIZE, color=WHITE, weight=BOLD).move_to(
+        [x, TITLE_Y, 0])
+
+
+def _bullet(text, side, k):
+    """Bullet k (from 0) of column `side` (-1 left, 1 right)."""
+    b = crisp_text("•  " + text, font_size=BULLET_SIZE, color=WHITE)
+    b.move_to([side * COL_X - BULLET_LEFT, BULLET_Y0 - k * BULLET_PITCH, 0], aligned_edge=LEFT)
+    return fits(b, f"bullet {text!r}")
+
+
+def _pct(v):
+    return f"{round(100 * v)}%"
+
+
+def _chart(bands, center, width, height, tick_size, y_ticks, x_tick_step):
+    """Success by 5% band as get_bar_chart bars, ticked at % filled."""
+    items = [(str(b["band"]), b["rate"]) for b in bands]
+    n = 100 // BAND
+    tick = lambda s: crisp_text(_pct(s) if not isinstance(s, str) else s,
+                                font_size=tick_size, color=WHITE)
+    return get_bar_chart(items, center=center, width=width, height=height, y_max=1.0,
+                         n_slots=n, bar_color=LIGHT_TEAL, ink_color=WHITE,
+                         bar_ratio=BAR_RATIO, show_labels=False, x_axis=True, y_axis=True,
+                         y_ticks=y_ticks, y_tick_factory=tick,
+                         x_ticks=[(s, f"{s * BAND}%") for s in range(0, n + 1, x_tick_step)],
+                         x_tick_factory=tick)
+
+
+class VowelsConsonants(WheelOfFortune3DScene):
+    """BEAT MAP
+    vowels_title      — Vowels down from the top
+    consonants_title  — Consonants down from the top
+    common            — bullet Really common
+    tiers_in          — tier list in from the left
+    emph_aeio         — spotlight A E I O
+    emph_u            — spotlight U
+    emph_y            — spotlight Y
+    tiers_out         — tier list off the left
+    less_risk         — bullet Less risk of losing turn
+    no_more_vowels    — bullet Told "No More Vowels"
+    board_in          — the board up from the bottom
+    fill_u            — U called
+    board_out         — the board off the bottom
+    give_money        — bullet Give money
+    more_helpful      — bullet More helpful in solving puzzle
+    chart             — all off the top; the chart up, its bars grow
+    quartiles         — to the four quartile charts
+    back              — back to the one
+    logistic          — the logistic line
+    grid              — all off the top; the 3D floor up; tilt as the bars grow
+    surface           — the surface sweeps in, the bars dim
+    line50            — the 50% line
+    flatten           — fade all but the line and x/y axes; overhead; the triangle
+    triangle          — (empty: drawn in flatten)
+    """
+
+    def setup_scene(self):
+        self.bullets = VGroup()            # every bullet up, both columns
+        self.titles = VGroup()
+
+    # ── a-b: the titles ───────────────────────────────────────────────────────
+    def _down_from_top(self, title, run_time):
+        title.shift(UP * OFF)
+        self.whoosh_sfx(run_time)
+        self.play(title.animate.shift(DOWN * OFF), run_time=run_time)
+        self.titles.add(title)
+
+    # a : "Vowels" down from the top, left column
+    @subscene
+    def vowels_title(self):
+        self._down_from_top(_title("Vowels", -COL_X), 1.0)
+
+    # b : "Consonants" down from the top, right column
+    @subscene
+    def consonants_title(self):
+        self._down_from_top(_title("Consonants", COL_X), 1.0)
+
+    def _bullet_in(self, text, side, k, run_time):
+        b = _bullet(text, side, k)
+        self.play_items([b], run_time=run_time)
+        self.bullets.add(b)
+
+    # c : bullet "Really common" up-fades on the left
+    @subscene
+    def common(self):
+        self._bullet_in("Really common", -1, 0, 0.6)
+
+    # d : the tier list in from the left, under the bullet
+    def _setup_tiers_in(self):
+        self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"],
+                                    panel_width=tl.panel_width_for(TIERS["letters"]),
+                                    panels=False, token=P05._tier_tile)
+        room_h = LEFT_TOP - LEFT_BOTTOM
+        self.tiers.scale(min(LEFT_W / self.tiers.width, room_h / self.tiers.height))
+        self.tiers.move_to([-COL_X, (LEFT_TOP + LEFT_BOTTOM) / 2, 0])
+        fits(self.tiers, "the tier list")
+        self.tiers.shift(LEFT * OFF_X)
+
+    @subscene
+    def tiers_in(self):
+        self._setup_tiers_in()
+        self.whoosh_sfx(1.2)
+        self.play(self.tiers.animate.shift(RIGHT * OFF_X), run_time=1.2)
+
+    def _spotlight(self, letters, run_time):
+        self.play(*tl.emphasize_letters([(self.tiers, TIERS["letters"])], letters),
+                  run_time=run_time)
+
+    # e : every letter but A, E, I, O dims
+    @subscene
+    def emph_aeio(self):
+        self._spotlight("AEIO", 0.6)
+
+    # f : the spotlight to U
+    @subscene
+    def emph_u(self):
+        self._spotlight("U", 0.6)
+
+    # g : the spotlight to Y
+    @subscene
+    def emph_y(self):
+        self._spotlight("Y", 0.6)
+
+    # h : the tier list off the left
+    @subscene
+    def tiers_out(self):
+        self.whoosh_sfx(1.2)
+        self.play(self.tiers.animate.shift(LEFT * OFF_X), run_time=1.2)
+        self.remove(self.tiers)
+        self.tiers = None
+
+    # i : bullet "Less risk of losing turn"
+    @subscene
+    def less_risk(self):
+        self._bullet_in("Less risk of losing turn", -1, 1, 0.6)
+
+    # j : bullet 'Told "No More Vowels"'
+    @subscene
+    def no_more_vowels(self):
+        self._bullet_in("Told “No More Vowels”", -1, 2, 0.6)
+
+    # k : the board up from the bottom on the left, its letters partly showing
+    def _setup_board_in(self):
+        self.board = Board()
+        self.board.show_puzzle(PHRASE)
+        self.board.show_letters(SHOWING)
+        self.board.scale(HALF, scale_stroke=True)
+        pill = CategoryPill(CATEGORY).scale(HALF, scale_stroke=True)
+        pill.next_to(self.board, DOWN, buff=PILL_BUFF * HALF)
+        self.left = VGroup(self.board, pill)
+        self.left.move_to([-COL_X, BOARD_TOP - self.left.height / 2, 0])
+        fits(self.left, "the board")
+        self.left.shift(DOWN * OFF)
+
+    @subscene
+    def board_in(self):
+        self._setup_board_in()
+        self.whoosh_sfx(1.2)
+        self.play(self.left.animate.shift(UP * OFF), run_time=1.2)
+
+    # l : U is called: its tile lights and shows (05's `_call`)
+    @subscene
+    def fill_u(self):
+        reveal = self.board.reveal(FILL, tail=1.3)     # the glock rings ~1.2 s past the
+                                                        # show; hold for it
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
+        self.play(reveal, run_time=reveal.run_time)
+
+    # m : the board back off the bottom
+    @subscene
+    def board_out(self):
+        self.whoosh_sfx(1.2)
+        self.play(self.left.animate.shift(DOWN * OFF), run_time=1.2)
+        self.remove(self.left)
+        self.left = self.board = None
+
+    # n : bullet "Give money" on the right
+    @subscene
+    def give_money(self):
+        self._bullet_in("Give money", 1, 0, 0.6)
+
+    # o : bullet "More helpful in solving puzzle" on the right
+    @subscene
+    def more_helpful(self):
+        self._bullet_in("More helpful in solving puzzle", 1, 1, 0.6)
+
+    # p : everything off the top as the chart's frame and title come up; the bars grow
+    def _setup_chart(self):
+        self.chart = _chart(DATA["bands"], CHART_CENTER, CHART_W, CHART_H, TICK_SIZE,
+                            [0, 0.25, 0.5, 0.75, 1.0], 4)
+        self.chart_title = _title(CHART_TITLE, 0)
+        fits(VGroup(self.chart, self.chart_title), "the chart")
+        self.chart.bars.set_opacity(0)        # up with the frame unseen, then grown
+        self.chart.shift(DOWN * OFF)
+        self.chart_title.shift(DOWN * OFF)
+
+    @subscene
+    def chart(self):
+        self._setup_chart()
+        leaving = VGroup(self.titles, self.bullets)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.chart.animate.shift(UP * OFF),
+                  self.chart_title.animate.shift(UP * OFF), run_time=1.5)
+        self.remove(leaving)
+        self.titles = self.bullets = None
+        self.chart.bars.set_opacity(1)        # grow_bars collapses them before a frame
+        self.bars_up_sfx(0)
+        grow_bars(self, self.chart.bars, 1.0, lag=0.05)
+
+    # q : the chart switches to four, one per length quartile
+    def _setup_quartiles(self):
+        self.quarts = VGroup()
+        for q, center in zip(DATA["quartiles"], Q_CENTERS):
+            ch = _chart(q["bands"], center, Q_W, Q_H, Q_TICK_SIZE, [0, 0.5, 1.0], 4)
+            lo, hi = q["letters"]
+            label = crisp_text(f"{lo}–{hi} letters", font_size=Q_LABEL_SIZE, color=WHITE)
+            label.next_to(ch, UP, buff=Q_LABEL_BUFF).set_x(center[0])
+            self.quarts.add(VGroup(ch, label))
+        fits(VGroup(self.quarts, self.chart_title), "the quartile charts")
+
+    @subscene
+    def quartiles(self):
+        self._setup_quartiles()
+        self.play(FadeOut(self.chart), FadeIn(self.quarts), run_time=0.8)
+
+    # r : and back
+    @subscene
+    def back(self):
+        self.play(FadeOut(self.quarts), FadeIn(self.chart), run_time=0.8)
+        self.quarts = None
+
+    # s : the logistic line drawn over the bars
+    def _setup_logistic(self):
+        g = self.chart.chart_geom
+        left = g["center"][0] - g["width"] / 2
+        ts = np.linspace(0, 100, 101)
+        self.curve = VMobject(stroke_color=WHITE, stroke_width=LINE_STROKE)
+        self.curve.set_points_smoothly([[left + t / 100 * g["width"],
+                                         g["base"] + _p_total(t) * g["height"], 0]
+                                        for t in ts])
+
+    @subscene
+    def logistic(self):
+        self._setup_logistic()
+        self.play(Create(self.curve), run_time=1.5)
+
+    # t : everything off the top as the 3D floor comes up (overhead, so it reads flat);
+    #     the camera tilts as the bars grow
+    def _setup_grid(self):
+        self.axes = ThreeDAxes(x_range=[0, C_MAX, 10], y_range=[0, V_MAX, 10],
+                               z_range=[0, 1, 0.25], x_length=C_MAX * UNIT,
+                               y_length=V_MAX * UNIT, z_length=Z_LEN,
+                               axis_config={"color": WHITE, "include_tip": False})
+        self.axes.shift(AX_ORIGIN - self.axes.c2p(0, 0, 0))
+        picklable(self.axes)
+        self.axis_names = VGroup(
+            crisp_text("Consonants filled in", font_size=LABEL_SIZE, color=WHITE)
+            .move_to(_pt(C_MAX / 2, -7, 0)),
+            crisp_text("Vowels filled in", font_size=LABEL_SIZE, color=WHITE)
+            .move_to(VOWEL_NAME_3D),
+            crisp_text("Success", font_size=LABEL_SIZE, color=WHITE)
+            .move_to(_pt(0, 0, 1.12)),
+        )
+        cells = [(BAND * (c["cband"] + 0.5), BAND * (c["vband"] + 0.5), c["rate"])
+                 for c in DATA["cells"]]
+        self.bars = bar_grid(cells, _pt, BAND * UNIT * BAR_FILL, Z_LEN, color=LIGHT_TEAL,
+                             stroke_color=BG_COLOR)
+        self.floor = VGroup(self.axes, self.axis_names)
+        self.floor.shift(DOWN * OFF)
+
+    @subscene
+    def grid(self):
+        self._setup_grid()
+        self.camera.add_fixed_orientation_mobjects(*self.axis_names)
+        leaving = VGroup(self.chart, self.chart_title, self.curve)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.floor.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving)
+        self.chart = self.chart_title = self.curve = None
+        self.add(self.bars)
+        self.move_sfx(3.0)
+        self.bars_up_sfx(0)
+        self.move_camera(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER,
+                         added_anims=[grow_bar_grid(self.bars)], run_time=3.0)
+
+    # u : the surface sweeps in along the consonant axis, each bar dimming as it passes
+    def _setup_surface(self):
+        self.surface = Surface(_surface_point, u_range=[0, C_MAX], v_range=[0, 1],
+                               resolution=SURFACE_RES, fill_opacity=1,
+                               checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
+                               stroke_color=BG_COLOR, stroke_width=0.5)
+        picklable(self.surface)
+        self.surface.set_fill(opacity=0).set_stroke(opacity=0)
+
+    def _sweep(self, alpha):
+        """The sweep's front at `alpha`: a tile SWEEP_WIDTH points behind it is drawn, one
+        ahead of it is not; a bar dims by the same measure (92's)."""
+        front = alpha * (C_MAX + SWEEP_WIDTH)
+
+        def drawn(mob):
+            return float(np.clip((front - _consonant_at(mob.get_center())) / SWEEP_WIDTH,
+                                 0, 1))
+        for tile in self.surface:
+            k = drawn(tile)
+            tile.set_fill(opacity=k).set_stroke(opacity=k)
+        for bar in self.bars:
+            o = 1 - (1 - BAR_DIM) * drawn(bar)
+            bar.set_fill(opacity=o).set_stroke(opacity=o)
+
+    @subscene
+    def surface(self):
+        self._setup_surface()
+        self.add(self.surface)
+        self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
+                                      lambda _, a: self._sweep(a)), run_time=3.0)
+
+    # v : the 50% line drawn on the surface
+    def _setup_line50(self):
+        c0, c1 = _line_c(V_MAX), _line_c(0)
+        self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=WHITE,
+                         stroke_width=LINE_STROKE)
+
+    @subscene
+    def line50(self):
+        self._setup_line50()
+        self.play(Create(self.line), run_time=1.5)
+
+    # w : all but the line and the x/y axes fade; overhead; the line drops to the floor
+    #     and the triangle draws along it
+    def _setup_flatten(self):
+        self.over = Line(ORIGIN, LEFT, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
+        self.up = Line(ORIGIN, UP, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
+        VGroup(self.over, self.up).set_stroke(opacity=0)     # drawn by _draw_triangle
+
+    def _draw_triangle(self, alpha):
+        """The triangle at `alpha` of its drawing, at the line's current height: over -1
+        (TRI_OVER points) in the first half, then up 1.55 (the fit's slope) back to the
+        line."""
+        z = self.line.get_start()[2]
+        c_q = TRI_C - TRI_OVER
+        p = _pt(TRI_C, _line_v(TRI_C), 0) + OUT * z
+        q = _pt(c_q, _line_v(TRI_C), 0) + OUT * z
+        r = _pt(c_q, _line_v(c_q), 0) + OUT * z
+        k1, k2 = np.clip(2 * alpha, 0, 1), np.clip(2 * alpha - 1, 0, 1)
+        self.over.put_start_and_end_on(p, p + k1 * (q - p) + 1e-4 * LEFT)
+        self.up.put_start_and_end_on(q, q + k2 * (r - q) + 1e-4 * UP)
+        self.over.set_stroke(opacity=1 if k1 > 0 else 0)
+        self.up.set_stroke(opacity=1 if k2 > 0 else 0)
+
+    @subscene
+    def flatten(self):
+        self._setup_flatten()
+        self.add(self.over, self.up)
+        leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_names[2])
+        self.move_sfx(2.5)
+        self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
+                         added_anims=[FadeOut(leaving),
+                                      self.line.animate.shift(IN * 0.5 * Z_LEN),
+                                      self.axis_names[1].animate.move_to(VOWEL_NAME_FLAT),
+                                      UpdateFromAlphaFunc(VGroup(self.over, self.up),
+                                                          lambda _, a: self._draw_triangle(a))],
+                         run_time=2.5)
+        self.remove(self.bars, self.surface)
+        self.bars = self.surface = None
+
+    # x : nothing: the triangle is drawn in w (see FLAGGED)
+    @subscene
+    def triangle(self):
+        pass

@@ -83,6 +83,22 @@ class WheelOfFortuneScene(BpkScene):
         self.play(GrowFromPoint(bubble, bubble.tip_dot.get_center(), **grow), *also,
                   run_time=run_time)
 
+    # Sounds for a move, called just before its play. Promoted from 03's and 05's private
+    # copies (which keep theirs) when 06 needed them too.
+    def whoosh_sfx(self, run_time):
+        """A send on or off the frame: WHOOSH, loudest mid-move."""
+        self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+
+    def move_sfx(self, run_time):
+        """A move with no sound of its own: MOVE, loudest mid-move."""
+        name, gain, peak = MOVE
+        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
+
+    def bars_up_sfx(self, step=0):
+        """Bars going up: BAR_UP, `step` 2-semitone steps up, starting as the bars start."""
+        name, gain, _ = BAR_UP[step]
+        self.sfx(name, gain=gain)
+
     def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,
                   settle, peak=2.0, rise_share=1.0, in_place=False, turns=None):
         """`seat` spins: the scoreboard view shrinks up as `wheel` (below the frame, placed
