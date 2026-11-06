@@ -23,12 +23,12 @@ BEAT MAP
   j pie_t     — the pie of the letter before the T
   k o_        — all off the top; O_ up from the bottom on the left
   l pie_o     — the pie of the O_ words on the right
-  m n_miss    — a red-bordered N comes in from the left, in a missed letter's look (02m);
-                then the ON wedge is eaten, the pie still starting at the top
-                (resize_sectors)
-  n ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
-  o no_s      — the cases with an S eaten (with S called)
-  p no_t      — the cases with a T eaten (with T called too)
+  m n_miss    — a red-bordered N comes in from the left, in a missed letter's look (02m)
+  n no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
+                (the user split the script's one beat in two)
+  o ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
+  p no_s      — the cases with an S eaten (with S called)
+  q no_t      — the cases with a T eaten (with T called too)
 
 NUMBERS: every one from assets/letter_patterns_cache.json, written by
 assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
@@ -167,7 +167,8 @@ class LetterPatterns(WheelOfFortuneScene):
     pie_t   — the letter before the T
     o_      — all off the top; O_ up on the left
     pie_o   — the O_ pie on the right
-    n_miss  — the missed N comes in from the left; ON is eaten
+    n_miss  — the missed N comes in from the left
+    no_n    — ON is eaten
     ing     — all off the top; ..._N_ and its pie up together
     no_s    — the S cases eaten
     no_t    — the T cases eaten
@@ -306,7 +307,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.pie = _pie("o_", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the O_ pie")
         self.pie.fan_all(self, 1.2)
 
-    # m : the missed N comes in from the left; then ON is eaten
+    # m : the missed N comes in from the left
     def _setup_n_miss(self):
         self.miss = _miss("N", SIDE_TILE).move_to(MISS_AT)
         fits(self.miss, "the N")
@@ -317,9 +318,13 @@ class LetterPatterns(WheelOfFortuneScene):
         self._setup_n_miss()
         self.sfx(WRONG[0], gain=WRONG[1])
         self.play(self.miss.animate.move_to(MISS_AT), run_time=0.8)
+
+    # n : the ON wedge is eaten
+    @subscene
+    def no_n(self):
         self.pie.resize_sectors(self, PIES["o_"]["stages"][1]["values"], 1.2)
 
-    # n : all off the top; ..._N_ and its pie, already formed, up from the bottom
+    # o : all off the top; ..._N_ and its pie, already formed, up from the bottom
     def _setup_ing(self):
         self.ing = _with_dots("_N_", ING_TILE, True).move_to(SIDE_AT)
         fits(self.ing, "..._N_")
@@ -339,12 +344,12 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # o : the S cases eaten
+    # p : the S cases eaten
     @subscene
     def no_s(self):
         self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
 
-    # p : the T cases eaten
+    # q : the T cases eaten
     @subscene
     def no_t(self):
         self.pie.resize_sectors(self, PIES["ing"]["stages"][2]["values"], 1.2)
