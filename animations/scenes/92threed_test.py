@@ -3,12 +3,12 @@ Cairo + subscene/snapshot pipeline, and how bad is the bars-meeting-surface dept
 
   a bars     — the camera tilts from straight overhead (a 2D-looking frame) into 3D while
                the grid of bars grows up from the floor; a title pinned to the screen
-  b surface  — the fitted surface fades in, through the bars
+  b surface  — the fitted surface sweeps in along the consonant axis; each bar dims to 0.25
+               as the sweep reaches it, and stays dimmed
   c line     — the 50% line drawn on the surface
-  d dim      — the bars dim to 0.25 (a fallback, if the sorting in b/c is bad)
-  e flatten  — everything but the line fades out; the camera returns overhead and the line
-               drops onto the floor
-  f triangle — the right triangle along the line: over -1, up 1.5
+  d flatten  — the bars, surface, z axis and title fade out; the camera returns overhead,
+               the line drops onto the floor, and the right triangle along it (over -1,
+               up 1.5) draws as it goes; the x and y axes stay
 
 !!! EVERY NUMBER HERE IS FAKE. !!! The bar heights and the surface are a made-up logistic
 (FAKE_A, FAKE_BC, FAKE_BV, rate 1.5) with a deterministic wobble, chosen only to look like the
@@ -21,7 +21,8 @@ and y, so the slope on screen is the true slope.
 WHAT IT TESTS
   - ThreeDScene under BpkScene: `Spike3DScene` saves the 3D camera (angles, centre, the
     pinned-to-screen and face-the-camera sets) into the snapshot as `_cam3d`, so `render 92d`
-    starting from c's snapshot starts at c's camera. If this works it gets promoted (config.py
+    starting from c's snapshot starts at c's camera (checked: 92e of the first version opened
+    tilted, title pinned). If this works it gets promoted (config.py
     or bpkfigures/scene.py; ask first).
   - crisp_text pinned to the screen (title) and placed in 3D facing the camera (axis labels).
   - Depth sorting: Cairo sorts each face by its centre's depth, so where a bar crosses the
@@ -50,7 +51,10 @@ BAR_FILL = 0.84                     # share of a band the bar covers (the rest i
 TILT_PHI = 65 * DEGREES
 TILT_THETA = -60 * DEGREES
 TILT_CENTER = np.array([0.0, 0.0, 1.2])
-FLAT_ZOOM = 1.6
+FLAT_ZOOM = 1.3
+BAR_DIM = 0.25                      # bar opacity once the surface has swept past it
+SWEEP_WIDTH = 10                    # percentage points over which a surface tile fades in
+TRI_C = 54                          # where the triangle starts on the line, consonant share
 LABEL_SIZE = 24
 TITLE_SIZE = 40
 LINE_COLOR = WHITE
@@ -86,6 +90,11 @@ def _fake_cells():
 def _line_v(c):
     """The fake model's 50% line: vowel share at consonant share c."""
     return -(FAKE_A + FAKE_BC * c) / FAKE_BV
+
+
+def _consonant_at(point):
+    """The consonant share (percentage points) under a scene point."""
+    return (point[0] - AX_ORIGIN[0]) / UNIT
 
 
 def picklable(mob):
@@ -134,11 +143,10 @@ class Spike3DScene(WheelOfFortuneScene, ThreeDScene):
 class ThreeDTest(Spike3DScene):
     """BEAT MAP
     bars     — tilt into 3D while the bars grow; pinned title
-    surface  — the fitted surface fades in through the bars
+    surface  — the surface sweeps in along the consonant axis, dimming the bars as it passes
     line     — the 50% line on the surface
-    dim      — the bars dim (fallback for bad sorting)
-    flatten  — all but the line out; camera back overhead; line onto the floor
-    triangle — the right triangle along the line
+    flatten  — all but the line and the x/y axes out; camera back overhead; line onto the
+               floor, the triangle drawing along it
     """
 
     def setup_scene(self):
@@ -188,12 +196,29 @@ class ThreeDTest(Spike3DScene):
                                checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
                                stroke_color=BG_COLOR, stroke_width=0.5)
         picklable(self.surface)
+        self.surface.set_fill(opacity=0).set_stroke(opacity=0)
 
-    # b : the fitted surface fades in through the bars
+    def _sweep(self, alpha):
+        """The surface's sweep front at `alpha`: a tile `SWEEP_WIDTH` points behind the front
+        is fully drawn, one ahead of it is not drawn; a bar dims by the same measure."""
+        front = alpha * (C_MAX + SWEEP_WIDTH)
+        def drawn(mob):
+            return float(np.clip((front - _consonant_at(mob.get_center())) / SWEEP_WIDTH, 0, 1))
+        for tile in self.surface:
+            k = drawn(tile)
+            tile.set_fill(opacity=k).set_stroke(opacity=k)
+        for bar in self.bars:
+            o = 1 - (1 - BAR_DIM) * drawn(bar)
+            bar.set_fill(opacity=o).set_stroke(opacity=o)
+
+    # b : the surface sweeps in along the consonant axis, dimming the bars as it passes
     @subscene
     def surface(self):
         self._setup_surface()
-        self.play(FadeIn(self.surface), run_time=1.5)
+        self.add(self.surface)
+        self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
+                                      lambda _, a: self._sweep(a)),
+                  run_time=3.0)
 
     def _setup_line(self):
         c0 = -FAKE_A / FAKE_BC - FAKE_BV / FAKE_BC * V_MAX     # where the line leaves v = V_MAX
@@ -207,31 +232,34 @@ class ThreeDTest(Spike3DScene):
         self._setup_line()
         self.play(Create(self.line), run_time=1.5)
 
-    # d : the bars dim (fallback for bad sorting)
-    @subscene
-    def dim(self):
-        self.play(self.bars.animate.set_fill(opacity=0.25).set_stroke(opacity=0.25), run_time=1.0)
+    def _setup_flatten(self):
+        self.over = Line(ORIGIN, RIGHT, color=ACCENT_GOLD, stroke_width=5)
+        self.up = Line(ORIGIN, UP, color=ACCENT_GOLD, stroke_width=5)
+        VGroup(self.over, self.up).set_stroke(opacity=0)     # drawn by _draw_triangle
 
-    # e : all but the line out; camera back overhead; line onto the floor
+    def _draw_triangle(self, alpha):
+        """The triangle at `alpha` of its drawing, at the line's current height: the leg over
+        -1 (ten points) in the first half, the leg up 1.5 (fifteen points) in the second."""
+        z = self.line.get_start()[2]
+        p = _pt(TRI_C, _line_v(TRI_C), 0) + OUT * z
+        q = _pt(TRI_C - 10, _line_v(TRI_C), 0) + OUT * z
+        r = _pt(TRI_C - 10, _line_v(TRI_C - 10), 0) + OUT * z
+        k1, k2 = np.clip(2 * alpha, 0, 1), np.clip(2 * alpha - 1, 0, 1)
+        self.over.put_start_and_end_on(p, p + k1 * (q - p) + 1e-4 * LEFT)
+        self.up.put_start_and_end_on(q, q + k2 * (r - q) + 1e-4 * UP)
+        self.over.set_stroke(opacity=1 if k1 > 0 else 0)
+        self.up.set_stroke(opacity=1 if k2 > 0 else 0)
+
+    # d : all but the line and the x/y axes out; camera back overhead; line onto the floor,
+    #     the triangle drawing along it
     @subscene
     def flatten(self):
+        self._setup_flatten()
+        self.add(self.over, self.up)
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
-                         added_anims=[FadeOut(VGroup(self.bars, self.surface, self.axes, self.labels,
-                                                     self.title)),
-                                      self.line.animate.shift(IN * 0.5 * Z_LEN)],
+                         added_anims=[FadeOut(VGroup(self.bars, self.surface, self.axes.z_axis,
+                                                     self.labels[2], self.title)),
+                                      self.line.animate.shift(IN * 0.5 * Z_LEN),
+                                      UpdateFromAlphaFunc(VGroup(self.over, self.up),
+                                                          lambda _, a: self._draw_triangle(a))],
                          run_time=2.5)
-
-    def _setup_triangle(self):
-        c_p = 54                                   # a point on the line, consonant share
-        p = _pt(c_p, _line_v(c_p), 0)
-        q = _pt(c_p - 10, _line_v(c_p), 0)         # over -1 (ten points)
-        r = _pt(c_p - 10, _line_v(c_p - 10), 0)    # up 1.5 (fifteen points), back on the line
-        self.over = Line(p, q, color=ACCENT_GOLD, stroke_width=5)
-        self.up = Line(q, r, color=ACCENT_GOLD, stroke_width=5)
-
-    # f : the right triangle along the line
-    @subscene
-    def triangle(self):
-        self._setup_triangle()
-        self.play(Create(self.over), run_time=0.8)
-        self.play(Create(self.up), run_time=0.8)
