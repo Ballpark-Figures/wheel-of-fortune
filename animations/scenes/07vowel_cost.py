@@ -73,7 +73,8 @@ FLAGGED (choices the script and the user did not settle):
   - the 2026 line is white
   - CPI: Season 43 has no October (BLS never published October 2025) and Season 44's is
     not out yet, so both take September (vowel_cost_data `_cpi`); the module prints it
-  - no sounds for the lines, the colour switch, or the evolution
+  - no sounds for the colour switch or the evolution; both lines drawn in (d, i) take
+    06's LINE_DRAW (the user asked for d's; i's is the same kind of line)
   - the non-money wedges leave off the bottom
   - once it splits, the Vowel line goes on as the gold line (07i's "Add line for Vowel
     (2026)" reads as a new line at $250)
@@ -149,8 +150,9 @@ NOW_LABEL = ("Vowel", "(2026)")
 
 
 def _pie_label(value):
-    """A space's pie label: "$1,000" for a value, the words as they are otherwise."""
-    return f"${int(value):,}" if value.isdigit() else value
+    """A space's pie label: "$1000" for a value, as the wheel prints it, no comma (the
+    user); the words as they are otherwise."""
+    return f"${int(value)}" if value.isdigit() else value
 
 
 def _bucket(value):
@@ -348,7 +350,7 @@ class VowelCost(WheelOfFortuneScene):
 
     def _word_moves(self, i):
         """Space i's label, character by character, into its pie label; a comma the
-        wheel never printed ("$1,000") fades in."""
+        wheel never printed would fade in (none now: the labels print no commas)."""
         w, text = self.wheel, self.pie.labels[i][1]
         src = _glyphs(w.labels[i])
         tgt = _glyphs(text)
@@ -478,7 +480,8 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def vowel(self):
         self._setup_vowel()
-        self.play(Create(self.vowel_line), run_time=0.8)
+        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])        # 06's line sound
+        self.play(Create(self.vowel_line), run_time=0.7)     # LINE_DRAW's length
         self.play(FadeIn(self.vowel_label), run_time=0.5)
 
     # ── the evolution (e-h) ─────────────────────────────────────────────────────────
@@ -602,5 +605,6 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def vowel_2026(self):
         self._setup_vowel_2026()
-        self.play(Create(self.now_line), run_time=0.8)
+        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])        # 06's line sound
+        self.play(Create(self.now_line), run_time=0.7)     # LINE_DRAW's length
         self.play(FadeIn(self.now_label), run_time=0.5)
