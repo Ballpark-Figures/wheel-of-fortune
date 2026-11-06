@@ -47,11 +47,11 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
 # Every pie in the video (bpkfigures pie_chart), the user's calls, 2026-11-05:
-# - a fan-in: the four rising bubble pops of "Cartoon, Pop, Ascending x4", one per
-#   wedge: the first wedge the lowest, the second the next, and so on (a fifth wedge and
-#   beyond repeat the highest), centred in the animation that brings the wedge in; one
-#   bringing in several plays theirs in order, each centred in its share (each file
-#   starts with its pop, so peak 0);
+# - a fan-in: ONE of the four rising bubble pops of "Cartoon, Pop, Ascending x4",
+#   centred in it: the pop of the first wedge it brings in (the first wedge the lowest,
+#   the second the next, a fifth and beyond the highest), so a pie built slice by slice
+#   climbs and a pie that grows in one go plays the lowest (each file starts with its
+#   pop, so peak 0);
 # - an eaten wedge (resize_sectors): the second swish of "Short Swish, Swipe, Open,
 #   Close, Variations 04", 10 dB under the library level, its loudest moment (measured,
 #   0.14s into the file) at the middle of the animation.
