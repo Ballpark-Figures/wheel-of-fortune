@@ -172,7 +172,6 @@ CLIP_TIME = 20.0                       # see FLAGGED
 TITLE_Y, TITLE_SIZE = 3.5, 44          # 03j's title
 TITLE = "Wheel of Fortune Tier List"   # the user's
 LIST_SCALE = 0.92                      # the list under the title
-LIST_TOP = 2.95                        # the list's top edge
 MID_UP = 3                             # MID▲'s row
 TOP_HIGH = {0, 1, 2}                   # TOP, HIGH▲, HIGH▼: lit in h and i (the user)
 TNR = "TNR"                            # the user's top starter letters
@@ -424,9 +423,11 @@ class TierList(WheelOfFortuneScene):
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
                                     panels=False,           # no grey boxes (the user)
                                     vowels=tl.WITHOUT_Y)    # Y is a consonant here
-        self.tiers.move_to(ORIGIN).shift(UP * (LIST_TOP - self.tiers.get_top()[1]))
         self.title = crisp_text(TITLE, font_size=TITLE_SIZE, color=WHITE,
                                 weight=BOLD).move_to([0, TITLE_Y, 0])
+        # centred in the space under the title: as far below it as above the frame's
+        # bottom (the user found it too close to the title)
+        self.tiers.move_to([0, (self.title.get_bottom()[1] - config.frame_y_radius) / 2, 0])
         fits(VGroup(self.title, self.tiers), "the tier list and its title")
         VGroup(self.title, self.tiers).shift(DOWN * OFF)
 
