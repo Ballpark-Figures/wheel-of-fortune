@@ -7,12 +7,13 @@ Follows talking head THC, so it starts on an empty frame. 05 has no animation (i
 voiceover runs on), so 04 ends with the last pie up.
 
 BEAT MAP
-  a title     — "Common Letter Patterns" up from the bottom; the table's first row, T__:
-                THE 92%
+  a row_t     — "Common Letter Patterns" is up from the first frame (the script's "Start
+                with title"); the table's first row, T__: THE 92%. No row stripes, and
+                the letters a word adds to its pattern in dark green (the user's calls)
   b row_e     — __E: THE 90%
   c rows_3    — T_, _N_, __R: TO, AND, FOR, one at a time
   d row_a     — _: A
-  e row_a2    — Not first word _: A
+  e row_a2    — (not first word) _: A
   f ends      — the title and table off the top; from the bottom, ...R on the left (three
                 dotted tiles on navy, fading out to the left, then _R) and _T... on the
                 right
@@ -37,13 +38,12 @@ Other; each later stage is the same pattern with more letters called, so a remov
 counted, not renormalised. Every % shown whole.
 
 REUSE MAP
-  title                   — 03i's: crisp_text TITLE_SIZE bold white at TITLE_Y, up from
-                            the bottom by OFF (03first_guess.py:744); here alone, so the
-                            quick whoosh as 03j's rises (03first_guess.py:762)
+  title                   — 03i's look: crisp_text TITLE_SIZE bold white at TITLE_Y; on
+                            screen from the first frame (setup_scene)
   tiles, cells, legends   — assets/tiles.py (03's `_tiles`, `_cell`, `_legend_label`,
                             `_pie`, `_fits`, promoted there for this scene)
   table rows              — 03e/q's: rows FadeIn(shift=UP * 0.3), several LaggedStart lag
-                            0.12 (03first_guess.py:631), bpkfigures.table `row_stripes`
+                            0.12 (03first_guess.py:631); no stripes here (the user)
   sends off the top       — 03f/i/t's: everything shift UP * OFF, the new thing up from
                             DOWN * OFF, under WHOOSH (03first_guess.py:649)
   pies                    — 03's legend pies (assets/tiles.legend_pie), fan_all as 03p
@@ -68,7 +68,6 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from bpkfigures.table import row_stripes
 from assets.board import Board, TILE_W, TILE_H, TILE_GAP, TILE_STROKE, LETTER_FONT_SIZE
 from assets.scoreboard import MISS_BORDER
 from assets.tiles import tiles, cell, legend_pie, fits, pct
@@ -89,9 +88,10 @@ TABLE_TILE = 0.55                      # 03e's table tile
 PATTERN_RIGHT = -0.7                   # the patterns' right edge
 WORD_LEFT = 0.3                        # the words' left edge
 PCT_LEFT = 2.6                         # the %s' left edge
-NOT_FIRST = "Not first word"
+NOT_FIRST = "(not first word)"         # the user's wording
 CELL_SIZE = 30                         # 03's table text
-STRIPE_PAD = 0.3
+ADDED_COLOR = BOARD_GREEN              # a word's letters its pattern does not show (the
+                                       # user's "dark green": the board's own)
 
 # ── f-h: ...R and _T... ───────────────────────────────────────────────────────
 HALF_X = 4.0                           # the halves' centres
@@ -155,11 +155,11 @@ def _miss(letter, scale):
 
 class LetterPatterns(WheelOfFortuneScene):
     """BEAT MAP
-    title   — the title up; the table's first row, T__
+    row_t   — the table's first row, T__, under the title
     row_e   — __E
     rows_3  — T_, _N_, __R, one at a time
     row_a   — _
-    row_a2  — Not first word _
+    row_a2  — (not first word) _
     ends    — all off the top; ...R left and _T... right up from the bottom
     pie_r_e — the letter before the R: E
     pie_r_o — O
@@ -174,13 +174,13 @@ class LetterPatterns(WheelOfFortuneScene):
     """
 
     def setup_scene(self):
-        pass
+        # "Start with title": on screen from the first frame (the user's call)
+        self.title = crisp_text("Common Letter Patterns", font_size=TITLE_SIZE, color=WHITE,
+                                weight=BOLD).move_to([0, TITLE_Y, 0])
+        fits(self.title, "the title")
+        self.add(self.title)
 
     # ── helpers ───────────────────────────────────────────────────────────────
-    def _rise_sfx(self, run_time):
-        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
-                 gain=QUICK_WHOOSH_GAIN)
-
     def _send_sfx(self, run_time):
         self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
 
@@ -192,18 +192,17 @@ class LetterPatterns(WheelOfFortuneScene):
         self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in parts],
                               lag_ratio=0.12), run_time=run_time)
 
-    # a : the title up from the bottom; the table's first row
-    def _setup_title(self):
-        self.title = crisp_text("Common Letter Patterns", font_size=TITLE_SIZE, color=WHITE,
-                                weight=BOLD).move_to([0, TITLE_Y, 0])
-        fits(self.title, "the title")
-        self.title.shift(DOWN * OFF)
-        rows, right = {}, PCT_LEFT
+    # a : the table's first row, under the title already up
+    def _setup_row_t(self):
+        self.table_parts = {}
         for i, name in enumerate(TABLE_ROWS):
             r, y = ROWS[name], self._row_y(i)
             pattern = tiles(r["pattern"], TABLE_TILE)
             pattern.move_to([0, y, 0]).align_to(np.array([PATTERN_RIGHT, 0, 0]), RIGHT)
             word = tiles(r["top"], TABLE_TILE)
+            for cell, ch in zip(word.cells, r["pattern"]):
+                if ch == "_":               # a letter the pattern does not show
+                    cell[1].set_color(ADDED_COLOR)
             word.move_to([0, y, 0]).align_to(np.array([WORD_LEFT, 0, 0]), LEFT)
             p = crisp_text(pct(r["pct"]), font_size=CELL_SIZE, color=WHITE)
             p.move_to([0, y, 0]).align_to(np.array([PCT_LEFT, 0, 0]), LEFT)
@@ -211,22 +210,12 @@ class LetterPatterns(WheelOfFortuneScene):
             if r["not_first"]:
                 row.add(crisp_text(NOT_FIRST, font_size=CELL_SIZE, color=WHITE)
                         .next_to(pattern, LEFT, buff=0.3))
-            rows[name] = row
-            right = max(right, p.get_right()[0])
-        left = min(row.get_left()[0] for row in rows.values())
-        stripes = row_stripes([self._row_y(i) for i in range(len(TABLE_ROWS))],
-                              left - STRIPE_PAD, right + STRIPE_PAD, TABLE_PITCH)
-        stripes.set_z_index(-1)
-        stripe_of = dict(zip(range(1, len(TABLE_ROWS), 2), stripes))
-        self.table_parts = {name: VGroup(rows[name], *([stripe_of[i]] if i in stripe_of else []))
-                            for i, name in enumerate(TABLE_ROWS)}
+            self.table_parts[name] = row
         fits(VGroup(*self.table_parts.values()), "the table")
 
     @subscene
-    def title(self):
-        self._setup_title()
-        self._rise_sfx(1.2)
-        self.play(self.title.animate.shift(UP * OFF), run_time=1.2)
+    def row_t(self):
+        self._setup_row_t()
         self._rows_in(["T__"], 0.8)
 
     # b : __E
@@ -246,7 +235,7 @@ class LetterPatterns(WheelOfFortuneScene):
     def row_a(self):
         self._rows_in(["_"], 0.8)
 
-    # e : Not first word _
+    # e : (not first word) _
     @subscene
     def row_a2(self):
         self._rows_in(["_ not first"], 0.8)
