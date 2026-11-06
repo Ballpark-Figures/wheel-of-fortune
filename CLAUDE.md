@@ -1138,6 +1138,11 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   `config.py`** (2026-11-05): the snapshot cache leaves that file out of its key, so
   retuning a sound no longer rebuilds every scene's snapshots. Nothing that affects a
   frame goes there. See "Snapshot cache" in the shared rules.
+- **A move with no sound of its own plays the TONAL WHOOSH** (the user's call, 2026-11-05):
+  `sounds.py` `MOVE`, the first whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance
+  Tonal 01", loudest at the middle of the move (`at = run_time / 2 - peak`). Not where the
+  motion already has a sound (a whoosh, a bar bubble, a pie swish, a list tut, a poof).
+  Scene 03's `_move_sfx` is the reference.
 - **A quick fade-out plays the POOF** (the user's call, 2026-11-05): wordle's poof, its
   `VANISH_SFX`, which is this video's `QUICK_WHOOSH_*` in `sounds.py` (`whoosh-mids`,
   −17 dB), timed loudest mid-fade (`at = run_time / 2 - QUICK_WHOOSH_PEAK`). For a fade on
