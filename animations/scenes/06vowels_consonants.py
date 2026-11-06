@@ -213,7 +213,11 @@ TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
 TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
 LINE50_LABEL = "50% Chance"            # the user's
-LINE50_LABEL_V = 4                     # the label sits right of the line at this vowel %...
+LINE50_LABEL_Z = 1.2                   # in 3D, the label floats this high (a success rate)
+                                       # over the line's back end, on the navy above the
+                                       # surface and bars (the user: it was hard to read on
+                                       # the bars)
+LINE50_LABEL_V = 4                     # once flat, it sits right of the line at this vowel %
 LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it
 
 
@@ -650,9 +654,10 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
                          stroke_width=LINE_STROKE)
         self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_COLOR)
+        self.line_label.move_to(_pt(_line_c(V_MAX), V_MAX, LINE50_LABEL_Z))
         half = self.line_label.width / 2 / UNIT                # in consonant points
-        self.line_label.move_to(_pt(_line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half,
-                                    LINE50_LABEL_V, 0.5))
+        self.line_label_flat = _pt(_line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half,
+                                   LINE50_LABEL_V, 0)
 
     @subscene
     def line50(self):
@@ -696,7 +701,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
-                                      self.line_label.animate.shift(IN * 0.5 * Z_LEN),
+                                      self.line_label.animate.move_to(self.line_label_flat),
                                       Rotate(self.axis_labels[0][-1], -ax),
                                       Rotate(self.axis_labels[1][-1], PI / 2 - ay),
                                       UpdateFromAlphaFunc(VGroup(self.over, self.up),
