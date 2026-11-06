@@ -99,9 +99,11 @@ REUSE MAP
                             the bottom with what it heads (03first_guess.py:692)
   tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names, NO
                             content panels (`panels=False`, added for this scene: the
-                            letters sit on the navy, the user's call); letters
-                            vowel red / consonant blue with Y a CONSONANT (`vowels=
-                            tl.WITHOUT_Y`; the shared default counts Y a vowel, as hangman)
+                            letters sit on the navy, the user's call); each letter on a
+                            white puzzle tile (`token=_tier_tile`: assets/tiles.py `tiles`
+                            at the bars' LETTER_TILE), crimson / blue as 03h
+                            (03first_guess.py:655), Y a CONSONANT (`tl.ink_color(...,
+                            tl.WITHOUT_Y)`; the shared default counts Y a vowel)
   tier emphasis (g)       — tier_list `emphasize` / `reset`
   letter emphasis (h-j)   — tier_list `emphasize_letters` / `reset_letters` (wordle 09f-h)
 
@@ -184,6 +186,15 @@ def _top(step):
     ch = STEPS[step]["chances"]
     ranked = sorted(((l, p) for l, p in ch.items() if p > 0), key=lambda lp: (-lp[1], lp[0]))
     return ranked[:BARS]
+
+
+def _tier_tile(letter):
+    """A tier-list letter on a white puzzle tile (the bars' own tile, LETTER_TILE), the
+    letter crimson for a vowel and blue for a consonant as 03h colours them, Y a
+    consonant (the user's choice of look, 2026-11-06)."""
+    t = tiles(letter, LETTER_TILE)
+    t.cells[0][1].set_color(tl.ink_color(letter, tl.WITHOUT_Y))
+    return t
 
 
 def _slot_y(slot):
@@ -422,7 +433,7 @@ class TierList(WheelOfFortuneScene):
         self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"], scale=LIST_SCALE,
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
                                     panels=False,           # no grey boxes (the user)
-                                    vowels=tl.WITHOUT_Y)    # Y is a consonant here
+                                    token=_tier_tile)       # letters on puzzle tiles
         self.title = crisp_text(TITLE, font_size=TITLE_SIZE, color=WHITE,
                                 weight=BOLD).move_to([0, TITLE_Y, 0])
         # centred in the space under the title: as far below it as above the frame's
