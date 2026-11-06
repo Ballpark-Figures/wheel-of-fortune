@@ -102,8 +102,8 @@ REUSE MAP
                            three_d.RevealSurface (added for this scene); the flatten's
                            camera move with MOVE
   triangle's numbers (x) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
-  50% line (v)           — Create with LINE50_DRAW (the user's), as s; LIGHT_RED (white was lost on the
-                           gold); the triangle
+  50% line (v)           — Create with LINE50_DRAW (the user's), as s; CRIMSON with its label
+                           on the gold, both LIGHT_RED once flat on the navy; the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
 
@@ -209,10 +209,10 @@ BAR_DIM = 0.25                         # a bar once the surface has reached it (
 DIM_WINDOW = 0.4                       # a bar dims over this much of the linear predictor
                                        # as the fill's edge passes it
 SURFACE_RES = (30, 20)
-LINE50_COLOR = LIGHT_RED               # reads on the gold surface and on the navy
-LINE50_LABEL_3D = CRIMSON              # the label while it sits on the gold surface (the
-                                       # user: darker, to read); it turns LINE50_COLOR as it
-                                       # drops onto the navy floor in w
+LINE50_COLOR = LIGHT_RED               # the line and its label once flat, on the navy
+LINE50_3D_COLOR = CRIMSON              # ...and while on the gold surface (the user: darker,
+                                       # to read; the line the same colour as its label);
+                                       # both turn LINE50_COLOR as they drop in w
 TRI_C = 50                             # where the triangle starts on the line (consonants)
 TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
@@ -657,9 +657,9 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # v : the 50% line drawn on the surface, edge to edge, and its label "50% Chance"
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
-        self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
+        self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_3D_COLOR,
                          stroke_width=LINE_STROKE)
-        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_LABEL_3D,
+        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_3D_COLOR,
                                      weight=BOLD)          # bold, to hold on the yellow
         half = self.line_label.width / 2 / UNIT                # in consonant points
         c = _line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half
@@ -684,7 +684,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.move_sfx(2.5)
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
-                                      self.line.animate.shift(IN * 0.5 * Z_LEN),
+                                      self.line.animate.shift(IN * 0.5 * Z_LEN)
+                                      .set_color(LINE50_COLOR),
                                       self.line_label.animate.move_to(self.line_label_flat)
                                       .set_color(LINE50_COLOR),
                                       Rotate(self.axis_labels[0][-1], -ax),
