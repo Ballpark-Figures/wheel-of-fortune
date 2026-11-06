@@ -22,6 +22,7 @@
 
 Run it to refresh the committed cache:  python3 animations/assets/vowel_cost_data.py
 """
+import collections
 import csv
 import json
 import pathlib
@@ -78,6 +79,30 @@ def build():
             v = int(r["base_value"])
             r1[labels.index(wv.TOP_LABEL if v >= wv.TOP_BIN else wv.bucket_label(v))] += 1
     assert all(a <= b for a, b in zip(r1, season["counts"]))
+    # each Round 1 cash space's weight: the rounds (1-4) whose wheel has it too, by value
+    # with multiplicity -- the j-th Round 1 space of a value counts in round k if round k
+    # has at least j spaces of that value (the user, 2026-11-06: "If a wedge appears in
+    # all 4 rounds, it should count 4 times"). What no Round 1 space accounts for (a value
+    # Round 1 lacks, or more of it than Round 1 has) is `rest_counts`, per bar.
+    season_rows = [r for r in csv.DictReader(open(SPACES))
+                   if int(r["season"]) == SEASON and r["base_value"]]
+    per_round = {k: collections.Counter(int(r["base_value"]) for r in season_rows
+                                        if int(r["round"]) == k) for k in range(1, 5)}
+    seen, weights = collections.Counter(), []
+    for r in rows:
+        if not r["base_value"]:
+            weights.append(0)
+            continue
+        v = int(r["base_value"])
+        seen[v] += 1
+        weights.append(sum(per_round[k][v] >= seen[v] for k in range(1, 5)))
+    covered = [0] * len(labels)
+    for r, w in zip(rows, weights):
+        if w:
+            v = int(r["base_value"])
+            covered[labels.index(wv.TOP_LABEL if v >= wv.TOP_BIN else wv.bucket_label(v))] += w
+    rest = [c - w for c, w in zip(season["counts"], covered)]
+    assert all(x >= 0 for x in rest)
     # every season: its bars, CPI and average wheel value, and the two vowel lines
     avg = _averages(list(csv.DictReader(open(SPACES))))
     cpi0, _ = _cpi(1982 + SEASON)
@@ -92,6 +117,7 @@ def build():
                         "wheel": VOWEL_COST * avg[s] / avg[SEASON]})
     return {"season": SEASON, "years": season["years"], "round": ROUND, "spaces": spaces,
             "labels": labels, "counts": season["counts"], "round1_counts": r1,
+            "round1_weights": weights, "rest_counts": rest,
             "vowel_cost": VOWEL_COST, "seasons": seasons}
 
 
@@ -113,6 +139,8 @@ if __name__ == "__main__":
     print("  spaces:", [s[0] for s in data["spaces"]])
     for l, c, r in zip(data["labels"], data["counts"], data["round1_counts"]):
         print(f"  {l:>8}  all rounds {c:2d}  round 1 {r:2d}")
+    print("  weights:", data["round1_weights"])
+    print("  rest:   ", dict(zip(data["labels"], data["rest_counts"])))
     rows = list(csv.DictReader(open(SPACES)))
     print("  season  first year  CPI (month)        avg value   real   wheel  min value")
     for s in data["seasons"]:
