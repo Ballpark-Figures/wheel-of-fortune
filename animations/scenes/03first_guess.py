@@ -161,11 +161,11 @@ TOTAL_SIZE, TOTAL_BUFF = 26, 0.15       # each bar's total %, this far past its 
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_TILE = 0.55                     # g's letters on tiles (the user's call)
-WORD_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL)]     # gold / pink / teal (the user's)
+WORD_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), LIGHT_BLUE]  # gold / pink / light blue,
+                                                                  # all from our palettes (the user's)
 VOWEL_COLOR, CONS_COLOR = VOWEL_INK_COLOR, CONS_INK_COLOR   # hangman's letters on a light
                                                             # ground: crimson / blue
-PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL), LIGHT_PURPLE,
-              LIGHT_ORANGE]
+PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), LIGHT_BLUE, LIGHT_PURPLE, LIGHT_ORANGE]
 OTHER_COLOR = MUTED_GREY
 
 # ── i-m: the top-consonant pie ────────────────────────────────────────────────

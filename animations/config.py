@@ -6,8 +6,6 @@ RING_SILVER = "#C0C0C0"        # the ring round the wheel
 PEG_GRAY = "#3A3A3A"
 HUB_TEAL = "#127070"        # the wheel's centre
 WHEEL_PINK = "#FF7EB6"      # the light palette has no pink; this matches its brightness
-LIGHT_TEAL = "#3FD0C4"      # nor a teal (HUB_TEAL is too dark on navy); at its brightness,
-                            # for 03's gold / pink / teal (the user's call, 2026-11-05)
 TD_MAGENTA = "#B5429E"      # the $3,500 Top Dollar, sampled from a photo of the S44 wheel
 BLACK_BACKING = "#808080"   # behind a black (BANKRUPT) space, so it fades to grey when the
                             # wheel dims, not toward the navy (the user's call, 2026-11-04)
@@ -63,14 +61,14 @@ PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
             ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
             ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
-# A bar chart's bars going up (the user's call, 2026-11-05): the first bubble of "Water,
-# Bubbles, Bubble Burst, Drip" as they start, loudest 0.02s in. Bars that grow in
+# A bar chart's bars going up (the user's call, 2026-11-05): the LAST of the four bubbles
+# of "Water, Bubbles, Bubble Burst, Drip" as they start, loudest 0.05s in. Bars that grow in
 # several steps (03g, word by word) climb 2 semitones a step, tape-style, as the pies;
-# bars going DOWN (03e) play it reversed, its swell (0.087s in) ending as they land.
+# bars going DOWN (03e) play it reversed, its swell (0.19s in) ending as they land.
 # 10 dB under the library level, as the pie swishes (a guess, by analogy).
-BAR_UP = [("bubble", -10.0, 0.023), ("bubble-up2", -10.0, 0.020),
-          ("bubble-up4", -10.0, 0.017)]
-BAR_DOWN = ("bubble-rev", -10.0, 0.109)    # (name, gain, length: it ends as the bars do)
+BAR_UP = [("bubble", -10.0, 0.046), ("bubble-up2", -10.0, 0.042),
+          ("bubble-up4", -10.0, 0.037)]
+BAR_DOWN = ("bubble-rev", -10.0, 0.233)    # (name, gain, length: it ends as the bars do)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
