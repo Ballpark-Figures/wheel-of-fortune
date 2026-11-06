@@ -6,7 +6,8 @@ chance of having them. The top one is called, the bars resize and re-rank, and s
 full board. Then the Hangman and Wordle videos side by side, and the Wheel of Fortune
 tier list (consonant first), its tiers and letters spotlit in turn.
 
-Follows scene 04 directly, so it opens on 04's last frame (..._N_ and its pie, rebuilt
+Follows scene 04 directly, so it opens on 04's last frame (..._N_, its pie and the missed
+S and T, rebuilt
 with 04's own builders: `_end_of_04`). THD follows, so it ends with the tier list up and
 nothing dimmed.
 
@@ -205,13 +206,14 @@ class _Offstage:
 
 def _end_of_04():
     """Scene 04's last frame: ..._N_ and its pie, built by 04's own code (o), the pie then
-    taken through p's and q's resizes (off camera, silent)."""
+    taken through p's and q's resizes (off camera, silent), and p's and q's missed S and
+    T."""
     ing = P04._with_dots("_N_", P04.ING_TILE, True).move_to(P04.SIDE_AT)
     pie = P04._pie("ing", 0, P04.SIDE_PIE_X, 0, P04.SIDE_PIE_R, what="04's -_N_ pie")
     for stage in (1, 2):
         pie.resize_sectors(_Offstage(), P04.PIES["ing"]["stages"][stage]["values"], 1.0,
                            sound=False)
-    return VGroup(ing, pie)
+    return VGroup(ing, pie, *P04._ing_misses())
 
 
 class TierList(WheelOfFortuneScene):

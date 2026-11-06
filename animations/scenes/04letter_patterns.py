@@ -28,8 +28,9 @@ BEAT MAP
   n no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
                 (the user split the script's one beat in two)
   o ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
-  p no_s      — the cases with an S eaten (with S called)
-  q no_t      — the cases with a T eaten (with T called too)
+  p no_s      — a red-bordered S comes in from the left as m's N did (the user, 2026-11-06:
+                the script's S being called and missing); then the cases with an S eaten
+  q no_t      — the same for T, beside the S; then the cases with a T eaten
 
 NUMBERS: every one from assets/letter_patterns_cache.json, written by
 assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
@@ -55,6 +56,8 @@ REUSE MAP
                             board's glyph) with the WRONG sound (config.play_miss); in from
                             the frame's LEFT edge (the user's call, so it does not cross
                             the pie)
+  the S and T (p, q)      — m's N exactly, at ..._N_'s tile scale, the pair centred where the
+                            N was (`_ing_misses`, which 05 also builds 04's last frame from)
   eaten wedges            — bpkfigures pie_chart `resize_sectors`
   dotted tiles            — new: a blank tile with a black dot, faded (the script's "3
                             boxes with dots in the middle of each, with increasing levels
@@ -106,6 +109,8 @@ SIDE_AT = np.array([-4.5, 0.6, 0])     # the pattern on the left
 SIDE_TILE = 1.2                        # 03o's
 ING_TILE = 0.85                        # ..._N_ is six tiles, so smaller
 MISS_AT = np.array([-4.5, -1.6, 0])    # the N, under O_
+ING_MISSES = "ST"                      # p, q: the letters called and missed, in order
+ING_MISS_GAP = 0.15                    # between them; the pair centred where the N was
 SIDE_PIE_X, SIDE_PIE_R = 3.0, 1.7      # 03p's
 
 PIE_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE, LIGHT_RED, LIGHT_YELLOW]   # 03's
@@ -154,6 +159,23 @@ def _miss(letter, scale):
         scale, scale_stroke=True)
 
 
+def _ing_misses():
+    """p's and q's missed S and T, at their places: m's look at ..._N_'s tile scale, the
+    pair centred on MISS_AT, S first. Scene 05 builds 04's last frame from this too."""
+    boxes = [_miss(l, ING_TILE) for l in ING_MISSES]
+    pitch = boxes[0].width + ING_MISS_GAP
+    for k, b in enumerate(boxes):
+        b.move_to(MISS_AT + RIGHT * (k - (len(boxes) - 1) / 2) * pitch)
+    return boxes
+
+
+def _slide_from_left(box):
+    """`box` moved to just off the frame's left edge; returns where it was."""
+    home = box.get_center()
+    box.shift(LEFT * (config.frame_x_radius + box.get_right()[0]))
+    return home
+
+
 class LetterPatterns(WheelOfFortuneScene):
     """BEAT MAP
     row_t   — the table's first row, T__, under the title
@@ -171,8 +193,8 @@ class LetterPatterns(WheelOfFortuneScene):
     n_miss  — the missed N comes in from the left
     no_n    — ON is eaten
     ing     — all off the top; ..._N_ and its pie up together
-    no_s    — the S cases eaten
-    no_t    — the T cases eaten
+    no_s    — the missed S in from the left; the S cases eaten
+    no_t    — the missed T in from the left; the T cases eaten
     """
 
     def setup_scene(self):
@@ -345,12 +367,26 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # p : the S cases eaten
+    # p : a red-bordered S comes in from the left (as m's N); then the S cases eaten
+    def _setup_no_s(self):
+        self.miss_s, self.miss_t = _ing_misses()
+        fits(VGroup(self.miss_s, self.miss_t), "the S and T")
+        self.miss_s_home = _slide_from_left(self.miss_s)
+
     @subscene
     def no_s(self):
+        self._setup_no_s()
+        self.sfx(WRONG[0], gain=WRONG[1])
+        self.play(self.miss_s.animate.move_to(self.miss_s_home), run_time=0.8)
         self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
 
-    # q : the T cases eaten
+    # q : a red-bordered T comes in from the left beside it; then the T cases eaten
+    def _setup_no_t(self):
+        self.miss_t_home = _slide_from_left(self.miss_t)
+
     @subscene
     def no_t(self):
+        self._setup_no_t()
+        self.sfx(WRONG[0], gain=WRONG[1])
+        self.play(self.miss_t.animate.move_to(self.miss_t_home), run_time=0.8)
         self.pie.resize_sectors(self, PIES["ing"]["stages"][2]["values"], 1.2)
