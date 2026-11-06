@@ -19,6 +19,10 @@ build checks it is the notebook's set (its printed 18,586 puzzles, 81,469 words)
 
 Run it to refresh the cache (needs math/'s local data):
     .venv/bin/python animations/assets/tier_list_data.py
+
+Or try candidate puzzles, writing nothing: each one's calls in order, a missed letter in
+brackets, and how many it misses (the same greedy as 05b-d):
+    .venv/bin/python animations/assets/tier_list_data.py --try "PHRASE ONE" "PHRASE TWO"
 """
 import json
 import pathlib
@@ -111,7 +115,20 @@ def load():
     return d
 
 
+def try_puzzles(puzzles):
+    """Print each puzzle's greedy calls (a miss in brackets) and its miss count."""
+    rates, _ = puzzle_rates()
+    for puzzle in puzzles:
+        steps, _ = greedy(rates, puzzle.upper())
+        calls = " ".join(s["pick"] if s["hit"] else f"[{s['pick']}]" for s in steps)
+        misses = sum(not s["hit"] for s in steps)
+        print(f"{puzzle.upper():<32} {misses} miss{'es' if misses != 1 else ''}   {calls}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--try"]:
+        try_puzzles(sys.argv[2:])
+        sys.exit()
     d = build()
     for s in d["greedy"]["steps"]:
         top = sorted(s["chances"].items(), key=lambda kv: -kv[1])[:10]
