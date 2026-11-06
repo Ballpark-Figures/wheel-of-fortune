@@ -90,8 +90,8 @@ WORD_LEFT = 0.3                        # the words' left edge
 PCT_LEFT = 2.6                         # the %s' left edge
 NOT_FIRST = "(not first word)"         # the user's wording
 CELL_SIZE = 30                         # 03's table text
-ADDED_COLOR = BOARD_GREEN              # a word's letters its pattern does not show (the
-                                       # user's "dark green": the board's own)
+ADDED_COLOR = LETTER_GREEN             # a word's letters its pattern does not show (the
+                                       # user's "dark green", darker than the board's)
 
 # ── f-h: ...R and _T... ───────────────────────────────────────────────────────
 HALF_X = 4.0                           # the halves' centres

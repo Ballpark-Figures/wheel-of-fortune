@@ -15,6 +15,9 @@ BLACK_BACKING = "#808080"   # behind a black (BANKRUPT) space, so it fades to gr
 BOARD_GREEN = "#2E8B4A"        # an empty tile
 BOARD_SLIVER = "#8FD9A0"       # the light green between the tiles' black borders
 BOARD_GOLD = "#F2C230"         # the pill-shaped frame round the board
+LETTER_GREEN = "#17552B"       # a dark green letter on a white tile: the letters a word adds
+                               # to its pattern (04's table; the user asked for darker than
+                               # BOARD_GREEN)
 
 
 # Whooshes, as wordle plays them (wordle/animations/assets/stacks_view.py). Each is placed
