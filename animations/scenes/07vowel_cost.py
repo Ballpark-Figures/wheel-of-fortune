@@ -48,7 +48,8 @@ REUSE MAP
                  bpkfigures.style `CrispCounter` (counted in e-h, as 93's season counter);
                  up with the wheel (the user, over the script's "coming in from the top")
   pie (b)      — bpkfigures.pie_chart `get_pie_chart`, callout labels (two columns with
-                 leader lines: 24 labels round the rim collided), white, no wedge borders
+                 leader lines, evenly spaced, `callout_even`: 24 labels round the rim
+                 collided), white, no wedge borders
                  (the user); each space a true annular sector growing in over the hub
                  (`_space_to_wedge`); each CHARACTER of each word moving, turning upright
                  and going white on its own (`_glyph_move`); the rim and pegs shrinking
@@ -74,7 +75,7 @@ FLAGGED (choices the script and the user did not settle):
   - CPI: Season 43 has no October (BLS never published October 2025) and Season 44's is
     not out yet, so both take September (vowel_cost_data `_cpi`); the module prints it
   - no sounds for the colour switch or the evolution; both lines drawn in (d, i) take
-    06's LINE_DRAW (the user asked for d's; i's is the same kind of line)
+    06's straight-line sound, LINE50_DRAW, over its length (the user's call)
   - the non-money wedges leave off the bottom
   - once it splits, the Vowel line goes on as the gold line (07i's "Add line for Vowel
     (2026)" reads as a new line at $250)
@@ -267,19 +268,24 @@ def _glyphs(mob):
 def _glyph_move(src, tgt, turn):
     """One character of a wheel label to its place in the pie label, on its own: it
     moves, turns upright (by `turn`, the short way) and takes the target's size and
-    shape (a widened letter narrows), going white on the way."""
-    upright = src.copy().rotate(-turn).move_to(ORIGIN)
-    target = tgt.copy().move_to(ORIGIN)
+    shape (a widened letter narrows, and loses the outline the wheel gives a narrowed
+    one to keep its strokes thick), going white on the way. Both shapes are taken about
+    their own centres, so the first frame is exactly where the character sat."""
+    c0, c1 = src.get_center(), tgt.get_center()
+    upright = src.copy().rotate(-turn, about_point=c0).shift(-c0)
+    target = tgt.copy().shift(-c1)
     upright.align_points(target)
     a_pts, b_pts = upright.points.copy(), target.points.copy()
-    c0, c1 = src.get_center(), tgt.get_center()
     col0 = src.get_fill_color()
+    w0, w1 = src.get_stroke_width(), tgt.get_stroke_width()
 
     def move(m, a):
         m.set_points(interpolate(a_pts, b_pts, a))
         m.rotate(turn * (1 - a), about_point=ORIGIN)
         m.shift(interpolate(c0, c1, a))
-        m.set_fill(interpolate_color(col0, WHITE, a), opacity=1)
+        color = interpolate_color(col0, WHITE, a)
+        m.set_fill(color, opacity=1)
+        m.set_stroke(color, width=interpolate(w0, w1, a))
 
     return UpdateFromAlphaFunc(src, move, rate_func=smooth)
 
@@ -346,7 +352,7 @@ class VowelCost(WheelOfFortuneScene):
             radius=PIE_RADIUS, center=PIE_CENTER, rotation=-w.step / 2,
             stroke_width=0, show_percent=False, label_color=WHITE,
             label_font_size=PIE_LABEL_SIZE, label_buff=PIE_LABEL_BUFF,
-            label_mode="callout", leader_color=WHITE)
+            label_mode="callout", leader_color=WHITE, callout_even=True)
 
     def _word_moves(self, i):
         """Space i's label, character by character, into its pie label; a comma the
@@ -480,8 +486,8 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def vowel(self):
         self._setup_vowel()
-        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])        # 06's line sound
-        self.play(Create(self.vowel_line), run_time=0.7)     # LINE_DRAW's length
+        self.sfx(LINE50_DRAW[0], gain=LINE50_DRAW[1])    # 06's straight-line sound (06v)
+        self.play(Create(self.vowel_line), run_time=0.24)    # LINE50_DRAW's length
         self.play(FadeIn(self.vowel_label), run_time=0.5)
 
     # ── the evolution (e-h) ─────────────────────────────────────────────────────────
@@ -605,6 +611,6 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def vowel_2026(self):
         self._setup_vowel_2026()
-        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])        # 06's line sound
-        self.play(Create(self.now_line), run_time=0.7)     # LINE_DRAW's length
+        self.sfx(LINE50_DRAW[0], gain=LINE50_DRAW[1])    # 06's straight-line sound (06v)
+        self.play(Create(self.now_line), run_time=0.24)    # LINE50_DRAW's length
         self.play(FadeIn(self.now_label), run_time=0.5)
