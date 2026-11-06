@@ -19,7 +19,7 @@ BEAT MAP
   h tiers_out        — the tier list off the left
   i less_risk        — bullet "Less risk of losing turn"
   j no_more_vowels   — bullet 'Told "No More Vowels"'
-  k board_in         — BALLPARK FIGURES OF SPEECH (BEFORE AND AFTER) up from the bottom on
+  k board_in         — BALLPARK FIGURES OF SPEECH (BEFORE & AFTER) up from the bottom on
                        the left, B A L R I E S O H showing
   l fill_u           — U is called: its tile lights and shows
   m board_out        — the board back off the bottom
@@ -37,8 +37,8 @@ BEAT MAP
   v line50           — the 50% line drawn on the surface
   w flatten          — the bars, surface, z axis and its label fade; the camera returns
                        overhead; the line drops to the floor, and the triangle (over -1,
-                       up 1.55) draws along it as it goes (the user, from 92)
-  x triangle         — nothing: the triangle is drawn in w (see FLAGGED)
+                       up 1.55) draws along it as it goes (the user, from 92: the script's
+                       w and x merged, 2026-11-06)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
 assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
@@ -80,11 +80,8 @@ REUSE MAP
                            is the board's own blue), surface ACCENT_GOLD (92's)
 
 FLAGGED
-  - x: the script draws the triangle in x; the user asked (on 92) for it to draw during the
-    flatten, so x is empty. Say if x should do something else.
-  - The triangle: 06x says "over 1 and up 1.55"; on a line of slope -1.55 that is over -1
+  - The triangle: the script says "over 1 and up 1.55"; on a line of slope -1.55 that is over -1
     (to the left) and up 1.55, drawn at 10x scale (over 10 points, up 15.5) to be visible.
-  - The category is the script's literal BEFORE AND AFTER (the show writes BEFORE & AFTER).
   - The surface covers only possible boards (consonants + vowels at most 100%), as the
     fitted model means nothing past that.
   - No sound on the quartile switch, the lines being drawn, or the surface's sweep: none
@@ -136,7 +133,8 @@ HALF = 0.5                             # a half-size board (05's)
 PILL_BUFF = 0.3                        # the pill under the board, at full size (05's)
 BOARD_TOP = 0.55                       # the board's top, under the third bullet
 PHRASE = "BALLPARK FIGURES OF SPEECH"  # the script's
-CATEGORY = "BEFORE AND AFTER"
+CATEGORY = "BEFORE & AFTER"            # as the show writes it (the user's call, over the
+                                       # script's BEFORE AND AFTER)
 SHOWING = "BALRIESOH"                  # the script's letters already filled in
 FILL = "U"
 
@@ -277,7 +275,6 @@ class VowelsConsonants(WheelOfFortune3DScene):
     surface           — the surface sweeps in, the bars dim
     line50            — the 50% line
     flatten           — fade all but the line and x/y axes; overhead; the triangle
-    triangle          — (empty: drawn in flatten)
     """
 
     def setup_scene(self):
@@ -592,8 +589,3 @@ class VowelsConsonants(WheelOfFortune3DScene):
                          run_time=2.5)
         self.remove(self.bars, self.surface)
         self.bars = self.surface = None
-
-    # x : nothing: the triangle is drawn in w (see FLAGGED)
-    @subscene
-    def triangle(self):
-        pass
