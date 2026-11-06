@@ -89,7 +89,8 @@ REUSE MAP
                            SERIES_COLORS' blue / orange / green / purple in the light
                            palette, legend upper left; each main bar splits into its four
                            (TransformFromCopy) and they merge back
-  logistic line (s)      — Create (new), white
+  logistic line (s)      — Create, white, with sounds.py LINE_DRAW (the marker stroke; the
+                           user's), run_time the sound's length
   3D chart (t-w)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
                            on config.WheelOfFortune3DScene, as 92threed_test.py; in from
                            the right with the 2D chart pinned to the screen and the camera
@@ -100,7 +101,8 @@ REUSE MAP
                            three_d.RevealSurface (added for this scene); the flatten's
                            camera move with MOVE
   triangle's numbers (x) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
-  50% line (v)           — Create, LIGHT_RED (white was lost on the gold); the triangle
+  50% line (v)           — Create with LINE_DRAW, as s; LIGHT_RED (white was lost on the
+                           gold); the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
 
@@ -109,8 +111,7 @@ FLAGGED
     over -1 (to the left) and up 1.55, drawn at 20x (over 20 points, up 31) to be big.
   - The surface covers the whole floor, its far corner past 100% filled (consonants +
     vowels): the user's call, since cutting it there read as the surface falling.
-  - No sound on the quartile split, the lines being drawn, or the surface's fill: none
-    has a precedent.
+  - No sound on the quartile split or the surface's fill: neither has a precedent.
 
 Render:  render 06a --fast
 """
@@ -213,10 +214,10 @@ TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
 TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
 LINE50_LABEL = "50% Chance"            # the user's
-LINE50_LABEL_Z = 1.2                   # in 3D, the label floats this high (a success rate)
-                                       # over the line's back end, on the navy above the
-                                       # surface and bars (the user: it was hard to read on
-                                       # the bars)
+LINE50_LABEL_Z = 0.72                  # in 3D, the label sits this high (a success rate)
+                                       # over the line's back end, just on top of the
+                                       # surface's back edge (the user: it was hard to read
+                                       # on the bars, and 1.2 floated too high)
 LINE50_LABEL_V = 4                     # once flat, it sits right of the line at this vowel %
 LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it
 
@@ -550,7 +551,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def logistic(self):
         self._setup_logistic()
-        self.play(Create(self.curve), run_time=1.5)
+        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])
+        self.play(Create(self.curve), run_time=0.7)     # LINE_DRAW's length
 
     # t : the title stays; the chart off the left as the 3D chart, already at its angle,
     #     comes in from the right; then its bars grow (the user: no camera move here)
@@ -663,7 +665,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
     def line50(self):
         self._setup_line50()
         self.camera.add_fixed_orientation_mobjects(self.line_label)
-        self.play(Create(self.line), run_time=1.5)
+        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])
+        self.play(Create(self.line), run_time=0.7)     # LINE_DRAW's length
         self.play(FadeIn(self.line_label), run_time=0.5)
 
     # w : the bars, surface and z axis fade (the title stays); overhead; the line drops to
