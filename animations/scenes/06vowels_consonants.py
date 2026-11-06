@@ -5,8 +5,8 @@ by vowels and consonants separately, as a 3D grid of bars with the fitted surfac
 50% line is laid flat to read its slope.
 
 Follows talking head THD, so it starts on an empty frame. 07 follows directly and opens by
-moving "scene 6 stuff off the top", so 06 ends with its last frame up: the 50% line, the
-triangle and the x and y axes.
+moving "scene 6 stuff off the top", so 06 ends with its last frame up: the title, the 50%
+line, the triangle and its numbers, and the x and y axes.
 
 BEAT MAP
   a vowels_title     — "Vowels" down from the top, left column
@@ -21,7 +21,7 @@ BEAT MAP
   j no_more_vowels   — bullet 'Told "No More Vowels"'
   k board_in         — BALLPARK FIGURES OF SPEECH (BEFORE & AFTER) up from the bottom on
                        the left, B A L R I E S O H showing
-  l fill_u           — U is called: its tile lights and shows
+  l fill_u           — U is called: its tile lights and shows, at 05's quick timing
   m board_out        — the board back off the bottom
   n give_money       — bullet "Give money" on the right
   o more_helpful     — bullet "More helpful to solve puzzle" on the right (the user's
@@ -34,15 +34,17 @@ BEAT MAP
   s logistic         — the logistic line drawn over the bars
   t grid             — the title stays; the chart goes off the left as the 3D chart,
                        already at its angle, comes in from the right (no camera move: the
-                       user); then its bars grow
-  u surface          — the fitted surface fills in from low probability to high, its edge
-                       a line of equal probability; each bar dims as it is reached (the
-                       user)
-  v line50           — the 50% line drawn on the surface, past its edges (the user)
-  w flatten          — the bars, surface, z axis, its labels and the title fade; the camera
-                       returns overhead; the line drops to the floor, and the triangle
-                       (over -1, up 1.55, its legs numbered 1 and 1.55) draws along it as
-                       it goes (the user, from 92: the script's w and x merged, 2026-11-06)
+                       user; and no perspective, which made the slide look like a turn);
+                       then its bars grow
+  u surface          — the fitted surface, over the whole floor, fills in from low
+                       probability to high: each tile of a fixed mesh fades in as the fill
+                       reaches it, each bar dims the same way (the user)
+  v line50           — the 50% line drawn on the surface, edge to edge
+  w flatten          — the bars, surface, z axis and its labels fade (the title stays); the
+                       camera returns overhead; the line drops to the floor, and the triangle
+                       (over -1, up 1.55) draws along it as it goes (the user, from 92);
+                       the axis names turn to lie along their axes
+  x numbers          — the triangle's 1 and 1.55 fade in (the user: a beat of their own)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
 assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
@@ -89,7 +91,9 @@ REUSE MAP
   3D chart (t-w)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
                            on config.WheelOfFortune3DScene, as 92threed_test.py; in from
                            the right with the 2D chart pinned to the screen and the camera
-                           set to the 3D angle at once; the flatten's camera move with MOVE
+                           set to the 3D angle at once, its focal distance far off (no
+                           perspective); every axis label faces the camera, the names
+                           turned along their axes; the flatten's camera move with MOVE
   50% line (v)           — Create, LIGHT_RED (white was lost on the gold); the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
@@ -97,15 +101,13 @@ REUSE MAP
 FLAGGED
   - The triangle: the script says "over 1 and up 1.55"; on a line of slope -1.55 that is
     over -1 (to the left) and up 1.55, drawn at 20x (over 20 points, up 31) to be big.
-  - The surface covers only possible boards (consonants + vowels at most 100%), as the
-    fitted model means nothing past that; its far edge is therefore a diagonal, which from
-    this angle can read as the surface falling (it never does: the fit rises in both).
+  - The surface covers the whole floor, its far corner past 100% filled (consonants +
+    vowels): the user's call, since cutting it there read as the surface falling.
   - No sound on the quartile split, the lines being drawn, or the surface's fill: none
     has a precedent.
 
 Render:  render 06a --fast
 """
-from functools import partial
 from pathlib import Path
 import importlib.util
 import sys
@@ -184,15 +186,18 @@ BAR_FILL = 0.84                        # share of a band a bar covers
 LABEL_SIZE = 28
 AXIS_TICK_SIZE = 22
 TICK_OUT = 4                           # tick numbers this many points outside the floor
-NAME_OUT = 10                          # axis names this many points outside it
+NAME_OUT = 13                          # axis names this many points outside it
 TILT_PHI, TILT_THETA = 65 * DEGREES, -60 * DEGREES      # 92's
 TILT_CENTER = np.array([0.0, 0.0, 1.2])
+NO_PERSPECTIVE = 1e4                   # the camera's focal distance from t on: so far that
+                                       # the view has no perspective, and the chart sliding
+                                       # in from the right does not seem to turn
 FLAT_ZOOM = 1.0
 BAR_DIM = 0.25                         # a bar once the surface has reached it (92's)
-DIM_WINDOW = 0.6                       # ...dimming over this much of the linear predictor
-SURFACE_RES = (20, 12)
+FILL_WINDOW = 0.4                      # a tile fades in (a bar dims) over this much of the
+                                       # linear predictor
+SURFACE_RES = (30, 20)                 # fine, so the fill's edge reads as continuous
 LINE50_COLOR = LIGHT_RED               # reads on the gold surface and on the navy
-LINE_EXT = 10                          # the 50% line runs this many points past each edge
 TRI_C = 50                             # where the triangle starts on the line (consonants)
 TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
@@ -238,15 +243,9 @@ def _k(c, v):
     return f["bc"] * c + f["bv"] * v
 
 
-def _v_top(c, k):
-    """The most vowels the surface reaches at consonant share c once it has filled to `k`:
-    the possible boards (vowels + consonants at most 100%) inside the axes, below k."""
-    return min(V_MAX, 100 - c, (k - DATA["joint_fit"]["bc"] * c) / DATA["joint_fit"]["bv"])
-
-
-def _surface_point(k, c, s):           # module level, so the Surface (a partial) pickles
-    """The surface filled to `k`: c over its consonant range, s 0-1 up to _v_top."""
-    v = s * max(_v_top(c, k), 0)
+def _surface_point(c, v):              # module level, so the Surface pickles
+    """The fitted surface over the whole floor (the user: the possible-boards cut read as
+    the surface falling)."""
     return _pt(c, v, _p_joint(c, v))
 
 
@@ -258,8 +257,7 @@ def _vowel_at(point):
     return (point[1] - AX_ORIGIN[1]) / UNIT
 
 
-K_FULL = max(_k(c, v) for c, v in ((C_MAX, 0), (C_MAX, 100 - C_MAX), (100 - V_MAX, V_MAX),
-                                   (0, V_MAX)))     # the region's corners: the highest k
+K_FULL = _k(C_MAX, V_MAX)              # the floor's far corner: the highest k
 
 
 # ── 2D helpers ────────────────────────────────────────────────────────────────
@@ -315,9 +313,10 @@ class VowelsConsonants(WheelOfFortune3DScene):
     back              — back to the one
     logistic          — the logistic line
     grid              — all off the top; the 3D floor up; tilt as the bars grow
-    surface           — the surface sweeps in, the bars dim
+    surface           — the surface fills in, low to high; the bars dim
     line50            — the 50% line
-    flatten           — fade all but the line and x/y axes; overhead; the triangle
+    flatten           — fade all but the line, x/y axes and title; overhead; the triangle
+    numbers           — the triangle's 1 and 1.55
     """
 
     def setup_scene(self):
@@ -427,8 +426,9 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # l : U is called: its tile lights and shows (05's `_call`)
     @subscene
     def fill_u(self):
-        reveal = self.board.reveal(FILL, tail=1.3)     # the glock rings ~1.2 s past the
-                                                        # show; hold for it
+        # 05's quick reveal timing (the user); the tail holds for the glock's ring
+        reveal = self.board.reveal(FILL, step=P05.REVEAL_STEP, delay=P05.REVEAL_DELAY,
+                                   tail=2.3)
         for t in reveal.light_times:
             self.sfx("glock", at=t, gain=-10)
         for t in reveal.show_times:
@@ -546,38 +546,51 @@ class VowelsConsonants(WheelOfFortune3DScene):
         picklable(self.axes)
         tick = lambda s: crisp_text(s, font_size=AXIS_TICK_SIZE, color=WHITE)
         name = lambda s: crisp_text(s, font_size=LABEL_SIZE, color=WHITE)
-        # [0] consonant numbers and name, [1] vowel numbers and name, [2] success's
+        # [0] consonant numbers and name, [1] vowel numbers and name, [2] success's; all
+        # face the camera, each name turned to run along its axis on screen (`_axis_angles`)
         self.axis_labels = VGroup(
             VGroup(*[tick(f"{c}%").move_to(_pt(c, -TICK_OUT, 0)) for c in range(0, C_MAX, 10)],
                    name("% Filled (Consonants)").move_to(_pt(C_MAX / 2, -NAME_OUT, 0))),
             VGroup(*[tick(f"{v}%").move_to(_pt(-TICK_OUT, v, 0))
                      for v in range(10, V_MAX + 1, 10)],
-                   name("% Filled (Vowels)").rotate(PI / 2)
-                   .move_to(_pt(-NAME_OUT - 2, V_MAX / 2, 0))),
+                   name("% Filled (Vowels)").move_to(_pt(-NAME_OUT - 2, V_MAX / 2, 0))),
             VGroup(*[tick(_pct(z)).move_to(_pt(-TICK_OUT, 0, z)) for z in (0.5, 1.0)],
                    name("Success").move_to(_pt(0, 0, 1.15))),
         )
+        ax, ay = self._axis_angles()
+        self.axis_labels[0][-1].rotate(ax)
+        self.axis_labels[1][-1].rotate(ay)
         cells = [(BAND * (c["cband"] + 0.5), BAND * (c["vband"] + 0.5), c["rate"])
                  for c in DATA["cells"]]
         self.bars = bar_grid(cells, _pt, BAND * UNIT * BAR_FILL, Z_LEN, color=BAR_COLOR,
                              stroke_color=BG_COLOR)
         self.chart3d = VGroup(self.axes, self.axis_labels, self.bars)
 
+    def _axis_angles(self):
+        """The on-screen angles of the x (consonant) and y (vowel) axes, for the camera as
+        it is now: its rotation matrix's first two rows are the screen's x and y. (The
+        camera only rebuilds that matrix when it draws a frame, so it is rebuilt here: just
+        after set_camera_orientation it still holds the old angle.)"""
+        self.camera.reset_rotation_matrix()
+        R = self.camera.get_rotation_matrix()
+        return np.arctan2(R[1, 0], R[0, 0]), np.arctan2(R[1, 1], R[0, 1])
+
     @subscene
     def grid(self):
         # The 2D chart and title are pinned to the screen, so the camera can take the 3D
         # chart's angle at once with nothing on screen changing; the new chart then comes
-        # in along the screen's right, i.e. the camera's x row.
+        # in along the screen's right, i.e. the camera's x row. With no perspective, so
+        # sliding across does not turn it.
         old = VGroup(self.chart, self.curve)
         self.camera.add_fixed_in_frame_mobjects(old, self.chart_title)
-        self.set_camera_orientation(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER)
+        self.set_camera_orientation(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER,
+                                    focal_distance=NO_PERSPECTIVE)
         self._setup_grid()
-        # the x and y numbers and names lie flat on the floor (so they follow their axes at
-        # the angle, and are plain text once flat); only the z axis's face the camera
-        self.camera.add_fixed_orientation_mobjects(*self.axis_labels[2])
-        # ...and are depth-sorted with the bars and surface, so what stands in front of
-        # them hides them (text is otherwise always drawn on top)
+        self.camera.add_fixed_orientation_mobjects(*[m for g in self.axis_labels for m in g])
+        # the x and y numbers and names are depth-sorted with the bars and surface, so what
+        # stands in front of them hides them (text is otherwise always drawn on top)
         VGroup(self.axis_labels[0], self.axis_labels[1]).set_shade_in_3d(True)
+        self.camera.reset_rotation_matrix()          # (see _axis_angles)
         across = self.camera.get_rotation_matrix()[0] * OFF_X
         self.chart3d.shift(across)
         self.add(self.axes, self.axis_labels, self.bars)
@@ -589,25 +602,27 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bars_up_sfx(0)
         self.play(grow_bar_grid(self.bars), run_time=1.5)
 
-    # u : the surface fills in from low probability to high, its edge a line of equal
-    #     probability; each bar dims as the surface reaches it
-    def _surface_upto(self, k):
-        s = Surface(partial(_surface_point, k), u_range=[0, min(C_MAX, k / DATA["joint_fit"]["bc"])],
-                    v_range=[0, 1], resolution=SURFACE_RES, fill_opacity=1,
-                    checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
-                    stroke_color=BG_COLOR, stroke_width=0.5)
-        return picklable(s)
-
+    # u : the surface fills in from low probability to high: a fixed mesh whose tiles each
+    #     fade in as the fill reaches them; each bar dims the same way
     def _setup_surface(self):
-        self.surface = self._surface_upto(K_FULL * 1e-3)
+        self.surface = picklable(Surface(_surface_point, u_range=[0, C_MAX],
+                                         v_range=[0, V_MAX], resolution=SURFACE_RES,
+                                         fill_opacity=1,
+                                         checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
+                                         stroke_color=BG_COLOR, stroke_width=0.5))
+        self.surface.set_fill(opacity=0).set_stroke(opacity=0)
+        self.tile_k = [_k(_consonant_at(t.get_center()), _vowel_at(t.get_center()))
+                       for t in self.surface]
         self.bar_k = [_k(_consonant_at(b.get_center()), _vowel_at(b.get_center()))
                       for b in self.bars]
 
     def _fill(self, alpha):
-        k = max(alpha * K_FULL, K_FULL * 1e-3)
-        self.surface.become(self._surface_upto(k))
+        k = alpha * (K_FULL + FILL_WINDOW)
+        for tile, kt in zip(self.surface, self.tile_k):
+            o = float(np.clip((k - kt) / FILL_WINDOW, 0, 1))
+            tile.set_fill(opacity=o).set_stroke(opacity=o)
         for bar, kb in zip(self.bars, self.bar_k):
-            o = 1 - (1 - BAR_DIM) * float(np.clip((k - kb) / DIM_WINDOW, 0, 1))
+            o = 1 - (1 - BAR_DIM) * float(np.clip((k - kb) / FILL_WINDOW, 0, 1))
             bar.set_fill(opacity=o).set_stroke(opacity=o)
 
     @subscene
@@ -617,64 +632,72 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
                                       lambda _, a: self._fill(a)),
                   run_time=3.0, rate_func=linear)
-        self.bar_k = None
+        self.tile_k = self.bar_k = None
 
-    # v : the 50% line drawn on the surface, running past its edges
+    # v : the 50% line drawn on the surface, edge to edge
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
-        p0, p1 = _pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5)
-        ext = (p0 - p1) / np.linalg.norm(p0 - p1) * LINE_EXT * UNIT
-        self.line = Line(p1 - ext, p0 + ext, color=LINE50_COLOR, stroke_width=LINE_STROKE)
+        self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
+                         stroke_width=LINE_STROKE)
 
     @subscene
     def line50(self):
         self._setup_line50()
         self.play(Create(self.line), run_time=1.5)
 
-    # w : the bars, surface, z axis and title fade; overhead; the line drops to the floor
-    #     and the triangle, with its 1 and 1.55, draws along it
+    # w : the bars, surface and z axis fade (the title stays); overhead; the line drops to
+    #     the floor and the triangle draws along it; the axis names turn along their axes
     def _setup_flatten(self):
         self.over = Line(ORIGIN, LEFT, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
         self.up = Line(ORIGIN, UP, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
-        rise = -DATA["joint_fit"]["slope"]
-        self.over_label = crisp_text("1", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
-        self.up_label = crisp_text(f"{rise:.2f}", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
-        VGroup(self.over, self.up, self.over_label, self.up_label).set_opacity(0)
+        VGroup(self.over, self.up).set_stroke(opacity=0)     # drawn by _draw_triangle
+
+    def _triangle_points(self, z=0.0):
+        """The triangle's corners at height z: p on the line, q over -1 (TRI_OVER points)
+        from it, r up from q by the fit's slope, back on the line."""
+        c_q = TRI_C - TRI_OVER
+        return (_pt(TRI_C, _line_v(TRI_C), 0) + OUT * z, _pt(c_q, _line_v(TRI_C), 0) + OUT * z,
+                _pt(c_q, _line_v(c_q), 0) + OUT * z)
 
     def _draw_triangle(self, alpha):
-        """The triangle at `alpha` of its drawing, at the line's current height: over -1
-        (TRI_OVER points) in the first half, then up by the fit's slope back to the line;
-        each leg's number fades in as the leg finishes."""
-        z = self.line.get_start()[2]
-        c_q = TRI_C - TRI_OVER
-        p = _pt(TRI_C, _line_v(TRI_C), 0) + OUT * z
-        q = _pt(c_q, _line_v(TRI_C), 0) + OUT * z
-        r = _pt(c_q, _line_v(c_q), 0) + OUT * z
+        """The triangle at `alpha` of its drawing, at the line's current height: the leg
+        over in the first half, the leg up in the second."""
+        p, q, r = self._triangle_points(self.line.get_start()[2])
         k1, k2 = np.clip(2 * alpha, 0, 1), np.clip(2 * alpha - 1, 0, 1)
         self.over.put_start_and_end_on(p, p + k1 * (q - p) + 1e-4 * LEFT)
         self.up.put_start_and_end_on(q, q + k2 * (r - q) + 1e-4 * UP)
         self.over.set_stroke(opacity=1 if k1 > 0 else 0)
         self.up.set_stroke(opacity=1 if k2 > 0 else 0)
-        self.over_label.move_to((p + q) / 2 + DOWN * TRI_LABEL_GAP)
-        self.up_label.move_to((q + r) / 2 + LEFT * (TRI_LABEL_GAP + self.up_label.width / 2))
-        self.over_label.set_opacity(float(np.clip((k1 - 0.7) / 0.3, 0, 1)))
-        self.up_label.set_opacity(float(np.clip((k2 - 0.7) / 0.3, 0, 1)))
 
     @subscene
     def flatten(self):
         self._setup_flatten()
-        self.add(self.over, self.up, self.over_label, self.up_label)
-        self.camera.add_fixed_orientation_mobjects(self.over_label, self.up_label)
-        leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_labels[2],
-                         self.chart_title)
+        self.add(self.over, self.up)
+        ax, ay = self._axis_angles()
+        # the title stays (the user)
+        leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_labels[2])
         self.move_sfx(2.5)
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
-                                      UpdateFromAlphaFunc(
-                                          VGroup(self.over, self.up, self.over_label,
-                                                 self.up_label),
-                                          lambda _, a: self._draw_triangle(a))],
+                                      Rotate(self.axis_labels[0][-1], -ax),
+                                      Rotate(self.axis_labels[1][-1], PI / 2 - ay),
+                                      UpdateFromAlphaFunc(VGroup(self.over, self.up),
+                                                          lambda _, a: self._draw_triangle(a))],
                          run_time=2.5)
         self.remove(self.bars, self.surface)
-        self.bars = self.surface = self.chart_title = None
+        self.bars = self.surface = None
+
+    # x : the triangle's 1 and 1.55 (the user: a beat of their own after the flatten)
+    def _setup_numbers(self):
+        p, q, r = self._triangle_points()
+        rise = -DATA["joint_fit"]["slope"]
+        self.over_label = crisp_text("1", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
+        self.over_label.move_to((p + q) / 2 + DOWN * TRI_LABEL_GAP)
+        self.up_label = crisp_text(f"{rise:.2f}", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
+        self.up_label.move_to((q + r) / 2 + LEFT * (TRI_LABEL_GAP + self.up_label.width / 2))
+
+    @subscene
+    def numbers(self):
+        self._setup_numbers()
+        self.play(FadeIn(self.over_label), FadeIn(self.up_label), run_time=0.6)
