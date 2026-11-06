@@ -28,18 +28,21 @@ BEAT MAP
                        wording, over the script's "in solving")
   p chart            — everything off the top as the chart's frame and title come up; then
                        the 5% bands' bars grow
-  q quartiles        — the chart switches to four, one per puzzle-length quartile
-  r back             — and back
+  q quartiles        — every bar becomes four, one per puzzle-length quartile, with a
+                       legend: the notebook's chart (regular.ipynb, by_length_quantile)
+  r back             — each band's four become its one again
   s logistic         — the logistic line drawn over the bars
-  t grid             — everything off the top as the 3D chart's floor comes up (camera
-                       overhead, so it reads flat); the camera tilts as the bars grow
-  u surface          — the fitted surface sweeps in along the consonant axis, each bar
-                       dimming as it passes (the user, from 92)
-  v line50           — the 50% line drawn on the surface
-  w flatten          — the bars, surface, z axis and its label fade; the camera returns
-                       overhead; the line drops to the floor, and the triangle (over -1,
-                       up 1.55) draws along it as it goes (the user, from 92: the script's
-                       w and x merged, 2026-11-06)
+  t grid             — the title stays; the chart goes off the left as the 3D chart,
+                       already at its angle, comes in from the right (no camera move: the
+                       user); then its bars grow
+  u surface          — the fitted surface fills in from low probability to high, its edge
+                       a line of equal probability; each bar dims as it is reached (the
+                       user)
+  v line50           — the 50% line drawn on the surface, past its edges (the user)
+  w flatten          — the bars, surface, z axis, its labels and the title fade; the camera
+                       returns overhead; the line drops to the floor, and the triangle
+                       (over -1, up 1.55, its legs numbered 1 and 1.55) draws along it as
+                       it goes (the user, from 92: the script's w and x merged, 2026-11-06)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
 assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
@@ -50,7 +53,9 @@ shares without the interaction, its 50% line and slope (-1.55). The tier list (d
 
 ON-SCREEN TEXT: the two titles, the five bullets (column 2's words), the tier list, the
 board and category, the chart's title (column 2's "Chances of Getting Answer by % Filled")
-and its % ticks, the quartile charts' letter ranges, and the 3D chart's axis names.
+and its % ticks, the quartile legend's letter ranges, the 3D chart's axis names ("% Filled
+(Consonants)", "% Filled (Vowels)": the user's; "Success") and % numbers (the user), and
+the triangle's 1 and 1.55 (the user; 1.55 is the cache's slope).
 
 REUSE MAP
   titles (a, b, p)       — 03j's look: crisp_text TITLE_SIZE bold white at TITLE_Y
@@ -75,24 +80,32 @@ REUSE MAP
   bar chart (p-s)        — bpkfigures.bar_graph `get_bar_chart` (93's), with `x_ticks`
                            (added for this scene) for the bands' % edges; bars in by
                            `grow_bars` with BAR_UP (03g)
-  quartile switch (q, r) — a crossfade (new; no precedent)
-  logistic line (s, v)   — Create (new), white; the triangle ACCENT_GOLD
-  3D chart (t-x)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
-                           on config.WheelOfFortune3DScene, as 92threed_test.py; camera
-                           moves with MOVE
-  colours                — bars LIGHT_TEAL (config: the teal in place of LIGHT_BLUE, which
-                           is the board's own blue), surface ACCENT_GOLD (92's)
+  quartile bars (q, r)   — the notebook's chart (notebook_charts.success_by_share_shown
+                           with the quartile groups): four bars side by side in each band,
+                           SERIES_COLORS' blue / orange / green / purple in the light
+                           palette, legend upper left; each main bar splits into its four
+                           (TransformFromCopy) and they merge back
+  logistic line (s)      — Create (new), white
+  3D chart (t-w)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
+                           on config.WheelOfFortune3DScene, as 92threed_test.py; in from
+                           the right with the 2D chart pinned to the screen and the camera
+                           set to the 3D angle at once; the flatten's camera move with MOVE
+  50% line (v)           — Create, LIGHT_RED (white was lost on the gold); the triangle
+                           ACCENT_GOLD
+  colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
 
 FLAGGED
-  - The triangle: the script says "over 1 and up 1.55"; on a line of slope -1.55 that is over -1
-    (to the left) and up 1.55, drawn at 10x scale (over 10 points, up 15.5) to be visible.
+  - The triangle: the script says "over 1 and up 1.55"; on a line of slope -1.55 that is
+    over -1 (to the left) and up 1.55, drawn at 20x (over 20 points, up 31) to be big.
   - The surface covers only possible boards (consonants + vowels at most 100%), as the
-    fitted model means nothing past that.
-  - No sound on the quartile switch, the lines being drawn, or the surface's sweep: none
+    fitted model means nothing past that; its far edge is therefore a diagonal, which from
+    this angle can read as the surface falling (it never does: the fit rises in both).
+  - No sound on the quartile split, the lines being drawn, or the surface's fill: none
     has a precedent.
 
 Render:  render 06a --fast
 """
+from functools import partial
 from pathlib import Path
 import importlib.util
 import sys
@@ -149,11 +162,14 @@ CHART_TITLE = "Chances of Getting Answer by % Filled"
 CHART_CENTER = np.array([0.4, -0.55, 0])
 CHART_W, CHART_H = 13.6, 5.2
 TICK_SIZE = 22
-Q_CENTERS = [np.array([x, y, 0]) for y in (1.0, -2.45) for x in (-3.4, 4.2)]
-Q_W, Q_H = 6.2, 1.75
-Q_TICK_SIZE = 18
-Q_LABEL_SIZE = 26
-Q_LABEL_BUFF = 0.2
+BAR_COLOR = LIGHT_BLUE                 # 92's (the user)
+# the quartiles' bars: the notebook's series colours (blue, orange, green, purple;
+# notebook_charts.SERIES_COLORS) in the light palette
+Q_COLORS = [LIGHT_BLUE, LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE]
+LEGEND_SIZE = 24
+LEGEND_SWATCH = 0.24
+LEGEND_PITCH = 0.42
+LEGEND_AT = np.array([-5.6, 1.7, 0])   # its top-left, in the chart's empty upper left
 BAR_RATIO = 0.8
 LINE_STROKE = 6
 
@@ -166,14 +182,21 @@ Z_LEN = 3.0                            # scene units for a success rate of 1
 AX_ORIGIN = np.array([-C_MAX * UNIT / 2, -V_MAX * UNIT / 2, 0.0])
 BAR_FILL = 0.84                        # share of a band a bar covers
 LABEL_SIZE = 28
+AXIS_TICK_SIZE = 22
+TICK_OUT = 4                           # tick numbers this many points outside the floor
+NAME_OUT = 10                          # axis names this many points outside it
 TILT_PHI, TILT_THETA = 65 * DEGREES, -60 * DEGREES      # 92's
 TILT_CENTER = np.array([0.0, 0.0, 1.2])
-FLAT_ZOOM = 1.15
-BAR_DIM = 0.25                         # a bar once the surface has swept past it (92's)
-SWEEP_WIDTH = 10                       # points over which a surface tile fades in
-SURFACE_RES = (15, 10)
-TRI_C = 45                             # where the triangle starts on the line (consonants)
-TRI_OVER = 10                          # its run, in points: "over 1" at 10x
+FLAT_ZOOM = 1.0
+BAR_DIM = 0.25                         # a bar once the surface has reached it (92's)
+DIM_WINDOW = 0.6                       # ...dimming over this much of the linear predictor
+SURFACE_RES = (20, 12)
+LINE50_COLOR = LIGHT_RED               # reads on the gold surface and on the navy
+LINE_EXT = 10                          # the 50% line runs this many points past each edge
+TRI_C = 50                             # where the triangle starts on the line (consonants)
+TRI_OVER = 20                          # its run, in points: "over 1" at 20x
+TRI_LABEL_SIZE = 30
+TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
 
 
 # ── the fits (cache values, no new math: the fitted models evaluated) ──────────
@@ -208,21 +231,35 @@ def _pt(c, v, z):
     return AX_ORIGIN + np.array([c * UNIT, v * UNIT, z * Z_LEN])
 
 
-# "Vowels filled in": beside the floor on the right while the chart is 3D (text is never
-# depth-sorted, so at the back it drew over the surface), above the y axis once flat
-VOWEL_NAME_3D = _pt(C_MAX + 14, V_MAX / 2, 0)
-VOWEL_NAME_FLAT = _pt(0, V_MAX + 6, 0)
+def _k(c, v):
+    """The joint fit's linear predictor less its constant: the surface fills in by it, so
+    its edge is always a line of equal probability (the user: low to high)."""
+    f = DATA["joint_fit"]
+    return f["bc"] * c + f["bv"] * v
 
 
-def _surface_point(c, s):              # module level, so the Surface pickles
-    """The fitted surface over the possible boards: s runs 0-1 up to the most vowels a
-    board with c% consonants can have (V_MAX, or 100 - c)."""
-    v = s * min(V_MAX, 100 - c)
+def _v_top(c, k):
+    """The most vowels the surface reaches at consonant share c once it has filled to `k`:
+    the possible boards (vowels + consonants at most 100%) inside the axes, below k."""
+    return min(V_MAX, 100 - c, (k - DATA["joint_fit"]["bc"] * c) / DATA["joint_fit"]["bv"])
+
+
+def _surface_point(k, c, s):           # module level, so the Surface (a partial) pickles
+    """The surface filled to `k`: c over its consonant range, s 0-1 up to _v_top."""
+    v = s * max(_v_top(c, k), 0)
     return _pt(c, v, _p_joint(c, v))
 
 
 def _consonant_at(point):
     return (point[0] - AX_ORIGIN[0]) / UNIT
+
+
+def _vowel_at(point):
+    return (point[1] - AX_ORIGIN[1]) / UNIT
+
+
+K_FULL = max(_k(c, v) for c, v in ((C_MAX, 0), (C_MAX, 100 - C_MAX), (100 - V_MAX, V_MAX),
+                                   (0, V_MAX)))     # the region's corners: the highest k
 
 
 # ── 2D helpers ────────────────────────────────────────────────────────────────
@@ -249,7 +286,7 @@ def _chart(bands, center, width, height, tick_size, y_ticks, x_tick_step):
     tick = lambda s: crisp_text(_pct(s) if not isinstance(s, str) else s,
                                 font_size=tick_size, color=WHITE)
     return get_bar_chart(items, center=center, width=width, height=height, y_max=1.0,
-                         n_slots=n, bar_color=LIGHT_TEAL, ink_color=WHITE,
+                         n_slots=n, bar_color=BAR_COLOR, ink_color=WHITE,
                          bar_ratio=BAR_RATIO, show_labels=False, x_axis=True, y_axis=True,
                          y_ticks=y_ticks, y_tick_factory=tick,
                          x_ticks=[(s, f"{s * BAND}%") for s in range(0, n + 1, x_tick_step)],
@@ -439,27 +476,49 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bars_up_sfx(0)
         grow_bars(self, self.chart.bars, 1.0, lag=0.05)
 
-    # q : the chart switches to four, one per length quartile
+    # q : every bar becomes four, one per length quartile (the notebook's chart)
     def _setup_quartiles(self):
-        self.quarts = VGroup()
-        for q, center in zip(DATA["quartiles"], Q_CENTERS):
-            ch = _chart(q["bands"], center, Q_W, Q_H, Q_TICK_SIZE, [0, 0.5, 1.0], 4)
+        """Four bars per band, each a quartile's, side by side across the band's bar; and
+        the legend. Placed by band number (every quartile has all 20 bands)."""
+        g = self.chart.chart_geom
+        n = 100 // BAND
+        w = g["width"] / n * BAR_RATIO / len(DATA["quartiles"])
+        self.qbars = []                       # [quartile][band] -> its bar
+        for k, (q, color) in enumerate(zip(DATA["quartiles"], Q_COLORS)):
+            ch = get_bar_chart([(str(b["band"]), b["rate"]) for b in q["bands"]],
+                               center=g["center"], width=g["width"], height=g["height"],
+                               y_max=1.0, n_slots=n, bar_color=color,
+                               bar_ratio=BAR_RATIO / len(Q_COLORS), show_labels=False)
+            ch.bars.shift(RIGHT * (k - (len(Q_COLORS) - 1) / 2) * w)
+            self.qbars.append(list(ch.bars))
+        self.legend = VGroup()
+        for k, (q, color) in enumerate(zip(DATA["quartiles"], Q_COLORS)):
             lo, hi = q["letters"]
-            label = crisp_text(f"{lo}–{hi} letters", font_size=Q_LABEL_SIZE, color=WHITE)
-            label.next_to(ch, UP, buff=Q_LABEL_BUFF).set_x(center[0])
-            self.quarts.add(VGroup(ch, label))
-        fits(VGroup(self.quarts, self.chart_title), "the quartile charts")
+            y = LEGEND_AT[1] - k * LEGEND_PITCH
+            sw = Square(LEGEND_SWATCH, fill_color=color, fill_opacity=1, stroke_width=0)
+            sw.move_to([LEGEND_AT[0] + LEGEND_SWATCH / 2, y, 0])
+            lab = crisp_text(f"{lo}–{hi} letters", font_size=LEGEND_SIZE, color=WHITE)
+            lab.next_to(sw, RIGHT, buff=0.15)
+            self.legend.add(VGroup(sw, lab))
+        fits(self.legend, "the quartile legend")
 
     @subscene
     def quartiles(self):
         self._setup_quartiles()
-        self.play(FadeOut(self.chart), FadeIn(self.quarts), run_time=0.8)
+        split = [TransformFromCopy(main, row[i])
+                 for row in self.qbars for i, main in enumerate(self.chart.bars)]
+        self.play(*split, self.chart.bars.animate.set_opacity(0), FadeIn(self.legend),
+                  run_time=0.8)
 
-    # r : and back
+    # r : and back: each band's four bars become its one again
     @subscene
     def back(self):
-        self.play(FadeOut(self.quarts), FadeIn(self.chart), run_time=0.8)
-        self.quarts = None
+        merge = [Transform(row[i], main.copy().set_opacity(1))
+                 for row in self.qbars for i, main in enumerate(self.chart.bars)]
+        self.play(*merge, self.chart.bars.animate.set_opacity(1), FadeOut(self.legend),
+                  run_time=0.8)
+        self.remove(*[b for row in self.qbars for b in row])
+        self.qbars = self.legend = None
 
     # s : the logistic line drawn over the bars
     def _setup_logistic(self):
@@ -476,8 +535,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self._setup_logistic()
         self.play(Create(self.curve), run_time=1.5)
 
-    # t : everything off the top as the 3D floor comes up (overhead, so it reads flat);
-    #     the camera tilts as the bars grow
+    # t : the title stays; the chart off the left as the 3D chart, already at its angle,
+    #     comes in from the right; then its bars grow (the user: no camera move here)
     def _setup_grid(self):
         self.axes = ThreeDAxes(x_range=[0, C_MAX, 10], y_range=[0, V_MAX, 10],
                                z_range=[0, 1, 0.25], x_length=C_MAX * UNIT,
@@ -485,59 +544,70 @@ class VowelsConsonants(WheelOfFortune3DScene):
                                axis_config={"color": WHITE, "include_tip": False})
         self.axes.shift(AX_ORIGIN - self.axes.c2p(0, 0, 0))
         picklable(self.axes)
-        self.axis_names = VGroup(
-            crisp_text("Consonants filled in", font_size=LABEL_SIZE, color=WHITE)
-            .move_to(_pt(C_MAX / 2, -7, 0)),
-            crisp_text("Vowels filled in", font_size=LABEL_SIZE, color=WHITE)
-            .move_to(VOWEL_NAME_3D),
-            crisp_text("Success", font_size=LABEL_SIZE, color=WHITE)
-            .move_to(_pt(0, 0, 1.12)),
+        tick = lambda s: crisp_text(s, font_size=AXIS_TICK_SIZE, color=WHITE)
+        name = lambda s: crisp_text(s, font_size=LABEL_SIZE, color=WHITE)
+        # [0] consonant numbers and name, [1] vowel numbers and name, [2] success's
+        self.axis_labels = VGroup(
+            VGroup(*[tick(f"{c}%").move_to(_pt(c, -TICK_OUT, 0)) for c in range(0, C_MAX, 10)],
+                   name("% Filled (Consonants)").move_to(_pt(C_MAX / 2, -NAME_OUT, 0))),
+            VGroup(*[tick(f"{v}%").move_to(_pt(-TICK_OUT, v, 0))
+                     for v in range(10, V_MAX + 1, 10)],
+                   name("% Filled (Vowels)").rotate(PI / 2)
+                   .move_to(_pt(-NAME_OUT - 2, V_MAX / 2, 0))),
+            VGroup(*[tick(_pct(z)).move_to(_pt(-TICK_OUT, 0, z)) for z in (0.5, 1.0)],
+                   name("Success").move_to(_pt(0, 0, 1.15))),
         )
         cells = [(BAND * (c["cband"] + 0.5), BAND * (c["vband"] + 0.5), c["rate"])
                  for c in DATA["cells"]]
-        self.bars = bar_grid(cells, _pt, BAND * UNIT * BAR_FILL, Z_LEN, color=LIGHT_TEAL,
+        self.bars = bar_grid(cells, _pt, BAND * UNIT * BAR_FILL, Z_LEN, color=BAR_COLOR,
                              stroke_color=BG_COLOR)
-        self.floor = VGroup(self.axes, self.axis_names)
-        self.floor.shift(DOWN * OFF)
+        self.chart3d = VGroup(self.axes, self.axis_labels, self.bars)
 
     @subscene
     def grid(self):
+        # The 2D chart and title are pinned to the screen, so the camera can take the 3D
+        # chart's angle at once with nothing on screen changing; the new chart then comes
+        # in along the screen's right, i.e. the camera's x row.
+        old = VGroup(self.chart, self.curve)
+        self.camera.add_fixed_in_frame_mobjects(old, self.chart_title)
+        self.set_camera_orientation(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER)
         self._setup_grid()
-        self.camera.add_fixed_orientation_mobjects(*self.axis_names)
-        leaving = VGroup(self.chart, self.chart_title, self.curve)
+        # the x and y numbers and names lie flat on the floor (so they follow their axes at
+        # the angle, and are plain text once flat); only the z axis's face the camera
+        self.camera.add_fixed_orientation_mobjects(*self.axis_labels[2])
+        # ...and are depth-sorted with the bars and surface, so what stands in front of
+        # them hides them (text is otherwise always drawn on top)
+        VGroup(self.axis_labels[0], self.axis_labels[1]).set_shade_in_3d(True)
+        across = self.camera.get_rotation_matrix()[0] * OFF_X
+        self.chart3d.shift(across)
+        self.add(self.axes, self.axis_labels, self.bars)
         self.whoosh_sfx(1.5)
-        self.play(leaving.animate.shift(UP * OFF), self.floor.animate.shift(UP * OFF),
+        self.play(old.animate.shift(LEFT * OFF_X), self.chart3d.animate.shift(-across),
                   run_time=1.5)
-        self.remove(leaving)
-        self.chart = self.chart_title = self.curve = None
-        self.add(self.bars)
-        self.move_sfx(3.0)
+        self.remove(old)
+        self.chart = self.curve = None
         self.bars_up_sfx(0)
-        self.move_camera(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER,
-                         added_anims=[grow_bar_grid(self.bars)], run_time=3.0)
+        self.play(grow_bar_grid(self.bars), run_time=1.5)
 
-    # u : the surface sweeps in along the consonant axis, each bar dimming as it passes
+    # u : the surface fills in from low probability to high, its edge a line of equal
+    #     probability; each bar dims as the surface reaches it
+    def _surface_upto(self, k):
+        s = Surface(partial(_surface_point, k), u_range=[0, min(C_MAX, k / DATA["joint_fit"]["bc"])],
+                    v_range=[0, 1], resolution=SURFACE_RES, fill_opacity=1,
+                    checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
+                    stroke_color=BG_COLOR, stroke_width=0.5)
+        return picklable(s)
+
     def _setup_surface(self):
-        self.surface = Surface(_surface_point, u_range=[0, C_MAX], v_range=[0, 1],
-                               resolution=SURFACE_RES, fill_opacity=1,
-                               checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
-                               stroke_color=BG_COLOR, stroke_width=0.5)
-        picklable(self.surface)
-        self.surface.set_fill(opacity=0).set_stroke(opacity=0)
+        self.surface = self._surface_upto(K_FULL * 1e-3)
+        self.bar_k = [_k(_consonant_at(b.get_center()), _vowel_at(b.get_center()))
+                      for b in self.bars]
 
-    def _sweep(self, alpha):
-        """The sweep's front at `alpha`: a tile SWEEP_WIDTH points behind it is drawn, one
-        ahead of it is not; a bar dims by the same measure (92's)."""
-        front = alpha * (C_MAX + SWEEP_WIDTH)
-
-        def drawn(mob):
-            return float(np.clip((front - _consonant_at(mob.get_center())) / SWEEP_WIDTH,
-                                 0, 1))
-        for tile in self.surface:
-            k = drawn(tile)
-            tile.set_fill(opacity=k).set_stroke(opacity=k)
-        for bar in self.bars:
-            o = 1 - (1 - BAR_DIM) * drawn(bar)
+    def _fill(self, alpha):
+        k = max(alpha * K_FULL, K_FULL * 1e-3)
+        self.surface.become(self._surface_upto(k))
+        for bar, kb in zip(self.bars, self.bar_k):
+            o = 1 - (1 - BAR_DIM) * float(np.clip((k - kb) / DIM_WINDOW, 0, 1))
             bar.set_fill(opacity=o).set_stroke(opacity=o)
 
     @subscene
@@ -545,30 +615,36 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self._setup_surface()
         self.add(self.surface)
         self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
-                                      lambda _, a: self._sweep(a)), run_time=3.0)
+                                      lambda _, a: self._fill(a)),
+                  run_time=3.0, rate_func=linear)
+        self.bar_k = None
 
-    # v : the 50% line drawn on the surface
+    # v : the 50% line drawn on the surface, running past its edges
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
-        self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=WHITE,
-                         stroke_width=LINE_STROKE)
+        p0, p1 = _pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5)
+        ext = (p0 - p1) / np.linalg.norm(p0 - p1) * LINE_EXT * UNIT
+        self.line = Line(p1 - ext, p0 + ext, color=LINE50_COLOR, stroke_width=LINE_STROKE)
 
     @subscene
     def line50(self):
         self._setup_line50()
         self.play(Create(self.line), run_time=1.5)
 
-    # w : all but the line and the x/y axes fade; overhead; the line drops to the floor
-    #     and the triangle draws along it
+    # w : the bars, surface, z axis and title fade; overhead; the line drops to the floor
+    #     and the triangle, with its 1 and 1.55, draws along it
     def _setup_flatten(self):
         self.over = Line(ORIGIN, LEFT, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
         self.up = Line(ORIGIN, UP, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
-        VGroup(self.over, self.up).set_stroke(opacity=0)     # drawn by _draw_triangle
+        rise = -DATA["joint_fit"]["slope"]
+        self.over_label = crisp_text("1", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
+        self.up_label = crisp_text(f"{rise:.2f}", font_size=TRI_LABEL_SIZE, color=ACCENT_GOLD)
+        VGroup(self.over, self.up, self.over_label, self.up_label).set_opacity(0)
 
     def _draw_triangle(self, alpha):
         """The triangle at `alpha` of its drawing, at the line's current height: over -1
-        (TRI_OVER points) in the first half, then up 1.55 (the fit's slope) back to the
-        line."""
+        (TRI_OVER points) in the first half, then up by the fit's slope back to the line;
+        each leg's number fades in as the leg finishes."""
         z = self.line.get_start()[2]
         c_q = TRI_C - TRI_OVER
         p = _pt(TRI_C, _line_v(TRI_C), 0) + OUT * z
@@ -579,19 +655,26 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.up.put_start_and_end_on(q, q + k2 * (r - q) + 1e-4 * UP)
         self.over.set_stroke(opacity=1 if k1 > 0 else 0)
         self.up.set_stroke(opacity=1 if k2 > 0 else 0)
+        self.over_label.move_to((p + q) / 2 + DOWN * TRI_LABEL_GAP)
+        self.up_label.move_to((q + r) / 2 + LEFT * (TRI_LABEL_GAP + self.up_label.width / 2))
+        self.over_label.set_opacity(float(np.clip((k1 - 0.7) / 0.3, 0, 1)))
+        self.up_label.set_opacity(float(np.clip((k2 - 0.7) / 0.3, 0, 1)))
 
     @subscene
     def flatten(self):
         self._setup_flatten()
-        self.add(self.over, self.up)
-        leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_names[2])
+        self.add(self.over, self.up, self.over_label, self.up_label)
+        self.camera.add_fixed_orientation_mobjects(self.over_label, self.up_label)
+        leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_labels[2],
+                         self.chart_title)
         self.move_sfx(2.5)
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
-                                      self.axis_names[1].animate.move_to(VOWEL_NAME_FLAT),
-                                      UpdateFromAlphaFunc(VGroup(self.over, self.up),
-                                                          lambda _, a: self._draw_triangle(a))],
+                                      UpdateFromAlphaFunc(
+                                          VGroup(self.over, self.up, self.over_label,
+                                                 self.up_label),
+                                          lambda _, a: self._draw_triangle(a))],
                          run_time=2.5)
         self.remove(self.bars, self.surface)
-        self.bars = self.surface = None
+        self.bars = self.surface = self.chart_title = None
