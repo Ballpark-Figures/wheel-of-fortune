@@ -95,7 +95,8 @@ REUSE MAP
   pies (j-x)              — bpkfigures.pie_chart `get_pie_chart(label_mode="legend")`,
                             `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
                             `fan_all` for the rest
-  sounds                  — config.py WHOOSH_* under the zoom in (b), the sends off the
+  sounds                  — wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
+                            quick fade-out on its own (c, i, p); config.py WHOOSH_* under the zoom in (b), the sends off the
                             top (f, i, t) and the pie off (q); QUICK_WHOOSH_* under each
                             puzzle's rise (j-n)
 
@@ -485,6 +486,7 @@ class FirstGuess(WheelOfFortuneScene):
     def to_left(self):
         self._setup_to_left()
         self.add(self.word6)
+        self._poof(0.8)
         self.play(FadeOut(self.word_board), run_time=0.8)
         self.word_board = None
         self.play(self.word6.animate.move_to(WORD_AT), run_time=1.0)
@@ -646,6 +648,7 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def consonants(self):
         self._setup_consonants()
+        self._poof(0.8)
         self.play(*[FadeOut(r) for r in self.vowel_rows], run_time=0.8)
         self.play(*[row.animate.set_y(y) for row, y in self.kept],
                   *[row.animate.shift(UP * OFF) for row in self.new_rows], run_time=1.4)
@@ -681,6 +684,12 @@ class FirstGuess(WheelOfFortuneScene):
         b = _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD)
         fits(b, f"the {letter} puzzle")
         return b.shift(DOWN * OFF)
+
+    def _poof(self, run_time):
+        """A quick fade-out's sound: wordle's poof (its VANISH_SFX, 11pop_quiz.py `poof`),
+        which is config.py's QUICK_WHOOSH_*, loudest mid-fade (the user's call)."""
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
 
     def _rise_sfx(self, run_time):
         self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
@@ -734,6 +743,7 @@ class FirstGuess(WheelOfFortuneScene):
     def zoom_its(self):
         self._setup_zoom_its()
         self.add(self.shape)
+        self._poof(0.8)
         self.play(FadeOut(self.puzzle), FadeOut(self.pie), FadeOut(self.title),
                   run_time=0.8)
         self.play(self.shape.animate.scale(SIDE_TILE / HALF, scale_stroke=True)

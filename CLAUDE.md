@@ -1134,6 +1134,10 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   letter's value, which still counts even though no wedge shows it. 01b and scene 02's
   `_quick` are both quick fills. **Sound is decided per scene** (the user's call): 01b's
   script asks for a quiet glock and thud; 02's quick fills are silent.
+- **A quick fade-out plays the POOF** (the user's call, 2026-11-05): wordle's poof, its
+  `VANISH_SFX`, which is this video's `QUICK_WHOOSH_*` in `config.py` (`whoosh-mids`,
+  −17 dB), timed loudest mid-fade (`at = run_time / 2 - QUICK_WHOOSH_PEAK`). For a fade on
+  its own (03c, 03i, 03p via `_poof`), not one riding along with a move.
 - (Describe this video's on-screen layout and the assets in `animations/assets/`.)
 
 ## Style
