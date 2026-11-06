@@ -198,9 +198,7 @@ class LetterPatterns(WheelOfFortuneScene):
         return TABLE_TOP - i * TABLE_PITCH
 
     def _rows_in(self, names, run_time):
-        parts = [self.table_parts[n] for n in names]
-        self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in parts],
-                              lag_ratio=0.12), run_time=run_time)
+        self.play_items([self.table_parts[n] for n in names], run_time=run_time)
 
     # a : the table's first row, under the title already up
     def _setup_row_t(self):

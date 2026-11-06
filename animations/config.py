@@ -59,6 +59,9 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
 PIE_OPEN = [("pop-rise-1", None, 0.0), ("pop-rise-2", None, 0.0),
             ("pop-rise-3", None, 0.0), ("pop-rise-4", None, 0.0)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
+LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
+                                # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
+                                # by play_items, centred in each item's fade
 from bpkfigures.pie_chart import set_sounds as _pie_sounds
 _pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
 
@@ -78,6 +81,19 @@ class WheelOfFortuneScene(BpkScene):
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
         self.play(reveal, *also, run_time=reveal.run_time)
+
+    def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3):
+        """List items showing up: each fades in, rising by `shift`, one after another
+        (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM centred
+        in each item's own fade (the user's call: every list item gets the sound).
+        `also`: animations alongside, over the whole `run_time`."""
+        n = len(items)
+        d = run_time / (1 + lag_ratio * (n - 1))    # each item's fade, within LaggedStart
+        name, gain, peak = LIST_ITEM
+        for k in range(n):
+            self.sfx(name, at=max(0.0, k * lag_ratio * d + d / 2 - peak), gain=gain)
+        self.play(LaggedStart(*[FadeIn(m, shift=shift) for m in items], lag_ratio=lag_ratio),
+                  *also, run_time=run_time)
 
     def play_cost(self, box, amount, run_time):
         """A cost (e.g. a vowel): scoreboard.money_out's "−$amount" popping out of

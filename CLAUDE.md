@@ -1123,6 +1123,10 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   `pop-rise-1`; wedges being eaten play `swish-close`. `config.py` turns them on
   for every pie with `pie_chart.set_sounds`, so a scene adds nothing; pass `sound=False`
   to one call to skip it. Don't add a pie sound by hand.
+- **Every list item showing up plays `tut`, centred in its fade** (the user's call,
+  2026-11-05): a table row, a column of labels. Bring list items in with
+  `WheelOfFortuneScene.play_items` (config.py: the house rising LaggedStart, the sound
+  per item); don't hand-roll the LaggedStart.
 - **A "QUICK FILL" is a letter shown with NONE of a call's apparatus** (the user's
   definition, 2026-11-05): no spin, no wedge, no speech bubble. The letter's tiles light
   and show quickly (01b's step == delay timing) while the player's box counts up by the
