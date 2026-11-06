@@ -11,7 +11,7 @@ from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
 from config import (WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA,
-                    BLACK_BACKING)
+                    BLACK_BACKING, WHEEL_OLIVE, WHEEL_PALE_ORANGE)
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$600", "$650", "$500",
@@ -39,6 +39,7 @@ SPACE_COLORS = {
     # spaces.csv's "light cyan"; the user's call (2026-11-04): Express's pale blue
     "FREE PLAY": (EXPRESS_BLUE, LIGHT_YELLOW),     # Express's text too
     "FULL MDW": (LIGHT_GREEN, BLACK),
+    "FREE SPIN": (WHEEL_OLIVE, BLACK),             # the 1983 wheel's (spaces.csv)
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
 OUTLINED = {
@@ -120,14 +121,19 @@ CSV_COLORS = {
     "green": LIGHT_GREEN, "yellow": LIGHT_YELLOW, "red": LIGHT_RED,
     "light blue": LIGHT_BLUE, "orange": LIGHT_ORANGE, "purple": LIGHT_PURPLE,
     "pink": WHEEL_PINK, "pink/salmon": WHEEL_PINK,
+    # the 1983 wheel's (the user's call, 2026-11-06)
+    "light green": LIGHT_GREEN, "light yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE,
+    "olive gold": WHEEL_OLIVE, "light orange": WHEEL_PALE_ORANGE,
 }
 
 
 def spaces_layout(spaces):
     """A wheel's (layout, colors, top_dollar_pos) for `Wheel`, from one round's spaces as
     spaces.csv lists them, in position order: (value, kind, color) each. A cash space
-    is "$N,NNN" in its csv colour; a word space (BANKRUPT, LOSE A TURN, FREE PLAY) takes
-    SPACE_COLORS. The Top Dollar is the space whose value is in TOP_DOLLAR, with its
+    is "$N,NNN" in its csv colour; a word space (BANKRUPT, LOSE A TURN, FREE PLAY, FREE
+    SPIN) takes SPACE_COLORS, but its csv colour as the fill where CSV_COLORS has one
+    (the 1983 wheel's light-yellow LOSE A TURN; S36's white one and light-cyan FREE PLAY
+    are not in it, so keep SPACE_COLORS'). The Top Dollar is the space whose value is in TOP_DOLLAR, with its
     colours there. Only cash and word spaces are handled: a wedge raises."""
     layout, colors, td = [], {}, None
     for i, (value, kind, color) in enumerate(spaces):
@@ -144,6 +150,8 @@ def spaces_layout(spaces):
             colors[i] = (CSV_COLORS[color], BLACK)
         elif value in SPACE_COLORS and value in LABELS:
             layout.append(value)
+            if color in CSV_COLORS:
+                colors[i] = (CSV_COLORS[color], SPACE_COLORS[value][1])
         else:
             raise ValueError(f"spaces_layout cannot draw {value!r} ({kind})")
     return layout, colors, td
@@ -185,6 +193,8 @@ LABELS = {
                     ("v", "TURN", {"stretch": TURN_STRETCH})],
     # written like LOSE A TURN (a placeholder: no reference image of the S36 space yet)
     "FREE PLAY": [("h", "FREE", {"tall": 1.8}), ("h", "PLAY", {"tall": 1.8, "color": WHITE})],
+    # the 1983 drawing's: a small FREE across the rim, SPIN stacked below it
+    "FREE SPIN": [("h", "FREE", {"size": 0.6}), ("v", "SPIN", {"stretch": TURN_STRETCH})],
     "WILD CARD": [("card", "WILD"), ("n", "00", {"squash": True})],
     "MDW": [("h", "ONE"), ("v", "MILLION")],
     "PRIZE": [("v", "PRIZE", {"stretch": PRIZE_STRETCH, "fill": True})],
