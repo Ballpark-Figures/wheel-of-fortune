@@ -18597,6 +18597,10 @@
   "WHAT'S HOT AND WHAT'S NOT.",
   "HOME THEATER SYSTEM."
  ],
+ "six_word": {
+  "index": 3380,
+  "answer": "LASSIE"
+ },
  "by_length": {
   "1": [
    [
@@ -19015,32 +19019,32 @@
  ],
  "examples": {
   "T": {
-   "answer": "FOLLOW THE YELLOW BRICK ROAD RAGE",
-   "category": NaN,
-   "air_date": "2026-10-06",
-   "episode_id": 174500,
+   "answer": "MATT DAMON STARS IN THE ODYSSEY",
+   "category": "SHOW BIZ",
+   "air_date": "2026-09-15",
+   "episode_id": 174022,
    "round": "Mystery Round"
   },
   "N": {
-   "answer": "FINDING CONSTELLATIONS",
+   "answer": "CELEBRITY PET PSYCHIC",
    "category": NaN,
-   "air_date": "2026-10-02",
-   "episode_id": 174408,
-   "round": "PP/Express Round"
+   "air_date": "2026-10-06",
+   "episode_id": 174500,
+   "round": "Round 1"
   },
   "R": {
-   "answer": "DOUBLE DUTCH JUMP ROPE",
-   "category": "FUN & GAMES",
-   "air_date": "2026-06-02",
-   "episode_id": 172100,
-   "round": "Mystery Round"
+   "answer": "PEANUT BUTTER AND JELLY",
+   "category": "OPPOSITES ATTRACT",
+   "air_date": "2026-04-16",
+   "episode_id": 170914,
+   "round": "Round 1"
   },
   "S": {
-   "answer": "IT'S GOOD TO SEE YOU AGAIN",
-   "category": "MEET & GREET",
-   "air_date": "2026-09-15",
-   "episode_id": 174022,
-   "round": "Round 1"
+   "answer": "IT'S TIME TO CELEBRATE",
+   "category": "PHRASE",
+   "air_date": "2015-04-29",
+   "episode_id": 160,
+   "round": "PP/Express Round"
   }
  },
  "shapes": {

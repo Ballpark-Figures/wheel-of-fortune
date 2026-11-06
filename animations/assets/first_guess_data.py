@@ -9,6 +9,8 @@ render never reads math/.
   first_puzzle                -- the earliest air date's lowest-numbered round (a)
   answers                     -- every puzzle's answer, by air date then round: the
                                  grid's boards, the first is first_puzzle (a, b)
+  six_word                    -- the first of them that is one 6-letter word, and its
+                                 index: the board b zooms in on (the user's call)
   by_length                   -- top 5 letters by % of words of each length 1-10 containing
                                  them, words without an apostrophe (d, e)
   example                     -- EXAMPLE_PHRASE's words through the model: each letter's
@@ -79,6 +81,9 @@ def build():
 
     ordered = puzzles.sort_values(["air_date", "round_label"], kind="stable")
     first = ordered.iloc[0]
+    answers = [a.upper() for a in ordered["answer"]]
+    six_word = next(({"index": i, "answer": a} for i, a in enumerate(answers)
+                     if a.isalpha() and len(a) == 6), None)
 
     by_length = {str(n): [[l, v] for l, v in fg.ranked(fg.shares(by_len[n]))[:TOP_PER_LENGTH]]
                  for n in LENGTHS}
@@ -131,7 +136,8 @@ def build():
             "first_puzzle": {"answer": first["answer"].upper(), "category": first["category"],
                              "air_date": f"{first['air_date']:%Y-%m-%d}",
                              "episode_id": int(first["episode_id"]), "round": first["round_label"]},
-            "answers": [a.upper() for a in ordered["answer"]],
+            "answers": answers,
+            "six_word": six_word,
             "by_length": by_length, "example": example, "top_consonant": pie,
             "examples": examples, "shapes": shapes}
 
