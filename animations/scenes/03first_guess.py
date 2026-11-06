@@ -96,9 +96,9 @@ REUSE MAP
   pies (j-x)              — bpkfigures.pie_chart `get_pie_chart(label_mode="legend")`,
                             `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
                             `fan_all` for the rest
-  sounds                  — config.py BAR_UP (the bubble) as bars go up (d; g a step
+  sounds                  — sounds.py BAR_UP (the bubble) as bars go up (d; g a step
                             higher per word) and BAR_DOWN (it reversed) as they go
-                            down (e); wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
+                            down (e), each loudest mid-motion; wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
                             quick fade-out on its own (c, i, p); config.py WHOOSH_* under the zoom in (b), the sends off the
                             top (f, i, t) and the pie off (q); QUICK_WHOOSH_* under each
                             puzzle's rise (j-n)
@@ -511,8 +511,9 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def bars(self):
         self._setup_bars()
-        self._bars_up(0)
-        grow_bars(self, self.chart.bars, 1.2, lag=0.08,
+        rise = 1.2                       # the bars' rise, and their sound centred on it
+        self._bars_up(0, rise)
+        grow_bars(self, self.chart.bars, rise, lag=0.08,
                   extra=[FadeIn(self.chart.labels), FadeIn(self.chart.values)])
 
     # e : the bars down; the table rises in, d's letters and %s into row 6
@@ -550,8 +551,9 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def table(self):
         self._setup_table()
-        self._bars_down(0.6)
-        shrink_bars(self, self.chart.bars, 0.6,
+        fall = 0.6                       # the bars' fall, and their sound centred on it
+        self._bars_down(fall)
+        shrink_bars(self, self.chart.bars, fall,
                     extra=[FadeOut(v) for v in self.chart.values])
         self.remove(*self.chart.bars)
         row6 = self.table_cells[6]
@@ -624,7 +626,7 @@ class FirstGuess(WheelOfFortuneScene):
     def _word_bars(self, k, tint_run_time, bar_run_time):
         """Word k's tiles turn its colour as its part of each bar starts to grow, with
         the bubble, 2 semitones higher for each word."""
-        self._bars_up(k)
+        self._bars_up(k, bar_run_time)
         self.play(self._tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
                   *[Restore(row.bar.segments[k], run_time=bar_run_time)
                     for row in self.letter_rows])
@@ -700,15 +702,16 @@ class FirstGuess(WheelOfFortuneScene):
         fits(b, f"the {letter} puzzle")
         return b.shift(DOWN * OFF)
 
-    def _bars_up(self, step):
-        """Bars going up: config.py's BAR_UP, `step` 2-semitone steps up, as they start."""
-        name, gain, _ = BAR_UP[step]
-        self.sfx(name, gain=gain)
+    def _bars_up(self, step, run_time):
+        """Bars going up: sounds.py's BAR_UP, `step` 2-semitone steps up, loudest at the
+        middle of their `run_time` (the user's call)."""
+        name, gain, peak = BAR_UP[step]
+        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
 
     def _bars_down(self, run_time):
-        """Bars going down: the bubble reversed, ending as they land."""
-        name, gain, length = BAR_DOWN
-        self.sfx(name, at=max(0, run_time - length), gain=gain)
+        """Bars going down: the bubble reversed, loudest at the middle of their motion."""
+        name, gain, peak = BAR_DOWN
+        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
 
     def _poof(self, run_time):
         """A quick fade-out's sound: wordle's poof (its VANISH_SFX, 11pop_quiz.py `poof`),
