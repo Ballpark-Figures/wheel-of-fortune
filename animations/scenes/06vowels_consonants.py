@@ -130,6 +130,8 @@ BULLET_Y0, BULLET_PITCH = 2.55, 0.7    # the first bullet's centre, and the step
 LEFT_TOP = 1.95                        # the left column's room under its first bullet...
 LEFT_BOTTOM = -4.2                     # ...down to here, for the tier list
 LEFT_W = 7.2                           # ...and this wide
+TIER_SHRINK = 0.8                      # the tier list at this share of the most that fits
+                                       # there (the user found it too big)
 HALF = 0.5                             # a half-size board (05's)
 PILL_BUFF = 0.3                        # the pill under the board, at full size (05's)
 BOARD_TOP = 0.55                       # the board's top, under the third bullet
@@ -282,12 +284,15 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bullets = VGroup()            # every bullet up, both columns
         self.titles = VGroup()
 
+    def _quick_whoosh(self, run_time):
+        """The quick whoosh, loudest mid-move (the user's call for a, b and d)."""
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
+
     # ── a-b: the titles ───────────────────────────────────────────────────────
     def _down_from_top(self, title, run_time):
         title.shift(UP * OFF)
-        # the quick whoosh, loudest mid-move (the user's call for a and b)
-        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
-                 gain=QUICK_WHOOSH_GAIN)
+        self._quick_whoosh(run_time)
         self.play(title.animate.shift(DOWN * OFF), run_time=run_time)
         self.titles.add(title)
 
@@ -317,7 +322,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
                                     panels=False, token=P05._tier_tile)
         room_h = LEFT_TOP - LEFT_BOTTOM
-        self.tiers.scale(min(LEFT_W / self.tiers.width, room_h / self.tiers.height))
+        self.tiers.scale(TIER_SHRINK * min(LEFT_W / self.tiers.width, room_h / self.tiers.height))
         self.tiers.move_to([-COL_X, (LEFT_TOP + LEFT_BOTTOM) / 2, 0])
         fits(self.tiers, "the tier list")
         self.tiers.shift(LEFT * OFF_X)
@@ -325,7 +330,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def tiers_in(self):
         self._setup_tiers_in()
-        self.whoosh_sfx(1.2)
+        self._quick_whoosh(1.2)
         self.play(self.tiers.animate.shift(RIGHT * OFF_X), run_time=1.2)
 
     def _spotlight(self, letters, run_time):
