@@ -100,8 +100,9 @@ REUSE MAP
   tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names, NO
                             content panels (`panels=False`, added for this scene: the
                             letters sit on the navy, the user's call); each letter on a
-                            white puzzle tile (`token=_tier_tile`: assets/tiles.py `tiles`
-                            at the bars' LETTER_TILE), crimson / blue as 03h
+                            white puzzle tile (`token=_tier_tile`: assets/tiles.py `tiles`,
+                            TIER_TILE, a bit bigger than the bars' at the user's ask),
+                            crimson / blue as 03h
                             (03first_guess.py:655), Y a CONSONANT (`tl.ink_color(...,
                             tl.WITHOUT_Y)`; the shared default counts Y a vowel)
   tier emphasis (g)       — tier_list `emphasize` / `reset`
@@ -174,6 +175,8 @@ CLIP_TIME = 20.0                       # see FLAGGED
 TITLE_Y, TITLE_SIZE = 3.5, 44          # 03j's title
 TITLE = "Wheel of Fortune Tier List"   # the user's
 LIST_SCALE = 0.92                      # the list under the title
+TIER_TILE = 0.68                       # its letters' tiles: 0.76 tall in a 0.82 row, 0.63
+                                       # wide on a 0.82 pitch (before LIST_SCALE)
 MID_UP = 3                             # MID▲'s row
 TOP_HIGH = {0, 1, 2}                   # TOP, HIGH▲, HIGH▼: lit in h and i (the user)
 TNR = "TNR"                            # the user's top starter letters
@@ -189,10 +192,10 @@ def _top(step):
 
 
 def _tier_tile(letter):
-    """A tier-list letter on a white puzzle tile (the bars' own tile, LETTER_TILE), the
+    """A tier-list letter on a white puzzle tile (the bars' own tile, at TIER_TILE), the
     letter crimson for a vowel and blue for a consonant as 03h colours them, Y a
     consonant (the user's choice of look, 2026-11-06)."""
-    t = tiles(letter, LETTER_TILE)
+    t = tiles(letter, TIER_TILE)
     t.cells[0][1].set_color(tl.ink_color(letter, tl.WITHOUT_Y))
     return t
 
