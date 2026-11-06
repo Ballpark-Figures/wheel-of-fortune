@@ -19,7 +19,7 @@ BEAT MAP
                  the word's tiles turn its colour as its part of every bar grows (03g's
                  stacked bars, the user's call)
   c first_call — every row but the top one dims; its letter (N) is revealed on the board
-  d calls      — in ONE animation (the user): the called row poofs away as the rest return
+  d calls      — in ONE animation (the user): the called row fades away as the rest return
                  to full, their bars take the new chances (each word's part) and they
                  re-rank (vowels
                  now included), a row leaving
@@ -80,7 +80,8 @@ REUSE MAP
                             (04letter_patterns.py:317); in a row under the category pill,
                             since the bars hold the right (02's misses sit in the right
                             column); they leave with the board
-  called row out (d)      — a quick fade with the poof (03first_guess.py:674, `_poof`)
+  called row out (d)      — a quick fade inside the step's one animation, with no sound of
+                            its own: the move's whoosh covers it (the user)
   re-rank (d)             — rows `set_y` to their slots, leavers DOWN * OFF, joiners up from
                             DOWN * OFF, as 03i's (03first_guess.py:678), with sounds.py MOVE
   sends off the top (a, e, f)— 03f/j's: shift UP * OFF, the new thing up from DOWN * OFF, under
@@ -159,7 +160,8 @@ BAR_H = 0.42
 LETTER_TILE = 0.55
 DIM = 0.2                              # an un-emphasised row
 REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6   # see FLAGGED
-MISS_SCALE = 0.6                       # a missed letter's tile, a little over the board's
+MISS_SCALE = HALF                      # a missed letter's tile: the board's own size (the
+                                       # user)
 MISS_GAP = 0.12                        # between missed letters
 MISS_BELOW = 0.35                      # their row's top, this far under the pill
 
@@ -299,7 +301,7 @@ class TierList(WheelOfFortuneScene):
         return anims
 
     def _next_step(self, run_time, *, fade_frac):
-        """One animation (the user): the called row poofs away over the first `fade_frac`
+        """One animation (the user): the called row fades away over the first `fade_frac`
         of it, as every other row returns to full, takes the next step's bar lengths and
         moves to its new rank; a row leaving the top 10 goes down off the bottom, one
         joining it comes up from there at its new length."""
@@ -319,7 +321,6 @@ class TierList(WheelOfFortuneScene):
                 row = self._row(l, k).shift(DOWN * OFF)
                 self.rows[l] = row
                 anims.append(row.animate.shift(UP * OFF))
-        self._poof(run_time * fade_frac)
         self._move_sfx(run_time)
         self.play(*anims, run_time=run_time)
         self.remove(*leaving)
@@ -473,8 +474,3 @@ class TierList(WheelOfFortuneScene):
         """A move with no sound of its own: sounds.py's MOVE, loudest mid-move."""
         name, gain, peak = MOVE
         self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
-
-    def _poof(self, run_time):
-        """A quick fade-out's sound: the poof, loudest mid-fade."""
-        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
-                 gain=QUICK_WHOOSH_GAIN)
