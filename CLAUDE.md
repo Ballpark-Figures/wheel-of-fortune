@@ -1112,6 +1112,12 @@ A turn where the solver called a vowel and then solved is NOT one: the vowel may
 puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
 
 ## Gameplay layout
+- **Another era's wheel REUSES the S44 wheel's colours** (the user, 2026-11-06: "I'd
+  generally like to reuse colors from the other wheel in most cases"): map each
+  `spaces.csv` colour name in `wheel.py` `CSV_COLORS` to a colour already on the S44
+  wheel, two names sharing one where no two neighbouring spaces then match. A new shade
+  only when the user asks for one (the 1983 wheel's `WHEEL_PALE_GREEN`, for its $1,000 and
+  olive spaces).
 - **Y IS A CONSONANT, everywhere in this video** (the user, 2026-11-06): it is never bought,
   so every vowel set here is `AEIOU` (the math modules and scene 03 already are). The shared
   `bpkfigures.tier_list` counts Y a vowel by default (hangman's convention), so any tier list

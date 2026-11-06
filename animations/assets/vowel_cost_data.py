@@ -7,6 +7,18 @@
                     part the pie's wedges become), by the same bucketing
   VOWEL_COST     -- $250, the script's "At the time, a vowel cost $250" (also
                     math/express_decision.py's VOWEL_COST)
+  every season   -- for the chart's evolution (e-h): each season's bars (the same cache),
+                    and the two vowel lines:
+                    real:  VOWEL_COST * CPI(October of the season's first year) / CPI(Oct
+                           1983), from math/data/shared/cpi/CUUR0000SA0.csv (CPI-U, all
+                           items, not seasonally adjusted; math/fetch_cpi.py). October is
+                           the user's choice (2026-11-06). A season whose October is not
+                           published yet takes the LATEST month, recorded in `cpi_month`
+                           and flagged when this runs.
+                    wheel: VOWEL_COST * the season's average wheel value / Season 1's, the
+                           average being the mean `base_value` over every cash space in
+                           Rounds 1-4, Top Dollar included: the histogram's spaces (the
+                           user's definition, 2026-11-06)
 
 Run it to refresh the committed cache:  python3 animations/assets/vowel_cost_data.py
 """
@@ -21,8 +33,33 @@ import wheel_values_data as wv
 
 SPACES = HERE.parent.parent / "math" / "data" / "shared" / "wheel_layouts" / "spaces.csv"
 CACHE = HERE / "vowel_cost_cache.json"
+CPI = HERE.parent.parent / "math" / "data" / "shared" / "cpi" / "CUUR0000SA0.csv"
 SEASON, ROUND = 1, 1
 VOWEL_COST = 250
+CPI_MONTH = 10                  # October, each season's first year
+
+
+def _cpi(year):
+    """(value, (year, month)): October of `year`'s CPI, or, where BLS has no October
+    (not published yet, as 2026; never published, as 2025), the latest month of `year`
+    before it. A FLAGGED stand-in: the user chose October."""
+    months = {(int(r["year"]), int(r["month"])): float(r["value"])
+              for r in csv.DictReader(open(CPI)) if r["value"]}
+    before = [k for k in months if k[0] == year and k[1] <= CPI_MONTH]
+    if not before:
+        raise ValueError(f"no CPI for {year} by October: run math/fetch_cpi.py")
+    return months[max(before)], max(before)
+
+
+def _averages(rows):
+    """Each season's mean base_value over its cash spaces, Rounds 1-4."""
+    sums = {}
+    for r in rows:
+        if r["base_value"]:
+            t = sums.setdefault(int(r["season"]), [0, 0])
+            t[0] += int(r["base_value"])
+            t[1] += 1
+    return {s: total / n for s, (total, n) in sums.items()}
 
 
 def build():
@@ -41,9 +78,21 @@ def build():
             v = int(r["base_value"])
             r1[labels.index(wv.TOP_LABEL if v >= wv.TOP_BIN else wv.bucket_label(v))] += 1
     assert all(a <= b for a, b in zip(r1, season["counts"]))
+    # every season: its bars, CPI and average wheel value, and the two vowel lines
+    avg = _averages(list(csv.DictReader(open(SPACES))))
+    cpi0, _ = _cpi(1982 + SEASON)
+    seasons = []
+    for h in hist["seasons"]:
+        s = h["season"]
+        cpi, month = _cpi(1982 + s)
+        seasons.append({"season": s, "years": h["years"], "first_year": 1982 + s,
+                        "counts": h["counts"], "cpi": cpi, "cpi_month": list(month),
+                        "average_value": avg[s],
+                        "real": VOWEL_COST * cpi / cpi0,
+                        "wheel": VOWEL_COST * avg[s] / avg[SEASON]})
     return {"season": SEASON, "years": season["years"], "round": ROUND, "spaces": spaces,
             "labels": labels, "counts": season["counts"], "round1_counts": r1,
-            "vowel_cost": VOWEL_COST}
+            "vowel_cost": VOWEL_COST, "seasons": seasons}
 
 
 def load():
@@ -64,3 +113,13 @@ if __name__ == "__main__":
     print("  spaces:", [s[0] for s in data["spaces"]])
     for l, c, r in zip(data["labels"], data["counts"], data["round1_counts"]):
         print(f"  {l:>8}  all rounds {c:2d}  round 1 {r:2d}")
+    rows = list(csv.DictReader(open(SPACES)))
+    print("  season  first year  CPI (month)        avg value   real   wheel  min value")
+    for s in data["seasons"]:
+        y, m = s["cpi_month"]
+        low = min(int(r["base_value"]) for r in rows
+                  if r["base_value"] and int(r["season"]) == s["season"])
+        flag = "" if (y, m) == (s["first_year"], CPI_MONTH) else "   <-- NOT October"
+        print(f"  {s['season']:6d}  {s['first_year']:10d}  {s['cpi']:7.3f} ({y}-{m:02d})"
+              f"  {s['average_value']:9.2f}  {s['real']:6.1f}  {s['wheel']:6.1f}"
+              f"  {low:9d}{flag}")

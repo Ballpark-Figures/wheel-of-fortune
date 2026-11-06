@@ -11,7 +11,7 @@ from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
 from config import (WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA,
-                    BLACK_BACKING, WHEEL_OLIVE, WHEEL_PALE_ORANGE)
+                    BLACK_BACKING, WHEEL_PALE_GREEN)
 
 LAYOUT = [
     "BANKRUPT", "$2,500", "WILD CARD", "$900", "$700", "$600", "$650", "$500",
@@ -39,7 +39,7 @@ SPACE_COLORS = {
     # spaces.csv's "light cyan"; the user's call (2026-11-04): Express's pale blue
     "FREE PLAY": (EXPRESS_BLUE, LIGHT_YELLOW),     # Express's text too
     "FULL MDW": (LIGHT_GREEN, BLACK),
-    "FREE SPIN": (WHEEL_OLIVE, BLACK),             # the 1983 wheel's (spaces.csv)
+    "FREE SPIN": (WHEEL_PALE_GREEN, BLACK),        # the 1983 wheel's (its olive)
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
 OUTLINED = {
@@ -121,9 +121,11 @@ CSV_COLORS = {
     "green": LIGHT_GREEN, "yellow": LIGHT_YELLOW, "red": LIGHT_RED,
     "light blue": LIGHT_BLUE, "orange": LIGHT_ORANGE, "purple": LIGHT_PURPLE,
     "pink": WHEEL_PINK, "pink/salmon": WHEEL_PINK,
-    # the 1983 wheel's (the user's call, 2026-11-06)
-    "light green": LIGHT_GREEN, "light yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE,
-    "olive gold": WHEEL_OLIVE, "light orange": WHEEL_PALE_ORANGE,
+    # the 1983 wheel's (the user's calls, 2026-11-06): the S44 wheel's colours where they
+    # serve (its two oranges both LIGHT_ORANGE: no two neighbours then match), and a
+    # lighter green for the $1,000 and the olive spaces
+    "light green": WHEEL_PALE_GREEN, "light yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE,
+    "olive gold": WHEEL_PALE_GREEN, "light orange": LIGHT_ORANGE,
 }
 
 
