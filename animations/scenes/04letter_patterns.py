@@ -24,11 +24,11 @@ BEAT MAP
   j pie_t     — the pie of the letter before the T
   k o_        — all off the top; O_ up from the bottom on the left
   l pie_o     — the pie of the O_ words on the right
-  m n_miss    — a red-bordered N comes in from the left, in a missed letter's look (02m)
+  m n_miss    — a red-bordered N comes up from the bottom, in a missed letter's look (02m)
   n no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
                 (the user split the script's one beat in two)
   o ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
-  p no_s      — a red-bordered S comes in from the left as m's N did (the user, 2026-11-06:
+  p no_s      — a red-bordered S comes up from the bottom as m's N does (the user, 2026-11-06:
                 the script's S being called and missing); then the cases with an S eaten
   q no_t      — the same for T, beside the S; then the cases with a T eaten
 
@@ -53,9 +53,9 @@ REUSE MAP
                             (hide_all, fan_sectors, fan_group); colours PIE_COLORS, Other
                             MUTED_GREY
   the N                   — scoreboard.miss_box's look (white tile, MISS_BORDER border, the
-                            board's glyph) with the WRONG sound (config.play_miss); in from
-                            the frame's LEFT edge (the user's call, so it does not cross
-                            the pie)
+                            board's glyph) with the WRONG sound (config.play_miss); up from
+                            below the frame's bottom edge (the user's call, 2026-11-06, as
+                            05's misses; it had come in from the left)
   the S and T (p, q)      — m's N exactly, at ..._N_'s tile scale, the pair centred where the
                             N was (`_ing_misses`, which 05 also builds 04's last frame from)
   eaten wedges            — bpkfigures pie_chart `resize_sectors`
@@ -169,10 +169,11 @@ def _ing_misses():
     return boxes
 
 
-def _slide_from_left(box):
-    """`box` moved to just off the frame's left edge; returns where it was."""
+def _from_below(box):
+    """`box` moved straight down to just below the frame's bottom edge, to come up from
+    there; returns where it was."""
     home = box.get_center()
-    box.shift(LEFT * (config.frame_x_radius + box.get_right()[0]))
+    box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))
     return home
 
 
@@ -190,11 +191,11 @@ class LetterPatterns(WheelOfFortuneScene):
     pie_t   — the letter before the T
     o_      — all off the top; O_ up on the left
     pie_o   — the O_ pie on the right
-    n_miss  — the missed N comes in from the left
+    n_miss  — the missed N up from the bottom
     no_n    — ON is eaten
     ing     — all off the top; ..._N_ and its pie up together
-    no_s    — the missed S in from the left; the S cases eaten
-    no_t    — the missed T in from the left; the T cases eaten
+    no_s    — the missed S up from the bottom; the S cases eaten
+    no_t    — the missed T up from the bottom; the T cases eaten
     """
 
     def setup_scene(self):
@@ -330,11 +331,11 @@ class LetterPatterns(WheelOfFortuneScene):
         self.pie = _pie("o_", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the O_ pie")
         self.pie.fan_all(self, 1.2)
 
-    # m : the missed N comes in from the left
+    # m : the missed N comes up from the bottom
     def _setup_n_miss(self):
         self.miss = _miss("N", SIDE_TILE).move_to(MISS_AT)
         fits(self.miss, "the N")
-        self.miss.shift(LEFT * (config.frame_x_radius + self.miss.get_right()[0]))
+        _from_below(self.miss)
 
     @subscene
     def n_miss(self):
@@ -367,11 +368,11 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # p : a red-bordered S comes in from the left (as m's N); then the S cases eaten
+    # p : a red-bordered S comes up from the bottom (as m's N); then the S cases eaten
     def _setup_no_s(self):
         self.miss_s, self.miss_t = _ing_misses()
         fits(VGroup(self.miss_s, self.miss_t), "the S and T")
-        self.miss_s_home = _slide_from_left(self.miss_s)
+        self.miss_s_home = _from_below(self.miss_s)
 
     @subscene
     def no_s(self):
@@ -380,9 +381,9 @@ class LetterPatterns(WheelOfFortuneScene):
         self.play(self.miss_s.animate.move_to(self.miss_s_home), run_time=0.8)
         self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
 
-    # q : a red-bordered T comes in from the left beside it; then the T cases eaten
+    # q : a red-bordered T comes up from the bottom beside it; then the T cases eaten
     def _setup_no_t(self):
-        self.miss_t_home = _slide_from_left(self.miss_t)
+        self.miss_t_home = _from_below(self.miss_t)
 
     @subscene
     def no_t(self):
