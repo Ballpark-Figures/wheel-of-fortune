@@ -285,7 +285,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.titles = VGroup()
 
     def _quick_whoosh(self, run_time):
-        """The quick whoosh, loudest mid-move (the user's call for a, b and d)."""
+        """The quick whoosh, loudest mid-move (the user's call for a, b, d and h)."""
         self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
                  gain=QUICK_WHOOSH_GAIN)
 
@@ -355,7 +355,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # h : the tier list off the left
     @subscene
     def tiers_out(self):
-        self.whoosh_sfx(1.2)
+        self._quick_whoosh(1.2)
         self.play(self.tiers.animate.shift(LEFT * OFF_X), run_time=1.2)
         self.remove(self.tiers)
         self.tiers = None
