@@ -49,8 +49,8 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
 # Every pie in the video (bpkfigures pie_chart): the first swish of the user's "Short
 # Swish, Swipe, Open, Close, Variations 04" under each fan-in, the second under each
 # eaten wedge (resize_sectors). The user's call, 2026-11-05.
-PIE_OPEN = ("swish-open", None)
-PIE_EAT = ("swish-close", None)
+PIE_OPEN = ("swish-open", -10.0)   # 10 dB under the library level (the user's call)
+PIE_EAT = ("swish-close", -10.0)
 from bpkfigures.pie_chart import set_sounds as _pie_sounds
 _pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
 
