@@ -1116,9 +1116,10 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
   the remaining letters appear left to right with no blue lead-in, each with the letter
   thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve.
-- **A pie chart fanning in plays the four rising pops `pop-rise-1`..`4` in order, spread
-  over the fan-in, and wedges being eaten play `swish-close`, by default, in every
-  scene** (the user's calls, 2026-11-05). `config.py` turns them on
+- **Each pie wedge coming in plays its own pop: the first wedge `pop-rise-1`, the second
+  `pop-rise-2`, and so on (a fifth and beyond repeat `pop-rise-4`), centred in the
+  animation that brings it in; wedges being eaten play `swish-close`, centred. By default,
+  in every scene** (the user's calls, 2026-11-05). `config.py` turns them on
   for every pie with `pie_chart.set_sounds`, so a scene adds nothing; pass `sound=False`
   to one call to skip it. Don't add a pie sound by hand.
 - **A "QUICK FILL" is a letter shown with NONE of a call's apparatus** (the user's
