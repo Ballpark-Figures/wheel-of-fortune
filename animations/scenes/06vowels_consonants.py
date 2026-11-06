@@ -210,6 +210,9 @@ DIM_WINDOW = 0.4                       # a bar dims over this much of the linear
                                        # as the fill's edge passes it
 SURFACE_RES = (30, 20)
 LINE50_COLOR = LIGHT_RED               # reads on the gold surface and on the navy
+LINE50_LABEL_3D = CRIMSON              # the label while it sits on the gold surface (the
+                                       # user: darker, to read); it turns LINE50_COLOR as it
+                                       # drops onto the navy floor in w
 TRI_C = 50                             # where the triangle starts on the line (consonants)
 TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
@@ -656,7 +659,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         c0, c1 = _line_c(V_MAX), _line_c(0)
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
                          stroke_width=LINE_STROKE)
-        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_COLOR,
+        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_LABEL_3D,
                                      weight=BOLD)          # bold, to hold on the yellow
         half = self.line_label.width / 2 / UNIT                # in consonant points
         c = _line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half
@@ -682,7 +685,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
-                                      self.line_label.animate.move_to(self.line_label_flat),
+                                      self.line_label.animate.move_to(self.line_label_flat)
+                                      .set_color(LINE50_COLOR),
                                       Rotate(self.axis_labels[0][-1], -ax),
                                       Rotate(self.axis_labels[1][-1], PI / 2 - ay)],
                          run_time=2.5)
