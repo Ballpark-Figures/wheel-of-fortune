@@ -31,16 +31,18 @@ CACHE = HERE / "tier_list_cache.json"
 PUZZLE = "RUNNING SOME NUMBERS"     # the user's (2026-11-06, in place of the script's
                                     # BEATING THE ODDS)
 LINES = "RUNNING SOME\nNUMBERS"     # on the board in 2 lines (the user)
-CATEGORY = "PHRASE"                 # the script's
+CATEGORY = "WHAT ARE YOU DOING?"   # the user's (2026-11-06; the script said PHRASE)
 NOTEBOOK_SIZE = (18586, 81469)      # letter_tiers.ipynb's printed puzzles, words
 
-# The user's cuts (2026-11-06): the LAST letter of each tier, top to bottom.
-CUTS = ["E", "I", "O", "D", "F", "K", "V", "Q"]
+# The user's cuts (2026-11-06): the LAST letter of each tier, top to bottom (V moved up
+# into LOW▲ the same day, so LOW is two tiers again).
+CUTS = ["E", "I", "O", "D", "F", "V", "Q"]
 NAMES = [("TOP", None), ("HIGH", "up"), ("HIGH", "down"), ("MID", "up"), ("MID", "down"),
-         ("LOW", "up"), ("LOW", "square"), ("LOW", "down")]
+         ("LOW", "up"), ("LOW", "down")]
 
 
-def build():
+def puzzle_rates():
+    """(PatternRates, answers) over letter_tiers.ipynb's puzzles, checked to be its set."""
     sys.path.insert(0, str(MATH))
     import first_guess as fg
     import next_letter as N
@@ -51,23 +53,37 @@ def build():
     answers = fg.puzzle_answers(calls[~calls["final_spin"]]).tolist()
     all_words = [w for a in answers for w in answer_words(a) or []]
     assert (len(answers), len(all_words)) == NOTEBOOK_SIZE, (len(answers), len(all_words))
-    rates = N.PatternRates(all_words)
+    return N.PatternRates(all_words), answers
 
-    # 05a-c: the greedy, to a full board
-    words = answer_words(PUZZLE)
+
+def greedy(rates, puzzle):
+    """05b-d's greedy on `puzzle`, to a full board: one entry per call (see the module
+    docstring), and the puzzle's words."""
+    import next_letter as N
+    from bonus_analysis import answer_words
+
+    words = answer_words(puzzle)
     present = set().union(*map(N.letter_set, words))
     called, steps = [], []
     while not present <= set(called):
         allowed = N.CONSONANTS if not called else N.LETTERS
         ch = rates.chances(words, frozenset(called), allowed)
         parts = rates.parts(words, frozenset(called), allowed)
-        assert all(abs(sum(parts[l]) - ch[l]) < 1e-9 for l in ch), "parts do not sum" 
+        assert all(abs(sum(parts[l]) - ch[l]) < 1e-9 for l in ch), "parts do not sum"
         pick, tie, _ = rates.best_letter(words, frozenset(called), allowed)
         assert pick == max(ch, key=lambda l: (ch[l], -ord(l))), (pick, ch)
         steps.append({"called_before": "".join(called), "chances": ch, "parts": parts,
-                      "pick": pick,
-                      "tie": tie, "hit": pick in present})
+                      "pick": pick, "tie": tie, "hit": pick in present})
         called.append(pick)
+    return steps, words
+
+
+def build():
+    rates, answers = puzzle_rates()
+    import next_letter as N
+
+    # 05b-d: the greedy, to a full board
+    steps, words = greedy(rates, PUZZLE)
 
     # 05e on: the tier order, cut
     versions = {"Any letter first": N.LETTERS, "Consonant first": N.CONSONANTS}

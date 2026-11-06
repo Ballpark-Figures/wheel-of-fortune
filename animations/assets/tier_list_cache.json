@@ -2,7 +2,7 @@
  "greedy": {
   "puzzle": "RUNNING SOME NUMBERS",
   "lines": "RUNNING SOME\nNUMBERS",
-  "category": "PHRASE",
+  "category": "WHAT ARE YOU DOING?",
   "words": [
    "RUNNING",
    "SOME",
@@ -1379,8 +1379,7 @@
    "RO",
    "SHLCGD",
    "MUBPF",
-   "YWK",
-   "V",
+   "YWKV",
    "JXZQ"
   ],
   "names": [
@@ -1407,10 +1406,6 @@
    [
     "LOW",
     "up"
-   ],
-   [
-    "LOW",
-    "square"
    ],
    [
     "LOW",

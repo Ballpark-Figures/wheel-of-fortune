@@ -1,5 +1,6 @@
 """Scene 05: the greedy strategy, played on a puzzle, and the tier list it gives. On the
-left a blank RUNNING SOME NUMBERS (PHRASE, in 2 lines; the user's puzzle in place of the
+left a blank RUNNING SOME NUMBERS (WHAT ARE YOU DOING?, the user's for the script's PHRASE;
+in 2 lines; the user's puzzle in place of the
 script's BEATING THE ODDS); on the right the top letters by the puzzle's
 chance of having them. The top one is called, the bars resize and re-rank, and so on to a
 full board. Then the Hangman and Wordle videos side by side, and the Wheel of Fortune
@@ -42,7 +43,7 @@ consonants and every later one from all 26, to a full board (the user's call,
 2026-11-06). A chart shows the top BARS letters with a chance above 0, fewer when fewer
 have one (the user). f-j: the consonant-first tier order (`greedy_tier_order`), cut where
 the user said (2026-11-06): TOP E / HIGH▲ ATNI / HIGH▼ RO / MID▲ SHLCGD / MID▼ MUBPF /
-LOW▲ YWK / LOW■ V / LOW▼ JXZQ.
+LOW▲ YWKV / LOW▼ JXZQ (V moved up into LOW▲ by the user, the same day).
 
 ON-SCREEN TEXT: the puzzle's tiles, the category, the bars' letters, the two watch pages
 and the tier list with its title (the user's). No %s on the bars (column 2 asks for
@@ -85,9 +86,9 @@ REUSE MAP
                             wordle.mp4 pulled with yt-dlp)
   title (f)               — 03j's: crisp_text TITLE_SIZE bold white at TITLE_Y, up from
                             the bottom with what it heads (03first_guess.py:692)
-  tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names (LOW
-                            in three, as wordle's list with doubles), panels PANEL_ON_NAVY
-                            (wordle 09e's, promoted to tier_list for this scene); letters
+  tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names, NO
+                            content panels (`panels=False`, added for this scene: the
+                            letters sit on the navy, the user's call); letters
                             vowel red / consonant blue with Y a CONSONANT (`vowels=
                             tl.WITHOUT_Y`; the shared default counts Y a vowel, as hangman)
   tier emphasis (g)       — tier_list `emphasize` / `reset`
@@ -390,7 +391,7 @@ class TierList(WheelOfFortuneScene):
     def _setup_tier_list(self):
         self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"], scale=LIST_SCALE,
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
-                                    panel_fill=tl.PANEL_ON_NAVY,
+                                    panels=False,           # no grey boxes (the user)
                                     vowels=tl.WITHOUT_Y)    # Y is a consonant here
         self.tiers.move_to(ORIGIN).shift(UP * (LIST_TOP - self.tiers.get_top()[1]))
         self.title = crisp_text(TITLE, font_size=TITLE_SIZE, color=WHITE,
