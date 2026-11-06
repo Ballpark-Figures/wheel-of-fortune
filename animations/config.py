@@ -64,6 +64,8 @@ PIE_EAT = ("swish-close", -10.0, 0.14)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
+WAVE_VISIBLE = 1 / 3            # in a wave of list items, each sound this far into its
+                                # item's fade, when the item shows (play_items)
 from bpkfigures.pie_chart import set_sounds as _pie_sounds
 _pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
 
@@ -86,14 +88,18 @@ class WheelOfFortuneScene(BpkScene):
 
     def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3):
         """List items showing up: each fades in, rising by `shift`, one after another
-        (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM as each
-        item's own fade starts (the user's calls: every list item gets the sound, at its
-        start). `also`: animations alongside, over the whole `run_time`."""
+        (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM for
+        each item (the user's call: every list item gets the sound). A lone item's sound
+        plays as its fade starts. In a WAVE (several items, overlapping fades) each plays
+        WAVE_VISIBLE of the way into its item's fade, when the row can be seen: at its
+        start, the sound ran ~0.35s ahead of the rows (03e/03r, the user's call).
+        `also`: animations alongside, over the whole `run_time`."""
         n = len(items)
         d = run_time / (1 + lag_ratio * (n - 1))    # each item's fade, within LaggedStart
+        into = WAVE_VISIBLE * d if n > 1 else 0.0
         name, gain, peak = LIST_ITEM
         for k in range(n):
-            self.sfx(name, at=max(0.0, k * lag_ratio * d - peak), gain=gain)
+            self.sfx(name, at=max(0.0, k * lag_ratio * d + into - peak), gain=gain)
         self.play(LaggedStart(*[FadeIn(m, shift=shift) for m in items], lag_ratio=lag_ratio),
                   *also, run_time=run_time)
 
