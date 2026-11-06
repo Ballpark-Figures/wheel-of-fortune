@@ -116,10 +116,17 @@ def load():
 
 
 def try_puzzles(puzzles):
-    """Print each puzzle's greedy calls (a miss in brackets) and its miss count."""
-    rates, _ = puzzle_rates()
+    """Print each puzzle's greedy calls (a miss in brackets) and its miss count. A puzzle
+    whose board reaches a pattern no past word has (next_letter.NoHistory) is reported
+    with where it stopped, and the next one is tried."""
+    rates, _ = puzzle_rates()          # first: it puts math/ on the path
+    import next_letter as N
     for puzzle in puzzles:
-        steps, _ = greedy(rates, puzzle.upper())
+        try:
+            steps, _ = greedy(rates, puzzle.upper())
+        except N.NoHistory as e:
+            print(f"{puzzle.upper():<32} stops: {e}")
+            continue
         calls = " ".join(s["pick"] if s["hit"] else f"[{s['pick']}]" for s in steps)
         misses = sum(not s["hit"] for s in steps)
         print(f"{puzzle.upper():<32} {misses} miss{'es' if misses != 1 else ''}   {calls}")

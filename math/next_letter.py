@@ -61,6 +61,13 @@ def shape(w):
     return "".join("_" if ch in _CODE else ch for ch in w)
 
 
+class NoHistory(ValueError):
+    """A word's pattern matches no word in the puzzle set, so it has no rates. Only a
+    puzzle from outside the set can reach this (a puzzle's own words always match).
+    There is deliberately no fallback: what a never-seen pattern's rates should be is
+    a modelling decision nobody has made."""
+
+
 class PatternRates:
     """Appearance rates by pattern over a list of words (each occurrence counts)."""
 
@@ -85,6 +92,8 @@ class PatternRates:
         """(26 rates, how many word occurrences share w's pattern) under `called`."""
         key = (frozenset(called), "".join(ch if ch in called or ch not in _CODE else "_" for ch in w))
         if key not in self._cache:
+            if shape(w) not in self._shape:
+                raise NoHistory(f"no word in the puzzles has the shape {shape(w)} ({w})")
             codes, counts, pres = self._shape[shape(w)]
             cmask = np.zeros(27, dtype=bool)          # index -1 (a non-letter) stays False
             for ch in called:
@@ -94,6 +103,9 @@ class PatternRates:
             x_in = cmask[codes]
             rows = (x_in == w_in).all(axis=1) & ((codes == wc) | ~w_in).all(axis=1)
             n = int(counts[rows].sum())
+            if n == 0:
+                raise NoHistory(f"no word in the puzzles looks like {key[1]} ({w}) "
+                                f"with {''.join(sorted(called))} called")
             hits = counts[rows] @ pres[rows]
             self._cache[key] = ([int(h) / n for h in hits], n)
         return self._cache[key]
