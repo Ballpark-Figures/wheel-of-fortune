@@ -87,9 +87,10 @@ REUSE MAP
                             label_factory), `grow_bars`, `shrink_bars`; bars LIGHT_BLUE
   stacked bars (g, h)     — bar_graph `get_stacked_bar`, each word's segments grown
                             with Restore from a collapsed state, as `grow_bars(edge=LEFT)`
-  colours                 — WORD_COLORS / PIE_COLORS: bpkfigures style's LIGHT_PALETTE,
-                            hues far apart (the user asked for colours easier to tell
-                            apart); Other MUTED_GREY
+  colours                 — WORD_COLORS (config.py, shared with 05) / PIE_COLORS: hues far
+                            apart (the user asked for colours easier to tell apart), teal
+                            (config.py LIGHT_TEAL) where light blue would read as the
+                            board's own blue (the user, 2026-11-06); Other MUTED_GREY
   tables (e, q)           — wordle 10word_lengths.py:503's entrance: rows
                             LaggedStart(FadeIn(shift=UP * 0.3), lag 0.12), with
                             bpkfigures.table `row_stripes`
@@ -163,11 +164,11 @@ TOTAL_SIZE, TOTAL_BUFF = 26, 0.15       # each bar's total %, this far past its 
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_TILE = 0.55                     # g's letters on tiles (the user's call)
-WORD_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), LIGHT_BLUE]  # gold / pink / light blue,
-                                                                  # all from our palettes (the user's)
+# WORD_COLORS (gold / pink / teal) is config.py's, shared with 05
 VOWEL_COLOR, CONS_COLOR = VOWEL_INK_COLOR, CONS_INK_COLOR   # hangman's letters on a light
                                                             # ground: crimson / blue
-PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), LIGHT_BLUE, LIGHT_PURPLE, LIGHT_ORANGE]
+PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL), LIGHT_PURPLE,
+              LIGHT_ORANGE]                # teal, not LIGHT_BLUE (config.py LIGHT_TEAL)
 OTHER_COLOR = MUTED_GREY
 
 # ── i-m: the top-consonant pie ────────────────────────────────────────────────

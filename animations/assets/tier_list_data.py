@@ -1,4 +1,4 @@
-"""Scene 05's numbers: the greedy strategy played on PLAYING THE ODDS (05b-d), and the
+"""Scene 05's numbers: the greedy strategy played on RUNNING SOME NUMBERS (05b-d), and the
 Wheel of Fortune tier list (05f-j).
 
 Every value comes from math/next_letter.py over letter_tiers.ipynb's puzzles:
@@ -28,9 +28,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 MATH = HERE.parent.parent / "math"
 CACHE = HERE / "tier_list_cache.json"
 
-PUZZLE = "PLAYING THE ODDS"         # the user's (2026-11-06, in place of the script's
+PUZZLE = "RUNNING SOME NUMBERS"     # the user's (2026-11-06, in place of the script's
                                     # BEATING THE ODDS)
-LINES = "PLAYING\nTHE ODDS"         # on the board in 2 lines (the user)
+LINES = "RUNNING SOME\nNUMBERS"     # on the board in 2 lines (the user)
 CATEGORY = "PHRASE"                 # the script's
 NOTEBOOK_SIZE = (18586, 81469)      # letter_tiers.ipynb's printed puzzles, words
 

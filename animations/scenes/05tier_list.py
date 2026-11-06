@@ -1,5 +1,5 @@
 """Scene 05: the greedy strategy, played on a puzzle, and the tier list it gives. On the
-left a blank PLAYING THE ODDS (PHRASE, in 2 lines; the user's puzzle in place of the
+left a blank RUNNING SOME NUMBERS (PHRASE, in 2 lines; the user's puzzle in place of the
 script's BEATING THE ODDS); on the right the top letters by the puzzle's
 chance of having them. The top one is called, the bars resize and re-rank, and so on to a
 full board. Then the Hangman and Wordle videos side by side, and the Wheel of Fortune
@@ -17,9 +17,9 @@ BEAT MAP
                  the word's tiles turn its colour as its part of every bar grows (03g's
                  stacked bars, the user's call)
   c first_call — every row but the top one dims; its letter (T) is revealed on the board
-  d calls      — the called row poofs away; the bars resize to the new chances (each
-                 word's part); the rows re-rank (vowels now included) as they return to
-                 full (the user: the move and the de-emphasis together), a row leaving
+  d calls      — the called row poofs away as the rest return to full (the user); the bars
+                 resize to the new chances (each word's part); the rows re-rank (vowels
+                 now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
                  the next call, the same way, until every letter is up
   e videos     — everything off the top as a split screen of two watch pages comes up
@@ -28,10 +28,12 @@ BEAT MAP
   f tier_list  — the videos off the top; the Wheel of Fortune tier list and its title
                  ("Wheel of Fortune Tier List", the user's) up from the bottom
   g mid_top    — every tier but MID▲ dims
-  h tnr        — the tiers return to full; every letter but T, N, R dims (the script says
-                 RSTN; the user counts only TNR as the top starter letters, 2026-11-06)
-  i vowels     — the spotlight moves to A, E, I, O (the user: the four in the high tiers)
-  j undim      — every letter back to full
+  h tnr        — every tier but TOP and the HIGHs dims (the user), and every letter but
+                 T, N, R (the script says RSTN; the user counts only TNR as the top
+                 starter letters, 2026-11-06)
+  i vowels     — the letter spotlight moves to A, E, I, O (the user: the four in the high
+                 tiers); TOP and the HIGHs stay lit
+  j undim      — every tier and letter back to full
 
 NUMBERS: every one from assets/tier_list_cache.json, written by assets/tier_list_data.py
 from math/next_letter.py over letter_tiers.ipynb's puzzles. b-d: each step's chances
@@ -156,6 +158,7 @@ TITLE = "Wheel of Fortune Tier List"   # the user's
 LIST_SCALE = 0.92                      # the list under the title
 LIST_TOP = 2.95                        # the list's top edge
 MID_UP = 3                             # MID▲'s row
+TOP_HIGH = {0, 1, 2}                   # TOP, HIGH▲, HIGH▼: lit in h and i (the user)
 TNR = "TNR"                            # the user's top starter letters
 VOWEL_LETTERS = "AEIO"                 # the four in the high tiers (the user)
 
@@ -267,25 +270,26 @@ class TierList(WheelOfFortuneScene):
         self.play(reveal, run_time=reveal.run_time)
 
     def _called_out(self, run_time):
-        """The called row poofs away; on to the next step."""
+        """The called row poofs away as the others return to full; on to the next step."""
         gone = self.rows.pop(STEPS[self._step]["pick"])
         self._step += 1
         self._poof(run_time)
-        self.play(FadeOut(gone), run_time=run_time)
+        self.play(FadeOut(gone), *[row.animate.set_opacity(1) for row in self.rows.values()],
+                  run_time=run_time)
 
     def _rerank(self, run_time):
-        """The rows to this step's ranking as the dimmed ones return to full (the user:
-        together): leavers down off the bottom, joiners up from it at their new length."""
+        """The rows to this step's ranking: leavers down off the bottom, joiners up from
+        it at their new length."""
         top = _top(self._step)
         keep = {l for l, _ in top}
         moves, leaving = [], []
         for l, row in list(self.rows.items()):
             if l not in keep:
-                moves.append(row.animate.shift(DOWN * OFF).set_opacity(1))
+                moves.append(row.animate.shift(DOWN * OFF))
                 leaving.append(self.rows.pop(l))
         for slot, (l, p) in enumerate(top):
             if l in self.rows:
-                moves.append(self.rows[l].animate.set_y(_slot_y(slot)).set_opacity(1))
+                moves.append(self.rows[l].animate.set_y(_slot_y(slot)))
             else:
                 row = self._row(l, slot).shift(DOWN * OFF)
                 self.rows[l] = row
@@ -408,22 +412,24 @@ class TierList(WheelOfFortuneScene):
     def mid_top(self):
         self.play(*tl.emphasize(self.tiers, MID_UP), run_time=0.6)
 
-    # h : the tiers back to full; every letter but T, N, R dims
+    # h : every tier but TOP and the HIGHs dims, and every letter but T, N, R (the rows'
+    #     animations first, so the letters' own settle each letter)
     @subscene
     def tnr(self):
-        self.play(*tl.reset(self.tiers),
+        self.play(*tl.emphasize(self.tiers, TOP_HIGH),
                   *tl.emphasize_letters([(self.tiers, TIERS["letters"])], TNR), run_time=0.6)
 
-    # i : the spotlight moves to the vowels A, E, I, O
+    # i : the letter spotlight moves to A, E, I, O; TOP and the HIGHs stay lit
     @subscene
     def vowels(self):
         self.play(*tl.emphasize_letters([(self.tiers, TIERS["letters"])], VOWEL_LETTERS),
                   run_time=0.6)
 
-    # j : every letter back to full
+    # j : every tier and letter back to full
     @subscene
     def undim(self):
-        self.play(*tl.reset_letters([(self.tiers, TIERS["letters"])]), run_time=0.6)
+        self.play(*tl.reset(self.tiers),
+                  *tl.reset_letters([(self.tiers, TIERS["letters"])]), run_time=0.6)
 
     # ── sounds (03's) ─────────────────────────────────────────────────────────
     def _bars_up(self, step):
