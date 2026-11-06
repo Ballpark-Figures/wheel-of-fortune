@@ -74,6 +74,11 @@ def show_vowel_counts(stats, xlabel, unit):
             display(bars)
 
 
+def with_consonants(stats):
+    """`stats` with `consonant_filled`: the letter spaces filled with consonants."""
+    return stats.assign(consonant_filled=stats['filled'] - stats['vowel_filled'])
+
+
 def show_mix_charts(stats, xlabel, unit):
     """Success by share filled in, one bar per band of the share filled in with vowels, then
     consonants; each with a table of how many are in every cell. Returns `stats` with
@@ -81,7 +86,7 @@ def show_mix_charts(stats, xlabel, unit):
     import matplotlib.pyplot as plt
     from IPython.display import display
     from notebook_charts import success_by_share_shown
-    vs = stats.assign(consonant_filled=stats['filled'] - stats['vowel_filled'])
+    vs = with_consonants(stats)
     tband = band5(100 * vs['filled'] / vs['total'])
     cmap = plt.get_cmap('viridis_r')
     for col, kind in (('vowel_filled', 'vowels'), ('consonant_filled', 'consonants')):
@@ -108,15 +113,39 @@ def _shade(pct, cmap):
             .format('{:.1f}', na_rep='').highlight_null(color='white'))
 
 
+def cv_frame(vs):
+    """`vs` with the 5% bands of the share filled in with consonants and with vowels (`cband`,
+    `vband`) and the shares themselves (`consonant_pct`, `vowel_pct`) added."""
+    return vs.assign(cband=band5(100 * vs['consonant_filled'] / vs['total']),
+                     vband=band5(100 * vs['vowel_filled'] / vs['total']),
+                     vowel_pct=100 * vs['vowel_filled'] / vs['total'],
+                     consonant_pct=100 * vs['consonant_filled'] / vs['total'])
+
+
+def cv_cells(cv):
+    """Per (cband, vband) cell of `cv_frame`: the success rate (0-1, `mean`) and the count
+    (`size`), cells with no rows left out."""
+    return cv.groupby(['cband', 'vband'])['success'].agg(['mean', 'size'])
+
+
+def joint_fits(cv):
+    """The two logistic regressions of success over every row of `cv_frame`: `main` on the
+    shares filled in with vowels and consonants (`v`, `c`, percentage points), and `total` on
+    their sum alone (`t`), which is `main` with the two slopes forced equal."""
+    import statsmodels.api as sm
+    X = pd.DataFrame({'v': cv['vowel_pct'], 'c': cv['consonant_pct']})
+    y = cv['success'].astype(int)
+    main = sm.Logit(y, sm.add_constant(X)).fit(disp=False)
+    total = sm.Logit(y, sm.add_constant((X['v'] + X['c']).rename('t'))).fit(disp=False)
+    return main, total
+
+
 def show_cv_table(vs, unit, cmap):
     """The table: rows the share filled in with consonants, columns with vowels (5% bands),
     each cell the % success, shaded; and a count table. Returns `cv`, `vs` with the bands
     (`cband`, `vband`) and the shares (`vowel_pct`, `consonant_pct`) added."""
     from IPython.display import display
-    cv = vs.assign(cband=band5(100 * vs['consonant_filled'] / vs['total']),
-                   vband=band5(100 * vs['vowel_filled'] / vs['total']),
-                   vowel_pct=100 * vs['vowel_filled'] / vs['total'],
-                   consonant_pct=100 * vs['consonant_filled'] / vs['total'])
+    cv = cv_frame(vs)
     pct = (100 * cv.pivot_table(index='cband', columns='vband', values='success', aggfunc='mean')).round(1)
     n = cv.pivot_table(index='cband', columns='vband', values='success', aggfunc='size').astype('Int64')
     n = n.reindex(index=pct.index, columns=pct.columns)
@@ -179,7 +208,7 @@ def show_joint(cv, unit, cmap, min_n=50):
     from IPython.display import display
     X = pd.DataFrame({'v': cv['vowel_pct'], 'c': cv['consonant_pct']})
     y = cv['success'].astype(int)
-    main = sm.Logit(y, sm.add_constant(X)).fit(disp=False)
+    main, total = joint_fits(cv)
     inter = sm.Logit(y, sm.add_constant(X.assign(vc=X['v'] * X['c']))).fit(disp=False)
 
     bv, bc = main.params['v'], main.params['c']
@@ -196,7 +225,6 @@ def show_joint(cv, unit, cmap, min_n=50):
 
     # Without the split: the share filled in, t = v + c, alone. It is the model above with b_v = b_c,
     # so the likelihood-ratio test of the split is a test of the two slopes being equal.
-    total = sm.Logit(y, sm.add_constant((X['v'] + X['c']).rename('t'))).fit(disp=False)
     ta, tb = total.params['const'], total.params['t']
     t50 = -ta / tb
     grad = np.array([-1 / tb, ta / tb ** 2])            # d(t50)/d(a, b)

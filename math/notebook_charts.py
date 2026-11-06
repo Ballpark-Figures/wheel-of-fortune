@@ -1,13 +1,39 @@
 """Charts shared by the notebooks in `math/notebooks/`.
 
 `success_by_share_shown` is the bonus notebook's "success rate by share of the puzzle
-showing" bar graph, lifted out so the regular-play notebook draws the same chart.
+showing" bar graph, lifted out so the regular-play notebook draws the same chart. Its bars
+are `success_by_band`, and the regular-play notebook's length split is
+`length_quantile_groups`; both are also read by scene 06's data module.
 """
 
 import matplotlib.pyplot as plt
 
 SERIES_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#4a3aa7',   # the bonus notebook's line colours
                  '#d6a32a', '#c94f8a', '#7a7a7a', '#8c5a2b']
+
+
+def success_by_band(stats, bin_pct=5):
+    """Success by `bin_pct`-wide band of filled / total (a fully revealed puzzle falls in the
+    last band): a DataFrame indexed by band number, with `mean` (the success rate) and `size`."""
+    share = 100 * stats['filled'] / stats['total']
+    b = (share // bin_pct).clip(upper=100 // bin_pct - 1).astype(int)
+    return stats.groupby(b)['success'].agg(['mean', 'size'])
+
+
+def length_quantile_groups(stats, n):
+    """`stats` split into the n-quantiles of puzzle length, the cuts taken over PUZZLES (one
+    row per episode_id and round_label) and a puzzle on a cut going below it. Returns the cuts
+    and a list of (k, part, n_puzzles), k from 0, one per quantile; a part is empty when two
+    cuts fall on the same length."""
+    puzzles = stats.drop_duplicates(['episode_id', 'round_label'])
+    cuts = list(puzzles['total'].quantile([k / n for k in range(1, n)]))
+    group = lambda t: sum((t > c).astype(int) for c in cuts)
+    g_stats, g_puzzles = group(stats['total']), group(puzzles['total'])
+    out = []
+    for k in range(n):
+        part = stats[g_stats == k]
+        out.append((k, part, int((g_puzzles == k).sum())))
+    return cuts, out
 
 
 def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='rounds', bin_pct=5,
@@ -21,9 +47,7 @@ def success_by_share_shown(groups, title, xlabel, ylabel='% solved', unit='round
     fig, ax = plt.subplots(figsize=(12, 4.5))
     slot = bin_pct * 0.85 / len(groups)
     for g, (label, stats) in enumerate(groups):
-        share = 100 * stats['filled'] / stats['total']
-        b = (share // bin_pct).clip(upper=100 // bin_pct - 1).astype(int)
-        by_bin = stats.groupby(b)['success'].agg(['mean', 'size'])
+        by_bin = success_by_band(stats, bin_pct)
         x = (by_bin.index * bin_pct + bin_pct / 2
              + (g - (len(groups) - 1) / 2) * slot)
         ax.bar(x, 100 * by_bin['mean'], width=slot * 0.92, color=(colors or SERIES_COLORS)[g],
