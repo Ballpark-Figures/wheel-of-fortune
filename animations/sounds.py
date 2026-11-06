@@ -62,11 +62,12 @@ PIE_EAT = ("swish-close", -10.0, 0.14)
 BAR_UP = [("bubble", -10.0, 0.046), ("bubble-up2", -10.0, 0.042),
           ("bubble-up4", -10.0, 0.037)]
 BAR_DOWN = ("bubble-rev", -10.0, 0.187)    # (name, gain, peak), as BAR_UP
-# Something moving that has no sound of its own (the user's call, 2026-11-05): the first
-# whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance Tonal 01", loudest 0.29s in,
+# Something moving that has no sound of its own (the user's call, 2026-11-05): the FIFTH
+# whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance Tonal 01" (the user swapped
+# it for the first), loudest 0.355s in,
 # placed so that lands at the middle of the move. 03c, e, i, p and s. At the standard
 # whoosh's level (a guess, by analogy).
-MOVE = ("tonal-whoosh", -14.0, 0.291)     # (name, gain, peak)
+MOVE = ("tonal-whoosh", -14.0, 0.355)     # (name, gain, peak)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
