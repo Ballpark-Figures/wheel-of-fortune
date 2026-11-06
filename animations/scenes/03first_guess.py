@@ -548,9 +548,7 @@ class FirstGuess(WheelOfFortuneScene):
         for lab, target in zip(self.chart.labels, row6):
             movers.append(lab.animate.scale(TABLE_TILE, scale_stroke=True).move_to(target))
         self.play(*movers, run_time=1.2)
-        self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in self.table_parts],
-                              lag_ratio=0.12),
-                  run_time=1.6)
+        self.play_items(self.table_parts, run_time=1.06, lag_ratio=0.36)   # 0.25s fades
         # the movers were played as parts, so the scene holds them on their own too
         self.remove(self.word6, self.chart, *self.chart.labels, *self.chart.values)
         self.add(self.table_rows[6], row6)
@@ -620,8 +618,7 @@ class FirstGuess(WheelOfFortuneScene):
         labels = [row[0] for row in self.letter_rows]
         bars = [row.bar for row in self.letter_rows]
         self.add(*bars)
-        self.play(LaggedStart(*[FadeIn(l, shift=UP * 0.3) for l in labels], lag_ratio=0.08),
-                  run_time=1.2)
+        self.play_items(labels, run_time=0.75, lag_ratio=0.22)   # 0.25s fades
         self._word_bars(0, tint_run_time=0.6, bar_run_time=1.0)
         self._word_bars(1, tint_run_time=0.6, bar_run_time=1.0)
         self._word_bars(2, tint_run_time=0.6, bar_run_time=1.0)
@@ -788,13 +785,13 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(self.pie, self.shape)
         self.add(target)
         self.pie = self.shape = None
-        self.play(FadeIn(self.q_header), FadeIn(self.q_cells[mine]), run_time=0.8)
+        self.play_items([VGroup(self.q_header, self.q_cells[mine])], run_time=0.8,
+                        shift=ORIGIN)
         stripe_of = dict(zip(range(1, len(SHAPE_ROWS), 2), self.q_stripes))
         parts = [VGroup(*([self.q_rows[i], self.q_cells[i]] if i != mine else []),
                         *([stripe_of[i]] if i in stripe_of else []))
                  for i in range(len(SHAPE_ROWS))]
-        self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in parts], lag_ratio=0.12),
-                  run_time=1.6)
+        self.play_items(parts, run_time=0.92, lag_ratio=0.45)   # 0.25s fades
 
     # s : all but 3-1 and 1-1 go; they move to the tops of their halves; the 3-1 pie
     def _setup_pie_31(self):
