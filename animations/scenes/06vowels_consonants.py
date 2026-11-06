@@ -53,8 +53,9 @@ and its % ticks, the quartile charts' letter ranges, and the 3D chart's axis nam
 
 REUSE MAP
   titles (a, b, p)       — 03j's look: crisp_text TITLE_SIZE bold white at TITLE_Y
-                           (03first_guess.py:692); down from UP * OFF with the whoosh, the
-                           reverse of 03j's up from the bottom
+                           (03first_guess.py:692); a and b down from UP * OFF with the
+                           quick whoosh (the user's call), the reverse of 03j's up from
+                           the bottom
   bullets (c, i, j, n, o)— list items: WheelOfFortuneScene.play_items (the rising fade, tut)
                            (config.py); no bullet precedent in any video, the "•" is new
   tier list (d-h)        — 05f's: 05tier_list.py `_tier_tile` and TIERS into
@@ -284,7 +285,9 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # ── a-b: the titles ───────────────────────────────────────────────────────
     def _down_from_top(self, title, run_time):
         title.shift(UP * OFF)
-        self.whoosh_sfx(run_time)
+        # the quick whoosh, loudest mid-move (the user's call for a and b)
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
         self.play(title.animate.shift(DOWN * OFF), run_time=run_time)
         self.titles.add(title)
 
