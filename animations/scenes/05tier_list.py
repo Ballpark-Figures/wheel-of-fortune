@@ -19,8 +19,8 @@ BEAT MAP
                  the word's tiles turn its colour as its part of every bar grows (03g's
                  stacked bars, the user's call)
   c first_call — every row but the top one dims; its letter (N) is revealed on the board
-  d calls      — the called row poofs away as the rest return to full and the bars resize
-                 to the new chances (each word's part), all at once (the user); the rows
+  d calls      — in ONE animation (the user): the called row poofs away as the rest return
+                 to full, their bars take the new chances (each word's part) and they
                  re-rank (vowels
                  now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
@@ -253,22 +253,6 @@ class TierList(WheelOfFortuneScene):
         row.letter, row.tile, row.bar = letter, lab, bar
         return row
 
-    def _resize_anims(self):
-        """Every row's bar to its parts after this step's calls, each word's part resized
-        and moved to sit after the parts before it (a part of 0: a sliver), and back to
-        full: a part's own animation decides its opacity, so a row's un-dim cannot reach
-        it in the same play."""
-        anims = []
-        for l, row in self.rows.items():
-            parts = STEPS[self._step]["parts"][l]
-            x = BAR_X0
-            for seg, share in zip(row.bar.segments, parts):
-                w = max(share * BAR_FULL, 1e-3)
-                anims.append(seg.animate.stretch_to_fit_width(w)
-                             .move_to([x + w / 2, seg.get_y(), 0]).set_opacity(1))
-                x += share * BAR_FULL
-        return anims
-
     def _emphasize_top(self, run_time):
         """Every row but the top one dims."""
         top = _top(self._step)[0][0]
@@ -299,38 +283,45 @@ class TierList(WheelOfFortuneScene):
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.play(reveal, run_time=reveal.run_time)
 
-    def _out_and_resize(self, *, out_run_time, resize_run_time):
-        """Together (the user): the called row poofs away over `out_run_time`, as the
-        others return to full and their bars take the next step's lengths over
-        `resize_run_time`. On to the next step."""
+    def _row_to(self, row, y):
+        """Animations taking `row` to height `y` at full opacity, its bar to this step's
+        parts (each word's part resized and moved to sit after the parts before it; a part
+        of 0 a sliver). Every piece gets ONE target holding all of it, since a piece
+        animated in a play ignores whatever its row is animated to in the same play."""
+        parts = STEPS[self._step]["parts"][row.letter]
+        anims = [row.tile.animate.set_y(y).set_opacity(1)]
+        x = BAR_X0
+        for seg, share in zip(row.bar.segments, parts):
+            w = max(share * BAR_FULL, 1e-3)
+            anims.append(seg.animate.stretch_to_fit_width(w).move_to([x + w / 2, y, 0])
+                         .set_opacity(1))
+            x += share * BAR_FULL
+        return anims
+
+    def _next_step(self, run_time, *, fade_frac):
+        """One animation (the user): the called row poofs away over the first `fade_frac`
+        of it, as every other row returns to full, takes the next step's bar lengths and
+        moves to its new rank; a row leaving the top 10 goes down off the bottom, one
+        joining it comes up from there at its new length."""
         gone = self.rows.pop(STEPS[self._step]["pick"])
         self._step += 1
-        self._poof(out_run_time)
-        # one play: the fade done in its first out/resize of it
-        fade = squish_rate_func(smooth, 0, min(1.0, out_run_time / resize_run_time))
-        self.play(FadeOut(gone, rate_func=fade),
-                  *[row.tile.animate.set_opacity(1) for row in self.rows.values()],
-                  *self._resize_anims(), run_time=max(out_run_time, resize_run_time))
-
-    def _rerank(self, run_time):
-        """The rows to this step's ranking: leavers down off the bottom, joiners up from
-        it at their new length."""
         top = _top(self._step)
-        keep = {l for l, _ in top}
-        moves, leaving = [], []
+        slot_of = {l: k for k, (l, _) in enumerate(top)}
+        anims, leaving = [FadeOut(gone, rate_func=squish_rate_func(smooth, 0, fade_frac))], []
         for l, row in list(self.rows.items()):
-            if l not in keep:
-                moves.append(row.animate.shift(DOWN * OFF))
-                leaving.append(self.rows.pop(l))
-        for slot, (l, p) in enumerate(top):
-            if l in self.rows:
-                moves.append(self.rows[l].animate.set_y(_slot_y(slot)))
+            if l in slot_of:
+                anims += self._row_to(row, _slot_y(slot_of[l]))
             else:
-                row = self._row(l, slot).shift(DOWN * OFF)
+                anims += self._row_to(row, row.get_y() - OFF)
+                leaving.append(self.rows.pop(l))
+        for l, k in slot_of.items():
+            if l not in self.rows:
+                row = self._row(l, k).shift(DOWN * OFF)
                 self.rows[l] = row
-                moves.append(row.animate.shift(UP * OFF))
+                anims.append(row.animate.shift(UP * OFF))
+        self._poof(run_time * fade_frac)
         self._move_sfx(run_time)
-        self.play(*moves, run_time=run_time)
+        self.play(*anims, run_time=run_time)
         self.remove(*leaving)
 
     # a : 04's last frame off the top; the board and its pill up from the bottom
@@ -400,10 +391,9 @@ class TierList(WheelOfFortuneScene):
     #     step the same, so a lockstep loop)
     @subscene
     def calls(self):
-        out_time, resize_time, move_time, dim_time = 0.4, 0.8, 1.0, 0.4
+        step_time, dim_time = 1.2, 0.4
         while self._step + 1 < len(STEPS):
-            self._out_and_resize(out_run_time=out_time, resize_run_time=resize_time)
-            self._rerank(move_time)
+            self._next_step(step_time, fade_frac=0.35)
             self._emphasize_top(dim_time)
             self._call()
 
