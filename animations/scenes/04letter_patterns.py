@@ -214,29 +214,29 @@ class LetterPatterns(WheelOfFortuneScene):
     @subscene
     def row_t(self):
         self._setup_row_t()
-        self._rows_in(["T__"], 0.8)
+        self._rows_in(["T__"], 0.5)
 
     # b : __E
     @subscene
     def row_e(self):
-        self._rows_in(["__E"], 0.8)
+        self._rows_in(["__E"], 0.5)
 
     # c : T_, _N_, __R, one at a time
     @subscene
     def rows_3(self):
-        self._rows_in(["T_"], 0.8)
-        self._rows_in(["_N_"], 0.8)
-        self._rows_in(["__R"], 0.8)
+        self._rows_in(["T_"], 0.5)
+        self._rows_in(["_N_"], 0.5)
+        self._rows_in(["__R"], 0.5)
 
     # d : _
     @subscene
     def row_a(self):
-        self._rows_in(["_"], 0.8)
+        self._rows_in(["_"], 0.5)
 
     # e : (not first word) _
     @subscene
     def row_a2(self):
-        self._rows_in(["_ not first"], 0.8)
+        self._rows_in(["_ not first"], 0.5)
 
     # f : the title and table off the top; ...R and _T... up from the bottom
     def _setup_ends(self):
