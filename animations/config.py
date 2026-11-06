@@ -183,3 +183,9 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(WRONG[0], gain=WRONG[1])
         self.play(rise, pass_turn(view.boxes, seat), *also, run_time=run_time)
         view.add_miss(box)
+
+
+class WheelOfFortune3DScene(WheelOfFortuneScene, ThreeDScene):
+    """A scene with a 3D camera (bpkfigures.three_d). With the camera straight overhead it
+    renders like any 2D scene, so a scene that turns 3D partway (06) is one of these from the
+    start. BpkScene saves the 3D camera into each snapshot."""

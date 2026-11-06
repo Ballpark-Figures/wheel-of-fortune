@@ -19,11 +19,10 @@ falls 1.5 vowel points per consonant point), z = success rate. One unit per 10 p
 and y, so the slope on screen is the true slope.
 
 WHAT IT TESTS
-  - ThreeDScene under BpkScene: `Spike3DScene` saves the 3D camera (angles, centre, the
-    pinned-to-screen and face-the-camera sets) into the snapshot as `_cam3d`, so `render 92d`
-    starting from c's snapshot starts at c's camera (checked: 92e of the first version opened
-    tilted, title pinned). If this works it gets promoted (config.py
-    or bpkfigures/scene.py; ask first).
+  - ThreeDScene under BpkScene (config.py's WheelOfFortune3DScene): BpkScene saves the 3D
+    camera (angles, centre, the pinned-to-screen and face-the-camera sets) into each
+    snapshot, so `render 92d` starting from c's snapshot starts at c's camera. Built here
+    first, then promoted to bpkfigures/scene.py and bpkfigures/three_d.py.
   - crisp_text pinned to the screen (title) and placed in 3D facing the camera (axis labels).
   - Depth sorting: Cairo sorts each face by its centre's depth, so where a bar crosses the
     surface one of them is drawn wholly in front.
@@ -38,6 +37,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from bpkfigures.style import LIGHT_BLUE
+from bpkfigures.three_d import picklable, bar_grid, grow_bar_grid
 
 # Fake model: P = logistic(A + BC*c + BV*v), c and v in percentage points.
 FAKE_A, FAKE_BC, FAKE_BV = -4.0, 0.06, 0.04
@@ -97,50 +97,7 @@ def _consonant_at(point):
     return (point[0] - AX_ORIGIN[0]) / UNIT
 
 
-def picklable(mob):
-    """Drop what keeps a 3D mobject out of a snapshot, in place, and return it. ThreeDAxes
-    gives every axis piece instance-level lambdas (a sheen gradient and a unit normal), and a
-    Surface keeps the function it was built from; neither is used after construction."""
-    for m in mob.get_family():
-        for k, v in list(vars(m).items()):
-            qual = getattr(v, "__qualname__", "") if callable(v) else ""
-            if "<locals>" in qual or "<lambda>" in qual:
-                delattr(m, k)
-        if isinstance(m, Surface):
-            m._func = None
-    return mob
-
-
-class Spike3DScene(WheelOfFortuneScene, ThreeDScene):
-    """A ThreeDScene whose snapshots carry the 3D camera. The camera is a baseline attribute,
-    so BpkScene saves only its background (and a 2D frame); this stores the rest as a scene
-    attribute, pickled in the same dump as the mobjects so the pinned sets keep identity."""
-
-    def _save_snapshot(self, idx, names):
-        cam = self.camera
-        self._cam3d = {
-            "angles": [t.get_value() for t in cam.get_value_trackers()],
-            "center": np.array(cam.frame_center),
-            "fixed_in_frame": list(cam.fixed_in_frame_mobjects),
-            "fixed_orientation": dict(cam.fixed_orientation_mobjects),
-        }
-        super()._save_snapshot(idx, names)
-
-    def _load_snapshot(self, idx, names):
-        if not super()._load_snapshot(idx, names):
-            return False
-        c3 = getattr(self, "_cam3d", None)
-        if c3 is not None:
-            cam = self.camera
-            for t, v in zip(cam.get_value_trackers(), c3["angles"]):
-                t.set_value(v)
-            cam.frame_center = c3["center"]
-            cam.fixed_in_frame_mobjects = set(c3["fixed_in_frame"])
-            cam.fixed_orientation_mobjects = dict(c3["fixed_orientation"])
-        return True
-
-
-class ThreeDTest(Spike3DScene):
+class ThreeDTest(WheelOfFortune3DScene):
     """BEAT MAP
     bars     — tilt into 3D while the bars grow; pinned title
     surface  — the surface sweeps in along the consonant axis, dimming the bars as it passes
@@ -168,15 +125,9 @@ class ThreeDTest(Spike3DScene):
         )
         self.title = crisp_text("Chances of Getting Answer", font_size=TITLE_SIZE, color=WHITE) \
             .to_edge(UP, buff=0.4)
-        side = BAND * UNIT * BAR_FILL
-        self.bars = VGroup()
-        for c, v, rate in _fake_cells():
-            bar = Prism(dimensions=[side, side, rate * Z_LEN], fill_color=LIGHT_BLUE,
-                        fill_opacity=1, stroke_color=BG_COLOR, stroke_width=0.5)
-            bar.move_to(_pt(c + BAND / 2, v + BAND / 2, rate / 2))
-            bar.save_state()
-            bar.stretch(0.01, 2, about_edge=IN)
-            self.bars.add(bar)
+        cells = [(c + BAND / 2, v + BAND / 2, rate) for c, v, rate in _fake_cells()]
+        self.bars = bar_grid(cells, _pt, BAND * UNIT * BAR_FILL, Z_LEN, color=LIGHT_BLUE,
+                             stroke_color=BG_COLOR)
 
     # a : tilt into 3D while the bars grow; pinned title
     @subscene
@@ -187,7 +138,7 @@ class ThreeDTest(Spike3DScene):
         self.play(FadeIn(self.title), FadeIn(self.axes), FadeIn(self.labels), run_time=1.0)
         self.add(self.bars)
         self.move_camera(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER,
-                         added_anims=[LaggedStart(*[Restore(b) for b in self.bars], lag_ratio=0.02)],
+                         added_anims=[grow_bar_grid(self.bars)],
                          run_time=3.0)
 
     def _setup_surface(self):
