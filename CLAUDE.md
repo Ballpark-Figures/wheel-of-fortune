@@ -1148,6 +1148,11 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   Tonal 01", loudest at the middle of the move (`at = run_time / 2 - peak`). Not where the
   motion already has a sound (a whoosh, a bar bubble, a pie swish, a list tut, a poof).
   Scene 03's `_move_sfx` is the reference.
+- **The standard WHOOSH is for BIG moves; a smaller move gets the QUICK WHOOSH** (the
+  user's call, 2026-11-06). Big = a whole frame sent off as the next comes on (03/05's
+  sends off the top, 06p, 06t): `WheelOfFortuneScene.whoosh_sfx`. One element coming on
+  or going off (a title, the tier list, a board into a column; 06a, b, d, h, k, m):
+  `quick_whoosh_sfx`, sounds.py's `QUICK_WHOOSH_*`, loudest mid-move. Both in config.py.
 - **A quick fade-out plays the POOF** (the user's call, 2026-11-05): wordle's poof, its
   `VANISH_SFX`, which is this video's `QUICK_WHOOSH_*` in `sounds.py` (`whoosh-mids`,
   −17 dB), timed loudest mid-fade (`at = run_time / 2 - QUICK_WHOOSH_PEAK`). For a fade on

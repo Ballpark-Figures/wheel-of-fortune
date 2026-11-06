@@ -61,14 +61,16 @@ REUSE MAP
   tier list (d-h)        — 05f's: 05tier_list.py `_tier_tile` and TIERS into
                            bpkfigures.tier_list `filled_list` (05tier_list.py:435), scaled
                            to the left column; emphasis tier_list `emphasize_letters` (05h)
-  in/out from the side   — shift by OFF_X under the whoosh, as the sends off the top
+  in/out from the side   — shift by OFF_X under the quick whoosh
   board (k-m)            — 05a's: assets/board.py `Board.show_puzzle` at HALF with its
                            CategoryPill under it (05tier_list.py:342); the letters already
                            up by `Board.show_letters` (added for this scene)
   fill (l)               — 05's `_call`: Board.reveal with the glock as the tile lights and
                            the thud as it shows (05tier_list.py:278)
   sends off the top      — 03/05's: shift UP * OFF, the new thing up from DOWN * OFF, under
-                           the whoosh (config.WheelOfFortuneScene.whoosh_sfx)
+                           the whoosh (config.WheelOfFortuneScene.whoosh_sfx: a big move);
+                           one element on or off (a, b, d, h, k, m) the quick whoosh
+                           (`quick_whoosh_sfx`)
   bar chart (p-s)        — bpkfigures.bar_graph `get_bar_chart` (93's), with `x_ticks`
                            (added for this scene) for the bands' % edges; bars in by
                            `grow_bars` with BAR_UP (03g)
@@ -284,15 +286,10 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bullets = VGroup()            # every bullet up, both columns
         self.titles = VGroup()
 
-    def _quick_whoosh(self, run_time):
-        """The quick whoosh, loudest mid-move (the user's call for a, b, d and h)."""
-        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
-                 gain=QUICK_WHOOSH_GAIN)
-
     # ── a-b: the titles ───────────────────────────────────────────────────────
     def _down_from_top(self, title, run_time):
         title.shift(UP * OFF)
-        self._quick_whoosh(run_time)
+        self.quick_whoosh_sfx(run_time)
         self.play(title.animate.shift(DOWN * OFF), run_time=run_time)
         self.titles.add(title)
 
@@ -330,7 +327,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def tiers_in(self):
         self._setup_tiers_in()
-        self._quick_whoosh(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(self.tiers.animate.shift(RIGHT * OFF_X), run_time=1.2)
 
     def _spotlight(self, letters, run_time):
@@ -355,7 +352,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # h : the tier list off the left
     @subscene
     def tiers_out(self):
-        self._quick_whoosh(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(self.tiers.animate.shift(LEFT * OFF_X), run_time=1.2)
         self.remove(self.tiers)
         self.tiers = None
@@ -386,7 +383,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def board_in(self):
         self._setup_board_in()
-        self.whoosh_sfx(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(self.left.animate.shift(UP * OFF), run_time=1.2)
 
     # l : U is called: its tile lights and shows (05's `_call`)
@@ -403,7 +400,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # m : the board back off the bottom
     @subscene
     def board_out(self):
-        self.whoosh_sfx(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(self.left.animate.shift(DOWN * OFF), run_time=1.2)
         self.remove(self.left)
         self.left = self.board = None

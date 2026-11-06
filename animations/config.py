@@ -90,8 +90,15 @@ class WheelOfFortuneScene(BpkScene):
     # Sounds for a move, called just before its play. Promoted from 03's and 05's private
     # copies (which keep theirs) when 06 needed them too.
     def whoosh_sfx(self, run_time):
-        """A send on or off the frame: WHOOSH, loudest mid-move."""
+        """A BIG move: a whole frame sent off as the next comes on. WHOOSH, loudest
+        mid-move."""
         self.sfx(WHOOSH_SFX, at=max(0, run_time / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+
+    def quick_whoosh_sfx(self, run_time):
+        """A smaller move: one element (a title, a tier list, a board) coming on or going
+        off. QUICK_WHOOSH, loudest mid-move (the user's call, 2026-11-06)."""
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
 
     def move_sfx(self, run_time):
         """A move with no sound of its own: MOVE, loudest mid-move."""
