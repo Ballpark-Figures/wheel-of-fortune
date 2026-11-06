@@ -18,6 +18,9 @@ BOARD_GOLD = "#F2C230"         # the pill-shaped frame round the board
 LETTER_GREEN = "#17552B"       # a dark green letter on a white tile: the letters a word adds
                                # to its pattern (04's table; the user asked for darker than
                                # BOARD_GREEN)
+# A puzzle's words, word 1 first: their tiles and their parts of a stacked bar (03g's
+# gold / pink / light blue, the user's; moved here when 05 used them too, 03 keeps its own)
+WORD_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), LIGHT_BLUE]
 
 
 # Sound settings (effects, gains, peaks, the pie sounds) are in sounds.py, which the

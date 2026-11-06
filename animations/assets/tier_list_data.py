@@ -1,5 +1,5 @@
-"""Scene 05's numbers: the greedy strategy played on BEATING THE ODDS (05a-c), and the
-Wheel of Fortune tier list (05e-i).
+"""Scene 05's numbers: the greedy strategy played on PLAYING THE ODDS (05b-d), and the
+Wheel of Fortune tier list (05f-j).
 
 Every value comes from math/next_letter.py over letter_tiers.ipynb's puzzles:
 load.load_regular_calls(), final-spin puzzles set aside, no date filter, one answer per
@@ -8,7 +8,8 @@ build checks it is the notebook's set (its printed 18,586 puzzles, 81,469 words)
 
   greedy -- the puzzle, then one entry per call: every allowed, uncalled letter's chance
             of being in the puzzle (PatternRates.chances, the numbers best_letter ranks
-            by), the letter called and whether it is in the puzzle. The first call is
+            by), each split into one part per word (PatternRates.parts, 03's stacked
+            bars), the letter called and whether it is in the puzzle. The first call is
             from the consonants, every later one from all 26 (the notebook's "Consonant
             first" version); it runs until every letter of the puzzle is up (the user's
             call, 2026-11-06), past the point next_letter.play_order stops choosing.
@@ -27,8 +28,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 MATH = HERE.parent.parent / "math"
 CACHE = HERE / "tier_list_cache.json"
 
-PUZZLE = "BEATING THE ODDS"
-CATEGORY = "PHRASE"                 # the script's (the corpus files it under WHAT ARE YOU DOING?)
+PUZZLE = "PLAYING THE ODDS"         # the user's (2026-11-06, in place of the script's
+                                    # BEATING THE ODDS)
+LINES = "PLAYING\nTHE ODDS"         # on the board in 2 lines (the user)
+CATEGORY = "PHRASE"                 # the script's
 NOTEBOOK_SIZE = (18586, 81469)      # letter_tiers.ipynb's printed puzzles, words
 
 # The user's cuts (2026-11-06): the LAST letter of each tier, top to bottom.
@@ -57,9 +60,12 @@ def build():
     while not present <= set(called):
         allowed = N.CONSONANTS if not called else N.LETTERS
         ch = rates.chances(words, frozenset(called), allowed)
+        parts = rates.parts(words, frozenset(called), allowed)
+        assert all(abs(sum(parts[l]) - ch[l]) < 1e-9 for l in ch), "parts do not sum" 
         pick, tie, _ = rates.best_letter(words, frozenset(called), allowed)
         assert pick == max(ch, key=lambda l: (ch[l], -ord(l))), (pick, ch)
-        steps.append({"called_before": "".join(called), "chances": ch, "pick": pick,
+        steps.append({"called_before": "".join(called), "chances": ch, "parts": parts,
+                      "pick": pick,
                       "tie": tie, "hit": pick in present})
         called.append(pick)
 
@@ -76,7 +82,8 @@ def build():
         i = j
     assert i == 26, "the cuts leave letters out"
 
-    out = {"greedy": {"puzzle": PUZZLE, "category": CATEGORY, "steps": steps},
+    out = {"greedy": {"puzzle": PUZZLE, "lines": LINES, "category": CATEGORY,
+                      "words": words, "steps": steps},
            "tiers": {"order": order, "letters": tiers, "names": NAMES}}
     CACHE.write_text(json.dumps(out, indent=1))
     return out

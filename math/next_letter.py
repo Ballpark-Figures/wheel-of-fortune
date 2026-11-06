@@ -116,6 +116,20 @@ class PatternRates:
         miss, _ = self._miss(words, called, allowed)
         return {l: 1 - m for l, m in miss.items()}
 
+    def parts(self, words, called, allowed):
+        """{letter: one part per word} for each of `allowed` not yet called: word 1's
+        rate, then P(not in any earlier word) * the next word's rate, and so on (the
+        split first_guess.stacked_chances makes, for scene 03's stacked bars). The parts
+        sum to the letter's `chances`."""
+        out = {l: [] for l in allowed if l not in called}
+        none_yet = {l: 1.0 for l in out}
+        for w in words:
+            r, _ = self.rates(w, called)
+            for l in out:
+                out[l].append(none_yet[l] * r[_CODE[l]])
+                none_yet[l] *= 1 - r[_CODE[l]]
+        return out
+
     def best_letter(self, words, called, allowed):
         """The likeliest letter of `allowed` not yet called (a tie to the earlier letter),
         whether it was a tie, and how many of the words have a pattern seen only once."""

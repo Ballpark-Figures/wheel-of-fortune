@@ -1,5 +1,6 @@
 """Scene 05: the greedy strategy, played on a puzzle, and the tier list it gives. On the
-left a blank BEATING THE ODDS (PHRASE); on the right the top letters by the puzzle's
+left a blank PLAYING THE ODDS (PHRASE, in 2 lines; the user's puzzle in place of the
+script's BEATING THE ODDS); on the right the top letters by the puzzle's
 chance of having them. The top one is called, the bars resize and re-rank, and so on to a
 full board. Then the Hangman and Wordle videos side by side, and the Wheel of Fortune
 tier list (consonant first), its tiers and letters spotlit in turn.
@@ -12,16 +13,20 @@ BEAT MAP
   a from_04    — 04's last frame off the top as the blank board and its category pill come
                  up from the bottom on the left (the user's beat, 2026-11-06, in place of
                  the script's "start with" the board; not in the Doc yet)
-  b bars       — on the right, the top 10 consonants' rows come in, then their bars grow
+  b bars       — on the right, the top 10 consonants' rows come in; then, word by word,
+                 the word's tiles turn its colour as its part of every bar grows (03g's
+                 stacked bars, the user's call)
   c first_call — every row but the top one dims; its letter (T) is revealed on the board
-  d calls      — the called row poofs away as the rest return to full; the bars resize to
-                 the new chances; the rows re-rank (vowels now included), a row leaving
+  d calls      — the called row poofs away; the bars resize to the new chances (each
+                 word's part); the rows re-rank (vowels now included) as they return to
+                 full (the user: the move and the de-emphasis together), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
                  the next call, the same way, until every letter is up
   e videos     — everything off the top as a split screen of two watch pages comes up
                  from the bottom, each on its clip's first frame; then the Hangman video
                  from 23:46 and the Wordle video from 35:37 play side by side
-  f tier_list  — the videos off the top; the Wheel of Fortune tier list up from the bottom
+  f tier_list  — the videos off the top; the Wheel of Fortune tier list and its title
+                 ("Wheel of Fortune Tier List", the user's) up from the bottom
   g mid_top    — every tier but MID▲ dims
   h tnr        — the tiers return to full; every letter but T, N, R dims (the script says
                  RSTN; the user counts only TNR as the top starter letters, 2026-11-06)
@@ -38,8 +43,8 @@ the user said (2026-11-06): TOP E / HIGH▲ ATNI / HIGH▼ RO / MID▲ SHLCGD / 
 LOW▲ YWK / LOW■ V / LOW▼ JXZQ.
 
 ON-SCREEN TEXT: the puzzle's tiles, the category, the bars' letters, the two watch pages
-and the tier list. No %s on the bars and no title on the tier list (column 2 asks for
-neither).
+and the tier list with its title (the user's). No %s on the bars (column 2 asks for
+none).
 
 REUSE MAP
   04's last frame (a)     — 04letter_patterns.py's own `_with_dots` and `_pie` at its
@@ -52,10 +57,13 @@ REUSE MAP
   rows                    — 03g's: the letter on a tile (assets/tiles.py `tiles`, 03's
                             LETTER_TILE) at LETTER_X, its bar from BAR_X0, BAR_FULL a
                             100% bar, ROW_TOP / ROW_PITCH (03first_guess.py:160-165); the
-                            bar a bar_graph `get_stacked_bar` of one part, LIGHT_BLUE (03d's)
+                            bar a bar_graph `get_stacked_bar`, one part per word in
+                            config.WORD_COLORS (03g's, 03first_guess.py:603)
   rows in (b)             — WheelOfFortuneScene.play_items (tut per row), as 03g:646
-  bars grow (b)           — 03g's: each bar collapsed to its left edge and Restored, with
-                            sounds.py BAR_UP (03first_guess.py:632)
+  bars grow (b)           — 03g's `_word_bars`: word k's tiles tint (Board.tint, promoted
+                            from 03's `_tint`, words from Board.words, from 03's `_words`)
+                            as every bar's part k is Restored from its left edge, with
+                            BAR_UP a step higher per word (03first_guess.py:632-649)
   emphasis (c, d)         — dim the rest (the house move): every other row to DIM_OPACITY
   reveal (c, d)           — Board.reveal with 02's glock as each tile lights and thud as it
                             shows (02rules.py:285)
@@ -73,6 +81,8 @@ REUSE MAP
   footage                 — footage/hangman.mp4 and footage/wordle.mp4, the YouTube
                             uploads (gitignored; hangman.mp4 copied from wordle/footage,
                             wordle.mp4 pulled with yt-dlp)
+  title (f)               — 03j's: crisp_text TITLE_SIZE bold white at TITLE_Y, up from
+                            the bottom with what it heads (03first_guess.py:692)
   tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names (LOW
                             in three, as wordle's list with doubles), panels PANEL_ON_NAVY
                             (wordle 09e's, promoted to tier_list for this scene)
@@ -132,7 +142,6 @@ BAR_X0, BAR_FULL = 1.4, 5.4            # a bar's left edge, and a 100% bar's len
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_TILE = 0.55
-BAR_COLOR = LIGHT_BLUE                 # 03d's bars
 DIM = 0.2                              # an un-emphasised row
 REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6   # see FLAGGED
 
@@ -140,7 +149,10 @@ REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6   # see FLAGGED
 CLIP_TIME = 20.0                       # see FLAGGED
 
 # ── e-i: the tier list ────────────────────────────────────────────────────────
-LIST_SCALE = 1.0
+TITLE_Y, TITLE_SIZE = 3.5, 44          # 03j's title
+TITLE = "Wheel of Fortune Tier List"   # the user's
+LIST_SCALE = 0.92                      # the list under the title
+LIST_TOP = 2.95                        # the list's top edge
 MID_UP = 3                             # MID▲'s row
 TNR = "TNR"                            # the user's top starter letters
 VOWEL_LETTERS = "AEIO"                 # the four in the high tiers (the user)
@@ -206,26 +218,34 @@ class TierList(WheelOfFortuneScene):
         self.left = self.board = None
         self.rows = {}                 # letter -> its row, for the rows on screen
         self.split = None
-        self.tiers = None
+        self.tiers = self.title = None
 
     # ── the rows ──────────────────────────────────────────────────────────────
-    def _row(self, letter, chance, slot):
-        """A letter on its tile and its bar, `chance` of BAR_FULL long, in row `slot`."""
+    def _row(self, letter, slot):
+        """A letter on its tile and its stacked bar, one part per word (this step's), in
+        row `slot`."""
         y = _slot_y(slot)
+        parts = STEPS[self._step]["parts"][letter]
         lab = tiles(letter, LETTER_TILE).move_to([LETTER_X, y, 0])
-        bar = get_stacked_bar([chance], [BAR_COLOR], length=BAR_FULL, height=BAR_H)
+        bar = get_stacked_bar(parts, WORD_COLORS[:len(parts)], length=BAR_FULL, height=BAR_H)
         bar.shift([BAR_X0, y, 0])
         row = fits(VGroup(lab, bar), f"{letter}'s row")
         row.letter, row.tile, row.bar = letter, lab, bar
         return row
 
     def _resize(self, run_time):
-        """Every row's bar to its chance after this step's calls (0 for a letter that has
-        none: a sliver at its left edge)."""
-        ch = STEPS[self._step]["chances"]
-        self.play(*[row.bar.animate.stretch_to_fit_width(max(ch.get(l, 0) * BAR_FULL, 1e-3),
-                                                         about_edge=LEFT)
-                    for l, row in self.rows.items()], run_time=run_time)
+        """Every row's bar to its parts after this step's calls, each word's part resized
+        and moved to sit after the parts before it (a part of 0: a sliver)."""
+        anims = []
+        for l, row in self.rows.items():
+            parts = STEPS[self._step]["parts"][l]
+            x = BAR_X0
+            for seg, share in zip(row.bar.segments, parts):
+                w = max(share * BAR_FULL, 1e-3)
+                anims.append(seg.animate.stretch_to_fit_width(w)
+                             .move_to([x + w / 2, seg.get_y(), 0]))
+                x += share * BAR_FULL
+        self.play(*anims, run_time=run_time)
 
     def _emphasize_top(self, run_time):
         """Every row but the top one dims."""
@@ -245,28 +265,27 @@ class TierList(WheelOfFortuneScene):
         self.play(reveal, run_time=reveal.run_time)
 
     def _called_out(self, run_time):
-        """The called row poofs away as the others return to full; on to the next step."""
+        """The called row poofs away; on to the next step."""
         gone = self.rows.pop(STEPS[self._step]["pick"])
         self._step += 1
         self._poof(run_time)
-        self.play(FadeOut(gone), *[row.animate.set_opacity(1) for row in self.rows.values()],
-                  run_time=run_time)
+        self.play(FadeOut(gone), run_time=run_time)
 
     def _rerank(self, run_time):
-        """The rows to this step's ranking: leavers down off the bottom, joiners up from
-        it at their new length."""
+        """The rows to this step's ranking as the dimmed ones return to full (the user:
+        together): leavers down off the bottom, joiners up from it at their new length."""
         top = _top(self._step)
         keep = {l for l, _ in top}
         moves, leaving = [], []
         for l, row in list(self.rows.items()):
             if l not in keep:
-                moves.append(row.animate.shift(DOWN * OFF))
+                moves.append(row.animate.shift(DOWN * OFF).set_opacity(1))
                 leaving.append(self.rows.pop(l))
         for slot, (l, p) in enumerate(top):
             if l in self.rows:
-                moves.append(self.rows[l].animate.set_y(_slot_y(slot)))
+                moves.append(self.rows[l].animate.set_y(_slot_y(slot)).set_opacity(1))
             else:
-                row = self._row(l, p, slot).shift(DOWN * OFF)
+                row = self._row(l, slot).shift(DOWN * OFF)
                 self.rows[l] = row
                 moves.append(row.animate.shift(UP * OFF))
         self._move_sfx(run_time)
@@ -276,7 +295,7 @@ class TierList(WheelOfFortuneScene):
     # a : 04's last frame off the top; the board and its pill up from the bottom
     def _setup_from_04(self):
         self.board = Board()
-        self.board.show_puzzle(GREEDY["puzzle"])
+        self.board.show_puzzle(GREEDY["lines"])
         self.board.scale(HALF, scale_stroke=True)
         pill = CategoryPill(GREEDY["category"]).scale(HALF, scale_stroke=True)
         pill.next_to(self.board, DOWN, buff=PILL_BUFF * HALF)
@@ -293,14 +312,24 @@ class TierList(WheelOfFortuneScene):
         self.remove(self.prev)
         self.prev = None
 
-    # b : the top consonants' rows in, then their bars grow
+    # b : the top consonants' rows in; then word by word its colour and its part of each bar
     def _setup_bars(self):
         self._step = 0
-        for slot, (l, p) in enumerate(_top(0)):
-            self.rows[l] = self._row(l, p, slot)
+        for slot, (l, _) in enumerate(_top(0)):
+            self.rows[l] = self._row(l, slot)
         for row in self.rows.values():
-            row.bar.save_state()
-            row.bar.stretch(1e-3, dim=0, about_edge=LEFT)
+            for seg in row.bar.segments:
+                seg.save_state()
+                seg.stretch(1e-3, dim=0, about_edge=LEFT)
+        self.word_cells = self.board.words()
+
+    def _word_bars(self, k, tint_run_time, bar_run_time):
+        """Word k's tiles turn its colour as its part of each bar grows, with the retro
+        ascend, 2 semitones higher for each word (03g's `_word_bars`)."""
+        self._bars_up(k)
+        self.play(self.board.tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
+                  *[Restore(row.bar.segments[k], run_time=bar_run_time)
+                    for row in self.rows.values()])
 
     @subscene
     def bars(self):
@@ -308,8 +337,10 @@ class TierList(WheelOfFortuneScene):
         rows = list(self.rows.values())
         self.add(*[row.bar for row in rows])
         self.play_items([row.tile for row in rows], run_time=0.75, lag_ratio=0.22)
-        self._bars_up(0)
-        self.play(*[Restore(row.bar) for row in rows], run_time=0.85)
+        self._word_bars(0, tint_run_time=0.6, bar_run_time=0.85)
+        self._word_bars(1, tint_run_time=0.6, bar_run_time=0.76)
+        self._word_bars(2, tint_run_time=0.6, bar_run_time=0.67)
+        self.word_cells = None
 
     # c : every row but the top one dims; its letter is revealed
     @subscene
@@ -349,20 +380,23 @@ class TierList(WheelOfFortuneScene):
         self.play(play_clip(self.split.left, HANGMAN_FILE, HANGMAN_START),
                   play_clip(self.split.right, WORDLE_FILE, WORDLE_START), run_time=CLIP_TIME)
 
-    # f : the videos off the top; the tier list up from the bottom
+    # f : the videos off the top; the tier list and its title up from the bottom
     def _setup_tier_list(self):
         self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"], scale=LIST_SCALE,
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
                                     panel_fill=tl.PANEL_ON_NAVY)
-        fits(self.tiers, "the tier list")
-        self.tiers.shift(DOWN * OFF)
+        self.tiers.move_to(ORIGIN).shift(UP * (LIST_TOP - self.tiers.get_top()[1]))
+        self.title = crisp_text(TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                weight=BOLD).move_to([0, TITLE_Y, 0])
+        fits(VGroup(self.title, self.tiers), "the tier list and its title")
+        VGroup(self.title, self.tiers).shift(DOWN * OFF)
 
     @subscene
     def tier_list(self):
         self._setup_tier_list()
         self.sfx(WHOOSH_SFX, at=max(0, 1.5 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(self.split.animate.shift(UP * OFF), self.tiers.animate.shift(UP * OFF),
-                  run_time=1.5)
+                  self.title.animate.shift(UP * OFF), run_time=1.5)
         self.remove(self.split)
         self.split = None
 

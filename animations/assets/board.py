@@ -189,6 +189,29 @@ class Board(VGroup):
         self._shown = set()
         return self.marks
 
+    def words(self):
+        """The puzzle's words, each a list of (row, col): runs of tiles in a row.
+        Promoted from scene 03's `_words` when scene 05 needed it (03 keeps its copy)."""
+        out = []
+        for row, col, ch in self.puzzle:
+            if out and out[-1][-1][0] == row and out[-1][-1][1] == col - 1:
+                out[-1].append((row, col))
+            else:
+                out.append([(row, col)])
+        return out
+
+    def tint(self, cells, color, run_time):
+        """The animation of the tiles at `cells` turning `color`, played on the board
+        itself, so its tiles stay its own. Promoted from scene 03's `_tint` (03 keeps
+        its copy)."""
+        tiles = [self.tile(r, c) for r, c in cells]
+        start = [t.get_fill_color() for t in tiles]
+
+        def step(_, a):
+            for t, c0 in zip(tiles, start):
+                t.set_fill(interpolate_color(c0, color, a))
+        return UpdateFromAlphaFunc(self, step, run_time=run_time)
+
     @staticmethod
     def _glyph(ch, tile, font_size):
         """`ch` on `tile`, set on the baseline a capital centred on the tile would use,
