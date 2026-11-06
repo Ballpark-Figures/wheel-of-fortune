@@ -1116,8 +1116,11 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   generally like to reuse colors from the other wheel in most cases"): map each
   `spaces.csv` colour name in `wheel.py` `CSV_COLORS` to a colour already on the S44
   wheel, two names sharing one where no two neighbouring spaces then match. A new shade
-  only when the user asks for one (the 1983 wheel's `WHEEL_PALE_GREEN`, for its $1,000 and
-  olive spaces).
+  only when the user asks for one (the 1983 wheel's `WHEEL_PALE_GREEN`, for its $1,000;
+  its olive spaces are `LIGHT_GREEN`, a DIFFERENT green: two greens, not one).
+- **Charts in this video are LIGHT_BLUE** (scene 93's bars). `LIGHT_TEAL` replaces it
+  only where config.py says (multi-part bars and pies tinting a word); never extend
+  that to other charts without asking.
 - **Y IS A CONSONANT, everywhere in this video** (the user, 2026-11-06): it is never bought,
   so every vowel set here is `AEIOU` (the math modules and scene 03 already are). The shared
   `bpkfigures.tier_list` counts Y a vowel by default (hangman's convention), so any tier list

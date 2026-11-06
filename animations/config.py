@@ -7,8 +7,9 @@ PEG_GRAY = "#3A3A3A"
 HUB_TEAL = "#127070"        # the wheel's centre
 WHEEL_PINK = "#FF7EB6"      # the light palette has no pink; this matches its brightness
 TD_MAGENTA = "#B5429E"      # the $3,500 Top Dollar, sampled from a photo of the S44 wheel
-# The 1983 wheel's $1,000 and its olive spaces: a lighter green (the user's call,
-# 2026-11-06; every other 1983 colour reuses the S44 wheel's). LIGHT_GREEN 45% to white.
+# The 1983 wheel's $1,000: a lighter green (the user's call, 2026-11-06; its olive spaces
+# take LIGHT_GREEN, and every other 1983 colour reuses the S44 wheel's). LIGHT_GREEN 45%
+# to white.
 WHEEL_PALE_GREEN = "#95EAB6"
 BLACK_BACKING = "#808080"   # behind a black (BANKRUPT) space, so it fades to grey when the
                             # wheel dims, not toward the navy (the user's call, 2026-11-04)

@@ -39,7 +39,7 @@ SPACE_COLORS = {
     # spaces.csv's "light cyan"; the user's call (2026-11-04): Express's pale blue
     "FREE PLAY": (EXPRESS_BLUE, LIGHT_YELLOW),     # Express's text too
     "FULL MDW": (LIGHT_GREEN, BLACK),
-    "FREE SPIN": (WHEEL_PALE_GREEN, BLACK),        # the 1983 wheel's (its olive)
+    "FREE SPIN": (LIGHT_GREEN, BLACK),             # the 1983 wheel's (its olive)
 }
 # Text outlines (colour, width): drawn behind the letters, so they keep their size.
 OUTLINED = {
@@ -122,10 +122,10 @@ CSV_COLORS = {
     "light blue": LIGHT_BLUE, "orange": LIGHT_ORANGE, "purple": LIGHT_PURPLE,
     "pink": WHEEL_PINK, "pink/salmon": WHEEL_PINK,
     # the 1983 wheel's (the user's calls, 2026-11-06): the S44 wheel's colours where they
-    # serve (its two oranges both LIGHT_ORANGE: no two neighbours then match), and a
-    # lighter green for the $1,000 and the olive spaces
+    # serve (its two oranges both LIGHT_ORANGE: no two neighbours then match); a lighter
+    # green for the $1,000, and the S44 wheel's green for the olive spaces
     "light green": WHEEL_PALE_GREEN, "light yellow": LIGHT_YELLOW, "blue": LIGHT_BLUE,
-    "olive gold": WHEEL_PALE_GREEN, "light orange": LIGHT_ORANGE,
+    "olive gold": LIGHT_GREEN, "light orange": LIGHT_ORANGE,
 }
 
 
