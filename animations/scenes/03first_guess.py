@@ -96,8 +96,8 @@ REUSE MAP
   pies (j-x)              — bpkfigures.pie_chart `get_pie_chart(label_mode="legend")`,
                             `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
                             `fan_all` for the rest
-  sounds                  — sounds.py BAR_UP (the bubble) as bars go up (d; g a step
-                            higher per word) and BAR_DOWN (it reversed) as they go
+  sounds                  — sounds.py BAR_UP (the retro ascend) as bars go up (d; g a step
+                            higher per word) and BAR_DOWN (the bubble reversed) as they go
                             down (e), each loudest mid-motion; sounds.py MOVE (the
                             tonal whoosh) under each move with no sound of its own
                             (c, e, i, p, s), loudest mid-move; wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each

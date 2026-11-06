@@ -53,14 +53,16 @@ PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
             ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
             ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
-# A bar chart's bars going up (the user's call, 2026-11-05): the LAST of the four bubbles
-# of "Water, Bubbles, Bubble Burst, Drip", loudest 0.05s in. Bars that grow in several
-# steps (03g, word by word) climb 2 semitones a step, tape-style, as the pies; bars going
-# DOWN (03e) play it reversed, loudest 0.19s in. Every one is placed so its loudest moment
-# lands at the MIDDLE of the bars' motion, as the whooshes (the user's call, 2026-11-05).
-# 10 dB under the library level, as the pie swishes (a guess, by analogy).
-BAR_UP = [("bubble", -10.0, 0.046), ("bubble-up2", -10.0, 0.042),
-          ("bubble-up4", -10.0, 0.037)]
+# A bar chart's bars going up (the user's call, 2026-11-06): "Games, Video, Retro, Ascend,
+# Climb, Jump, Synthesized" (ascend), loudest 0.05s in, fading over 0.85s. It replaced the
+# last bubble of "Water, Bubbles, Bubble Burst, Drip" (2026-11-05), still in the library.
+# Bars that grow in several steps (03g, word by word) climb 2 semitones a step,
+# tape-style, as the pies; bars going DOWN (03e) still play the bubble reversed, loudest
+# 0.19s in. Every one is placed so its loudest moment lands at the MIDDLE of the bars'
+# motion, as the whooshes (the user's call, 2026-11-05). 10 dB under the library level,
+# as the pie swishes (a guess, by analogy).
+BAR_UP = [("ascend", -10.0, 0.05), ("ascend-up2", -10.0, 0.045),
+          ("ascend-up4", -10.0, 0.04)]
 BAR_DOWN = ("bubble-rev", -10.0, 0.187)    # (name, gain, peak), as BAR_UP
 # Something moving that has no sound of its own (the user's call, 2026-11-05): the FIFTH
 # whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance Tonal 01" (the user swapped
