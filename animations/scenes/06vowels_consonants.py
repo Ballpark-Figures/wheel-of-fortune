@@ -42,11 +42,12 @@ BEAT MAP
   v line50           — the 50% line drawn on the surface, edge to edge, then its label
                        "50% Chance" (the user's)
   w flatten          — the bars, surface, z axis and its labels fade (the title stays); the
-                       camera returns overhead; the line drops to the floor, and the triangle
-                       (over -1, up 1.55) draws along it as it goes (the user, from 92);
-                       the axis names turn to lie along their axes
-  x numbers          — the triangle's 1 and 1.55 rise in as list items, with the tut (the
-                       user: a beat of their own)
+                       camera returns overhead; the line drops to the floor; the axis names
+                       turn to lie along their axes
+  x triangle         — the right triangle along the line (over -1, up 1.55), a leg per
+                       marker tick (sounds.py TRI_DRAW; the user: in x, not w)
+  y numbers          — the triangle's 1 and 1.55 rise in as list items, with the tut (the
+                       user: a beat of their own, after the triangle; not in the script)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
 assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
@@ -101,7 +102,7 @@ REUSE MAP
                            three_d.RevealSurface (added for this scene); the flatten's
                            camera move with MOVE
   triangle's numbers (x) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
-  50% line (v)           — Create with LINE_DRAW, as s; LIGHT_RED (white was lost on the
+  50% line (v)           — Create with LINE50_DRAW (the user's), as s; LIGHT_RED (white was lost on the
                            gold); the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
@@ -218,7 +219,8 @@ LINE50_LABEL_Z = 0.72                  # in 3D, the label sits this high (a succ
                                        # over the line's back end, just on top of the
                                        # surface's back edge (the user: it was hard to read
                                        # on the bars, and 1.2 floated too high)
-LINE50_LABEL_V = 4                     # once flat, it sits right of the line at this vowel %
+LINE50_LABEL_V = 30                    # once flat, it sits right of the line at this vowel %
+                                       # (the user: higher up the line than at 4)
 LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it
 
 
@@ -333,7 +335,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
     grid              — all off the top; the 3D floor up; tilt as the bars grow
     surface           — the surface fills in, low to high; the bars dim
     line50            — the 50% line
-    flatten           — fade all but the line, x/y axes and title; overhead; the triangle
+    flatten           — fade all but the line, x/y axes and title; overhead
+    triangle          — the triangle, a leg per tick
     numbers           — the triangle's 1 and 1.55
     """
 
@@ -665,38 +668,14 @@ class VowelsConsonants(WheelOfFortune3DScene):
     def line50(self):
         self._setup_line50()
         self.camera.add_fixed_orientation_mobjects(self.line_label)
-        self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])
-        self.play(Create(self.line), run_time=0.7)     # LINE_DRAW's length
+        self.sfx(LINE50_DRAW[0], gain=LINE50_DRAW[1])
+        self.play(Create(self.line), run_time=0.24)    # LINE50_DRAW's length
         self.play(FadeIn(self.line_label), run_time=0.5)
 
     # w : the bars, surface and z axis fade (the title stays); overhead; the line drops to
-    #     the floor and the triangle draws along it; the axis names turn along their axes
-    def _setup_flatten(self):
-        self.over = Line(ORIGIN, LEFT, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
-        self.up = Line(ORIGIN, UP, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
-        VGroup(self.over, self.up).set_stroke(opacity=0)     # drawn by _draw_triangle
-
-    def _triangle_points(self, z=0.0):
-        """The triangle's corners at height z: p on the line, q over -1 (TRI_OVER points)
-        from it, r up from q by the fit's slope, back on the line."""
-        c_q = TRI_C - TRI_OVER
-        return (_pt(TRI_C, _line_v(TRI_C), 0) + OUT * z, _pt(c_q, _line_v(TRI_C), 0) + OUT * z,
-                _pt(c_q, _line_v(c_q), 0) + OUT * z)
-
-    def _draw_triangle(self, alpha):
-        """The triangle at `alpha` of its drawing, at the line's current height: the leg
-        over in the first half, the leg up in the second."""
-        p, q, r = self._triangle_points(self.line.get_start()[2])
-        k1, k2 = np.clip(2 * alpha, 0, 1), np.clip(2 * alpha - 1, 0, 1)
-        self.over.put_start_and_end_on(p, p + k1 * (q - p) + 1e-4 * LEFT)
-        self.up.put_start_and_end_on(q, q + k2 * (r - q) + 1e-4 * UP)
-        self.over.set_stroke(opacity=1 if k1 > 0 else 0)
-        self.up.set_stroke(opacity=1 if k2 > 0 else 0)
-
+    #     the floor; the axis names turn along their axes
     @subscene
     def flatten(self):
-        self._setup_flatten()
-        self.add(self.over, self.up)
         ax, ay = self._axis_angles()
         # the title stays (the user)
         leaving = VGroup(self.bars, self.surface, self.axes.z_axis, self.axis_labels[2])
@@ -706,15 +685,35 @@ class VowelsConsonants(WheelOfFortune3DScene):
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
                                       self.line_label.animate.move_to(self.line_label_flat),
                                       Rotate(self.axis_labels[0][-1], -ax),
-                                      Rotate(self.axis_labels[1][-1], PI / 2 - ay),
-                                      UpdateFromAlphaFunc(VGroup(self.over, self.up),
-                                                          lambda _, a: self._draw_triangle(a))],
+                                      Rotate(self.axis_labels[1][-1], PI / 2 - ay)],
                          run_time=2.5)
         self.remove(self.bars, self.surface)
         self.bars = self.surface = None
 
-    # x : the triangle's 1 and 1.55 rise in as list items, with the tut (the user: a beat
-    #     of their own after the flatten)
+    # x : the right triangle along the line, a leg per marker tick (the user: in x, not w)
+    def _triangle_points(self):
+        """The triangle's corners: p on the line, q over -1 (TRI_OVER points) from it, r up
+        from q by the fit's slope, back on the line."""
+        c_q = TRI_C - TRI_OVER
+        return (_pt(TRI_C, _line_v(TRI_C), 0), _pt(c_q, _line_v(TRI_C), 0),
+                _pt(c_q, _line_v(c_q), 0))
+
+    def _setup_triangle(self):
+        p, q, r = self._triangle_points()
+        self.over = Line(p, q, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
+        self.up = Line(q, r, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
+
+    @subscene
+    def triangle(self):
+        self._setup_triangle()
+        self.sfx(TRI_DRAW[0][0], gain=TRI_DRAW[0][1])
+        self.play(Create(self.over), run_time=0.26)     # the first tick's length
+        self.wait(0.07)                                  # the ticks' gap in the recording
+        self.sfx(TRI_DRAW[1][0], gain=TRI_DRAW[1][1])
+        self.play(Create(self.up), run_time=0.24)       # the second tick's length
+
+    # y : the triangle's 1 and 1.55 rise in as list items, with the tut (the user: a beat
+    #     of their own after the triangle)
     def _setup_numbers(self):
         p, q, r = self._triangle_points()
         rise = -DATA["joint_fit"]["slope"]

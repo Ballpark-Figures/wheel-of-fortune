@@ -73,9 +73,16 @@ BAR_DOWN = ("ascend-rev", -10.0, 0.835)    # (name, gain, peak), as BAR_UP
 MOVE = ("tonal-whoosh", -14.0, 0.355)     # (name, gain, peak)
 # A line being drawn on a chart (the user's call, 2026-11-06): the first stroke of
 # "Objects, Writing, Pen, Marker, Write, Medium", 0.70s. It starts with the line, whose
-# run_time is the sound's length, so the two end together (as BAR_UP). 06s and 06v. At
+# run_time is the sound's length, so the two end together (as BAR_UP). 06s. At
 # the bars' level (a guess, by analogy).
 LINE_DRAW = ("marker", -10.0, 0.70)        # (name, gain, length)
+# The triangle's two legs (the user's call, 2026-11-06): the two short marker ticks back to
+# back near 12s in the same recording, one per leg, each starting with its leg, whose
+# run_time is the tick's length. 06x. Gain as LINE_DRAW.
+TRI_DRAW = [("marker-tick1", -10.0, 0.26), ("marker-tick2", -10.0, 0.24)]   # (name, gain, length)
+# The 50% line (the user's call, 2026-11-06): the first of the two marks near 14s in the
+# same recording, 0.24s, starting with the line, whose run_time is its length. 06v.
+LINE50_DRAW = ("marker-stroke", -10.0, 0.24)   # (name, gain, length)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
