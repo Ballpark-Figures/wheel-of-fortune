@@ -85,7 +85,9 @@ REUSE MAP
                             the bottom with what it heads (03first_guess.py:692)
   tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names (LOW
                             in three, as wordle's list with doubles), panels PANEL_ON_NAVY
-                            (wordle 09e's, promoted to tier_list for this scene)
+                            (wordle 09e's, promoted to tier_list for this scene); letters
+                            vowel red / consonant blue with Y a CONSONANT (`vowels=
+                            tl.WITHOUT_Y`; the shared default counts Y a vowel, as hangman)
   tier emphasis (g)       — tier_list `emphasize` / `reset`
   letter emphasis (h-j)   — tier_list `emphasize_letters` / `reset_letters` (wordle 09f-h)
 
@@ -384,7 +386,8 @@ class TierList(WheelOfFortuneScene):
     def _setup_tier_list(self):
         self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"], scale=LIST_SCALE,
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
-                                    panel_fill=tl.PANEL_ON_NAVY)
+                                    panel_fill=tl.PANEL_ON_NAVY,
+                                    vowels=tl.WITHOUT_Y)    # Y is a consonant here
         self.tiers.move_to(ORIGIN).shift(UP * (LIST_TOP - self.tiers.get_top()[1]))
         self.title = crisp_text(TITLE, font_size=TITLE_SIZE, color=WHITE,
                                 weight=BOLD).move_to([0, TITLE_Y, 0])

@@ -1112,6 +1112,11 @@ A turn where the solver called a vowel and then solved is NOT one: the vowel may
 puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
 
 ## Gameplay layout
+- **Y IS A CONSONANT, everywhere in this video** (the user, 2026-11-06): it is never bought,
+  so every vowel set here is `AEIOU` (the math modules and scene 03 already are). The shared
+  `bpkfigures.tier_list` counts Y a vowel by default (hangman's convention), so any tier list
+  or tier-list letter here passes `vowels=tl.WITHOUT_Y` (05 does). Check any other shared
+  helper that colours or splits vowels before using it.
 - **A puzzle being solved plays the `tada` sound, by default, in every scene** (the user's
   call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
   the remaining letters appear left to right with no blue lead-in, each with the letter
