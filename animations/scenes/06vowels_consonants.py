@@ -36,15 +36,17 @@ BEAT MAP
                        already at its angle, comes in from the right (no camera move: the
                        user; and no perspective, which made the slide look like a turn);
                        then its bars grow
-  u surface          — the fitted surface, over the whole floor, fills in from low
-                       probability to high: each tile of a fixed mesh fades in as the fill
-                       reaches it, each bar dims the same way (the user)
-  v line50           — the 50% line drawn on the surface, edge to edge
+  u surface          — the fitted surface, over the whole floor, fills in continuously from
+                       low probability to high, its edge a line of equal probability
+                       cutting a fixed mesh; each bar dims as the edge passes (the user)
+  v line50           — the 50% line drawn on the surface, edge to edge, then its label
+                       "50% Chance" (the user's)
   w flatten          — the bars, surface, z axis and its labels fade (the title stays); the
                        camera returns overhead; the line drops to the floor, and the triangle
                        (over -1, up 1.55) draws along it as it goes (the user, from 92);
                        the axis names turn to lie along their axes
-  x numbers          — the triangle's 1 and 1.55 fade in (the user: a beat of their own)
+  x numbers          — the triangle's 1 and 1.55 rise in as list items, with the tut (the
+                       user: a beat of their own)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
 assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
@@ -93,7 +95,11 @@ REUSE MAP
                            the right with the 2D chart pinned to the screen and the camera
                            set to the 3D angle at once, its focal distance far off (no
                            perspective); every axis label faces the camera, the names
-                           turned along their axes; the flatten's camera move with MOVE
+                           turned along their axes, the z axis at the floor's back-left
+                           corner (clear of the vowel labels); the fill by
+                           three_d.RevealSurface (added for this scene); the flatten's
+                           camera move with MOVE
+  triangle's numbers (x) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
   50% line (v)           — Create, LIGHT_RED (white was lost on the gold); the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
@@ -118,7 +124,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.bar_graph import get_bar_chart, grow_bars
 from bpkfigures import tier_list as tl
-from bpkfigures.three_d import picklable, bar_grid, grow_bar_grid
+from bpkfigures.three_d import picklable, bar_grid, grow_bar_grid, RevealSurface
 from assets.board import Board
 from assets.scoreboard import CategoryPill
 from assets.tiles import fits
@@ -186,22 +192,29 @@ BAR_FILL = 0.84                        # share of a band a bar covers
 LABEL_SIZE = 28
 AXIS_TICK_SIZE = 22
 TICK_OUT = 4                           # tick numbers this many points outside the floor
-NAME_OUT = 13                          # axis names this many points outside it
+NAME_OUT_C = 12.5                      # the consonant name this many points in front of it
+NAME_OUT_V = 15                        # the vowel name this many points left of it
+SUCCESS_Z = 1.25                       # "Success" above the z axis (100% is at 1)
 TILT_PHI, TILT_THETA = 65 * DEGREES, -60 * DEGREES      # 92's
-TILT_CENTER = np.array([0.0, 0.0, 1.2])
+TILT_CENTER = np.array([0.0, 0.0, 2.3])  # the view aimed this high, so the chart sits under
+                                         # the title with the z axis at the back corner
+TILT_ZOOM = 0.92
 NO_PERSPECTIVE = 1e4                   # the camera's focal distance from t on: so far that
                                        # the view has no perspective, and the chart sliding
                                        # in from the right does not seem to turn
-FLAT_ZOOM = 1.0
+FLAT_ZOOM = 0.95                       # clear of the frame's bottom edge (the user)
 BAR_DIM = 0.25                         # a bar once the surface has reached it (92's)
-FILL_WINDOW = 0.4                      # a tile fades in (a bar dims) over this much of the
-                                       # linear predictor
-SURFACE_RES = (30, 20)                 # fine, so the fill's edge reads as continuous
+DIM_WINDOW = 0.4                       # a bar dims over this much of the linear predictor
+                                       # as the fill's edge passes it
+SURFACE_RES = (30, 20)
 LINE50_COLOR = LIGHT_RED               # reads on the gold surface and on the navy
 TRI_C = 50                             # where the triangle starts on the line (consonants)
 TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
 TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
+LINE50_LABEL = "50% Chance"            # the user's
+LINE50_LABEL_V = 4                     # the label sits right of the line at this vowel %...
+LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it
 
 
 # ── the fits (cache values, no new math: the fitted models evaluated) ──────────
@@ -550,13 +563,15 @@ class VowelsConsonants(WheelOfFortune3DScene):
         # face the camera, each name turned to run along its axis on screen (`_axis_angles`)
         self.axis_labels = VGroup(
             VGroup(*[tick(f"{c}%").move_to(_pt(c, -TICK_OUT, 0)) for c in range(0, C_MAX, 10)],
-                   name("% Filled (Consonants)").move_to(_pt(C_MAX / 2, -NAME_OUT, 0))),
+                   name("% Filled (Consonants)").move_to(_pt(C_MAX / 2, -NAME_OUT_C, 0))),
             VGroup(*[tick(f"{v}%").move_to(_pt(-TICK_OUT, v, 0))
                      for v in range(10, V_MAX + 1, 10)],
-                   name("% Filled (Vowels)").move_to(_pt(-NAME_OUT - 2, V_MAX / 2, 0))),
-            VGroup(*[tick(_pct(z)).move_to(_pt(-TICK_OUT, 0, z)) for z in (0.5, 1.0)],
-                   name("Success").move_to(_pt(0, 0, 1.15))),
+                   name("% Filled (Vowels)").move_to(_pt(-NAME_OUT_V, V_MAX / 2, 0))),
+            VGroup(*[tick(_pct(z)).move_to(_pt(-TICK_OUT, V_MAX, z)) for z in (0.5, 1.0)],
+                   name("Success").move_to(_pt(0, V_MAX, SUCCESS_Z))),
         )
+        # the z axis at the floor's back-left corner, clear of the vowel axis's labels
+        self.axes.z_axis.shift(_pt(0, V_MAX, 0) - _pt(0, 0, 0))
         ax, ay = self._axis_angles()
         self.axis_labels[0][-1].rotate(ax)
         self.axis_labels[1][-1].rotate(ay)
@@ -583,7 +598,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         # sliding across does not turn it.
         old = VGroup(self.chart, self.curve)
         self.camera.add_fixed_in_frame_mobjects(old, self.chart_title)
-        self.set_camera_orientation(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER,
+        self.set_camera_orientation(phi=TILT_PHI, theta=TILT_THETA, frame_center=TILT_CENTER, zoom=TILT_ZOOM,
                                     focal_distance=NO_PERSPECTIVE)
         self._setup_grid()
         self.camera.add_fixed_orientation_mobjects(*[m for g in self.axis_labels for m in g])
@@ -602,27 +617,21 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bars_up_sfx(0)
         self.play(grow_bar_grid(self.bars), run_time=1.5)
 
-    # u : the surface fills in from low probability to high: a fixed mesh whose tiles each
-    #     fade in as the fill reaches them; each bar dims the same way
+    # u : the surface fills in continuously from low probability to high: its edge a line
+    #     of equal probability cutting the fixed mesh (three_d.RevealSurface); each bar
+    #     dims as the edge passes it
     def _setup_surface(self):
-        self.surface = picklable(Surface(_surface_point, u_range=[0, C_MAX],
-                                         v_range=[0, V_MAX], resolution=SURFACE_RES,
-                                         fill_opacity=1,
-                                         checkerboard_colors=[ACCENT_GOLD, ACCENT_GOLD],
-                                         stroke_color=BG_COLOR, stroke_width=0.5))
-        self.surface.set_fill(opacity=0).set_stroke(opacity=0)
-        self.tile_k = [_k(_consonant_at(t.get_center()), _vowel_at(t.get_center()))
-                       for t in self.surface]
+        self.surface = RevealSurface(_surface_point, [0, C_MAX], [0, V_MAX], SURFACE_RES,
+                                     fill_color=ACCENT_GOLD, stroke_color=BG_COLOR)
         self.bar_k = [_k(_consonant_at(b.get_center()), _vowel_at(b.get_center()))
                       for b in self.bars]
 
     def _fill(self, alpha):
-        k = alpha * (K_FULL + FILL_WINDOW)
-        for tile, kt in zip(self.surface, self.tile_k):
-            o = float(np.clip((k - kt) / FILL_WINDOW, 0, 1))
-            tile.set_fill(opacity=o).set_stroke(opacity=o)
+        f = DATA["joint_fit"]
+        k = alpha * K_FULL
+        self.surface.fill_to(f["bc"], f["bv"], k)
         for bar, kb in zip(self.bars, self.bar_k):
-            o = 1 - (1 - BAR_DIM) * float(np.clip((k - kb) / FILL_WINDOW, 0, 1))
+            o = 1 - (1 - BAR_DIM) * float(np.clip((k - kb) / DIM_WINDOW, 0, 1))
             bar.set_fill(opacity=o).set_stroke(opacity=o)
 
     @subscene
@@ -632,18 +641,25 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
                                       lambda _, a: self._fill(a)),
                   run_time=3.0, rate_func=linear)
-        self.tile_k = self.bar_k = None
+        picklable(self.surface)              # done filling: drop its function
+        self.bar_k = None
 
-    # v : the 50% line drawn on the surface, edge to edge
+    # v : the 50% line drawn on the surface, edge to edge, and its label "50% Chance"
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
                          stroke_width=LINE_STROKE)
+        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_COLOR)
+        half = self.line_label.width / 2 / UNIT                # in consonant points
+        self.line_label.move_to(_pt(_line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half,
+                                    LINE50_LABEL_V, 0.5))
 
     @subscene
     def line50(self):
         self._setup_line50()
+        self.camera.add_fixed_orientation_mobjects(self.line_label)
         self.play(Create(self.line), run_time=1.5)
+        self.play(FadeIn(self.line_label), run_time=0.5)
 
     # w : the bars, surface and z axis fade (the title stays); overhead; the line drops to
     #     the floor and the triangle draws along it; the axis names turn along their axes
@@ -680,6 +696,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.move_camera(phi=0, theta=-90 * DEGREES, zoom=FLAT_ZOOM, frame_center=ORIGIN,
                          added_anims=[FadeOut(leaving),
                                       self.line.animate.shift(IN * 0.5 * Z_LEN),
+                                      self.line_label.animate.shift(IN * 0.5 * Z_LEN),
                                       Rotate(self.axis_labels[0][-1], -ax),
                                       Rotate(self.axis_labels[1][-1], PI / 2 - ay),
                                       UpdateFromAlphaFunc(VGroup(self.over, self.up),
@@ -688,7 +705,8 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(self.bars, self.surface)
         self.bars = self.surface = None
 
-    # x : the triangle's 1 and 1.55 (the user: a beat of their own after the flatten)
+    # x : the triangle's 1 and 1.55 rise in as list items, with the tut (the user: a beat
+    #     of their own after the flatten)
     def _setup_numbers(self):
         p, q, r = self._triangle_points()
         rise = -DATA["joint_fit"]["slope"]
@@ -700,4 +718,4 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def numbers(self):
         self._setup_numbers()
-        self.play(FadeIn(self.over_label), FadeIn(self.up_label), run_time=0.6)
+        self.play_items([self.over_label, self.up_label], run_time=0.6)
