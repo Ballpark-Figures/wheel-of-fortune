@@ -63,6 +63,14 @@ PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
             ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
             ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
+# A bar chart's bars going up (the user's call, 2026-11-05): the first bubble of "Water,
+# Bubbles, Bubble Burst, Drip" as they start, loudest 0.02s in. Bars that grow in
+# several steps (03g, word by word) climb 2 semitones a step, tape-style, as the pies;
+# bars going DOWN (03e) play it reversed, its swell (0.087s in) ending as they land.
+# 10 dB under the library level, as the pie swishes (a guess, by analogy).
+BAR_UP = [("bubble", -10.0, 0.023), ("bubble-up2", -10.0, 0.020),
+          ("bubble-up4", -10.0, 0.017)]
+BAR_DOWN = ("bubble-rev", -10.0, 0.109)    # (name, gain, length: it ends as the bars do)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts

@@ -96,7 +96,9 @@ REUSE MAP
   pies (j-x)              — bpkfigures.pie_chart `get_pie_chart(label_mode="legend")`,
                             `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
                             `fan_all` for the rest
-  sounds                  — wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
+  sounds                  — config.py BAR_UP (the bubble) as bars go up (d; g a step
+                            higher per word) and BAR_DOWN (it reversed) as they go
+                            down (e); wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
                             quick fade-out on its own (c, i, p); config.py WHOOSH_* under the zoom in (b), the sends off the
                             top (f, i, t) and the pie off (q); QUICK_WHOOSH_* under each
                             puzzle's rise (j-n)
@@ -509,6 +511,7 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def bars(self):
         self._setup_bars()
+        self._bars_up(0)
         grow_bars(self, self.chart.bars, 1.2, lag=0.08,
                   extra=[FadeIn(self.chart.labels), FadeIn(self.chart.values)])
 
@@ -547,6 +550,7 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def table(self):
         self._setup_table()
+        self._bars_down(0.6)
         shrink_bars(self, self.chart.bars, 0.6,
                     extra=[FadeOut(v) for v in self.chart.values])
         self.remove(*self.chart.bars)
@@ -618,7 +622,9 @@ class FirstGuess(WheelOfFortuneScene):
         return UpdateFromAlphaFunc(self.given, step, run_time=run_time)
 
     def _word_bars(self, k, tint_run_time, bar_run_time):
-        """Word k's tiles turn its colour as its part of each bar starts to grow."""
+        """Word k's tiles turn its colour as its part of each bar starts to grow, with
+        the bubble, 2 semitones higher for each word."""
+        self._bars_up(k)
         self.play(self._tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
                   *[Restore(row.bar.segments[k], run_time=bar_run_time)
                     for row in self.letter_rows])
@@ -693,6 +699,16 @@ class FirstGuess(WheelOfFortuneScene):
         b = _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD)
         fits(b, f"the {letter} puzzle")
         return b.shift(DOWN * OFF)
+
+    def _bars_up(self, step):
+        """Bars going up: config.py's BAR_UP, `step` 2-semitone steps up, as they start."""
+        name, gain, _ = BAR_UP[step]
+        self.sfx(name, gain=gain)
+
+    def _bars_down(self, run_time):
+        """Bars going down: the bubble reversed, ending as they land."""
+        name, gain, length = BAR_DOWN
+        self.sfx(name, at=max(0, run_time - length), gain=gain)
 
     def _poof(self, run_time):
         """A quick fade-out's sound: wordle's poof (its VANISH_SFX, 11pop_quiz.py `poof`),
