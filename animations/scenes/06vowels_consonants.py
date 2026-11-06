@@ -24,7 +24,8 @@ BEAT MAP
   l fill_u           — U is called: its tile lights and shows
   m board_out        — the board back off the bottom
   n give_money       — bullet "Give money" on the right
-  o more_helpful     — bullet "More helpful in solving puzzle" on the right
+  o more_helpful     — bullet "More helpful to solve puzzle" on the right (the user's
+                       wording, over the script's "in solving")
   p chart            — everything off the top as the chart's frame and title come up; then
                        the 5% bands' bars grow
   q quartiles        — the chart switches to four, one per puzzle-length quartile
@@ -271,7 +272,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     fill_u            — U called
     board_out         — the board off the bottom
     give_money        — bullet Give money
-    more_helpful      — bullet More helpful in solving puzzle
+    more_helpful      — bullet More helpful to solve puzzle
     chart             — all off the top; the chart up, its bars grow
     quartiles         — to the four quartile charts
     back              — back to the one
@@ -410,10 +411,10 @@ class VowelsConsonants(WheelOfFortune3DScene):
     def give_money(self):
         self._bullet_in("Give money", 1, 0, 0.6)
 
-    # o : bullet "More helpful in solving puzzle" on the right
+    # o : bullet "More helpful to solve puzzle" on the right
     @subscene
     def more_helpful(self):
-        self._bullet_in("More helpful in solving puzzle", 1, 1, 0.6)
+        self._bullet_in("More helpful to solve puzzle", 1, 1, 0.6)
 
     # p : everything off the top as the chart's frame and title come up; the bars grow
     def _setup_chart(self):
