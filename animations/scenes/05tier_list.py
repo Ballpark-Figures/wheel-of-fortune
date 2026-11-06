@@ -1,5 +1,5 @@
 """Scene 05: the greedy strategy, played on a puzzle, and the tier list it gives. On the
-left a blank RUNNING SOME NUMBERS (WHAT ARE YOU DOING?, the user's for the script's PHRASE;
+left a blank TRYING MY LUCK (WHAT ARE YOU DOING?, the user's for the script's PHRASE;
 in 2 lines; the user's puzzle in place of the
 script's BEATING THE ODDS); on the right the top letters by the puzzle's
 chance of having them. The top one is called, the bars resize and re-rank, and so on to a
@@ -17,12 +17,14 @@ BEAT MAP
   b bars       — on the right, the top 10 consonants' rows come in; then, word by word,
                  the word's tiles turn its colour as its part of every bar grows (03g's
                  stacked bars, the user's call)
-  c first_call — every row but the top one dims; its letter (T) is revealed on the board
+  c first_call — every row but the top one dims; its letter (N) is revealed on the board
   d calls      — the called row poofs away as the rest return to full (the user); the bars
                  resize to the new chances (each word's part); the rows re-rank (vowels
                  now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
-                 the next call, the same way, until every letter is up
+                 the next call, the same way, until every letter is up. A letter not in
+                 the puzzle (O, A, E, F, S) comes in from the left as 04m's missed N,
+                 into a row under the category (the script's "not present" animation)
   e videos     — everything off the top as a split screen of two watch pages comes up
                  from the bottom, each on its clip's first frame; then the Hangman video
                  from 23:46 and the Wordle video from 35:37 play side by side
@@ -70,6 +72,11 @@ REUSE MAP
   emphasis (c, d)         — dim the rest (the house move): every other row to DIM_OPACITY
   reveal (c, d)           — Board.reveal with 02's glock as each tile lights and thud as it
                             shows (02rules.py:285)
+  a miss (d)              — 04m's: 04letter_patterns.py's own `_miss` (scoreboard.miss_box's
+                            look) slid in from the frame's left edge with WRONG
+                            (04letter_patterns.py:317); in a row under the category pill,
+                            since the bars hold the right (02's misses sit in the right
+                            column); they leave with the board
   called row out (d)      — a quick fade with the poof (03first_guess.py:674, `_poof`)
   re-rank (d)             — rows `set_y` to their slots, leavers DOWN * OFF, joiners up from
                             DOWN * OFF, as 03i's (03first_guess.py:678), with sounds.py MOVE
@@ -149,6 +156,9 @@ BAR_H = 0.42
 LETTER_TILE = 0.55
 DIM = 0.2                              # an un-emphasised row
 REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6   # see FLAGGED
+MISS_SCALE = 0.6                       # a missed letter's tile, a little over the board's
+MISS_GAP = 0.12                        # between missed letters
+MISS_BELOW = 0.35                      # their row's top, this far under the pill
 
 # ── d: the videos ─────────────────────────────────────────────────────────────
 CLIP_TIME = 20.0                       # see FLAGGED
@@ -251,18 +261,32 @@ class TierList(WheelOfFortuneScene):
                 anims.append(seg.animate.stretch_to_fit_width(w)
                              .move_to([x + w / 2, seg.get_y(), 0]))
                 x += share * BAR_FULL
-        self.play(*anims, run_time=run_time)
+        if anims:
+            self.play(*anims, run_time=run_time)
 
     def _emphasize_top(self, run_time):
         """Every row but the top one dims."""
         top = _top(self._step)[0][0]
-        self.play(*[row.animate.set_opacity(DIM) for l, row in self.rows.items() if l != top],
-                  run_time=run_time)
+        others = [row.animate.set_opacity(DIM) for l, row in self.rows.items() if l != top]
+        if others:                          # the last letters can stand alone
+            self.play(*others, run_time=run_time)
 
-    def _call(self, run_time=None):
-        """The step's letter revealed on the board: 02's glock as each tile lights, thud
-        as it shows."""
-        reveal = self.board.reveal(STEPS[self._step]["pick"], run_time,
+    def _call(self, run_time=None, miss_time=0.8):
+        """The step's letter: a hit revealed on the board (02's glock as each tile lights,
+        thud as it shows); a miss slid in from the left into the next slot under the
+        category (04m's, with WRONG), taking `miss_time`."""
+        letter = STEPS[self._step]["pick"]
+        if not STEPS[self._step]["hit"]:
+            box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
+            fits(box, f"the missed {letter}")
+            home = box.get_center()
+            box.shift(LEFT * (config.frame_x_radius + box.get_right()[0]))
+            self.sfx(WRONG[0], gain=WRONG[1])
+            self.play(box.animate.move_to(home), run_time=miss_time)
+            self.misses.add(box)
+            self.left.add(box)              # it leaves with the board
+            return
+        reveal = self.board.reveal(letter, run_time,
                                    step=REVEAL_STEP, delay=REVEAL_DELAY)
         for t in reveal.light_times:
             self.sfx("glock", at=t, gain=-10)
@@ -308,7 +332,14 @@ class TierList(WheelOfFortuneScene):
         pill.next_to(self.board, DOWN, buff=PILL_BUFF * HALF)
         self.left = VGroup(self.board, pill).move_to(LEFT_BOARD)
         fits(self.left, "the board")
-        self.left.shift(DOWN * OFF)
+        # one slot per missed letter, in call order, centred under the board
+        n = sum(not s["hit"] for s in STEPS)
+        w = P04._miss("M", MISS_SCALE).width
+        y = pill.get_bottom()[1] - MISS_BELOW - P04._miss("M", MISS_SCALE).height / 2
+        x0 = self.board.get_x() - (n - 1) * (w + MISS_GAP) / 2
+        self.miss_slots = [np.array([x0 + k * (w + MISS_GAP), y, 0]) for k in range(n)]
+        self.misses = VGroup()
+        self.left.shift(DOWN * OFF)          # the slots are where the board lands
 
     @subscene
     def from_04(self):
