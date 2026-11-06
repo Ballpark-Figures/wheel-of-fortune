@@ -98,9 +98,9 @@ class PatternRates:
             self._cache[key] = ([int(h) / n for h in hits], n)
         return self._cache[key]
 
-    def best_letter(self, words, called, allowed):
-        """The likeliest letter of `allowed` not yet called (a tie to the earlier letter),
-        whether it was a tie, and how many of the words have a pattern seen only once."""
+    def _miss(self, words, called, allowed):
+        """{letter: the chance it is in NONE of the words}, for each of `allowed` not yet
+        called, and how many of the words have a pattern seen only once."""
         miss = {l: 1.0 for l in allowed if l not in called}
         once = 0
         for w in words:
@@ -108,6 +108,18 @@ class PatternRates:
             once += n == 1
             for l in miss:
                 miss[l] *= 1 - r[_CODE[l]]
+        return miss, once
+
+    def chances(self, words, called, allowed):
+        """{letter: the puzzle's chance of containing it}, for each of `allowed` not yet
+        called: 1 - the chance computed by `best_letter`, so the two always agree."""
+        miss, _ = self._miss(words, called, allowed)
+        return {l: 1 - m for l, m in miss.items()}
+
+    def best_letter(self, words, called, allowed):
+        """The likeliest letter of `allowed` not yet called (a tie to the earlier letter),
+        whether it was a tie, and how many of the words have a pattern seen only once."""
+        miss, once = self._miss(words, called, allowed)
         best = min(miss.values())
         winners = sorted(l for l in miss if miss[l] == best)
         return winners[0], len(winners) > 1, once

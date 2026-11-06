@@ -1,0 +1,99 @@
+"""Scene 05's numbers: the greedy strategy played on BEATING THE ODDS (05a-c), and the
+Wheel of Fortune tier list (05e-i).
+
+Every value comes from math/next_letter.py over letter_tiers.ipynb's puzzles:
+load.load_regular_calls(), final-spin puzzles set aside, no date filter, one answer per
+(episode, round) -- first_guess.puzzle_answers, the same set as scenes 03 and 04. The
+build checks it is the notebook's set (its printed 18,586 puzzles, 81,469 words).
+
+  greedy -- the puzzle, then one entry per call: every allowed, uncalled letter's chance
+            of being in the puzzle (PatternRates.chances, the numbers best_letter ranks
+            by), the letter called and whether it is in the puzzle. The first call is
+            from the consonants, every later one from all 26 (the notebook's "Consonant
+            first" version); it runs until every letter of the puzzle is up (the user's
+            call, 2026-11-06), past the point next_letter.play_order stops choosing.
+  tiers  -- the consonant-first tier ORDER (greedy_tier_order over the notebook's saved
+            play orders), cut where the user said (2026-11-06): CUTS below names the
+            last letter of each tier. The order is computed; the cuts are editorial.
+
+Run it to refresh the cache (needs math/'s local data):
+    .venv/bin/python animations/assets/tier_list_data.py
+"""
+import json
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+MATH = HERE.parent.parent / "math"
+CACHE = HERE / "tier_list_cache.json"
+
+PUZZLE = "BEATING THE ODDS"
+CATEGORY = "PHRASE"                 # the script's (the corpus files it under WHAT ARE YOU DOING?)
+NOTEBOOK_SIZE = (18586, 81469)      # letter_tiers.ipynb's printed puzzles, words
+
+# The user's cuts (2026-11-06): the LAST letter of each tier, top to bottom.
+CUTS = ["E", "I", "O", "D", "F", "K", "V", "Q"]
+NAMES = [("TOP", None), ("HIGH", "up"), ("HIGH", "down"), ("MID", "up"), ("MID", "down"),
+         ("LOW", "up"), ("LOW", "square"), ("LOW", "down")]
+
+
+def build():
+    sys.path.insert(0, str(MATH))
+    import first_guess as fg
+    import next_letter as N
+    from bonus_analysis import answer_words
+    from load import load_regular_calls
+
+    calls = load_regular_calls()
+    answers = fg.puzzle_answers(calls[~calls["final_spin"]]).tolist()
+    all_words = [w for a in answers for w in answer_words(a) or []]
+    assert (len(answers), len(all_words)) == NOTEBOOK_SIZE, (len(answers), len(all_words))
+    rates = N.PatternRates(all_words)
+
+    # 05a-c: the greedy, to a full board
+    words = answer_words(PUZZLE)
+    present = set().union(*map(N.letter_set, words))
+    called, steps = [], []
+    while not present <= set(called):
+        allowed = N.CONSONANTS if not called else N.LETTERS
+        ch = rates.chances(words, frozenset(called), allowed)
+        pick, tie, _ = rates.best_letter(words, frozenset(called), allowed)
+        assert pick == max(ch, key=lambda l: (ch[l], -ord(l))), (pick, ch)
+        steps.append({"called_before": "".join(called), "chances": ch, "pick": pick,
+                      "tie": tie, "hit": pick in present})
+        called.append(pick)
+
+    # 05e on: the tier order, cut
+    versions = {"Any letter first": N.LETTERS, "Consonant first": N.CONSONANTS}
+    plays = N.cached_plays(answers, rates, versions, MATH / "data" / "local" / "letter_tiers")
+    orders, occs, _ = plays["Consonant first"]
+    order = "".join(r["added"] for r in N.greedy_tier_order(orders, occs, verbose=False))
+    tiers, i = [], 0
+    for cut in CUTS:
+        j = order.index(cut) + 1
+        assert j > i, f"cut {cut} is above the tier before it"
+        tiers.append(order[i:j])
+        i = j
+    assert i == 26, "the cuts leave letters out"
+
+    out = {"greedy": {"puzzle": PUZZLE, "category": CATEGORY, "steps": steps},
+           "tiers": {"order": order, "letters": tiers, "names": NAMES}}
+    CACHE.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def load():
+    d = json.loads(CACHE.read_text())
+    d["tiers"]["names"] = [tuple(n) for n in d["tiers"]["names"]]
+    return d
+
+
+if __name__ == "__main__":
+    d = build()
+    for s in d["greedy"]["steps"]:
+        top = sorted(s["chances"].items(), key=lambda kv: -kv[1])[:10]
+        print(f"{s['called_before'] or '-':>12} -> {s['pick']} ({'hit' if s['hit'] else 'miss'})"
+              f"{' TIE' if s['tie'] else ''}  " + " ".join(f"{l}{100 * p:.0f}" for l, p in top))
+    print("order:", d["tiers"]["order"])
+    for (w, a), t in zip(d["tiers"]["names"], d["tiers"]["letters"]):
+        print(f"  {w} {a or '':6} {t}")
