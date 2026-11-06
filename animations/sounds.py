@@ -1,0 +1,70 @@
+"""This video's SOUND SETTINGS: which effect, how loud, where it peaks. Imported by
+config.py (`from sounds import *`), so every scene sees these names as before.
+
+They live apart from config.py because a sound cannot change what is on screen: the
+snapshot cache (bpkfigures/scene.py) leaves a file named sounds.py, and the names it
+defines, out of its key, so retuning a sound no longer throws away every scene's
+snapshots (the user, 2026-11-05: 03a and 03b rebuilt after a bubble timing changed).
+The per-clip skip key (bpkfigures/render.py) still covers this file, so a changed
+sound does re-render the clips that play it.
+
+ONLY SOUND SETTINGS GO HERE. Anything that affects a frame belongs in config.py; put it
+here and an edit to it would leave stale snapshots behind.
+"""
+
+# Whooshes, as wordle plays them (wordle/animations/assets/stacks_view.py). Each is placed
+# so its loudest moment lands at the middle of the move: at=run_time/2 - its PEAK.
+WHOOSH_SFX = "whoosh"           # the standard whoosh, under a big move
+WHOOSH_GAIN = -14.0
+WHOOSH_PEAK = 0.5               # s into the file where it is loudest
+QUICK_WHOOSH_SFX = "whoosh-mids"    # the short one
+QUICK_WHOOSH_GAIN = -17.0
+QUICK_WHOOSH_PEAK = 0.20
+
+
+# A puzzle being solved: every solve in this video plays SOLVE_SFX as its letters start
+# to show, over the letter thud for each one (the user's call, 2026-11-04). Use play_solve.
+SOLVE_SFX = "tada"
+SOLVE_GAIN = -10.0
+LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
+REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
+WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the user's
+                                # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
+LOSE_A_TURN = ("lose-turn", 0.0)    # (name, gain): a spin landing on LOSE A TURN (the
+                                    # user's Code Fail 09, 2026-11-05)
+BANKRUPT = ("bankrupt-whistle", 0.0)    # (name, gain): a spin landing on BANKRUPT (the
+                                        # user, 2026-11-05: Slide Whistle, Short Up and
+                                        # Down, its 3s whistle, over whistle-down)
+PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
+                                # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
+                                # ping for a word called out
+# Every pie in the video (bpkfigures pie_chart), the user's calls, 2026-11-05:
+# - a fan-in: ONE swish, centred in it: the first swish of "Short Swish, Swipe, Open,
+#   Close, Variations 04" (swish-open, the eating sound's complement), pitched by the
+#   first wedge it brings in: the first wedge 2 semitones DOWN, then up 2 a wedge
+#   (tape-style, swish-open-down2 .. -up8; a seventh wedge and beyond the highest). So a
+#   pie built slice by slice climbs and one that grows in one go plays the lowest. 10 dB
+#   under the library level, as swish-open was; peaks measured, s into each file;
+# - an eaten wedge (resize_sectors): the second swish (swish-close), 10 dB under the
+#   library level, its loudest moment (measured, 0.14s into the file) at the middle.
+# (Tried before: swish-open alone; the four pops pop-rise-1..4; and in 04 only the
+#  Bright Chime chime1-up0..12, all still in the library.)
+PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
+            ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
+            ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
+PIE_EAT = ("swish-close", -10.0, 0.14)
+# A bar chart's bars going up (the user's call, 2026-11-05): the LAST of the four bubbles
+# of "Water, Bubbles, Bubble Burst, Drip" as they start, loudest 0.05s in. Bars that grow in
+# several steps (03g, word by word) climb 2 semitones a step, tape-style, as the pies;
+# bars going DOWN (03e) play it reversed, its swell (0.19s in) ending as they land.
+# 10 dB under the library level, as the pie swishes (a guess, by analogy).
+BAR_UP = [("bubble", -10.0, 0.046), ("bubble-up2", -10.0, 0.042),
+          ("bubble-up4", -10.0, 0.037)]
+BAR_DOWN = ("bubble-rev", -10.0, 0.233)    # (name, gain, length: it ends as the bars do)
+LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
+                                # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
+                                # by play_items as each item's fade starts
+WAVE_VISIBLE = 1 / 3            # in a wave of list items, each sound this far into its
+                                # item's fade, when the item shows (play_items)
+from bpkfigures.pie_chart import set_sounds as _pie_sounds
+_pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
