@@ -46,12 +46,15 @@ BANKRUPT = ("bankrupt-whistle", 0.0)    # (name, gain): a spin landing on BANKRU
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
-# Every pie in the video (bpkfigures pie_chart): the first swish of the user's "Short
-# Swish, Swipe, Open, Close, Variations 04" under each fan-in, the second under each
-# eaten wedge (resize_sectors). The user's call, 2026-11-05.
-# (name, gain, peak): 10 dB under the library level, the loudest moment (measured, s into
-# the file) at the middle of the animation (the user's calls)
-PIE_OPEN = ("swish-open", -10.0, 0.27)
+# Every pie in the video (bpkfigures pie_chart), the user's calls, 2026-11-05:
+# - a fan-in: the four rising bubble pops of "Cartoon, Pop, Ascending x4" in order,
+#   lowest first, spread over the animation (each starts with its pop, so peak 0);
+# - an eaten wedge (resize_sectors): the second swish of "Short Swish, Swipe, Open,
+#   Close, Variations 04", 10 dB under the library level, its loudest moment (measured,
+#   0.14s into the file) at the middle of the animation.
+# (swish-open, the first swish, was the fan-in sound before the pops: peak 0.27s.)
+PIE_OPEN = [("pop-rise-1", None, 0.0), ("pop-rise-2", None, 0.0),
+            ("pop-rise-3", None, 0.0), ("pop-rise-4", None, 0.0)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
 from bpkfigures.pie_chart import set_sounds as _pie_sounds
 _pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
