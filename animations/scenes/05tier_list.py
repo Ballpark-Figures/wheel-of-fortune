@@ -4,33 +4,36 @@ chance of having them. The top one is called, the bars resize and re-rank, and s
 full board. Then the Hangman and Wordle videos side by side, and the Wheel of Fortune
 tier list (consonant first), its tiers and letters spotlit in turn.
 
-Follows scene 04 directly. THD follows, so it ends with the tier list up and nothing
-dimmed.
+Follows scene 04 directly, so it opens on 04's last frame (..._N_ and its pie, rebuilt
+with 04's own builders: `_end_of_04`). THD follows, so it ends with the tier list up and
+nothing dimmed.
 
 BEAT MAP
-  a bars       — the blank board and its category pill on the left from the first frame
-                 (the script's "start with"); on the right, the top 10 consonants' rows
-                 come in, then their bars grow
-  b first_call — every row but the top one dims; its letter (T) is revealed on the board
-  c calls      — the called row poofs away as the rest return to full; the bars resize to
+  a from_04    — 04's last frame off the top as the blank board and its category pill come
+                 up from the bottom on the left (the user's beat, 2026-11-06, in place of
+                 the script's "start with" the board; not in the Doc yet)
+  b bars       — on the right, the top 10 consonants' rows come in, then their bars grow
+  c first_call — every row but the top one dims; its letter (T) is revealed on the board
+  d calls      — the called row poofs away as the rest return to full; the bars resize to
                  the new chances; the rows re-rank (vowels now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
                  the next call, the same way, until every letter is up
-  d videos     — everything off the top as a split screen of two watch pages comes up
+  e videos     — everything off the top as a split screen of two watch pages comes up
                  from the bottom, each on its clip's first frame; then the Hangman video
                  from 23:46 and the Wordle video from 35:37 play side by side
-  e tier_list  — the videos off the top; the Wheel of Fortune tier list up from the bottom
-  f mid_top    — every tier but MID▲ dims
-  g rstn       — the tiers return to full; every letter but R, S, T, N dims
-  h vowels     — the spotlight moves to the vowels
-  i undim      — every letter back to full
+  f tier_list  — the videos off the top; the Wheel of Fortune tier list up from the bottom
+  g mid_top    — every tier but MID▲ dims
+  h tnr        — the tiers return to full; every letter but T, N, R dims (the script says
+                 RSTN; the user counts only TNR as the top starter letters, 2026-11-06)
+  i vowels     — the spotlight moves to A, E, I, O (the user: the four in the high tiers)
+  j undim      — every letter back to full
 
 NUMBERS: every one from assets/tier_list_cache.json, written by assets/tier_list_data.py
-from math/next_letter.py over letter_tiers.ipynb's puzzles. a-c: each step's chances
+from math/next_letter.py over letter_tiers.ipynb's puzzles. b-d: each step's chances
 (`PatternRates.chances`, the numbers `best_letter` ranks by), the first call from the
 consonants and every later one from all 26, to a full board (the user's call,
 2026-11-06). A chart shows the top BARS letters with a chance above 0, fewer when fewer
-have one (the user). e-i: the consonant-first tier order (`greedy_tier_order`), cut where
+have one (the user). f-j: the consonant-first tier order (`greedy_tier_order`), cut where
 the user said (2026-11-06): TOP E / HIGH▲ ATNI / HIGH▼ RO / MID▲ SHLCGD / MID▼ MUBPF /
 LOW▲ YWK / LOW■ V / LOW▼ JXZQ.
 
@@ -39,6 +42,9 @@ and the tier list. No %s on the bars and no title on the tier list (column 2 ask
 neither).
 
 REUSE MAP
+  04's last frame (a)     — 04letter_patterns.py's own `_with_dots` and `_pie` at its
+                            constants, the pie taken through 04p/q's two `resize_sectors`
+                            off camera (`_Offstage`), so the first frame is 04's last
   board                   — assets/board.py `Board.show_puzzle`, half size on the left
                             (03f's HALF and LEFT_BOARD, 03first_guess.py:156)
   category                — assets/scoreboard.py `CategoryPill`, scaled with the board,
@@ -47,18 +53,18 @@ REUSE MAP
                             LETTER_TILE) at LETTER_X, its bar from BAR_X0, BAR_FULL a
                             100% bar, ROW_TOP / ROW_PITCH (03first_guess.py:160-165); the
                             bar a bar_graph `get_stacked_bar` of one part, LIGHT_BLUE (03d's)
-  rows in (a)             — WheelOfFortuneScene.play_items (tut per row), as 03g:646
-  bars grow (a)           — 03g's: each bar collapsed to its left edge and Restored, with
+  rows in (b)             — WheelOfFortuneScene.play_items (tut per row), as 03g:646
+  bars grow (b)           — 03g's: each bar collapsed to its left edge and Restored, with
                             sounds.py BAR_UP (03first_guess.py:632)
-  emphasis (b, c)         — dim the rest (the house move): every other row to DIM_OPACITY
-  reveal (b, c)           — Board.reveal with 02's glock as each tile lights and thud as it
+  emphasis (c, d)         — dim the rest (the house move): every other row to DIM_OPACITY
+  reveal (c, d)           — Board.reveal with 02's glock as each tile lights and thud as it
                             shows (02rules.py:285)
-  called row out (c)      — a quick fade with the poof (03first_guess.py:674, `_poof`)
-  re-rank (c)             — rows `set_y` to their slots, leavers DOWN * OFF, joiners up from
+  called row out (d)      — a quick fade with the poof (03first_guess.py:674, `_poof`)
+  re-rank (d)             — rows `set_y` to their slots, leavers DOWN * OFF, joiners up from
                             DOWN * OFF, as 03i's (03first_guess.py:678), with sounds.py MOVE
-  sends off the top (d, e)— 03f/j's: shift UP * OFF, the new thing up from DOWN * OFF, under
+  sends off the top (a, e, f)— 03f/j's: shift UP * OFF, the new thing up from DOWN * OFF, under
                             WHOOSH (03first_guess.py:589)
-  split screen (d)        — bpkfigures.youtube_card `youtube_split` (added for this scene:
+  split screen (e)        — bpkfigures.youtube_card `youtube_split` (added for this scene:
                             two `youtube_watch` pages side by side), `show_clip_frame` and
                             `play_clip` on each half, as wordle 09c (09tier_list.py:239)
   watch pages' data       — assets/youtube_data (analytics DB, committed youtube_cache.json)
@@ -67,20 +73,21 @@ REUSE MAP
   footage                 — footage/hangman.mp4 and footage/wordle.mp4, the YouTube
                             uploads (gitignored; hangman.mp4 copied from wordle/footage,
                             wordle.mp4 pulled with yt-dlp)
-  tier list (e)           — bpkfigures.tier_list `filled_list` with the cache's names (LOW
+  tier list (f)           — bpkfigures.tier_list `filled_list` with the cache's names (LOW
                             in three, as wordle's list with doubles), panels PANEL_ON_NAVY
                             (wordle 09e's, promoted to tier_list for this scene)
-  tier emphasis (f)       — tier_list `emphasize` / `reset`
-  letter emphasis (g-i)   — tier_list `emphasize_letters` / `reset_letters` (wordle 09f-h)
+  tier emphasis (g)       — tier_list `emphasize` / `reset`
+  letter emphasis (h-j)   — tier_list `emphasize_letters` / `reset_letters` (wordle 09f-h)
 
 FLAGGED: the reveal's step and delay (REVEAL_STEP / REVEAL_DELAY below) are quicker than
-the board's default, which takes ~3.5 s for a three-tile letter and would make c run
+the board's default, which takes ~3.5 s for a three-tile letter and would make d run
 about a minute; the clips' run_time (CLIP_TIME) has to cover the VO itself, since a
 playing clip cannot be stretched in the edit as a still can.
 
 Render:  render 05a --fast
 """
 from pathlib import Path
+import importlib.util
 import sys
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -96,6 +103,13 @@ from assets.tiles import tiles, fits
 from assets.youtube_data import get as yt_get
 
 from assets.tier_list_data import load
+
+# scene 04's module, for its last frame (a module name cannot start with a digit, so it
+# is loaded by path)
+_spec = importlib.util.spec_from_file_location(
+    "letter_patterns_04", Path(__file__).resolve().parent / "04letter_patterns.py")
+P04 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P04)
 
 DATA = load()
 GREEDY = DATA["greedy"]
@@ -128,8 +142,8 @@ CLIP_TIME = 20.0                       # see FLAGGED
 # ── e-i: the tier list ────────────────────────────────────────────────────────
 LIST_SCALE = 1.0
 MID_UP = 3                             # MID▲'s row
-RSTN = "RSTN"
-VOWEL_LETTERS = "AEIOU"
+TNR = "TNR"                            # the user's top starter letters
+VOWEL_LETTERS = "AEIO"                 # the four in the high tiers (the user)
 
 
 def _top(step):
@@ -144,28 +158,52 @@ def _slot_y(slot):
     return ROW_TOP - slot * ROW_PITCH
 
 
+class _Offstage:
+    """Stands in for the scene so an animation helper can be run to its end with nothing
+    played or heard: `play` takes each animation straight to its last frame."""
+
+    def add(self, *mobjects):
+        pass
+
+    def remove(self, *mobjects):
+        pass
+
+    def play(self, *anims, **kwargs):
+        for a in anims:
+            a.begin()
+            a.interpolate(1.0)
+            a.finish()
+
+
+def _end_of_04():
+    """Scene 04's last frame: ..._N_ and its pie, built by 04's own code (o), the pie then
+    taken through p's and q's resizes (off camera, silent)."""
+    ing = P04._with_dots("_N_", P04.ING_TILE, True).move_to(P04.SIDE_AT)
+    pie = P04._pie("ing", 0, P04.SIDE_PIE_X, 0, P04.SIDE_PIE_R, what="04's -_N_ pie")
+    for stage in (1, 2):
+        pie.resize_sectors(_Offstage(), P04.PIES["ing"]["stages"][stage]["values"], 1.0,
+                           sound=False)
+    return VGroup(ing, pie)
+
+
 class TierList(WheelOfFortuneScene):
     """BEAT MAP
-    bars       — the blank board on from the first frame; the top 10 consonants' bars
+    from_04    — 04's last frame off the top; the blank board up from the bottom
+    bars       — the top 10 consonants' bars
     first_call — every row but the top one dims; T is revealed
     calls      — resize, re-rank, call; again and again to a full board
     videos     — all off the top; the split screen up; the two clips play
     tier_list  — the videos off the top; the tier list up from the bottom
     mid_top    — every tier but MID▲ dims
-    rstn       — every letter but RSTN dims
+    tnr        — every letter but TNR dims
     vowels     — the spotlight to the vowels
     undim      — every letter back to full
     """
 
     def setup_scene(self):
-        self.board = Board()
-        self.board.show_puzzle(GREEDY["puzzle"])
-        self.board.scale(HALF, scale_stroke=True)
-        pill = CategoryPill(GREEDY["category"]).scale(HALF, scale_stroke=True)
-        pill.next_to(self.board, DOWN, buff=PILL_BUFF * HALF)
-        self.left = VGroup(self.board, pill).move_to(LEFT_BOARD)
-        fits(self.left, "the board")
-        self.add(self.left)
+        self.prev = _end_of_04()       # 04's last frame, on from the first frame
+        self.add(self.prev)
+        self.left = self.board = None
         self.rows = {}                 # letter -> its row, for the rows on screen
         self.split = None
         self.tiers = None
@@ -235,7 +273,27 @@ class TierList(WheelOfFortuneScene):
         self.play(*moves, run_time=run_time)
         self.remove(*leaving)
 
-    # a : the board on from the first frame; the top consonants' rows in, bars grow
+    # a : 04's last frame off the top; the board and its pill up from the bottom
+    def _setup_from_04(self):
+        self.board = Board()
+        self.board.show_puzzle(GREEDY["puzzle"])
+        self.board.scale(HALF, scale_stroke=True)
+        pill = CategoryPill(GREEDY["category"]).scale(HALF, scale_stroke=True)
+        pill.next_to(self.board, DOWN, buff=PILL_BUFF * HALF)
+        self.left = VGroup(self.board, pill).move_to(LEFT_BOARD)
+        fits(self.left, "the board")
+        self.left.shift(DOWN * OFF)
+
+    @subscene
+    def from_04(self):
+        self._setup_from_04()
+        self.sfx(WHOOSH_SFX, at=max(0, 1.5 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+        self.play(self.prev.animate.shift(UP * OFF), self.left.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(self.prev)
+        self.prev = None
+
+    # b : the top consonants' rows in, then their bars grow
     def _setup_bars(self):
         self._step = 0
         for slot, (l, p) in enumerate(_top(0)):
@@ -253,13 +311,13 @@ class TierList(WheelOfFortuneScene):
         self._bars_up(0)
         self.play(*[Restore(row.bar) for row in rows], run_time=0.85)
 
-    # b : every row but the top one dims; its letter is revealed
+    # c : every row but the top one dims; its letter is revealed
     @subscene
     def first_call(self):
         self._emphasize_top(0.5)
         self._call()
 
-    # c : resize, re-rank and call, again and again to a full board (one beat; every
+    # d : resize, re-rank and call, again and again to a full board (one beat; every
     #     step the same, so a lockstep loop)
     @subscene
     def calls(self):
@@ -271,7 +329,7 @@ class TierList(WheelOfFortuneScene):
             self._emphasize_top(dim_time)
             self._call()
 
-    # d : everything off the top; the split screen up; the two clips play
+    # e : everything off the top; the split screen up; the two clips play
     def _setup_videos(self):
         self.split = youtube_split(yt_get("hangman"), yt_get("wordle"), dark=True)
         show_clip_frame(self.split.left, HANGMAN_FILE, HANGMAN_START)
@@ -291,7 +349,7 @@ class TierList(WheelOfFortuneScene):
         self.play(play_clip(self.split.left, HANGMAN_FILE, HANGMAN_START),
                   play_clip(self.split.right, WORDLE_FILE, WORDLE_START), run_time=CLIP_TIME)
 
-    # e : the videos off the top; the tier list up from the bottom
+    # f : the videos off the top; the tier list up from the bottom
     def _setup_tier_list(self):
         self.tiers = tl.filled_list(TIERS["letters"], names=TIERS["names"], scale=LIST_SCALE,
                                     panel_width=tl.panel_width_for(TIERS["letters"]),
@@ -308,24 +366,24 @@ class TierList(WheelOfFortuneScene):
         self.remove(self.split)
         self.split = None
 
-    # f : every tier but MID▲ dims
+    # g : every tier but MID▲ dims
     @subscene
     def mid_top(self):
         self.play(*tl.emphasize(self.tiers, MID_UP), run_time=0.6)
 
-    # g : the tiers back to full; every letter but R, S, T, N dims
+    # h : the tiers back to full; every letter but T, N, R dims
     @subscene
-    def rstn(self):
+    def tnr(self):
         self.play(*tl.reset(self.tiers),
-                  *tl.emphasize_letters([(self.tiers, TIERS["letters"])], RSTN), run_time=0.6)
+                  *tl.emphasize_letters([(self.tiers, TIERS["letters"])], TNR), run_time=0.6)
 
-    # h : the spotlight moves to the vowels
+    # i : the spotlight moves to the vowels A, E, I, O
     @subscene
     def vowels(self):
         self.play(*tl.emphasize_letters([(self.tiers, TIERS["letters"])], VOWEL_LETTERS),
                   run_time=0.6)
 
-    # i : every letter back to full
+    # j : every letter back to full
     @subscene
     def undim(self):
         self.play(*tl.reset_letters([(self.tiers, TIERS["letters"])]), run_time=0.6)

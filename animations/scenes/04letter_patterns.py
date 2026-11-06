@@ -3,8 +3,9 @@ usually is; then the letter before a long word's final R and the first letter of
 word whose second is T, as pies; then O_, whose ON is eaten once N is known to be missing;
 then a long word's -_N_ ending, its S and T cases eaten in turn.
 
-Follows talking head THC, so it starts on an empty frame. 05 has no animation (its
-voiceover runs on), so 04 ends with the last pie up.
+Follows talking head THC, so it starts on an empty frame. It ends with the last pie up:
+05 opens on this frame (rebuilt from this file's `_with_dots` and `_pie`) and sends it
+off the top, so a change to the end of 04 changes 05's first beat too.
 
 BEAT MAP
   a row_t     — "Common Letter Patterns" is up from the first frame (the script's "Start
