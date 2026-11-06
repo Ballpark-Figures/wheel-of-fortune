@@ -215,13 +215,11 @@ TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
 TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
 LINE50_LABEL = "50% Chance"            # the user's
-LINE50_LABEL_Z = 0.72                  # in 3D, the label sits this high (a success rate)
-                                       # over the line's back end, just on top of the
-                                       # surface's back edge (the user: it was hard to read
-                                       # on the bars, and 1.2 floated too high)
-LINE50_LABEL_V = 30                    # once flat, it sits right of the line at this vowel %
-                                       # (the user: higher up the line than at 4)
-LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it
+LINE50_LABEL_V = 30                    # the label sits right of the line at this vowel %
+                                       # (the user: higher up the line than at 4)...
+LINE50_LABEL_GAP = 4                   # ...this many consonant points clear of it; in 3D on
+                                       # the surface there (the user: on the yellow), once
+                                       # flat on the floor
 
 
 # ── the fits (cache values, no new math: the fitted models evaluated) ──────────
@@ -658,11 +656,12 @@ class VowelsConsonants(WheelOfFortune3DScene):
         c0, c1 = _line_c(V_MAX), _line_c(0)
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_COLOR,
                          stroke_width=LINE_STROKE)
-        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_COLOR)
-        self.line_label.move_to(_pt(_line_c(V_MAX), V_MAX, LINE50_LABEL_Z))
+        self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_COLOR,
+                                     weight=BOLD)          # bold, to hold on the yellow
         half = self.line_label.width / 2 / UNIT                # in consonant points
-        self.line_label_flat = _pt(_line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half,
-                                   LINE50_LABEL_V, 0)
+        c = _line_c(LINE50_LABEL_V) + LINE50_LABEL_GAP + half
+        self.line_label.move_to(_pt(c, LINE50_LABEL_V, _p_joint(c, LINE50_LABEL_V)))
+        self.line_label_flat = _pt(c, LINE50_LABEL_V, 0)
 
     @subscene
     def line50(self):
