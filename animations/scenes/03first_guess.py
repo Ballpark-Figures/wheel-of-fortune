@@ -9,11 +9,11 @@ so it ends with the 2x2 pies up.
 BEAT MAP
   a boards      — the first puzzle's board is one board of a large grid; the whole grid
                   shrinks to fit the frame (a pure zoom about one fixed point). 4x5
-                  blocks of 50x20 boards (the user's call), each board its own puzzle's
+                  blocks of 40x25 boards (the user's call), each board its own puzzle's
                   blank tiles, in air-date order: the top-left block holds "18,586
                   Puzzles / 6,291 Episodes", there from the start; the other 19 hold the
                   boards, the last only 586
-  b zoom_in     — the counts fade; the zoom in, with a whoosh, on the one puzzle that is
+  b zoom_in     — the zoom in (the counts going with the grid), with a whoosh, on the one puzzle that is
                   a single 6-letter word (LASSIE), where it sits in the grid
   c to_left     — the rest of the board fades quickly (the board's tiles under the word
                   turn green); then the 6 tiles move to the middle left
@@ -27,8 +27,8 @@ BEAT MAP
   g bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
                   word 1's tiles turn colour 1 as each letter's bar grows by P(in word
                   1); word 2 in colour 2, the bars extended by P(not in 1) * P(in 2);
-                  word 3 the same
-  h vowel_colors — the vowels turn red and the consonants blue (the user's, not in the
+                  word 3 the same; then each bar's total % at its end
+  h vowel_colors — the vowels' tiles turn red and the consonants' blue (the user's, not in the
                   script yet: the Doc needs a beat here, or every letter from here on
                   is one off)
   i consonants  — the vowels fade; the consonants move up and four more come up from
@@ -118,13 +118,16 @@ DATA = load()
 
 # ── a, b: the grid of boards ──────────────────────────────────────────────────
 BLOCK_ROWS, BLOCK_COLS = 4, 5          # the script's 4x5 grid of blocks (rows x cols)
-BOARD_ROWS, BOARD_COLS = 50, 20        # each block 50x20 boards (rows x cols; the user's
-                                       # call: the script's 25x40 made a flat strip)
-PITCH_X, PITCH_Y = 1.12, 1.25          # board pitch, in board widths / board heights
+BOARD_ROWS, BOARD_COLS = 40, 25        # each block 40x25 boards (rows x cols; the user's
+                                       # call: 25x40 made a flat strip, 50x20 a tall one)
+MIN_PITCH_X, MIN_PITCH_Y = 1.12, 1.25  # the least board pitch, in board widths / heights;
+                                       # the looser direction spreads out to fill GRID_W x
+                                       # GRID_H (the user: fill the screen)
 BLOCK_GAP = 2                          # pitches of space between blocks
 GRID_W, GRID_H = 15.4, 8.4             # the grid fits inside this
 TEXT_BLOCK = (0, 0)                    # the block holding the counts
 TEXT_FILL = 0.8                        # the counts fill this much of their block
+COUNTS_GAP = 0.5                       # between Puzzles and the episodes (the lines 0.2)
 DETAIL = (20, 14)                      # boards within this many rows / cols of a zoom
                                        # point show every tile
 DETAIL_FROM, DETAIL_TO = 0.3, 0.9      # on-screen board widths over which the near
@@ -149,10 +152,11 @@ LEFT_BOARD = np.array([-4.0, 0, 0])
 RIGHT_BOARD = np.array([4.2, 0, 0])
 OFF = 9.5                              # a shift that takes a thing off the top/bottom
 LETTER_X = 0.9                         # g: the letter column
-BAR_X0, BAR_FULL = 1.4, 6.2            # a bar's left edge, and a 100% bar's length
+BAR_X0, BAR_FULL = 1.4, 5.4            # a bar's left edge, and a 100% bar's length
+TOTAL_SIZE, TOTAL_BUFF = 26, 0.15       # each bar's total %, this far past its end
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
-LETTER_SIZE = 32
+LETTER_TILE = 0.55                     # g's letters on tiles (the user's call)
 WORD_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE]
 VOWEL_COLOR, CONS_COLOR = LIGHT_RED, LIGHT_BLUE   # hangman 08's vowel red / consonant blue
 PIE_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE, LIGHT_RED, LIGHT_YELLOW]
@@ -171,16 +175,16 @@ SHAPE_PIE_X, SHAPE_PIE_R = 3.0, 1.7    # p: the pie and its legend centred at th
 SHAPE_ROWS = ["_'_", "__'_", "___'_", "____'_", "_____'_", "______'_", "_______'_"]
 Q_TOP, Q_PITCH, Q_TILE = 2.4, 0.85, 0.6
 Q_RIGHT = -0.5                         # q: every shape's right edge (right-aligned)
-Q_CELL_X = 2.2                         # q: the letter tile's centre
-Q_HEADER_Y = 3.5
+Q_CELL_X = 2.2                         # q: the letter tile's centre (the table is then
+                                       # centred as a whole)
 HALF_TOP = 3.3                         # r: a shape at the top of its half
 R_PIE_Y, R_PIE_R = -0.8, 1.4
 GRID_SHAPES = ["_'__", "__'__", "___'__", "____'__"]
 GRID_AT = [np.array([-4.0, 3.6, 0]), np.array([4.0, 3.6, 0]),
            np.array([-4.0, -0.3, 0]), np.array([4.0, -0.3, 0])]
 GRID_PIE_DY, GRID_PIE_R = -1.95, 1.0
-GRID_TILE = 0.3                        # a 2x2 legend's tile scale
-GRID_LABEL, GRID_GAP = 20, 0.42
+GRID_TILE = 0.38                       # a 2x2 legend's tile scale (bigger keys: the user)
+GRID_LABEL, GRID_GAP = 24, 0.5
 
 
 def _lift(board, cells, scale):
@@ -231,17 +235,18 @@ def _shape_pie(shape, region_x, y, radius, **kw):
 
 
 # ── the grid of boards ────────────────────────────────────────────────────────
-def _board_w():
-    """A board's width in the fitted grid."""
+def _fill():
+    """(board width, pitch x, pitch y) in the fitted grid: the boards as large as the
+    least pitches allow, then each pitch opened up so the grid fills GRID_W x GRID_H."""
     bh = FRAME_HEIGHT / FRAME_WIDTH
     cols = BLOCK_COLS * BOARD_COLS + (BLOCK_COLS - 1) * BLOCK_GAP
     rows = BLOCK_ROWS * BOARD_ROWS + (BLOCK_ROWS - 1) * BLOCK_GAP
-    w = (cols - 1) * PITCH_X + 1
-    h = ((rows - 1) * PITCH_Y + 1) * bh
-    return min(GRID_W / w, GRID_H / h)
+    bw = min(GRID_W / ((cols - 1) * MIN_PITCH_X + 1),
+             GRID_H / (((rows - 1) * MIN_PITCH_Y + 1) * bh))
+    return bw, (GRID_W / bw - 1) / (cols - 1), (GRID_H / (bw * bh) - 1) / (rows - 1)
 
 
-BW = _board_w()
+BW, PITCH_X, PITCH_Y = _fill()
 BH = BW * FRAME_HEIGHT / FRAME_WIDTH
 
 
@@ -336,11 +341,10 @@ def _sheet(skip):
 def _counts():
     a, b = _slot(*TEXT_BLOCK, 0, 0), _slot(*TEXT_BLOCK, BOARD_ROWS - 1, BOARD_COLS - 1)
     w, h = abs(b[0] - a[0]) + BW, abs(a[1] - b[1]) + BH
-    text = VGroup(crisp_text(f"{DATA['n_puzzles']:,} Puzzles", font_size=40,
-                             color=WHITE, weight=BOLD),
-                  crisp_text(f"{DATA['n_episodes']:,} Episodes", font_size=40,
-                             color=WHITE, weight=BOLD))
-    text.arrange(DOWN, buff=0.25)
+    line = lambda s: crisp_text(s, font_size=40, color=WHITE, weight=BOLD)
+    puzzles = VGroup(line(f"{DATA['n_puzzles']:,}"), line("Puzzles")).arrange(DOWN, buff=0.2)
+    episodes = VGroup(line(f"{DATA['n_episodes']:,}"), line("Episodes")).arrange(DOWN, buff=0.2)
+    text = VGroup(puzzles, episodes).arrange(DOWN, buff=COUNTS_GAP)
     text.scale(min(TEXT_FILL * w / text.width, TEXT_FILL * h / text.height))
     return text.move_to((a + b) / 2)
 
@@ -407,7 +411,7 @@ def _placed(phrase, slot):
 class FirstGuess(WheelOfFortuneScene):
     """BEAT MAP
     boards      — the board is one of a grid of boards; the grid shrinks to fit; counts
-    zoom_in     — the counts go; in on a middle board, which becomes a one-word board
+    zoom_in     — in on LASSIE, the one-word board, where it sits
     to_left     — the 6 tiles lift off to the middle left as the board fades
     bars        — the top 5 letters for 6-letter words, bars up, letters on tiles
     table       — the bars down; the lengths 1-10 rise in, d's letters into row 6
@@ -452,22 +456,22 @@ class FirstGuess(WheelOfFortuneScene):
         self._setup_boards()
         self.add(self.sheet, self.detail, self.word_board, self.counts)
         self.bring_to_front(self.board)
+        self.sfx(WHOOSH_SFX, at=max(0, 5.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(self.zoom, run_time=5.0)
         self.zoom = None
 
-    # b : the counts fade; the zoom in on the one-word board, where it sits in the grid
+    # b : the zoom in on the one-word board, where it sits in the grid
     def _setup_zoom_in(self):
-        self.zoom = _zoom([self.sheet, (self.detail, _detail), self.board, self.word_board],
-                          [], _slot(*TARGET), 1, 0)
+        self.zoom = _zoom([self.sheet, (self.detail, _detail), self.board, self.word_board,
+                           self.counts], [], _slot(*TARGET), 1, 0)
         self.zoom.interpolate(0)
 
     @subscene
     def zoom_in(self):
         self._setup_zoom_in()
-        self.play(FadeOut(self.counts), run_time=0.6)
         self.sfx(WHOOSH_SFX, at=max(0, 4.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
         self.play(self.zoom, run_time=4.0)
-        self.remove(self.sheet, self.detail, self.board)
+        self.remove(self.sheet, self.detail, self.board, self.counts)
         self.sheet = self.detail = self.board = self.counts = self.zoom = None
 
     # c : the rest of the board fades quickly; then the 6 tiles move to the middle left
@@ -567,14 +571,19 @@ class FirstGuess(WheelOfFortuneScene):
         self.table_all = None
 
     # g : the top 10 letters, then word by word its colour and its part of each bar
-    def _letter_row(self, letter, parts, slot, color=WHITE):
+    def _letter_row(self, letter, parts, slot, color=None):
+        """A letter on its tile (filled `color` if given), its stacked bar, and the
+        bar's total % at its end."""
         y = ROW_TOP - slot * ROW_PITCH
-        lab = crisp_text(letter, font_size=LETTER_SIZE, color=color, weight=BOLD)
-        lab.move_to([LETTER_X, y, 0])
+        lab = tiles(letter, LETTER_TILE).move_to([LETTER_X, y, 0])
+        if color is not None:
+            lab.cells[0][0].set_fill(color)
         bar = get_stacked_bar(parts, WORD_COLORS, length=BAR_FULL, height=BAR_H)
         bar.shift([BAR_X0, y, 0])
-        row = VGroup(lab, bar)
-        row.letter, row.bar = letter, bar
+        total = crisp_text(pct(100 * sum(parts)), font_size=TOTAL_SIZE, color=WHITE)
+        total.next_to([BAR_X0 + sum(parts) * BAR_FULL, y, 0], RIGHT, buff=TOTAL_BUFF)
+        row = fits(VGroup(lab, bar, total), f"{letter}'s row")
+        row.letter, row.tile, row.bar, row.total = letter, lab, bar, total
         return row
 
     def _setup_bars_words(self):
@@ -615,11 +624,12 @@ class FirstGuess(WheelOfFortuneScene):
         self._word_bars(0, tint_run_time=0.6, bar_run_time=1.0)
         self._word_bars(1, tint_run_time=0.6, bar_run_time=1.0)
         self._word_bars(2, tint_run_time=0.6, bar_run_time=1.0)
+        self.play(*[FadeIn(row.total) for row in self.letter_rows], run_time=0.6)
 
-    # h : the vowels turn red and the consonants blue
+    # h : the vowels' tiles turn red and the consonants' blue
     @subscene
     def vowel_colors(self):
-        self.play(*[row[0].animate.set_color(_letter_color(row.letter))
+        self.play(*[row.tile.cells[0][0].animate.set_fill(_letter_color(row.letter))
                     for row in self.letter_rows], run_time=0.8)
 
     # i : the vowels go; the consonants move up, four more come up from the bottom
@@ -752,12 +762,13 @@ class FirstGuess(WheelOfFortuneScene):
             c.shift([Q_CELL_X - c.tile.get_x(), y - c.tile.get_y(), 0])
             self.q_rows.append(row)
             self.q_cells.append(c)
-        self.q_header = crisp_text("Most Common Letter", font_size=CELL_SIZE, color=WHITE,
-                                   weight=BOLD)
-        self.q_header.move_to([VGroup(*self.q_cells).get_x(), Q_HEADER_Y, 0])
-        left = self.q_rows[-1].get_left()[0] - STRIPE_PAD
-        right = max(self.q_header.get_right()[0],
-                    max(c.get_right()[0] for c in self.q_cells)) + STRIPE_PAD
+        body = VGroup(*self.q_rows, *self.q_cells)
+        body.shift(LEFT * body.get_x())                 # the table centred under its title
+        # the title as every title here: 03j's and 04's look, centred
+        self.q_header = crisp_text("Most Common Letter", font_size=TITLE_SIZE, color=WHITE,
+                                   weight=BOLD).move_to([0, TITLE_Y, 0])
+        left = body.get_left()[0] - STRIPE_PAD
+        right = body.get_right()[0] + STRIPE_PAD
         self.q_stripes = row_stripes([self._q_y(i) for i in range(len(SHAPE_ROWS))],
                                      left, right, Q_PITCH).set_z_index(-1)
         fits(VGroup(*self.q_rows, *self.q_cells, self.q_header, self.q_stripes),

@@ -30,8 +30,9 @@ PUZZLE_ROWS = {1: (1,), 2: (1, 2), 3: (0, 1, 2), 4: (0, 1, 2, 3)}
 MARK_FONT_SIZE = 40         # punctuation shown on its white tile
 LETTER_FONT_SIZE = 58       # a revealed letter, a little smaller than the tile, as on the
                             # show (O is 0.55 wide at this size, in a 0.78 tile)
-NARROWED = {"W": 0.64}      # letters too wide for a tile at this size, compressed
-                            # horizontally to this width (W is 0.80; the user's call)
+NARROWED = {"W": 0.64,      # letters too wide for a tile at this size, compressed
+            "M": 0.58}      # horizontally to this width (W is 0.80, M 0.645; the user's
+                            # calls, M 2026-11-05: "a little", 90%)
 
 
 def layout(phrase):
