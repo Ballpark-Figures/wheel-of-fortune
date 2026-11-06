@@ -51,7 +51,7 @@ def tiles(text, scale):
         if ch != "_":
             cell.add(Board._glyph(ch, t, LETTER_FONT_SIZE if ch.isalnum() else MARK_FONT_SIZE))
         cells.add(cell)
-    back = Rectangle(width=cells.width - TILE_STROKE / 100 + 2 * SLIVER_MARGIN,
+    back = Rectangle(width=cells.width + 2 * SLIVER_MARGIN,     # as far out as above
                      height=TILE_H + 2 * SLIVER_MARGIN, fill_color=BOARD_SLIVER,
                      fill_opacity=1, stroke_width=0).move_to(cells)
     g = VGroup(back, cells)
