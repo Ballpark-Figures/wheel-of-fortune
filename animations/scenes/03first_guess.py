@@ -98,7 +98,9 @@ REUSE MAP
                             `fan_all` for the rest
   sounds                  — sounds.py BAR_UP (the bubble) as bars go up (d; g a step
                             higher per word) and BAR_DOWN (it reversed) as they go
-                            down (e), each loudest mid-motion; wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
+                            down (e), each loudest mid-motion; sounds.py MOVE (the
+                            tonal whoosh) under each move with no sound of its own
+                            (c, e, i, p, s), loudest mid-move; wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
                             quick fade-out on its own (c, i, p); config.py WHOOSH_* under the zoom in (b), the sends off the
                             top (f, i, t) and the pie off (q); QUICK_WHOOSH_* under each
                             puzzle's rise (j-n)
@@ -493,7 +495,9 @@ class FirstGuess(WheelOfFortuneScene):
         self._poof(0.8)
         self.play(FadeOut(self.word_board), run_time=0.8)
         self.word_board = None
-        self.play(self.word6.animate.move_to(WORD_AT), run_time=1.0)
+        move = 1.0                       # the move, and its sound centred on it
+        self._move_sfx(move)
+        self.play(self.word6.animate.move_to(WORD_AT), run_time=move)
 
     # d : the top 5 letters for 6-letter words, bars going up, letters on tiles
     def _setup_bars(self):
@@ -564,7 +568,9 @@ class FirstGuess(WheelOfFortuneScene):
             to = lab.copy().scale(TABLE_TILE, scale_stroke=True).move_to(target)
             to.cells[0][1].set_color(target.cells[0][1].get_color())
             movers.append(Transform(lab, to))
-        self.play(*movers, run_time=1.2)
+        move = 1.2                       # the move, and its sound centred on it
+        self._move_sfx(move)
+        self.play(*movers, run_time=move)
         self.play_items(self.table_parts, run_time=1.06, lag_ratio=0.36)   # 0.25s fades
         # the movers were played as parts, so the scene holds them on their own too
         self.remove(self.word6, self.chart, *self.chart.labels, *self.chart.values)
@@ -667,8 +673,10 @@ class FirstGuess(WheelOfFortuneScene):
         self._setup_consonants()
         self._poof(0.8)
         self.play(*[FadeOut(r) for r in self.vowel_rows], run_time=0.8)
+        move = 1.4                       # the move, and its sound centred on it
+        self._move_sfx(move)
         self.play(*[row.animate.set_y(y) for row, y in self.kept],
-                  *[row.animate.shift(UP * OFF) for row in self.new_rows], run_time=1.4)
+                  *[row.animate.shift(UP * OFF) for row in self.new_rows], run_time=move)
         self.letter_rows = [row for row, _ in self.kept] + self.new_rows
         self.vowel_rows = self.kept = self.new_rows = self.word_cells = None
 
@@ -711,6 +719,12 @@ class FirstGuess(WheelOfFortuneScene):
     def _bars_down(self, run_time):
         """Bars going down: the bubble reversed, loudest at the middle of their motion."""
         name, gain, peak = BAR_DOWN
+        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
+
+    def _move_sfx(self, run_time):
+        """A move with no sound of its own: sounds.py's MOVE (the tonal whoosh), loudest at
+        the middle of its `run_time` (the user's call)."""
+        name, gain, peak = MOVE
         self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
 
     def _poof(self, run_time):
@@ -774,8 +788,10 @@ class FirstGuess(WheelOfFortuneScene):
         self._poof(0.8)
         self.play(FadeOut(self.puzzle), FadeOut(self.pie), FadeOut(self.title),
                   run_time=0.8)
+        move = 1.2                       # the move, and its sound centred on it
+        self._move_sfx(move)
         self.play(self.shape.animate.scale(SIDE_TILE / HALF, scale_stroke=True)
-                  .move_to(SHAPE_LEFT), run_time=1.2)
+                  .move_to(SHAPE_LEFT), run_time=move)
         self.puzzle = self.pie = self.title = None
 
     # q : the __'_ words' pie on the right
@@ -842,10 +858,12 @@ class FirstGuess(WheelOfFortuneScene):
         i31, i11 = SHAPE_ROWS.index("___'_"), SHAPE_ROWS.index("_'_")
         self.s31, self.s11 = self.q_rows[i31], self.q_rows[i11]
         going = [m for i, m in enumerate(self.q_rows) if i not in (i31, i11)]
+        move = 1.2                       # the move, and its sound centred on it
+        self._move_sfx(move)
         self.play(*[FadeOut(m) for m in going + self.q_cells],
                   FadeOut(self.q_header), FadeOut(self.q_stripes),
                   self.s31.animate.move_to([-4.0, HALF_TOP, 0]),
-                  self.s11.animate.move_to([4.0, HALF_TOP, 0]), run_time=1.2)
+                  self.s11.animate.move_to([4.0, HALF_TOP, 0]), run_time=move)
         self.q_rows = self.q_cells = self.q_header = self.q_stripes = None
         self.pie31.fan_all(self, 1.2)
 
