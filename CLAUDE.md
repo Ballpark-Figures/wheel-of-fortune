@@ -1117,13 +1117,14 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   the remaining letters appear left to right with no blue lead-in, each with the letter
   thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve.
 - **Every pie animation plays ONE sound, centred in it, by default in every scene** (the
-  user's calls, 2026-11-05): a fan-in plays the pop of the first wedge it brings in (the
-  first wedge `pop-rise-1`, the second `pop-rise-2`, ..., a fifth and beyond
-  `pop-rise-4`), so a slice-by-slice build climbs and a pie that grows in one go plays
-  `pop-rise-1`; wedges being eaten play `swish-close`. `config.py` turns them on
+  user's calls, 2026-11-05): a fan-in plays `swish-open` pitched by the first wedge it
+  brings in (the first wedge 2 semitones down, `swish-open-down2`, then up 2 a wedge:
+  `swish-open`, `-up2` .. `-up8`), so a slice-by-slice build climbs and a pie that grows
+  in one go plays the lowest; wedges being eaten play `swish-close`. The list is
+  `PIE_OPEN` in config.py. `config.py` turns them on
   for every pie with `pie_chart.set_sounds`, so a scene adds nothing; pass `sound=False`
   to one call to skip it. Don't add a pie sound by hand.
-- **Every list item showing up plays `tut`, centred in its fade** (the user's call,
+- **Every list item showing up plays `tut` as its fade starts** (the user's call,
   2026-11-05): a table row, a column of labels. Bring list items in with
   `WheelOfFortuneScene.play_items` (config.py: the house rising LaggedStart, the sound
   per item); don't hand-roll the LaggedStart.

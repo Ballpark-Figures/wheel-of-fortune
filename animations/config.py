@@ -47,21 +47,23 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
                                 # PING_SFX/PING_GAIN (assets/stacks_view.py), its intro's
                                 # ping for a word called out
 # Every pie in the video (bpkfigures pie_chart), the user's calls, 2026-11-05:
-# - a fan-in: ONE of the four rising bubble pops of "Cartoon, Pop, Ascending x4",
-#   centred in it: the pop of the first wedge it brings in (the first wedge the lowest,
-#   the second the next, a fifth and beyond the highest), so a pie built slice by slice
-#   climbs and a pie that grows in one go plays the lowest (each file starts with its
-#   pop, so peak 0);
-# - an eaten wedge (resize_sectors): the second swish of "Short Swish, Swipe, Open,
-#   Close, Variations 04", 10 dB under the library level, its loudest moment (measured,
-#   0.14s into the file) at the middle of the animation.
-# (swish-open, the first swish, was the fan-in sound before the pops: peak 0.27s.)
-PIE_OPEN = [("pop-rise-1", None, 0.0), ("pop-rise-2", None, 0.0),
-            ("pop-rise-3", None, 0.0), ("pop-rise-4", None, 0.0)]
+# - a fan-in: ONE swish, centred in it: the first swish of "Short Swish, Swipe, Open,
+#   Close, Variations 04" (swish-open, the eating sound's complement), pitched by the
+#   first wedge it brings in: the first wedge 2 semitones DOWN, then up 2 a wedge
+#   (tape-style, swish-open-down2 .. -up8; a seventh wedge and beyond the highest). So a
+#   pie built slice by slice climbs and one that grows in one go plays the lowest. 10 dB
+#   under the library level, as swish-open was; peaks measured, s into each file;
+# - an eaten wedge (resize_sectors): the second swish (swish-close), 10 dB under the
+#   library level, its loudest moment (measured, 0.14s into the file) at the middle.
+# (Tried before: swish-open alone; the four pops pop-rise-1..4; and in 04 only the
+#  Bright Chime chime1-up0..12, all still in the library.)
+PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
+            ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
+            ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
 PIE_EAT = ("swish-close", -10.0, 0.14)
 LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
-                                # by play_items, centred in each item's fade
+                                # by play_items as each item's fade starts
 from bpkfigures.pie_chart import set_sounds as _pie_sounds
 _pie_sounds(open=PIE_OPEN, eat=PIE_EAT)
 
@@ -84,14 +86,14 @@ class WheelOfFortuneScene(BpkScene):
 
     def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3):
         """List items showing up: each fades in, rising by `shift`, one after another
-        (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM centred
-        in each item's own fade (the user's call: every list item gets the sound).
-        `also`: animations alongside, over the whole `run_time`."""
+        (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM as each
+        item's own fade starts (the user's calls: every list item gets the sound, at its
+        start). `also`: animations alongside, over the whole `run_time`."""
         n = len(items)
         d = run_time / (1 + lag_ratio * (n - 1))    # each item's fade, within LaggedStart
         name, gain, peak = LIST_ITEM
         for k in range(n):
-            self.sfx(name, at=max(0.0, k * lag_ratio * d + d / 2 - peak), gain=gain)
+            self.sfx(name, at=max(0.0, k * lag_ratio * d - peak), gain=gain)
         self.play(LaggedStart(*[FadeIn(m, shift=shift) for m in items], lag_ratio=lag_ratio),
                   *also, run_time=run_time)
 

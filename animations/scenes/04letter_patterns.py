@@ -74,16 +74,6 @@ from assets.tiles import tiles, cell, legend_pie, fits, pct
 
 from assets.letter_patterns_data import load
 
-# TRIAL (the user, 2026-11-05): the first chime of "Graphic, Slide, Interaction, Bright
-# Chime", 0-12 semitones up, in place of the pops for this scene's fan-ins (chime1-up*
-# in music-library/sfx).
-from bpkfigures.pie_chart import set_sounds
-set_sounds(open=[("chime1-up0", None, 0.297), ("chime1-up2", None, 0.264),
-                 ("chime1-up4", None, 0.235), ("chime1-up6", None, 0.210),
-                 ("chime1-up8", None, 0.187), ("chime1-up10", None, 0.165),
-                 ("chime1-up12", None, 0.148)],
-           eat=PIE_EAT)
-
 DATA = load()
 ROWS = {r["row"]: r for r in DATA["table"]}
 PIES = DATA["pies"]
