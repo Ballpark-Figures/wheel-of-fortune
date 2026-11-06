@@ -15,13 +15,14 @@ BEAT MAP
                   every other board off screen while one fills the frame
   b zoom_in     — the zoom in, with a whoosh, on the one puzzle that is a single 6-letter
                   word (LASSIE), where it sits in the grid
-  c to_left     — the rest of the board fades quickly (the board's tiles under the word
-                  turn green); then the 6 tiles move to the middle left
+  c to_left     — the rest of the board fades (the board's tiles under the word turn
+                  green); then the 6 tiles move to the middle left
   d bars        — the top 5 letters for 6-letter words: bars going up, each letter on a
                   puzzle tile level with the word's tiles
-  e table       — the bars go down; the 6 blanks, d's letters and their %s move into row
-                  6; then a row per word length 1-10 rises in: the blanks (right-aligned)
-                  and the top 5 letters at 1% or more, each a tile and its %
+  e table       — the bars go down as their %s fade; the 6 blanks and d's letters move
+                  into row 6; then a row per word length 1-10 rises in: the blanks
+                  (right-aligned) and the top 5 letters at 1% or more, as tiles (no %s:
+                  the user's call)
   f given       — everything off the top as a half-size board (A GIVEN / PUZZLE, blank)
                   comes up from the bottom on the left
   g bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
@@ -42,8 +43,8 @@ BEAT MAP
   n rest        — the S and Other slices, from one origin (fan_group), the puzzle off
                   the top
   o its         — a blank puzzle with IT'S in it comes up on the right
-  p zoom_its    — IT'S's tiles lift off and grow, moving to the left, as everything else
-                  fades
+  p zoom_its    — everything else fades quickly (IT'S's tiles lifted off, as c); then
+                  the tiles grow and move to the left
   q its_pie     — a pie of the __'_ words on the right
   r table_s     — the pie off the right; the tiles shrink into a table of the shapes
                   ending in '_ (1-1 to 7-1), right-aligned; "Most Common Letter" and
@@ -119,11 +120,14 @@ from assets.first_guess_data import load
 DATA = load()
 
 # ── a, b: the grid of boards ──────────────────────────────────────────────────
-MIN_PITCH_X, MIN_PITCH_Y = 1.12, 1.3   # the least board pitch, in board widths / heights:
+MIN_PITCH_X, MIN_PITCH_Y = 1.15, 1.4   # the least board pitch, in board widths / heights:
                                        # enough that a full-size board has no other on
-                                       # screen (checked: _alone); the looser direction
-                                       # spreads out to fill GRID_W x GRID_H
-GRID_W, GRID_H = 15.4, 8.4             # the grid fits inside this
+                                       # screen, with ALONE_CLEAR to spare (checked:
+                                       # _alone); the looser direction spreads out to fill
+                                       # GRID_W x GRID_H
+ALONE_CLEAR = 0.6                      # how far past the frame's edge those neighbours
+                                       # sit, so none crawls off in the zoom's last frames
+GRID_W, GRID_H = 16.0, 9.0             # the whole frame (the user: no margin)
 DETAIL = (20, 14)                      # boards within this many rows / cols of a zoom
                                        # point show every tile
 DETAIL_FROM, DETAIL_TO = 0.3, 0.9      # on-screen board widths over which the near
@@ -136,7 +140,7 @@ BARS_W, BARS_H = 6.0, 3.0
 TABLE_TOP, TABLE_PITCH = 3.6, 0.8      # e: row 1's y, and the row pitch
 TABLE_TILE = 0.55                      # a table tile's scale
 BLANKS_RIGHT = -2.2                    # the blanks' right edge
-CELL_X0, CELL_DX = -1.3, 1.65          # the five letter tiles' centres
+CELL_X0, CELL_DX = -1.3, 0.8           # the five letter tiles' centres (no %s: the user)
 CELL_SIZE = 30
 STRIPE_PAD = 0.3
 MIN_PCT = 1.0                          # e: letters under this % are left out
@@ -272,10 +276,10 @@ def _slots():
 
 def _alone():
     """Raise unless a board filling the frame (at the start of a, the end of b) has
-    no neighbour on screen: the pitches are what keep the others off."""
+    no neighbour within ALONE_CLEAR of the screen: the pitches keep the others off."""
     x = (PITCH_X - 0.5) * FRAME_WIDTH - FRAME_STROKE / 200
     y = (PITCH_Y - 0.5) * FRAME_HEIGHT - FRAME_STROKE / 200
-    if x < config.frame_x_radius or y < config.frame_y_radius:
+    if x < config.frame_x_radius + ALONE_CLEAR or y < config.frame_y_radius + ALONE_CLEAR:
         raise ValueError(f"a full-size board's neighbours reach the frame: their near "
                          f"edges at x {x:.2f}, y {y:.2f}")
 
@@ -481,7 +485,7 @@ class FirstGuess(WheelOfFortuneScene):
     def to_left(self):
         self._setup_to_left()
         self.add(self.word6)
-        self.play(FadeOut(self.word_board), run_time=0.4)
+        self.play(FadeOut(self.word_board), run_time=0.8)
         self.word_board = None
         self.play(self.word6.animate.move_to(WORD_AT), run_time=1.0)
 
@@ -518,9 +522,7 @@ class FirstGuess(WheelOfFortuneScene):
             for l, v in DATA["by_length"][str(n)]:
                 if v < MIN_PCT:
                     continue
-                c = cell(l, pct(v), TABLE_TILE, CELL_SIZE)
-                c.shift([CELL_X0 + len(cells) * CELL_DX - c.tile.get_x(),
-                         y - c.tile.get_y(), 0])
+                c = tiles(l, TABLE_TILE).move_to([CELL_X0 + len(cells) * CELL_DX, y, 0])
                 cells.add(c)
             self.table_rows[n], self.table_cells[n] = blanks, cells
         right = max(c.get_right()[0] for cs in self.table_cells.values() for c in cs)
@@ -537,14 +539,14 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def table(self):
         self._setup_table()
-        shrink_bars(self, self.chart.bars, 0.6)
+        shrink_bars(self, self.chart.bars, 0.6,
+                    extra=[FadeOut(v) for v in self.chart.values])
         self.remove(*self.chart.bars)
         row6 = self.table_cells[6]
         movers = [self.word6.animate.scale(TABLE_TILE, scale_stroke=True)
                   .move_to(self.table_rows[6])]
-        for lab, val, cell in zip(self.chart.labels, self.chart.values, row6):
-            movers.append(lab.animate.scale(TABLE_TILE, scale_stroke=True).move_to(cell.tile))
-            movers.append(val.animate.move_to(cell.pct))
+        for lab, target in zip(self.chart.labels, row6):
+            movers.append(lab.animate.scale(TABLE_TILE, scale_stroke=True).move_to(target))
         self.play(*movers, run_time=1.2)
         self.play(LaggedStart(*[FadeIn(p, shift=UP * 0.3) for p in self.table_parts],
                               lag_ratio=0.12),
@@ -736,8 +738,9 @@ class FirstGuess(WheelOfFortuneScene):
         self._setup_zoom_its()
         self.add(self.shape)
         self.play(FadeOut(self.puzzle), FadeOut(self.pie), FadeOut(self.title),
-                  self.shape.animate.scale(SIDE_TILE / HALF, scale_stroke=True)
-                  .move_to(SHAPE_LEFT), run_time=1.6)
+                  run_time=0.8)
+        self.play(self.shape.animate.scale(SIDE_TILE / HALF, scale_stroke=True)
+                  .move_to(SHAPE_LEFT), run_time=1.2)
         self.puzzle = self.pie = self.title = None
 
     # q : the __'_ words' pie on the right
