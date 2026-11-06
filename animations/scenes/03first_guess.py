@@ -20,9 +20,10 @@ BEAT MAP
   d bars        — the top 5 letters for 6-letter words: bars going up, each letter on a
                   puzzle tile level with the word's tiles
   e table       — the bars go down as their %s fade; the 6 blanks and d's letters move
-                  into row 6; then a row per word length 1-10 rises in: the blanks
-                  (right-aligned) and the top 5 letters at 1% or more, as tiles (no %s:
-                  the user's call)
+                  into row 6, the letters turning vowel crimson / consonant blue on the
+                  way; then a row per word length 1-10 rises in: the blanks
+                  (right-aligned) and the top 5 letters at 1% or more, as tiles in the
+                  same colours (no %s: the user's call), the table centred
   f given       — everything off the top as a half-size board (A GIVEN / PUZZLE, blank)
                   comes up from the bottom on the left
   g bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
@@ -158,10 +159,11 @@ TOTAL_SIZE, TOTAL_BUFF = 26, 0.15       # each bar's total %, this far past its 
 ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_TILE = 0.55                     # g's letters on tiles (the user's call)
-WORD_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE]
+WORD_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL)]     # gold / pink / teal (the user's)
 VOWEL_COLOR, CONS_COLOR = VOWEL_INK_COLOR, CONS_INK_COLOR   # hangman's letters on a light
                                                             # ground: crimson / blue
-PIE_COLORS = [LIGHT_ORANGE, LIGHT_GREEN, LIGHT_PURPLE, LIGHT_RED, LIGHT_YELLOW]
+PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL), LIGHT_PURPLE,
+              LIGHT_ORANGE]
 OTHER_COLOR = MUTED_GREY
 
 # ── i-m: the top-consonant pie ────────────────────────────────────────────────
@@ -525,8 +527,12 @@ class FirstGuess(WheelOfFortuneScene):
                 if v < MIN_PCT:
                     continue
                 c = tiles(l, TABLE_TILE).move_to([CELL_X0 + len(cells) * CELL_DX, y, 0])
+                c.cells[0][1].set_color(_letter_color(l))
                 cells.add(c)
             self.table_rows[n], self.table_cells[n] = blanks, cells
+        # centred, now there are no %s (the user's call)
+        body = VGroup(*self.table_rows.values(), *self.table_cells.values())
+        body.shift(LEFT * body.get_x())
         right = max(c.get_right()[0] for cs in self.table_cells.values() for c in cs)
         stripes = row_stripes([self._row_y(n) for n in range(1, 11)],
                               self.table_rows[10].get_left()[0] - STRIPE_PAD,
@@ -548,7 +554,10 @@ class FirstGuess(WheelOfFortuneScene):
         movers = [self.word6.animate.scale(TABLE_TILE, scale_stroke=True)
                   .move_to(self.table_rows[6])]
         for lab, target in zip(self.chart.labels, row6):
-            movers.append(lab.animate.scale(TABLE_TILE, scale_stroke=True).move_to(target))
+            # each letter takes its vowel / consonant colour on the way into place
+            to = lab.copy().scale(TABLE_TILE, scale_stroke=True).move_to(target)
+            to.cells[0][1].set_color(target.cells[0][1].get_color())
+            movers.append(Transform(lab, to))
         self.play(*movers, run_time=1.2)
         self.play_items(self.table_parts, run_time=1.06, lag_ratio=0.36)   # 0.25s fades
         # the movers were played as parts, so the scene holds them on their own too

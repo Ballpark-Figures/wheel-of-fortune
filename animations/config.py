@@ -6,6 +6,8 @@ RING_SILVER = "#C0C0C0"        # the ring round the wheel
 PEG_GRAY = "#3A3A3A"
 HUB_TEAL = "#127070"        # the wheel's centre
 WHEEL_PINK = "#FF7EB6"      # the light palette has no pink; this matches its brightness
+LIGHT_TEAL = "#3FD0C4"      # nor a teal (HUB_TEAL is too dark on navy); at its brightness,
+                            # for 03's gold / pink / teal (the user's call, 2026-11-05)
 TD_MAGENTA = "#B5429E"      # the $3,500 Top Dollar, sampled from a photo of the S44 wheel
 BLACK_BACKING = "#808080"   # behind a black (BANKRUPT) space, so it fades to grey when the
                             # wheel dims, not toward the navy (the user's call, 2026-11-04)
