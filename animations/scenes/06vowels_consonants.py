@@ -487,7 +487,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.titles = self.bullets = None
         self.chart.bars.set_opacity(1)        # grow_bars collapses them before a frame
         self.bars_up_sfx(0)
-        grow_bars(self, self.chart.bars, 1.0, lag=0.05)
+        grow_bars(self, self.chart.bars, 0.85, lag=0.05)     # the sound's length (sounds.py BAR_UP)
 
     # q : every bar becomes four, one per length quartile (the notebook's chart)
     def _setup_quartiles(self):
@@ -615,7 +615,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(old)
         self.chart = self.curve = None
         self.bars_up_sfx(0)
-        self.play(grow_bar_grid(self.bars), run_time=1.5)
+        self.play(grow_bar_grid(self.bars), run_time=0.85)     # the sound's length (BAR_UP)
 
     # u : the surface fills in continuously from low probability to high: its edge a line
     #     of equal probability cutting the fixed mesh (three_d.RevealSurface); each bar
