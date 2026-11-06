@@ -19,12 +19,14 @@ BEAT MAP
                  the word's tiles turn its colour as its part of every bar grows (03g's
                  stacked bars, the user's call)
   c first_call — every row but the top one dims; its letter (N) is revealed on the board
-  d calls      — the called row poofs away as the rest return to full (the user); the bars
-                 resize to the new chances (each word's part); the rows re-rank (vowels
+  d calls      — the called row poofs away as the rest return to full and the bars resize
+                 to the new chances (each word's part), all at once (the user); the rows
+                 re-rank (vowels
                  now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
                  the next call, the same way, until every letter is up. A letter not in
-                 the puzzle (O, A, E, F, S) comes in from the left as 04m's missed N,
+                 the puzzle (O, A, E, F, S), 04m's missed N's look, comes up from the
+                 bottom (the user)
                  into a row under the category (the script's "not present" animation)
   e videos     — everything off the top as a split screen of two watch pages comes up
                  from the bottom, each on its clip's first frame; then the Hangman video
@@ -74,7 +76,7 @@ REUSE MAP
   reveal (c, d)           — Board.reveal with 02's glock as each tile lights and thud as it
                             shows (02rules.py:285)
   a miss (d)              — 04m's: 04letter_patterns.py's own `_miss` (scoreboard.miss_box's
-                            look) slid in from the frame's left edge with WRONG
+                            look) up from below the frame's bottom edge (the user) with WRONG
                             (04letter_patterns.py:317); in a row under the category pill,
                             since the bars hold the right (02's misses sit in the right
                             column); they leave with the board
@@ -251,9 +253,11 @@ class TierList(WheelOfFortuneScene):
         row.letter, row.tile, row.bar = letter, lab, bar
         return row
 
-    def _resize(self, run_time):
+    def _resize_anims(self):
         """Every row's bar to its parts after this step's calls, each word's part resized
-        and moved to sit after the parts before it (a part of 0: a sliver)."""
+        and moved to sit after the parts before it (a part of 0: a sliver), and back to
+        full: a part's own animation decides its opacity, so a row's un-dim cannot reach
+        it in the same play."""
         anims = []
         for l, row in self.rows.items():
             parts = STEPS[self._step]["parts"][l]
@@ -261,10 +265,9 @@ class TierList(WheelOfFortuneScene):
             for seg, share in zip(row.bar.segments, parts):
                 w = max(share * BAR_FULL, 1e-3)
                 anims.append(seg.animate.stretch_to_fit_width(w)
-                             .move_to([x + w / 2, seg.get_y(), 0]))
+                             .move_to([x + w / 2, seg.get_y(), 0]).set_opacity(1))
                 x += share * BAR_FULL
-        if anims:
-            self.play(*anims, run_time=run_time)
+        return anims
 
     def _emphasize_top(self, run_time):
         """Every row but the top one dims."""
@@ -275,14 +278,14 @@ class TierList(WheelOfFortuneScene):
 
     def _call(self, run_time=None, miss_time=0.8):
         """The step's letter: a hit revealed on the board (02's glock as each tile lights,
-        thud as it shows); a miss slid in from the left into the next slot under the
+        thud as it shows); a miss up from below the frame into the next slot under the
         category (04m's, with WRONG), taking `miss_time`."""
         letter = STEPS[self._step]["pick"]
         if not STEPS[self._step]["hit"]:
             box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
             fits(box, f"the missed {letter}")
             home = box.get_center()
-            box.shift(LEFT * (config.frame_x_radius + box.get_right()[0]))
+            box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))   # up from below
             self.sfx(WRONG[0], gain=WRONG[1])
             self.play(box.animate.move_to(home), run_time=miss_time)
             self.misses.add(box)
@@ -296,13 +299,18 @@ class TierList(WheelOfFortuneScene):
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.play(reveal, run_time=reveal.run_time)
 
-    def _called_out(self, run_time):
-        """The called row poofs away as the others return to full; on to the next step."""
+    def _out_and_resize(self, *, out_run_time, resize_run_time):
+        """Together (the user): the called row poofs away over `out_run_time`, as the
+        others return to full and their bars take the next step's lengths over
+        `resize_run_time`. On to the next step."""
         gone = self.rows.pop(STEPS[self._step]["pick"])
         self._step += 1
-        self._poof(run_time)
-        self.play(FadeOut(gone), *[row.animate.set_opacity(1) for row in self.rows.values()],
-                  run_time=run_time)
+        self._poof(out_run_time)
+        # one play: the fade done in its first out/resize of it
+        fade = squish_rate_func(smooth, 0, min(1.0, out_run_time / resize_run_time))
+        self.play(FadeOut(gone, rate_func=fade),
+                  *[row.tile.animate.set_opacity(1) for row in self.rows.values()],
+                  *self._resize_anims(), run_time=max(out_run_time, resize_run_time))
 
     def _rerank(self, run_time):
         """The rows to this step's ranking: leavers down off the bottom, joiners up from
@@ -394,8 +402,7 @@ class TierList(WheelOfFortuneScene):
     def calls(self):
         out_time, resize_time, move_time, dim_time = 0.4, 0.8, 1.0, 0.4
         while self._step + 1 < len(STEPS):
-            self._called_out(out_time)
-            self._resize(resize_time)
+            self._out_and_resize(out_run_time=out_time, resize_run_time=resize_time)
             self._rerank(move_time)
             self._emphasize_top(dim_time)
             self._call()
