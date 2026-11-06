@@ -97,8 +97,8 @@ REUSE MAP
                             `hide_all` + `fan_sectors` / `fan_group` (j-m, with `extra=`),
                             `fan_all` for the rest
   sounds                  — sounds.py BAR_UP (the retro ascend) as bars go up (d; g a step
-                            higher per word) and BAR_DOWN (the bubble reversed) as they go
-                            down (e), each loudest mid-motion; sounds.py MOVE (the
+                            higher per word) and BAR_DOWN (the ascend reversed) as they go
+                            down (e), each starting with the bars, which last as long as it; sounds.py MOVE (the
                             tonal whoosh) under each move with no sound of its own
                             (c, e, i, p, s), loudest mid-move; wordle's poof (config.py QUICK_WHOOSH_*, `_poof`) under each
                             quick fade-out on its own (c, i, p); config.py WHOOSH_* under the zoom in (b), the sends off the
@@ -515,7 +515,7 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def bars(self):
         self._setup_bars()
-        rise = 1.2                       # the bars' rise, and their sound centred on it
+        rise = 0.85                      # the bars' rise: as long as their sound (ascend)
         self._bars_up(0, rise)
         grow_bars(self, self.chart.bars, rise, lag=0.08,
                   extra=[FadeIn(self.chart.labels), FadeIn(self.chart.values)])
@@ -555,7 +555,7 @@ class FirstGuess(WheelOfFortuneScene):
     @subscene
     def table(self):
         self._setup_table()
-        fall = 0.6                       # the bars' fall, and their sound centred on it
+        fall = 0.85                      # the bars' fall: as long as their sound (ascend-rev)
         self._bars_down(fall)
         shrink_bars(self, self.chart.bars, fall,
                     extra=[FadeOut(v) for v in self.chart.values])
@@ -631,7 +631,7 @@ class FirstGuess(WheelOfFortuneScene):
 
     def _word_bars(self, k, tint_run_time, bar_run_time):
         """Word k's tiles turn its colour as its part of each bar starts to grow, with
-        the bubble, 2 semitones higher for each word."""
+        the retro ascend, 2 semitones higher for each word."""
         self._bars_up(k, bar_run_time)
         self.play(self._tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
                   *[Restore(row.bar.segments[k], run_time=bar_run_time)
@@ -644,9 +644,9 @@ class FirstGuess(WheelOfFortuneScene):
         bars = [row.bar for row in self.letter_rows]
         self.add(*bars)
         self.play_items(labels, run_time=0.75, lag_ratio=0.22)   # 0.25s fades
-        self._word_bars(0, tint_run_time=0.6, bar_run_time=1.0)
-        self._word_bars(1, tint_run_time=0.6, bar_run_time=1.0)
-        self._word_bars(2, tint_run_time=0.6, bar_run_time=1.0)
+        self._word_bars(0, tint_run_time=0.6, bar_run_time=0.85)
+        self._word_bars(1, tint_run_time=0.6, bar_run_time=0.76)
+        self._word_bars(2, tint_run_time=0.6, bar_run_time=0.67)
         self.play(*[FadeIn(row.total) for row in self.letter_rows], run_time=0.6)
 
     # h : the vowels turn red and the consonants blue (the letters, as hangman's)
@@ -711,15 +711,17 @@ class FirstGuess(WheelOfFortuneScene):
         return b.shift(DOWN * OFF)
 
     def _bars_up(self, step, run_time):
-        """Bars going up: sounds.py's BAR_UP, `step` 2-semitone steps up, loudest at the
-        middle of their `run_time` (the user's call)."""
-        name, gain, peak = BAR_UP[step]
-        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
+        """Bars going up: sounds.py's BAR_UP, `step` 2-semitone steps up, starting as the
+        bars start; each bar run_time is its sound's length, so the two end together
+        (the user's call, 2026-11-06). `run_time` is unused, kept so a call names it."""
+        name, gain, _ = BAR_UP[step]
+        self.sfx(name, gain=gain)
 
     def _bars_down(self, run_time):
-        """Bars going down: the bubble reversed, loudest at the middle of their motion."""
-        name, gain, peak = BAR_DOWN
-        self.sfx(name, at=max(0, run_time / 2 - peak), gain=gain)
+        """Bars going down: the ascend reversed, starting as they start; the fall is as
+        long as the sound, so it swells to its end as they land."""
+        name, gain, _ = BAR_DOWN
+        self.sfx(name, gain=gain)
 
     def _move_sfx(self, run_time):
         """A move with no sound of its own: sounds.py's MOVE (the tonal whoosh), loudest at
