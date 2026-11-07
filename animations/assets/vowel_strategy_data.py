@@ -13,7 +13,8 @@ last 5 years of Round 1s):
                 (value - vowels), Vowel Cost = vowels; they sum to the value.
   value      -- what winning Round 1 is worth WITHOUT the vowels the solver bought, the mean
                 ($5,562, 07j's bar, "Average Consonant Earnings") and the median (07s).
-  puzzle     -- LIKE AND SUBSCRIBE, FAMOUS DUO (the user's, in the script), on 05's letter bars
+  puzzle     -- THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG, PHRASE (the user's, 2026-11-07,
+                replacing the script's LIKE AND SUBSCRIBE, whose first call missed), on 05's letter bars
                 (tier_list_data.greedy's steps: the same pattern rates, next_letter.PatternRates, that
                 pick the strategy's letters; checked against the notebook's letter walk). A
                 word whose pattern no puzzle word has takes its rates from hangman's
@@ -41,9 +42,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 MATH = HERE.parent.parent / "math"
 CACHE = HERE / "vowel_strategy_cache.json"
 
-PUZZLE = "LIKE AND SUBSCRIBE"       # the user's (script, 07m)
-LINES = "LIKE AND\nSUBSCRIBE"       # on the board in 2 lines
-CATEGORY = "FAMOUS DUO"             # the user's (script, 07m)
+PUZZLE = "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG"   # the user's (2026-11-07)
+LINES = "THE QUICK\nBROWN FOX\nJUMPS OVER\nTHE LAZY DOG"   # board.layout's own split of it
+CATEGORY = "PHRASE"                 # the user's (2026-11-07)
 ANY_LETTERS = 5                     # "continuing until 5 letters have been chosen" (07m)
 VALUE_YEARS, VALUE_ROUNDS = 5, [1]  # the notebook's defaults
 LAST_CONSONANT = 7
@@ -117,15 +118,18 @@ def build():
     # 07m: the first call from the consonants, every later one from all 26 (05's greedy)
     any_steps = _steps(rates, words, [], lambda c: N.CONSONANTS if not c else N.LETTERS,
                        lambda c: len(c) == ANY_LETTERS)
-    # the notebook's walk stops at a missed letter, so it is checked up to there
-    walked = walk.play(words, present, any_steps[0]["pick"], 1, 99)[0][:ANY_LETTERS]
-    assert walked == [s["pick"] for s in any_steps][:len(walked)], (walked, [s["pick"] for s in any_steps])
     # 07n-o: back to the first letter, then consonants until every consonant is up
     cons_steps = [any_steps[0]] + _steps(rates, words, [any_steps[0]["pick"]], lambda c: N.CONSONANTS,
                                          lambda c: consonants_up <= set(c), shown=N.LETTERS)
-    walked = walk.play(words, present, any_steps[0]["pick"], None, 99)[0]
-    n = min(len(walked), len(cons_steps))
-    assert walked[:n] == [s["pick"] for s in cons_steps][:n], (walked, [s["pick"] for s in cons_steps])
+    # checked against the notebook's walk, which has no fallback: up to its first missed letter
+    # and the last consonant before a step that needed the fallback
+    for steps, open_after in ((any_steps, 1), (cons_steps, None)):
+        picks = [s["pick"] for s in steps]
+        upto = next((i for i, s in enumerate(steps) if s["fallback"]), len(steps))
+        cap = sum(p in N.CONSONANTS for p in picks[:upto])
+        walked = walk.play(words, present, picks[0], open_after, cap)[0]
+        n = min(len(walked), upto)
+        assert n and walked[:n] == picks[:n], (walked, picks)
 
     out = {"value": value, "bars": bars,
            "puzzle": {"puzzle": PUZZLE, "lines": LINES, "category": CATEGORY, "words": words,
