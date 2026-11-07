@@ -22,6 +22,18 @@
    "winnings": {
     "mean": 2529.43,
     "median": 1759.39
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2529.43,
+     "losing": 2601.4098648648655,
+     "vowels": 431.15
+    },
+    "median": {
+     "winnings": 1759.39,
+     "losing": 1809.4599999999998,
+     "vowels": 431.15
+    }
    }
   },
   {
@@ -32,6 +44,18 @@
    "winnings": {
     "mean": 2518.69,
     "median": 1767.27
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2518.69,
+     "losing": 2716.9898648648646,
+     "vowels": 326.31
+    },
+    "median": {
+     "winnings": 1767.27,
+     "losing": 1906.42,
+     "vowels": 326.31
+    }
    }
   },
   {
@@ -42,6 +66,18 @@
    "winnings": {
     "mean": 2470.35,
     "median": 1745.55
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2470.35,
+     "losing": 2853.4098648648655,
+     "vowels": 238.23
+    },
+    "median": {
+     "winnings": 1745.55,
+     "losing": 2016.22,
+     "vowels": 238.23
+    }
    }
   },
   {
@@ -52,6 +88,18 @@
    "winnings": {
     "mean": 2391.07,
     "median": 1698.39
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2391.07,
+     "losing": 3000.749864864865,
+     "vowels": 170.17
+    },
+    "median": {
+     "winnings": 1698.39,
+     "losing": 2131.4399999999996,
+     "vowels": 170.17
+    }
    }
   },
   {
@@ -62,6 +110,18 @@
    "winnings": {
     "mean": 2294.34,
     "median": 1636.59
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2294.34,
+     "losing": 3154.1398648648646,
+     "vowels": 113.51
+    },
+    "median": {
+     "winnings": 1636.59,
+     "losing": 2249.8999999999996,
+     "vowels": 113.51
+    }
    }
   },
   {
@@ -72,6 +132,18 @@
    "winnings": {
     "mean": 2182.7,
     "median": 1562.33
+   },
+   "parts": {
+    "mean": {
+     "winnings": 2182.7,
+     "losing": 3312.9698648648655,
+     "vowels": 66.32
+    },
+    "median": {
+     "winnings": 1562.33,
+     "losing": 2371.35,
+     "vowels": 66.32
+    }
    }
   },
   {
@@ -82,6 +154,18 @@
    "winnings": {
     "mean": 1993.88,
     "median": 1433.94
+   },
+   "parts": {
+    "mean": {
+     "winnings": 1993.88,
+     "losing": 3568.109864864865,
+     "vowels": 0.0
+    },
+    "median": {
+     "winnings": 1433.94,
+     "losing": 2566.06,
+     "vowels": 0.0
+    }
    }
   }
  ],

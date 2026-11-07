@@ -105,10 +105,15 @@ def build():
     bars = []
     for label, name in BARS:
         row = tables["mean"].loc[name]
+        vowels = float(row["spent on vowels $"])
+        winnings = {s: float(tables[s].loc[name, "expected winnings $"]) for s in value}
         bars.append({"label": label, "strategy": name,
                      "p_win": float(row["P(win the round) %"]) / 100,
-                     "vowel_cost": float(row["spent on vowels $"]),
-                     "winnings": {s: float(tables[s].loc[name, "expected winnings $"]) for s in value}})
+                     "vowel_cost": vowels, "winnings": winnings,
+                     # the bar's three parts, bottom to top (07p's), summing to the value
+                     "parts": {s: {"winnings": winnings[s],
+                                   "losing": value[s]["value"] - vowels - winnings[s],
+                                   "vowels": vowels} for s in value}})
 
     # the puzzle: 05's greedy is the strategy's letter walk (checked here on this puzzle)
     rates = N.PatternRates(all_words, fallback=N.hangman_weights())
