@@ -88,6 +88,38 @@ def synthetic():
               f"same choice as the notebook with {called or 'nothing'} called")
 
 
+def fallback():
+    print("fallback: a pattern no puzzle word has")
+    words = ["CAT", "COT", "DOG"]
+    # B_T matches nothing in `words`; in the fallback, BAT (weight 3) and BIT (weight 1) match,
+    # BUG does not (B__ with T called: its third letter is not T), and BOAT is another shape
+    fb = {"BAT": 3, "BIT": 1, "BUG": 5, "BOAT": 7}
+    plain = N.PatternRates(words)
+    try:
+        plain.rates("BUT", frozenset("BT"))
+        raised = False
+    except N.NoHistory:
+        raised = True
+    check(raised, "without a fallback, an unseen pattern still raises NoHistory")
+    pr = N.PatternRates(words, fallback=fb)
+    r, n = pr.rates("BUT", frozenset("BT"))
+    check(n == 0, "a fallback rate reports no puzzle words with the pattern")
+    check(abs(r[N._CODE["A"]] - 0.75) < 1e-12 and abs(r[N._CODE["I"]] - 0.25) < 1e-12,
+          "the fallback's rates weight BAT 3 to BIT's 1, leaving out BUG and BOAT")
+    check(pr.fallback_used == {("BUT", frozenset("BT"))}, "fallback_used records the lookup")
+    r, n = pr.rates("CAT", frozenset("T"))
+    check(n == 2 and not (pr.fallback_used - {("BUT", frozenset("BT"))}),
+          "a pattern the puzzles have still uses the puzzles, not the fallback")
+    r, _ = pr.rates("BUT", frozenset("BTZ"))
+    check(abs(r[N._CODE["A"]] - 0.75) < 1e-12, "Z called and not shown: BAT and BIT still match B_T")
+    try:
+        pr.rates("BUT", frozenset("BTAI"))
+        raised = False
+    except N.NoHistory:
+        raised = True
+    check(raised, "with A and I called too, nothing in either list matches: NoHistory")
+
+
 def real(n_puzzles):
     print(f"real puzzles: whole games, {n_puzzles} puzzles, from every letter and from consonants")
     from load import load_regular_calls
@@ -117,5 +149,6 @@ def real(n_puzzles):
 
 if __name__ == "__main__":
     synthetic()
+    fallback()
     real(int(sys.argv[1]) if len(sys.argv) > 1 else 40)
     print(f"\n{len(OK)} checks passed")

@@ -44,6 +44,8 @@ Where the tier CUTS go is the user's call, read off the `top2_diff` gaps, as in 
 and wordle (`wordle/math/tiers.py`: "a hand-made ranking, recorded, not computed").
 """
 import string
+import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -64,14 +66,53 @@ def shape(w):
 class NoHistory(ValueError):
     """A word's pattern matches no word in the puzzle set, so it has no rates. Only a
     puzzle from outside the set can reach this (a puzzle's own words always match).
-    There is deliberately no fallback: what a never-seen pattern's rates should be is
-    a modelling decision nobody has made."""
+    `PatternRates(words, fallback=...)` gives such a pattern rates from another word
+    list instead (the user's rule, 2026-11-06: hangman's frequency-weighted list, see
+    `hangman_weights`); this is raised when that list has no match either, or when no
+    fallback was given."""
+
+
+HANGMAN_WORDLIST = Path(__file__).resolve().parents[2] / "hangman" / "math"
+
+
+def hangman_weights():
+    """{WORD: weight}: the hangman video's frequency-weighted word list (its
+    `wordlist.freq_weights()`, the game cutoff zipf 2.5, weight round(10 ** zipf), each
+    word's rate per billion), upper-cased. The FALLBACK for a word whose pattern no puzzle
+    word has (the user's rule, 2026-11-06). Read from the hangman repo beside this one."""
+    if not (HANGMAN_WORDLIST / "wordlist.py").exists():
+        raise FileNotFoundError(f"hangman's word list is not at {HANGMAN_WORDLIST}: clone the hangman repo")
+    sys.path.insert(0, str(HANGMAN_WORDLIST))
+    try:
+        import wordlist
+    finally:
+        sys.path.remove(str(HANGMAN_WORDLIST))
+    return {w.upper(): k for w, k in wordlist.freq_weights().items()}
 
 
 class PatternRates:
-    """Appearance rates by pattern over a list of words (each occurrence counts)."""
+    """Appearance rates by pattern over a list of words (each occurrence counts).
 
-    def __init__(self, words):
+    `fallback` ({WORD: weight}, e.g. `hangman_weights()`): a word whose pattern matches no
+    word in `words` takes its rates from the fallback words with that pattern instead, each
+    weighted by its weight; `fallback_used` collects those (word, called) pairs. Without it
+    (the default) such a word raises NoHistory, as before."""
+
+    def __init__(self, words, fallback=None):
+        self._fallback = None
+        if fallback:
+            by_shape = {}
+            for x, k in fallback.items():
+                if letter_set(x):
+                    by_shape.setdefault(shape(x), []).append((x, k))
+            self._fallback = {}
+            for s, xs in by_shape.items():
+                codes = np.array([[_CODE.get(ch, -1) for ch in x] for x, _ in xs], dtype=np.int16)
+                pres = np.zeros((len(xs), 26))
+                for i, (x, _) in enumerate(xs):
+                    pres[i, [_CODE[ch] for ch in letter_set(x)]] = 1
+                self._fallback[s] = (codes, np.array([k for _, k in xs], dtype=float), pres)
+        self.fallback_used = set()
         groups = {}
         for w in words:
             if letter_set(w):
@@ -92,23 +133,39 @@ class PatternRates:
         """(26 rates, how many word occurrences share w's pattern) under `called`."""
         key = (frozenset(called), "".join(ch if ch in called or ch not in _CODE else "_" for ch in w))
         if key not in self._cache:
-            if shape(w) not in self._shape:
-                raise NoHistory(f"no word in the puzzles has the shape {shape(w)} ({w})")
-            codes, counts, pres = self._shape[shape(w)]
-            cmask = np.zeros(27, dtype=bool)          # index -1 (a non-letter) stays False
-            for ch in called:
-                cmask[_CODE[ch]] = True
-            wc = np.array([_CODE.get(ch, -1) for ch in w], dtype=np.int16)
-            w_in = cmask[wc]
-            x_in = cmask[codes]
-            rows = (x_in == w_in).all(axis=1) & ((codes == wc) | ~w_in).all(axis=1)
-            n = int(counts[rows].sum())
-            if n == 0:
+            n = 0
+            if shape(w) in self._shape:
+                codes, counts, pres = self._shape[shape(w)]
+                rows = self._same_pattern(w, called, codes)
+                n = int(counts[rows].sum())
+            if n:
+                hits = counts[rows] @ pres[rows]
+                self._cache[key] = ([int(h) / n for h in hits], n)
+            elif self._fallback is not None and shape(w) in self._fallback:
+                codes, weights, pres = self._fallback[shape(w)]
+                rows = self._same_pattern(w, called, codes)
+                total = weights[rows].sum()
+                if not total:
+                    raise NoHistory(f"neither the puzzles nor the fallback list have a word like "
+                                    f"{key[1]} ({w}) with {''.join(sorted(called))} called")
+                # n = 0: no puzzle word has this pattern (so it is never "seen only once")
+                self._cache[key] = (list((weights[rows] @ pres[rows]) / total), 0)
+                self.fallback_used.add((w, key[0]))
+            else:
                 raise NoHistory(f"no word in the puzzles looks like {key[1]} ({w}) "
                                 f"with {''.join(sorted(called))} called")
-            hits = counts[rows] @ pres[rows]
-            self._cache[key] = ([int(h) / n for h in hits], n)
         return self._cache[key]
+
+    @staticmethod
+    def _same_pattern(w, called, codes):
+        """Which rows of `codes` (words of w's shape) show w's pattern under `called`."""
+        cmask = np.zeros(27, dtype=bool)          # index -1 (a non-letter) stays False
+        for ch in called:
+            cmask[_CODE[ch]] = True
+        wc = np.array([_CODE.get(ch, -1) for ch in w], dtype=np.int16)
+        w_in = cmask[wc]
+        x_in = cmask[codes]
+        return (x_in == w_in).all(axis=1) & ((codes == wc) | ~w_in).all(axis=1)
 
     def _miss(self, words, called, allowed):
         """{letter: the chance it is in NONE of the words}, for each of `allowed` not yet

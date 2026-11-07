@@ -37,6 +37,14 @@ cross-machine history.
 - `math/data/` holds source data & pipeline outputs; `math/notebooks/` holds
   Jupyter exploration. NEW data files go here, NOT `animations/assets/` (that's
   render-time scene data caches + visuals).
+- **A PUZZLE WORD WHOSE PATTERN NO PUZZLE WORD HAS takes its letter chances from HANGMAN'S
+  FREQUENCY-WEIGHTED LIST** (the user's rule, 2026-11-06, for every example puzzle in this
+  video): `next_letter.PatternRates(words, fallback=next_letter.hangman_weights())`, the
+  hangman repo's `wordlist.freq_weights()` (zipf 2.5 cutoff, weight round(10 ** zipf)),
+  read from `../hangman/math`. Only a pattern with NO match in our puzzles falls back; one
+  with any match keeps our rates. The fallback is opt-in (off by default, so the notebooks,
+  whose puzzles always match themselves, and scene 05's cache are unchanged); a scene's data
+  module passes it. 07's steps record the words that used it (`fallback`).
 - Split solver outputs by git status: `math/data/shared/<solver>/` is
   **committed** (final results/trees, meant to sync between machines);
   `math/data/local/<solver>/` is **gitignored** (resume checkpoints / memo

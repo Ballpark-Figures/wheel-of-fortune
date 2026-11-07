@@ -15,7 +15,10 @@ last 5 years of Round 1s):
                 ($5,562, 07j's bar, "Average Consonant Earnings") and the median (07s).
   puzzle     -- LIKE AND SUBSCRIBE, FAMOUS DUO (the user's, in the script), on 05's letter bars
                 (tier_list_data.greedy's steps: the same pattern rates, next_letter.PatternRates, that
-                pick the strategy's letters; checked against the notebook's letter walk):
+                pick the strategy's letters; checked against the notebook's letter walk). A
+                word whose pattern no puzzle word has takes its rates from hangman's
+                frequency-weighted list (next_letter.hangman_weights, the user's rule
+                2026-11-06); each step lists those words in `fallback`:
                   any    -- 07m: strategy 1 (consonant first, then the likeliest letter of all),
                             to five letters
                   consonants -- 07n-o: back to one letter, then the likeliest CONSONANT each
@@ -26,7 +29,8 @@ Run it to refresh the committed cache (about a minute; needs math/'s local data)
     .venv/bin/python animations/assets/vowel_strategy_data.py
 
 Or try candidate puzzles, writing nothing: both of 07m-o's letter sequences for each, a missed
-letter in brackets, and where a board reaches a pattern no past word has:
+letter in brackets, a * on a call where some word's rates came from the fallback, and where a
+board reaches a pattern neither list has:
     .venv/bin/python animations/assets/vowel_strategy_data.py --try "PHRASE ONE" "PHRASE TWO"
 """
 import json
@@ -60,6 +64,7 @@ def _steps(rates, words, called, allowed, done, shown=None, stopped=None):
     while not done(called):
         allowed_now = allowed(called)
         shown_now = shown or allowed_now
+        before = set(rates.fallback_used)
         try:
             ch = rates.chances(words, frozenset(called), shown_now)
             parts = rates.parts(words, frozenset(called), shown_now)
@@ -70,7 +75,8 @@ def _steps(rates, words, called, allowed, done, shown=None, stopped=None):
             stopped.append(e)
             break
         steps.append({"called_before": "".join(called), "chances": ch, "parts": parts,
-                      "pick": pick, "tie": tie, "hit": pick in present})
+                      "pick": pick, "tie": tie, "hit": pick in present,
+                      "fallback": sorted({w for w, _ in rates.fallback_used - before})})
         called.append(pick)
     return steps
 
@@ -104,7 +110,7 @@ def build():
                      "winnings": {s: float(tables[s].loc[name, "expected winnings $"]) for s in value}})
 
     # the puzzle: 05's greedy is the strategy's letter walk (checked here on this puzzle)
-    rates = N.PatternRates(all_words)
+    rates = N.PatternRates(all_words, fallback=N.hangman_weights())
     words = answer_words(PUZZLE)
     present = set().union(*map(N.letter_set, words))
     consonants_up = {l for l in present if l in N.CONSONANTS}
@@ -141,7 +147,7 @@ def try_puzzles(puzzles):
 
     calls = load_regular_calls()
     rates = N.PatternRates([w for a in puzzle_answers(calls[~calls["final_spin"]])
-                            for w in answer_words(a) or []])
+                            for w in answer_words(a) or []], fallback=N.hangman_weights())
     for puzzle in puzzles:
         words = answer_words(puzzle.upper())
         present = set().union(*map(N.letter_set, words))
@@ -152,7 +158,8 @@ def try_puzzles(puzzles):
             stopped = []
             steps = _steps(rates, words, [], allowed, done, stopped=stopped)
             end = f"  stops: {stopped[0]}" if stopped else ""
-            calls_ = " ".join(s["pick"] if s["hit"] else f"[{s['pick']}]" for s in steps)
+            calls_ = " ".join((s["pick"] if s["hit"] else f"[{s['pick']}]") + ("*" if s["fallback"] else "")
+                              for s in steps)
             print(f"{puzzle.upper():<26} {name:<6} {calls_}{end}")
 
 
