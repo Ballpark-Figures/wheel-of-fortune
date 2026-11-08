@@ -33,16 +33,18 @@
   n undo      — back to T: the bars back to T's step in one motion, the called rows fading
                 back in, as the letters go one after another, each with the letter thud
                 (the user); then the vowels fade (the only fade from here: the user)
-  o-s consonant_2..6 — one beat a consonant (the user): H, R, N, L, Y
+  o-s consonant_2..6 — one beat a consonant (the user): H, R, N, L, Y; from m on, every
+                call after the first is ONE animation (the user): the bars move to its
+                step (in m the other rows fading, its emphasis) as it appears
   t all_consonants — the other 15 (S D G B W C Z P K Q M J F V X; from Q on the chances
                 come from hangman's list, see vowel_strategy_data), one animation a letter
                 (the user): the bars move to its step as it appears; X's row then leaves
                 as every called row does, the vowels re-ranking (the user)
   u strategies— off the bottom; Performance by Strategy in from the top; bar 1 the whole
-                value, then lowered twice (the user) to show its parts, Chance of Losing
+                value, then lowered twice (the user) to show its parts, Didn't Win
                 pink and Vowel Cost teal over gold (WORD_COLORS: the user, the video's
                 triple-bar colours), their names left
-                of it, its three values (the user): Average Winnings and Chance of Losing
+                of it, its three values (the user): Average Winnings and Didn't Win
                 inside their parts' tops, Vowel Cost above the bar; labelled 1 on an x-axis
                 titled Consonants to Start
   v strategy_2— bar 2 the same way (the script: "start with the full bar, and then
@@ -122,7 +124,7 @@ FLAGGED (choices the script and the user did not settle):
   - m-t's calls are quick fills (the user): every tile lit at once with one glock, every
     letter shown QUICK_STEP later with one thud. A faded row keeps its letter at full and fades its tile to TILE_FADE (the
     user: the letters must read), its bar to P05.DIM
-  - u-x: each bar's Average Winnings and Chance of Losing in navy bold inside their tops, its
+  - u-x: each bar's Average Winnings and Didn't Win in navy bold inside their tops, its
     Vowel Cost white above it (too thin a part to hold it), all in dollars; j-l keep the script's faded
     remains
   - n's undo hides the letters with no lit tile, 0.15 s each with the thud; the bars
@@ -249,14 +251,15 @@ FADED = 0.3                            # the faded remains of a lowered bar
 TIER_GAP = 0.05                        # between a bar's parts once it is lowered
 MONEY_LABEL_SIZE = 28
 MONEY_LABEL_GAP = 0.3
-J_X, J_W = 0.0, 2.0                    # j-l's lone bar, centred, wide (the user)
+J_X, J_W = 0.0, 3.0                    # j-l's lone bar, centred, wide (the user)
 PARTS = ("winnings", "losing", "vowels")   # a money bar's parts, bottom to top
 J_TITLE = "Average Winnings"           # the script's
 J_TOP = f"${VALUE['mean']:,.0f} (Average Consonant Earnings)"
 P_TITLE = "Performance by Strategy"    # the script's
 P_CENTER_X, P_WIDTH = 1.4, 9.4         # p-s's chart, left of it room for the tier names
 X_TITLE = "Consonants to Start"        # the script's
-TIER_NAMES = ("Average Winnings", "Chance of Losing", "Vowel Cost")   # bottom to top
+TIER_NAMES = ("Average Winnings", "Didn't Win", "Vowel Cost")   # bottom to top (the
+                                       # user: Didn't Win, as j-l)
 # u-x's parts: the video's three-part colours, 03's and 05's WORD_COLORS (the user:
 # the same scheme as the other triple bars), gold / pink / teal bottom to top
 P_COLORS = tuple(WORD_COLORS)
@@ -868,16 +871,14 @@ class VowelCost(WheelOfFortuneScene):
                 row.bar.segments[0].animate.stretch_to_fit_width(w)
                 .move_to([P05.BAR_X0 + w / 2, y, 0]).set_opacity(interpolate(1, P05.DIM, f1))]
 
-    def _emphasize_pick(self, run_time):
-        """05's `_emphasize_top`, on the letter called: every other row fades. Not where
-        the vowels are faded (n-t): there the vowels' fade is the only one (the user)."""
-        if self.fade_vowels:
-            return
+    def _emphasize_and_call(self, run_time=None):
+        """The first call (T): every other row fades as it appears on the board (05's
+        `_emphasize_top` and `_call` together, the user)."""
         pick = self._steps[self._step]["pick"]
-        others = [a for l, row in self.rows.items() if l != pick
-                  for a in self._row_to(row, row.get_y(), fade=1)]
-        if others:
-            self.play(*others, run_time=run_time)
+        reveal = self._reveal(run_time)
+        self.play(reveal, *[a for l, row in self.rows.items() if l != pick
+                            for a in self._row_to(row, row.get_y(), fade=1)],
+                  run_time=reveal.run_time)
 
     def _reveal(self, run_time=None, tail=0.0):
         """The step's letter as a quick fill (the user): every tile lit at once with ONE
@@ -895,25 +896,31 @@ class VowelCost(WheelOfFortuneScene):
         reveal = self._reveal(run_time)
         self.play(reveal, run_time=reveal.run_time)
 
-    def _rerank(self, *, called_out, called_in=(), fade_frac=0.35):
+    def _rerank(self, *, called_out, called_in=(), fade_frac=0.35, emphasize=False):
         """The rows to this step's chances and ranks: `called_out`'s row fades over the
         first `fade_frac` (a call made), or those of `called_in` (letters) fade back over
         the last (calls undone); a row leaving goes down off the bottom, one joining
-        comes up from it. Returns (animations, rows leaving)."""
+        comes up from it. `emphasize`: every row but the step's pick fades on the way
+        (m's emphasis). Returns (animations, rows leaving)."""
         slot_of = {l: k for k, (l, _) in enumerate(self._top(self._step, self._steps))}
+        pick = self._steps[self._step]["pick"]
+        fade = (lambda l: 0 if l == pick else 1) if emphasize else (lambda l: None)
         anims, leaving = [], []
         if called_out:
             anims.append(FadeOut(self.rows.pop(called_out),
                                  rate_func=squish_rate_func(smooth, 0, fade_frac)))
         for l, row in list(self.rows.items()):
             if l in slot_of:
-                anims += self._row_to(row, P05._slot_y(slot_of[l]))
+                anims += self._row_to(row, P05._slot_y(slot_of[l]), fade(l))
             else:
-                anims += self._row_to(row, row.get_y() - OFF)
+                anims += self._row_to(row, row.get_y() - OFF, fade(l))
                 leaving.append(self.rows.pop(l))
         for l, k in slot_of.items():
             if l not in self.rows:
                 row = self._row(l, k)
+                if fade(l) is not None:
+                    _tile_fade(row.tile, fade(l))
+                    row.bar.set_opacity(interpolate(1, P05.DIM, fade(l)))
                 self.rows[l] = row
                 if l in called_in:
                     anims.append(FadeIn(row, rate_func=squish_rate_func(smooth, 1 - fade_frac, 1)))
@@ -932,18 +939,13 @@ class VowelCost(WheelOfFortuneScene):
         self.play(*anims, run_time=run_time)
         self.remove(*leaving)
 
-    def _turn(self, step_time, dim_time):
-        """One call after the first: re-rank, dim the rest, reveal (05d's step)."""
-        self._next_step(step_time, fade_frac=0.35)
-        self._emphasize_pick(dim_time)
-        self._call()
-
     def _move_and_call(self, run_time):
-        """One animation per letter (the user, t): the rows move to the next letter's
-        step, the called row fading, as that letter appears on the board."""
+        """One animation per letter (the user, m-t): the rows move to the next letter's
+        step, the called row fading (in m every other row fading too, its emphasis), as
+        that letter appears on the board."""
         gone = self._steps[self._step]["pick"]
         self._step += 1
-        anims, leaving = self._rerank(called_out=gone)
+        anims, leaving = self._rerank(called_out=gone, emphasize=not self.fade_vowels)
         reveal = self._reveal(tail=run_time - QUICK_STEP)
         self.move_sfx(run_time)
         self.play(reveal, *anims, run_time=run_time)
@@ -981,12 +983,11 @@ class VowelCost(WheelOfFortuneScene):
         self.j_col = self.j_cover = self.j_title = self.j_top = self.j_labels = None
         self._rows_in(0.75)
         # T, then the likeliest letter of all, to five letters
-        self._emphasize_pick(0.5)
-        self._call()
-        self._turn(1.2, 0.4)
-        self._turn(1.2, 0.4)
-        self._turn(1.2, 0.4)
-        self._turn(1.2, 0.4)
+        self._emphasize_and_call()
+        self._move_and_call(1.2)
+        self._move_and_call(1.2)
+        self._move_and_call(1.2)
+        self._move_and_call(1.2)
 
     # n : back to one letter: the bars in one motion, the letters going one after another
     @subscene
@@ -1031,22 +1032,22 @@ class VowelCost(WheelOfFortuneScene):
     # p : the 3rd (R)
     @subscene
     def consonant_3(self):
-        self._turn(1.2, 0.4)
+        self._move_and_call(1.2)
 
     # q : the 4th (N)
     @subscene
     def consonant_4(self):
-        self._turn(1.2, 0.4)
+        self._move_and_call(1.2)
 
     # r : the 5th (L)
     @subscene
     def consonant_5(self):
-        self._turn(1.2, 0.4)
+        self._move_and_call(1.2)
 
     # s : the 6th (Y)
     @subscene
     def consonant_6(self):
-        self._turn(1.2, 0.4)
+        self._move_and_call(1.2)
 
     # t : consonants until every consonant is up (one beat, every step the same); the
     #     last one's row (X) then leaves as every called row does (the user)
@@ -1062,7 +1063,7 @@ class VowelCost(WheelOfFortuneScene):
 
     def _value(self, k, stat):
         """Bar k's three values (the user: numbers), bottom to top: Average Winnings and
-        Chance of Losing inside the top of their parts in navy, Vowel Cost (a part too
+        Didn't Win inside the top of their parts in navy, Vowel Cost (a part too
         thin to hold it) white just above the bar ($0 for Never)."""
         col, parts = self.p_cols[k], SBARS[k]["parts"][stat]
         spans = stacked_column_spans(col, [parts[p] for p in PARTS])
