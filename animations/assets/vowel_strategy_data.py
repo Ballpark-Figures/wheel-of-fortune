@@ -24,7 +24,8 @@ last 5 years of Round 1s):
                             to five letters
                   consonants -- 07n-o: back to one letter, then the likeliest CONSONANT each
                             time until every consonant is up; each step's bars are over all
-                            26 letters (07n shows the vowels faded)
+                            26 letters (07n shows the vowels faded); a last entry, pick
+                            None, holds the chances once every consonant is up (07t)
 
 Run it to refresh the committed cache (about a minute; needs math/'s local data):
     .venv/bin/python animations/assets/vowel_strategy_data.py
@@ -126,6 +127,15 @@ def build():
     # 07n-o: back to the first letter, then consonants until every consonant is up
     cons_steps = [any_steps[0]] + _steps(rates, words, [any_steps[0]["pick"]], lambda c: N.CONSONANTS,
                                          lambda c: consonants_up <= set(c), shown=N.LETTERS)
+    # 07t: the chances once every consonant is up, no letter called from them, so the last
+    # consonant's row leaves as every other called row does (the user, 2026-11-07)
+    called = frozenset(s["pick"] for s in cons_steps)
+    before = set(rates.fallback_used)
+    cons_steps.append({"called_before": "".join(s["pick"] for s in cons_steps),
+                       "chances": rates.chances(words, called, N.LETTERS),
+                       "parts": rates.parts(words, called, N.LETTERS),
+                       "pick": None, "tie": False, "hit": None,
+                       "fallback": sorted({w for w, _ in rates.fallback_used - before})})
     # checked against the notebook's walk, which has no fallback: up to its first missed letter
     # and the last consonant before a step that needed the fallback
     for steps, open_after in ((any_steps, 1), (cons_steps, None)):
@@ -187,4 +197,4 @@ if __name__ == "__main__":
     p = d["puzzle"]
     for key in ("any", "consonants"):
         print(f"{p['puzzle']} {key}: " + " ".join(s["pick"] if s["hit"] else f"[{s['pick']}]"
-                                                for s in p[key]))
+                                                for s in p[key] if s["pick"]))
