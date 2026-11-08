@@ -93,7 +93,7 @@ REUSE MAP
                  wedge morphs into its block by matched outline points while it turns and
                  moves (`_wedge_to_block`), the block as tall as the rounds whose wheel
                  has it too (vowel_cost_data `round1_weights`); what no Round 1 space
-                 accounts for grows up from them (grow_bars' stretch), axes and ticks fade in;
+                 accounts for grows up from them (grow_bars, starting late), axes and ticks fade in;
                  MOVE sound (the user, over the bar sound)
   evolve (e-h) — one continuous play a beat: the title's `count_anim` drives the season,
                  and updaters set each bar's height and each line's x from it, between
@@ -583,9 +583,6 @@ class VowelCost(WheelOfFortuneScene):
                       stroke_width=0, fill_color=BAR_COLOR, fill_opacity=1)
             .move_to([self.chart.bars[k].get_x(), BASE_Y + (f + r / 2) * unit, 0])
             for k, (f, r) in enumerate(zip(filled, REST_COUNTS)) if r > 0])
-        for r in self.rest:     # grown in the height only, from the blocks' tops (grow_bars'
-            r.save_state()      # stretch, with a rate_func of its own)
-            r.stretch(1e-3, dim=1, about_edge=DOWN)
 
     def _chart(self, season):
         text = lambda s: crisp_text(str(s), font_size=LABEL_SIZE, color=WHITE)
@@ -615,11 +612,9 @@ class VowelCost(WheelOfFortuneScene):
         new_labels = [chart.labels[k] for k in range(len(LABELS)) if k not in used]
         grow = squish_rate_func(smooth, 0.55, 1)     # once the blocks are nearly in
         self.move_sfx(2.0)
-        self.play(*anims,
-                  *[Restore(r, rate_func=grow) for r in self.rest],
-                  *[FadeIn(m) for m in new_labels],
-                  FadeIn(chart.x_axis), FadeIn(chart.y_axis), FadeIn(chart.yticks),
-                  run_time=2.0)
+        grow_bars(self, self.rest, 2.0, rate_func=grow, extra=[
+            *anims, *[FadeIn(m) for m in new_labels],
+            FadeIn(chart.x_axis), FadeIn(chart.y_axis), FadeIn(chart.yticks)])
         # in place, the blocks take the bars' colour
         self.play(*[m.animate.set_fill(BAR_COLOR) for m in moved], run_time=0.6)
         # the same picture as one chart, for the evolution
