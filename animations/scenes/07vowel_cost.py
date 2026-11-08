@@ -27,19 +27,28 @@
                 Average Round Winnings
   m puzzle    — off the top; from the bottom, THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG
                 (PHRASE, the user's, over the script's LIKE AND SUBSCRIBE) and its letter
-                bars, 05's view; strategy 1's calls to five letters: T E H A O
-  n consonants— the bars out; back to T, the letter thud for each letter hidden; the top
-                10 of all letters, the vowels faded; consonants 2 to 6 (H R N L Y)
-  o all_consonants — the other 15 consonants (S D G B W C Z P K Q M J F V X; from Q on
-                the chances come from hangman's list, see vowel_strategy_data)
-  p strategies— off the bottom; Performance by Strategy in from the top; bar 1 built up
-                part by part (Average Winnings, Chance of Losing, Vowel Cost, their names
-                left of it), labelled 1 on an x-axis titled Consonants to Start
-  q strategy_2— bar 2: the whole value up, then lowered to leave the vowels', then the
-                losing's, faded remains (the script: "start with the full bar, and then
+                bars, 05's view, the letters crimson / blue and the vowels' bars red (the
+                user, in every beat of the view); strategy 1's calls to five letters: T E
+                H A O
+  n undo      — the bars out; back to T, the letter thud for each letter hidden; the top
+                10 of all letters, the vowels faded (the only fade from here: the user)
+  o-s consonant_2..6 — one beat a consonant (the user): H, R, N, L, Y
+  t all_consonants — the other 15 (S D G B W C Z P K Q M J F V X; from Q on the chances
+                come from hangman's list, see vowel_strategy_data), then the last one's
+                row (X) goes (the user)
+  u strategies— off the bottom; Performance by Strategy in from the top; bar 1 the whole
+                value, then lowered twice (the user) to show its parts, Chance of Losing
+                grey and Vowel Cost red (the user: colours, not fades), their names left
+                of it, its Average Winnings inside its top; labelled 1 on an x-axis
+                titled Consonants to Start
+  v strategy_2— bar 2 the same way (the script: "start with the full bar, and then
                 remove the other things")
-  r the_rest  — 3, 4, 5, 6 and Never the same way, one at a time (Never has no vowels)
-  s median    — every bar's parts to the median value of winning ($4,000)
+  w the_rest  — 3, 4, 5, 6 and Never in one animation, all up from the bottom in their
+                parts (the user)
+  x median    — every bar's parts and value to the median value of winning ($4,000),
+                the title's second line (Median Consonant Earnings) in (the user)
+
+THE SCRIPT'S BEATS n-s ARE THESE n-x: the user split n's five calls into beats o-s.
 
 Follows 06 directly and ends into talking head THE, so it ends with the chart up.
 
@@ -104,22 +113,25 @@ FLAGGED (choices the script and the user did not settle):
   - j-s: faded remains at FADED (0.3), parted by TIER_GAP; the money labels white at 28;
     j's label above its bar, k-l's to its right, p's tier names left of bar 1 (riding
     its parts in s); no dollar figures beyond j's (column 2 names none)
-  - m-o's bars are one part, LIGHT_BLUE, not 05's per-word colours: the puzzle has nine
-    words and WORD_COLORS three, so the board is not tinted either
+  - m-t's bars are one part, not 05's per-word colours: the puzzle has nine words and
+    WORD_COLORS three, so the board is not tinted either
+  - u-x: Chance of Losing MUTED_GREY, Vowel Cost LIGHT_RED (as m-t's vowel bars); each
+    bar's Average Winnings in navy bold inside its top; j-l keep the script's faded
+    remains
   - n's undo hides the letters with no lit tile, 0.15 s each with the thud; the bars
     fade out first and the new top 10 come in after
-  - o is 15 calls at 05d's pace, about 40 s (the user: all of them for now)
-  - the sounds: BAR_UP as bars grow, BAR_DOWN as they are lowered and in s; 05's MOVE,
-    glock and thud for the calls
+  - t is 15 calls at 05d's pace, about 40 s (the user: all of them for now)
+  - the sounds: BAR_UP as bars grow, BAR_DOWN as they are lowered (BAR_DOWN2,
+    2 semitones down, the second time) and in x; 05's MOVE, glock and thud for the calls
 
-NUMBERS (j-s): all from assets/vowel_strategy_cache.json (assets/vowel_strategy_data.py,
+NUMBERS (j-x): all from assets/vowel_strategy_cache.json (assets/vowel_strategy_data.py,
 from math/vowel_strategy.py): the value of winning (mean, median), each strategy's three
 parts (`parts`), and the puzzle's steps.
 
-REUSE MAP (j-s)
+REUSE MAP (j-x)
   sends (j, m, p) — the frame off as the next comes on, WHOOSH (05tier_list.py:363)
   titles (j, p)   — 03j's look, as a above
-  money bars      — `_MoneyBar` (j-l and p-s alike): its solid part lowered with
+  money bars      — `_money_bar` (j-l and u-x alike): its solid part lowered with
                     BAR_DOWN, the remains Rectangles behind it; p's chart a
                     bpkfigures.bar_graph `get_bar_chart` (x-axis, x labels) whose bars
                     are the solids; bars up with GrowFromEdge and BAR_UP
@@ -144,6 +156,7 @@ from bpkfigures.bar_graph import get_bar_chart
 from bpkfigures.pie_chart import get_pie_chart
 from bpkfigures.bar_graph import get_stacked_bar
 from bpkfigures.style import CrispCounter
+from bpkfigures import tier_list as tl
 from assets.board import Board
 from assets.scoreboard import CategoryPill
 from assets.tiles import tiles, fits
@@ -235,6 +248,12 @@ P_TITLE = "Performance by Strategy"    # the script's
 P_CENTER_X, P_WIDTH = 1.4, 9.4         # p-s's chart, left of it room for the tier names
 X_TITLE = "Consonants to Start"        # the script's
 TIER_NAMES = ("Average Winnings", "Chance of Losing", "Vowel Cost")   # bottom to top
+P_COLORS = (MUTED_GREY, LIGHT_RED)     # p-x's Chance of Losing and Vowel Cost (the user:
+                                       # colours, not fades); red as m-t's vowel bars
+VALUE_SIZE = 18                        # each bar's Average Winnings, inside its top
+VALUE_INSET = 0.22
+MEDIAN_LINE = "(Median Consonant Earnings)"   # the title's second line in x (the user)
+VOWEL_BAR = LIGHT_RED                  # m-t: a vowel's bar (the user)
 
 
 def _pie_label(value):
@@ -377,10 +396,10 @@ def _glyph_move(src, tgt, turn):
     return UpdateFromAlphaFunc(src, move, rate_func=smooth)
 
 
-def _rect(x, width, lo, hi, opacity):
+def _rect(x, width, lo, hi, opacity, color=BAR_COLOR):
     """A bar part from `lo` to `hi` (frame units above BAR_BASE)."""
     h = max(hi - lo, 1e-3)
-    return Rectangle(width=width, height=h, fill_color=BAR_COLOR, fill_opacity=opacity,
+    return Rectangle(width=width, height=h, fill_color=color, fill_opacity=opacity,
                      stroke_width=0).move_to([x, BAR_BASE + lo + h / 2, 0])
 
 
@@ -391,46 +410,55 @@ def _spans(parts):
     return (0, w), (w + TIER_GAP, w + l), (w + l + TIER_GAP, w + l + v)
 
 
-class _MoneyBar:
-    """A money bar (j-l, p-s): `solid`, the whole value at first, lowered to leave the
-    faded remains `losing` and `vowels` (built at their places, behind it, z -1; no
-    vowels part for a strategy that buys none)."""
+def _money_bar(x, width, parts, solid=None, colors=None):
+    """A money bar (j-l, u-x): `.solid`, the whole value at first, lowered to leave the
+    remains `.losing` and `.vowels` (built at their places, behind it, z -1; no vowels
+    part, None, for a strategy that buys none): faded (j-l), or in `colors` (losing,
+    vowels) (u-x, the user). An empty VGroup carrying its parts as attributes, so a
+    snapshot can pickle it (a class of this file cannot be: the file is loaded by path);
+    the scene adds the parts itself."""
+    bar = VGroup()
+    bar.x, bar.parts = x, parts
+    (_, w), lose, vow = _spans(parts)
+    bar.solid = solid if solid is not None else _rect(x, width, 0, vow[1], 1)
+    look = [(FADED, BAR_COLOR)] * 2 if colors is None else [(1, c) for c in colors]
+    bar.losing = _rect(x, width, *lose, *look[0]).set_z_index(-1)
+    bar.vowels = (_rect(x, width, *vow, *look[1]).set_z_index(-1)
+                  if parts["vowels"] > 0 else None)
+    return bar
 
-    def __init__(self, x, width, parts, solid=None):
-        self.x, self.parts = x, parts
-        (_, w), lose, vow = _spans(parts)
-        self.solid = solid if solid is not None else _rect(x, width, 0, vow[1], 1)
-        self.losing = _rect(x, width, *lose, FADED).set_z_index(-1)
-        self.vowels = (_rect(x, width, *vow, FADED).set_z_index(-1)
-                       if parts["vowels"] > 0 else None)
 
-    def ghosts(self):
-        return [m for m in (self.losing, self.vowels) if m is not None]
+def _ghosts(bar):
+    return [m for m in (bar.losing, bar.vowels) if m is not None]
 
-    def pieces(self):
-        return [self.solid, *self.ghosts()]
 
-    def lower_to(self, part):
-        """The solid part lowered to the top of `part` ("losing": the vowels gone;
-        "winnings": the losing gone too)."""
-        (_, w), (_, l), _ = _spans(self.parts)
-        h = {"losing": l, "winnings": w}[part]
-        return self.solid.animate.stretch_to_fit_height(h).move_to([self.x, BAR_BASE + h / 2, 0])
+def _pieces(bar):
+    return [bar.solid, *_ghosts(bar)]
 
-    def to_parts(self, parts):
-        """Every part to `parts`' sizes (s: mean to median)."""
-        self.parts = parts
-        anims = []
-        for m, (lo, hi) in zip((self.solid, self.losing, self.vowels), _spans(parts)):
-            if m is not None:
-                h = max(hi - lo, 1e-3)
-                anims.append(m.animate.stretch_to_fit_height(h)
-                             .move_to([self.x, BAR_BASE + lo + h / 2, 0]))
-        return anims
 
-    def mids(self):
-        """Each part's middle height, bottom to top (for its label)."""
-        return [BAR_BASE + (lo + hi) / 2 for lo, hi in _spans(self.parts)]
+def _lower_to(bar, part):
+    """The solid part lowered to the top of `part` ("losing": the vowels gone;
+    "winnings": the losing gone too)."""
+    (_, w), (_, l), _ = _spans(bar.parts)
+    h = {"losing": l, "winnings": w}[part]
+    return bar.solid.animate.stretch_to_fit_height(h).move_to([bar.x, BAR_BASE + h / 2, 0])
+
+
+def _to_parts(bar, parts):
+    """Every part to `parts`' sizes (x: mean to median)."""
+    bar.parts = parts
+    anims = []
+    for m, (lo, hi) in zip((bar.solid, bar.losing, bar.vowels), _spans(parts)):
+        if m is not None:
+            h = max(hi - lo, 1e-3)
+            anims.append(m.animate.stretch_to_fit_height(h)
+                         .move_to([bar.x, BAR_BASE + lo + h / 2, 0]))
+    return anims
+
+
+def _mids(bar):
+    """Each part's middle height, bottom to top (for its label)."""
+    return [BAR_BASE + (lo + hi) / 2 for lo, hi in _spans(bar.parts)]
 
 
 def _money_label(text):
@@ -454,12 +482,13 @@ class VowelCost(WheelOfFortuneScene):
     vowel_cost — the bar lowered, faded remains, Vowel Cost
     didnt_win  — lowered again, Didn't Win; Average Round Winnings
     puzzle     — off the top; the board and its letter bars up; T E H A O called
-    consonants — back to T (a thud a letter); vowels faded; H R N L Y called
-    all_consonants — the other 15 consonants called
-    strategies — off the bottom; Performance by Strategy from the top; bar 1 built up
-    strategy_2 — bar 2: the whole value, then lowered twice
-    the_rest   — bars 3 to 6 and Never, the same way, one at a time
-    median     — every bar to the median value of winning
+    undo       — back to T (a thud a letter); the top 10, vowels faded
+    consonant_2 .. consonant_6 — H, R, N, L, Y, a beat each
+    all_consonants — the other 15 consonants called; X's row goes
+    strategies — off the bottom; Performance by Strategy from the top; bar 1 lowered twice
+    strategy_2 — bar 2 the same way
+    the_rest   — bars 3 to 6 and Never up at once
+    median     — every bar to the median value of winning; the title's second line
     """
 
     def setup_scene(self):
@@ -775,20 +804,21 @@ class VowelCost(WheelOfFortuneScene):
     # ── the money bars (j-l, p-s) ───────────────────────────────────────────────────
 
     def _bar_down(self, bar, part, run_time, *also):
-        """`bar` lowered to `part`, leaving faded remains, with BAR_DOWN (03e's bars going
-        down) starting with it."""
-        name, gain, _ = BAR_DOWN
+        """`bar` lowered to `part`, leaving its remains, with BAR_DOWN (03e's bars going
+        down) starting with it; the second drop (to "winnings") BAR_DOWN2, 2 semitones
+        down (the user, 07l)."""
+        name, gain, _ = BAR_DOWN if part == "losing" else BAR_DOWN2
         self.sfx(name, gain=gain)
-        self.play(bar.lower_to(part), *also, run_time=run_time)
+        self.play(_lower_to(bar, part), *also, run_time=run_time)
 
     def _side_label(self, bar, k, text, width):
         """Part k's label, right of `bar`, at the part's middle."""
-        return _money_label(text).next_to([bar.x + width / 2, bar.mids()[k], 0], RIGHT,
+        return _money_label(text).next_to([bar.x + width / 2, _mids(bar)[k], 0], RIGHT,
                                           buff=MONEY_LABEL_GAP)
 
     # j : everything off the top; the title Average Winnings and the $5,562 bar up
     def _setup_average(self):
-        self.j_bar = _MoneyBar(J_X, J_W, SBARS[0]["parts"]["mean"])     # strategy 1
+        self.j_bar = _money_bar(J_X, J_W, SBARS[0]["parts"]["mean"])     # strategy 1
         self.j_title = crisp_text(J_TITLE, font_size=TITLE_SIZE, color=WHITE,
                                   weight=BOLD).move_to([0, TITLE_Y, 0])
         self.j_top = _money_label(J_TOP).next_to(self.j_bar.solid, UP, buff=0.2)
@@ -811,7 +841,7 @@ class VowelCost(WheelOfFortuneScene):
         self.real_label = self.wheel_label = self.now_line = self.now_label = None
         self.j_new = None
         # the faded remains, behind the solid bar until it is lowered
-        self.add(*self.j_bar.ghosts())
+        self.add(*_ghosts(self.j_bar))
 
     # k : the bar lowered, leaving faded remains, Vowel Cost
     @subscene
@@ -826,7 +856,7 @@ class VowelCost(WheelOfFortuneScene):
                        FadeIn(self.j_labels[1], rate_func=squish_rate_func(smooth, 0.4, 1)),
                        FadeIn(self.j_labels[0], rate_func=squish_rate_func(smooth, 0.4, 1)))
 
-    # ── the puzzle and its letter bars (m-o): 05's view ─────────────────────────────
+    # ── the puzzle and its letter bars (m-t): 05's view ─────────────────────────────
 
     def _top(self, step, steps):
         """05's `_top`: the top letters by chance after `step` calls, above 0 only."""
@@ -835,16 +865,19 @@ class VowelCost(WheelOfFortuneScene):
         return ranked[:P05.BARS]
 
     def _rest_opacity(self, letter):
-        """A row's opacity when nothing is emphasised: a vowel faded in n-o (the script)."""
+        """A row's opacity when nothing is emphasised: a vowel faded in n-t (the script)."""
         return P05.DIM if self.fade_vowels and letter in VOWELS else 1
 
     def _row(self, letter, slot):
         """05's row (a letter on its tile, its bar from BAR_X0), the bar one part, the
-        letter's chance, in the charts' LIGHT_BLUE: nine words are more than
-        WORD_COLORS has."""
+        letter's chance: a vowel's LIGHT_RED, a consonant's the charts' LIGHT_BLUE, the
+        letter crimson or blue as 05's tier tiles (the user); nine words are more than
+        WORD_COLORS has, so no per-word parts."""
         y = P05._slot_y(slot)
         lab = tiles(letter, P05.LETTER_TILE).move_to([P05.LETTER_X, y, 0])
-        bar = get_stacked_bar([self._steps[self._step]["chances"][letter]], [BAR_COLOR],
+        lab.cells[0][1].set_color(tl.ink_color(letter, tl.WITHOUT_Y))
+        color = VOWEL_BAR if letter in VOWELS else BAR_COLOR
+        bar = get_stacked_bar([self._steps[self._step]["chances"][letter]], [color],
                               length=P05.BAR_FULL, height=P05.BAR_H)
         bar.shift([P05.BAR_X0, y, 0])
         row = fits(VGroup(lab, bar), f"{letter}'s row")
@@ -862,7 +895,10 @@ class VowelCost(WheelOfFortuneScene):
                 .move_to([P05.BAR_X0 + w / 2, y, 0]).set_opacity(op)]
 
     def _emphasize_pick(self, run_time):
-        """05's `_emphasize_top`, on the letter called: every other row dims."""
+        """05's `_emphasize_top`, on the letter called: every other row dims. Not where
+        the vowels are faded (n-t): there the vowels' fade is the only one (the user)."""
+        if self.fade_vowels:
+            return
         pick = self._steps[self._step]["pick"]
         others = [row.animate.set_opacity(P05.DIM) for l, row in self.rows.items()
                   if l != pick]
@@ -947,8 +983,7 @@ class VowelCost(WheelOfFortuneScene):
         self._turn(1.2, 0.4)
         self._turn(1.2, 0.4)
 
-    # n : back to one letter, a thud a step; the top 10 of all, vowels faded; consonants
-    #     2 to 6
+    # n : back to one letter, a thud a step; the top 10 of all, the vowels faded
     def _hide(self, letter):
         """The animation of `letter`'s tiles going blank again, on the board itself (as
         Board.tint)."""
@@ -963,7 +998,7 @@ class VowelCost(WheelOfFortuneScene):
         self.play(self._hide(letter), run_time=run_time)
 
     @subscene
-    def consonants(self):
+    def undo(self):
         undone = [s["pick"] for s in ANY_STEPS[1:]][::-1]       # O, A, H, E
         self.play(FadeOut(VGroup(*self.rows.values())), run_time=0.4)
         self.rows = {}
@@ -979,20 +1014,53 @@ class VowelCost(WheelOfFortuneScene):
         self._steps, self._step, self.fade_vowels = CONS_STEPS, 1, True
         self._set_rows()
         self._rows_in(0.75)
-        self._emphasize_pick(0.5)
+
+    # o : the 2nd consonant (H)
+    @subscene
+    def consonant_2(self):
         self._call()
-        self._turn(1.2, 0.4)
-        self._turn(1.2, 0.4)
-        self._turn(1.2, 0.4)
+
+    # p : the 3rd (R)
+    @subscene
+    def consonant_3(self):
         self._turn(1.2, 0.4)
 
-    # o : consonants until every consonant is up (one beat, every step the same)
+    # q : the 4th (N)
+    @subscene
+    def consonant_4(self):
+        self._turn(1.2, 0.4)
+
+    # r : the 5th (L)
+    @subscene
+    def consonant_5(self):
+        self._turn(1.2, 0.4)
+
+    # s : the 6th (Y)
+    @subscene
+    def consonant_6(self):
+        self._turn(1.2, 0.4)
+
+    # t : consonants until every consonant is up (one beat, every step the same); the
+    #     last one's row (X) then goes (the user), leaving the vowels
     @subscene
     def all_consonants(self):
         while self._step + 1 < len(self._steps):
             self._turn(1.2, 0.4)
+        self.quick_whoosh_sfx(0.4)                  # a quick fade: the poof
+        self.play(FadeOut(self.rows.pop(self._steps[self._step]["pick"])), run_time=0.4)
 
-    # p : off the bottom; Performance by Strategy from the top; bar 1 built up, tier by tier
+    # ── Performance by Strategy (u-x) ───────────────────────────────────────────────
+
+    def _value(self, k, stat):
+        """Bar k's Average Winnings, inside the top of its part (the user: numbers)."""
+        bar = self.p_bars[k]
+        (_, w), _, _ = _spans(SBARS[k]["parts"][stat])
+        return crisp_text(f"${SBARS[k]['winnings'][stat]:,.0f}", font_size=VALUE_SIZE,
+                          color=BG_COLOR, weight=BOLD).move_to(
+            [bar.x, BAR_BASE + w - VALUE_INSET, 0])
+
+    # u : off the bottom; Performance by Strategy from the top; bar 1 the whole value,
+    #     lowered twice (the user)
     def _setup_strategies(self):
         tick = lambda s: crisp_text(str(s), font_size=MONEY_LABEL_SIZE, color=WHITE)
         self.p_chart = get_bar_chart(
@@ -1003,9 +1071,12 @@ class VowelCost(WheelOfFortuneScene):
         assert abs(self.p_chart.bars[0].height - FULL_H) < 1e-6, "the chart's scale is not UNIT"
         assert abs(self.p_chart.bars[0].get_bottom()[1] - BAR_BASE) < 1e-6
         width = self.p_chart.bars[0].width
-        self.p_bars = [_MoneyBar(bar.get_x(), width, b["parts"]["mean"], solid=bar)
+        self.p_bars = [_money_bar(bar.get_x(), width, b["parts"]["mean"], solid=bar,
+                                 colors=P_COLORS)
                        for bar, b in zip(self.p_chart.bars, SBARS)]
         self.p_width = width
+        self.values = [self._value(k, "mean") for k in range(len(SBARS))]
+        assert all(v.width < width - 0.05 for v in self.values), "a value is wider than its bar"
         self.x_title = crisp_text(X_TITLE, font_size=MONEY_LABEL_SIZE, color=WHITE)
         self.x_title.next_to(self.p_chart.labels, DOWN, buff=0.3)
         self.p_title = crisp_text(P_TITLE, font_size=TITLE_SIZE, color=WHITE,
@@ -1014,21 +1085,35 @@ class VowelCost(WheelOfFortuneScene):
         b1 = self.p_bars[0]
         self.tier_labels = [_money_label(t).next_to([b1.x - width / 2, y, 0], LEFT,
                                                     buff=MONEY_LABEL_GAP)
-                            for t, y in zip(TIER_NAMES, b1.mids())]
+                            for t, y in zip(TIER_NAMES, _mids(b1))]
         fits(VGroup(self.p_title, self.p_chart, self.x_title, *self.tier_labels),
-             "07p's chart")
+             "07u's chart")
         assert self.p_chart.bars[0].get_top()[1] < self.p_title.get_bottom()[1]
-        # bar 1 built up: its solid part is what it keeps
-        (_, w), _, _ = _spans(b1.parts)
-        b1.solid.stretch_to_fit_height(w).move_to([b1.x, BAR_BASE + w / 2, 0])
-        for g in b1.ghosts():
-            g.set_z_index(0)
         self.p_title.shift(UP * OFF)
 
     def _grow(self, mob, k, run_time, *also):
         """`mob` up from its bottom edge, with BAR_UP `k` steps up starting with it."""
         self.bars_up_sfx(k)
         self.play(GrowFromEdge(mob, DOWN), *also, run_time=run_time)
+
+    def _fill(self, k):
+        """Bar k (0-based): the whole value up, its x label with it; then lowered to
+        leave the vowels' part (none for Never), then the losing's, its value in as it
+        settles (07q's: "start with the full bar, and then remove the other things")."""
+        bar = self.p_bars[k]
+        late = squish_rate_func(smooth, 0.4, 1)
+        names = self.tier_labels if k == 0 else [None] * 3
+        self._grow(bar.solid, 0, 0.85, FadeIn(self.p_chart.labels[k]),
+                   *([FadeIn(self.p_chart.x_axis), FadeIn(self.x_title)] if k == 0 else []))
+        self.add(*_ghosts(bar))                     # behind the solid until it is lowered
+        if bar.vowels is not None:
+            self.wait(0.3)
+            self._bar_down(bar, "losing", 0.85,
+                           *([FadeIn(names[2], rate_func=late)] if names[2] else []))
+        self.wait(0.3)
+        self._bar_down(bar, "winnings", 0.85, FadeIn(self.values[k], rate_func=late),
+                       *([FadeIn(names[1], rate_func=late), FadeIn(names[0], rate_func=late)]
+                         if names[0] else []))
 
     @subscene
     def strategies(self):
@@ -1040,50 +1125,46 @@ class VowelCost(WheelOfFortuneScene):
         self.remove(leaving, *leaving.submobjects)
         self.left = self.board = None
         self.rows = {}
-        b1 = self.p_bars[0]
-        self._grow(b1.solid, 0, 0.85, FadeIn(self.p_chart.x_axis), FadeIn(self.x_title),
-                   FadeIn(self.p_chart.labels[0]), FadeIn(self.tier_labels[0]))
-        self._grow(b1.losing, 1, 0.76, FadeIn(self.tier_labels[1]))
-        self._grow(b1.vowels, 2, 0.67, FadeIn(self.tier_labels[2]))
+        self._fill(0)
 
-    # q : bar 2: the whole value, then the vowels and the losing taken off
-    def _fill(self, k):
-        """Bar k (0-based): the whole value up, its x label with it; then lowered to
-        leave the vowels' remains (none for Never), then the losing's (07q's: "start
-        with the full bar, and then remove the other things")."""
-        bar = self.p_bars[k]
-        self._grow(bar.solid, 0, 0.85, FadeIn(self.p_chart.labels[k]))
-        self.add(*bar.ghosts())                     # behind the solid until it is lowered
-        if bar.vowels is not None:
-            self.wait(0.3)
-            self._bar_down(bar, "losing", 0.85)
-        self.wait(0.3)
-        self._bar_down(bar, "winnings", 0.85)
-
+    # v : bar 2: the whole value, then the vowels and the losing taken off
     @subscene
     def strategy_2(self):
         self._fill(1)
 
-    # r : the rest, one at a time
+    # w : the rest at once, each up from the bottom in its parts (the user: one animation)
     @subscene
     def the_rest(self):
-        self._fill(2)
-        self.wait(0.4)
-        self._fill(3)
-        self.wait(0.4)
-        self._fill(4)
-        self.wait(0.4)
-        self._fill(5)
-        self.wait(0.4)
-        self._fill(6)
+        grows = []
+        for k in range(2, len(SBARS)):
+            bar = self.p_bars[k]
+            (_, w), _, _ = _spans(bar.parts)
+            bar.solid.stretch_to_fit_height(w).move_to([bar.x, BAR_BASE + w / 2, 0])
+            grows.append(GrowFromEdge(VGroup(*_pieces(bar)), DOWN))
+        late = squish_rate_func(smooth, 0.5, 1)
+        self.bars_up_sfx(0)
+        self.play(*grows, *[FadeIn(self.p_chart.labels[k]) for k in range(2, len(SBARS))],
+                  *[FadeIn(self.values[k], rate_func=late) for k in range(2, len(SBARS))],
+                  run_time=0.85)
 
-    # s : every bar to the median value of winning
+    # x : every bar to the median value of winning; the title's second line
+    def _setup_median(self):
+        self.median_line = crisp_text(MEDIAN_LINE, font_size=TITLE_SIZE, color=WHITE,
+                                      weight=BOLD)
+        self.median_line.next_to(self.p_title, DOWN, buff=0.15)
+        self.median_values = [self._value(k, "median") for k in range(len(SBARS))]
+        fits(self.median_line, "the title's second line")
+
     @subscene
     def median(self):
-        anims = [a for bar, b in zip(self.p_bars, SBARS) for a in bar.to_parts(b["parts"]["median"])]
+        self._setup_median()
+        anims = [a for bar, b in zip(self.p_bars, SBARS) for a in _to_parts(bar, b["parts"]["median"])]
         b1, width = self.p_bars[0], self.p_width
         anims += [m.animate.next_to([b1.x - width / 2, y, 0], LEFT, buff=MONEY_LABEL_GAP)
-                  for m, y in zip(self.tier_labels, b1.mids())]
+                  for m, y in zip(self.tier_labels, _mids(b1))]
+        anims += [Transform(v, m) for v, m in zip(self.values, self.median_values)]
+        assert self.median_line.get_bottom()[1] > max(b.solid.get_top()[1] for b in self.p_bars), \
+            "the second line meets a bar"
         name, gain, _ = BAR_DOWN
         self.sfx(name, gain=gain)
-        self.play(*anims, run_time=0.85)
+        self.play(*anims, FadeIn(self.median_line), run_time=0.85)

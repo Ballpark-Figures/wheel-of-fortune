@@ -65,6 +65,9 @@ PIE_EAT = ("swish-close", -10.0, 0.14)
 BAR_UP = [("ascend", -10.0, 0.05), ("ascend-up2", -10.0, 0.045),
           ("ascend-up4", -10.0, 0.04)]
 BAR_DOWN = ("ascend-rev", -10.0, 0.835)    # (name, gain, peak), as BAR_UP
+# a bar lowered a second time (07l, the user's call 2026-11-07): BAR_DOWN 2 semitones
+# down, 0.95s
+BAR_DOWN2 = ("ascend-rev-down2", -10.0, 0.93)
 # Something moving that has no sound of its own (the user's call, 2026-11-05): the FIFTH
 # whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance Tonal 01" (the user swapped
 # it for the first), loudest 0.355s in,
