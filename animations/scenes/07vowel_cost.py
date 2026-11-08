@@ -30,12 +30,13 @@
                 bars, 05's view, the letters crimson / blue and the vowels' bars red (the
                 user, in every beat of the view); strategy 1's calls to five letters: T E
                 H A O
-  n undo      — back to T: each letter hidden, with the letter thud, as the bars go back to
-                how they stood before it was called (m in reverse, the user); then the
-                vowels fade (the only fade from here: the user)
+  n undo      — back to T: the bars back to T's step in one motion, the called rows fading
+                back in, as the letters go one after another, each with the letter thud
+                (the user); then the vowels fade (the only fade from here: the user)
   o-s consonant_2..6 — one beat a consonant (the user): H, R, N, L, Y
   t all_consonants — the other 15 (S D G B W C Z P K Q M J F V X; from Q on the chances
-                come from hangman's list, see vowel_strategy_data); X's row then leaves
+                come from hangman's list, see vowel_strategy_data), one animation a letter
+                (the user): the bars move to its step as it appears; X's row then leaves
                 as every called row does, the vowels re-ranking (the user)
   u strategies— off the bottom; Performance by Strategy in from the top; bar 1 the whole
                 value, then lowered twice (the user) to show its parts, Chance of Losing
@@ -118,8 +119,8 @@ FLAGGED (choices the script and the user did not settle):
     its parts in s); no dollar figures beyond j's (column 2 names none)
   - m-t's bars are one part, not 05's per-word colours: the puzzle has nine words and
     WORD_COLORS three, so the board is not tinted either
-  - m-t's calls are quick fills (the user): QUICK_STEP, 01b's step == delay; glock and
-    thud kept. A faded row keeps its letter at full and fades its tile to TILE_FADE (the
+  - m-t's calls are quick fills (the user): every tile lit at once with one glock, every
+    letter shown QUICK_STEP later with one thud. A faded row keeps its letter at full and fades its tile to TILE_FADE (the
     user: the letters must read), its bar to P05.DIM
   - u-x: each bar's Average Winnings and Chance of Losing in navy bold inside their tops, its
     Vowel Cost white above it (too thin a part to hold it), all in dollars; j-l keep the script's faded
@@ -248,7 +249,7 @@ FADED = 0.3                            # the faded remains of a lowered bar
 TIER_GAP = 0.05                        # between a bar's parts once it is lowered
 MONEY_LABEL_SIZE = 28
 MONEY_LABEL_GAP = 0.3
-J_X, J_W = 0.0, 1.2                    # j-l's lone bar, centred (the user)
+J_X, J_W = 0.0, 2.0                    # j-l's lone bar, centred, wide (the user)
 PARTS = ("winnings", "losing", "vowels")   # a money bar's parts, bottom to top
 J_TITLE = "Average Winnings"           # the script's
 J_TOP = f"${VALUE['mean']:,.0f} (Average Consonant Earnings)"
@@ -445,9 +446,9 @@ class VowelCost(WheelOfFortuneScene):
     vowel_cost — the bar lowered, faded remains, Vowel Cost
     didnt_win  — lowered again, Didn't Win; Average Round Winnings
     puzzle     — off the top; the board and its letter bars up; T E H A O called
-    undo       — back to T (a thud a letter); the top 10, vowels faded
+    undo       — back to T in one motion (a thud a letter); the vowels fade
     consonant_2 .. consonant_6 — H, R, N, L, Y, a beat each
-    all_consonants — the other 15 consonants called; X's row goes
+    all_consonants — the other 15 consonants, one animation each; X's row leaves
     strategies — off the bottom; Performance by Strategy from the top; bar 1 lowered twice
     strategy_2 — bar 2 the same way
     the_rest   — bars 3 to 6 and Never up at once
@@ -878,23 +879,27 @@ class VowelCost(WheelOfFortuneScene):
         if others:
             self.play(*others, run_time=run_time)
 
-    def _call(self, run_time=None):
-        """05's `_call` for a hit, as a quick fill (the user): each tile lit and shown
-        QUICK_STEP after the last (01b's timing), the glock as it lights, thud as it
-        shows."""
+    def _reveal(self, run_time=None, tail=0.0):
+        """The step's letter as a quick fill (the user): every tile lit at once with ONE
+        glock, then every letter shown at once QUICK_STEP later with ONE thud; `tail`
+        seconds of stillness after (to share a play with a longer move); `run_time`
+        scales the whole (default: as set out)."""
         letter = self._steps[self._step]["pick"]
-        reveal = self.board.reveal(letter, run_time, step=QUICK_STEP, delay=QUICK_STEP)
-        for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
-        for t in reveal.show_times:
-            self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
+        reveal = self.board.reveal(letter, run_time, step=0, delay=QUICK_STEP, tail=tail)
+        self.sfx("glock", gain=-10)
+        self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
+        return reveal
+
+    def _call(self, run_time=None):
+        """05's `_call` for a hit, as `_reveal`."""
+        reveal = self._reveal(run_time)
         self.play(reveal, run_time=reveal.run_time)
 
-    def _rerank(self, *, called_out, called_in=None, fade_frac=0.35):
+    def _rerank(self, *, called_out, called_in=(), fade_frac=0.35):
         """The rows to this step's chances and ranks: `called_out`'s row fades over the
-        first `fade_frac` (a call made), or `called_in`'s fades back over the last (a
-        call undone); a row leaving goes down off the bottom, one joining comes up from
-        it. Returns (animations, rows leaving)."""
+        first `fade_frac` (a call made), or those of `called_in` (letters) fade back over
+        the last (calls undone); a row leaving goes down off the bottom, one joining
+        comes up from it. Returns (animations, rows leaving)."""
         slot_of = {l: k for k, (l, _) in enumerate(self._top(self._step, self._steps))}
         anims, leaving = [], []
         if called_out:
@@ -910,7 +915,7 @@ class VowelCost(WheelOfFortuneScene):
             if l not in self.rows:
                 row = self._row(l, k)
                 self.rows[l] = row
-                if l == called_in:
+                if l in called_in:
                     anims.append(FadeIn(row, rate_func=squish_rate_func(smooth, 1 - fade_frac, 1)))
                 else:
                     row.shift(DOWN * OFF)
@@ -932,6 +937,17 @@ class VowelCost(WheelOfFortuneScene):
         self._next_step(step_time, fade_frac=0.35)
         self._emphasize_pick(dim_time)
         self._call()
+
+    def _move_and_call(self, run_time):
+        """One animation per letter (the user, t): the rows move to the next letter's
+        step, the called row fading, as that letter appears on the board."""
+        gone = self._steps[self._step]["pick"]
+        self._step += 1
+        anims, leaving = self._rerank(called_out=gone)
+        reveal = self._reveal(tail=run_time - QUICK_STEP)
+        self.move_sfx(run_time)
+        self.play(reveal, *anims, run_time=run_time)
+        self.remove(*leaving)
 
     def _rows_in(self, run_time):
         rows = [self.rows[l] for l, _ in self._top(self._step, self._steps)]
@@ -972,46 +988,36 @@ class VowelCost(WheelOfFortuneScene):
         self._turn(1.2, 0.4)
         self._turn(1.2, 0.4)
 
-    # n : back to one letter, each letter going as its bars go back to before it was
-    #     called, with the letter thud; then the vowels fade
-    def _hide(self, letter):
-        """The animation of `letter`'s tiles going blank again, on the board itself (as
-        Board.tint)."""
-        glyphs = [self.board.letters[r, c] for r, c, ch in self.board.puzzle if ch == letter]
-        for r, c, ch in self.board.puzzle:
-            if ch == letter:
-                self.board._shown.discard((r, c))
-        return UpdateFromAlphaFunc(self.board, lambda _, a: [g.set_opacity(1 - a) for g in glyphs])
-
-    def _undo(self, run_time, *, back=True):
-        """The last call undone, with the letter thud: its letter hidden as the rows go
-        back to how they stood before it, its row fading back in (the user: m's steps
-        in reverse, at the same time as the letters). `back=False` for m's last call,
-        whose step the rows already show: only m's dimming lifts."""
-        if back:
-            self._step -= 1
-        letter = self._steps[self._step]["pick"]
-        if back:
-            anims, leaving = self._rerank(called_out=None, called_in=letter)
-        else:
-            anims, leaving = [a for row in self.rows.values()
-                              for a in self._row_to(row, row.get_y())], []
-        self.sfx(LETTER_THUD[0], gain=LETTER_THUD[1])
-        self.play(self._hide(letter), *anims, run_time=run_time)
-        self.remove(*leaving)
-
+    # n : back to one letter: the bars in one motion, the letters going one after another
     @subscene
     def undo(self):
-        self._undo(0.6, back=False)                 # O
-        self.wait(0.2)
-        self._undo(0.6)                             # A
-        self.wait(0.2)
-        self._undo(0.6)                             # H
-        self.wait(0.2)
-        self._undo(0.6)                             # E
+        # in ONE motion (the user): the rows straight back to T's step, the rows of the
+        # letters called since fading back in, m's dimming lifting; the letters hidden one
+        # after another across it, last called first, each with the letter thud
+        undone = [s["pick"] for s in ANY_STEPS[1:self._step + 1]][::-1]   # O, A, H, E
+        self._step = 1
+        anims, leaving = self._rerank(called_out=None, called_in=set(undone))
+        run_time, each = 1.6, 0.15                  # the motion; one letter's hiding
+        starts = [k * (run_time - each) / (len(undone) - 1) for k in range(len(undone))]
+        glyphs = [[self.board.letters[r, c] for r, c, ch in self.board.puzzle if ch == l]
+                  for l in undone]
+        for r, c, ch in self.board.puzzle:
+            if ch in undone:
+                self.board._shown.discard((r, c))
+
+        def hide(_, a):
+            t = a * run_time
+            for gs, t0 in zip(glyphs, starts):
+                for g in gs:
+                    g.set_opacity(1 - np.clip((t - t0) / each, 0, 1))
+        for t0 in starts:
+            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
+        self.play(UpdateFromAlphaFunc(self.board, hide, rate_func=linear), *anims,
+                  run_time=run_time)
+        self.remove(*leaving)
         # T's step again, the same chances as the consonants' walk has there; from here
         # the walk calls consonants, and the vowels fade (the only fade, the user)
-        assert CONS_STEPS[1]["chances"] == ANY_STEPS[self._step]["chances"] and self._step == 1
+        assert CONS_STEPS[1]["chances"] == ANY_STEPS[1]["chances"]
         self.board._reveals = 1                     # as though T were the only call
         self._steps, self.fade_vowels = CONS_STEPS, True
         self.play(*[a for row in self.rows.values() for a in self._row_to(row, row.get_y())],
@@ -1047,7 +1053,7 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def all_consonants(self):
         while self._steps[self._step + 1]["pick"] is not None:
-            self._turn(1.2, 0.4)
+            self._move_and_call(1.2)
         # X's row leaves like every called letter's: the rest re-rank to the chances once
         # every consonant is up (the data's last step, no call)
         self._next_step(1.2, fade_frac=0.35)
