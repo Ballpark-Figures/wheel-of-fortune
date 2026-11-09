@@ -1,23 +1,27 @@
 """Scene 09: the prize wedge. Yellow spins PRIZE and picks it up, solves BALLPARK AND
 SIGNIFICANT FIGURES, and the prize values' histogram comes up; then, back to one consonant,
-the vowels bought and the puzzle solved, as you would with the prize in hand; then back
+the vowels bought and the answer called, as you would with the prize in hand; then back
 again, the PRIZE on the wheel, and 08's table with the prize still out there.
 
   a puzzle    — on screen from the first frame (it follows talking head THF): the wheel
                 view, the board all but P, K, F and G, SAME NAME, yellow's turn
-  b spin      — yellow spins PRIZE; the wheel goes down, the board comes back, and the
-                PRIZE leaves the wheel for the corner, the purple $500 under it showing
-  c solve     — yellow's bubble with the answer; the rest of the letters show
-  d prizes    — the view to the left half; Prize Values, the histogram, on the right
+  b spin      — yellow spins straight to PRIZE (no extra turn); the wheel goes down, the
+                board comes back, and the PRIZE leaves the wheel for the HELD spot by the
+                board's top-left corner, the purple $500 under it showing
+  c solve     — yellow's bubble with the answer (over the held PRIZE); the rest of the
+                letters show
+  d prizes    — the view to the left half, and Prize Values growing on the right while it
+                still moves (one play)
   e undo      — the histogram off the right, the view back, the board back to the model's
-                first consonant (T); the PRIZE stays in the corner
-  f vowels    — yellow buys the model's three vowels in order, E, A, I: bubble, −$250, show
-  g answer    — yellow's bubble with the answer, and no more (the user)
+                first consonant (T); the PRIZE stays held
+  f vowels    — the model's three vowels in order, E, A, I, as QUICK FILLS: no bubble, no
+                sound, yellow's box counting down $250 each
+  g answer    — yellow's bubble with the answer, and no more
   h undo_prize — in one move (the script's "while"): back to T and yellow's money before the
-                vowels, the bubble fading, the wheel view, and the PRIZE flying from the
-                corner back onto its space
-  i table     — off the top; 08's table up from the bottom, titled (Prize on Wheel), with
-                the cutoffs with the prize on the wheel and 09's board
+                vowels, the bubble fading at its usual 0.5 s, the wheel view, and the PRIZE
+                flying back onto its space
+  i table     — the wheel off the bottom; the view (board, boxes, pill) shrinks to the
+                left; 08's table, titled (Prize on Wheel), in from the right meanwhile
 
 NUMBERS: all from assets/prize_wedge_cache.json (assets/prize_wedge_data.py):
   the histogram (d)  — prizes.ipynb's prize-wedge prizes aired 2021-10-31 to 2026-10-20: 197
@@ -38,47 +42,50 @@ REUSE MAP
                          step a frame (_view_to), so the undo's letters can hide during it
   spin (b)             — config `play_spin` in place, as 08d (08finish_game.py:233)
   pick-up (b)          — config `play_return` with scoreboard `take_wedge`, as 02c
-                         (02rules.py:265-270); the $500 slipped in under the PRIZE's fills
-                         from a wheel at the same pose, as 08g's MDW (08finish_game.py:289-308)
-  bubbles (c, f, g)    — scoreboard `guess_bubble` + config `play_bubble` (02rules.py:272-276)
+                         (02rules.py:265-270), its end moved to the held spot (_take_held);
+                         the $500 slipped in under the PRIZE's fills from a wheel at the same
+                         pose, as 08g's MDW (08finish_game.py:289-308)
+  bubbles (c, g)       — scoreboard `guess_bubble` + config `play_bubble` (02rules.py:272-276),
+                         drawn over the held wedge
   solve (c)            — config `play_solve` with `turn_undim` and the bubble's FadeOut
                          (02rules.py:470-473)
-  vowels (f)           — config `play_cost` (02i, 02rules.py:367), then 02's `_score` without
-                         the money (02rules.py:278-296)
-  view to the left (d) — the view scaled about its core, as `to_wheel_view` (scoreboard.py:267),
-                         with MOVE (config `move_sfx`)
+  vowels (f)           — 02's `_quick` (02rules.py:446-454), the box counting down
+  view moves (d, e, i) — the view scaled about its core, as `to_wheel_view` (scoreboard.py:267),
+                         a step a frame (_view_to); d with MOVE (config `move_sfx`)
   histogram (d)        — bpkfigures.histogram `get_histogram`, LIGHT_BLUE (charts are light
-                         blue), its bars up with bar_graph `grow_bars` and BAR_UP, as 06
-                         (06vowels_consonants.py:497-499); dollar labels written here at the
-                         bands' edges, MONEY_LABEL_SIZE white (08's chart labels)
-  title (d, i)         — 07j's look: crisp_text 44 bold white at y 3.5 (08finish_game.py:406)
+                         blue), its bars up with bar_graph `grow_bars` (late, its rate_func)
+                         and BAR_UP, as 06 (06vowels_consonants.py:497-499); dollar labels
+                         written here at the bands' edges, MONEY_LABEL_SIZE white
+  title (d)            — 07j's look: crisp_text 44 bold white at y 3.5 (08finish_game.py:406)
   histogram off (e)    — a shift off the right with quick_whoosh_sfx (one element going off)
   undo (e, h)          — 07n's: the letters hidden one after another, each with the letter
                          thud (07vowel_cost.py:984-1010)
   PRIZE home (h)       — take_wedge's move run backwards, landing where the space ends up;
                          under h's one whoosh
-  off the top (i)      — a shift by OFF with whoosh_sfx (08finish_game.py:546-552)
-  table (i)            — 08q's: 05's half-size board and pill on the left, 03's hand-laid rows
-                         on bpkfigures.table `row_stripes`, the cutoffs CrispCounters
-                         (08finish_game.py:513-542), 08's constants read from its module
+  table (i)            — 08q's rows on bpkfigures.table `row_stripes`, the cutoffs
+                         CrispCounters, and its title as 08's `_title_line` at 08's
+                         T_TITLE_SIZE, 08's constants read from its module; the wheel off as
+                         config `play_return` moves it; one whoosh
 
 SETTLED (the user, 2026-11-09): the prize's worth is NOT added to the box; g is the bubble
 only; h's undo and the PRIZE going back are one move; i's title is 08's with (Prize on
-Wheel), and its board is 09's.
+Wheel), and its board is 09's; b spins straight to the PRIZE; a held wedge sits by the
+board's top-left corner, a bubble over it; d's bars start during the move; f is quick
+fills; h's bubble fades at its usual rate; i: the wheel off the bottom, the view (boxes
+too) shrinks to the left, the table in from the right; the table title smaller (36).
 
 FLAGGED (choices the script and the user did not settle):
   - yellow is the player; its $2,500 is a stand-in
   - the board's lines are board.layout's own split; the bubble's are BALLPARK AND /
     SIGNIFICANT FIGURES
-  - b's spin starts from rest with space SPIN_FROM at the top, one extra turn
+  - b's spin starts from rest with space SPIN_FROM at the top
   - d: the view at half size, centred in the left half; no y axis; $5K-$20K labels
   - e and h: the letters go in reverse order of first appearance; yellow's turn comes back
     (the others' boxes dim again); in h yellow's box counts back up to $2,500
   - b adds the wheel going down, the board back and the $500 under the PRIZE; e adds the
-    histogram off the right, the view back, the PRIZE staying in the corner; f adds −$250
-    a vowel
-  - i: the board shows the round as h left it (T); the title, board and all three rows
-    come up together; the scene ends with the table up (scene 10 has no animation yet)
+    histogram off the right, the view back
+  - f's quick fills are silent (as 02's)
+  - i: the scene ends with the table up (scene 10 has no animation yet)
 
 Render:  render 09b --fast
 """
@@ -94,7 +101,7 @@ from bpkfigures.bar_graph import grow_bars
 from bpkfigures.histogram import get_histogram
 from bpkfigures.style import CrispCounter
 from bpkfigures.table import row_stripes
-from assets.board import Board
+from assets.board import FRAME_WIDTH
 from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubble_out,
                                place_wheel, to_wheel_view, take_wedge, turn_undim,
                                pass_turn, SEATS, WHEEL_DIM, POINTER_DIM, WEDGE_Z,
@@ -140,7 +147,7 @@ HIST_TICKS = (5000, 10000, 15000, 20000)
 MONEY_LABEL_SIZE = 28                   # 07's
 P_TITLE = "Prize Values"                # the script's
 T_SUFFIX = "(Prize on Wheel)"           # i: 08's title, this parenthetical (the user)
-TABLE_TITLE_SIZE = 36                   # i: smaller than a frame title (the user)
+TABLE_VIEW_CENTER = np.array([-4.0, 0.0, 0])   # i: the shrunk view's core, left of the table
 
 _dollars = "${:,.0f}".format            # a str method, which pickles (07's)
 
@@ -191,7 +198,8 @@ class PrizeWedge(WheelOfFortuneScene):
 
     def _guess(self, text, *also, run_time, grow_time=None):
         """Yellow calls `text` (a letter or a whole solve): its bubble grows (02's)."""
-        self.bubble = guess_bubble(self.view, text)
+        # over the held wedge, which sits where a bubble grows (the user, 2026-11-09)
+        self.bubble = guess_bubble(self.view, text).set_z_index(WEDGE_Z + 1)
         self.play_bubble(self.bubble, *also, run_time=run_time, grow_time=grow_time)
 
     def _show(self, letter, run_time=None):
@@ -359,20 +367,22 @@ class PrizeWedge(WheelOfFortuneScene):
         self.hist = self.p_title = self.hist_rest = None
 
     # f : yellow buys the model's three vowels, in order, as quick fills (the user)
-    def _quick(self, letter, step):
-        """A QUICK FILL (02's _quick): `letter` lit and shown, no bubble, no sound, yellow's
-        box counting down by the vowel's cost."""
-        reveal = self.view.board.reveal(letter, step=step, delay=step)
+    def _quick(self, letter, step, run_time):
+        """A QUICK FILL (02's _quick): `letter` lit and shown, `step` seconds tile to tile
+        and lit to shown, no bubble, no sound, yellow's box counting down by the vowel's
+        cost; `run_time` scales the whole."""
+        reveal = self.view.board.reveal(letter, run_time, step=step, delay=step)
         box = self.view.boxes.box(SEAT)
         to = box.counter.tracker.get_value() - VOWEL_COST
-        self.play(reveal, box.count_anim(to), run_time=reveal.total)
+        self.play(reveal, box.count_anim(to), run_time=reveal.run_time)
         box.end_count()
 
     @subscene
     def vowels(self):
-        self._quick(VOWELS[0], step=0.35)       # 01b's step
-        self._quick(VOWELS[1], step=0.35)
-        self._quick(VOWELS[2], step=0.35)
+        # 01b's step; each run_time the step's own timetable (tiles - 1 steps, then one)
+        self._quick(VOWELS[0], step=0.35, run_time=0.35)     # E: 1 tile
+        self._quick(VOWELS[1], step=0.35, run_time=1.4)      # A: 4 tiles
+        self._quick(VOWELS[2], step=0.35, run_time=1.4)      # I: 4 tiles
 
     # g : yellow's bubble with the answer, and no more (the user, 2026-11-09)
     @subscene
@@ -425,20 +435,25 @@ class PrizeWedge(WheelOfFortuneScene):
         self.prize_space.set_opacity(1)
         self.bubble = None
 
-    # i : off the top; 08's table up from the bottom, with the prize on the wheel
+    # i : the wheel off the bottom; the view (board, boxes, pill) shrinks to the left; 08's
+    #     table, titled (Prize on Wheel), in from the right meanwhile (the user)
+    def _title_line(self, text, k):
+        """Line k (0 first) of the table's title, as 08's `_title_line`: centred over the
+        table, on evenly spaced baselines from T_TOP, at 08's table-title size."""
+        cap = crisp_text("H", font_size=P08.T_TITLE_SIZE, weight=BOLD).height
+        y = P08.T_TOP - cap - k * P08.TITLE_PITCH
+        return crisp_text(text, font_size=P08.T_TITLE_SIZE, color=WHITE, weight=BOLD,
+                          baseline_at=(P08.TITLE_X, y)).set_x(P08.TITLE_X)
+
     def _setup_table(self):
-        board = Board()
-        board.show_puzzle(PHRASE)
-        board.show_letters(FIRST)
-        board.scale(P08.P05.HALF, scale_stroke=True)
-        pill = CategoryPill(CATEGORY).scale(P08.P05.HALF, scale_stroke=True)
-        pill.next_to(board, DOWN, buff=P08.P05.PILL_BUFF * P08.P05.HALF)
-        left = VGroup(board, pill).move_to(P08.P05.LEFT_BOARD)
-        # 08's title over the table on two lines, the parenthetical a third (08's t-u)
-        # (lines of their own: crisp_paragraph drops a "(...)" line, measured 2026-11-09)
-        title = VGroup(*[crisp_text(l, font_size=TABLE_TITLE_SIZE, color=WHITE, weight=BOLD)
-                         for l in [*P08.T_TITLE, T_SUFFIX]]).arrange(DOWN, buff=0.15)
-        title.move_to([(P08.STRIPE_L + P08.STRIPE_R) / 2, 0, 0]).align_to(UP * P08.T_TOP, UP)
+        # the view: its board to 05's half size, the whole view centred in the left part
+        self.view_k = FRAME_WIDTH * P08.P05.HALF / self.view.board.frame.width
+        core = self.view.core()
+        right = TABLE_VIEW_CENTER[0] + core.width * self.view_k / 2
+        assert right < P08.STRIPE_L, "the view meets the table"
+        assert core.height * self.view_k < 2 * config.frame_y_radius, "the view's too tall"
+        title = VGroup(*[self._title_line(s, k) for k, s in
+                         enumerate([*P08.T_TITLE, T_SUFFIX])])
         ys = [P08.ROW_Y0 - (k - 1) * P08.ROW_PITCH for k in WIN]
         rows = VGroup()
         for k, y in zip(WIN, ys):
@@ -449,17 +464,16 @@ class PrizeWedge(WheelOfFortuneScene):
                                align=RIGHT)
             rows.add(copies, cut.mob)
         stripes = row_stripes(ys, P08.STRIPE_L, P08.STRIPE_R, P08.ROW_PITCH).set_z_index(-1)
-        fits(VGroup(left, title, rows, stripes), "i's table")
-        assert left.get_right()[0] < P08.STRIPE_L, "the board meets the table"
-        self.table_new = VGroup(left, title, rows, stripes).shift(DOWN * OFF)
+        fits(VGroup(title, rows, stripes), "i's table")
+        self.table_new = VGroup(title, rows, stripes).shift(RIGHT * OFF)
 
     @subscene
     def table(self):
         self._setup_table()
-        leaving = Group(*self.mobjects)
         self.whoosh_sfx(1.5)
-        self.play(leaving.animate.shift(UP * OFF), self.table_new.animate.shift(UP * OFF),
-                  run_time=1.5)
-        self.remove(leaving, *leaving.submobjects)
-        self.view = self.wheel = self.pointers = self.rise = None
+        self.play(VGroup(self.wheel, self.pointers).animate.shift(-self.rise),
+                  self._view_to(self.view_k, TABLE_VIEW_CENTER),
+                  self.table_new.animate.shift(LEFT * OFF), run_time=1.5)
+        self.remove(self.wheel, self.pointers)   # below the frame: gone for good
+        self.wheel = self.pointers = self.rise = None
         self.under = self.prize_space = None

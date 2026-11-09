@@ -1120,6 +1120,12 @@ A turn where the solver called a vowel and then solved is NOT one: the vowel may
 puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
 
 ## Gameplay layout
+- **A HELD wedge (the PRIZE, and any wedge kept past its spin) sits by the board's TOP-LEFT
+  corner** (the user, 2026-11-09), not the bottom-left spot of the current money wedge
+  (`scoreboard.wedge_spot`): its left edge where that wedge's is, its top level with the
+  board's. That is where a speech bubble grows, so **the bubble draws over it**
+  (z above `WEDGE_Z`). Scene 09's `_take_held` is the only user so far; promote it to
+  `scoreboard.py` when a second scene needs it (that edit re-renders every scene).
 - **Another era's wheel REUSES the S44 wheel's colours** (the user, 2026-11-06: "I'd
   generally like to reuse colors from the other wheel in most cases"): map each
   `spaces.csv` colour name in `wheel.py` `CSV_COLORS` to a colour already on the S44
