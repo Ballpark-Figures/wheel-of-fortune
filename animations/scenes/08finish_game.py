@@ -27,11 +27,12 @@
   n consonant   — the green bar up from the pink's top right: 85% under it, $730 on it,
                   Consonant Earnings right of it on two lines
   o little      — the column's total on it; the column shorter, then faded
-  p lots        — the column back to full, longer, then the green faded
+  p lots        — the column longer, back to full as it grows, then the green faded
   q balance     — the column to $4,050, its total $4,050 on it, the areas equal; the green
                   back to full
-  r table       — off the top; the board (all but P, its tiles blue), and over the table
-                  only, Score Cutoff by / Consonant Copies, row 1
+  r table       — off the top; the board (all but P) and, over the table only, Score
+                  Cutoff by / Consonant Copies; once the move is over, the P's tile blue
+                  with the ding as row 1 comes in (the user)
   s two         — row 2; the board all but the Zs (blue, with the ding only)
   t three       — row 3; the board all but the Ts
   u win_model   — (Win % Model) on a third line; the cutoffs count to the win-% model's
@@ -88,7 +89,7 @@ FLAGGED (choices the script and the user did not settle):
     green bar sits, so it shortens and lengthens from the bottom; the total fades in at
     the start of n, before the column moves; it is set at 24, as 28 is wider than the bar
   - no table header (column 2 names none); the cutoffs right-aligned
-  - no sound for the emphasis changes; q's blue tiles arrive with the board, no ding
+  - no sound for the emphasis changes
 
 Render:  render 08b --fast
 """
@@ -202,6 +203,21 @@ def _lines(*lines, align=RIGHT):
         place_on_baseline(m, (0, -k * cap * 1.5))
         m.align_to(ORIGIN, align)
     return VGroup(*rows)
+
+
+def _solid(mob, under=BG_COLOR):
+    """Every piece of `mob` that is partly see-through made opaque in the colour it shows
+    now over `under` (for a label, the colour of the fill it is drawn on). Pieces already
+    opaque are left alone."""
+    for m in mob.family_members_with_points():
+        op = m.get_fill_opacity()
+        if 0 < op < 1:
+            m.set_fill(interpolate_color(ManimColor(under), m.get_fill_color(), op), opacity=1)
+        sop = m.get_stroke_opacity()
+        if 0 < sop < 1:
+            m.set_stroke(interpolate_color(ManimColor(under), m.get_stroke_color(), sop),
+                         opacity=1)
+    return mob
 
 
 def _is_black(m):
@@ -422,6 +438,14 @@ class FinishGame(WheelOfFortuneScene):
     @subscene
     def mdw_off(self):
         self._setup_mdw_off()
+        # a dimmed piece is see-through, so the $500 under it showed through the MDW's
+        # middle third as it left (the user): each flying piece takes, solid, the colour
+        # it shows dimmed over the navy, so it hides what is under it and looks the same
+        w = self.wheel
+        thirds = w._space_fills[MDW_POS]
+        for f, label in zip(thirds, w.labels[MDW_POS]):
+            _solid(f)
+            _solid(label, under=f.get_fill_color())     # over its third, as it is drawn
         done = [0.0]
 
         def fly(_, a):
@@ -494,6 +518,10 @@ class FinishGame(WheelOfFortuneScene):
         # the readout's y follows the column's middle: an updater added before the count's
         counter.mob.add_updater(lambda m: setattr(counter, "y", self._column_mid()))
         count = counter.count_anim(total, flash="none")
+        # ...and, rebuilt each frame by the count, it takes the column's opacity after,
+        # so it fades with the column (p's unfading as it grows)
+        seg = self.col.segments[1]
+        counter.mob.add_updater(lambda m: m.set_opacity(seg.get_fill_opacity()))
         self.play(*stacked_column_to(self.col, parts, anchor=UP), *self._label_moves(parts),
                   count, *also, run_time=run_time)
         counter.end_count()
@@ -623,9 +651,9 @@ class FinishGame(WheelOfFortuneScene):
     # p : the column back to full, longer, then the green faded (the red emphasised)
     @subscene
     def lots(self):
-        self.play(_fades([(m, 1.0) for m in self._pinks()], self.chart), run_time=0.5)
+        # back to full as it grows (the user), not before
         self.bars_up_sfx()
-        self._column_to(LOTS, 1.2)
+        self._column_to(LOTS, 1.2, _fades([(m, 1.0) for m in self._pinks()], self.chart))
         self.play(_fades([(m, DIM) for m in self._greens()], self.chart), run_time=0.5)
 
     # q : the column to the cutoff, its total $4,050 on it, the two areas equal; the green
@@ -672,8 +700,6 @@ class FinishGame(WheelOfFortuneScene):
         self.board.show_puzzle(PHRASE)
         self.board.show_letters("".join(sorted(set(PHRASE.replace(" ", ""))
                                                - {TABLE_HIDDEN[1]})))
-        for r, c in self._cells(TABLE_HIDDEN[1]):
-            self.board.tile(r, c).set_fill(LIT_COLOR)
         self.board.scale(P05.HALF, scale_stroke=True)
         pill = CategoryPill(CATEGORY).scale(P05.HALF, scale_stroke=True)
         pill.next_to(self.board, DOWN, buff=P05.PILL_BUFF * P05.HALF)
@@ -697,7 +723,8 @@ class FinishGame(WheelOfFortuneScene):
         assert self.left.get_right()[0] < STRIPE_L, "the board meets the table"
         assert all(t.get_bottom()[1] > ROW_Y0 + ROW_PITCH / 2 for t in thirds), \
             "the title's third line meets the table"
-        self.table_new = VGroup(self.left, self.t_title, self._row(1)).shift(DOWN * OFF)
+        # row 1 waits until the move is over (the user), so it is not in the move
+        self.table_new = VGroup(self.left, self.t_title).shift(DOWN * OFF)
 
     def _row(self, k):
         return VGroup(self.copies[k], self.cutoffs[k].mob,
@@ -713,12 +740,18 @@ class FinishGame(WheelOfFortuneScene):
                   run_time=1.5)
         self.remove(leaving, *leaving.submobjects)
         self.remove(self.table_new)              # its parts on their own from here
-        self.add(self.left, self.t_title, self._row(1))
+        self.add(self.left, self.t_title)
         self.t_third = None
         self.m_title = self.chart = self.table_new = None
         self.col = self.green_col = self.green = None
         self.cur_label = self.opp_label = self.total = None
         self.pct_lose = self.pct_win = self.value = self.earnings = None
+        # once the move is over (the user): the P's tile blue, with the ding, as row 1
+        # comes in (no list sound, as s and t)
+        self.sfx("glock", gain=-10)
+        self.play_items([self._row(1)],
+                        self.board.tint(self._cells(TABLE_HIDDEN[1]), LIT_COLOR, 0.6),
+                        run_time=0.6, sound=False)
 
     # s : row 2; the board all but the Zs; the ding only, no list sound (the user)
     @subscene
