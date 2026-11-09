@@ -98,7 +98,7 @@ from assets.board import Board
 from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubble_out,
                                place_wheel, to_wheel_view, take_wedge, turn_undim,
                                pass_turn, SEATS, WHEEL_DIM, POINTER_DIM, WEDGE_Z,
-                               VIEW_SCALE)
+                               VIEW_SCALE, WEDGE_SCALE)
 from assets.tiles import fits
 from assets.wheel import Wheel, Pointers, PRIZE_POS
 from assets.prize_wedge_data import load
@@ -140,6 +140,7 @@ HIST_TICKS = (5000, 10000, 15000, 20000)
 MONEY_LABEL_SIZE = 28                   # 07's
 P_TITLE = "Prize Values"                # the script's
 T_SUFFIX = "(Prize on Wheel)"           # i: 08's title, this parenthetical (the user)
+TABLE_TITLE_SIZE = 36                   # i: smaller than a frame title (the user)
 
 _dollars = "${:,.0f}".format            # a str method, which pickles (07's)
 
@@ -257,12 +258,31 @@ class PrizeWedge(WheelOfFortuneScene):
         for m in reversed(list(self.under)):
             w.fills.submobjects.insert(first, m)
         self.prize_space = w.space(PRIZE_POS)
-        return take_wedge(self.view, w, PRIZE_POS)
+        return self._take_held(PRIZE_POS)
+
+    def _take_held(self, i):
+        """take_wedge's move, ending at the HELD spot instead of the corner: a held wedge
+        sits by the board's top-left corner (the user, 2026-11-09), its left edge where the
+        corner wedge's is and its top level with the board's."""
+        v, w = self.view, self.wheel
+        wedge, move = take_wedge(v, w, i)
+        _, _, turn = w.pose()
+        angle = (PI / 2 - w.space_angle(i) - turn + PI) % TAU - PI
+        upright = wedge.copy().rotate(angle).scale(WEDGE_SCALE, scale_stroke=True)
+        corner = v.wedge_spot(upright.width, upright.height)
+        held = np.array([corner[0], v.full_board_top - upright.height / 2, 0])
+        to_corner = move.update_function
+
+        def step(m, a):
+            to_corner(m, a)
+            m.shift((held - corner) * a)
+        return wedge, UpdateFromAlphaFunc(wedge, step)
 
     @subscene
     def spin(self):
+        # straight to the PRIZE, no extra turn (the user)
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, PRIZE_POS, SEAT,
-                       spin_time=3.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=1)
+                       spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
         wedge, move = self._setup_take()
         self.prize_space.set_opacity(0)          # off the wheel as its copy lifts off
         self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
@@ -295,7 +315,7 @@ class PrizeWedge(WheelOfFortuneScene):
         fits(VGroup(self.hist, self.p_title), "d's histogram")
         self.hist_rest.set_opacity(0)
 
-    def _view_to(self, scale, center):
+    def _view_to(self, scale, center, rate_func=smooth):
         """The view scaled about its core and its core moved to `center` (an animation),
         a step each frame: an `.animate` would put back every opacity in the view, so the
         undo's letters (e) could not hide as it moves."""
@@ -309,18 +329,23 @@ class PrizeWedge(WheelOfFortuneScene):
             v.scale(s / done[0], about_point=c, scale_stroke=True)
             v.shift(interpolate(c0, center, a) - c)
             done[0] = s
-        return UpdateFromAlphaFunc(v, step, rate_func=smooth)
+        return UpdateFromAlphaFunc(v, step, rate_func=rate_func)
 
     @subscene
     def prizes(self):
+        # one play: the view moves over its first MOVE_SHARE, the bars grow from BARS_FROM
+        # (the user: the graph starts while the board is still moving)
         self._setup_prizes()
         self.view_home = self.view.core().get_center()
-        self.move_sfx(1.0)
-        self.play(self._view_to(VIEW_D, VIEW_D_CENTER), run_time=1.0)
+        run_time, move_share, bars_from = 1.6, 0.6, 0.35
+        self.move_sfx(run_time * move_share)
+        self.sfx(BAR_UP[0][0], at=run_time * bars_from, gain=BAR_UP[0][1])
         self.add(self.hist, self.p_title)
-        self.bars_up_sfx()
-        grow_bars(self, self.hist.bars, 0.85, lag=0.02,
-                  extra=[self.hist_rest.animate.set_opacity(1)])
+        late = squish_rate_func(smooth, bars_from, 1)
+        grow_bars(self, self.hist.bars, run_time, lag=0.02, rate_func=late,
+                  extra=[self._view_to(VIEW_D, VIEW_D_CENTER,
+                                       squish_rate_func(smooth, 0, move_share)),
+                         self.hist_rest.animate(rate_func=late).set_opacity(1)])
 
     # e : the histogram off the right, the view back, the board back to T
     @subscene
@@ -333,19 +358,21 @@ class PrizeWedge(WheelOfFortuneScene):
         self.remove(gone)                        # off the frame: gone for good
         self.hist = self.p_title = self.hist_rest = None
 
-    # f : yellow buys the model's three vowels, in order
+    # f : yellow buys the model's three vowels, in order, as quick fills (the user)
+    def _quick(self, letter, step):
+        """A QUICK FILL (02's _quick): `letter` lit and shown, no bubble, no sound, yellow's
+        box counting down by the vowel's cost."""
+        reveal = self.view.board.reveal(letter, step=step, delay=step)
+        box = self.view.boxes.box(SEAT)
+        to = box.counter.tracker.get_value() - VOWEL_COST
+        self.play(reveal, box.count_anim(to), run_time=reveal.total)
+        box.end_count()
+
     @subscene
     def vowels(self):
-        box = self.view.boxes.box(SEAT)
-        self._guess(VOWELS[0], run_time=0.3)
-        self.play_cost(box, VOWEL_COST, run_time=0.8)
-        self._show(VOWELS[0])
-        self._guess(VOWELS[1], run_time=0.3)
-        self.play_cost(box, VOWEL_COST, run_time=0.8)
-        self._show(VOWELS[1])
-        self._guess(VOWELS[2], run_time=0.3)
-        self.play_cost(box, VOWEL_COST, run_time=0.8)
-        self._show(VOWELS[2])
+        self._quick(VOWELS[0], step=0.35)       # 01b's step
+        self._quick(VOWELS[1], step=0.35)
+        self._quick(VOWELS[2], step=0.35)
 
     # g : yellow's bubble with the answer, and no more (the user, 2026-11-09)
     @subscene
@@ -389,7 +416,8 @@ class PrizeWedge(WheelOfFortuneScene):
         self.whoosh_sfx(1.6)
         self._undo(FIRST, 1.6, 0.15, self._to_wheel_view(),
                    VGroup(self.wheel, self.pointers).animate.shift(self.rise),
-                   self._home(wedge, self.rise), FadeOut(self.bubble),
+                   self._home(wedge, self.rise),
+                   bubble_out(self.bubble, 0, 0.5, 1.6),     # its usual 0.5 s fade
                    pass_turn(self.view.boxes, SEAT),
                    box.count_anim(START_MONEY, follow=True))
         box.end_count()
@@ -408,7 +436,7 @@ class PrizeWedge(WheelOfFortuneScene):
         left = VGroup(board, pill).move_to(P08.P05.LEFT_BOARD)
         # 08's title over the table on two lines, the parenthetical a third (08's t-u)
         # (lines of their own: crisp_paragraph drops a "(...)" line, measured 2026-11-09)
-        title = VGroup(*[crisp_text(l, font_size=TITLE_SIZE, color=WHITE, weight=BOLD)
+        title = VGroup(*[crisp_text(l, font_size=TABLE_TITLE_SIZE, color=WHITE, weight=BOLD)
                          for l in [*P08.T_TITLE, T_SUFFIX]]).arrange(DOWN, buff=0.15)
         title.move_to([(P08.STRIPE_L + P08.STRIPE_R) / 2, 0, 0]).align_to(UP * P08.T_TOP, UP)
         ys = [P08.ROW_Y0 - (k - 1) * P08.ROW_PITCH for k in WIN]
