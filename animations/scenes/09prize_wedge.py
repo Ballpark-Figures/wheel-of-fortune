@@ -9,13 +9,14 @@ again, the PRIZE on the wheel, and 08's table with the prize still out there.
                 board comes back, and the PRIZE leaves the wheel for the HELD spot by the
                 board's top-left corner, the purple $500 under it showing
   c solve     — yellow's bubble with the answer (over the held PRIZE); the rest of the
-                letters show
+                letters show; the PRIZE flies into yellow's box, which counts up $9,000
   d prizes    — the view to the left half, and Prize Values growing on the right while it
                 still moves (one play)
   e undo      — the histogram off the right, the view back, the board back to the model's
-                first consonant (T); the PRIZE stays held
-  f vowels    — the model's three vowels in order, E, A, I, as QUICK FILLS: no bubble, no
-                sound, yellow's box counting down $250 each
+                first consonant (T); then the PRIZE back out of the box to its held spot,
+                the box back down (the rewind undoes c's banking too)
+  f vowels    — the model's three vowels in order, E, A, I, as 07's QUICK FILLS: each
+                letter's tiles at once, one glock, one thud, yellow's box down $250 each
   g answer    — yellow's bubble with the answer, and no more
   h undo_prize — in one move (the script's "while"): back to T and yellow's money before the
                 vowels, the bubble fading at its usual 0.5 s, the wheel view, and the PRIZE
@@ -84,7 +85,7 @@ FLAGGED (choices the script and the user did not settle):
     (the others' boxes dim again); in h yellow's box counts back up to $2,500
   - b adds the wheel going down, the board back and the $500 under the PRIZE; e adds the
     histogram off the right, the view back
-  - f's quick fills are silent (as 02's)
+  - c's flight into the box and e's back out: a quick whoosh each; c's count: the register
   - i: the scene ends with the table up (scene 10 has no animation yet)
 
 Render:  render 09b --fast
@@ -130,6 +131,9 @@ VOWELS = [s["pick"] for s in LETTERS["vowels"]]   # its three vowels, in order (
 assert all(s["hit"] for s in [LETTERS["consonant"], *LETTERS["vowels"]])
 SEAT = "yellow"
 START_MONEY = 2500                      # FLAGGED: a stand-in
+PRIZE = DATA["prize"]                   # c: the $9,000 banked (the user's 9k; regular.ipynb's
+                                        # SOS_PRIZES, the same prize i's cutoffs assume)
+BANK_SHRINK = 0.8                       # c: the PRIZE's height at the box, of the box's
 VOWEL_COST = 250                        # 02's, the script's
 QUICK_STEP = 0.35                       # f: a quick fill's lit-to-shown (07's, 01b's)
 SPIN_FROM = 6                           # at the top before b's spin (08's)
@@ -258,7 +262,10 @@ class PrizeWedge(WheelOfFortuneScene):
         # the space with the PRIZE taken, from a wheel at the same pose, slipped in under
         # the PRIZE's fills (08g's)
         bare = Wheel(prize=False)
-        c, k, turn = w.pose()
+        c, _, turn = w.pose()
+        # the scale ring to ring: pose()'s own read 0.825 for a wheel scaled 0.8, so the
+        # $500 came out 3% too big, over the ring and round the PRIZE (measured 2026-11-09)
+        k = w.ring.width / bare.ring.width
         c0 = bare.ring.get_center()
         bare.rotate(turn, about_point=c0).scale(k, about_point=c0, scale_stroke=True)
         bare.shift(c - c0)
@@ -297,11 +304,35 @@ class PrizeWedge(WheelOfFortuneScene):
         self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
         self.view.set_wedge(wedge)
 
-    # c : yellow solves
+    # c : yellow solves; the PRIZE into yellow's box, which goes up by the prize (the user)
+    def _bank_flight(self, wedge, into):
+        """The PRIZE between its held spot and yellow's box: shrinking into the box and
+        fading at the end (`into`), or the same run backwards out of it."""
+        box = self.view.boxes.box(SEAT)
+        held, at_held = self.held_shape, self.held_shape.get_center()
+        at_box = box.get_center()
+        s = BANK_SHRINK * box.rect.height / held.height
+
+        def step(m, a):
+            t = a if into else 1 - a
+            m.become(held).scale(interpolate(1, s, t), scale_stroke=True)
+            m.move_to(interpolate(at_held, at_box, t))
+            m.set_opacity(1 - np.clip((t - 0.75) / 0.25, 0, 1))
+        return UpdateFromAlphaFunc(wedge, step)
+
     @subscene
     def solve(self):
         self._guess(ANSWER, run_time=0.3)
         self._solve()
+        box = self.view.boxes.box(SEAT)
+        self.prize_wedge = self.view.drop_wedge()
+        self.held_shape = self.prize_wedge.copy()       # for e, which takes it back out
+        self.quick_whoosh_sfx(0.8)
+        self.play(self._bank_flight(self.prize_wedge, into=True), run_time=0.8)
+        self.remove(self.prize_wedge)
+        self.sfx(REGISTER[0], gain=REGISTER[1])
+        self.play(box.count_anim(START_MONEY + PRIZE), run_time=0.8)
+        box.end_count()
 
     # d : the view to the left half; Prize Values on the right
     def _setup_prizes(self):
@@ -366,6 +397,15 @@ class PrizeWedge(WheelOfFortuneScene):
                    pass_turn(self.view.boxes, SEAT))
         self.remove(gone)                        # off the frame: gone for good
         self.hist = self.p_title = self.hist_rest = None
+        # the rewind undoes c's banking too: the PRIZE back out of the box to its held
+        # spot, the box down by it, so f-h have it in hand
+        box = self.view.boxes.box(SEAT)
+        self.quick_whoosh_sfx(0.8)
+        self.play(self._bank_flight(self.prize_wedge, into=False),
+                  box.count_anim(START_MONEY), run_time=0.8)
+        box.end_count()
+        self.view.set_wedge(self.prize_wedge)
+        self.prize_wedge = self.held_shape = None
 
     # f : yellow buys the model's three vowels, in order, as quick fills (the user)
     def _quick(self, letter, run_time):
