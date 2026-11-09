@@ -10,7 +10,7 @@ Dollar Wedge, BANKRUPT.
 from manim import *
 from bpkfigures.style import (crisp_text, LIGHT_YELLOW, LIGHT_PURPLE, LIGHT_ORANGE,
                               LIGHT_RED, LIGHT_BLUE, LIGHT_GREEN, ACCENT_PURPLE)
-from config import (WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA,
+from config import (BG_COLOR, WHEEL_SILVER, RING_SILVER, PEG_GRAY, HUB_TEAL, WHEEL_PINK, TD_MAGENTA,
                     BLACK_BACKING, WHEEL_PALE_GREEN)
 
 LAYOUT = [
@@ -476,6 +476,63 @@ class Pointers(VGroup):
         return flap
 
 
+class OutlinedLabel(VGroup):
+    """An outlined label (PRIZE, Top Dollar, Express, ...) that DIMS BY COLOUR, as a black
+    space's grey backing makes BANKRUPT dim to grey (the user, 2026-11-09).
+
+    Its outline is a background stroke drawn behind its letters. At full opacity the
+    letters cover the inner half of it; dimmed by opacity they let it through, so the
+    letters washed out white and the outline read extra white. So a dim (set_fill or
+    set_opacity with an opacity and no colour, as every dim here is) is taken instead as
+    colours: each letter and its outline, fully opaque, in the colour it would show dimmed
+    over its space's fill (itself as dimmed, over the background). At 1 the label is
+    exactly as built. Anything giving a colour or a width goes through as usual."""
+
+    @staticmethod
+    def adopt(label, fills):
+        """Make the VGroup `label`, drawn on the sectors `fills`, one of these."""
+        label.__class__ = OutlinedLabel
+        label.fills = list(fills)
+        label.dim = 1.0
+        label.base = [(m, m.get_fill_color(), m.get_fill_opacity(),
+                       m.get_stroke_color(), m.get_stroke_opacity(),
+                       m.get_stroke_color(background=True),
+                       m.get_stroke_opacity(background=True))
+                      for m in label.family_members_with_points()]
+        return label
+
+    def _recolor(self):
+        d = self.dim
+        under = ManimColor(BG_COLOR)
+        if self.fills:                  # an unfilled space shows the background
+            fill = self.fills[0]
+            under = interpolate_color(under, fill.get_fill_color(), fill.get_fill_opacity())
+        for m, fc, fo, sc, so, bc, bo in self.base:
+            if d >= 1:
+                m.set_fill(fc, opacity=fo, family=False)
+                m.set_stroke(sc, opacity=so, family=False)
+                m.set_stroke(bc, opacity=bo, background=True, family=False)
+                continue
+            mix = lambda c: interpolate_color(under, c, d)
+            m.set_fill(mix(fc), opacity=1 if fo > 0 else 0, family=False)
+            m.set_stroke(mix(sc), opacity=1 if so > 0 else 0, family=False)
+            m.set_stroke(mix(bc), opacity=1 if bo > 0 else 0, background=True, family=False)
+
+    def set_fill(self, color=None, opacity=None, family=True):
+        if color is None and opacity is not None and hasattr(self, "base"):
+            self.dim = opacity
+            self._recolor()
+            return self
+        return super().set_fill(color, opacity, family)
+
+    def set_stroke(self, color=None, width=None, opacity=None, background=False,
+                   family=True):
+        if color is None and width is None and opacity is not None and hasattr(self, "base"):
+            return self                 # the fill's dim has set the outline already
+        return super().set_stroke(color=color, width=width, opacity=opacity,
+                                  background=background, family=family)
+
+
 class Wheel(VGroup):
     """The wheel: coloured spaces with no border lines, a teal hub, a silver pegged ring.
 
@@ -574,6 +631,7 @@ class Wheel(VGroup):
                     label.set_stroke(outline[0], width=outline[1], background=True)
                     for m in label.family_members_with_points():
                         m.joint_type = LineJointType.ROUND  # no spikes at sharp corners
+                    OutlinedLabel.adopt(label, self._space_fills[i])
                 self.labels.add(label)
                 continue
             k = len(parts)
