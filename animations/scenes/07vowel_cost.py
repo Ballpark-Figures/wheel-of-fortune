@@ -51,7 +51,7 @@
                 titled Consonants to Start
   v strategy_2— bar 2 the same way (the script: "start with the full bar, and then
                 remove the other things")
-  w the_rest  — 3, 4, 5, 6 and Never in one animation, all up from the bottom in their
+  w the_rest  — 3, 4, 5, 6 and All in one animation, all up from the bottom in their
                 parts (the user)
   x median    — every bar's parts and value to the median value of winning ($4,000),
                 the title's second line (Median Consonant Earnings) in (the user)
@@ -239,7 +239,7 @@ NOW_LABEL = ("Vowel", "(2026)")
 # ── j-s: when to start buying vowels (assets/vowel_strategy_cache.json) ─────────
 STRAT = vowel_strategy_data.load()
 VALUE = {s: v["value"] for s, v in STRAT["value"].items()}   # mean (j-r), median (s)
-SBARS = STRAT["bars"]                  # 1-6, then Never
+SBARS = STRAT["bars"]                  # 1-6, then All
 PUZ = STRAT["puzzle"]
 ANY_STEPS, CONS_STEPS = PUZ["any"], PUZ["consonants"]
 assert all(s["hit"] is not False for s in ANY_STEPS + CONS_STEPS), "07m-t show no misses"
@@ -461,7 +461,7 @@ class VowelCost(WheelOfFortuneScene):
     all_consonants — the other 15 consonants, one animation each; X's row leaves
     strategies — off the bottom; Performance by Strategy from the top; bar 1 lowered twice
     strategy_2 — bar 2 the same way
-    the_rest   — bars 3 to 6 and Never up at once
+    the_rest   — bars 3 to 6 and All up at once
     median     — every bar to the median value of winning; the title's second line
     """
 
@@ -1060,7 +1060,7 @@ class VowelCost(WheelOfFortuneScene):
 
     def _value(self, k, stat):
         """Bar k's three values (the user: numbers) as counters (the user, x), bottom to
-        top: Average Winnings and Didn't Win in navy, Vowel Cost white ($0 for Never)."""
+        top: Average Winnings and Didn't Win in navy, Vowel Cost white ($0 for All)."""
         parts = SBARS[k]["parts"][stat]
         counters = [CrispCounter("", ValueTracker(parts[key]), left=self.p_cols[k].get_x(),
                                  y=0, font_size=VALUE_SIZE, color=c, weight=BOLD,
@@ -1112,7 +1112,7 @@ class VowelCost(WheelOfFortuneScene):
 
     def _fill(self, k):
         """Bar k (0-based): the whole value up (a cover, in its bottom part's gold), its x
-        label with it; then lowered to show the vowels' part (none for Never), then the
+        label with it; then lowered to show the vowels' part (none for All), then the
         losing's, each value in as its part shows (07q's: "start with the full bar, and
         then remove the other things")."""
         col = self.p_cols[k]
@@ -1124,7 +1124,7 @@ class VowelCost(WheelOfFortuneScene):
         grow_bars(self, [cover], 0.85, extra=[
             FadeIn(self.p_chart.labels[k]),
             *([FadeIn(self.p_chart.x_axis), FadeIn(self.x_title)] if k == 0 else []),
-            *([FadeIn(vow)] if SBARS[k]["parts"]["mean"]["vowels"] == 0 else [])])  # Never's $0
+            *([FadeIn(vow)] if SBARS[k]["parts"]["mean"]["vowels"] == 0 else [])])  # All's $0
         self.add(col)                               # under the cover until it is lowered
         if SBARS[k]["parts"]["mean"]["vowels"] > 0:
             self.wait(0.3)

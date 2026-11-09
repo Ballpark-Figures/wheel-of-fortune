@@ -6,7 +6,7 @@ wedge, solving partway through, stopping after the 7th consonant, the value of w
 last 5 years of Round 1s):
 
   strategies -- one per bar of "Performance by Strategy", in the x-axis's order: consonants to
-                start 1-6 ("All letters after consonant N"), then Never ("Consonants only").
+                start 1-6 ("All letters after consonant N"), then All ("Consonants only").
                 Each: P(win the round), spent on vowels, and expected winnings under the MEAN and
                 the MEDIAN value of winning the round. The bar's three parts (the user's, 07p):
                 Average Winnings = P(win) x (value - vowels), Chance of Losing = (1 - P(win)) x
@@ -49,8 +49,9 @@ CATEGORY = "PHRASE"                 # the user's (2026-11-07)
 ANY_LETTERS = 5                     # "continuing until 5 letters have been chosen" (07m)
 VALUE_YEARS, VALUE_ROUNDS = 5, [1]  # the notebook's defaults
 LAST_CONSONANT = 7
-# the bars' order on "Consonants to Start" (07p-r): 1 to 6, then Never
-BARS = [(str(k), f"All letters after consonant {k}") for k in range(1, 7)] + [("Never", "Consonants only")]
+# the bars' order on "Consonants to Start" (07u-x): 1 to 6, then All (consonants only;
+# the user named it All, 2026-11-09, over Never)
+BARS = [(str(k), f"All letters after consonant {k}") for k in range(1, 7)] + [("All", "Consonants only")]
 
 
 def _steps(rates, words, called, allowed, done, shown=None, stopped=None):

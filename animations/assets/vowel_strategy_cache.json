@@ -147,7 +147,7 @@
    }
   },
   {
-   "label": "Never",
+   "label": "All",
    "strategy": "Consonants only",
    "p_win": 0.35850000000000004,
    "vowel_cost": 0.0,
