@@ -1,0 +1,415 @@
+"""Scene 09: the prize wedge. Yellow spins PRIZE and picks it up, solves BALLPARK AND
+SIGNIFICANT FIGURES, and the prize values' histogram comes up; then, back to one consonant,
+the vowels bought and the puzzle solved, as you would with the prize in hand; then back
+again, the PRIZE on the wheel, and 08's table with the prize still out there.
+
+  a puzzle    — on screen from the first frame (it follows talking head THF): the wheel
+                view, the board all but P, K, F and G, SAME NAME, yellow's turn
+  b spin      — yellow spins PRIZE; the wheel goes down, the board comes back, and the
+                PRIZE leaves the wheel for the corner, the purple $500 under it showing
+  c solve     — yellow's bubble with the answer; the rest of the letters show
+  d prizes    — the view to the left half; Prize Values, the histogram, on the right
+  e undo      — the histogram off the right, the view back, the board back to the model's
+                first consonant (T); the PRIZE stays in the corner
+  f vowels    — yellow buys the model's three vowels in order, E, A, I: bubble, −$250, show
+  g answer    — yellow's bubble with the answer; the rest of the letters show
+  h undo_prize — back to T and yellow's money before the vowels; the wheel view; the PRIZE
+                flies from the corner back onto its space
+  i table     — off the top; 08's table up from the bottom, the cutoffs with the prize on
+                the wheel
+
+NUMBERS: all from assets/prize_wedge_cache.json (assets/prize_wedge_data.py):
+  the histogram (d)  — prizes.ipynb's prize-wedge prizes aired 2021-10-31 to 2026-10-20: 197
+                       priced, in $500 bands (mean $8,876, median $8,305: not on screen)
+  T, then E A I (e-h) — the model's first consonant, then its likeliest vowel each time
+                       (next_letter.PatternRates, as 05 and 07)
+  $6,400 / $10,032 / $13,025 (i) — regular.ipynb's spin-or-solve thresholds, Round 1, a $9,000
+                       prize on the wheel, the Win % model
+  $250 a vowel       — 02's VOWEL_COST, the script's
+FLAGGED: yellow's $2,500 at the start is a stand-in (no figure was given), so the vowels
+have something to come out of.
+
+REUSE MAP
+  board, boxes, pill   — assets/scoreboard.py `ScoreboardView` (08finish_game.py:189),
+                         yellow's turn by its boxes' WHEEL_DIM (08's setup)
+  wheel view (a, h)    — scoreboard `place_wheel` + `to_wheel_view` (08c,
+                         08finish_game.py:210-226): on from frame 0 in a, the 08c move in h
+  spin (b)             — config `play_spin` in place, as 08d (08finish_game.py:233)
+  pick-up (b)          — config `play_return` with scoreboard `take_wedge`, as 02c
+                         (02rules.py:265-270); the $500 slipped in under the PRIZE's fills
+                         from a wheel at the same pose, as 08g's MDW (08finish_game.py:289-308)
+  bubbles (c, f, g)    — scoreboard `guess_bubble` + config `play_bubble` (02rules.py:272-276)
+  solves (c, g)        — config `play_solve` with `turn_undim` and the bubble's FadeOut
+                         (02rules.py:470-473)
+  vowels (f)           — config `play_cost` (02i, 02rules.py:367), then 02's `_score` without
+                         the money (02rules.py:278-296)
+  view to the left (d) — the view scaled about its core, as `to_wheel_view` (scoreboard.py:267),
+                         with MOVE (config `move_sfx`)
+  histogram (d)        — bpkfigures.histogram `get_histogram`, LIGHT_BLUE (charts are light
+                         blue), its bars up with bar_graph `grow_bars` and BAR_UP, as 06
+                         (06vowels_consonants.py:497-499); dollar labels written here at the
+                         bands' edges, MONEY_LABEL_SIZE white (08's chart labels)
+  title (d, i)         — 07j's look: crisp_text 44 bold white at y 3.5 (08finish_game.py:406)
+  histogram off (e)    — a shift off the right with quick_whoosh_sfx (one element going off)
+  undo (e, h)          — 07n's: the letters hidden one after another, each with the letter
+                         thud (07vowel_cost.py:984-1010)
+  PRIZE home (h)       — take_wedge's move run backwards, quick_whoosh_sfx
+  off the top (i)      — a shift by OFF with whoosh_sfx (08finish_game.py:546-552)
+  table (i)            — 08q's: 05's half-size board and pill on the left, 03's hand-laid rows
+                         on bpkfigures.table `row_stripes`, the cutoffs CrispCounters
+                         (08finish_game.py:513-542), 08's constants read from its module
+
+FLAGGED (choices the script and the user did not settle):
+  - yellow is the player; its $2,500 is a stand-in; the prize's worth is not added to its box
+  - the board's lines are board.layout's own split; the bubble's are BALLPARK AND /
+    SIGNIFICANT FIGURES
+  - b's spin starts from rest with space SPIN_FROM at the top, one extra turn
+  - d: the view at half size, centred in the left half; no y axis; $5K-$20K labels
+  - e and h: the letters go in reverse order of first appearance; yellow's turn comes back
+    (the others' boxes dim again); in h yellow's box counts back up to $2,500
+  - h is three plays: the undo, the wheel view, the PRIZE flying home
+  - i: the title has no suffix (column 2 names none); the board shows the round as h left
+    it (T); the title, board and all three rows come up together; the scene ends with the
+    table up (scene 10 has no animation yet)
+
+Render:  render 09b --fast
+"""
+from pathlib import Path
+import importlib.util
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from bpkfigures.bar_graph import grow_bars
+from bpkfigures.histogram import get_histogram
+from bpkfigures.style import CrispCounter
+from bpkfigures.table import row_stripes
+from assets.board import Board
+from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubble_out,
+                               place_wheel, to_wheel_view, take_wedge, turn_undim,
+                               pass_turn, SEATS, WHEEL_DIM, POINTER_DIM, WEDGE_Z)
+from assets.tiles import fits
+from assets.wheel import Wheel, Pointers, PRIZE_POS
+from assets.prize_wedge_data import load
+
+# scene 08's module, for its table's layout (loaded by path, as 08 loads 05's)
+_spec = importlib.util.spec_from_file_location(
+    "finish_game_08", Path(__file__).resolve().parent / "08finish_game.py")
+P08 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P08)
+
+DATA = load()
+LETTERS = DATA["letters"]
+PRIZES = DATA["prizes"]
+WIN = DATA["win"]
+
+PHRASE = LETTERS["puzzle"]              # the script's BALLPARK AND SIGNIFICANT FIGURES
+CATEGORY = LETTERS["category"]          # SAME NAME
+ANSWER = "BALLPARK AND\nSIGNIFICANT FIGURES"
+HIDDEN_A = "PKFG"                       # a: everything filled in but these
+FIRST = LETTERS["consonant"]["pick"]    # the model's first consonant (T)
+VOWELS = [s["pick"] for s in LETTERS["vowels"]]   # its three vowels, in order (E, A, I)
+assert all(s["hit"] for s in [LETTERS["consonant"], *LETTERS["vowels"]])
+SEAT = "yellow"
+START_MONEY = 2500                      # FLAGGED: a stand-in
+VOWEL_COST = 250                        # 02's, the script's
+SPIN_FROM = 6                           # at the top before b's spin (08's)
+SPIN_PEAK = 2.0                         # 02's
+
+OFF = 9.5                               # 05's: a shift that takes a thing off the frame
+TITLE_Y, TITLE_SIZE = 3.5, 44           # 03j's title
+
+# d: the view in the left half, the histogram in the right
+VIEW_D = 0.5
+VIEW_D_CENTER = np.array([-4.0, 0.0, 0])
+HIST_CENTER = np.array([4.0, -0.3, 0])  # the bars' and axis's centre
+HIST_W, HIST_H = 6.6, 5.0
+HIST_TOP_BAND = 40                      # bands 0 to 39: $0 to $20,000
+HIST_TICKS = (5000, 10000, 15000, 20000)
+MONEY_LABEL_SIZE = 28                   # 07's
+P_TITLE = "Prize Values"                # the script's
+
+_dollars = "${:,.0f}".format            # a str method, which pickles (07's)
+
+
+def _done(builder):
+    """Apply an `.animate` builder's change at once (no play): what a scene on screen from
+    its first frame needs from a move another scene plays."""
+    anim = builder.build()
+    anim.begin()
+    anim.finish()
+
+
+class PrizeWedge(WheelOfFortuneScene):
+    """BEAT MAP
+    puzzle     — on from the first frame: the wheel view, all but P K F G, yellow's turn
+    spin       — yellow spins PRIZE; the board back, the PRIZE to the corner
+    solve      — yellow's answer bubble; the rest of the letters
+    prizes     — the view left; Prize Values on the right
+    undo       — the histogram off, the view back, the board back to T
+    vowels     — E, A, I bought and shown
+    answer     — yellow's answer bubble; the rest of the letters
+    undo_prize — back to T; the wheel view; the PRIZE back onto the wheel
+    table      — off the top; the cutoffs with the prize on the wheel
+    """
+
+    def setup_scene(self):
+        # on screen from the first frame: the scene follows a talking head
+        self.view = ScoreboardView(PHRASE, CATEGORY)
+        self.view.board.show_letters("".join(sorted(set(PHRASE.replace(" ", ""))
+                                                    - set(HIDDEN_A))))
+        self.view.boxes.box(SEAT).set_value(START_MONEY)
+        for s in SEATS:                         # yellow's turn
+            if s != SEAT:
+                self.view.boxes.box(s).set_opacity(WHEEL_DIM)
+        self.wheel = Wheel(prize=True)
+        self.pointers = Pointers(self.wheel)
+        self.wheel.show_at_top(SPIN_FROM)
+        self.rise = place_wheel(self.wheel, self.pointers)
+        VGroup(self.wheel, self.pointers).shift(self.rise)
+        for s in SEATS:
+            if s != SEAT:
+                self.pointers.of(s).set_opacity(POINTER_DIM)
+        _done(to_wheel_view(self.view))
+        self.add(self.view, self.wheel, self.pointers)
+        self.bubble = None
+
+    # ── the beats' steps ──────────────────────────────────────────────────────────
+
+    def _guess(self, text, *also, run_time, grow_time=None):
+        """Yellow calls `text` (a letter or a whole solve): its bubble grows (02's)."""
+        self.bubble = guess_bubble(self.view, text)
+        self.play_bubble(self.bubble, *also, run_time=run_time, grow_time=grow_time)
+
+    def _show(self, letter, run_time=None):
+        """`letter`'s tiles light and show, the bubble fading as the first lights (02's
+        _score, no money: a vowel)."""
+        reveal = self.view.board.reveal(letter, run_time)
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal, bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
+                  run_time=reveal.run_time)
+        self.bubble = None
+
+    def _solve(self):
+        """The rest of the letters (02y's), the bubble fading and the others' boxes back."""
+        self.play_solve(self.view.board, step=0.1,
+                        also=[turn_undim(self.view.boxes, SEAT), FadeOut(self.bubble)])
+        self.bubble = None
+
+    def _undo(self, keep, run_time, each, *also):
+        """The board back to only `keep`'s letters, one letter after another across
+        `run_time` (each hiding over `each` seconds) with the letter thud: 07n's undo.
+        The letters go in reverse order of first appearance."""
+        b = self.view.board
+        order = []
+        for _, _, ch in b.puzzle:
+            if ch.isalpha() and ch not in order and ch not in keep:
+                order.append(ch)
+        shown = {ch for (r, c, ch) in b.puzzle if (r, c) in b._shown}
+        undone = [l for l in reversed(order) if l in shown]
+        starts = [k * (run_time - each) / max(1, len(undone) - 1) for k in range(len(undone))]
+        glyphs = [[b.letters[r, c] for r, c, ch in b.puzzle if ch == l] for l in undone]
+        for r, c, ch in b.puzzle:
+            if ch in undone:
+                b._shown.discard((r, c))
+
+        def hide(_, a):
+            t = a * run_time
+            for gs, t0 in zip(glyphs, starts):
+                for g in gs:
+                    g.set_opacity(1 - np.clip((t - t0) / each, 0, 1))
+        for t0 in starts:
+            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
+        self.play(UpdateFromAlphaFunc(b, hide), *also, run_time=run_time)
+
+    # a : the wheel view as it stands; nothing moves (the scene starts on it)
+    @subscene
+    def puzzle(self):
+        pass
+
+    # b : yellow spins PRIZE; the board back and the PRIZE to the corner, the $500 under it
+    def _setup_take(self):
+        w = self.wheel
+        # the space with the PRIZE taken, from a wheel at the same pose, slipped in under
+        # the PRIZE's fills (08g's)
+        bare = Wheel(prize=False)
+        c, k, turn = w.pose()
+        c0 = bare.ring.get_center()
+        bare.rotate(turn, about_point=c0).scale(k, about_point=c0, scale_stroke=True)
+        bare.shift(c - c0)
+        first = min(w.fills.submobjects.index(f) for f in w._space_fills[PRIZE_POS])
+        self.under = bare.space(PRIZE_POS).set_opacity(WHEEL_DIM)   # the wheel is dimmed
+        for m in reversed(list(self.under)):
+            w.fills.submobjects.insert(first, m)
+        self.prize_space = w.space(PRIZE_POS)
+        return take_wedge(self.view, w, PRIZE_POS)
+
+    @subscene
+    def spin(self):
+        self.play_spin(self.view, self.wheel, self.pointers, self.rise, PRIZE_POS, SEAT,
+                       spin_time=3.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=1)
+        wedge, move = self._setup_take()
+        self.prize_space.set_opacity(0)          # off the wheel as its copy lifts off
+        self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
+        self.view.set_wedge(wedge)
+
+    # c : yellow solves
+    @subscene
+    def solve(self):
+        self._guess(ANSWER, run_time=0.3)
+        self._solve()
+
+    # d : the view to the left half; Prize Values on the right
+    def _setup_prizes(self):
+        bands = {lo // PRIZES["bin"]: n for lo, n in PRIZES["bands"].items()}
+        assert max(bands) < HIST_TOP_BAND
+        self.hist = get_histogram(None, counts=bands, min_val=0, max_val=HIST_TOP_BAND - 1,
+                                  center=HIST_CENTER, width=HIST_W, height=HIST_H,
+                                  bar_color=LIGHT_BLUE, ink_color=WHITE,
+                                  x_tick_step=10 ** 9, bar_ratio=0.85)
+        self.hist.remove(self.hist.x_labels)     # its own "0" (band 0): the $ labels below
+        left = self.hist.x_axis.get_left()[0]
+        band_w = HIST_W / HIST_TOP_BAND
+        y = self.hist.x_axis.get_y() - 0.35
+        ticks = VGroup(*[crisp_text(f"${d // 1000}K", font_size=MONEY_LABEL_SIZE, color=WHITE)
+                         .move_to([left + d / PRIZES["bin"] * band_w, y, 0]) for d in HIST_TICKS])
+        self.p_title = crisp_text(P_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([HIST_CENTER[0], TITLE_Y, 0])
+        self.hist.add(ticks)
+        self.hist_rest = VGroup(self.hist.x_axis, ticks, self.p_title)
+        fits(VGroup(self.hist, self.p_title), "d's histogram")
+        self.hist_rest.set_opacity(0)
+
+    def _view_to(self, scale, center):
+        """The view scaled about its core and its core moved to `center` (an animation),
+        a step each frame: an `.animate` would put back every opacity in the view, so the
+        undo's letters (e) could not hide as it moves."""
+        v = self.view
+        c0 = v.core().get_center()
+        done = [1.0]
+
+        def step(_, a):
+            s = interpolate(1, scale, a)
+            c = v.core().get_center()
+            v.scale(s / done[0], about_point=c, scale_stroke=True)
+            v.shift(interpolate(c0, center, a) - c)
+            done[0] = s
+        return UpdateFromAlphaFunc(v, step, rate_func=smooth)
+
+    @subscene
+    def prizes(self):
+        self._setup_prizes()
+        self.view_home = self.view.core().get_center()
+        self.move_sfx(1.0)
+        self.play(self._view_to(VIEW_D, VIEW_D_CENTER), run_time=1.0)
+        self.add(self.hist, self.p_title)
+        self.bars_up_sfx()
+        grow_bars(self, self.hist.bars, 0.85, lag=0.02,
+                  extra=[self.hist_rest.animate.set_opacity(1)])
+
+    # e : the histogram off the right, the view back, the board back to T
+    @subscene
+    def undo(self):
+        gone = VGroup(self.hist, self.p_title)
+        self.quick_whoosh_sfx(1.4)
+        self._undo(FIRST, 1.4, 0.15, gone.animate.shift(RIGHT * OFF),
+                   self._view_to(1 / VIEW_D, self.view_home),
+                   pass_turn(self.view.boxes, SEAT))
+        self.remove(gone)                        # off the frame: gone for good
+        self.hist = self.p_title = self.hist_rest = None
+
+    # f : yellow buys the model's three vowels, in order
+    @subscene
+    def vowels(self):
+        box = self.view.boxes.box(SEAT)
+        self._guess(VOWELS[0], run_time=0.3)
+        self.play_cost(box, VOWEL_COST, run_time=0.8)
+        self._show(VOWELS[0])
+        self._guess(VOWELS[1], run_time=0.3)
+        self.play_cost(box, VOWEL_COST, run_time=0.8)
+        self._show(VOWELS[1])
+        self._guess(VOWELS[2], run_time=0.3)
+        self.play_cost(box, VOWEL_COST, run_time=0.8)
+        self._show(VOWELS[2])
+
+    # g : yellow solves
+    @subscene
+    def answer(self):
+        self._guess(ANSWER, run_time=0.3)
+        self._solve()
+
+    # h : back to T and yellow's money; the wheel view; the PRIZE back onto the wheel
+    def _home(self, wedge):
+        """The PRIZE's flight from the corner to its space on the wheel: take_wedge's move
+        run backwards."""
+        w = self.wheel
+        target = self.prize_space.copy().set_opacity(1).set_z_index(WEDGE_Z)
+        _, _, turn = w.pose()
+        angle = (PI / 2 - w.space_angle(PRIZE_POS) - turn + PI) % TAU - PI
+        k = wedge.width / target.copy().rotate(angle).width
+        start, end = wedge.get_center(), target.get_center()
+
+        def step(m, a):
+            b = 1 - a
+            m.become(target).rotate(angle * b).scale(interpolate(1, k, b), scale_stroke=True)
+            m.move_to(interpolate(end, start, b))
+        return UpdateFromAlphaFunc(wedge, step)
+
+    @subscene
+    def undo_prize(self):
+        box = self.view.boxes.box(SEAT)
+        self._undo(FIRST, 1.2, 0.15, pass_turn(self.view.boxes, SEAT),
+                   box.count_anim(START_MONEY))
+        box.end_count()
+        # the wheel below the frame, back to full but for the PRIZE's own space
+        self.wheel.undim()
+        self.prize_space.set_opacity(0)
+        self.whoosh_sfx(1.2)
+        self.play(to_wheel_view(self.view),
+                  VGroup(self.wheel, self.pointers).animate.shift(self.rise), run_time=1.2)
+        wedge = self.view.drop_wedge()
+        self.quick_whoosh_sfx(1.0)
+        self.play(self._home(wedge), run_time=1.0)
+        self.remove(wedge)                       # the wheel's own space in its place
+        self.prize_space.set_opacity(1)
+
+    # i : off the top; 08's table up from the bottom, with the prize on the wheel
+    def _setup_table(self):
+        board = Board()
+        board.show_puzzle(PHRASE)
+        board.show_letters(FIRST)
+        board.scale(P08.P05.HALF, scale_stroke=True)
+        pill = CategoryPill(CATEGORY).scale(P08.P05.HALF, scale_stroke=True)
+        pill.next_to(board, DOWN, buff=P08.P05.PILL_BUFF * P08.P05.HALF)
+        left = VGroup(board, pill).move_to(P08.P05.LEFT_BOARD)
+        title = crisp_text(P08.T_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                           weight=BOLD).move_to([0, TITLE_Y, 0])
+        ys = [P08.ROW_Y0 - (k - 1) * P08.ROW_PITCH for k in WIN]
+        rows = VGroup()
+        for k, y in zip(WIN, ys):
+            copies = crisp_text(str(k), font_size=P08.TABLE_SIZE,
+                                color=WHITE).move_to([P08.COPY_X, y, 0])
+            cut = CrispCounter("", ValueTracker(WIN[k]["cutoff"]), left=P08.CUT_RIGHT, y=y,
+                               font_size=P08.TABLE_SIZE, color=WHITE, fmt=_dollars,
+                               align=RIGHT)
+            rows.add(copies, cut.mob)
+        stripes = row_stripes(ys, P08.STRIPE_L, P08.STRIPE_R, P08.ROW_PITCH).set_z_index(-1)
+        fits(VGroup(left, title, rows, stripes), "i's table")
+        assert left.get_right()[0] < P08.STRIPE_L, "the board meets the table"
+        self.table_new = VGroup(left, title, rows, stripes).shift(DOWN * OFF)
+
+    @subscene
+    def table(self):
+        self._setup_table()
+        leaving = Group(*self.mobjects)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.table_new.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving, *leaving.submobjects)
+        self.view = self.wheel = self.pointers = self.rise = None
+        self.under = self.prize_space = None
