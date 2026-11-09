@@ -13,8 +13,8 @@ again, the PRIZE on the wheel, and 08's table with the prize still out there.
   d prizes    — the view to the left half, and Prize Values growing on the right while it
                 still moves (one play)
   e undo      — the histogram off the right, the view back, the board back to the model's
-                first consonant (T); then the PRIZE back out of the box to its held spot,
-                the box back down (the rewind undoes c's banking too)
+                first consonant (T), and in the same move the PRIZE back out of the box to
+                its held spot, the box counting back down (the rewind undoes c's banking)
   f vowels    — the model's three vowels in order, E, A, I, as 07's QUICK FILLS: each
                 letter's tiles at once, one glock, one thud, yellow's box down $250 each
   g answer    — yellow's bubble with the answer, and no more
@@ -165,6 +165,24 @@ def _done(builder):
     anim.finish()
 
 
+def _looks(mob):
+    """Every piece of `mob`'s (fill, stroke, background stroke) opacity, to put back with
+    _set_looks. set_opacity leaves a background stroke alone, and a wheel label's black
+    outline is one: hidden by set_opacity, the PRIZE's label left its outline drawn over
+    the $500 (h, 2026-11-09)."""
+    return [(m.get_fill_opacity(), m.get_stroke_opacity(),
+             m.get_stroke_opacity(background=True)) for m in mob.family_members_with_points()]
+
+
+def _set_looks(mob, looks, f=1.0):
+    """`mob`'s pieces to `looks` (from _looks of it or of a copy of it), each times `f`:
+    f = 0 hides it completely, outline and all."""
+    for m, (fill, stroke, back) in zip(mob.family_members_with_points(), looks):
+        m.set_fill(opacity=fill * f)
+        m.set_stroke(opacity=stroke * f)
+        m.set_stroke(opacity=back * f, background=True)
+
+
 class PrizeWedge(WheelOfFortuneScene):
     """BEAT MAP
     puzzle     — on from the first frame: the wheel view, all but P K F G, yellow's turn
@@ -300,24 +318,29 @@ class PrizeWedge(WheelOfFortuneScene):
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, PRIZE_POS, SEAT,
                        spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
         wedge, move = self._setup_take()
-        self.prize_space.set_opacity(0)          # off the wheel as its copy lifts off
+        self.prize_looks = _looks(self.prize_space)
+        _set_looks(self.prize_space, self.prize_looks, 0)   # off the wheel as its copy lifts
         self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
         self.view.set_wedge(wedge)
 
     # c : yellow solves; the PRIZE into yellow's box, which goes up by the prize (the user)
     def _bank_flight(self, wedge, into):
         """The PRIZE between its held spot and yellow's box: shrinking into the box and
-        fading at the end (`into`), or the same run backwards out of it."""
-        box = self.view.boxes.box(SEAT)
-        held, at_held = self.held_shape, self.held_shape.get_center()
-        at_box = box.get_center()
+        fading at the end (`into`), or the same run backwards out of it. Both ends are
+        read from the view each frame, so the view can move meanwhile (e)."""
+        v = self.view
+        box = v.boxes.box(SEAT)
+        held = self.held_shape                 # at its held spot, the view at full size
+        looks = _looks(held)
         s = BANK_SHRINK * box.rect.height / held.height
 
         def step(m, a):
             t = a if into else 1 - a
-            m.become(held).scale(interpolate(1, s, t), scale_stroke=True)
-            m.move_to(interpolate(at_held, at_box, t))
-            m.set_opacity(1 - np.clip((t - 0.75) / 0.25, 0, 1))
+            k = v.board.frame.width / self.full_board_w     # the view's size now
+            at_held = v.core().get_center() + (held.get_center() - self.full_core) * k
+            m.become(held).scale(k * interpolate(1, s, t), scale_stroke=True)
+            m.move_to(interpolate(at_held, box.get_center(), t))
+            _set_looks(m, looks, 1 - np.clip((t - 0.75) / 0.25, 0, 1))
         return UpdateFromAlphaFunc(wedge, step)
 
     @subscene
@@ -327,6 +350,8 @@ class PrizeWedge(WheelOfFortuneScene):
         box = self.view.boxes.box(SEAT)
         self.prize_wedge = self.view.drop_wedge()
         self.held_shape = self.prize_wedge.copy()       # for e, which takes it back out
+        self.full_core = self.view.core().get_center()
+        self.full_board_w = self.view.board.frame.width
         self.quick_whoosh_sfx(0.8)
         self.play(self._bank_flight(self.prize_wedge, into=True), run_time=0.8)
         self.remove(self.prize_wedge)
@@ -387,23 +412,22 @@ class PrizeWedge(WheelOfFortuneScene):
                                        squish_rate_func(smooth, 0, move_share)),
                          self.hist_rest.animate(rate_func=late).set_opacity(1)])
 
-    # e : the histogram off the right, the view back, the board back to T
+    # e : in one move (the user): the histogram off the right, the view back, the board
+    #     back to T, and c's banking undone with it, the PRIZE out of the box to its held
+    #     spot and the box counting down, so f-h have it in hand
     @subscene
     def undo(self):
         gone = VGroup(self.hist, self.p_title)
+        box = self.view.boxes.box(SEAT)
         self.quick_whoosh_sfx(1.4)
         self._undo(FIRST, 1.4, 0.15, gone.animate.shift(RIGHT * OFF),
                    self._view_to(1 / VIEW_D, self.view_home),
-                   pass_turn(self.view.boxes, SEAT))
+                   pass_turn(self.view.boxes, SEAT),
+                   self._bank_flight(self.prize_wedge, into=False),
+                   box.count_anim(START_MONEY, follow=True))
+        box.end_count()
         self.remove(gone)                        # off the frame: gone for good
         self.hist = self.p_title = self.hist_rest = None
-        # the rewind undoes c's banking too: the PRIZE back out of the box to its held
-        # spot, the box down by it, so f-h have it in hand
-        box = self.view.boxes.box(SEAT)
-        self.quick_whoosh_sfx(0.8)
-        self.play(self._bank_flight(self.prize_wedge, into=False),
-                  box.count_anim(START_MONEY), run_time=0.8)
-        box.end_count()
         self.view.set_wedge(self.prize_wedge)
         self.prize_wedge = self.held_shape = None
 
@@ -447,7 +471,8 @@ class PrizeWedge(WheelOfFortuneScene):
         """The PRIZE's flight from the corner to its space on the wheel, the wheel moving
         `by` meanwhile: take_wedge's move run backwards, landing where the space ends up."""
         w = self.wheel
-        target = self.prize_space.copy().set_opacity(1).set_z_index(WEDGE_Z).shift(by)
+        target = self.prize_space.copy().set_z_index(WEDGE_Z).shift(by)
+        _set_looks(target, self.prize_looks)    # as it looked on the wheel, outline and all
         _, _, turn = w.pose()
         angle = (PI / 2 - w.space_angle(PRIZE_POS) - turn + PI) % TAU - PI
         k = wedge.width / target.copy().rotate(angle).width
@@ -464,7 +489,7 @@ class PrizeWedge(WheelOfFortuneScene):
         box = self.view.boxes.box(SEAT)
         # the wheel below the frame, back to full but for the PRIZE's own space
         self.wheel.undim()
-        self.prize_space.set_opacity(0)
+        _set_looks(self.prize_space, self.prize_looks, 0)
         wedge = self.view.drop_wedge()           # out of the view, so it does not shrink
         self.whoosh_sfx(1.6)
         self._undo(FIRST, 1.6, 0.15, self._to_wheel_view(),
@@ -475,7 +500,7 @@ class PrizeWedge(WheelOfFortuneScene):
                    box.count_anim(START_MONEY, follow=True))
         box.end_count()
         self.remove(wedge)                       # the wheel's own space in its place
-        self.prize_space.set_opacity(1)
+        _set_looks(self.prize_space, self.prize_looks)
         # and the $500 out from under it: the wheel had nothing under the PRIZE before b,
         # and its purple showed round the PRIZE's edge at the rim
         for m in self.under:
