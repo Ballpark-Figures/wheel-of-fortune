@@ -34,12 +34,14 @@
                 back in, as the letters go one after another, each with the letter thud
                 (the user); then the vowels fade (the only fade from here: the user)
   o-s consonant_2..6 — one beat a consonant (the user): H, R, N, L, Y; from m on, every
-                call after the first is ONE animation (the user): the bars move to its
-                step (in m the other rows fading, its emphasis) as it appears
+                call is ONE animation (the user): the letter, already at the top of the
+                list (the user), appears as its row fades and the rest move to the next
+                step (in m every row but the next pick fading, its emphasis); m's last
+                call (O) has no step after it
   t all_consonants — the other 15 (S D G B W C Z P K Q M J F V X; from Q on the chances
                 come from hangman's list, see vowel_strategy_data), one animation a letter
-                (the user): the bars move to its step as it appears; X's row then leaves
-                as every called row does, the vowels re-ranking (the user)
+                (the user), as in o-s; X's call moves the rows to the chances once every
+                consonant is up, the vowels re-ranking (the user)
   u strategies— off the bottom; Performance by Strategy in from the top; bar 1 the whole
                 value, then lowered twice (the user) to show its parts, Didn't Win
                 pink and Vowel Cost teal over gold (WORD_COLORS: the user, the video's
@@ -432,8 +434,9 @@ def _money_label(text):
     return crisp_text(text, font_size=MONEY_LABEL_SIZE, color=WHITE)
 
 
-def _dollars(v):
-    return f"${v:,.0f}"
+# a counter's format: a str method, as a function defined in this file (loaded by path)
+# cannot be pickled into a snapshot
+_dollars = "${:,.0f}".format
 
 
 class VowelCost(WheelOfFortuneScene):
@@ -875,22 +878,12 @@ class VowelCost(WheelOfFortuneScene):
                 row.bar.segments[0].animate.stretch_to_fit_width(w)
                 .move_to([P05.BAR_X0 + w / 2, y, 0]).set_opacity(interpolate(1, P05.DIM, f1))]
 
-    def _emphasize_and_call(self, run_time):
-        """The first call (T): every other row fades as it appears on the board (05's
-        `_emphasize_top` and `_call` together, the user), over `run_time`, as long as
-        each later call so the dings fall evenly (the user)."""
-        pick = self._steps[self._step]["pick"]
-        reveal = self._reveal(tail=run_time - QUICK_STEP)
-        self.play(reveal, *[a for l, row in self.rows.items() if l != pick
-                            for a in self._row_to(row, row.get_y(), fade=1)],
-                  run_time=run_time)
-
-    def _reveal(self, run_time=None, tail=0.0):
+    def _reveal(self, run_time=None, tail=0.0, letter=None):
         """The step's letter as a quick fill (the user): every tile lit at once with ONE
         glock, then every letter shown at once QUICK_STEP later with ONE thud; `tail`
         seconds of stillness after (to share a play with a longer move); `run_time`
-        scales the whole (default: as set out)."""
-        letter = self._steps[self._step]["pick"]
+        scales the whole (default: as set out). `letter`: default the step's pick."""
+        letter = letter or self._steps[self._step]["pick"]
         reveal = self.board.reveal(letter, run_time, step=0, delay=QUICK_STEP, tail=tail)
         self.sfx("glock", gain=-10)
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
@@ -934,24 +927,15 @@ class VowelCost(WheelOfFortuneScene):
                     anims.append(row.animate.shift(UP * OFF))
         return anims, leaving
 
-    def _next_step(self, run_time, *, fade_frac):
-        """05's `_next_step`: the called row fades as the rest take the next step's
-        chances and ranks, leavers off the bottom, joiners up from it."""
-        gone = self._steps[self._step]["pick"]
-        self._step += 1
-        anims, leaving = self._rerank(called_out=gone, fade_frac=fade_frac)
-        self.move_sfx(run_time)
-        self.play(*anims, run_time=run_time)
-        self.remove(*leaving)
-
     def _move_and_call(self, run_time):
-        """One animation per letter (the user, m-t): the rows move to the next letter's
-        step, the called row fading (in m every other row fading too, its emphasis), as
-        that letter appears on the board."""
+        """One animation per letter (the user, m-t): the step's pick, already at the top
+        of the list (the user), appears on the board as its row fades and the rest move
+        to the next step's chances (in m every row but the next pick fading too, its
+        emphasis)."""
         gone = self._steps[self._step]["pick"]
+        reveal = self._reveal(tail=run_time - QUICK_STEP, letter=gone)
         self._step += 1
         anims, leaving = self._rerank(called_out=gone, emphasize=not self.fade_vowels)
-        reveal = self._reveal(tail=run_time - QUICK_STEP)
         self.move_sfx(run_time)
         self.play(reveal, *anims, run_time=run_time)
         self.remove(*leaving)
@@ -987,12 +971,13 @@ class VowelCost(WheelOfFortuneScene):
         self.remove(leaving, *leaving.submobjects)
         self.j_col = self.j_cover = self.j_title = self.j_top = self.j_labels = None
         self._rows_in(0.75)
-        # T, then the likeliest letter of all, to five letters
-        self._emphasize_and_call(1.2)
+        # T, then the likeliest letter of all, to five letters: each called from the top
+        # of the list as the rest move on; the fifth (O) has no step after it
         self._move_and_call(1.2)
         self._move_and_call(1.2)
         self._move_and_call(1.2)
         self._move_and_call(1.2)
+        self._call()
 
     # n : back to one letter: the bars in one motion, the letters going one after another
     @subscene
@@ -1032,7 +1017,7 @@ class VowelCost(WheelOfFortuneScene):
     # o : the 2nd consonant (H)
     @subscene
     def consonant_2(self):
-        self._call()
+        self._move_and_call(1.2)
 
     # p : the 3rd (R)
     @subscene
@@ -1058,11 +1043,10 @@ class VowelCost(WheelOfFortuneScene):
     #     last one's row (X) then leaves as every called row does (the user)
     @subscene
     def all_consonants(self):
-        while self._steps[self._step + 1]["pick"] is not None:
+        # the last call (X) moves the rows to the data's last step, the chances once
+        # every consonant is up (no call), so X's row leaves like every called row
+        while self._step + 1 < len(self._steps):
             self._move_and_call(1.2)
-        # X's row leaves like every called letter's: the rest re-rank to the chances once
-        # every consonant is up (the data's last step, no call)
-        self._next_step(1.2, fade_frac=0.35)
 
     # ── Performance by Strategy (u-x) ───────────────────────────────────────────────
 
