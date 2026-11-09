@@ -63,11 +63,11 @@ REUSE MAP
   title (j, q)    — 07j's look: crisp_text 44 bold white at y 3.5, up with its content
                     (07vowel_cost.py:798, 813)
   bars (j-p)      — bpkfigures.bar_graph `get_stacked_column` (its gap the dividing line,
-                    07's TIER_GAP), resized with `stacked_column_to(anchor=UP)`, its cover
-                    `column_cover`; `grow_bars` for k's cover and m's bar; BAR_UP / BAR_DOWN
-                    as 07; labels at 07's MONEY_LABEL_SIZE, white; on a bar navy bold
-                    (07u's inside labels); the total a CrispCounter; the rest to DIM (0.2,
-                    05tier_list.py:164)
+                    07's TIER_GAP), resized with `stacked_column_to(anchor=UP)`, k's cover
+                    a copy of the current part; `grow_bars` for k's cover and m's bar;
+                    BAR_UP / BAR_DOWN as 07; labels at 07's MONEY_LABEL_SIZE, white; on a
+                    bar navy bold (07u's inside labels); the total a CrispCounter; the
+                    rest to WHEEL_DIM (the user: fade less than 05's 0.2)
   board (q-s)     — 05's half-size board and pill on the left (07vowel_cost.py:953-958);
                     a missing letter's tiles board.LIT_COLOR, turned with `Board.tint` and
                     the glock (07's ding for a lit tile)
@@ -97,8 +97,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from bpkfigures.bar_graph import (grow_bars, get_stacked_column, column_cover,
-                                  stacked_column_to, stacked_column_spans)
+from bpkfigures.bar_graph import (grow_bars, get_stacked_column, stacked_column_to,
+                                  stacked_column_spans)
 from bpkfigures.style import CrispCounter, place_on_baseline
 from bpkfigures.table import row_stripes
 from assets.board import Board, LIT_COLOR
@@ -106,7 +106,8 @@ from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubbl
                                place_wheel, to_wheel_view, _fades, SEATS, WHEEL_DIM,
                                POINTER_DIM)
 from assets.tiles import fits
-from assets.wheel import Wheel, Pointers, LAT_POS, MDW_POS, TD_POS, WILD_POS, PRIZE_POS
+from assets.wheel import (Wheel, Pointers, LAT_POS, MDW_POS, TD_POS, WILD_POS, PRIZE_POS,
+                          spin_rate, SPIN_RAMP)
 from assets.finish_game_data import load
 
 # scene 05's module, for its half-size board's layout (loaded by path, as 07 loads it)
@@ -134,10 +135,11 @@ TITLE_Y, TITLE_SIZE = 3.5, 44            # 03j's title
 # c-d: the wheel
 SPIN_FROM = 6                            # at the top before d's spin: the orange $650
 SPIN_PEAK = 2.0                          # 02's
-FAKE_POS = LAT_POS + 1                   # d: the red $800 the spin seems to stop on (the
-FAKE_LAND = -1 / 3                       #   pointer meets it just before LOSE A TURN), in
-                                         #   its last third
-LAND = 1 / 3                             # then LOSE A TURN's first third, one peg on
+FAKE_POS = LAT_POS + 1                   # d: the red $800, the space the flapper is in just
+                                         #   before LOSE A TURN, highlighted as it passes
+LAND = 1 / 3                             # LOSE A TURN's first third, where the spin stops
+CREEP = 3.0                              # Wheel.spin's ease: longer creeping than its 1.7
+PASS_FADE = 0.12                         # d: the highlight's fades, in spaces of travel
 FULL_R = 4.15                            # e: the ring's outer radius, full height
 FLY = 12.0                               # g: how far the MDW space flies
 # i: Top Dollar, the Wild Card and the PRIZE (the user, 2026-11-09), then the $900s, the
@@ -159,7 +161,8 @@ SHARE = CURRENT0 / (CURRENT0 + OPPONENT0)   # third of the current (the user)
 LITTLE, LOTS = 2200, 7000                # n's and o's totals, illustrative, shown on the bar
                                          # (n's no shorter, or its two labels meet)
 PART_GAP = 0.05                          # the dividing line between the parts (07's TIER_GAP)
-DIM = 0.2                                # an un-emphasised part (05's)
+DIM = WHEEL_DIM                          # an un-emphasised part: the wheel's lighter dim
+                                         # (the user: fade less than 05's 0.2)
 MONEY_LABEL_SIZE = 28                    # 07's
 LABEL_GAP = 0.3
 M_TITLE = "Money Changes"                # the script's
@@ -268,17 +271,51 @@ class FinishGame(WheelOfFortuneScene):
         self.add(self.wheel, self.pointers)
         self.bubble = None
 
-    # d : yellow's spin seems to stop on the red $800 (the landing's highlight), then
-    #     creeps over the peg into LOSE A TURN's first third (the user)
+    def _passing_highlight(self, spin_time, settle):
+        """While the spin is slowing over its last space before LOSE A TURN, the red $800,
+        the $800 is highlighted as a landing is (the rest dimmed, its border in), from the
+        moment the flapper enters it; as the flapper crosses into LOSE A TURN the
+        highlight moves there, ending as spin_dims' landing would (the user: the motion
+        unchanged). Where the flapper is comes from the spin's own rate, worked out here
+        exactly as Wheel.spin works it out; call this BEFORE play_spin, which turns the
+        wheel's record to the landing. Pass it to play_spin after spin_dims, which it
+        overrides while it runs."""
+        w = self.wheel
+        n = len(w.layout)
+        target = (LAT_POS + LAND) * w.step
+        spaces = ((w.turned - target) % TAU + TAU * 1) / w.step     # turns=1, in spaces
+        rate = spin_rate(SPIN_RAMP, CREEP)
+        f = spin_time / (spin_time + settle)
+        enter = FAKE_POS + 0.5 - (LAT_POS + LAND)    # spaces to go as the flapper enters it
+        cross = enter - 1                            # ...and crosses into LOSE A TURN
+        clip = lambda x: min(1.0, max(0.0, x))
+        pieces = [w.space(i) for i in range(n)]
+
+        def step(_, a):
+            togo = spaces * (1 - rate(min(1.0, a / f)))
+            d = clip((enter - togo) / PASS_FADE)                  # how far dimmed
+            if d == 0:
+                return                                            # spin_dims' frame stands
+            lat = clip(0.5 + (cross - togo) / PASS_FADE)          # the $800 to LOSE A TURN
+            base = interpolate(1.0, WHEEL_DIM, d)
+            lit = {FAKE_POS: 1 - lat, LAT_POS: lat}
+            for i, m in enumerate(pieces):
+                m.set_opacity(interpolate(base, 1.0, lit.get(i, 0.0)))
+            w.ring.set_opacity(base)
+            w.pegs.set_opacity(base)
+            for i, b in enumerate(w.borders):
+                b.set_stroke(opacity=d * lit.get(i, 0.0))
+        return UpdateFromAlphaFunc(w, step)
+
+    # d : yellow's money spin creeps over the peg into LOSE A TURN's first third; the
+    #     $800 lights as the flapper passes through it, then LOSE A TURN (the user)
     @subscene
     def spin(self):
-        self.play_spin(self.view, self.wheel, self.pointers, self.rise, FAKE_POS, SEAT,
-                       spin_time=4.0, settle=0.6, peak=SPIN_PEAK, in_place=True, turns=1,
-                       land=FAKE_LAND)
-        self.sfx(LOSE_A_TURN[0], at=1.2, gain=LOSE_A_TURN[1])
+        highlight = self._passing_highlight(4.5, 0.8)
+        self.sfx(LOSE_A_TURN[0], at=4.5, gain=LOSE_A_TURN[1])
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LAT_POS, SEAT,
-                       spin_time=1.2, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0,
-                       land=LAND)
+                       highlight, spin_time=4.5, settle=0.8, peak=SPIN_PEAK, in_place=True,
+                       turns=1, land=LAND, ease=CREEP)
 
     # e : the view and the pointers off the top; the wheel to the centre, full height,
     #     turning the little way to put LOSE A TURN's middle at the top (the user)
@@ -517,7 +554,9 @@ class FinishGame(WheelOfFortuneScene):
     # k : the bar covered in pink from the top; 15% above it
     @subscene
     def lose(self):
-        cover = column_cover(self.col, PINK)
+        # the current part's own size: column_cover's whole column also takes in the
+        # gap under it, so the pink ran past the bar's bottom and snapped back
+        cover = self.col.segments[1].copy().set_fill(PINK).set_z_index(1)
         self.chart.add(cover)
         name, gain, _ = BAR_DOWN
         self.sfx(name, gain=gain)
@@ -656,17 +695,17 @@ class FinishGame(WheelOfFortuneScene):
         self.cur_label = self.opp_label = self.total = None
         self.pct_lose = self.pct_win = self.value = self.earnings = None
 
-    # r : row 2; the board all but the Zs
+    # r : row 2; the board all but the Zs; the ding only, no list sound (the user)
     @subscene
     def two(self):
         self.play_items([self._row(2)], *self._board_shows(TABLE_HIDDEN[1], TABLE_HIDDEN[2],
-                                                           0.6), run_time=0.6)
+                                                           0.6), run_time=0.6, sound=False)
 
-    # s : row 3; the board all but the Ts
+    # s : row 3; the board all but the Ts; the ding only
     @subscene
     def three(self):
         self.play_items([self._row(3)], *self._board_shows(TABLE_HIDDEN[2], TABLE_HIDDEN[3],
-                                                           0.6), run_time=0.6)
+                                                           0.6), run_time=0.6, sound=False)
 
     # ── the title's third line and the counts (t, u) ────────────────────────────────
 

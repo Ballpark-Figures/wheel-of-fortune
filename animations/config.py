@@ -53,19 +53,21 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
         self.play(reveal, *also, run_time=reveal.run_time)
 
-    def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3):
+    def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3,
+                   sound=True):
         """List items showing up: each fades in, rising by `shift`, one after another
         (LaggedStart, `lag_ratio`), as the tables in 03 and 04 do, with LIST_ITEM for
         each item (the user's call: every list item gets the sound). A lone item's sound
         plays as its fade starts. In a WAVE (several items, overlapping fades) each plays
         WAVE_VISIBLE of the way into its item's fade, when the row can be seen: at its
         start, the sound ran ~0.35s ahead of the rows (03e/03r, the user's call).
-        `also`: animations alongside, over the whole `run_time`."""
+        `also`: animations alongside, over the whole `run_time`. `sound=False`: no
+        LIST_ITEM (08r-s, the user: the row comes in under another sound)."""
         n = len(items)
         d = run_time / (1 + lag_ratio * (n - 1))    # each item's fade, within LaggedStart
         into = WAVE_VISIBLE * d if n > 1 else 0.0
         name, gain, peak = LIST_ITEM
-        for k in range(n):
+        for k in range(n if sound else 0):
             self.sfx(name, at=max(0.0, k * lag_ratio * d + into - peak), gain=gain)
         self.play(LaggedStart(*[FadeIn(m, shift=shift) for m in items], lag_ratio=lag_ratio),
                   *also, run_time=run_time)
