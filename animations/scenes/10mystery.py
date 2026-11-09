@@ -1,0 +1,648 @@
+"""Scene 10: the Mystery Wedge. 09's table goes off the top as Round 2's wheel comes up;
+yellow lands on a Mystery Wedge and calls H; the safe $1,000 a letter, undone; the two
+wedges brought up big and flipped, $10,000 and BANKRUPT; Mystery Values, the simple
+reading as two areas; then the model's should-flip tables, by appearances, round money
+and margin, and what players actually did by margin.
+
+  a wheel_in      — 09's last frame (rebuilt live from 09's module) off the top as the
+                    Round 2 wheel, bare and full height (08e's), comes up from the bottom
+  b emph          — the two Mystery Wedges emphasised, the rest to WHEEL_DIM (08f's)
+  c spin          — in one move, the wheel down to its wheel-view spot (back to full), the
+                    view down from the top into its wheel-view pose, the pointers up from
+                    the bottom; then yellow spins to Mystery 1. The wheel STAYS UP (the
+                    user), through e
+  d safe          — yellow's bubble H; two H's, $1,000 each, into yellow's box
+  e undo          — the H's hidden (07n's undo), the box back to $0
+  f wedges        — copies of both Mystery Wedges fly up, upright, big, side by side
+                    (the landed one left), as everything behind fades
+  g flip_win      — the left one flips to its $10,000 face
+  h flip_bankrupt — the right one flips to BANKRUPT
+  i values        — off the top; Mystery Values and the left bar up from the bottom: half
+                    its width $10,000 tall, half 0, each half 50%, labelled $10,000 and
+                    Bankrupt (08k-q's money bars: width a chance, height dollars)
+  j consonants    — the right bar up, the full width, $5,000 tall: 5 Consonant Appearances
+  k red           — a red bar from the Bankrupt half's 0 down off the frame
+  l emph_win      — the $10,000 half emphasised
+  m emph_bankrupt — the Bankrupt half (and the red bar) emphasised
+  n emph_right    — the right bar emphasised
+  o deemph        — everything back to full
+  p table_appear  — off the top; How Often Should People Flip? and the table by consonant
+                    appearances up from the bottom
+  q table_money   — the table off the left, the one by round money in from the right
+  r table_margin  — the same, by game margin
+  s historical    — the table shifts left as the Historical Flip % column comes in
+
+Follows 09 (animated) and ends into talking head THG, so it opens on 09's last frame and
+ends with the table up.
+
+09'S LAST FRAME IS REBUILT LIVE (the shared rule, 2026-11-09): 09's module is loaded by
+path and its own `_setup_table` builds the table, so the frame follows 09 as it changes.
+The view's state (the board back to T, yellow's $2,500, yellow's turn) is 09h's end, read
+from 09's constants.
+
+NUMBERS: all from assets/mystery_cache.json (assets/mystery_data.py), wedges.ipynb's
+"Should the Mystery Wedge be flipped?" over 518 pickups (games from 2016-10-28, USABLE and
+non-theme-week), checked against its saved output:
+  p — should flip % by appearances (1 / 2 / 3 / 4 or more): 78 / 54 / 28 / 3
+  q — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
+      $7,500-9,999 0, $10,000 or more 0
+  r — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
+  s — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
+  $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
+  $5,000 = 5 x $1,000 (the script); H's two copies from the puzzle.
+
+REUSE MAP
+  09's frame (a)  — 09's module: ScoreboardView with 09's PHRASE/CATEGORY/FIRST/
+                    START_MONEY, to_wheel_view, then 09's `_setup_table` and view_k
+                    (09prize_wedge.py:524-552); off the top with whoosh_sfx
+                    (08finish_game.py:599-602)
+  wheel (a)       — assets/wheel.py `Wheel(round=2)` (both Mystery Wedges at MYSTERY_POS),
+                    full height at 08e's FULL_R (08finish_game.py:359-371), up from
+                    DOWN * OFF in the same play
+  emph (b)        — 08's `_emph` (08finish_game.py:377-400): scoreboard `_fades`
+  view, pointers (c) — ScoreboardView + to_wheel_view + place_wheel (08c,
+                    08finish_game.py:276-294); the move a step a frame (09's _view_to);
+                    yellow's turn by WHEEL_DIM / POINTER_DIM
+  spin (c)        — config `play_spin(in_place=True, turns=0)` (09prize_wedge.py:321)
+  bubble, score (d) — scoreboard `guess_bubble` + config `play_bubble`; 02's `_score`
+                    with `money_flights` (02rules.py:278-296), 02's 0.8 / 0.3
+  undo (e)        — 09's `_undo` (09prize_wedge.py:246-270), the box counting back
+  wedges up (f)   — take_wedge's flight (scoreboard.py:302-319), to the middle instead of
+                    the corner; the fade behind multiplies each piece's opacity (09's
+                    _looks/_set_looks), so the board's hidden letters stay hidden; MOVE
+  flip (g, h)     — NEW (no sibling): the wedge narrows to nothing about its vertical
+                    axis and widens again showing its face; quick whoosh, REGISTER for
+                    the $10,000, the BANKRUPT whistle for the BANKRUPT
+  faces (g, h)    — a Wheel built with $10,000 and BANKRUPT where the Mystery Wedges are,
+                    its two spaces turned upright as the fronts are
+  bars (i-o)      — bpkfigures.bar_graph `get_stacked_column` and `grow_bars` as 08k-q,
+                    08's MONEY_LABEL_SIZE white labels, BAR_UP / BAR_DOWN, the rest to DIM
+                    (WHEEL_DIM) with `_fades` (08finish_game.py:596-662); title 07j's look
+                    (crisp_text 44 bold, y 3.5), up with its content
+  tables (p-s)    — 08's hand-laid rows on bpkfigures.table `row_stripes`
+                    (08finish_game.py:698-720), 08's TABLE_SIZE; p up with the title as 08r
+                    (08finish_game.py:735-743); q, r: off the left / in from the right with
+                    whoosh_sfx; s: move_sfx, the new column faded in as the table moves
+
+FLAGGED (choices the script and the user did not settle):
+  - the $10,000 face is a STAND-IN: the Mystery's own blue-purple, black $10,000 (the
+    user is looking up how the real one looks)
+  - the scores are stand-ins: every box $0, yellow to $2,000 in d and back in e
+  - c: the pointers cross the wheel as they rise (they come up from below the frame)
+  - f: the faded view, wheel and pointers at WHEEL_DIM times their opacity
+  - i-k: the $10,000 half LIGHT_BLUE, the right bar LIGHT_GREEN (08's Consonant
+    Earnings), the red bar LIGHT_RED; "50%" under each half, the names above; the
+    Bankrupt half's "50%" drawn over k's red bar, which runs down through it
+  - p-s: the % as whole numbers; column headers bold white (no sibling: 03's and 08's
+    tables have none); the bands as the notebook writes them; every cell centred on its
+    column
+  - no sound for the emphasis changes (as 08)
+
+Render:  render 10a --very-fast
+"""
+from pathlib import Path
+from types import MethodType, SimpleNamespace
+import importlib.util
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from bpkfigures.bar_graph import grow_bars, get_stacked_column
+from bpkfigures.table import row_stripes
+from assets.board import REVEAL_DELAY
+from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
+                               to_wheel_view, money_flights, flight_tail, _fades, SEATS,
+                               WHEEL_DIM, POINTER_DIM)
+from assets.tiles import fits
+from assets.wheel import (Wheel, Pointers, LAYOUT, POSITION_COLORS, TOP_DOLLAR, TD_POS,
+                          MYSTERY_POS, MYSTERY_TOP, MYSTERY_BOTTOM)
+from assets.mystery_data import load
+
+# scene 09's module, for its last frame (loaded by path, as 09 loads 08)
+_spec = importlib.util.spec_from_file_location(
+    "prize_wedge_09", Path(__file__).resolve().parent / "09prize_wedge.py")
+P09 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P09)
+
+DATA = load()
+
+PHRASE = "AND THEN THERE WERE NONE"     # the script's
+CATEGORY = "TITLE"
+HIDDEN_C = "DHWO"                        # c: everything filled in but these
+SHOWN_C = "".join(sorted(set(PHRASE.replace(" ", "")) - set(HIDDEN_C)))
+LETTER = "H"                             # d: the script's
+SEAT = "yellow"                          # the script: yellow spins
+START_MONEY = 0                          # FLAGGED: a stand-in
+MYSTERY_VALUE = DATA["mystery_value"]    # $1,000 a letter
+FLIP_VALUE = DATA["flip_value"]          # $10,000
+LANDED, OTHER = MYSTERY_POS              # c: yellow lands on Mystery 1, LOSE A TURN's left
+SPIN_FROM = 6                            # at the top before c's spin (08's, 09's)
+SPIN_PEAK = 2.0                          # 02's
+
+OFF = 9.5                                # 05's: a shift that takes a thing off the frame
+SIDE_OFF = 16.0                          # q, r: off the side, the table's whole width
+TITLE_Y, TITLE_SIZE = 3.5, 44            # 03j's title
+FULL_R = 4.15                            # a: the ring's outer radius, full height (08e's)
+
+# f-h: the two wedges, upright, side by side
+WEDGE_H = 3.6
+WEDGE_X = 2.4                            # their centres, either side of the middle
+FADE = WHEEL_DIM                         # f: everything behind, times this
+
+# i-o: the bars, one dollar scale; widths are chances of one width
+BAR_W = 5.0
+LEFT_X0 = -6.5                           # the left bar's left edge
+RIGHT_X0 = 1.0                           # the right bar's left edge
+BASE_Y = -2.6                            # the bars' bottom
+UNIT = 0.00044                           # height per dollar
+DOWN_TO = -5.0                           # k: the red bar's bottom, below the frame
+WIN_COLOR, SAFE_COLOR, LOSS_COLOR = LIGHT_BLUE, LIGHT_GREEN, LIGHT_RED
+DIM = WHEEL_DIM                          # 08's: an un-emphasised part
+MONEY_LABEL_SIZE = 28                    # 07's, 08's
+LABEL_GAP = 0.2
+V_TITLE = "Mystery Values"               # the script's
+CONSONANTS = 5                           # j: the script's 5 consonant appearances
+
+# p-s: the tables
+T_TITLE = "How Often Should People Flip?"   # the script's
+TABLE_SIZE = 40                          # 08's
+HEAD_SIZE = 32
+HEAD_Y = 2.35
+ROW_Y0, ROW_PITCH = 1.45, 0.72
+COL_X = (-2.6, 2.6)                      # two columns' centres
+S_SHIFT = -2.6                           # s: the table's move left
+COL3_X = 4.4                             # s: the third column's centre, after the move
+STRIPE_PAD = 0.5                         # the stripes past the outer columns' text
+TABLES = {
+    "appearances": ("Consonant Appearances", "Should Flip %"),
+    "money": ("Round Money", "Should Flip %"),
+    "margin": ("Game Margin", "Should Flip %"),
+}
+HISTORICAL = "Historical Flip %"         # s: the script's
+
+_pct = lambda v: f"{round(v)}%"
+
+
+def _looks(mob):
+    """09's: every piece's (fill, stroke, background stroke) opacity."""
+    return P09._looks(mob)
+
+
+def _times(mob, factor, owner=None, **kwargs):
+    """`mob`'s every piece fading to `factor` times its opacity now (an animation): what
+    is hidden (a board's unshown letters, an unseen border) stays hidden."""
+    looks = _looks(mob)
+    return UpdateFromAlphaFunc(owner or mob,
+                               lambda _, a: P09._set_looks(mob, looks, interpolate(1, factor, a)),
+                               **kwargs)
+
+
+def _label(text, color=WHITE, weight=NORMAL):
+    return crisp_text(text, font_size=MONEY_LABEL_SIZE, color=color, weight=weight)
+
+
+def _upright(wheel, i):
+    """The turn that stands wheel space i upright, rim at the top (take_wedge's)."""
+    _, _, turn = wheel.pose()
+    return (PI / 2 - wheel.space_angle(i) - turn + PI) % TAU - PI
+
+
+def _face_wheel():
+    """The Round 2 wheel with the Mystery Wedges' faces in their places: $10,000 where
+    Mystery 1 is (the Mystery's own colours: a STAND-IN) and BANKRUPT where Mystery 2 is."""
+    layout = list(LAYOUT)
+    colors = dict(POSITION_COLORS)
+    layout[TD_POS], colors[TD_POS] = TOP_DOLLAR[3500]
+    layout[LANDED] = "$" + f"{FLIP_VALUE:,}"
+    colors[LANDED] = ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK)
+    layout[OTHER] = "BANKRUPT"
+    colors.pop(OTHER, None)                  # BANKRUPT's own black and white
+    return Wheel(layout=layout, colors=colors, top_dollar_pos=TD_POS)
+
+
+class Mystery(WheelOfFortuneScene):
+    """BEAT MAP
+    wheel_in      — 09's frame off the top; the Round 2 wheel up from the bottom
+    emph          — the Mystery Wedges emphasised
+    spin          — the wheel to its spot, the view and pointers in; yellow spins Mystery
+    safe          — yellow calls H: two at $1,000
+    undo          — H undone
+    wedges        — both Mystery Wedges up big, everything behind faded
+    flip_win      — the left one flips: $10,000
+    flip_bankrupt — the right one flips: BANKRUPT
+    values        — off the top; Mystery Values, the left bar
+    consonants    — the right bar: 5 Consonant Appearances
+    red           — the red bar down off the frame
+    emph_win      — the $10,000 half emphasised
+    emph_bankrupt — the Bankrupt half emphasised
+    emph_right    — the right bar emphasised
+    deemph        — back to full
+    table_appear  — off the top; How Often Should People Flip?, by appearances
+    table_money   — by round money, in from the right
+    table_margin  — by game margin, in from the right
+    historical    — the Historical Flip % column in, the table shifting left
+    """
+
+    def setup_scene(self):
+        # 09's last frame (09i's end), rebuilt from 09's module: the view as 09h leaves
+        # it (the board back to its first consonant, yellow's money, yellow's turn), in
+        # the wheel view, then shrunk to the left as 09i does; the table 09i brings in
+        v = ScoreboardView(P09.PHRASE, P09.CATEGORY)
+        v.board.show_letters(P09.FIRST)
+        v.boxes.box(P09.SEAT).set_value(P09.START_MONEY)
+        for s in SEATS:
+            if s != P09.SEAT:
+                v.boxes.box(s).set_opacity(WHEEL_DIM)
+        P09._done(to_wheel_view(v))
+        ns = SimpleNamespace(view=v)
+        ns._title_line = MethodType(P09.PrizeWedge._title_line, ns)
+        P09.PrizeWedge._setup_table(ns)
+        ns.table_new.shift(LEFT * P09.OFF)
+        c = v.core().get_center()
+        v.scale(ns.view_k, about_point=c, scale_stroke=True)
+        v.shift(P09.TABLE_VIEW_CENTER - v.core().get_center())
+        self.add(v, ns.table_new)
+
+    # ── the beats' steps ──────────────────────────────────────────────────────────
+
+    def _guess(self, text, run_time):
+        self.bubble = guess_bubble(self.view, text)
+        self.play_bubble(self.bubble, run_time=run_time)
+
+    def _score(self, letter, value, run_time=None, *, travel_time, count_time):
+        """02's `_score`: `letter`'s tiles light and show, the bubble fading as the first
+        lights, `value` flying from each tile to yellow's box. `run_time` (default: the
+        board's own timetable) scales the whole thing."""
+        tail = flight_tail(travel_time, count_time, REVEAL_DELAY)
+        reveal = self.view.board.reveal(letter, run_time, tail=tail)
+        for t in reveal.light_times:
+            self.sfx("glock", at=t, gain=-10)
+        for t in reveal.show_times:
+            self.sfx("thud", at=t, gain=-18)
+        self.play(reveal,
+                  bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
+                  money_flights(reveal, self.view.boxes.box(SEAT), value,
+                                travel_time=travel_time, count_time=count_time),
+                  run_time=reveal.run_time)
+        self.bubble = None
+
+    def _undo(self, keep, run_time, each, *also):
+        """09's `_undo`: the board back to only `keep`'s letters, one letter after another
+        with the letter thud."""
+        b = self.view.board
+        order = []
+        for _, _, ch in b.puzzle:
+            if ch.isalpha() and ch not in order and ch not in keep:
+                order.append(ch)
+        shown = {ch for (r, c, ch) in b.puzzle if (r, c) in b._shown}
+        undone = [l for l in reversed(order) if l in shown]
+        starts = [k * (run_time - each) / max(1, len(undone) - 1) for k in range(len(undone))]
+        glyphs = [[b.letters[r, c] for r, c, ch in b.puzzle if ch == l] for l in undone]
+        for r, c, ch in b.puzzle:
+            if ch in undone:
+                b._shown.discard((r, c))
+
+        def hide(_, a):
+            t = a * run_time
+            for gs, t0 in zip(glyphs, starts):
+                for g in gs:
+                    g.set_opacity(1 - np.clip((t - t0) / each, 0, 1))
+        for t0 in starts:
+            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
+        self.play(UpdateFromAlphaFunc(b, hide), *also, run_time=run_time)
+
+    # a : 09's frame off the top as the Round 2 wheel, bare and full height, comes up
+    def _setup_wheel_in(self):
+        w = self.wheel = Wheel(round=2)
+        self.pointers = Pointers(w)
+        w.show_at_top(SPIN_FROM)
+        self.rise = place_wheel(w, self.pointers)
+        VGroup(w, self.pointers).shift(self.rise)
+        # the wheel-view pose, for c to go back to
+        self.wv_center = w.ring.get_center()
+        self.wv_width = w.ring.width
+        for s in SEATS:
+            if s != SEAT:
+                self.pointers.of(s).set_opacity(POINTER_DIM)
+        self.pointers.shift(DOWN * OFF)          # c brings them up
+        c = w.ring.get_center()
+        w.scale(2 * FULL_R / w.ring.width, about_point=c, scale_stroke=True)
+        w.shift(ORIGIN - w.ring.get_center())
+        fits(w, "a's wheel")
+        w.shift(DOWN * OFF)
+
+    @subscene
+    def wheel_in(self):
+        self._setup_wheel_in()
+        leaving = Group(*self.mobjects)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.wheel.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving, *leaving.submobjects)
+
+    # b : the Mystery Wedges emphasised (08f's `_emph`)
+    def _emph(self, keep, run_time):
+        w = self.wheel
+        n = len(w.layout)
+        targets = [(w.space(i), 1.0 if keep(i) else WHEEL_DIM) for i in range(n)]
+        ring = 1.0 if all(keep(i) for i in range(n)) else WHEEL_DIM
+        targets += [(w.ring, ring), (w.pegs, ring)]
+        self.play(_fades(targets, w), run_time=run_time)
+
+    @subscene
+    def emph(self):
+        self._emph(lambda i: i in MYSTERY_POS, run_time=0.8)
+
+    # c : the wheel to its wheel-view spot (back to full), the view down from the top,
+    #     the pointers up from the bottom; then yellow spins to Mystery 1
+    def _setup_spin(self):
+        self.view = ScoreboardView(PHRASE, CATEGORY)
+        self.view.board.show_letters(SHOWN_C)
+        self.view.boxes.box(SEAT).set_value(START_MONEY)
+        for s in SEATS:                          # yellow's turn
+            if s != SEAT:
+                self.view.boxes.box(s).set_opacity(WHEEL_DIM)
+        P09._done(to_wheel_view(self.view))
+        self.view.shift(UP * OFF)
+
+    def _wheel_back(self):
+        """The wheel from the middle to its wheel-view spot and size, its dims lifting:
+        a step each frame, so its opacities can move as it does."""
+        w = self.wheel
+        n = len(w.layout)
+        parts = [w.space(i) for i in range(n)] + [w.ring, w.pegs]
+        starts = [P09._looks(m) for m in parts]
+        full = [[(1.0 if f > 0 else 0, 1.0 if s > 0 else 0, b) for f, s, b in st]
+                for st in starts]
+        c0, k = w.ring.get_center(), self.wv_width / w.ring.width
+        done = [1.0]
+
+        def step(_, a):
+            s = interpolate(1, k, a)
+            c = w.ring.get_center()
+            w.scale(s / done[0], about_point=c, scale_stroke=True)
+            w.shift(interpolate(c0, self.wv_center, a) - w.ring.get_center())
+            done[0] = s
+            for m, st, fu in zip(parts, starts, full):
+                P09._set_looks(m, [tuple(interpolate(x, y, a) for x, y in zip(p, q))
+                                   for p, q in zip(st, fu)])
+        return UpdateFromAlphaFunc(w, step)
+
+    @subscene
+    def spin(self):
+        self._setup_spin()
+        self.add(self.view, self.pointers)
+        self.whoosh_sfx(1.5)
+        self.play(self._wheel_back(), self.view.animate.shift(DOWN * OFF),
+                  self.pointers.animate.shift(UP * OFF), run_time=1.5)
+        self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDED, SEAT,
+                       spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
+
+    # d : yellow calls H; the safe option, $1,000 each
+    @subscene
+    def safe(self):
+        self._guess(LETTER, run_time=0.3)
+        self._score(LETTER, MYSTERY_VALUE, travel_time=0.8, count_time=0.3)
+
+    # e : the H's hidden, the box back
+    @subscene
+    def undo(self):
+        box = self.view.boxes.box(SEAT)
+        self._undo(SHOWN_C, 0.6, 0.15, box.count_anim(START_MONEY))
+        box.end_count()
+
+    # f : both Mystery Wedges up, upright and big, side by side; everything behind fades
+    def _setup_wedges(self):
+        w = self.wheel
+        faces = _face_wheel()
+        self.fronts, self.fronts_end, self.faces = [], [], []
+        for i, x in zip((LANDED, OTHER), (-WEDGE_X, WEDGE_X)):
+            front = w.space(i).copy().set_opacity(1).set_z_index(5)
+            end = front.copy().rotate(_upright(w, i))
+            end.scale(WEDGE_H / end.height, scale_stroke=True).move_to([x, 0, 0])
+            face = faces.space(i).copy().set_z_index(5)
+            face.rotate(_upright(faces, i))
+            face.scale(WEDGE_H / face.height, scale_stroke=True).move_to([x, 0, 0])
+            self.fronts.append(front)
+            self.fronts_end.append(end)
+            self.faces.append(face)
+        fits(VGroup(*self.fronts_end, *self.faces), "f's wedges")
+
+    def _fly(self, k):
+        """Front k's flight from its space to the middle, turning upright and growing
+        (take_wedge's)."""
+        m0, end = self.fronts[k].copy(), self.fronts_end[k]
+        angle = _upright(self.wheel, (LANDED, OTHER)[k])
+        kk = end.height / m0.copy().rotate(angle).height
+        c0, c1 = m0.get_center(), end.get_center()
+
+        def step(m, a):
+            m.become(m0).rotate(angle * a).scale(interpolate(1, kk, a), scale_stroke=True)
+            m.move_to(interpolate(c0, c1, a))
+        return UpdateFromAlphaFunc(self.fronts[k], step)
+
+    @subscene
+    def wedges(self):
+        self._setup_wedges()
+        self.add(*self.fronts)
+        self.move_sfx(1.4)
+        self.play(self._fly(0), self._fly(1), _times(self.view, FADE),
+                  _times(self.wheel, FADE), _times(self.pointers, FADE), run_time=1.4)
+
+    # g, h : a wedge flips to its face
+    def _flip(self, k, sound, run_time):
+        """Front k narrows to nothing about its vertical axis and widens again as its
+        face (an animation), `sound` (name, gain) as the face appears."""
+        front, face = self.fronts_end[k], self.faces[k]
+
+        def step(m, a):
+            c = np.cos(PI * a)
+            m.become(front if c > 0 else face)
+            m.stretch(max(abs(c), 1e-3), dim=0)
+        self.quick_whoosh_sfx(run_time)
+        self.sfx(sound[0], at=run_time / 2, gain=sound[1])
+        self.play(UpdateFromAlphaFunc(self.fronts[k], step), run_time=run_time)
+
+    @subscene
+    def flip_win(self):
+        self._flip(0, REGISTER, run_time=0.8)
+
+    @subscene
+    def flip_bankrupt(self):
+        self._flip(1, BANKRUPT, run_time=0.8)
+
+    # i : off the top; Mystery Values and the left bar up from the bottom
+    def _setup_values(self):
+        half = BAR_W / 2
+        self.win_bar = get_stacked_column([FLIP_VALUE], [WIN_COLOR], width=half, unit=UNIT).shift(
+            [LEFT_X0 + half / 2, BASE_Y, 0])
+        self.bk_x = LEFT_X0 + 1.5 * half
+        self.win_pct = _label("50%").next_to([LEFT_X0 + half / 2, BASE_Y, 0], DOWN,
+                                             buff=LABEL_GAP)
+        # over k's red bar, which runs down through it
+        self.bk_pct = _label("50%").next_to([self.bk_x, BASE_Y, 0], DOWN,
+                                            buff=LABEL_GAP).set_z_index(1)
+        self.win_name = _label(f"${FLIP_VALUE:,}").next_to(self.win_bar, UP, buff=LABEL_GAP)
+        self.bk_name = _label("Bankrupt").next_to([self.bk_x, BASE_Y, 0], UP, buff=LABEL_GAP)
+        self.v_title = crisp_text(V_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([0, TITLE_Y, 0])
+        # j's bar and k's, in the chart from the start at opacity 0 (each comes in as
+        # a part of it, as 08's)
+        self.right_bar = get_stacked_column([CONSONANTS * MYSTERY_VALUE], [SAFE_COLOR],
+                                            width=BAR_W, unit=UNIT).shift(
+            [RIGHT_X0 + BAR_W / 2, BASE_Y, 0])
+        self.right_name = crisp_paragraph(f"{CONSONANTS} Consonant", "Appearances",
+                                          font_size=MONEY_LABEL_SIZE, color=WHITE).next_to(
+            self.right_bar, UP, buff=LABEL_GAP)
+        # from the 0 down past the frame's bottom: a column standing on DOWN_TO, grown
+        # down from its top (k)
+        self.red_bar = get_stacked_column([(BASE_Y - DOWN_TO) / UNIT], [LOSS_COLOR],
+                                          width=half, unit=UNIT).shift(
+            [self.bk_x, DOWN_TO, 0]).segments[0]
+        fits(VGroup(self.win_bar, self.win_pct, self.bk_pct, self.win_name, self.bk_name,
+                    self.v_title, self.right_bar, self.right_name), "i-k's bars")
+        self.chart = VGroup(self.win_bar, self.win_pct, self.bk_pct, self.win_name,
+                            self.bk_name, self.right_bar, self.right_name, self.red_bar)
+        for m in (self.right_bar, self.right_name, self.red_bar):
+            m.set_opacity(0)
+        self.values_new = VGroup(self.v_title, self.chart).shift(DOWN * OFF)
+
+    @subscene
+    def values(self):
+        self._setup_values()
+        leaving = Group(*self.mobjects)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), self.values_new.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(leaving, *leaving.submobjects)
+        self.remove(self.values_new)
+        self.add(self.v_title, self.chart)
+        self.view = self.wheel = self.pointers = self.rise = None
+        self.fronts = self.fronts_end = self.faces = self.values_new = None
+
+    # j : the right bar up, the full width, $5,000 tall
+    @subscene
+    def consonants(self):
+        bar = self.right_bar.segments[0]
+        bar.set_opacity(1)
+        self.bars_up_sfx()
+        grow_bars(self, [bar], 0.8, extra=[
+            _fades([(self.right_name, 1.0)], self.chart,
+                   rate_func=squish_rate_func(smooth, 0.4, 1))])
+
+    # k : a red bar from the Bankrupt half's 0 down off the frame
+    @subscene
+    def red(self):
+        self.red_bar.set_opacity(1)
+        name, gain, _ = BAR_DOWN
+        self.sfx(name, gain=gain)
+        grow_bars(self, [self.red_bar], 0.8, edge=UP)
+
+    # l-o : each outcome emphasised, then back
+    def _parts(self):
+        return {"win": [self.win_bar, self.win_pct, self.win_name],
+                "bankrupt": [self.red_bar, self.bk_pct, self.bk_name],
+                "right": [self.right_bar, self.right_name]}
+
+    def _emph_part(self, keep, run_time):
+        targets = [(m, 1.0 if keep in (None, k) else DIM)
+                   for k, ms in self._parts().items() for m in ms]
+        self.play(_fades(targets, self.chart), run_time=run_time)
+
+    @subscene
+    def emph_win(self):
+        self._emph_part("win", run_time=0.5)
+
+    @subscene
+    def emph_bankrupt(self):
+        self._emph_part("bankrupt", run_time=0.5)
+
+    @subscene
+    def emph_right(self):
+        self._emph_part("right", run_time=0.5)
+
+    @subscene
+    def deemph(self):
+        self._emph_part(None, run_time=0.5)
+
+    # p-s : the tables
+    def _row_y(self, k):
+        return ROW_Y0 - k * ROW_PITCH
+
+    def _column(self, header, cells, x):
+        """A column: its header and its cells, each centred on `x`."""
+        head = crisp_text(header, font_size=HEAD_SIZE, color=WHITE, weight=BOLD).move_to(
+            [x, HEAD_Y, 0])
+        body = VGroup(*[crisp_text(s, font_size=TABLE_SIZE, color=WHITE).move_to(
+            [x, self._row_y(k), 0]) for k, s in enumerate(cells)])
+        return VGroup(head, body)
+
+    def _stripes(self, n, cols):
+        left = min(c.get_left()[0] for c in cols) - STRIPE_PAD
+        right = max(c.get_right()[0] for c in cols) + STRIPE_PAD
+        return row_stripes([self._row_y(k) for k in range(n)], left, right,
+                           ROW_PITCH).set_z_index(-1)
+
+    def _table(self, key):
+        rows = DATA[key]
+        labels = list(rows)
+        cols = [self._column(TABLES[key][0], labels, COL_X[0]),
+                self._column(TABLES[key][1], [_pct(rows[l]["pct"]) for l in labels], COL_X[1])]
+        t = VGroup(*cols, self._stripes(len(labels), cols))
+        t.cols = cols
+        fits(t, f"{key}'s table")
+        return t
+
+    @subscene
+    def table_appear(self):
+        self.table = self._table("appearances")
+        self.t_title = crisp_text(T_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([0, TITLE_Y, 0])
+        new = VGroup(self.t_title, self.table).shift(DOWN * OFF)
+        leaving = Group(*self.mobjects)
+        self.whoosh_sfx(1.5)
+        self.play(leaving.animate.shift(UP * OFF), new.animate.shift(UP * OFF), run_time=1.5)
+        self.remove(leaving, *leaving.submobjects)
+        self.remove(new)
+        self.add(self.t_title, self.table)
+        self.v_title = self.chart = self.win_bar = self.right_bar = self.red_bar = None
+        self.win_pct = self.bk_pct = self.win_name = self.bk_name = self.right_name = None
+
+    def _next_table(self, key, run_time):
+        new = self._table(key).shift(RIGHT * SIDE_OFF)
+        self.whoosh_sfx(run_time)
+        self.play(self.table.animate.shift(LEFT * SIDE_OFF), new.animate.shift(LEFT * SIDE_OFF),
+                  run_time=run_time)
+        self.remove(self.table)
+        self.table = new
+
+    @subscene
+    def table_money(self):
+        self._next_table("money", 1.5)
+
+    @subscene
+    def table_margin(self):
+        self._next_table("margin", 1.5)
+
+    # s : the table shifts left as the Historical Flip % column comes in
+    def _setup_historical(self):
+        rows = DATA["margin_flipped"]
+        assert list(rows) == list(DATA["margin"])
+        self.col3 = self._column(HISTORICAL, [_pct(v["pct"]) for v in rows.values()], COL3_X)
+        moved = [c.copy().shift(RIGHT * S_SHIFT) for c in self.table.cols]
+        self.stripes3 = self._stripes(len(rows), [*moved, self.col3])
+        fits(VGroup(*moved, self.col3, self.stripes3), "s's table")
+        self.col3.set_opacity(0)
+
+    @subscene
+    def historical(self):
+        self._setup_historical()
+        old_stripes = self.table[-1]
+        self.add(self.col3)
+        self.move_sfx(1.2)
+        self.play(*[c.animate.shift(RIGHT * S_SHIFT) for c in self.table.cols],
+                  Transform(old_stripes, self.stripes3),
+                  self.col3.animate(rate_func=squish_rate_func(smooth, 0.3, 1)).set_opacity(1),
+                  run_time=1.2)
