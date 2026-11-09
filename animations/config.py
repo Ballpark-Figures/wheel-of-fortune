@@ -111,7 +111,8 @@ class WheelOfFortuneScene(BpkScene):
         self.sfx(name, gain=gain)
 
     def play_spin(self, view, wheel, pointers, rise, landing, seat, *also, spin_time,
-                  settle, peak=2.0, rise_share=1.0, in_place=False, turns=None):
+                  settle, peak=2.0, rise_share=1.0, in_place=False, turns=None, land=0.0,
+                  ease=None):
         """`seat` spins: the scoreboard view shrinks up as `wheel` (below the frame, placed
         by scoreboard.place_wheel; `rise` its rise) comes up already spinning, the last
         `spin_time` seconds of a regular spin, and stops with space `landing` under
@@ -126,14 +127,18 @@ class WheelOfFortuneScene(BpkScene):
         `in_place`: the view is already the wheel view (the last spin lost the turn and
         it stayed): the wheel spins from rest where it is, the whole spin in `spin_time`,
         and the last landing's dims lift as it starts (spin_dims). `turns`: its whole
-        extra revolutions (Wheel.spin's; by default as many as `peak` gives)."""
+        extra revolutions (Wheel.spin's; by default as many as `peak` gives).
+        `land`: where in the space it stops (Wheel.spin's: -0.5 to 0.5, +1/3 the first
+        third the pointer reaches); `ease`: Wheel.spin's, larger to creep longer at the
+        end (default SPIN_EASE). Added for 08d; the defaults change nothing."""
         from assets.scoreboard import to_wheel_view, spin_dims
         from assets.wheel import REGULAR_SPIN
         total = spin_time + settle
         f = spin_time / total       # the spin's share of the play
+        shape = {"land": land} if ease is None else {"land": land, "ease": ease}
         if in_place:
             moves = [wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
-                                peak=peak, turns=turns,
+                                peak=peak, turns=turns, **shape,
                                 rate_func=squish_rate_func(linear, 0, f))]
         else:
             wheel.undim()
@@ -141,7 +146,7 @@ class WheelOfFortuneScene(BpkScene):
             moves = [to_wheel_view(view, rate_func=squish_rate_func(smooth, 0, f)),
                      wheel.spin(wheel.top_for(landing, seat), run_time=spin_time,
                                 full=REGULAR_SPIN, peak=peak, rise=rise,
-                                rise_share=rise_share, riders=[pointers],
+                                rise_share=rise_share, riders=[pointers], **shape,
                                 rate_func=squish_rate_func(linear, 0, f))]
         pointers.track(wheel)
         self.play(*moves,
