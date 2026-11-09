@@ -432,6 +432,10 @@ def _money_label(text):
     return crisp_text(text, font_size=MONEY_LABEL_SIZE, color=WHITE)
 
 
+def _dollars(v):
+    return f"${v:,.0f}"
+
+
 class VowelCost(WheelOfFortuneScene):
     """BEAT MAP
     wheel      — the 1983 wheel up from the bottom at the pie's size, the title with it
@@ -871,14 +875,15 @@ class VowelCost(WheelOfFortuneScene):
                 row.bar.segments[0].animate.stretch_to_fit_width(w)
                 .move_to([P05.BAR_X0 + w / 2, y, 0]).set_opacity(interpolate(1, P05.DIM, f1))]
 
-    def _emphasize_and_call(self, run_time=None):
+    def _emphasize_and_call(self, run_time):
         """The first call (T): every other row fades as it appears on the board (05's
-        `_emphasize_top` and `_call` together, the user)."""
+        `_emphasize_top` and `_call` together, the user), over `run_time`, as long as
+        each later call so the dings fall evenly (the user)."""
         pick = self._steps[self._step]["pick"]
-        reveal = self._reveal(run_time)
+        reveal = self._reveal(tail=run_time - QUICK_STEP)
         self.play(reveal, *[a for l, row in self.rows.items() if l != pick
                             for a in self._row_to(row, row.get_y(), fade=1)],
-                  run_time=reveal.run_time)
+                  run_time=run_time)
 
     def _reveal(self, run_time=None, tail=0.0):
         """The step's letter as a quick fill (the user): every tile lit at once with ONE
@@ -983,7 +988,7 @@ class VowelCost(WheelOfFortuneScene):
         self.j_col = self.j_cover = self.j_title = self.j_top = self.j_labels = None
         self._rows_in(0.75)
         # T, then the likeliest letter of all, to five letters
-        self._emphasize_and_call()
+        self._emphasize_and_call(1.2)
         self._move_and_call(1.2)
         self._move_and_call(1.2)
         self._move_and_call(1.2)
@@ -1061,19 +1066,26 @@ class VowelCost(WheelOfFortuneScene):
 
     # ── Performance by Strategy (u-x) ───────────────────────────────────────────────
 
+    def _value_ys(self, k, stat, vowel_h):
+        """Where bar k's three values sit for `stat` (their centres): Average Winnings and
+        Didn't Win inside the top of their parts, Vowel Cost (a part too thin to hold
+        it) just above the bar."""
+        spans = stacked_column_spans(self.p_cols[k], [SBARS[k]["parts"][stat][p] for p in PARTS])
+        return [spans[0][1] - VALUE_INSET, spans[1][1] - VALUE_INSET,
+                spans[2][1] + 0.12 + vowel_h / 2]
+
     def _value(self, k, stat):
-        """Bar k's three values (the user: numbers), bottom to top: Average Winnings and
-        Didn't Win inside the top of their parts in navy, Vowel Cost (a part too
-        thin to hold it) white just above the bar ($0 for Never)."""
-        col, parts = self.p_cols[k], SBARS[k]["parts"][stat]
-        spans = stacked_column_spans(col, [parts[p] for p in PARTS])
-        text = lambda key, c: crisp_text(f"${parts[key]:,.0f}", font_size=VALUE_SIZE,
-                                         color=c, weight=BOLD)
-        x = col.get_x()
-        return VGroup(text("winnings", BG_COLOR).move_to([x, spans[0][1] - VALUE_INSET, 0]),
-                      text("losing", BG_COLOR).move_to([x, spans[1][1] - VALUE_INSET, 0]),
-                      text("vowels", WHITE).next_to([x, spans[2][1], 0], UP, buff=0.12)) \
-            .set_z_index(2)                         # over a lowered cover (z 1)
+        """Bar k's three values (the user: numbers) as counters (the user, x), bottom to
+        top: Average Winnings and Didn't Win in navy, Vowel Cost white ($0 for Never)."""
+        parts = SBARS[k]["parts"][stat]
+        counters = [CrispCounter("", ValueTracker(parts[key]), left=self.p_cols[k].get_x(),
+                                 y=0, font_size=VALUE_SIZE, color=c, weight=BOLD,
+                                 fmt=_dollars, align=ORIGIN)
+                    for key, c in zip(PARTS, (BG_COLOR, BG_COLOR, WHITE))]
+        for c, y in zip(counters, self._value_ys(k, stat, counters[2].mob.height)):
+            c.place(y=y)
+            c.mob.set_z_index(2)                    # over a lowered cover (z 1)
+        return counters
 
     def _tier_names_at(self, stat):
         """The tier names' places, left of bar 1, at its parts' middles for `stat`."""
@@ -1098,7 +1110,8 @@ class VowelCost(WheelOfFortuneScene):
                        for bar, b in zip(self.p_chart.bars, SBARS)]
         assert abs(self.p_cols[0].height - FULL_H) < 1e-6, "a bar's parts do not sum to the value"
         self.p_covers = [None] * len(SBARS)          # u and v's bars come in whole
-        self.values = [self._value(k, "mean") for k in range(len(SBARS))]
+        self.counters = [self._value(k, "mean") for k in range(len(SBARS))]
+        self.values = [VGroup(*[c.mob for c in cs]) for cs in self.counters]
         assert all(m.width < width - 0.05 for v in self.values for m in v), \
             "a value is wider than its bar"
         self.x_title = crisp_text(X_TITLE, font_size=MONEY_LABEL_SIZE, color=WHITE)
@@ -1171,9 +1184,12 @@ class VowelCost(WheelOfFortuneScene):
         self.median_line = crisp_text(MEDIAN_LINE, font_size=TITLE_SIZE, color=WHITE,
                                       weight=BOLD)
         self.median_line.next_to(self.p_title, DOWN, buff=0.15)
-        self.median_values = [self._value(k, "median") for k in range(len(SBARS))]
+        # each value's place at the median, its counter carried there as it counts
+        self.median_ys = [self._value_ys(k, "median", cs[2].mob.height)
+                          for k, cs in enumerate(self.counters)]
         fits(self.median_line, "the title's second line")
-        assert self.median_line.get_bottom()[1] > max(v[2].get_top()[1] for v in self.median_values), \
+        assert self.median_line.get_bottom()[1] > max(
+            ys[2] + cs[2].mob.height / 2 for ys, cs in zip(self.median_ys, self.counters)), \
             "the second line meets a vowel cost"
 
     @subscene
@@ -1189,7 +1205,18 @@ class VowelCost(WheelOfFortuneScene):
             anims += stacked_column_to(col, vals)
         anims += [m.animate.next_to(p, LEFT, buff=0)
                   for m, p in zip(self.tier_labels, self._tier_names_at("median"))]
-        anims += [Transform(v, m) for v, m in zip(self.values, self.median_values)]
+        # the values count to the median, each carried with its part's top (one tracker,
+        # `t`, moves them, on the play's rate func as the parts are)
+        t = ValueTracker(0)
+        for k, (cs, ys) in enumerate(zip(self.counters, self.median_ys)):
+            for c, y1, key in zip(cs, ys, PARTS):
+                c.mob.add_updater(lambda m, c=c, y0=c.y, y1=y1:
+                                  setattr(c, "y", interpolate(y0, y1, t.get_value())))
+                anims.append(c.count_anim(SBARS[k]["parts"]["median"][key], flash="none"))
+        anims.append(t.animate.set_value(1))
         name, gain, _ = BAR_DOWN
         self.sfx(name, gain=gain)
         self.play(*anims, FadeIn(self.median_line), run_time=0.85)
+        for cs in self.counters:
+            for c in cs:
+                c.end_count()
