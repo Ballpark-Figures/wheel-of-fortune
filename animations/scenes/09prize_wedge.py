@@ -281,11 +281,14 @@ class PrizeWedge(WheelOfFortuneScene):
         # the PRIZE's fills (08g's)
         bare = Wheel(prize=False)
         c, _, turn = w.pose()
-        # the scale ring to ring: pose()'s own read 0.825 for a wheel scaled 0.8, so the
-        # $500 came out 3% too big, over the ring and round the PRIZE (measured 2026-11-09)
-        k = w.ring.width / bare.ring.width
         c0 = bare.ring.get_center()
-        bare.rotate(turn, about_point=c0).scale(k, about_point=c0, scale_stroke=True)
+        bare.rotate(turn, about_point=c0)
+        # the scale ring to ring, both turned alike: a ring's width (its curves' control
+        # points) changes as it turns, so a turned ring against an unturned one -- and
+        # pose()'s own scale -- read 0.825 for a wheel scaled 0.8, and the $500 came out 3%
+        # too big, into the ring (measured 2026-11-09)
+        k = w.ring.width / bare.ring.width
+        bare.scale(k, about_point=c0, scale_stroke=True)
         bare.shift(c - c0)
         first = min(w.fills.submobjects.index(f) for f in w._space_fills[PRIZE_POS])
         self.under = bare.space(PRIZE_POS).set_opacity(WHEEL_DIM)   # the wheel is dimmed
