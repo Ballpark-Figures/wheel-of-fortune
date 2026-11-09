@@ -73,8 +73,9 @@ REUSE MAP
   flip (g, h)     — NEW (no sibling): the wedge narrows to nothing about its vertical
                     axis and widens again showing its face; quick whoosh, REGISTER for
                     the $10,000, the BANKRUPT whistle for the BANKRUPT
-  faces (g, h)    — a Wheel built with $10,000 and BANKRUPT where the Mystery Wedges are,
-                    its two spaces turned upright as the fronts are
+  faces (g, h)    — a Wheel built with $10000 (light green, the user's, from the show)
+                    and BANKRUPT where the Mystery Wedges are, its two spaces turned
+                    upright as the fronts are
   bars (i-o)      — bpkfigures.bar_graph `get_stacked_column` and `grow_bars` as 08k-q,
                     08's MONEY_LABEL_SIZE white labels, BAR_UP / BAR_DOWN, the rest to DIM
                     (WHEEL_DIM) with `_fades` (08finish_game.py:596-662); title 07j's look
@@ -85,8 +86,7 @@ REUSE MAP
                     whoosh_sfx; s: move_sfx, the new column faded in as the table moves
 
 FLAGGED (choices the script and the user did not settle):
-  - the $10,000 face is a STAND-IN: the Mystery's own blue-purple, black $10,000 (the
-    user is looking up how the real one looks)
+  - the $10,000 face's text is black, as a value's on a light space
   - the scores are stand-ins: every box $0, yellow to $2,000 in d and back in e
   - c: the pointers cross the wheel as they rise (they come up from below the frame)
   - f: the faded view, wheel and pointers at WHEEL_DIM times their opacity
@@ -117,7 +117,7 @@ from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_w
                                WHEEL_DIM, POINTER_DIM)
 from assets.tiles import fits
 from assets.wheel import (Wheel, Pointers, LAYOUT, POSITION_COLORS, TOP_DOLLAR, TD_POS,
-                          MYSTERY_POS, MYSTERY_TOP, MYSTERY_BOTTOM)
+                          MYSTERY_POS)
 from assets.mystery_data import load
 
 # scene 09's module, for its last frame (loaded by path, as 09 loads 08)
@@ -210,13 +210,14 @@ def _upright(wheel, i):
 
 
 def _face_wheel():
-    """The Round 2 wheel with the Mystery Wedges' faces in their places: $10,000 where
-    Mystery 1 is (the Mystery's own colours: a STAND-IN) and BANKRUPT where Mystery 2 is."""
+    """The Round 2 wheel with the Mystery Wedges' faces in their places: $10000 where
+    Mystery 1 is, stacked down the wedge as a value is, on light green (the user,
+    2026-11-09, from S44 episode 39), and BANKRUPT where Mystery 2 is."""
     layout = list(LAYOUT)
     colors = dict(POSITION_COLORS)
     layout[TD_POS], colors[TD_POS] = TOP_DOLLAR[3500]
     layout[LANDED] = "$" + f"{FLIP_VALUE:,}"
-    colors[LANDED] = ((MYSTERY_TOP, MYSTERY_BOTTOM), BLACK)
+    colors[LANDED] = (LIGHT_GREEN, BLACK)
     layout[OTHER] = "BANKRUPT"
     colors.pop(OTHER, None)                  # BANKRUPT's own black and white
     return Wheel(layout=layout, colors=colors, top_dollar_pos=TD_POS)
