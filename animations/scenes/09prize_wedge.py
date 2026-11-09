@@ -131,6 +131,7 @@ assert all(s["hit"] for s in [LETTERS["consonant"], *LETTERS["vowels"]])
 SEAT = "yellow"
 START_MONEY = 2500                      # FLAGGED: a stand-in
 VOWEL_COST = 250                        # 02's, the script's
+QUICK_STEP = 0.35                       # f: a quick fill's lit-to-shown (07's, 01b's)
 SPIN_FROM = 6                           # at the top before b's spin (08's)
 SPIN_PEAK = 2.0                         # 02's
 
@@ -367,11 +368,14 @@ class PrizeWedge(WheelOfFortuneScene):
         self.hist = self.p_title = self.hist_rest = None
 
     # f : yellow buys the model's three vowels, in order, as quick fills (the user)
-    def _quick(self, letter, step, run_time):
-        """A QUICK FILL (02's _quick): `letter` lit and shown, `step` seconds tile to tile
-        and lit to shown, no bubble, no sound, yellow's box counting down by the vowel's
-        cost; `run_time` scales the whole."""
-        reveal = self.view.board.reveal(letter, run_time, step=step, delay=step)
+    def _quick(self, letter, run_time):
+        """A QUICK FILL as 07's `_reveal` (07vowel_cost.py:881-890): every tile of `letter`
+        lit at once with ONE glock, every letter shown at once QUICK_STEP later with ONE
+        thud (the user: each letter all at the same time, with the sound); yellow's box
+        counting down by the vowel's cost meanwhile. `run_time` scales the whole."""
+        reveal = self.view.board.reveal(letter, run_time, step=0, delay=QUICK_STEP)
+        self.sfx("glock", gain=-10)
+        self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         box = self.view.boxes.box(SEAT)
         to = box.counter.tracker.get_value() - VOWEL_COST
         self.play(reveal, box.count_anim(to), run_time=reveal.run_time)
@@ -379,10 +383,9 @@ class PrizeWedge(WheelOfFortuneScene):
 
     @subscene
     def vowels(self):
-        # 01b's step; each run_time the step's own timetable (tiles - 1 steps, then one)
-        self._quick(VOWELS[0], step=0.35, run_time=0.35)     # E: 1 tile
-        self._quick(VOWELS[1], step=0.35, run_time=1.4)      # A: 4 tiles
-        self._quick(VOWELS[2], step=0.35, run_time=1.4)      # I: 4 tiles
+        self._quick(VOWELS[0], run_time=0.35)
+        self._quick(VOWELS[1], run_time=0.35)
+        self._quick(VOWELS[2], run_time=0.35)
 
     # g : yellow's bubble with the answer, and no more (the user, 2026-11-09)
     @subscene
@@ -433,6 +436,11 @@ class PrizeWedge(WheelOfFortuneScene):
         box.end_count()
         self.remove(wedge)                       # the wheel's own space in its place
         self.prize_space.set_opacity(1)
+        # and the $500 out from under it: the wheel had nothing under the PRIZE before b,
+        # and its purple showed round the PRIZE's edge at the rim
+        for m in self.under:
+            self.wheel.fills.remove(m)
+        self.under = None
         self.bubble = None
 
     # i : the wheel off the bottom; the view (board, boxes, pill) shrinks to the left; 08's
