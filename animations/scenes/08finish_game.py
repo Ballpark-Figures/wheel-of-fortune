@@ -6,36 +6,39 @@
   b bubble      — yellow's bubble with the answer, the board left as it is
   c wheel       — the view shrinks up as the wheel (with a PRIZE wedge) rises, not turning;
                   the bubble fades
-  d spin        — yellow spins and seems to stop on the red $800, its landing highlight
-                  and all (the user); then it creeps over the peg into LOSE A TURN's first
-                  third, with its sound
+  d spin        — yellow's money spin creeps over the peg into LOSE A TURN's first third,
+                  with its sound; the red $800 lit as a landing is while the flapper is in
+                  it, the light moving to LOSE A TURN as the flapper crosses (the user)
   e full_wheel  — the view and the pointers off the top; the wheel to the centre, full
                   height, turning the little way to put LOSE A TURN's middle at the top
   f bad         — the Bankrupt and Lose a Turn spaces emphasised
-  g mdw_off     — everything back to full; then the MDW/BANKRUPT space flies off, a pink
-                  $500 under it (the user: unfade first)
-  h safe_half   — the 13 spaces with no Bankrupt or Lose a Turn emphasised
-  i special     — Top Dollar, the Wild Card, the PRIZE, the $900s, the red $800 and the
+  g mdw_off     — the MDW/BANKRUPT space flies off, a pink $500 under it, the wheel still
+                  dimmed
+  h undim       — everything back to full (the user: after the MDW is gone, its own beat)
+  i safe_half   — the 13 spaces with no Bankrupt or Lose a Turn emphasised
+  j special     — Top Dollar, the Wild Card, the PRIZE, the $900s, the red $800 and the
                   orange $850 emphasised (the user, over the script's "valuable spaces on
                   other side")
-  j money       — off the top; Money Changes and the Current Round Money bar (its label on
+  k money       — off the top; Money Changes and the Current Round Money bar (its label on
                   three lines) up from the bottom
-  k lose        — the bar covered in pink from the top; 15% above it
-  l opponent    — the pink extends down, a third of the current part, a dividing line
-                  between: Opponent's Round Money
-  m consonant   — the green bar up from the pink's top right: 85% under it, $730 on it,
+  l lose        — the bar covered in pink from the top; 15% above it
+  m opponent    — the pink extends down, a third of the current part, a dividing line
+                  between: Opponent's Round Money, on three lines on the column's right
+  n consonant   — the green bar up from the pink's top right: 85% under it, $730 on it,
                   Consonant Earnings right of it on two lines
-  n little      — the column's total on it; the column shorter, then faded
-  o lots        — the column back to full, longer, then the green faded
-  p balance     — the column to $4,050, its total $4,050 on it, the areas equal; the green
+  o little      — the column's total on it; the column shorter, then faded
+  p lots        — the column back to full, longer, then the green faded
+  q balance     — the column to $4,050, its total $4,050 on it, the areas equal; the green
                   back to full
-  q table       — off the top; the board (all but P, its tiles blue), and over the table
+  r table       — off the top; the board (all but P, its tiles blue), and over the table
                   only, Score Cutoff by / Consonant Copies, row 1
-  r two         — row 2; the board all but the Zs (blue, with the ding)
-  s three       — row 3; the board all but the Ts
-  t win_model   — (Win % Model) on a third line; the cutoffs count to the win-% model's
-  u no_million  — (No Million) on the third line; the cutoffs count to the simple model's
+  s two         — row 2; the board all but the Zs (blue, with the ding only)
+  t three       — row 3; the board all but the Ts
+  u win_model   — (Win % Model) on a third line; the cutoffs count to the win-% model's
+  v no_million  — (No Million) on the third line; the cutoffs count to the simple model's
                   with the MDW taken
+
+THE SCRIPT'S BEATS h-u ARE THESE i-v: the user split g's unfading into a beat of its own.
 
 Follows talking head THE and ends into talking head THF, so it starts with the board up
 and ends with the table up.
@@ -106,8 +109,7 @@ from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubbl
                                place_wheel, to_wheel_view, _fades, SEATS, WHEEL_DIM,
                                POINTER_DIM)
 from assets.tiles import fits
-from assets.wheel import (Wheel, Pointers, LAT_POS, MDW_POS, TD_POS, WILD_POS, PRIZE_POS,
-                          spin_rate, SPIN_RAMP)
+from assets.wheel import Wheel, Pointers, LAT_POS, MDW_POS, TD_POS, WILD_POS, PRIZE_POS
 from assets.finish_game_data import load
 
 # scene 05's module, for its half-size board's layout (loaded by path, as 07 loads it)
@@ -139,7 +141,10 @@ FAKE_POS = LAT_POS + 1                   # d: the red $800, the space the flappe
                                          #   before LOSE A TURN, highlighted as it passes
 LAND = 1 / 3                             # LOSE A TURN's first third, where the spin stops
 CREEP = 3.0                              # Wheel.spin's ease: longer creeping than its 1.7
-PASS_FADE = 0.12                         # d: the highlight's fades, in spaces of travel
+PASS_FADE = 0.12                         # d: the highlight's fade in, in spaces of travel
+SWITCH_TIME = 0.15                       # d: its move to LOSE A TURN, seconds
+FINAL_LAP = 0.4                          # d: the play's share by which the first pass
+                                         #   over the $800 (a third of the spin in) is over
 FULL_R = 4.15                            # e: the ring's outer radius, full height
 FLY = 12.0                               # g: how far the MDW space flies
 # i: Top Dollar, the Wild Card and the PRIZE (the user, 2026-11-09), then the $900s, the
@@ -171,7 +176,8 @@ M_TITLE = "Money Changes"                # the script's
 T_TITLE = ("Score Cutoff by", "Consonant Copies")   # the script's
 THIRD_LINES = ("(Win % Model)", "(No Million)")
 T_TOP = 4.0                              # the title's first line's cap height
-TITLE_PITCH = 0.62                       # baseline to baseline
+T_TITLE_SIZE = 36                        # smaller than a frame title (the user, 2026-11-09)
+TITLE_PITCH = 0.62 * T_TITLE_SIZE / 44   # baseline to baseline: 0.62 at 44, scaled
 TABLE_SIZE = 40
 COPY_X, CUT_RIGHT = 2.7, 6.4             # the copies' centre, the cutoffs' right edge
 ROW_Y0, ROW_PITCH = 1.0, 0.9
@@ -186,15 +192,15 @@ def _label(text, color=WHITE, weight=NORMAL):
     return crisp_text(text, font_size=MONEY_LABEL_SIZE, color=color, weight=weight)
 
 
-def _lines(*lines):
-    """A label on several lines, right-aligned, on evenly spaced baselines: one crisp_text
-    a line, since crisp_paragraph("Current", "Round", "Money") comes back with its third
-    line empty (2026-11-09; its other uses here and in 07 are whole)."""
+def _lines(*lines, align=RIGHT):
+    """A label on several lines, aligned on `align`, on evenly spaced baselines: one
+    crisp_text a line, since crisp_paragraph("Current", "Round", "Money") comes back with
+    its third line empty (2026-11-09; its other uses here and in 07 are whole)."""
     cap = crisp_text("H", font_size=MONEY_LABEL_SIZE).height
     rows = [_label(s) for s in lines]
     for k, m in enumerate(rows):
         place_on_baseline(m, (0, -k * cap * 1.5))
-        m.align_to(ORIGIN, RIGHT)
+        m.align_to(ORIGIN, align)
     return VGroup(*rows)
 
 
@@ -210,7 +216,8 @@ class FinishGame(WheelOfFortuneScene):
     spin       — yellow's spin creeps into LOSE A TURN
     full_wheel — view and pointers off the top; the wheel centred, full height
     bad        — the Bankrupt and Lose a Turn spaces emphasised
-    mdw_off    — the MDW space off, the pink $500 under it; everything back
+    mdw_off    — the MDW space off, the pink $500 under it, the wheel still dimmed
+    undim      — everything back to full
     safe_half  — the 13 spaces with no bad space emphasised
     special    — Top Dollar, the Wild Card and the PRIZE emphasised
     money      — off the top; Money Changes and the Current Round Money bar up
@@ -282,21 +289,34 @@ class FinishGame(WheelOfFortuneScene):
         overrides while it runs."""
         w = self.wheel
         n = len(w.layout)
-        target = (LAT_POS + LAND) * w.step
-        spaces = ((w.turned - target) % TAU + TAU * 1) / w.step     # turns=1, in spaces
-        rate = spin_rate(SPIN_RAMP, CREEP)
-        f = spin_time / (spin_time + settle)
-        enter = FAKE_POS + 0.5 - (LAT_POS + LAND)    # spaces to go as the flapper enters it
-        cross = enter - 1                            # ...and crosses into LOSE A TURN
         clip = lambda x: min(1.0, max(0.0, x))
         pieces = [w.space(i) for i in range(n)]
+        total = spin_time + settle
+        # where the wheel really is, read from it each frame (a position worked out from
+        # the spin's rate ran ahead of it: the switch came early). The flapper is in the
+        # $800 from FAKE_POS + 0.5 down; the peg between it and LOSE A TURN reaches the
+        # pointer's line at FAKE_POS - 0.5 but pushes the flapper on for a while, and
+        # the flapper CROSSES when that peg lets it go and it springs back (the user):
+        # so past the line, the switch waits for the yellow flapper's swing, having
+        # risen, to start falling, then takes SWITCH_TIME.
+        state = {"final": False, "peak": 0.0, "at": None}
 
         def step(_, a):
-            togo = spaces * (1 - rate(min(1.0, a / f)))
-            d = clip((enter - togo) / PASS_FADE)                  # how far dimmed
-            if d == 0:
+            pos = (w.pose()[2] / w.step) % n
+            # the last lap: the flapper passes the $800 once before, at full speed
+            state["final"] = state["final"] or (a > FINAL_LAP and pos > FAKE_POS)
+            if not state["final"]:
                 return                                            # spin_dims' frame stands
-            lat = clip(0.5 + (cross - togo) / PASS_FADE)          # the $800 to LOSE A TURN
+            d = clip((FAKE_POS + 0.5 - pos) / PASS_FADE)         # how far dimmed
+            if d == 0:
+                return
+            if state["at"] is None and pos < FAKE_POS - 0.5:
+                swing = abs(self.pointers._swing[0])
+                if state["peak"] > 0.05 and swing < state["peak"] - 1e-3:
+                    state["at"] = a                               # let go: springing back
+                state["peak"] = max(state["peak"], swing)
+            lat = (1.0 if a >= 1 else 0.0) if state["at"] is None else \
+                clip((a - state["at"]) * total / SWITCH_TIME)     # the $800 to LOSE A TURN
             base = interpolate(1.0, WHEEL_DIM, d)
             lit = {FAKE_POS: 1 - lat, LAT_POS: lat}
             for i, m in enumerate(pieces):
@@ -371,7 +391,7 @@ class FinishGame(WheelOfFortuneScene):
                             or (i == MDW_POS and j in (0, 2)))
         self._emph(bad, run_time=0.8)
 
-    # g : the MDW/BANKRUPT space flies off, the pink $500 under it; everything back
+    # g : the MDW/BANKRUPT space flies off, the pink $500 under it (the wheel still dimmed)
     def _setup_mdw_off(self):
         w = self.wheel
         # the space with the MDW taken, from a wheel at the same pose, slipped in under
@@ -392,6 +412,7 @@ class FinishGame(WheelOfFortuneScene):
         under = bare.space(MDW_POS)
         for m in reversed(list(under)):
             w.fills.submobjects.insert(first, m)
+        under.set_opacity(WHEEL_DIM)             # dimmed, as the rest is (h undims it)
         self.under = under
         self.spaces_now = bare.layout            # the wheel's spaces from now on
         self.flying = [*backs, *thirds, w.labels[MDW_POS]]
@@ -400,8 +421,6 @@ class FinishGame(WheelOfFortuneScene):
 
     @subscene
     def mdw_off(self):
-        # everything back to full first (the user), then the space off
-        self._emph(lambda i, j: True, run_time=0.6)
         self._setup_mdw_off()
         done = [0.0]
 
@@ -415,7 +434,12 @@ class FinishGame(WheelOfFortuneScene):
             m.set_opacity(0)
         self.flying = None
 
-    # h : the 13 spaces with no Bankrupt or Lose a Turn
+    # h : everything back to full, a beat of its own after the MDW is gone (the user)
+    @subscene
+    def undim(self):
+        self._emph(lambda i, j: True, run_time=0.6)
+
+    # i : the 13 spaces with no Bankrupt or Lose a Turn
     @subscene
     def safe_half(self):
         n = len(self.spaces_now)
@@ -427,7 +451,7 @@ class FinishGame(WheelOfFortuneScene):
         assert len(safe) == 13, len(safe)
         self._emph(lambda i, j: i in safe, run_time=0.8)
 
-    # i : Top Dollar, the Wild Card, the PRIZE, the $900s, the red $800, the orange $850
+    # j : Top Dollar, the Wild Card, the PRIZE, the $900s, the red $800, the orange $850
     @subscene
     def special(self):
         assert self.spaces_now[PRIZE_POS] == "PRIZE"
@@ -447,13 +471,14 @@ class FinishGame(WheelOfFortuneScene):
         """The pink column's labels to where `parts` puts their parts (the column hanging
         from Y_T): animations, or at once with `now`."""
         (o_lo, o_hi), (c_lo, c_hi) = stacked_column_spans(self.col, parts, anchor=UP)
-        spots = [(self.cur_label, [BAR_X0, (c_lo + c_hi) / 2, 0]),
-                 (self.opp_label, [BAR_X0, (o_lo + o_hi) / 2, 0])]
+        # the current money's on the column's left, the opponent's on its right (the user)
+        spots = [(self.cur_label, [BAR_X0, (c_lo + c_hi) / 2, 0], LEFT),
+                 (self.opp_label, [BAR_X0 + self.pink_w, (o_lo + o_hi) / 2, 0], RIGHT)]
         if now:
-            for m, p in spots:
-                m.next_to(p, LEFT, buff=LABEL_GAP)
+            for m, p, d in spots:
+                m.next_to(p, d, buff=LABEL_GAP)
             return []
-        return [m.animate.next_to(p, LEFT, buff=LABEL_GAP) for m, p in spots]
+        return [m.animate.next_to(p, d, buff=LABEL_GAP) for m, p, d in spots]
 
     def _column_mid(self):
         """The pink column's middle now, where its total sits."""
@@ -480,22 +505,20 @@ class FinishGame(WheelOfFortuneScene):
     def _greens(self):
         return [self.green, self.pct_win, self.value, self.earnings]
 
-    # j : off the top; Money Changes and the Current Round Money bar up from the bottom
+    # k : off the top; Money Changes and the Current Round Money bar up from the bottom
     def _setup_money(self):
         p_lose = SIMPLE["lose_thirds"] / SIMPLE["total_thirds"]
         self.pink_w = BAR_W * p_lose
         self.pink_x = BAR_X0 + self.pink_w / 2
         green_w = BAR_W - self.pink_w
-        # the pink column: the opponent's part (none yet) under the current money, which
-        # is light blue until k covers it
         # the opponent's part (none yet) under the current money, light blue until k
         # covers it; a gap between them, the dividing line (the user)
         self.col = get_stacked_column([0, CURRENT0], [PINK, BAR_COLOR], width=self.pink_w,
                                       unit=UNIT, gap=PART_GAP).shift(
             [self.pink_x, Y_T - CURRENT0 * UNIT, 0])
-        # on three lines (the user), right-aligned against the bar
+        # each on three lines (the user), against its side of the column
         self.cur_label = _lines("Current", "Round", "Money")
-        self.opp_label = _label("Opponent's Round Money")
+        self.opp_label = _lines("Opponent's", "Round", "Money", align=LEFT)
         self.pct_lose = _label(f"{round(100 * p_lose)}%").next_to(
             [self.pink_x, Y_T, 0], UP, buff=0.15)
         self.green_col = get_stacked_column([SIMPLE["avg_value"]], [GREEN], width=green_w,
@@ -519,15 +542,17 @@ class FinishGame(WheelOfFortuneScene):
                           weight=BOLD).width < self.pink_w, "o's total is wider than the bar"
         self.m_title = crisp_text(M_TITLE, font_size=TITLE_SIZE, color=WHITE,
                                   weight=BOLD).move_to([0, TITLE_Y, 0])
-        # the frame checks: o's longest column, and n's shortest (the labels apart)
+        # the frame checks: o's longest column, and n's shortest (the opponent's label clear
+        # of the 85% above it)
         self._label_moves(self._parts(LOTS), now=True)
         (lo, _), _ = stacked_column_spans(self.col, self._parts(LOTS), anchor=UP)
         assert lo > -config.frame_y_radius + 0.2, "o's column runs off the bottom"
         fits(VGroup(self.col, self.green_col, self.cur_label, self.opp_label,
-                    self.pct_lose, self.pct_win, self.earnings, self.m_title), "j-p's bars")
-        self._label_moves(self._parts(LITTLE), now=True)
-        assert self.opp_label.get_top()[1] < self.cur_label.get_bottom()[1], \
-            "n's labels meet"
+                    self.pct_lose, self.pct_win, self.earnings, self.m_title), "k-q's bars")
+        for total in (LITTLE, CURRENT0 + OPPONENT0):
+            self._label_moves(self._parts(total), now=True)
+            assert self.opp_label.get_top()[1] < self.pct_win.get_bottom()[1] - 0.1, \
+                f"the opponent's label meets 85% at ${total:,}"
         self._label_moves([0, CURRENT0], now=True)
         self.total.place(y=Y_T - (CURRENT0 + OPPONENT0) * UNIT / 2)
         # every part in one group, the ones not in yet at opacity 0 (each comes in as a
@@ -551,7 +576,7 @@ class FinishGame(WheelOfFortuneScene):
         self.add(self.m_title, self.chart)
         self.wheel = self.under = self.spaces_now = self.money_new = None
 
-    # k : the bar covered in pink from the top; 15% above it
+    # l : the bar covered in pink from the top; 15% above it
     @subscene
     def lose(self):
         # the current part's own size: column_cover's whole column also takes in the
@@ -566,7 +591,7 @@ class FinishGame(WheelOfFortuneScene):
         self.col.segments[1].set_fill(PINK)
         self.chart.remove(cover)
 
-    # l : the pink extends down: Opponent's Round Money
+    # m : the pink extends down: Opponent's Round Money
     @subscene
     def opponent(self):
         parts = [OPPONENT0, CURRENT0]
@@ -577,7 +602,7 @@ class FinishGame(WheelOfFortuneScene):
                   _fades([(self.opp_label, 1.0)], self.chart,
                          rate_func=squish_rate_func(smooth, 0.3, 1)), run_time=0.8)
 
-    # m : the green bar up from the pink's top right: 85%, $730, Consonant Earnings
+    # n : the green bar up from the pink's top right: 85%, $730, Consonant Earnings
     @subscene
     def consonant(self):
         self.green.set_opacity(1)
@@ -586,7 +611,7 @@ class FinishGame(WheelOfFortuneScene):
             _fades([(m, 1.0) for m in self._greens()[1:]], self.chart,
                    rate_func=squish_rate_func(smooth, 0.4, 1))])
 
-    # n : the column's total on it; the column shorter, then faded (the green emphasised)
+    # o : the column's total on it; the column shorter, then faded (the green emphasised)
     @subscene
     def little(self):
         self.play(_fades([(self.total.mob, 1.0)], self.chart), run_time=0.3)
@@ -595,7 +620,7 @@ class FinishGame(WheelOfFortuneScene):
         self._column_to(LITTLE, 1.0)
         self.play(_fades([(m, DIM) for m in self._pinks()], self.chart), run_time=0.5)
 
-    # o : the column back to full, longer, then the green faded (the red emphasised)
+    # p : the column back to full, longer, then the green faded (the red emphasised)
     @subscene
     def lots(self):
         self.play(_fades([(m, 1.0) for m in self._pinks()], self.chart), run_time=0.5)
@@ -603,7 +628,7 @@ class FinishGame(WheelOfFortuneScene):
         self._column_to(LOTS, 1.2)
         self.play(_fades([(m, DIM) for m in self._greens()], self.chart), run_time=0.5)
 
-    # p : the column to the cutoff, its total $4,050 on it, the two areas equal; the green
+    # q : the column to the cutoff, its total $4,050 on it, the two areas equal; the green
     #     back to full with it
     @subscene
     def balance(self):
@@ -637,9 +662,9 @@ class FinishGame(WheelOfFortuneScene):
     def _title_line(self, text, k):
         """Line k (0 first) of the table's title: 03j's look, centred over the table, on
         evenly spaced baselines from T_TOP."""
-        cap = crisp_text("H", font_size=TITLE_SIZE, weight=BOLD).height
+        cap = crisp_text("H", font_size=T_TITLE_SIZE, weight=BOLD).height
         y = T_TOP - cap - k * TITLE_PITCH
-        return crisp_text(text, font_size=TITLE_SIZE, color=WHITE, weight=BOLD,
+        return crisp_text(text, font_size=T_TITLE_SIZE, color=WHITE, weight=BOLD,
                           baseline_at=(TITLE_X, y)).set_x(TITLE_X)
 
     def _setup_table(self):
@@ -678,7 +703,7 @@ class FinishGame(WheelOfFortuneScene):
         return VGroup(self.copies[k], self.cutoffs[k].mob,
                       *([self.stripe_of[k]] if k in self.stripe_of else []))
 
-    # q : off the top; the board (all but P), the title and row 1 up from the bottom
+    # r : off the top; the board (all but P), the title and row 1 up from the bottom
     @subscene
     def table(self):
         self._setup_table()
@@ -695,13 +720,13 @@ class FinishGame(WheelOfFortuneScene):
         self.cur_label = self.opp_label = self.total = None
         self.pct_lose = self.pct_win = self.value = self.earnings = None
 
-    # r : row 2; the board all but the Zs; the ding only, no list sound (the user)
+    # s : row 2; the board all but the Zs; the ding only, no list sound (the user)
     @subscene
     def two(self):
         self.play_items([self._row(2)], *self._board_shows(TABLE_HIDDEN[1], TABLE_HIDDEN[2],
                                                            0.6), run_time=0.6, sound=False)
 
-    # s : row 3; the board all but the Ts; the ding only
+    # t : row 3; the board all but the Ts; the ding only
     @subscene
     def three(self):
         self.play_items([self._row(3)], *self._board_shows(TABLE_HIDDEN[2], TABLE_HIDDEN[3],
@@ -721,12 +746,12 @@ class FinishGame(WheelOfFortuneScene):
             c.end_count()
         self.t_third = new
 
-    # t : (Win % Model) on a third line (the user); the cutoffs count to the win-% model's
+    # u : (Win % Model) on a third line (the user); the cutoffs count to the win-% model's
     @subscene
     def win_model(self):
         self._count_to({k: WIN[k]["cutoff"] for k in TABLE_HIDDEN}, THIRD_LINES[0], 1.2)
 
-    # u : (No Million) on the third line; the cutoffs count to the simple model's with the
+    # v : (No Million) on the third line; the cutoffs count to the simple model's with the
     #     MDW taken
     @subscene
     def no_million(self):
