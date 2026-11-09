@@ -1,0 +1,231 @@
+{
+ "table": [
+  {
+   "row": "Default",
+   "win": 33.3,
+   "adjusted": 33.3,
+   "source": "the script"
+  },
+  {
+   "row": "$1000 Toss-Up",
+   "win": 43.3,
+   "adjusted": 34.8,
+   "source": "Won the $1K toss-up",
+   "times": 785
+  },
+  {
+   "row": "$2000 Toss-Up",
+   "win": 47.6,
+   "adjusted": 36.8,
+   "source": "Won the $2K toss-up",
+   "times": 788
+  },
+  {
+   "row": "Round 1 Win",
+   "win": 48.8,
+   "adjusted": 42.7,
+   "source": "Won Round 1",
+   "times": 804
+  },
+  {
+   "row": "Round 2 Win",
+   "win": 49.0,
+   "adjusted": 43.1,
+   "source": "Won Round 2",
+   "times": 804
+  },
+  {
+   "row": "Prize Wedge Pickup",
+   "win": 50.5,
+   "adjusted": 40.7,
+   "source": "Picked up a prize wedge",
+   "times": 329
+  },
+  {
+   "row": "Prize Wedge Win",
+   "win": 68.2,
+   "adjusted": 52.5,
+   "source": "Kept a prize wedge",
+   "times": 176
+  },
+  {
+   "row": "Round 3 Win",
+   "win": 77.5,
+   "adjusted": 73.9,
+   "source": "Won the Prize Puzzle round",
+   "times": 804
+  },
+  {
+   "row": "Triple Toss-Up",
+   "win": 43.0,
+   "adjusted": 36.9,
+   "source": "Won a Triple Toss-Up puzzle",
+   "times": 2390
+  },
+  {
+   "row": "TTU Sweep",
+   "win": 63.3,
+   "adjusted": 54.4,
+   "source": "Swept the Triple Toss-Up",
+   "times": 120
+  },
+  {
+   "row": "Round 4 Win",
+   "win": 41.9,
+   "adjusted": 38.5,
+   "source": "Won Round 4",
+   "times": 155
+  },
+  {
+   "row": "Round 4 Win (Final Spin)",
+   "win": 51.3,
+   "adjusted": 44.9,
+   "source": "Won the Speed-Up",
+   "times": 711
+  }
+ ],
+ "examples": [
+  {
+   "episode_id": 174574,
+   "air_date": "2026-10-09",
+   "season": 44,
+   "players": {
+    "yellow": "Natasha",
+    "red": "Nneka",
+    "blue": "Scott"
+   },
+   "money": {
+    "red": {
+     "TU1": 1000,
+     "TU2": 2000,
+     "R1": 18400,
+     "R2": 0,
+     "R3": 12500,
+     "TTU": 10000,
+     "R4": 0
+    },
+    "yellow": {
+     "TU1": 0,
+     "TU2": 0,
+     "R1": 0,
+     "R2": 3900,
+     "R3": 0,
+     "TTU": 0,
+     "R4": 0
+    },
+    "blue": {
+     "TU1": 0,
+     "TU2": 0,
+     "R1": 0,
+     "R2": 0,
+     "R3": 0,
+     "TTU": 0,
+     "R4": 9900
+    }
+   },
+   "amount": 1000,
+   "visits": [
+    {
+     "holder": "red",
+     "totals": {
+      "yellow": 3900,
+      "red": 43900,
+      "blue": 9900
+     },
+     "winner": "red"
+    },
+    {
+     "holder": "yellow",
+     "totals": {
+      "yellow": 4900,
+      "red": 42900,
+      "blue": 9900
+     },
+     "winner": "red"
+    },
+    {
+     "holder": "blue",
+     "totals": {
+      "yellow": 3900,
+      "red": 42900,
+      "blue": 10900
+     },
+     "winner": "red"
+    }
+   ]
+  },
+  {
+   "episode_id": 170267,
+   "air_date": "2026-03-12",
+   "season": 43,
+   "players": {
+    "red": "Frankie",
+    "blue": "Hollie",
+    "yellow": "Sue"
+   },
+   "money": {
+    "red": {
+     "TU1": 0,
+     "TU2": 2000,
+     "R1": 8100,
+     "R2": 0,
+     "R3": 0,
+     "TTU": 4000,
+     "R4": 0
+    },
+    "yellow": {
+     "TU1": 0,
+     "TU2": 0,
+     "R1": 0,
+     "R2": 0,
+     "R3": 12764,
+     "TTU": 2000,
+     "R4": 0
+    },
+    "blue": {
+     "TU1": 1000,
+     "TU2": 0,
+     "R1": 0,
+     "R2": 2000,
+     "R3": 0,
+     "TTU": 0,
+     "R4": 6000
+    }
+   },
+   "amount": 1000,
+   "visits": [
+    {
+     "holder": "blue",
+     "totals": {
+      "red": 14100,
+      "blue": 9000,
+      "yellow": 14764
+     },
+     "winner": "yellow"
+    },
+    {
+     "holder": "red",
+     "totals": {
+      "red": 15100,
+      "blue": 8000,
+      "yellow": 14764
+     },
+     "winner": "red"
+    },
+    {
+     "holder": "yellow",
+     "totals": {
+      "red": 14100,
+      "blue": 8000,
+      "yellow": 15764
+     },
+     "winner": "yellow"
+    }
+   ]
+  }
+ ],
+ "second_rule": {
+  "most_winners": 2,
+  "games_with_1k": 785
+ }
+}
