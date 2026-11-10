@@ -39,7 +39,8 @@ REUSE MAP
                     12's MONEY_LABEL_SIZE; in: `grow_bars(edge=LEFT)` with bars_up_sfx, the
                     text fading in, the %s late (12's `_bar`); out: `shrink_bars(edge=LEFT)`
                     with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
-  spin, 1600 (d)  — config `play_spin(in_place=True)` (12express.py `spin`) with
+  spin, 1600 (d)  — config `play_spin(in_place=True, turns=0)` (12express.py `spin`), 3/4 of
+                    a turn (the user's: SPIN_SPACES from the landing), with
                     `relabel_anim` on `landing_rate` and 01's LABEL_LENGTH and SPIN_PEAK
                     (01intro.py:160-169); `take_wedge` + `play_return` + `set_wedge`
                     (02rules.py:265-270)
@@ -96,7 +97,7 @@ VALUE = DATA["value"]                    # $1,600 a consonant copy
 SPINNER = CALLS[0]["seat"]               # yellow
 VOWELS = "AEIOU"                         # Y a consonant (the video's rule)
 LANDING_POS = 5                          # the blue $600 (the agent's pick of the three)
-SPIN_FROM = 6                            # at the top before the spin (08's, 09's, 12's)
+SPIN_SPACES = 18                         # d's spin: 3/4 of the 24 spaces (the user's)
 
 # b: the chart, on the left beside the wheel view
 ROUNDS_TITLE = "Rounds per game"         # the script's
@@ -131,7 +132,9 @@ class FinalSpin(WheelOfFortuneScene):
                 v.boxes.box(s).set_opacity(WHEEL_DIM)
         self.wheel = Wheel(round=4)
         self.pointers = Pointers(self.wheel)
-        self.wheel.show_at_top(SPIN_FROM)
+        # at the top: the space SPIN_SPACES before the one d lands under yellow's pointer
+        n = len(self.wheel.layout)
+        self.wheel.show_at_top((self.wheel.top_for(LANDING_POS, SPINNER) + SPIN_SPACES) % n)
         self.rise = place_wheel(self.wheel, self.pointers)
         VGroup(self.wheel, self.pointers).shift(self.rise)
         for s in SEATS:
@@ -248,7 +251,7 @@ class FinalSpin(WheelOfFortuneScene):
             rate_func=landing_rate(spin_time, spin_time + settle))
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDING_POS,
                        SPINNER, relabel, spin_time=spin_time, settle=settle,
-                       peak=P01.SPIN_PEAK, in_place=True)
+                       peak=P01.SPIN_PEAK, in_place=True, turns=0)
         wedge, move = take_wedge(self.view, self.wheel, LANDING_POS)
         self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
         self.view.set_wedge(wedge)
