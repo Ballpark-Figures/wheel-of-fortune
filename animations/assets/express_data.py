@@ -7,7 +7,7 @@ Each value from its notebook or module, nothing new computed here:
              first_guess.puzzle_answers, with hangman's fallback; vowel_strategy_data's
              `_steps`). The top 10 of all 26 letters (12d), its top consonant and top vowel;
              the build asserts the script's condition, the top letter a consonant and 61/72 of
-             it below the top vowel. Then the Express (12h-k): the top consonant as the pickup,
+             it below the top vowel, which 12f calls. Then the Express (12h-k): the top consonant as the pickup,
              RIDE_CALLS of the likeliest letter of all, each asserted a hit, and MISS (the
              user's: by then every absent letter is at 0%), asserted absent.
   thirds  -- spin_or_solve.wheel_thirds(3): the lose thirds (Bankrupt, Lose a Turn) of the S44
@@ -73,7 +73,9 @@ def letters():
     assert consonant in dict(top) and vowel in dict(top)
     assert ch[vowel] < ch[consonant] and ch[vowel] > ch[consonant] * (72 - LOSE_THIRDS) / 72, \
         "the script's condition does not hold"
-    called = list(SHOWN) + [consonant]
+    # 12f calls the top vowel before the answer (the user, 2026-11-10); the ride starts
+    # after it and the pickup
+    called = list(SHOWN) + [vowel, consonant]
     ride = _steps(rates, words, called, every, lambda c: len(c) == len(called) + RIDE_CALLS)
     assert all(s["hit"] for s in ride), [s["pick"] for s in ride]
     spaces = [ch_ for w in words for ch_ in w if ch_ in N.LETTERS]

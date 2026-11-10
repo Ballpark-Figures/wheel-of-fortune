@@ -54,13 +54,6 @@
   },
   "ride": [
    {
-    "letter": "E",
-    "copies": 3,
-    "tie": true,
-    "chance": 1.0,
-    "fallback": []
-   },
-   {
     "letter": "I",
     "copies": 2,
     "tie": false,
@@ -90,6 +83,15 @@
    {
     "letter": "O",
     "copies": 2,
+    "tie": true,
+    "chance": 1.0,
+    "fallback": [
+     "PROVIDENCE"
+    ]
+   },
+   {
+    "letter": "H",
+    "copies": 1,
     "tie": true,
     "chance": 1.0,
     "fallback": [
