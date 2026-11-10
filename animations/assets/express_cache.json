@@ -1,0 +1,118 @@
+{
+ "letters": {
+  "puzzle": "PROVIDENCE, RHODE ISLAND",
+  "category": "ON THE MAP",
+  "hidden_a": "PVDH",
+  "shown": "CL",
+  "top": [
+   {
+    "letter": "N",
+    "chance": 0.9731957415617813
+   },
+   {
+    "letter": "R",
+    "chance": 0.9635204519715042
+   },
+   {
+    "letter": "E",
+    "chance": 0.9397524948205587
+   },
+   {
+    "letter": "I",
+    "chance": 0.9141126292477966
+   },
+   {
+    "letter": "S",
+    "chance": 0.8368331730039386
+   },
+   {
+    "letter": "A",
+    "chance": 0.7959541574282771
+   },
+   {
+    "letter": "P",
+    "chance": 0.7326224342982235
+   },
+   {
+    "letter": "T",
+    "chance": 0.6678436099890126
+   },
+   {
+    "letter": "O",
+    "chance": 0.6327395573394033
+   },
+   {
+    "letter": "D",
+    "chance": 0.6308449109353955
+   }
+  ],
+  "consonant": "N",
+  "vowel": "E",
+  "pickup": {
+   "letter": "N",
+   "copies": 2
+  },
+  "ride": [
+   {
+    "letter": "E",
+    "copies": 3,
+    "tie": true,
+    "chance": 1.0,
+    "fallback": []
+   },
+   {
+    "letter": "I",
+    "copies": 2,
+    "tie": false,
+    "chance": 1.0,
+    "fallback": [
+     "PROVIDENCE"
+    ]
+   },
+   {
+    "letter": "A",
+    "copies": 1,
+    "tie": true,
+    "chance": 1.0,
+    "fallback": [
+     "PROVIDENCE"
+    ]
+   },
+   {
+    "letter": "D",
+    "copies": 3,
+    "tie": true,
+    "chance": 1.0,
+    "fallback": [
+     "PROVIDENCE"
+    ]
+   },
+   {
+    "letter": "O",
+    "copies": 2,
+    "tie": true,
+    "chance": 1.0,
+    "fallback": [
+     "PROVIDENCE"
+    ]
+   }
+  ],
+  "miss": "T",
+  "fallback": []
+ },
+ "thirds": {
+  "lose": 11,
+  "of": 72
+ },
+ "express": {
+  "n": 397,
+  "boarded": 322,
+  "ride": 348,
+  "actual": 81.10831234256926,
+  "model": 87.6574307304786,
+  "worth_0": 60.45340050377834,
+  "check_250": 74.55919395465995,
+  "value": 1000,
+  "vowel_cost": 250
+ }
+}
