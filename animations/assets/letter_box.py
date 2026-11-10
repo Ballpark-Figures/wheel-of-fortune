@@ -12,8 +12,8 @@ CONS_COLOR, VOWEL_COLOR = LIGHT_BLUE, LIGHT_RED
 BOX_LETTER_SIZE = 56                     # scoreboard's BUBBLE_FONT_SIZE
 SLOT_PITCH = 0.62                        # letter to letter
 GROUP_GAP = 0.55                         # the space before the vowel
-DASH_W, DASH_STROKE = 0.42, 8
-DASH_DROP = 0.08                         # a dash, under the letters' baseline
+DASH_W, DASH_STROKE = 0.36, 8           # a dash, at the letters' mid-height (the user:
+                                         # dashes, not underscores)
 BOX_PAD_X, BOX_H = 0.45, 1.05
 BOX_CORNER = 0.18
 BOX_STROKE = (WHITE, 5)
@@ -32,7 +32,7 @@ class LetterBox(VGroup):
         self.xs = [x - (xs[0] + xs[-1]) / 2 for x in xs]
         cap = crisp_text("H", font_size=BOX_LETTER_SIZE, weight=BOLD).height
         self.base_y = -cap / 2           # the letters' baseline, from the box's centre
-        y = self.base_y - DASH_DROP
+        y = 0.0                          # the middle of a capital, centred on the box
         self.dashes = VGroup(*[Line([x - DASH_W / 2, y, 0], [x + DASH_W / 2, y, 0],
                                     stroke_color=c, stroke_width=DASH_STROKE)
                                for x, c in zip(self.xs, self.colors)])

@@ -131,7 +131,7 @@ OFF = 9.5                                # 05's: a shift that takes a thing off 
 TITLE_Y, TITLE_SIZE = 3.5, 44            # 03j's title
 
 # a: the board (the script's puzzle and category)
-PHRASE, CATEGORY = "LIKE AND SUBSCRIBE", "FAMOUS DUO"
+PHRASE, CATEGORY = "LIKE AND\nSUBSCRIBE", "FAMOUS DUO"   # on 2 lines (the user)
 BOARD_TOP = 4.2                          # the board's frame's top, leaving room below
 PILL_GAP = 0.2                           # the board's bottom to the pill's top
 
@@ -217,12 +217,8 @@ class BonusLetters(WheelOfFortuneScene):
         S, ns = P14.BonusCategories, SimpleNamespace()
         kept = [r for r in P14.CATS if r["puzzles"] >= P14.COMMON]
         ranked = sorted(kept, key=lambda r: -r["odds"])
-        ns.cells, ns.heads, ns.stripes = S._five_layout(ns, ranked)
-        S._setup_drop_win(ns)
-        ns.odds_col.shift(ns.odds_shift)
-        w = P14.WIN_COL
-        table = [h for k, h in enumerate(ns.heads) if k != w]
-        table += [m for cs in ns.cells.values() for k, m in enumerate(cs) if k != w]
+        cells, heads, stripes = S._five_layout(ns, ranked)
+        table = [*heads, *[m for cs in cells.values() for m in cs], stripes]
         win = [{"label": "Win Rate", "color": P14.WIN_LINE, "values": P14.YEARS["win_rate"]}]
         win_frame, win_lines, _ = S._chart(ns, P14.CHART_TITLES[0], win, P14.CHART_Y[0], False)
         use = [{"label": c, "color": P14.USE_COLORS[c], "values": v}
@@ -236,7 +232,7 @@ class BonusLetters(WheelOfFortuneScene):
                              P14.LINE_GAP)
         for c, y in zip(order, ys):
             labels[c].set_y(y)
-        self.tbl = VGroup(*table, ns.stripes_to, win_frame, *win_lines.values(), use_frame,
+        self.tbl = VGroup(*table, win_frame, *win_lines.values(), use_frame,
                           *use_lines.values(), *labels.values())
         self.add(self.tbl)
 
@@ -262,7 +258,9 @@ class BonusLetters(WheelOfFortuneScene):
                 f = smooth(np.clip((a * run_time - t0) / (FILL_SHARE * each), 0, 1))
                 new.set_opacity(f)
                 box.dashes[k].set_stroke(opacity=1 - f)
-        self.play(UpdateFromAlphaFunc(box, step), *also, run_time=run_time)
+        # linear: `a` is the clock the pings are placed on (the default smooth eased it, so
+        # the letters drifted off their pings)
+        self.play(UpdateFromAlphaFunc(box, step, rate_func=linear), *also, run_time=run_time)
 
     def _show(self, letters, run_time=None):
         """Every tile of `letters` on the board, in board order, lit then shown."""
