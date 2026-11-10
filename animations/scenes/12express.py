@@ -11,7 +11,7 @@ ride and a miss, Bankrupt; and how often it should be ridden.
   b solve         — yellow's bubble with the answer; the rest of the letters, yellow's box
                     counting up $10,000 meanwhile; the wheel stays up
   c prizes_in     — low on the left (13b's corner), Prize Values: pairs of bars, prize
-                    wedge and Prize Puzzle, each $500 band's share of its kind, $20K+ pooled;
+                    wedge and Prize Puzzle, each band's share of its kind: <$7K, $500 bands, $15K+;
                     the bars grow up, the title, legend and $ ticks fade in
   d prizes_out    — and straight back down, the text fading (13c's)
   e undo          — the board back to C and L, one letter after another, the box counting
@@ -59,7 +59,7 @@ NUMBERS: all from assets/express_cache.json (assets/express_data.py):
   $10,000 (b)     — the script's; $1,000 a copy and $250 a vowel the rules
   Prize Values (c) — prizes.ipynb's first cell, games aired since 2021-10-31 (09's window):
                     197 prize-wedge and 916 Prize Puzzle prizes, each $500 band's % of its
-                    kind, $20K+ pooled (two Prize Puzzle prizes), checked against the saved
+                    kind, under $7K and $15K+ pooled (the user's), checked against the saved
                     output (means $8,876 / $9,675, medians $8,305 / $9,000)
   red $0 / yellow $3,500 / blue $6,250 — stand-ins (the user's pick)
 
@@ -123,8 +123,9 @@ every consonant down in e; E bought in f, so yellow starts with red's $3,500 and
 every bar's sound the same. Then: E its own beat (f); the spin three-quarters
 of a turn; the EXPRESS to the money-wedge spot; $0 Consonants; b adds the $10,000. Then:
 Prize Values as two new beats, c and d (the old c-p now e-r): the full distribution in
-pairs of bars, $500 bands, $20K+ pooled, 13's corner, in and out as 13's. (The letters
-above, before this line, are each change's letters at the time.)
+pairs of bars, $500 bands, 13's corner, in and out as 13's; then pooled under $7K and from
+$15K (the user: the bars were hard to tell apart). (The letters above, before this line,
+are each change's letters at the time.)
 
 FLAGGED (choices the script and the user did not settle):
   - m's timing: a tile every 0.9 s, shown 0.4 s after it lights, its $1,000 counting over
@@ -132,7 +133,8 @@ FLAGGED (choices the script and the user did not settle):
   - SPIN_FROM 22: three-quarters of a turn to EXPRESS in the same 2 s
   - k counts the box (10's `_score`), where the plan said money flights
   - p-r's bars' y runs 0-100%, no y-axis
-  - c's ticks every $10,000 ($0, $10K, $20K+): 09d's every $5,000 overlapped $20K+
+  - c's labels <$7K, $10K, $15K+: the pooled bands named at the axis's ends, one $10K tick
+    between; $15K+ not >$15K, as five Prize Puzzle prizes are exactly $15,000
   - c: no y axis or %s (13's and 09's charts show none); the legend above the bars, a swatch a line (06q's)
 
 Render:  render 12a --very-fast
@@ -218,8 +220,7 @@ PZ_RIGHT = -4.1                          # clear of the board (-3.71) and pointe
 PZ_H = 1.8                               # the tallest band's bar
 PZ_BAR_RATIO = 0.85                      # of a band's slot, shared by its pair
 PZ_TEXT_SIZE, PZ_TITLE_SIZE = 22, 28     # 13's ROUNDS_TEXT_SIZE / ROUNDS_TITLE_SIZE
-PZ_TICKS = (0, 10000)                    # every $10,000 (09d's every $5,000 collided with
-                                         # $20K+ in the corner), the last band named apart
+PZ_TICKS = (10000,)                      # at its band edge; the pooled bands named apart
 PZ_SWATCH, PZ_GAP = 0.2, 0.18
 
 # p-r: the bars
@@ -343,15 +344,16 @@ class Express(WheelOfFortuneScene):
     # c : low on the left, Prize Values: pairs of bars, prize wedge and Prize Puzzle, each
     #     band's share of its kind (the user: the full distribution, $500 bands, 13's corner)
     def _setup_prizes(self):
-        n = len(PZ["kinds"]["Prize wedge"]["pct"])           # 40 bands, then $20K+
+        n = len(PZ["kinds"]["Prize wedge"]["pct"])   # <$7K, 16 $500 bands, $15K+
         width = PZ_RIGHT - PZ_LEFT
         slot = width / n
         y_max = max(v for _, kind, _ in PZ_SERIES for v in PZ["kinds"][kind]["pct"])
         txt = lambda t: crisp_text(t, font_size=PZ_TEXT_SIZE, color=WHITE)
-        ticks = VGroup(*[txt(f"${d // 1000}K" if d else "$0").move_to([PZ_LEFT + d / PZ["bin"] * slot, 0, 0])
-                         for d in PZ_TICKS],
-                       # the pooled band's: right-aligned to the axis's end (centred on its
-                       # band it reached the board)
+        edge = lambda d: PZ_LEFT + (1 + (d - PZ["low"]) / PZ["bin"]) * slot   # a band edge
+        # the pooled bands' names aligned to the axis's ends (centred on their bands they
+        # ran past the corner)
+        ticks = VGroup(txt(f"<${PZ['low'] // 1000}K").align_to([PZ_LEFT, 0, 0], LEFT),
+                       *[txt(f"${d // 1000}K").move_to([edge(d), 0, 0]) for d in PZ_TICKS],
                        txt(f"${PZ['top'] // 1000}K+").align_to([PZ_RIGHT, 0, 0], RIGHT))
         ticks.set_y(PZ_BOTTOM + ticks.height / 2)
         base = ticks.get_top()[1] + 0.12

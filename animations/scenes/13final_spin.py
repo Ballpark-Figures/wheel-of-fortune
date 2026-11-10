@@ -5,7 +5,7 @@ consonants until only L is left, and L before the answer.
 
   a open        — the wheel view, on screen from the first frame: the Round 4 wheel, the
                   board empty, SONG LYRICS, every box $0, yellow's turn
-  b rounds_in   — low on the left, the bars of Rounds per game grow out
+  b rounds_in   — low on the left, the bars of Rounds per game grow up
   c rounds_out  — and straight back (b and c: one script beat, split by the user)
   d spin        — yellow spins: $600, which turns into 1600 (01d's way); the wheel down
                   and the board back to full screen, the 1600 to the corner (02c's)
@@ -34,11 +34,11 @@ REUSE MAP
   view, wheel (a) — ScoreboardView + place_wheel + to_wheel_view at once (12's
                     `_setup_board_in`, 12express.py:255-277; 09's `_done`), Wheel(round=4);
                     the others' boxes WHEEL_DIM and pointers POINTER_DIM (12a's)
-  chart (b-c)     — bpkfigures.bar_graph `get_bar_chart(orientation="horizontal")` (wordle
-                    10word_lengths.py:278), LIGHT_BLUE (the video's chart colour), its % at
-                    12's MONEY_LABEL_SIZE; in: `grow_bars(edge=LEFT)` with bars_up_sfx, the
-                    text fading in, the %s late (12's `_bar`); out: `shrink_bars(edge=LEFT)`
-                    with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
+  chart (b-c)     — bpkfigures.bar_graph `get_bar_chart`, standing bars (the user: both
+                    corner charts vertical, as 12c's), LIGHT_BLUE (the video's chart
+                    colour), its % at 12's MONEY_LABEL_SIZE; in: `grow_bars` with
+                    bars_up_sfx, the text fading in, the %s late (12's `_bar`); out:
+                    `shrink_bars` with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
   spin, 1600 (d)  — config `play_spin(in_place=True, turns=0)` (12express.py `spin`), 3/4 of
                     a turn (the user's: SPIN_SPACES from the landing), with
                     `relabel_anim` on `landing_rate` and 01's LABEL_LENGTH and SPIN_PEAK
@@ -56,7 +56,7 @@ SETTLED (the user, 2026-11-10): Rounds per game is the 2026-11-09 count, S18 on,
 fewer / 4 / 5 / 6 or more, with a title, the bar names and %s; the bars grow and retract
 from the left; g keeps the model's misses, as full calls; f's box stays unchanged. Later:
 the grow and the retract two beats, the chart lower, the bars 2-3 / 4 / 5 / 6+, the puzzle
-on two lines.
+on two lines; then the chart vertical, as 12c's (the user, 2026-11-10).
 The agent's picks, in the plan: the blue $600 (space 5); the turn order yellow, blue, red.
 
 Render:  render 13a --very-fast
@@ -103,7 +103,7 @@ SPIN_SPACES = 18                         # d's spin: 3/4 of the 24 spaces (the u
 ROUNDS_TITLE = "Rounds per game"         # the script's
 ROUNDS_NAMES = {"3 or fewer": "2-3", "4": "4", "5": "5", "6 or more": "6+"}   # the user's
 ROUNDS_BARS = [(ROUNDS_NAMES[b["label"]], b["pct"]) for b in DATA["rounds"]["bins"]]
-ROUNDS_WIDTH, ROUNDS_HEIGHT = 0.8, 2.4   # the longest bar; the rows' span
+ROUNDS_WIDTH, ROUNDS_HEIGHT = 3.4, 1.6   # the bars' span; the tallest bar
 ROUNDS_LEFT = -7.6                       # the chart's left edge
 ROUNDS_BOTTOM = -3.9                     # its bottom edge (the user: lower down)
 ROUNDS_TEXT_SIZE = 22
@@ -201,11 +201,11 @@ class FinalSpin(WheelOfFortuneScene):
     def open(self):
         pass
 
-    # b : low on the left, Rounds per game: its bars grow out
+    # b : low on the left, Rounds per game: its bars grow up
     def _setup_rounds(self):
         txt = lambda s: crisp_text(s, font_size=ROUNDS_TEXT_SIZE, color=WHITE)
         self.chart = get_bar_chart(
-            ROUNDS_BARS, orientation="horizontal", width=ROUNDS_WIDTH,
+            ROUNDS_BARS, width=ROUNDS_WIDTH,
             height=ROUNDS_HEIGHT, bar_color=LIGHT_BLUE, ink_color=WHITE, label_factory=txt,
             label_buff=0.2, value_labels=True, value_buff=PCT_GAP,
             value_factory=lambda v: crisp_text(f"{v:.1f}%", font_size=MONEY_LABEL_SIZE,
@@ -229,14 +229,14 @@ class FinalSpin(WheelOfFortuneScene):
         self._setup_rounds()
         late = squish_rate_func(smooth, 0.4, 1)
         self.bars_up_sfx(0)
-        grow_bars(self, self.chart.bars, 0.85, edge=LEFT, extra=[
+        grow_bars(self, self.chart.bars, 0.85, extra=[
             FadeIn(self.chart_text), FadeIn(self.chart.values, rate_func=late)])
 
-    # c : and straight back, to the left
+    # c : and straight back down
     @subscene
     def rounds_out(self):
         self.sfx(BAR_DOWN[0], gain=BAR_DOWN[1])
-        shrink_bars(self, self.chart.bars, 0.85, edge=LEFT, extra=[
+        shrink_bars(self, self.chart.bars, 0.85, extra=[
             FadeOut(self.chart_text), FadeOut(self.chart.values)])
         self.remove(self.chart, *self.chart.bars)
         self.chart = self.chart_text = None

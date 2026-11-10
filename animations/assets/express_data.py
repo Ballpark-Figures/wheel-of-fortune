@@ -12,8 +12,8 @@ Each value from its notebook or module, nothing new computed here:
              user's: by then every absent letter is at 0%), asserted absent.
   prizes  -- prizes.ipynb's first cell (12c, the user's): the priced Prize Puzzle and
              prize-wedge prizes of games aired since 2021-10-31 (09's window), each kind's %
-             in $500 bands to $20,000 and one band of $20,000 or more (the user's; two Prize
-             Puzzle prizes), checked against the saved output.
+             in one band under $7,000, $500 bands to $15,000 and one band of $15,000 or more
+             (the user's), checked against the saved output.
   thirds  -- spin_or_solve.wheel_thirds(3): the lose thirds (Bankrupt, Lose a Turn) of the S44
              Round 3 wheel's 72, asserted 11, the script's 11/72 (12e).
   express -- wedges.ipynb's "Should the Express be boarded?" (cells 15, 17 and 23, at its
@@ -54,14 +54,16 @@ NOTEBOOK = {"n": 397, "boarded": 322, "ride": 348, "ride_250": 74.6}
 # prizes.ipynb (cell 1), games aired since PRIZE_SINCE: its saved output, (priced, mean, median)
 PRIZE_SINCE = "2021-10-31"             # 09's pinned window (prize_wedge_data.SINCE)
 PRIZE_BIN = 500                        # the notebook's band width (and 09's), $
-PRIZE_TOP = 20000                      # $500 bands to here, then one pooled band (the user's)
+PRIZE_LOW = 7000                       # one pooled band below here (the user's, 2026-11-10)
+PRIZE_TOP = 15000                      # $500 bands to here, then one pooled band from here up
+                                       # (the user's; it holds the five Prize Puzzles at $15,000)
 NOTEBOOK_PRIZES = {"Prize wedge": (197, 8876, 8305), "Prize Puzzle": (916, 9675, 9000)}
 
 
 def prizes():
     """prizes.ipynb cell 1's priced prizes by kind (a round named Prize Puzzle or PP, or a
-    prize wedge), each kind's % in every PRIZE_BIN band below PRIZE_TOP and in one band from
-    PRIZE_TOP up (12c, the user's)."""
+    prize wedge), each kind's % in one band below PRIZE_LOW, every PRIZE_BIN band from
+    PRIZE_LOW to PRIZE_TOP, and one band from PRIZE_TOP up (12c, the user's)."""
     import re
     import pandas as pd
     from games import load_games
@@ -72,18 +74,23 @@ def prizes():
     pp = re.compile(r'PP|Prize Puzzle', re.I)
     p['kind'] = p['round_label'].map(lambda s: 'Prize Puzzle' if pp.search(str(s)) else 'Prize wedge')
     priced = p[p['worth'].notna()]
-    n_bands = PRIZE_TOP // PRIZE_BIN + 1          # the last one pooled
-    out = {"since": PRIZE_SINCE, "bin": PRIZE_BIN, "top": PRIZE_TOP, "kinds": {}}
+    inner = (PRIZE_TOP - PRIZE_LOW) // PRIZE_BIN
+    n_bands = inner + 2                           # the first and last pooled
+    out = {"since": PRIZE_SINCE, "bin": PRIZE_BIN, "low": PRIZE_LOW, "top": PRIZE_TOP,
+           "kinds": {}}
     for kind, (n, mean, median) in NOTEBOOK_PRIZES.items():
         x = priced[priced['kind'] == kind]['worth']
         got = (len(x), round(x.mean()), round(x.median()))
         assert got == (n, mean, median), f"{kind}: {got}, notebook {(n, mean, median)}"
-        band = (x // PRIZE_BIN).astype(int).clip(upper=n_bands - 1)
+        band = ((x - PRIZE_LOW) // PRIZE_BIN + 1).astype(int).clip(lower=0, upper=n_bands - 1)
         counts = band.value_counts().reindex(range(n_bands), fill_value=0)
         assert counts.sum() == len(x), "a prize in no band"
         out["kinds"][kind] = {"n": len(x), "mean": float(x.mean()), "median": float(x.median()),
                               "pct": [float(100 * c / len(x)) for c in counts],
+                              "under_low": int((x < PRIZE_LOW).sum()),
                               "over_top": int((x >= PRIZE_TOP).sum())}
+        assert counts[0] == out["kinds"][kind]["under_low"]
+        assert counts[n_bands - 1] == out["kinds"][kind]["over_top"]
     return out
 
 
@@ -219,7 +226,8 @@ if __name__ == "__main__":
           + (f"hangman's list for {', '.join(L['fallback'])})" if L["fallback"] else "no fallback)"))
     for kind, k in d["prizes"]["kinds"].items():
         print(f"{kind}: {k['n']} priced since {d['prizes']['since']}, mean ${k['mean']:,.0f}, "
-              f"median ${k['median']:,.0f}; {k['over_top']} at ${d['prizes']['top']:,}+ "
+              f"median ${k['median']:,.0f}; {k['under_low']} under ${d['prizes']['low']:,}, "
+              f"{k['over_top']} at ${d['prizes']['top']:,}+ "
               f"(prizes.ipynb; matches its saved output)")
     print(f"lose thirds on the S44 Round 3 wheel: {t['lose']}/{t['of']} = "
           f"{Fraction(t['lose'], t['of'])}  (spin_or_solve.wheel_thirds)")
