@@ -81,7 +81,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.histogram import get_histogram
 from bpkfigures.table import row_stripes
-from assets.scoreboard import CategoryPill, WHEEL_DIM, _fades
+from assets.scoreboard import CategoryPill, PILL_H, PILL_STROKE, WHEEL_DIM, _fades
 from assets.tiles import fits
 from assets.pct_color import win_color
 from assets.bonus_categories_data import load
@@ -105,7 +105,7 @@ PILL_GAP = 0.55
 H_TITLE = "Bonus Round Prizes"           # the script's
 HIST_CENTER = np.array([0.0, -0.9, 0])   # the bars' and axis's centre
 HIST_W, HIST_H = 13.0, 5.0
-TICKS = (0, 25000, 50000, 75000, 100000)
+TICKS = (50000, 75000, 100000)           # at band edges, after the pooled <$40K
 TICK_GAP = 0.35
 
 # d-o: the table
@@ -152,7 +152,18 @@ class BonusCategories(WheelOfFortuneScene):
 
     def setup_scene(self):
         # on screen from the first frame: the scene follows a talking head
-        self.pill_of = {c: CategoryPill(c).scale(PILL_SCALE, scale_stroke=True) for c in PILLS}
+        self.pill_of = {c: CategoryPill(c) for c in PILLS}
+        # every pill the widest one's width (the user): its outline rebuilt as
+        # CategoryPill's own, wider, round its text
+        w = max(p.pill.width for p in self.pill_of.values())
+        for p in self.pill_of.values():
+            wide = RoundedRectangle(width=w, height=PILL_H, corner_radius=PILL_H / 2,
+                                    stroke_color=PILL_STROKE[0], stroke_width=PILL_STROKE[1],
+                                    fill_color=BG_COLOR, fill_opacity=1).move_to(p.pill)
+            p.submobjects[p.submobjects.index(p.pill)] = wide
+            p.pill = wide
+        for p in self.pill_of.values():
+            p.scale(PILL_SCALE, scale_stroke=True)
         VGroup(*self.pill_of.values()).arrange(DOWN, buff=PILL_GAP).move_to(ORIGIN)
         fits(VGroup(*self.pill_of.values()), "a's pills")
         self.add(*self.pill_of.values())
@@ -174,10 +185,14 @@ class BonusCategories(WheelOfFortuneScene):
 
     # c : FAMOUS DUO off the top; Bonus Round Prizes up from the bottom (10i's)
     def _setup_prizes(self):
-        b = PRIZES["bin"]
-        n_top = PRIZES["top"] // b               # the $100K band
-        bands = {lo // b: n for lo, n in ((int(k), v) for k, v in PRIZES["bands"].items())}
-        assert max(bands) <= n_top
+        # slot 0 the pooled band under $40K (the user's), then the $5K bands from $40K to
+        # $100K, an empty slot, and the $1M
+        b, low = PRIZES["bin"], PRIZES["low"]
+        slot = lambda d: 1 + (d - low) // b      # a $5K band's slot
+        n_top = slot(PRIZES["top"])              # the $100K band
+        bands = {slot(int(k)): n for k, n in PRIZES["bands"].items()}
+        assert min(bands) >= 1 and max(bands) <= n_top
+        bands[0] = PRIZES["below"]
         million = n_top + 2                      # after one empty band
         bands[million] = PRIZES["million"]
         self.hist = get_histogram(None, counts=bands, min_val=0, max_val=million,
@@ -189,9 +204,13 @@ class BonusCategories(WheelOfFortuneScene):
         band_w = HIST_W / (million + 1)
         y = self.hist.x_axis.get_y() - TICK_GAP
         label = lambda t: crisp_text(t, font_size=MONEY_LABEL_SIZE, color=WHITE)
-        ticks = VGroup(*[label(f"${d // 1000}K" if d else "$0").move_to([left + d / b * band_w, y, 0])
+        # the pooled band and the $1M named under their bars, the rest at their band edges
+        ticks = VGroup(label(f"<${low // 1000}K").move_to([left + 0.5 * band_w, y, 0]),
+                       *[label(f"${d // 1000}K").move_to([left + slot(d) * band_w, y, 0])
                          for d in TICKS],
                        label("$1M").move_to([left + (million + 0.5) * band_w, y, 0]))
+        assert all(a.get_right()[0] < c.get_left()[0] - 0.1 for a, c in zip(ticks, ticks[1:])), \
+            "two $ labels meet"
         self.hist.add(ticks)
         self.h_title = crisp_text(H_TITLE, font_size=TITLE_SIZE, color=WHITE,
                                   weight=BOLD).move_to([0, TITLE_Y, 0])

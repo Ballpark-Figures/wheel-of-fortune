@@ -5,8 +5,8 @@ Each value from math/bonus_analysis.py, nothing new computed here:
   prizes     -- the bonus prize values of the last YEARS years of air dates (14c): every
                 round's `prize_figure`, won or not, the $1,000,000 at $1,000,000 and rounds with
                 no figure left out (`last_years` over `load_filtered`'s rounds, the selection
-                the notebook's Wild Card EV cell averages). Counted in BIN bands up to TOP, and
-                the $1,000,000 prizes apart (the user's, 2026-11-10). The mean is printed, not
+                the notebook's Wild Card EV cell averages). Counted in one band under LOW, BIN
+                bands from LOW to TOP, and the $1,000,000 prizes apart (the user's, 2026-11-10). The mean is printed, not
                 shown (the VO's "about $50,000").
   categories -- bonus.ipynb's "Success rate by category" table (14d-o): `success_by_category`
                 at the notebook's settings (all dates, MIN_ROUNDS), '(no category)' left out
@@ -27,6 +27,7 @@ YEARS = 5                              # the script's "last 5 years"
 BIN = 5000                             # the notebook's PRIZE_BIN
 TOP = 100000                           # bands up to here (the notebook's PRIZE_MAX); above it,
                                        # only the $1,000,000 (asserted)
+LOW = 40000                            # one pooled band below here (the user's, 2026-11-10)
 MILLION = 1_000_000
 MIN_ROUNDS = 50                        # the notebook's
 NO_CATEGORY = "(no category)"
@@ -50,12 +51,14 @@ def build():
     million = int((values == MILLION).sum())
     rest = values[values != MILLION]
     assert rest.max() <= TOP, f"a prize above ${TOP:,} that is not the $1,000,000: {rest.max()}"
-    bands = {int(b): int(n) for b, n in (rest // BIN * BIN).value_counts().sort_index().items()}
-    assert sum(bands.values()) + million == len(values)
+    below = int((rest < LOW).sum())
+    bands = {int(b): int(n) for b, n in
+             (rest[rest >= LOW] // BIN * BIN).value_counts().sort_index().items()}
+    assert below + sum(bands.values()) + million == len(values)
     prizes = {"since": f"{rounds['air_date'].min():%Y-%m-%d}",
               "until": f"{rounds['air_date'].max():%Y-%m-%d}", "rounds": len(rounds),
               "with_figure": len(values), "mean": round(float(values.mean())), "bin": BIN,
-              "top": TOP, "bands": bands, "million": million}
+              "low": LOW, "below": below, "top": TOP, "bands": bands, "million": million}
 
     table = success_by_category(bonus, None, None, MIN_ROUNDS).drop(NO_CATEGORY, errors="ignore")
     got = [(c, int(r["rounds"]), int(r["wins"])) for c, r in table.iterrows()]
@@ -76,7 +79,8 @@ if __name__ == "__main__":
     d = build()
     p = d["prizes"]
     print(f"prizes: {p['with_figure']:,} of {p['rounds']:,} rounds with a figure, {p['since']} to "
-          f"{p['until']}; mean ${p['mean']:,}; {p['million']} at $1,000,000")
+          f"{p['until']}; mean ${p['mean']:,}; {p['below']} under ${p['low']:,}; "
+          f"{p['million']} at $1,000,000")
     for b, n in p["bands"].items():
         print(f"  ${b:>7,}  {n}")
     for r in d["categories"]:
