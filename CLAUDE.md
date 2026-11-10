@@ -1167,6 +1167,11 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   letter's value, which still counts even though no wedge shows it. 01b and scene 02's
   `_quick` are both quick fills. **Sound is decided per scene** (the user's call): 01b's
   script asks for a quiet glock and thud; 02's quick fills are silent.
+- **NO VOWEL-COST ANIMATION AFTER SCENE 02** (the user, 2026-11-10: "I don't really want
+  it anywhere after the rules"). `play_cost` (scoreboard `money_out`, the "-$250" popping
+  out of the box with the register) belongs to 02, which teaches the rule. From 03 on, a
+  bought vowel's $250 is the player's box counting down as the vowel's tiles show, in the
+  same play, nothing else (09f's `_quick`, 12h's and 12m's calls).
 - **"QUICK SCORING" is how a letter's tiles SCORE, whatever else the call has** (the
   user's term, asked for in 07m-t, 09f and 12m): every tile of the letter lights at once
   with ONE glock, every letter shows together `QUICK_STEP` (0.35 s, 07's) later with ONE

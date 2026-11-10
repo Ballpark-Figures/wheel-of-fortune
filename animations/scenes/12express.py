@@ -20,7 +20,8 @@ ride and a miss, Bankrupt; and how often it should be ridden.
                     letters' rows in on the right (07m's); no fading (the user)
   g spin_risk     — every consonant's bar slides left by 11/72 together, its faded
                     remains showing (07k's vowel cost); "(after spinning)" over N's
-  h buy_e         — yellow buys E (the user: its own beat): its bubble, -$250, its tiles
+  h buy_e         — yellow buys E (the user: its own beat): its bubble, then its tiles, the
+                    box counting $250 off meanwhile (no cost animation: the user)
   i answer        — yellow's bubble with the answer, and no more; both f's and g's bubbles
                     at the top of the frame, above the score boxes
   j spin          — in one move: the rows off the right, the bubble fading, the view back
@@ -125,7 +126,7 @@ of a turn; the EXPRESS to the money-wedge spot; $0 Consonants; b adds the $10,00
 Prize Values as two new beats, c and d (the old c-p now e-r): the full distribution in
 pairs of bars, $500 bands, 13's corner, in and out as 13's; then pooled under $7K and from
 $15K (the user: the bars were hard to tell apart); then $1,000 bands (the user's). (The letters above, before this line,
-are each change's letters at the time.) Then m's calls with quick scoring, no vowel cost animation (the user's).
+are each change's letters at the time.) Then m's calls with quick scoring, no vowel cost animation (the user's); none in h either.
 
 FLAGGED (choices the script and the user did not settle):
   - SPIN_FROM 22: three-quarters of a turn to EXPRESS in the same 2 s
@@ -489,7 +490,6 @@ class Express(WheelOfFortuneScene):
     def buy_e(self):
         e = {"letter": VOWEL, "copies": PHRASE.count(VOWEL)}
         self._guess_top(VOWEL, run_time=0.3)
-        self.play_cost(self._box(), VOWEL_COST, run_time=1.2)
         self._ride_reveal(e, step=0.9, delay=0.4, count_time=0.4)
 
     # i : yellow's bubble with the answer, and no more (09g's), above the boxes
@@ -580,12 +580,14 @@ class Express(WheelOfFortuneScene):
     def _ride_reveal(self, call, *, step, delay, count_time):
         """`call`'s tiles lighting `step` apart with the glock and showing `delay` later
         with the thud, the bubble fading as the first lights; a consonant's copies each
-        counted into the box over `count_time` as it shows. Its timing is these three,
+        counted into the box over `count_time` as it shows, a vowel's cost counted off over
+        the reveal (no cost animation after scene 02: the user). Its timing is these three,
         keyword-only (a reveal's run time follows from them)."""
         letter = call["letter"]
         assert PHRASE.count(letter) == call["copies"]
         vowel = letter in VOWELS
-        to = self._box().counter.tracker.get_value() + (0 if vowel else VALUE * call["copies"])
+        to = self._box().counter.tracker.get_value() + (-VOWEL_COST if vowel
+                                                        else VALUE * call["copies"])
         reveal = self.view.board.reveal(letter, step=step, delay=delay,
                                         tail=0 if vowel else count_time)   # the last count
                                                                              # starts as its
@@ -595,8 +597,10 @@ class Express(WheelOfFortuneScene):
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal, bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
-                  *([] if vowel else [self._copies(reveal, count_time)]),
+                  self._box().count_anim(to) if vowel else self._copies(reveal, count_time),
                   run_time=reveal.run_time)
+        if vowel:
+            self._box().end_count()
         self.bubble = None
         assert abs(self._box().counter.tracker.get_value() - to) < 1e-6, \
             "a copy's $1,000 did not finish counting"
