@@ -10,6 +10,10 @@ Each value from its notebook or module, nothing new computed here:
              it below the top vowel, which 12f calls. Then the Express (12h-k): the top consonant as the pickup,
              RIDE_CALLS of the likeliest letter of all, each asserted a hit, and MISS (the
              user's: by then every absent letter is at 0%), asserted absent.
+  prizes  -- prizes.ipynb's first cell (12c, the user's): the priced Prize Puzzle and
+             prize-wedge prizes of games aired since 2021-10-31 (09's window), each kind's %
+             in $500 bands to $20,000 and one band of $20,000 or more (the user's; two Prize
+             Puzzle prizes), checked against the saved output.
   thirds  -- spin_or_solve.wheel_thirds(3): the lose thirds (Bankrupt, Lose a Turn) of the S44
              Round 3 wheel's 72, asserted 11, the script's 11/72 (12e).
   express -- wedges.ipynb's "Should the Express be boarded?" (cells 15, 17 and 23, at its
@@ -47,6 +51,40 @@ EX_START = "2016-10-28"
 EX_BAND = 5
 CHECK_VALUE = 250                      # a saved row of the value table, to check against
 NOTEBOOK = {"n": 397, "boarded": 322, "ride": 348, "ride_250": 74.6}
+# prizes.ipynb (cell 1), games aired since PRIZE_SINCE: its saved output, (priced, mean, median)
+PRIZE_SINCE = "2021-10-31"             # 09's pinned window (prize_wedge_data.SINCE)
+PRIZE_BIN = 500                        # the notebook's band width (and 09's), $
+PRIZE_TOP = 20000                      # $500 bands to here, then one pooled band (the user's)
+NOTEBOOK_PRIZES = {"Prize wedge": (197, 8876, 8305), "Prize Puzzle": (916, 9675, 9000)}
+
+
+def prizes():
+    """prizes.ipynb cell 1's priced prizes by kind (a round named Prize Puzzle or PP, or a
+    prize wedge), each kind's % in every PRIZE_BIN band below PRIZE_TOP and in one band from
+    PRIZE_TOP up (12c, the user's)."""
+    import re
+    import pandas as pd
+    from games import load_games
+
+    games = [g for g in load_games() if g['label'] == 'broadcast'
+             and g['air_date'] and g['air_date'] >= PRIZE_SINCE]
+    p = pd.DataFrame([dict(x) for g in games for x in g['prizes']])
+    pp = re.compile(r'PP|Prize Puzzle', re.I)
+    p['kind'] = p['round_label'].map(lambda s: 'Prize Puzzle' if pp.search(str(s)) else 'Prize wedge')
+    priced = p[p['worth'].notna()]
+    n_bands = PRIZE_TOP // PRIZE_BIN + 1          # the last one pooled
+    out = {"since": PRIZE_SINCE, "bin": PRIZE_BIN, "top": PRIZE_TOP, "kinds": {}}
+    for kind, (n, mean, median) in NOTEBOOK_PRIZES.items():
+        x = priced[priced['kind'] == kind]['worth']
+        got = (len(x), round(x.mean()), round(x.median()))
+        assert got == (n, mean, median), f"{kind}: {got}, notebook {(n, mean, median)}"
+        band = (x // PRIZE_BIN).astype(int).clip(upper=n_bands - 1)
+        counts = band.value_counts().reindex(range(n_bands), fill_value=0)
+        assert counts.sum() == len(x), "a prize in no band"
+        out["kinds"][kind] = {"n": len(x), "mean": float(x.mean()), "median": float(x.median()),
+                              "pct": [float(100 * c / len(x)) for c in counts],
+                              "over_top": int((x >= PRIZE_TOP).sum())}
+    return out
 
 
 def letters():
@@ -163,7 +201,7 @@ def express():
 def build():
     sys.path.insert(0, str(MATH))
     sys.path.insert(0, str(HERE))
-    out = {"letters": letters(), "thirds": thirds(), "express": express()}
+    out = {"letters": letters(), "thirds": thirds(), "express": express(), "prizes": prizes()}
     CACHE.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
@@ -179,6 +217,10 @@ if __name__ == "__main__":
           + " ".join(f"{r['letter']} {100 * r['chance']:.1f}%" for r in L["top"])
           + f"; consonant {L['consonant']}, vowel {L['vowel']}  (next_letter.PatternRates; "
           + (f"hangman's list for {', '.join(L['fallback'])})" if L["fallback"] else "no fallback)"))
+    for kind, k in d["prizes"]["kinds"].items():
+        print(f"{kind}: {k['n']} priced since {d['prizes']['since']}, mean ${k['mean']:,.0f}, "
+              f"median ${k['median']:,.0f}; {k['over_top']} at ${d['prizes']['top']:,}+ "
+              f"(prizes.ipynb; matches its saved output)")
     print(f"lose thirds on the S44 Round 3 wheel: {t['lose']}/{t['of']} = "
           f"{Fraction(t['lose'], t['of'])}  (spin_or_solve.wheel_thirds)")
     print(f"Express: pickup {L['pickup']['letter']} x{L['pickup']['copies']}; ride "
