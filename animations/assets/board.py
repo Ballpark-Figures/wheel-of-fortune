@@ -257,6 +257,17 @@ class Board(VGroup):
         cells = [(self.tile(r, c), self.letters[r, c]) for c, r in spots]
         return _Reveal(cells, run_time, step=step, delay=delay, owner=self, tail=tail)
 
+    def reveal_letters(self, letters, run_time=None, *, step=None, delay=None):
+        """The animation for several letters shown together (15c's "all letter
+        appearances from left to right"): every tile of `letters`, in board order (top row
+        first, left to right), lighting and showing on reveal()'s timetable. It does not
+        advance reveal()'s left/right alternation."""
+        letters = set(letters.upper())
+        spots = sorted((r, c) for r, c, ch in self.puzzle if ch in letters)
+        self._shown.update(spots)
+        cells = [(self.tile(r, c), self.letters[r, c]) for r, c in spots]
+        return _Reveal(cells, run_time, step=step, delay=delay, owner=self)
+
     def reveal_rest(self, run_time=None, *, lit=True, step=None, delay=None):
         """The animation for the puzzle being solved: every letter not yet shown, left to
         right (by column, top row first), each lighting and showing as in reveal(), or
