@@ -147,6 +147,46 @@ def last_years(df, years):
     return df[df['air_date'] > df['air_date'].max() - pd.DateOffset(years=years)]
 
 
+def success_by_category(df, start=None, end=None, min_rounds=1):
+    """The success rate by category (the bonus notebook's table, moved here 2026-11-10 for
+    scene 14): over `df`'s rounds in the date range with a recorded outcome, each category's
+    rounds, wins, losses, success % and answer lengths, the categories with fewer than
+    `min_rounds` rounds hidden, sorted by success % then rounds, highest first."""
+    df = in_date_range(df, start, end)
+
+    no_outcome = df['outcome'].isna().sum()
+    df = df[df['outcome'].notna()]
+    print(f'{no_outcome} round(s) with no outcome recorded left out')
+
+    df = df.assign(category=df['category'].fillna('(no category)'),
+                   letters=df['answer'].map(lambda a: sum(ch.isalpha() for ch in str(a))),
+                   words=df['answer'].map(lambda a: sum(any(ch.isalpha() for ch in w)
+                                                        for w in answer_words(str(a)) or [])))
+    table = (df.groupby('category')
+               .agg(rounds=('outcome', 'size'), wins=('outcome', lambda s: (s == 'bonus_win').sum()),
+                    avg_letters=('letters', 'mean'), avg_words=('words', 'mean'),
+                    sum_letters=('letters', 'sum'), sum_words=('words', 'sum'))
+               .assign(losses=lambda t: t['rounds'] - t['wins'])
+               .assign(success_pct=lambda t: (100 * t['wins'] / t['rounds']).round(1))
+               .assign(avg_word_length=lambda t: (t['sum_letters'] / t['sum_words']).round(2))
+               .assign(avg_letters=lambda t: t['avg_letters'].round(1), avg_words=lambda t: t['avg_words'].round(2)))
+    table = table[['rounds', 'wins', 'losses', 'success_pct', 'avg_letters', 'avg_words', 'avg_word_length']]
+
+    total = table[['rounds', 'wins', 'losses']].sum()
+    dates = df['air_date'].dropna()
+    span = f'{dates.min():%Y-%m-%d} to {dates.max():%Y-%m-%d}' if len(dates) else 'no dates'
+    print(f"{total['rounds']:,} rounds, {span}: {total['wins']:,} wins / {total['rounds']:,} "
+          f"= {total['wins'] / total['rounds']:.1%}; {df['letters'].mean():.1f} letters and {df['words'].mean():.2f} words on average, "
+          f"{df['letters'].sum() / df['words'].sum():.2f} letters a word")
+
+    hidden = table[table['rounds'] < min_rounds]
+    if len(hidden):
+        print(f"{len(hidden)} categor{'y' if len(hidden) == 1 else 'ies'} "
+              f"({hidden['rounds'].sum():,} rounds) under {min_rounds} rounds hidden")
+    return (table[table['rounds'] >= min_rounds]
+            .sort_values(['success_pct', 'rounds'], ascending=[False, False]))
+
+
 def bonus_win_and_prize(bonus, years):
     """What a dollar's change in the chance of winning the game is worth in the bonus round
     (the regular-play notebook's first-consonant section, moved here 2026-11-03 for the Wild
