@@ -73,7 +73,7 @@ REUSE MAP
                       letter thud each (the user)
   title (h, n)      — crisp_text 44 bold white at y 3.5 (03j's, 14's TITLE_SIZE, TITLE_Y); n's
                       subtitle smaller under it (the script's)
-  pies (i-k)        — tiles `legend_pie` with 03's grid-pie sizes (03first_guess.py:194-196),
+  pies (i-k)        — tiles `legend_pie`'s build, Other's key row left out (the user), with 03's grid-pie sizes (03first_guess.py:194-196),
                       03's PIE_COLORS and 04's LIGHT_GREEN for the sixth, Other MUTED_GREY;
                       `hide_all` then `fan_all(extra=[its title's FadeIn])` (03first_guess.py:
                       899-911); titles 32 bold over each (the user's names)
@@ -83,7 +83,7 @@ REUSE MAP
                       436-467): % y ticks and years at CHART_TEXT_SIZE, titles 28 bold, x ticks
                       2000 / 2010 / 2020; frame in with a's swap; lines drawn left to right (as Create)
                       (yahtzee 08line_graph.py:142-156, wordle 16multiwordle.py:1158-1170),
-                      LINE_DRAW; emphasis yahtzee 08's `_focus` (thick, the rest at DIM_OP,
+                      no sound (the user); emphasis yahtzee 08's `_focus` (thick, the rest at DIM_OP,
                       08line_graph.py:99-111), a letter tile at a lit line's end
                       (`spread_label_ys`); o's bottom charts in with a rising FadeIn
   2015 (s)          — 07d's line: Create over LINE50_DRAW's length, its sound (07vowel_cost.py:
@@ -116,7 +116,8 @@ from config import *
 from assets.board import Board
 from assets.scoreboard import CategoryPill, BOARD_SCALE
 from bpkfigures.line_graph import get_line_graph, line_point, spread_label_ys
-from assets.tiles import fits, legend_pie, tiles
+from bpkfigures.pie_chart import get_pie_chart
+from assets.tiles import fits, tiles, LegendLabel
 from assets.letter_box import LetterBox, BOX_H
 from assets.bonus_letters_data import load
 
@@ -160,7 +161,7 @@ PIES = [("english", "English Text"), ("regular", "Regular Rounds"),
 PIE_X = (-5.3, 0.0, 5.3)                 # each pie and its legend centred here
 PIE_Y, PIE_R = -0.7, 1.1
 PIE_TILE, PIE_LABEL, PIE_GAP = 0.38, 24, 0.4   # 03's GRID_TILE, GRID_LABEL; a gap to fit
-PIE_TITLE_Y, PIE_TITLE_SIZE = 1.75, 32
+PIE_TITLE_GAP, PIE_TITLE_SIZE = 0.45, 32   # a title over its pie and key
 
 # n-s: the line charts, 2 x 2, equal widths (the user's)
 SUBTITLE = "(5-Year Running Average)"    # the script's parenthetical, smaller
@@ -191,6 +192,15 @@ GHPO = ["G", "H", "P", "O"]              # the script's
 PAUSE_YEAR = 2003                        # o: the user's "about 2003"
 MARK_YEAR = 2015                         # s: the script's
 MARK_STROKE = 4
+
+
+def _no_other_key(chart):
+    """`chart` (a legend pie, Other last) without Other's key row, the other rows moved down
+    half a row so the key stays centred on the pie."""
+    chart.labels.submobjects[-1] = VGroup()
+    for row in chart.labels[:-1]:
+        row.shift(DOWN * PIE_GAP / 2)
+    return chart
 
 
 class BonusLetters(WheelOfFortuneScene):
@@ -411,13 +421,20 @@ class BonusLetters(WheelOfFortuneScene):
         key, title = PIES[k]
         pie = DATA["pies"][key]
         values = [pie[l] for l in PIE_NAMES[:-1]] + [pie["other"]]
-        chart = legend_pie(PIE_NAMES, values, PIE_COLORS + [OTHER_COLOR], PIE_X[k], PIE_Y,
-                           PIE_R, scale=PIE_TILE, size=PIE_LABEL, gap=PIE_GAP,
-                           what=f"the {key} pie")
+        # tiles.legend_pie's build (measure, then build in place: a PieChart redraws round
+        # its own centre), with Other's slice kept and its key row left out (the user), the
+        # six rows moved down half a step to centre on the pie again
+        kw = dict(colors=PIE_COLORS + [OTHER_COLOR], labels=PIE_NAMES, radius=PIE_R,
+                  label_mode="legend", legend_side="right", legend_gap=PIE_GAP,
+                  label_factory=LegendLabel(PIE_TILE, PIE_LABEL))
+        probe = _no_other_key(get_pie_chart(values, center=[0, PIE_Y, 0], **kw))
+        dx = PIE_X[k] - probe.get_center()[0]
+        chart = fits(_no_other_key(get_pie_chart(values, center=[dx, PIE_Y, 0], **kw)),
+                     f"the {key} pie")
         chart.hide_all()
-        head = crisp_text(title, font_size=PIE_TITLE_SIZE, color=WHITE,
-                          weight=BOLD).move_to([PIE_X[k], PIE_TITLE_Y, 0])
-        assert head.get_bottom()[1] > chart.get_top()[1] + 0.1, f"{title} meets its pie"
+        # on a baseline (style.py), so the three titles line up whatever their descenders
+        head = crisp_text(title, font_size=PIE_TITLE_SIZE, color=WHITE, weight=BOLD,
+                          baseline_at=(PIE_X[k], chart.get_top()[1] + PIE_TITLE_GAP))
         assert head.get_top()[1] < self.f_title.get_bottom()[1] - 0.2, f"{title} meets the title"
         return chart, head
 
@@ -544,11 +561,11 @@ class BonusLetters(WheelOfFortuneScene):
             anims.append(line.animate.set_stroke(width=w, opacity=o))
         return anims + self._tiles(chart, focus)
 
-    def _draw(self, charts, focus, upto, run_time, *, sound=True, tiles=False):
+    def _draw(self, charts, focus, upto, run_time, *, tiles=False):
         """Every line of `charts` drawn left to right together (yahtzee 08's draw), from
         where it stands to the window ending `upto`, already in `focus`'s look (the user:
         the other letters faded from the start); with `tiles`, the lit letters' end tiles
-        fading in with it; with `sound`, the line-drawing sound."""
+        fading in with it. No sound (the user, n-p)."""
         ends = LINES["ends"]
         stop = (upto - ends[0]) / (ends[-1] - ends[0])   # the share of a line's segments
         anims = []
@@ -568,8 +585,6 @@ class BonusLetters(WheelOfFortuneScene):
                 c.drawn[l] = stop
             if tiles:
                 anims += self._tiles(c, focus)
-        if sound:
-            self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])
         self.play(*anims, run_time=run_time)
 
     def _setup_charts(self):
@@ -603,8 +618,7 @@ class BonusLetters(WheelOfFortuneScene):
         self.remove(self.coming)
         self.add(self.l_title, self.l_sub, *self.charts[:2])
         self.view = self.box = self.given_box = self.board_frame = self.coming = None
-        # no line-drawing sound here (the user)
-        self._draw(self.charts[:2], CDMA, LINES["ends"][-1], 1.5, sound=False, tiles=True)
+        self._draw(self.charts[:2], CDMA, LINES["ends"][-1], 1.5, tiles=True)
 
     # o : the top charts dim as the bottom two come up; their lines drawn to 2003
     @subscene
