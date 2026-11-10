@@ -21,8 +21,9 @@ beside the win rate and each category's use over the years.
   k common         — the rows under 300 puzzles fade out; in one move the five spread into the
                      left half, re-sorted by Adjusted Odds as that column fades in, Win Rate
                      recoloured over the five and fading part way
-  l charts         — Win Rate (top right, its line) and an empty Category Use (bottom right)
-                     in from the right
+  l charts         — in one move: the Win Rate column out, Adjusted Odds into its place;
+                     Win Rate (top right, its line) and an empty Category Use (bottom right)
+                     in from the right, wider in the room it leaves (the user)
   m emph_phrase    — PHRASE emphasised; its line drawn on Category Use with its name
   n emph_thing     — THING, the same
   o emph_wayd      — WHAT ARE YOU DOING?, the same
@@ -62,8 +63,8 @@ REUSE MAP
                        other, whoosh_sfx (10mystery.py:547-560); d the other way round
   histogram (c)      — bpkfigures.histogram `get_histogram`, LIGHT_BLUE, ink WHITE, its own
                        labels dropped for $ labels, MONEY_LABEL_SIZE white
-                       (09prize_wedge.py:366-384); <$40K and $1M named under their bars, the
-                       rest at band edges (12c's pooled bands)
+                       (09prize_wedge.py:366-384); every label centred under its band's bar
+                       (the user)
   title (c)          — crisp_text 44 bold white at y 3.5 (09's / 10's TITLE_SIZE, TITLE_Y)
   table (d-p)        — 10's `_column` (10mystery.py:611-636): crisp_text white centred on its
                        column, the header bold, `row_stripes` behind at z -1; sizes 11's
@@ -93,6 +94,9 @@ FLAGGED (guesses the script and the user did not settle):
   - the line colours (USE_COLORS): none red or green (the table's gradient) nor LIGHT_BLUE
     (Win Rate's line)
   - the charts' x ticks are the windows' last years (2000, 2010, 2020)
+  - l: the Win Rate column fades out as Adjusted Odds slides into its place (the user's
+    "drop the win rate column ... as we move the chart"); WHAT ARE YOU DOING?'s end label
+    on two lines (the user)
   - m-o: each row's emphasis and its line in one play; the dimmed rows' Win Rate at DIM x DIM
 
 Render:  render 14a --very-fast
@@ -152,12 +156,13 @@ FIVE_PAD = 0.25                          # k's stripes past the text (10's 0.5, 
 CHART_TITLE_SIZE = 28                    # 13's ROUNDS_TITLE_SIZE
 CHART_TEXT_SIZE = 22                     # 13's ROUNDS_TEXT_SIZE, 12c's ticks
 CHART_TITLES = ("Win Rate", "Category Use")   # the user's names
-CHART_X, CHART_W, CHART_H = 3.65, 3.0, 2.5    # each plot box's centre x and size
+CHART_X, CHART_W, CHART_H = 3.35, 5.1, 2.5    # each plot box's centre x and size (l: the room Win Rate leaves)
 CHART_Y = (2.15, -1.85)                  # the two plot boxes' centres
 CHART_Y_MAX = 60                         # both in %, ticks 20 40 60
 CHART_X_TICKS = (2000, 2010, 2020)       # windows by their last year
 TITLE_GAP = 0.25
 END_LABEL_SIZE = 15
+END_LABEL_LINES = {"WHAT ARE YOU DOING?": ("WHAT ARE YOU", "DOING?")}   # the user: two lines
 END_GAP = 0.12
 LINE_GAP = 0.04                          # spread_label_ys' gap between end labels
 WIN_LINE = LIGHT_BLUE                    # charts are LIGHT_BLUE
@@ -259,9 +264,9 @@ class BonusCategories(WheelOfFortuneScene):
         band_w = HIST_W / (million + 1)
         y = self.hist.x_axis.get_y() - TICK_GAP
         label = lambda t: crisp_text(t, font_size=MONEY_LABEL_SIZE, color=WHITE)
-        # the pooled band and the $1M named under their bars, the rest at their band edges
+        # every label centred under its own band's bar (the user)
         ticks = VGroup(label(f"<${low // 1000}K").move_to([left + 0.5 * band_w, y, 0]),
-                       *[label(f"${d // 1000}K").move_to([left + slot(d) * band_w, y, 0])
+                       *[label(f"${d // 1000}K").move_to([left + (slot(d) + 0.5) * band_w, y, 0])
                          for d in TICKS],
                        label("$1M").move_to([left + (million + 0.5) * band_w, y, 0]))
         assert all(a.get_right()[0] < c.get_left()[0] - 0.1 for a, c in zip(ticks, ticks[1:])), \
@@ -311,7 +316,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                             self.stripes)
         self.tbl.shift(UP * OFF)
-        self.win_faded = False                   # k fades the Win Rate column part way
+        self.faded = []                          # k: the Win Rate cells, faded part way
 
     @subscene
     def table(self):
@@ -326,12 +331,11 @@ class BonusCategories(WheelOfFortuneScene):
     #       k the Win Rate column is partly faded: its cells sit at DIM in a lit row, DIM
     #       times DIM in a dimmed one
     def _emph_anim(self, keep):
-        win = DIM if self.win_faded else 1.0
         targets = []
         for c, cs in self.cells.items():
             lit = keep is None or c in keep
-            for k, m in enumerate(cs):
-                base = win if k == WIN_COL else 1.0
+            for m in cs:
+                base = DIM if m in self.faded else 1.0
                 targets.append((m, base if lit else base * DIM))
         return _fades(targets, self.tbl)
 
@@ -424,7 +428,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.heads = [*self.heads, self.heads_to[-1]]
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                           self.stripes)
-        self.win_faded = True
+        self.faded = [cs[WIN_COL] for cs in self.cells.values()]
         self.gone = self.cells_to = self.heads_to = self.stripes_to = None
 
     # l : the Win Rate chart in the top right, the empty Category Use chart in the bottom
@@ -455,12 +459,31 @@ class BonusCategories(WheelOfFortuneScene):
         if label_lines:
             for s in series:
                 end = line_point(geom, YEARS["ends"][-1], s["values"][-1])
-                lab = crisp_text(s["label"], font_size=END_LABEL_SIZE, color=s["color"])
+                lab = crisp_paragraph(*END_LABEL_LINES.get(s["label"], (s["label"],)),
+                                      font_size=END_LABEL_SIZE, color=s["color"],
+                                      alignment="left")
                 labels[s["label"]] = lab.next_to(end, RIGHT, buff=END_GAP)
                 lab.natural_y = lab.get_y()
         return frame, lines, labels
 
+    def _setup_drop_win(self):
+        """l's table: the Win Rate column gone (the user), Adjusted Odds in its place, the
+        stripes narrowed to match."""
+        win = [self.heads[WIN_COL], *[cs[WIN_COL] for cs in self.cells.values()]]
+        odds = [self.heads[-1], *[cs[-1] for cs in self.cells.values()]]
+        self.win_gone = VGroup(*win)
+        self.odds_col = VGroup(*odds)
+        self.odds_shift = RIGHT * (FIVE["col_x"][WIN_COL] - FIVE["col_x"][-1])
+        kept = [*self.heads[:WIN_COL], *[m for cs in self.cells.values() for m in cs[:WIN_COL]]]
+        right = max(max(m.get_right()[0] for m in kept),
+                    self.odds_col.get_right()[0] + self.odds_shift[0]) + FIVE_PAD
+        left = self.stripes.get_left()[0]
+        ys = [m.get_y() for m in [cs[0] for cs in self.cells.values()]]
+        self.stripes_to = row_stripes(ys, left, right, FIVE["pitch"]).set_z_index(-1)
+        return right
+
     def _setup_charts(self):
+        table_right = self._setup_drop_win()
         win = [{"label": "Win Rate", "color": WIN_LINE, "values": YEARS["win_rate"]}]
         self.win_frame, win_lines, _ = self._chart(CHART_TITLES[0], win, CHART_Y[0], False)
         self.win_line = win_lines["Win Rate"]
@@ -471,21 +494,29 @@ class BonusCategories(WheelOfFortuneScene):
         whole = VGroup(self.win_frame, self.win_line, self.use_frame,
                        *[l.copy().set_y(y) for l, y in zip(self.use_labels.values(), ys)])
         fits(whole, "l's charts")
-        assert whole.get_left()[0] > self.tbl.get_right()[0] + 0.2, \
-            (f"a chart (left {whole.get_left()[0]:.2f}: y labels "
-             f"{min(l.get_left()[0] for _, l in self.win_frame[4]):.2f}) meets the table "
-             f"(right {self.tbl.get_right()[0]:.2f})")
+        assert whole.get_left()[0] > table_right + 0.2, \
+            (f"a chart (left {whole.get_left()[0]:.2f}) meets the table (right {table_right:.2f})")
         self.use_shown = []
         self.charts_in = VGroup(self.win_frame, self.win_line, self.use_frame).shift(RIGHT * OFF)
 
     @subscene
     def charts(self):
+        # in one move (the user): the Win Rate column out, Adjusted Odds into its place, the
+        # stripes narrowing, the charts in from the right
         self._setup_charts()
         self.quick_whoosh_sfx(1.0)
-        self.play(self.charts_in.animate.shift(LEFT * OFF), run_time=1.0)
-        self.remove(self.charts_in)
+        self.play(self.charts_in.animate.shift(LEFT * OFF), FadeOut(self.win_gone),
+                  self.odds_col.animate.shift(self.odds_shift),
+                  Transform(self.stripes, self.stripes_to), run_time=1.0)
+        self.remove(self.charts_in, self.win_gone)
         self.add(self.win_frame, self.win_line, self.use_frame)
-        self.charts_in = None
+        self.heads = [h for k, h in enumerate(self.heads) if k != WIN_COL]
+        self.cells = {c: [m for k, m in enumerate(cs) if k != WIN_COL]
+                      for c, cs in self.cells.items()}
+        self.faded = []
+        self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
+                          self.stripes)
+        self.charts_in = self.win_gone = self.odds_col = self.stripes_to = None
 
     # m-p : a row emphasised as its line is drawn with its end label (wordle 16's `_draw`:
     #       Create, the label fading in, labels already up sliding aside); p every row back
