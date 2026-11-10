@@ -1,0 +1,117 @@
+{
+ "prizes": {
+  "since": "2021-10-21",
+  "until": "2026-10-20",
+  "rounds": 915,
+  "with_figure": 759,
+  "mean": 50499,
+  "bin": 5000,
+  "top": 100000,
+  "bands": {
+   "25000": 2,
+   "30000": 15,
+   "35000": 96,
+   "40000": 404,
+   "45000": 79,
+   "50000": 66,
+   "55000": 15,
+   "70000": 3,
+   "75000": 27,
+   "90000": 1,
+   "100000": 48
+  },
+  "million": 3
+ },
+ "categories": [
+  {
+   "category": "ON THE MAP",
+   "puzzles": 117,
+   "wins": 56,
+   "pct": 47.9
+  },
+  {
+   "category": "FUN & GAMES",
+   "puzzles": 67,
+   "wins": 32,
+   "pct": 47.8
+  },
+  {
+   "category": "WHAT ARE YOU WEARING?",
+   "puzzles": 67,
+   "wins": 32,
+   "pct": 47.8
+  },
+  {
+   "category": "LIVING THINGS",
+   "puzzles": 77,
+   "wins": 35,
+   "pct": 45.5
+  },
+  {
+   "category": "FOOD & DRINK",
+   "puzzles": 194,
+   "wins": 81,
+   "pct": 41.8
+  },
+  {
+   "category": "PHRASE",
+   "puzzles": 1544,
+   "wins": 621,
+   "pct": 40.2
+  },
+  {
+   "category": "EVENT",
+   "puzzles": 252,
+   "wins": 101,
+   "pct": 40.1
+  },
+  {
+   "category": "PEOPLE",
+   "puzzles": 136,
+   "wins": 54,
+   "pct": 39.7
+  },
+  {
+   "category": "PLACE",
+   "puzzles": 366,
+   "wins": 145,
+   "pct": 39.6
+  },
+  {
+   "category": "THING",
+   "puzzles": 1847,
+   "wins": 706,
+   "pct": 38.2
+  },
+  {
+   "category": "AROUND THE HOUSE",
+   "puzzles": 127,
+   "wins": 46,
+   "pct": 36.2
+  },
+  {
+   "category": "PERSON",
+   "puzzles": 313,
+   "wins": 112,
+   "pct": 35.8
+  },
+  {
+   "category": "LIVING THING",
+   "puzzles": 114,
+   "wins": 40,
+   "pct": 35.1
+  },
+  {
+   "category": "WHAT ARE YOU DOING?",
+   "puzzles": 340,
+   "wins": 116,
+   "pct": 34.1
+  },
+  {
+   "category": "THINGS",
+   "puzzles": 293,
+   "wins": 100,
+   "pct": 34.1
+  }
+ ]
+}
