@@ -14,8 +14,8 @@ two real games; then the Adjusted Win % column, and the rest of the table.
   g reassign_2  — game 2's money in place of game 1's; the same three steps, where the $1K
                   changes the winner
   h strips_off  — the strips off the bottom
-  i adjusted    — the table left as Adjusted Win % comes in, its 1K and 2K values; Win %
-                  faded
+  i adjusted    — the table left as Adjusted Win % comes in, its Default, 1K and 2K values;
+                  Win % faded
   j rounds      — Round 1 Win, Round 2 Win
   k pw_pickup   — Prize Wedge Pickup
   l pw_win      — Prize Wedge Win
@@ -46,7 +46,8 @@ REUSE MAP
                     centred on its column, the header bold (10's HEAD_SIZE to TABLE_SIZE,
                     scaled to fit 12 rows), on bpkfigures.table `row_stripes` (z -1)
   % colours (b-q)  — 10's: each % by its value, red to green (assets/pct_color.py, 10's
-                    ramp shared); Round 3 Win's name in its Adjusted Win %'s (q, the user)
+                    ramp shared), here over 33.3-80% (the user); Round 3 Win's name in its
+                    Adjusted Win %'s (q, the user)
   rows in (b-d, j-q) — config `play_items` with its tut (08finish_game.py:757-768,
                     03first_guess.py:845-851), each row with its stripe as 08's `_row`
   table left (i)  — 10's `historical` (10mystery.py:631-649): the columns shift, the
@@ -58,12 +59,12 @@ REUSE MAP
                     (scoreboard.py:68-81): RoundedRectangle in
                     SEAT_COLORS, BOX_STROKE, BOX_CORNER; amounts bold BG_COLOR (07u/08's on-
                     bar labels); totals a CrispCounter with scoreboard `money`, no flash
-  strips up / off (e, h) — a shift by OFF: up with whoosh_sfx (08finish_game.py:599-601),
-                    off with quick_whoosh_sfx (the user)
+  strips up / off (e, h) — a shift by OFF (08finish_game.py:599-601), with
+                    quick_whoosh_sfx both ways (the user)
   labels (e)      — crisp_text white at 08's MONEY_LABEL_SIZE; Triple Toss-Up on two lines,
                     one crisp_text a line (08's `_lines`)
   check (f, g)    — NO precedent: a two-stroke check in ACCENT_GREEN (the user), FadeIn with
-                    chime1-up4 (the user)
+                    the speech bubbles' PING (the user)
   the $1K's flight (f, g) — NO precedent (the user: cell to cell): `.animate.move_to`,
                     move_sfx, both totals counting with it
   game swap (g)   — NO precedent (the user: the strips stay): game 1's amounts, totals and
@@ -72,8 +73,6 @@ REUSE MAP
 FLAGGED (choices the script and the user did not settle):
   - the $1K visits the players in seat order after its holder (game 1 red, yellow, blue;
     game 2 blue, red, yellow)
-  - Default's Adjusted Win % cell is empty: i fills only the 1K and 2K values, as the
-    script says
   - no player names on the strips (column 2 names none)
 
 Render:  render 11e --very-fast
@@ -129,6 +128,8 @@ CHECK_X0, CHECK_STEP = 5.9, 0.6          # the first check's centre, and the nex
 CHECK_SIZE = 0.42
 
 _pct = lambda v: f"{v:.1f}%"
+PCT_LO, PCT_HI = TABLE[0]["win"], 80.0   # the colour scale: red at Default's 33.3%, green at 80% (the user)
+_color = lambda v: pct_color(v, PCT_LO, PCT_HI)
 
 
 def _col_x(c):
@@ -189,9 +190,9 @@ class WinProb(WheelOfFortuneScene):
         # every cell built now at its place before i; the later columns join in i
         # q: Round 3 Win's name in its Adjusted Win %'s colour (the user)
         self.events = [self._cell(r["row"], COL_X[0], k,
-                                  pct_color(r["adjusted"]) if k == GAP_ROW else WHITE)
+                                  _color(r["adjusted"]) if k == GAP_ROW else WHITE)
                        for k, r in enumerate(TABLE)]
-        self.wins = [self._cell(_pct(r["win"]), COL_X[1], k, pct_color(r["win"]))
+        self.wins = [self._cell(_pct(r["win"]), COL_X[1], k, _color(r["win"]))
                      for k, r in enumerate(TABLE)]
         w_event = max(m.width for m in self.events)
         w_pct = max(m.width for m in self.wins)
@@ -203,8 +204,8 @@ class WinProb(WheelOfFortuneScene):
         odd = list(range(1, n, 2))
         self.stripe_before = dict(zip(odd, row_stripes(ys, *before, ROW_PITCH).set_z_index(-1)))
         self.stripe_after = dict(zip(odd, row_stripes(ys, *after, ROW_PITCH).set_z_index(-1)))
-        self.adj_cells = {k: self._cell(_pct(r["adjusted"]), COL3_X, k, pct_color(r["adjusted"]))
-                         for k, r in enumerate(TABLE) if r["row"] != "Default"}
+        self.adj_cells = {k: self._cell(_pct(r["adjusted"]), COL3_X, k, _color(r["adjusted"]))
+                         for k, r in enumerate(TABLE)}
         self.adj_head = self._head(ADJUSTED, COL3_X)
         fits(VGroup(*self.heads, *self.events, *self.wins, *self.stripe_before.values()),
              "the table before i")
@@ -309,14 +310,14 @@ class WinProb(WheelOfFortuneScene):
     def strips(self):
         self._setup_strips()
         self.strip_group.shift(DOWN * OFF)
-        self.whoosh_sfx(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(self.strip_group.animate.shift(UP * OFF), run_time=1.2)
 
     def _check_winner(self, seat, run_time):
         """A check by `seat`'s strip, beside any already there, with the ding."""
         c = self._check_at(seat, len(self.checks[seat]))
         self.checks[seat].append(c)
-        self.sfx("chime1-up4")                  # the user, 2026-11-10
+        self.sfx(PING[0], gain=PING[1])         # the speech bubbles' (the user, 2026-11-10)
         self.play(FadeIn(c, scale=0.6), run_time=run_time)
 
     def _give(self, frm, to, amount, run_time):
