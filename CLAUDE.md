@@ -1170,9 +1170,10 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
 - **"QUICK SCORING" is how a letter's tiles SCORE, whatever else the call has** (the
   user's term, asked for in 07m-t, 09f and 12m): every tile of the letter lights at once
   with ONE glock, every letter shows together `QUICK_STEP` (0.35 s, 07's) later with ONE
-  thud, and the box counts the letter's whole money in one go. It is about the reveal
-  only: a call's bubble, a vowel's `play_cost`, a spin stay if the beat has them (12m keeps
-  its bubbles). 09's `_quick` and 12's `_quick_score` are the reference. The opposite is
+  thud, and the box counts the letter's whole money in one go. **A vowel's cost is that
+  count going down, with NO cost animation** (no `play_cost` / `money_out` pop; the user,
+  2026-11-10, for every scene that uses quick scoring). A call's bubble or a spin stays if
+  the beat has them (12m keeps its bubbles). 09's `_quick` and 12's `_quick_score` are the reference. The opposite is
   02's regular reveal, a glock per tile as it lights and a thud per letter as it shows.
   (Recorded 2026-11-10: the user had asked for it "in tons of different scenes" and it was
   never written down, so a new session did not know the term.)

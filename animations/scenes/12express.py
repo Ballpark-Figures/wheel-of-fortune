@@ -29,10 +29,10 @@ ride and a miss, Bankrupt; and how often it should be ridden.
   k pickup_letter — yellow's bubble N; two N's, the box counting $1,000 each
   l take          — the wheel down; the EXPRESS to the money-wedge spot (the board's
                     bottom-left corner), the red $700 under it
-  m ride          — I, A, D, O, H, each in its bubble: a vowel's -$250 out of the box
-                    first (02i's), then QUICK SCORING (the user's): all its tiles lit with
-                    one glock, all shown with one thud, the box counting a consonant's
-                    $1,000s in one go
+  m ride          — I, A, D, O, H, each in its bubble, then QUICK SCORING (the user's):
+                    all its tiles lit with one glock, all shown with one thud, the box
+                    counting in one go (up a consonant's $1,000s, down a vowel's $250; no
+                    cost animation, the user)
   n bankrupt      — T in its bubble, a miss: the wrong sound and its box in, the BANKRUPT
                     whistle, the box to $0, the EXPRESS out with the poof, the turn to blue
   o title         — off the top; Riding Express Frequency up from the bottom
@@ -102,8 +102,7 @@ REUSE MAP
   take (l)        — scoreboard `take_wedge` to `wedge_spot` (the money wedges', 02rules.py:
                     265-270) + `play_return`, with 09's `_setup_take` (09prize_wedge.py:
                     278-298) for the red $700 from a bare wheel at the same pose
-  ride (m)        — bubbles as k's; a vowel's cost config `play_cost` (02rules.py:363-367);
-                    quick scoring as 09f's `_quick` (09prize_wedge.py:438-449), the bubble
+  ride (m)        — bubbles as k's; quick scoring as 09f's `_quick` (09prize_wedge.py:438-449), the bubble
                     fading as the tiles light
   miss (n)        — config `play_miss` (scoreboard `miss_box`, WRONG, pass_turn), with
                     BANKRUPT, the box to $0 and the EXPRESS's FadeOut under the poof
@@ -126,7 +125,7 @@ of a turn; the EXPRESS to the money-wedge spot; $0 Consonants; b adds the $10,00
 Prize Values as two new beats, c and d (the old c-p now e-r): the full distribution in
 pairs of bars, $500 bands, 13's corner, in and out as 13's; then pooled under $7K and from
 $15K (the user: the bars were hard to tell apart); then $1,000 bands (the user's). (The letters above, before this line,
-are each change's letters at the time.) Then m's calls with quick scoring (the user's).
+are each change's letters at the time.) Then m's calls with quick scoring, no vowel cost animation (the user's).
 
 FLAGGED (choices the script and the user did not settle):
   - SPIN_FROM 22: three-quarters of a turn to EXPRESS in the same 2 s
@@ -563,8 +562,8 @@ class Express(WheelOfFortuneScene):
         self.wheel = self.pointers = self.rise = self.under = self.express_space = None
 
     # m : the model's five letters on the ride, each called in its bubble (the user): a
-    #     vowel bought as 02i (`play_cost`, -$250); each scored with QUICK SCORING (the
-    #     user's). `_copies` and `_ride_reveal` (a ding and a count a copy) are h's E
+    #     vowel's $250 counted off in its scoring (no cost animation); each scored with
+    #     QUICK SCORING (the user's). `_copies` and `_ride_reveal` (a ding and a count a copy) are h's E
     def _copies(self, reveal, count_time):
         """The box up by VALUE as each of `reveal`'s letters shows, over `count_time`
         each (money_flights' count, without the flying values)."""
@@ -605,12 +604,13 @@ class Express(WheelOfFortuneScene):
     def _quick_score(self, call, run_time):
         """QUICK SCORING (the user's term; 07m-t's and 09f's): every tile of the letter lit
         at once with ONE glock, every letter shown P07.QUICK_STEP later with ONE thud, the
-        bubble fading as they light; a consonant's whole $1,000s counted into the box over
-        the reveal. `run_time` scales the whole (09's `_quick`)."""
+        bubble fading as they light; the box counting over the reveal, up by a consonant's
+        whole $1,000s or down by a vowel's cost (no cost animation: the user). `run_time`
+        scales the whole (09's `_quick`)."""
         letter = call["letter"]
         assert PHRASE.count(letter) == call["copies"]
         box = self._box()
-        to = box.counter.tracker.get_value() + (0 if letter in VOWELS
+        to = box.counter.tracker.get_value() + (-VOWEL_COST if letter in VOWELS
                                                 else VALUE * call["copies"])
         reveal = self.view.board.reveal(letter, run_time, step=0, delay=P07.QUICK_STEP)
         self.sfx("glock", gain=-10)
@@ -624,15 +624,12 @@ class Express(WheelOfFortuneScene):
     def ride(self):
         i, a, d, o, h = RIDE
         self._guess(i["letter"], run_time=0.3)
-        self.play_cost(self._box(), VOWEL_COST, run_time=1.2)
         self._quick_score(i, run_time=0.6)
         self._guess(a["letter"], run_time=0.3)
-        self.play_cost(self._box(), VOWEL_COST, run_time=1.2)
         self._quick_score(a, run_time=0.6)
         self._guess(d["letter"], run_time=0.3)
         self._quick_score(d, run_time=0.6)
         self._guess(o["letter"], run_time=0.3)
-        self.play_cost(self._box(), VOWEL_COST, run_time=1.2)
         self._quick_score(o, run_time=0.6)
         self._guess(h["letter"], run_time=0.3)
         self._quick_score(h, run_time=0.6)
