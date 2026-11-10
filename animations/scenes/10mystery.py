@@ -93,7 +93,9 @@ FLAGGED (choices the script and the user did not settle):
   - i-k: the $10,000 half LIGHT_BLUE, the right bar LIGHT_GREEN (08's Consonant
     Earnings), the red bar LIGHT_RED; "50%" under each half, the names above; the
     Bankrupt half's "50%" drawn over k's red bar, which runs down through it
-  - p-s: the % as whole numbers; column headers bold white (no sibling: 03's and 08's
+  - p-s: the % coloured 0% red to 100% green through orange and yellow (the user asked
+    for red to green; the orange and yellow stops are mine, from tier_list's ramp), the
+    colour from the exact %, not the rounded one; the % as whole numbers; column headers bold white (no sibling: 03's and 08's
     tables have none); every cell centred on its column
   - r's labels: a hyphen range where both ends are positive (as q's), "to" where one is
     negative
@@ -199,6 +201,15 @@ ROW_LABELS = {
 HISTORICAL = "Historical Flip %"         # s: the script's
 
 _pct = lambda v: f"{round(v)}%"
+# p-s: a % coloured by its value, 0% LIGHT_RED to 100% LIGHT_GREEN through orange and
+# yellow (the user, 2026-11-10: red to green; the stops are tier_list's `_rainbow`'s)
+PCT_STOPS = [LIGHT_RED, LIGHT_ORANGE, LIGHT_YELLOW, LIGHT_GREEN]
+
+
+def _pct_color(v):
+    seg = min(max(v / 100, 0.0), 1.0) * (len(PCT_STOPS) - 1)
+    i = min(int(seg), len(PCT_STOPS) - 2)
+    return interpolate_color(PCT_STOPS[i], PCT_STOPS[i + 1], seg - i)
 
 
 def _looks(mob):
@@ -565,12 +576,14 @@ class Mystery(WheelOfFortuneScene):
     def _row_y(self, k):
         return ROW_Y0 - k * ROW_PITCH
 
-    def _column(self, header, cells, x):
-        """A column: its header and its cells, each centred on `x`."""
+    def _column(self, header, cells, x, colors=None):
+        """A column: its header and its cells, each centred on `x`, the cells in
+        `colors` (default white)."""
         head = crisp_text(header, font_size=HEAD_SIZE, color=WHITE, weight=BOLD).move_to(
             [x, HEAD_Y, 0])
-        body = VGroup(*[crisp_text(s, font_size=TABLE_SIZE, color=WHITE).move_to(
-            [x, self._row_y(k), 0]) for k, s in enumerate(cells)])
+        colors = colors or [WHITE] * len(cells)
+        body = VGroup(*[crisp_text(s, font_size=TABLE_SIZE, color=c).move_to(
+            [x, self._row_y(k), 0]) for k, (s, c) in enumerate(zip(cells, colors))])
         return VGroup(head, body)
 
     def _stripes(self, n, cols):
@@ -583,7 +596,8 @@ class Mystery(WheelOfFortuneScene):
         rows = DATA[key]
         labels = list(rows)
         cols = [self._column(TABLES[key][0], [ROW_LABELS.get(l, l) for l in labels], COL_X[0]),
-                self._column(TABLES[key][1], [_pct(rows[l]["pct"]) for l in labels], COL_X[1])]
+                self._column(TABLES[key][1], [_pct(rows[l]["pct"]) for l in labels], COL_X[1],
+                             [_pct_color(rows[l]["pct"]) for l in labels])]
         t = VGroup(*cols, self._stripes(len(labels), cols))
         t.cols = cols
         fits(t, f"{key}'s table")
@@ -624,7 +638,8 @@ class Mystery(WheelOfFortuneScene):
     def _setup_historical(self):
         rows = DATA["margin_flipped"]
         assert list(rows) == list(DATA["margin"])
-        self.col3 = self._column(HISTORICAL, [_pct(v["pct"]) for v in rows.values()], COL3_X)
+        self.col3 = self._column(HISTORICAL, [_pct(v["pct"]) for v in rows.values()], COL3_X,
+                                 [_pct_color(v["pct"]) for v in rows.values()])
         moved = [c.copy().shift(RIGHT * S_SHIFT) for c in self.table.cols]
         self.stripes3 = self._stripes(len(rows), [*moved, self.col3])
         fits(VGroup(*moved, self.col3, self.stripes3), "s's table")
