@@ -16,22 +16,24 @@ ride and a miss, Bankrupt; and how often it should be ridden.
                     letters' rows in on the right (07m's); no fading (the user)
   e spin_risk     — every consonant's bar slides left by 11/72 together, its faded
                     remains showing (07k's vowel cost); "(after spinning)" over N's
-  f answer        — yellow buys E (bubble, -$250, its tiles), then the answer bubble, and
-                    no more; both bubbles at the top of the frame, above the score boxes
-  g spin          — in one move: the rows off the right, the bubble fading, the view back
+  f buy_e         — yellow buys E (the user: its own beat): its bubble, -$250, its tiles
+  g answer        — yellow's bubble with the answer, and no more; both f's and g's bubbles
+                    at the top of the frame, above the score boxes
+  h spin          — in one move: the rows off the right, the bubble fading, the view back
                     to the wheel view, the wheel back up; then yellow spins to EXPRESS,
-                    half a turn (SPIN_FROM)
-  h pickup_letter — yellow's bubble N; two N's, the box counting $1,000 each
-  i take          — the wheel down; the EXPRESS to the held spot, the red $700 under it
-  j ride          — I, A, D, O, H, each in its bubble: a vowel's -$250 out of the box
+                    three-quarters of a turn (SPIN_FROM)
+  i pickup_letter — yellow's bubble N; two N's, the box counting $1,000 each
+  j take          — the wheel down; the EXPRESS to the money-wedge spot (the board's
+                    bottom-left corner), the red $700 under it
+  k ride          — I, A, D, O, H, each in its bubble: a vowel's -$250 out of the box
                     first (02i's), then its tiles; a consonant's tiles one at a time, a ding
                     each and the box counting $1,000 as its letter shows (D: three)
-  k bankrupt      — T in its bubble, a miss: the wrong sound and its box in, the BANKRUPT whistle, the
-                    box to $0, the EXPRESS out with the poof, the turn to blue
-  l title         — off the top; Riding Express Frequency up from the bottom
-  m actual        — bar Actual up, its % above it, the x-axis with it
-  n model         — bar Model
-  o model_zero    — bar Model (Consonants worth 0)
+  l bankrupt      — T in its bubble, a miss: the wrong sound and its box in, the BANKRUPT
+                    whistle, the box to $0, the EXPRESS out with the poof, the turn to blue
+  m title         — off the top; Riding Express Frequency up from the bottom
+  n actual        — bar Actual up, its % above it, the x-axis with it
+  o model         — bar Model
+  p model_zero    — bar Model ($0 Consonants)
 
 Follows 11 (animated) and ends into talking head THH, so it opens on 11's last frame and
 ends with the chart up.
@@ -45,9 +47,9 @@ NUMBERS: all from assets/express_cache.json (assets/express_data.py):
                     rates): N 97.3% top, E 94.0% the top vowel; 61/72 of N, 82.4%, is below
                     E (asserted)
   11/72 (e)       — spin_or_solve.wheel_thirds(3): 11 lose thirds of 72 on the Round 3 wheel
-  E (f), the top vowel; N x2 (h); I A D O H (j) — the likeliest letter of all each time, each a hit (asserted)
-  T (k)           — the user's: every absent letter is at 0% there
-  81.1% / 87.7% / 60.5% (m-o) — wedges.ipynb's "Should the Express be boarded?" over its 397
+  E (f), the top vowel; N x2 (i); I A D O H (k) — the likeliest letter of all each time, each a hit (asserted)
+  T (l)           — the user's: every absent letter is at 0% there
+  81.1% / 87.7% / 60.5% (n-p) — wedges.ipynb's "Should the Express be boarded?" over its 397
                     decided pickups: boarded, ride model says board, the same at $0 a
                     consonant (express_decision.score), checked against the saved output
   $10,000 (b)     — the script's; $1,000 a copy and $250 a vowel the rules
@@ -61,17 +63,17 @@ REUSE MAP
   view, wheel (a) — ScoreboardView + place_wheel + to_wheel_view at once (09's set-up,
                     09prize_wedge.py:199-217), `Wheel(round=3)`; up from DOWN * OFF in the
                     same play as 11's frame goes off
-  bubbles (b, f, h) — scoreboard `guess_bubble` + config `play_bubble`, over WEDGE_Z
+  bubbles (b, f, g, i) — scoreboard `guess_bubble` + config `play_bubble`, over WEDGE_Z
                     (09prize_wedge.py:222-226), never scaled (as in the wheel view)
   solve (b)       — config `play_solve` with `turn_undim` and the bubble's FadeOut
                     (09prize_wedge.py:240-244), the box's `count_anim` and REGISTER with it
   undo (c)        — 09's `_undo` (09prize_wedge.py:246-270), `pass_turn` and the box
                     counting back (09prize_wedge.py:421-431)
-  view moves (d, g) — 09's `_view_to` (09prize_wedge.py:386-400); d to 09i's left-half
+  view moves (d, h) — 09's `_view_to` (09prize_wedge.py:386-400); d to 09i's left-half
                     layout (09prize_wedge.py:524-530), the wheel off with it
-                    (09prize_wedge.py:546-552); g back to a's wheel-view pose, the wheel
+                    (09prize_wedge.py:546-552); h back to a's wheel-view pose, the wheel
                     rising (09prize_wedge.py:497-503); whoosh each
-  rows (d, e, g)  — 07's `_row` look (07vowel_cost.py:846-864): tiles at P05.LETTER_X, a
+  rows (d, e, h)  — 07's `_row` look (07vowel_cost.py:846-864): tiles at P05.LETTER_X, a
                     `get_stacked_bar` from P05.BAR_X0, vowels VOWEL_BAR, consonants
                     BAR_COLOR; in with play_items (07vowel_cost.py:937-939); faded with 07's
                     no fading (the user); off the right in g (09e's histogram off,
@@ -80,20 +82,21 @@ REUSE MAP
                     faded remains (07's FADED) under a cover of the whole chance, the cover
                     sliding left to 61/72 of it, with BAR_DOWN (the user); "(after
                     spinning)" over N's faded part (the user), FadeIn
-  spin (g)        — config `play_spin(in_place=True, turns=0)` (09prize_wedge.py:321)
-  letter call (h) — 10's `_score` (10mystery.py:315-330): the box counting, no money flying
+  spin (h)        — config `play_spin(in_place=True, turns=0)` (09prize_wedge.py:321)
+  letter call (i) — 10's `_score` (10mystery.py:315-330): the box counting, no money flying
                     (the user's default there)
-  take (i)        — 09's `_setup_take` / `_take_held` + `play_return` (09prize_wedge.py:
-                    278-327), the red $700 from a bare wheel at the same pose
-  ride (j)        — bubbles as h's; a vowel's cost config `play_cost` (02rules.py:363-367);
+  take (j)        — scoreboard `take_wedge` to `wedge_spot` (the money wedges', 02rules.py:
+                    265-270) + `play_return`, with 09's `_setup_take` (09prize_wedge.py:
+                    278-298) for the red $700 from a bare wheel at the same pose
+  ride (k)        — bubbles as i's; a vowel's cost config `play_cost` (02rules.py:363-367);
                     the reveal 02's (glock as each tile lights, thud as it shows), the box
                     counting each copy in as it shows (money_flights' count, no flights)
-  miss (k)        — config `play_miss` (scoreboard `miss_box`, WRONG, pass_turn), with
+  miss (l)        — config `play_miss` (scoreboard `miss_box`, WRONG, pass_turn), with
                     BANKRUPT, the box to $0 and the EXPRESS's FadeOut under the poof
                     (quick_whoosh, 03's `_poof`)
-  title (l)       — 10i's look (crisp_text 44 bold white at y 3.5), up from the bottom as
+  title (m)       — 10i's look (crisp_text 44 bold white at y 3.5), up from the bottom as
                     everything goes off the top, whoosh (10mystery.py:528-541)
-  bars (m-o)      — 07u's (07vowel_cost.py:1086-1127): bpkfigures.bar_graph `get_bar_chart`
+  bars (n-p)      — 07u's (07vowel_cost.py:1086-1127): bpkfigures.bar_graph `get_bar_chart`
                     with its x-axis, LIGHT_BLUE, `grow_bars` with bars_up_sfx(0) (one sound
                     for every bar: the user), the name and % fading in with it; % at 07's MONEY_LABEL_SIZE
 
@@ -104,12 +107,13 @@ one move then the spin; red $0, yellow $3,500, blue $6,250; the red $700 under t
 same day: the board on two lines; e's slide; f's bubble above the boxes; g's longer spin;
 j's calls in bubbles, a ding and a count a copy; k's T in a bubble. Then: no fading in d;
 every consonant down in e; E bought in f, so yellow starts with red's $3,500 and red $0;
-every bar's sound the same.
+every bar's sound the same. Then: E its own beat (f); the spin three-quarters
+of a turn; the EXPRESS to the money-wedge spot; $0 Consonants.
 
 FLAGGED (choices the script and the user did not settle):
-  - j's timing: a tile every 0.9 s, shown 0.4 s after it lights, its $1,000 counting over
+  - k's timing: a tile every 0.9 s, shown 0.4 s after it lights, its $1,000 counting over
     0.4 s from then
-  - SPIN_FROM 16: half a turn to EXPRESS in the same 2 s
+  - SPIN_FROM 22: three-quarters of a turn to EXPRESS in the same 2 s
   - h counts the box (10's `_score`), where the plan said money flights
   - the bars' y runs 0-100%, no y-axis
 
@@ -129,7 +133,7 @@ from bpkfigures import tier_list as tl
 from assets.board import FRAME_WIDTH
 from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
                                to_wheel_view, pass_turn, turn_undim, SEATS, WHEEL_DIM,
-                               POINTER_DIM, WEDGE_Z)
+                               POINTER_DIM, WEDGE_Z, take_wedge)
 from assets.tiles import tiles, fits
 from assets.wheel import Wheel, Pointers, EXPRESS_POS
 from assets.express_data import load
@@ -161,18 +165,18 @@ HIDDEN_A = LET["hidden_a"]               # a: everything but P V D H
 SHOWN = LET["shown"]                     # c-k: C and L (the user's)
 TOP = LET["top"]                         # d: the top 10, with their chances
 CONSONANT, VOWEL = LET["consonant"], LET["vowel"]      # N, E
-PICKUP = LET["pickup"]                   # h: N, two copies
-RIDE = LET["ride"]                       # j: I A D O H
-MISS = LET["miss"]                       # k: T
+PICKUP = LET["pickup"]                   # i: N, two copies
+RIDE = LET["ride"]                       # k: I A D O H
+MISS = LET["miss"]                       # l: T
 assert [c["letter"] in "AEIOU" for c in RIDE] == [True, True, False, True, False], \
-    "j's beat is unrolled for I A D O H: vowel, vowel, consonant, vowel, consonant"
+    "k's beat is unrolled for I A D O H: vowel, vowel, consonant, vowel, consonant"
 SEAT, NEXT = "yellow", "blue"            # the player; the turn after the Bankrupt
 START = {"red": 0, "yellow": 3500, "blue": 6250}   # stand-ins (the user's: yellow has
                                                     # red's $3,500, so f can buy E)
 PRIZE = 10000                            # b: the script's 10k
 VALUE, VOWEL_COST = EX["value"], EX["vowel_cost"]   # $1,000 a copy, $250 a vowel
 VOWELS = "AEIOU"                         # Y a consonant (the video's rule)
-SPIN_FROM = 16                           # at the top before g's spin: half a turn from
+SPIN_FROM = 22                           # at the top before h's spin: 3/4 of a turn from
                                          # EXPRESS (the user: a longer spin than 08's 6)
 SPIN_PEAK = 2.0                          # 02's
 
@@ -186,10 +190,10 @@ SPIN_LABEL_GAP = 0.08
 BUBBLE_ABOVE = 0.2                       # f: the bubble's bottom above the boxes' top
                                          # (scoreboard's BUBBLE_BOX_GAP, the other way)
 
-# m-o: the bars
+# n-p: the bars
 B_TITLE = "Riding Express Frequency"     # the script's
 B_BARS = [("Actual", EX["actual"]), ("Model", EX["model"]),
-          ("Model\n(Consonants worth 0)", EX["worth_0"])]   # the script's names
+          ("Model\n($0 Consonants)", EX["worth_0"])]   # the script's names (the third the user's)
 B_CENTER = np.array([0.0, -0.7, 0])
 B_WIDTH, B_HEIGHT = 9.0, 4.8
 PCT_GAP = 0.15
@@ -208,16 +212,17 @@ class Express(WheelOfFortuneScene):
     undo          — back to C and L, the box back to $0
     letters       — the view left; the top 10 rows
     spin_risk     — the consonants' bars slide left by 11/72, (after spinning)
-    answer        — yellow buys E; the answer bubble
+    buy_e         — yellow buys E
+    answer        — yellow's answer bubble
     spin          — back to the wheel view; yellow spins EXPRESS
     pickup_letter — N, $1,000 each
-    take          — the wheel down, the EXPRESS to the held spot
+    take          — the wheel down, the EXPRESS to the money-wedge spot
     ride          — I A D O H, each called, counted a copy at a time
     bankrupt      — T missed: Bankrupt, the EXPRESS gone
     title         — off the top; Riding Express Frequency
     actual        — bar Actual
     model         — bar Model
-    model_zero    — bar Model (Consonants worth 0)
+    model_zero    — bar Model ($0 Consonants)
     """
 
     def _end_of_11(self):
@@ -370,25 +375,29 @@ class Express(WheelOfFortuneScene):
                   FadeIn(self.spin_label, rate_func=squish_rate_func(smooth, 0.4, 1)),
                   run_time=0.85)
 
-    # f : yellow buys E (the user), then the answer bubble, and no more (09g's); each
-    #     bubble at the top of the frame, above the score boxes (the user)
+    # f : yellow buys E (the user: its own beat); its bubble, as g's, at the top of the
+    #     frame, above the score boxes (the user)
     def _guess_top(self, text, run_time):
         self.bubble = guess_bubble(self.view, text).set_z_index(WEDGE_Z + 1)
         lift = self.view.boxes.get_top()[1] + BUBBLE_ABOVE - self.bubble.get_bottom()[1]
         self.bubble.shift(UP * lift)
         # its top only: the tail's tip sits at the frame's edge by design (guess_bubble)
-        assert self.bubble.get_top()[1] < config.frame_y_radius - 0.2, "f's bubble is off the top"
+        assert self.bubble.get_top()[1] < config.frame_y_radius - 0.2, "a bubble is off the top"
         self.play_bubble(self.bubble, run_time=run_time)
 
     @subscene
-    def answer(self):
+    def buy_e(self):
         e = {"letter": VOWEL, "copies": PHRASE.count(VOWEL)}
         self._guess_top(VOWEL, run_time=0.3)
         self.play_cost(self._box(), VOWEL_COST, run_time=1.2)
         self._ride_reveal(e, step=0.9, delay=0.4, count_time=0.4)
+
+    # g : yellow's bubble with the answer, and no more (09g's), above the boxes
+    @subscene
+    def answer(self):
         self._guess_top(ANSWER, run_time=0.3)
 
-    # g : in one move: the rows off the right, the bubble fading, the view back to the
+    # h : in one move: the rows off the right, the bubble fading, the view back to the
     #     wheel view, the wheel back up; then yellow spins to EXPRESS
     @subscene
     def spin(self):
@@ -403,7 +412,7 @@ class Express(WheelOfFortuneScene):
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, EXPRESS_POS, SEAT,
                        spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
 
-    # h : yellow calls N: two N's, $1,000 each (10's `_score`: the box counting)
+    # i : yellow calls N: two N's, $1,000 each (10's `_score`: the box counting)
     def _score(self, letter, value, run_time=None):
         box = self._box()
         to = box.counter.tracker.get_value() + value * PHRASE.count(letter)
@@ -424,7 +433,7 @@ class Express(WheelOfFortuneScene):
         self._guess(PICKUP["letter"], run_time=0.3)
         self._score(PICKUP["letter"], VALUE)
 
-    # i : the wheel down; the EXPRESS to the held spot, the red $700 under it (09b's)
+    # j : the wheel down; the EXPRESS to the money-wedge spot, the red $700 under it
     def _setup_take(self):
         """09's `_setup_take` for the EXPRESS: the space it sits on, from a wheel at the
         same pose without it, slipped in under its fills."""
@@ -440,7 +449,8 @@ class Express(WheelOfFortuneScene):
         for m in reversed(list(self.under)):
             w.fills.submobjects.insert(first, m)
         self.express_space = w.space(EXPRESS_POS)
-        return P09.PrizeWedge._take_held(self, EXPRESS_POS)
+        # to the money wedges' spot, the board's bottom-left corner (the user)
+        return take_wedge(self.view, w, EXPRESS_POS)
 
     @subscene
     def take(self):
@@ -451,7 +461,7 @@ class Express(WheelOfFortuneScene):
         self.remove(self.wheel, self.pointers)   # below the frame: gone for good
         self.wheel = self.pointers = self.rise = self.under = self.express_space = None
 
-    # j : the model's five letters on the ride, each called in its bubble (the user): a
+    # k : the model's five letters on the ride, each called in its bubble (the user): a
     #     vowel bought as 02i (`play_cost`, -$250) then shown; a consonant's tiles one at
     #     a time, each with its ding, the box counting $1,000 as its letter shows (the
     #     user: ding, the number changing, ding again)
@@ -509,7 +519,7 @@ class Express(WheelOfFortuneScene):
         self._guess(h["letter"], run_time=0.3)
         self._ride_reveal(h, step=0.9, delay=0.4, count_time=0.4)
 
-    # k : T, in its bubble, a miss: Bankrupt, the box to $0, the EXPRESS out with the poof
+    # l : T, in its bubble, a miss: Bankrupt, the box to $0, the EXPRESS out with the poof
     @subscene
     def bankrupt(self):
         assert MISS not in PHRASE
@@ -523,11 +533,11 @@ class Express(WheelOfFortuneScene):
         self._box().end_count()
         self.remove(wedge)
 
-    # l : everything off the top; the title up from the bottom (10i's)
+    # m : everything off the top; the title up from the bottom (10i's)
     def _setup_title(self):
         self.b_title = crisp_text(B_TITLE, font_size=TITLE_SIZE, color=WHITE,
                                   weight=BOLD).move_to([0, TITLE_Y, 0])
-        fits(self.b_title, "l's title")
+        fits(self.b_title, "m's title")
         self.b_title.shift(DOWN * OFF)
 
     @subscene
@@ -540,7 +550,7 @@ class Express(WheelOfFortuneScene):
         self.remove(leaving, *leaving.submobjects)
         self.view = None
 
-    # m-o : the bars, one a beat (07u's)
+    # n-p : the bars, one a beat (07u's)
     def _setup_actual(self):
         self.chart = get_bar_chart(B_BARS, center=B_CENTER, width=B_WIDTH, height=B_HEIGHT,
                                    y_max=100, bar_color=LIGHT_BLUE, ink_color=WHITE,
@@ -548,7 +558,7 @@ class Express(WheelOfFortuneScene):
         self.pcts = [crisp_text(f"{v:.1f}%", font_size=MONEY_LABEL_SIZE, color=WHITE)
                      .next_to(bar, UP, buff=PCT_GAP)
                      for bar, (_, v) in zip(self.chart.bars, B_BARS)]
-        fits(VGroup(self.chart, *self.pcts), "m-o's chart")
+        fits(VGroup(self.chart, *self.pcts), "n-p's chart")
         assert max(p.get_top()[1] for p in self.pcts) < self.b_title.get_bottom()[1] - 0.2, \
             "a % meets the title"
 
