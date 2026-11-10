@@ -8,8 +8,8 @@ and margin, and what players actually did by margin.
                     Round 2 wheel, bare and full height (08e's), comes up from the bottom
   b emph          — the two Mystery Wedges emphasised, the rest to WHEEL_DIM (08f's)
   c spin          — in one move, the wheel down to its wheel-view spot (back to full), the
-                    view down from the top into its wheel-view pose, the pointers up from
-                    the bottom; then yellow spins to Mystery 1. The wheel STAYS UP (the
+                    view and the pointers down from the top together (the user: the wheel
+                    comes up to meet them); then yellow spins to Mystery 1. The wheel STAYS UP (the
                     user), through e
   d safe          — yellow's bubble H; the two H's show as yellow's box counts up $2,000
   e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
@@ -93,7 +93,6 @@ FLAGGED (choices the script and the user did not settle):
   - the $10,000 face's text is black, as a value's on a light space
   - the scores are stand-ins: yellow $1,500 (the user: money before the H), the others
     $0; yellow to $3,500 in d and back in e
-  - c: the pointers cross the wheel as they rise (they come up from below the frame)
   - f: the faded view, wheel and pointers at WHEEL_DIM times their opacity
   - i-k: the $10,000 half LIGHT_GREEN, the right bar LIGHT_BLUE (the user swapped
     them), the red bar LIGHT_RED; "50%" under each half, the names above; the
@@ -344,7 +343,7 @@ class Mystery(WheelOfFortuneScene):
         for s in SEATS:
             if s != SEAT:
                 self.pointers.of(s).set_opacity(POINTER_DIM)
-        self.pointers.shift(DOWN * OFF)          # c brings them up
+        self.pointers.shift(UP * OFF)            # c brings them down, with the view
         c = w.ring.get_center()
         w.scale(2 * FULL_R / w.ring.width, about_point=c, scale_stroke=True)
         w.shift(ORIGIN - w.ring.get_center())
@@ -374,7 +373,7 @@ class Mystery(WheelOfFortuneScene):
         self._emph(lambda i: i in MYSTERY_POS, run_time=0.8)
 
     # c : the wheel to its wheel-view spot (back to full), the view down from the top,
-    #     the pointers up from the bottom; then yellow spins to Mystery 1
+    #     the pointers down with it; then yellow spins to Mystery 1
     def _setup_spin(self):
         self.view = ScoreboardView(PHRASE, CATEGORY)
         self.view.board.show_letters(SHOWN_C)
@@ -414,7 +413,7 @@ class Mystery(WheelOfFortuneScene):
         self.add(self.view, self.pointers)
         self.whoosh_sfx(1.5)
         self.play(self._wheel_back(), self.view.animate.shift(DOWN * OFF),
-                  self.pointers.animate.shift(UP * OFF), run_time=1.5)
+                  self.pointers.animate.shift(DOWN * OFF), run_time=1.5)
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDED, SEAT,
                        spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
 
