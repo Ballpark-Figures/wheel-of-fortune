@@ -5,14 +5,17 @@ consonants until only L is left, and L before the answer.
 
   a open        — the wheel view, on screen from the first frame: the Round 4 wheel, the
                   board empty, SONG LYRICS, every box $0, yellow's turn
-  b rounds      — on the left, the bars of Rounds per game grow out, then straight back
-  c spin        — yellow spins: $600, which turns into 1600 (01d's way); the wheel down
+  b rounds_in   — low on the left, the bars of Rounds per game grow out
+  c rounds_out  — and straight back (b and c: one script beat, split by the user)
+  d spin        — yellow spins: $600, which turns into 1600 (01d's way); the wheel down
                   and the board back to full screen, the 1600 to the corner (02c's)
-  d call_t      — yellow's T: two Ts, the box counting $1,600 each
-  e call_e      — the turn to blue; blue's E: one E, the box unchanged (vowels are free)
-  f consonants  — red H, yellow S (a miss), blue C, red R (a miss), yellow D, blue N, red
+  e call_t      — yellow's T: two Ts, the box counting $1,600 each
+  f call_e      — the turn to blue; blue's E: one E, the box unchanged (vowels are free)
+  g consonants  — red H, yellow S (a miss), blue C, red R (a miss), yellow D, blue N, red
                   W, yellow F, each passing the turn; L the one consonant left
-  g solve       — blue's L, then blue's answer
+  h solve       — blue's L, then blue's answer
+
+THE PUZZLE ON TWO LINES (the user): THE FINAL / COUNTDOWN, fixed with a "\n" (board.layout).
 
 Follows talking head THH and ends into talking head THI, so it starts with the view on
 screen and ends on the solved board.
@@ -20,8 +23,9 @@ screen and ends on the solved board.
 NUMBERS: all from assets/final_spin_cache.json (assets/final_spin_data.py):
   b's bars    — final_spin.ipynb's "Main-game puzzles per game" (games.main_puzzles over
                 games.keep), S18 on: 3 or fewer 1, 4 3,877, 5 1,082, 6 or more 106 of 5,066
-                (asserted against the 2026-11-09 chat's count)
-  the calls   — the likeliest consonant each time (the likeliest vowel in e) under 05/07/09/
+                (asserted against the 2026-11-09 chat's count); named 2-3 / 4 / 5 / 6+ (the
+                user's): no S18-on game plays fewer than 3 (that count's S18-on row)
+  the calls   — the likeliest consonant each time (the likeliest vowel in f) under 05/07/09/
                 12's pattern rates (next_letter.PatternRates, hangman's fallback); hits and
                 misses asserted against the answer; L the one consonant left (asserted)
   $1,600      — the script's $600 + the final spin's $1,000; vowels free
@@ -30,26 +34,28 @@ REUSE MAP
   view, wheel (a) — ScoreboardView + place_wheel + to_wheel_view at once (12's
                     `_setup_board_in`, 12express.py:255-277; 09's `_done`), Wheel(round=4);
                     the others' boxes WHEEL_DIM and pointers POINTER_DIM (12a's)
-  chart (b)       — bpkfigures.bar_graph `get_bar_chart(orientation="horizontal")` (wordle
+  chart (b-c)     — bpkfigures.bar_graph `get_bar_chart(orientation="horizontal")` (wordle
                     10word_lengths.py:278), LIGHT_BLUE (the video's chart colour), its % at
                     12's MONEY_LABEL_SIZE; in: `grow_bars(edge=LEFT)` with bars_up_sfx, the
                     text fading in, the %s late (12's `_bar`); out: `shrink_bars(edge=LEFT)`
                     with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
-  spin, 1600 (c)  — config `play_spin(in_place=True)` (12express.py `spin`) with
+  spin, 1600 (d)  — config `play_spin(in_place=True)` (12express.py `spin`) with
                     `relabel_anim` on `landing_rate` and 01's LABEL_LENGTH and SPIN_PEAK
                     (01intro.py:160-169); `take_wedge` + `play_return` + `set_wedge`
                     (02rules.py:265-270)
-  bubbles (d-g)   — scoreboard `guess_bubble` + config `play_bubble` (12express.py `_guess`),
+  bubbles (e-h)   — scoreboard `guess_bubble` + config `play_bubble` (12express.py `_guess`),
                     the turn passing alongside (`pass_turn`, 09prize_wedge.py:428)
-  letters (d-g)   — 12's `_score` (12express.py:408-420): the reveal's glocks and thuds,
+  letters (e-h)   — 12's `_score` (12express.py:408-420): the reveal's glocks and thuds,
                     `bubble_out`, the box counting (no money flying: the video's default)
-  misses (f)      — config `play_miss` with the bubble's `bubble_out` (02rules.py:388)
-  solve (g)       — config `play_solve` with `turn_undim` and the bubble's FadeOut
+  misses (g)      — config `play_miss` with the bubble's `bubble_out` (02rules.py:388)
+  solve (h)       — config `play_solve` with `turn_undim` and the bubble's FadeOut
                     (12express.py `solve`)
 
 SETTLED (the user, 2026-11-10): Rounds per game is the 2026-11-09 count, S18 on, binned 3 or
 fewer / 4 / 5 / 6 or more, with a title, the bar names and %s; the bars grow and retract
-from the left; f keeps the model's misses, as full calls; e's box stays unchanged.
+from the left; g keeps the model's misses, as full calls; f's box stays unchanged. Later:
+the grow and the retract two beats, the chart lower, the bars 2-3 / 4 / 5 / 6+, the puzzle
+on two lines.
 The agent's picks, in the plan: the blue $600 (space 5); the turn order yellow, blue, red.
 
 Render:  render 13a --very-fast
@@ -84,7 +90,7 @@ P09 = _module("prize_wedge_09", "09prize_wedge.py")  # `_done`
 DATA = load()
 PHRASE = DATA["puzzle"]                  # the script's THE FINAL COUNTDOWN
 CATEGORY = DATA["category"]              # SONG LYRICS
-ANSWER = "THE FINAL\nCOUNTDOWN"
+ANSWER = "THE FINAL\nCOUNTDOWN"       # the answer's bubble, and the board's two lines
 CALLS = DATA["calls"]                    # T; E; H S C R D N W F; L
 VALUE = DATA["value"]                    # $1,600 a consonant copy
 SPINNER = CALLS[0]["seat"]               # yellow
@@ -94,10 +100,11 @@ SPIN_FROM = 6                            # at the top before the spin (08's, 09'
 
 # b: the chart, on the left beside the wheel view
 ROUNDS_TITLE = "Rounds per game"         # the script's
-ROUNDS_BARS = [(b["label"], b["pct"]) for b in DATA["rounds"]["bins"]]
+ROUNDS_NAMES = {"3 or fewer": "2-3", "4": "4", "5": "5", "6 or more": "6+"}   # the user's
+ROUNDS_BARS = [(ROUNDS_NAMES[b["label"]], b["pct"]) for b in DATA["rounds"]["bins"]]
 ROUNDS_WIDTH, ROUNDS_HEIGHT = 0.8, 2.4   # the longest bar; the rows' span
 ROUNDS_LEFT = -7.6                       # the chart's left edge
-ROUNDS_Y = 0.6                           # its centre
+ROUNDS_BOTTOM = -3.9                     # its bottom edge (the user: lower down)
 ROUNDS_TEXT_SIZE = 22
 ROUNDS_TITLE_SIZE = 28
 MONEY_LABEL_SIZE = 28                    # 07's and 12's: the %s
@@ -107,7 +114,8 @@ PCT_GAP = 0.1
 class FinalSpin(WheelOfFortuneScene):
     """BEAT MAP
     open        — the wheel view, the board empty, yellow's turn
-    rounds      — Rounds per game: the bars out and straight back
+    rounds_in   — Rounds per game: the bars out
+    rounds_out  — and straight back
     spin        — $600, to 1600; the board back, the 1600 to the corner
     call_t      — yellow's T, $1,600 each
     call_e      — blue's E, free
@@ -117,7 +125,7 @@ class FinalSpin(WheelOfFortuneScene):
 
     def setup_scene(self):
         # on screen from the first frame (it follows talking head THH): 12a's wheel view
-        v = self.view = ScoreboardView(PHRASE, CATEGORY)
+        v = self.view = ScoreboardView(ANSWER, CATEGORY)
         for s in SEATS:
             if s != SPINNER:
                 v.boxes.box(s).set_opacity(WHEEL_DIM)
@@ -190,7 +198,7 @@ class FinalSpin(WheelOfFortuneScene):
     def open(self):
         pass
 
-    # b : on the left, Rounds per game: its bars grow out and go straight back
+    # b : low on the left, Rounds per game: its bars grow out
     def _setup_rounds(self):
         txt = lambda s: crisp_text(s, font_size=ROUNDS_TEXT_SIZE, color=WHITE)
         self.chart = get_bar_chart(
@@ -205,7 +213,7 @@ class FinalSpin(WheelOfFortuneScene):
         self.chart.title.set_x(VGroup(self.chart.labels, self.chart.bars,
                                       self.chart.values).get_x())
         self.chart.shift([ROUNDS_LEFT - self.chart.get_left()[0],
-                          ROUNDS_Y - self.chart.get_y(), 0])
+                          ROUNDS_BOTTOM - self.chart.get_bottom()[1], 0])
         fits(self.chart, "b's chart")
         assert self.chart.get_right()[0] < self.view.board.frame.get_left()[0] - 0.2, \
             f"the chart meets the board: {self.chart.get_right()[0]:.2f}, {self.chart.width:.2f} wide, title {self.chart.title.width:.2f}"
@@ -214,20 +222,23 @@ class FinalSpin(WheelOfFortuneScene):
         self.chart_text = VGroup(self.chart.title, self.chart.labels)
 
     @subscene
-    def rounds(self):
+    def rounds_in(self):
         self._setup_rounds()
         late = squish_rate_func(smooth, 0.4, 1)
         self.bars_up_sfx(0)
         grow_bars(self, self.chart.bars, 0.85, edge=LEFT, extra=[
             FadeIn(self.chart_text), FadeIn(self.chart.values, rate_func=late)])
-        self.wait(0.3)
+
+    # c : and straight back, to the left
+    @subscene
+    def rounds_out(self):
         self.sfx(BAR_DOWN[0], gain=BAR_DOWN[1])
         shrink_bars(self, self.chart.bars, 0.85, edge=LEFT, extra=[
             FadeOut(self.chart_text), FadeOut(self.chart.values)])
         self.remove(self.chart, *self.chart.bars)
         self.chart = self.chart_text = None
 
-    # c : yellow spins: $600, which turns into 1600 (01d's); the wheel down and the board
+    # d : yellow spins: $600, which turns into 1600 (01d's); the wheel down and the board
     #     back, the 1600 to the corner (02c's)
     @subscene
     def spin(self):
@@ -244,19 +255,19 @@ class FinalSpin(WheelOfFortuneScene):
         self.remove(self.wheel, self.pointers)   # below the frame: put away for the game
         self.wheel = self.pointers = self.rise = None
 
-    # d : yellow's T, $1,600 a copy
+    # e : yellow's T, $1,600 a copy
     @subscene
     def call_t(self):
         self._guess(0, run_time=0.3)
         self._score(0)
 
-    # e : the turn to blue; blue's E, free
+    # f : the turn to blue; blue's E, free
     @subscene
     def call_e(self):
         self._guess(1, run_time=0.4)
         self._score(1)
 
-    # f : the model's consonants, a turn each, until only L is left
+    # g : the model's consonants, a turn each, until only L is left
     @subscene
     def consonants(self):
         self._guess(2, run_time=0.3)         # red H
@@ -276,7 +287,7 @@ class FinalSpin(WheelOfFortuneScene):
         self._guess(9, run_time=0.3)         # yellow F
         self._score(9, run_time=0.6)
 
-    # g : blue's L, then blue's answer
+    # h : blue's L, then blue's answer
     @subscene
     def solve(self):
         self._guess(10, run_time=0.3)
