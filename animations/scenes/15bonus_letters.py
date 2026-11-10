@@ -22,7 +22,7 @@ much of a puzzle RSTLNE covers; CDMA; and the bonus round's letter frequencies o
   n letter_charts  — the board off the top as Bonus Round Letter Frequencies, its subtitle
                      and Consonant / Vowel Guesses come up; the lines drawn with CDMA already
                      lit and the rest faded, the end tiles with them; no line sound (the user)
-  o appear_to_2003 — the top charts dim as Consonant / Vowel Appearances come up; their lines
+  o appear_to_2003 — the top charts dim as Consonant / Vowel Frequency come up; their lines
                      drawn, CDMA lit, to the window ending 2003 (the user: a pause there)
   p appear_rest    — the rest of the way, the end tiles with them
   q deemph         — everything back to plain
@@ -168,7 +168,7 @@ SUBTITLE = "(5-Year Running Average)"    # the script's parenthetical, smaller
 SUBTITLE_SIZE = 30
 SUBTITLE_GAP = 0.12
 CHARTS = [("guess_cons", "Consonant Guesses"), ("guess_vowels", "Vowel Guesses"),
-          ("appear_cons", "Consonant Appearances"), ("appear_vowels", "Vowel Appearances")]
+          ("appear_cons", "Consonant Frequency"), ("appear_vowels", "Vowel Frequency")]
 CHART_X = (-4.1, 4.1)                    # the plot boxes' centres: left and right
 CHART_Y = (0.75, -2.75)                  # top and bottom
 CHART_W, CHART_H = 5.6, 2.1
@@ -219,7 +219,7 @@ class BonusLetters(WheelOfFortuneScene):
     back_to_board — l: the pies off the bottom; the board back down
     cdma         — m: C, D, M, A into the box, then onto the board
     letter_charts — n: the board off; the title and the Guesses charts up; lines, CDMA lit
-    appear_to_2003 — o: the top charts dim; the Appearances charts up; lines to 2003
+    appear_to_2003 — o: the top charts dim; the Frequency charts up; lines to 2003
     appear_rest  — p: the lines the rest of the way
     deemph       — q: everything plain
     emph_ghpo    — r: G, H, P, O
