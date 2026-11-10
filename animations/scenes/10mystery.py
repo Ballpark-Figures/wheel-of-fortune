@@ -89,7 +89,8 @@ REUSE MAP
 
 FLAGGED (choices the script and the user did not settle):
   - the $10,000 face's text is black, as a value's on a light space
-  - the scores are stand-ins: every box $0, yellow to $2,000 in d and back in e
+  - the scores are stand-ins: yellow $1,500 (the user: money before the H), the others
+    $0; yellow to $3,500 in d and back in e
   - c: the pointers cross the wheel as they rise (they come up from below the frame)
   - f: the faded view, wheel and pointers at WHEEL_DIM times their opacity
   - i-k: the $10,000 half LIGHT_BLUE, the right bar LIGHT_GREEN (08's Consonant
@@ -139,7 +140,7 @@ HIDDEN_C = "DHWO"                        # c: everything filled in but these
 SHOWN_C = "".join(sorted(set(PHRASE.replace(" ", "")) - set(HIDDEN_C)))
 LETTER = "H"                             # d: the script's
 SEAT = "yellow"                          # the script: yellow spins
-START_MONEY = 0                          # FLAGGED: a stand-in
+START_MONEY = 1500                       # FLAGGED: a stand-in (the user: money before the H)
 MYSTERY_VALUE = DATA["mystery_value"]    # $1,000 a letter
 FLIP_VALUE = DATA["flip_value"]          # $10,000
 LANDED, OTHER = MYSTERY_POS              # c: yellow lands on Mystery 1, LOSE A TURN's left
