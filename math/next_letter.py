@@ -90,6 +90,23 @@ def hangman_weights():
     return {w.upper(): k for w, k in wordlist.freq_weights().items()}
 
 
+def letter_shares(texts, weights=None):
+    """{letter: % of all letters}: every letter of every text in `texts` counted each time it
+    occurs, `regular.ipynb`'s "frequency %" ("Letters by appearance and by frequency": a
+    letter's share of all the letters in all the answers). With `weights` (one number per
+    text, e.g. `hangman_weights()`'s rate per billion), each text's letters count that many
+    times: the share of English text (scene 15, the user's approval 2026-11-10). Returns
+    (shares, total letters counted)."""
+    counts = np.zeros(len(LETTERS))
+    for k, text in enumerate(texts):
+        w = 1 if weights is None else weights[k]
+        for ch in str(text).upper():
+            if ch in _CODE:
+                counts[_CODE[ch]] += w
+    total = counts.sum()
+    return {l: 100 * counts[i] / total for i, l in enumerate(LETTERS)}, total
+
+
 class PatternRates:
     """Appearance rates by pattern over a list of words (each occurrence counts).
 

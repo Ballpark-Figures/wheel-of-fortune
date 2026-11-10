@@ -292,6 +292,37 @@ def window_shares(dates, items, window, weights=None):
     return share
 
 
+VOWEL_SET = set('AEIOU')
+# the letters a contestant can choose: all but R, S, T, L, N and E
+PICK_CONSONANTS = [l for l in LETTERS if l not in VOWEL_SET and l not in 'RSTLN']
+PICK_VOWELS = [l for l in 'AIOU']
+
+
+def base_pick(picks, wild):
+    """(consonants, vowel) of a round's own pick, the named Wild Card letter taken out, or why not.
+    (The bonus notebook's, moved here 2026-11-10 for scene 15.)"""
+    if not isinstance(picks, list) or not picks:
+        return None, 'no letters recorded'
+    letters_ = list(picks)
+    if isinstance(wild, str):
+        if wild not in letters_:
+            return None, 'the Wild Card letter is not among the letters recorded'
+        letters_.remove(wild)
+    cons = sorted(l for l in letters_ if l not in VOWEL_SET)
+    vowels = [l for l in letters_ if l in VOWEL_SET]
+    if len(cons) == 3 and len(vowels) == 1 and len(set(cons)) == 3:
+        return (cons, vowels[0]), None
+    if len(letters_) == 5 and not isinstance(wild, str):
+        return None, 'a fifth letter with no Wild Card letter named'
+    return None, f'{len(cons)} consonants and {len(vowels)} vowels after the Wild Card'
+
+
+def answer_letters(answer):
+    """Every letter of `answer`, repeats included, in order. (The bonus notebook's letters in the
+    answers, moved here 2026-11-10 for scene 15.)"""
+    return [ch for ch in str(answer).upper() if ch in LETTERS]
+
+
 def bonus_win_and_prize(bonus, years):
     """What a dollar's change in the chance of winning the game is worth in the bonus round
     (the regular-play notebook's first-consonant section, moved here 2026-11-03 for the Wild
