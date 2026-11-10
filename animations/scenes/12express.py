@@ -135,7 +135,8 @@ FLAGGED (choices the script and the user did not settle):
   - p-r's bars' y runs 0-100%, no y-axis
   - c's labels <$7K, $10K, $15K+: the pooled bands named at the axis's ends, one $10K tick
     between; $15K+ not >$15K, as five Prize Puzzle prizes are exactly $15,000
-  - c: no y axis or %s (13's and 09's charts show none); the legend above the bars, a swatch a line (06q's)
+  - c: no y axis or %s (13's and 09's charts show none); the legend in the chart's top
+    right (the user), a swatch a line (06q's)
 
 Render:  render 12a --very-fast
 """
@@ -374,13 +375,15 @@ class Express(WheelOfFortuneScene):
         for name, _, color in PZ_SERIES:
             sw = Square(PZ_SWATCH, fill_color=color, fill_opacity=1, stroke_width=0)
             legend.add(VGroup(sw, txt(name).next_to(sw, RIGHT, buff=0.12)))
-        # 06q's: one swatch a line, left-aligned (side by side it is wider than the corner)
-        legend.arrange(DOWN, aligned_edge=LEFT, buff=0.1).next_to([0, base + PZ_H, 0], UP,
-                                                                  buff=PZ_GAP)
-        legend.align_to([PZ_LEFT, 0, 0], LEFT)
+        # 06q's: one swatch a line, left-aligned; in the chart's top right (the user), over
+        # the short bars of the high bands
+        legend.arrange(DOWN, aligned_edge=LEFT, buff=0.1)
+        legend.move_to([PZ_RIGHT, base + PZ_H, 0], aligned_edge=UR)
         title = crisp_text(PZ_TITLE, font_size=PZ_TITLE_SIZE, color=WHITE,
-                           weight=BOLD).next_to(legend, UP, buff=PZ_GAP)
+                           weight=BOLD).next_to([0, base + PZ_H, 0], UP, buff=PZ_GAP)
         title.set_x((PZ_LEFT + PZ_RIGHT) / 2)
+        top = max(b.get_top()[1] for b in self.pz_bars if b.get_left()[0] > legend.get_left()[0] - 0.05)
+        assert top < legend.get_bottom()[1] - 0.05, "a bar reaches the legend"
         self.pz_text = VGroup(title, legend, ticks, self.pz_axis)
         whole = VGroup(self.pz_text, *self.pz_bars)
         fits(whole, "c's chart")
