@@ -19,10 +19,11 @@ beside the win rate and each category's use over the years.
   i emph_expert    — ON THE MAP and WHAT ARE YOU WEARING?
   j deemph_expert  — back to full
   k common         — the rows under 300 puzzles fade out; in one move the five spread into the
-                     left half, re-sorted by Adjusted Odds, the Win Rate column fading out
-                     and Adjusted Odds fading in where it was (the user: Win Rate gone by l)
+                     left half, re-sorted by Adjusted Odds as that column fades in, Win Rate
+                     recoloured over the five and fading part way; WHAT ARE / YOU DOING? on
+                     two lines, so the four columns spread
   l charts         — Win Rate (top right, its line) and an empty Category Use (bottom right)
-                     in from the right, wide in the room Win Rate's column left
+                     in from the right
   m emph_phrase    — PHRASE emphasised; its line drawn on Category Use with its name
   n emph_thing     — THING, the same
   o emph_wayd      — WHAT ARE YOU DOING?, the same
@@ -73,7 +74,7 @@ REUSE MAP
   fade out (k)       — FadeOut with the poof (03's `_poof`, 03first_guess.py:733)
   move, new column (k) — 10s's move (10mystery.py:680-689): cells Transform to their new
                        places, the stripes Transform, the new column fading in over the move's
-                       last 70%, Win Rate fading out over its first 60%, move_sfx
+                       last 70%, Win Rate to WHEEL_DIM within it (11i's fade), move_sfx
   charts (l)         — bpkfigures.line_graph `get_line_graph`, WHITE ink (wordle 16's on navy,
                        16multiwordle.py:1039-1048), ticks rewritten at 13's chart text size with
                        % on y; titles 13's corner chart title (28 bold); in from the right with
@@ -93,9 +94,8 @@ FLAGGED (guesses the script and the user did not settle):
   - the line colours (USE_COLORS): none red or green (the table's gradient) nor LIGHT_BLUE
     (Win Rate's line)
   - the charts' x ticks are the windows' last years (2000, 2010, 2020)
-  - k: the script's "partially fading win rate column" replaced by the user's Win Rate gone
-    by l; WHAT ARE / YOU DOING? on two lines in the table from k and at its line's end (the user)
-  - m-o: each row's emphasis and its line in one play
+  - WHAT ARE / YOU DOING? on two lines in the table from k and at its line's end (the user)
+  - m-o: each row's emphasis and its line in one play; a dimmed row's Win Rate at DIM x DIM
 
 Render:  render 14a --very-fast
 """
@@ -147,7 +147,7 @@ FULL = {"cell": 28, "head": 26, "head_y": 3.95, "row_y0": 3.35, "pitch": 0.5,
 # the Adjusted Odds column, sorted by it
 ODDS_HEAD = ("Adjusted", "Odds")         # the user's name, on two lines to fit
 FIVE = {"cell": 24, "head": 22, "head_bottom": 2.75, "row_y0": 2.05, "pitch": 1.0,
-        "col_x": (-5.45, -2.85, -1.3)}
+        "col_x": (-6.25, -4.06, -2.24, -0.48)}
 TABLE_RIGHT = 1.1                        # the table's right edge stays left of this
 FIVE_PAD = 0.25                          # k's stripes past the text (10's 0.5, tightened to fit)
 NAME_PITCH = 0.36                        # a two-line name's baselines apart (11's LINE_PITCH)
@@ -155,7 +155,7 @@ NAME_PITCH = 0.36                        # a two-line name's baselines apart (11
 CHART_TITLE_SIZE = 28                    # 13's ROUNDS_TITLE_SIZE
 CHART_TEXT_SIZE = 22                     # 13's ROUNDS_TEXT_SIZE, 12c's ticks
 CHART_TITLES = ("Win Rate", "Category Use")   # the user's names
-CHART_X, CHART_W, CHART_H = 3.35, 5.1, 2.5    # each plot box's centre x and size (l: the room Win Rate leaves)
+CHART_X, CHART_W, CHART_H = 3.75, 4.5, 2.5    # each plot box's centre x and size
 CHART_Y = (2.15, -1.85)                  # the two plot boxes' centres
 CHART_Y_MAX = 60                         # both in %, ticks 20 40 60
 CHART_X_TICKS = (2000, 2010, 2020)       # windows by their last year
@@ -316,6 +316,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                             self.stripes)
         self.tbl.shift(UP * OFF)
+        self.faded = []                          # k: the Win Rate cells, faded part way
 
     @subscene
     def table(self):
@@ -326,10 +327,15 @@ class BonusCategories(WheelOfFortuneScene):
         self.remove(self.chart)
         self.chart = self.hist = self.h_title = None
 
-    # e-p : rows emphasised, the rest dimmed (10's `_emph_part`); None: every row back
+    # e-p : rows emphasised, the rest dimmed (10's `_emph_part`); None: every row back. From
+    #       k the Win Rate cells are faded part way: DIM in a lit row, DIM x DIM in a dimmed one
     def _emph_anim(self, keep):
-        targets = [(m, 1.0 if keep is None or c in keep else DIM)
-                   for c, cs in self.cells.items() for m in cs]
+        targets = []
+        for c, cs in self.cells.items():
+            lit = keep is None or c in keep
+            for m in cs:
+                base = DIM if any(m is f for f in self.faded) else 1.0
+                targets.append((m, base if lit else base * DIM))
         return _fades(targets, self.tbl)
 
     def _emph(self, keep, run_time):
@@ -359,20 +365,20 @@ class BonusCategories(WheelOfFortuneScene):
     def deemph_expert(self):
         self._emph(None, run_time=0.5)
 
-    # k : the rows under 300 fade out; in one move, the five spread into the left half,
-    #     re-sorted by Adjusted Odds, Win Rate fading out and Adjusted Odds fading in where it
-    #     was (the user: Win Rate gone by l; 10s's move)
+    # k : the rows under 300 fade out; in one move, the five spread into the left half (the
+    #     two-line name making room), re-sorted by Adjusted Odds as that column fades in,
+    #     Win Rate recoloured over the five and fading part way (10s's move, 11i's fade)
     def _five_layout(self, rows):
-        """The five at FIVE, in `rows`' order: {category: [name, puzzles, odds]}, the three
-        headers (bottoms level, Adjusted Odds on two lines) and the stripes. Adjusted Odds
-        takes Win Rate's place (the user: Win Rate gone by l)."""
+        """The five at FIVE, in `rows`' order: {category: [name, puzzles, Win Rate, odds]},
+        the four headers (bottoms level, Adjusted Odds on two lines) and the stripes; the
+        Win Rate cells and header at DIM."""
         L = FIVE
         y = lambda k: L["row_y0"] - k * L["pitch"]
-        odds_c = _colors(rows, "odds")
+        win_c, odds_c = _colors(rows), _colors(rows, "odds")
         cells = {}
         for k, r in enumerate(rows):
-            texts = (r["category"], f"{r['puzzles']:,}", _odds(r["odds"]))
-            fills = (WHITE, WHITE, odds_c[r["category"]])
+            texts = (r["category"], f"{r['puzzles']:,}", _pct(r["pct"]), _odds(r["odds"]))
+            fills = (WHITE, WHITE, win_c[r["category"]], odds_c[r["category"]])
             cells[r["category"]] = [crisp_text(t, font_size=L["cell"], color=c).move_to([x, y(k), 0])
                                     for t, c, x in zip(texts, fills, L["col_x"])]
             if r["category"] in NAME_LINES:      # on two lines (the user): a crisp_text a
@@ -384,11 +390,13 @@ class BonusCategories(WheelOfFortuneScene):
                     crisp_text(s, font_size=L["cell"], color=WHITE,
                                baseline_at=(x0, base0 - i * NAME_PITCH)).set_x(x0)
                     for i, s in enumerate(lines)])
+            cells[r["category"]][WIN_COL].set_opacity(DIM)
         head = lambda *lines: crisp_paragraph(*lines, font_size=L["head"], color=WHITE,
                                               weight=BOLD, alignment="center")
-        heads = [head(h) for h in HEADERS[:WIN_COL]] + [head(*ODDS_HEAD)]
+        heads = [head(h) for h in HEADERS] + [head(*ODDS_HEAD)]
         for h, x in zip(heads, L["col_x"]):
             h.move_to([x, 0, 0]).align_to([0, L["head_bottom"], 0], DOWN)
+        heads[WIN_COL].set_opacity(DIM)
         everything = [*heads, *[m for cs in cells.values() for m in cs]]
         left = min(m.get_left()[0] for m in everything) - FIVE_PAD
         right = max(m.get_right()[0] for m in everything) + FIVE_PAD
@@ -413,28 +421,21 @@ class BonusCategories(WheelOfFortuneScene):
         self.quick_whoosh_sfx(0.5)               # the poof (03's `_poof`)
         self.play(FadeOut(VGroup(*self.gone)), run_time=0.5)
         self.remove(*self.gone)
-        # the names and counts move to theirs; Win Rate fades out as it goes (the user: gone
-        # by l) and the odds column, new, fades in where it was
+        # every cell and header moves to its own (Win Rate recolouring and fading part way);
+        # the odds column's are new and fade in
         new = VGroup(self.heads_to[-1], *[cs[-1] for cs in self.cells_to.values()])
         new.set_opacity(0)
         self.add(new)
-        win = VGroup(self.heads[WIN_COL], *[self.cells[c][WIN_COL] for c in self.cells_to])
-        moves = [Transform(a, b) for a, b in zip(self.heads[:WIN_COL], self.heads_to[:WIN_COL])]
-        for c in self.cells_to:
-            moves += [Transform(a, b) for a, b in zip(self.cells[c][:WIN_COL],
-                                                      self.cells_to[c][:WIN_COL])]
+        old = [*self.heads, *[m for c in self.cells_to for m in self.cells[c]]]
+        to = [*self.heads_to[:-1], *[m for c in self.cells_to for m in self.cells_to[c][:-1]]]
         self.move_sfx(1.2)
-        self.play(*moves, Transform(self.stripes, self.stripes_to),
-                  FadeOut(win, rate_func=squish_rate_func(smooth, 0, 0.6)),
+        self.play(*[Transform(a, b) for a, b in zip(old, to)],
+                  Transform(self.stripes, self.stripes_to),
                   new.animate(rate_func=squish_rate_func(smooth, 0.3, 1)).set_opacity(1),
                   run_time=1.2)
-        self.remove(win)
         # the targets in place of what morphed into them: a one-line name morphed into two
         # lines leaves doubled glyph outlines (it read bold)
-        for a, b in zip([*self.heads[:WIN_COL], self.stripes,
-                         *[m for c in self.cells_to for m in self.cells[c][:WIN_COL]]],
-                        [*self.heads_to[:WIN_COL], self.stripes_to,
-                         *[m for c in self.cells_to for m in self.cells_to[c][:WIN_COL]]]):
+        for a, b in zip([*old, self.stripes], [*to, self.stripes_to]):
             self.remove(a)
             self.add(b)
         self.stripes = self.stripes_to
@@ -442,6 +443,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.heads = list(self.heads_to)
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                           self.stripes)
+        self.faded = [cs[WIN_COL] for cs in self.cells.values()]
         self.gone = self.cells_to = self.heads_to = self.stripes_to = None
 
     # l : the Win Rate chart in the top right, the empty Category Use chart in the bottom
