@@ -11,7 +11,7 @@ ride and a miss, Bankrupt; and how often it should be ridden.
   b solve         — yellow's bubble with the answer; the rest of the letters, yellow's box
                     counting up $10,000 meanwhile; the wheel stays up
   c prizes_in     — low on the left (13b's corner), Prize Values: pairs of bars, prize
-                    wedge and Prize Puzzle, each band's share of its kind: <$7K, $500 bands, $15K+;
+                    wedge and Prize Puzzle, each band's share of its kind: <$7K, $1,000 bands, $15K+;
                     the bars grow up, the title, legend and $ ticks fade in
   d prizes_out    — and straight back down, the text fading (13c's)
   e undo          — the board back to C and L, one letter after another, the box counting
@@ -58,7 +58,7 @@ NUMBERS: all from assets/express_cache.json (assets/express_data.py):
                     consonant (express_decision.score), checked against the saved output
   $10,000 (b)     — the script's; $1,000 a copy and $250 a vowel the rules
   Prize Values (c) — prizes.ipynb's first cell, games aired since 2021-10-31 (09's window):
-                    197 prize-wedge and 916 Prize Puzzle prizes, each $500 band's % of its
+                    197 prize-wedge and 916 Prize Puzzle prizes, each $1,000 band's % of its
                     kind, under $7K and $15K+ pooled (the user's), checked against the saved
                     output (means $8,876 / $9,675, medians $8,305 / $9,000)
   red $0 / yellow $3,500 / blue $6,250 — stand-ins (the user's pick)
@@ -124,7 +124,7 @@ every bar's sound the same. Then: E its own beat (f); the spin three-quarters
 of a turn; the EXPRESS to the money-wedge spot; $0 Consonants; b adds the $10,000. Then:
 Prize Values as two new beats, c and d (the old c-p now e-r): the full distribution in
 pairs of bars, $500 bands, 13's corner, in and out as 13's; then pooled under $7K and from
-$15K (the user: the bars were hard to tell apart). (The letters above, before this line,
+$15K (the user: the bars were hard to tell apart); then $1,000 bands (the user's). (The letters above, before this line,
 are each change's letters at the time.)
 
 FLAGGED (choices the script and the user did not settle):
@@ -342,9 +342,9 @@ class Express(WheelOfFortuneScene):
         self.bubble = None
 
     # c : low on the left, Prize Values: pairs of bars, prize wedge and Prize Puzzle, each
-    #     band's share of its kind (the user: the full distribution, $500 bands, 13's corner)
+    #     band's share of its kind (the user: the full distribution, $1,000 bands, 13's corner)
     def _setup_prizes(self):
-        n = len(PZ["kinds"]["Prize wedge"]["pct"])   # <$7K, 16 $500 bands, $15K+
+        n = len(PZ["kinds"]["Prize wedge"]["pct"])   # <$7K, 8 $1,000 bands, $15K+
         width = PZ_RIGHT - PZ_LEFT
         slot = width / n
         y_max = max(v for _, kind, _ in PZ_SERIES for v in PZ["kinds"][kind]["pct"])

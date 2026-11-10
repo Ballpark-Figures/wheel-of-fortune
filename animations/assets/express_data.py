@@ -12,7 +12,7 @@ Each value from its notebook or module, nothing new computed here:
              user's: by then every absent letter is at 0%), asserted absent.
   prizes  -- prizes.ipynb's first cell (12c, the user's): the priced Prize Puzzle and
              prize-wedge prizes of games aired since 2021-10-31 (09's window), each kind's %
-             in one band under $7,000, $500 bands to $15,000 and one band of $15,000 or more
+             in one band under $7,000, $1,000 bands to $15,000 and one band of $15,000 or more
              (the user's), checked against the saved output.
   thirds  -- spin_or_solve.wheel_thirds(3): the lose thirds (Bankrupt, Lose a Turn) of the S44
              Round 3 wheel's 72, asserted 11, the script's 11/72 (12e).
@@ -53,7 +53,7 @@ CHECK_VALUE = 250                      # a saved row of the value table, to chec
 NOTEBOOK = {"n": 397, "boarded": 322, "ride": 348, "ride_250": 74.6}
 # prizes.ipynb (cell 1), games aired since PRIZE_SINCE: its saved output, (priced, mean, median)
 PRIZE_SINCE = "2021-10-31"             # 09's pinned window (prize_wedge_data.SINCE)
-PRIZE_BIN = 500                        # the notebook's band width (and 09's), $
+PRIZE_BIN = 1000                       # the band width (the user's, 2026-11-10; the notebook's is $500)
 PRIZE_LOW = 7000                       # one pooled band below here (the user's, 2026-11-10)
 PRIZE_TOP = 15000                      # $500 bands to here, then one pooled band from here up
                                        # (the user's; it holds the five Prize Puzzles at $15,000)
