@@ -187,6 +187,111 @@ def success_by_category(df, start=None, end=None, min_rounds=1):
             .sort_values(['success_pct', 'rounds'], ascending=[False, False]))
 
 
+def category_rounds(df, start=None, end=None, min_rounds=1, include_none=False):
+    """The table's rounds, one per row, with `won` (1 or 0): a recorded outcome, in the date range,
+    in a category with at least `min_rounds` rounds. (The bonus notebook's, moved here
+    2026-11-10 with `adjusted_odds`.)"""
+    df = in_date_range(df, start, end)
+    df = df[df['outcome'].notna()]
+    df = df.assign(category=df['category'].fillna('(no category)'),
+                   won=(df['outcome'] == 'bonus_win').astype(int))
+    counts = df['category'].value_counts()
+    keep = counts[counts >= min_rounds].index
+    if not include_none:
+        keep = keep.drop('(no category)', errors='ignore')
+    return df[df['category'].isin(keep)]
+
+
+def varying_seasons(df):
+    """df without the seasons where every round had the same outcome: within a season they carry
+    no information about the categories, and they keep the regression from converging."""
+    rate = df.groupby('season')['won'].transform('mean')
+    keep = (rate > 0) & (rate < 1)
+    return df[keep], int((~keep).sum()), int(df.loc[~keep, 'season'].nunique())
+
+
+ONE_OUTCOME = '(categories with one outcome only)'
+
+
+def adjusted_odds(df, start=None, end=None, min_rounds=1, include_none=False):
+    """Each category against the OVERALL average (the bonus notebook's significance cell, moved
+    here 2026-11-10 for scene 14): every bonus round in the date range, whatever its category.
+    The model is refitted on all rounds with EVERY category its own term, so `min_rounds` and
+    `include_none` only pick the rows shown and never change the fit. A category whose rounds all
+    had the same outcome cannot be estimated, so those are pooled as one group. Each category is
+    compared with the rounds-weighted average over all of them, within seasons.
+
+    Returns (table with rounds, odds ratio, CI low, CI high, p by category; a dict of what the
+    notebook prints about the fit)."""
+    import numpy as np
+    import statsmodels.formula.api as smf
+    from scipy.stats import norm
+
+    shown_rounds = category_rounds(df, start, end, min_rounds, include_none)
+    ref = shown_rounds['category'].value_counts().index[0]
+    everything = category_rounds(df, start, end, 1, True)
+    shown = sorted(set(shown_rounds['category']))
+    cat_rate = everything.groupby('category')['won'].transform('mean')
+    ev, n_flat, s_flat = varying_seasons(everything.assign(
+        group=np.where((cat_rate > 0) & (cat_rate < 1), everything['category'], ONE_OUTCOME),
+        season=everything['season'].astype(int).astype(str)))
+    fit_all = smf.logit(f"won ~ C(season) + C(group, Treatment('{ref}'))", ev).fit(disp=False, maxiter=500)
+    terms = [t for t in fit_all.params.index if t.startswith('C(group')]
+    name = {t: t.split('[T.')[1][:-1] for t in terms}
+    share = ev['group'].value_counts(normalize=True)
+    w = np.array([share[name[t]] for t in terms])
+    beta, cov = fit_all.params[terms].to_numpy(), fit_all.cov_params().loc[terms, terms].to_numpy()
+    rows = []
+    for c in shown:
+        contrast = np.array([1.0 if name[t] == c else 0.0 for t in terms]) - w
+        effect, se = contrast @ beta, np.sqrt(contrast @ cov @ contrast)
+        rows.append({'category': c, 'rounds': int((ev['group'] == c).sum()),
+                     'odds ratio': np.exp(effect), 'CI low': np.exp(effect - 1.96 * se),
+                     'CI high': np.exp(effect + 1.96 * se), 'p': 2 * norm.sf(abs(effect / se))})
+    info = {'rounds': len(ev), 'categories': ev['category'].nunique(), 'shown': len(shown),
+            'pooled': int((ev['group'] == ONE_OUTCOME).sum()),
+            'converged': fit_all.mle_retvals['converged'], 'flat_rounds': n_flat, 'flat_seasons': s_flat}
+    return pd.DataFrame(rows).set_index('category'), info
+
+
+def win_rate_by_year(df):
+    """The % of bonus rounds solved each calendar year of air date (the bonus notebook's chart,
+    moved here 2026-11-10): over `df`'s rounds with an outcome and an air date, a frame of `mean`
+    (the share solved) and `size` (the rounds) by year, and how many rounds had no air date."""
+    df = df[df['outcome'].notna()]
+    undated = int(df['air_date'].isna().sum())
+    df = df[df['air_date'].notna()]
+    by_year = (df.assign(won=df['outcome'] == 'bonus_win')
+                 .groupby(df['air_date'].dt.year)['won'].agg(['mean', 'size']))
+    return by_year, undated
+
+
+def moving_win_rate(by_year, years):
+    """`win_rate_by_year`'s rates as a trailing `years`-year moving average, the rounds of every
+    year in a window pooled; by the window's last year, from the first full window."""
+    wins = (by_year['mean'] * by_year['size']).rolling(years).sum()
+    rounds = by_year['size'].rolling(years).sum()
+    return (100 * wins / rounds).dropna()
+
+
+def window_shares(dates, items, window, weights=None):
+    """For each trailing `window`-year window of air years, every item's count over the window as
+    a % of the window's rounds (or, with `weights`, of its total weight): {last year: Series}.
+    `dates` and `items` are one entry per round, its air date and the items it counts for (a list).
+    (The bonus notebook's `rolling_top`, its counting moved here 2026-11-10.)"""
+    dates = pd.to_datetime(pd.Series(list(dates)))
+    years = list(dates.dt.year)
+    d = pd.DataFrame({'year': years, 'items': list(items)}).explode('items')
+    weights = pd.Series([1] * len(years) if weights is None else list(weights), dtype=float)
+    n_rounds = weights.groupby(years).sum()
+    share = {}
+    for y in range(min(years) + window - 1, max(years) + 1):
+        inside = d[(d['year'] > y - window) & (d['year'] <= y)]
+        n = n_rounds[(n_rounds.index > y - window) & (n_rounds.index <= y)].sum()
+        share[y] = 100 * inside['items'].value_counts() / n
+    return share
+
+
 def bonus_win_and_prize(bonus, years):
     """What a dollar's change in the chance of winning the game is worth in the bonus round
     (the regular-play notebook's first-consonant section, moved here 2026-11-03 for the Wild
