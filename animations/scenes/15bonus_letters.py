@@ -7,7 +7,8 @@ much of a puzzle RSTLNE covers; CDMA; and the bonus round's letter frequencies o
   b old_box        — a box up from the bottom, bottom right: five consonant dashes and a vowel
                      dash; B C D F G and A replace them one at a time, a ping each
   c old_show       — every tile of those letters, in board order, lit then shown
-  d undo           — the letters off the board (09's undo, a thud each); the box back to dashes
+  d undo           — one at a time, last first, each box letter back to its dash with its
+                     letters on the board, a thud each
   e rstlne_box     — R S T L N and E into the box, a ping each
   f rstlne_show    — RSTLNE on the board, in board order
   g new_box        — the RSTLNE box to the bottom left; a three-and-one box up, bottom right
@@ -62,8 +63,9 @@ REUSE MAP
   reveal (c, f)     — board `reveal_letters` (added for 15c), 05's timing (step 0.4, delay
                       0.6, 05tier_list.py:165) with a glock per tile lit and the thud per
                       letter shown (09prize_wedge.py:231-235)
-  undo (d)          — 09's `_undo` (09prize_wedge.py:246-270), as 12e calls it
-                      (12express.py:411-414), the box's letters back to dashes alongside
+  undo (d)          — the scene's `_undo`, after 09's (09prize_wedge.py:246-270): one letter at a
+                      time, last first, the box's letter and its board letters together, the
+                      letter thud each (the user)
   title (h, n)      — crisp_text 44 bold white at y 3.5 (03j's, 14's TITLE_SIZE, TITLE_Y); n's
                       subtitle smaller under it (the script's)
   pies (i-k)        — tiles `legend_pie` with 03's grid-pie sizes (03first_guess.py:194-196),
@@ -82,8 +84,8 @@ REUSE MAP
   2015 (r)          — 07d's line: Create over LINE50_DRAW's length, its sound (07vowel_cost.py:
                       637-648), WHITE
 
-SETTLED (the user, 2026-11-10): blank start until 14 existed (it does now); 09's undo with
-its thud (no undo sound exists); the box filled one letter at a time, a ping each; a navy
+SETTLED (the user, 2026-11-10): blank start until 14 existed (it does now); the undo one
+letter at a time, box and board together, with the thud (no undo sound exists); the box filled one letter at a time, a ping each; a navy
 box with a white border, the light palette; the full board raised with the boxes below; the
 reveal in board order; 15n dropped from the script; six slices and Other; the bonus pie over
 2022-2026; titles above the pies; line charts by window end year, every letter, each its own
@@ -124,7 +126,6 @@ def _module(name, file):
     return mod
 
 
-P09 = _module("prize_wedge_09", "09prize_wedge.py")       # its undo
 P14 = _module("bonus_categories_14", "14bonus_categories.py")   # its last frame
 
 OFF = 9.5                                # 05's: a shift that takes a thing off the frame
@@ -246,6 +247,7 @@ class BonusLetters(WheelOfFortuneScene):
         news = []
         for i, (k, ch) in enumerate(zip(slots, letters)):
             new = box.letter(k, ch).set_opacity(0)
+            new.char = ch
             box.letters[k] = new
             box.add(new)
             news.append((k, new, i * each))
@@ -315,24 +317,40 @@ class BonusLetters(WheelOfFortuneScene):
     def old_show(self):
         self._show("".join(OLD_PICK))
 
-    # d : 09's undo, a thud each; the box's letters back to dashes alongside
-    def _box_back(self, box):
-        """The animation of `box`'s letters fading back to their dashes, all together."""
-        filled = [(k, l) for k, l in enumerate(box.letters) if l is not None]
+    # d : the box's letters back to dashes one at a time, last in first, each taking its
+    #     tiles' letters off the board with it, a thud each (the user)
+    def _undo(self, box, run_time, each):
+        """`box`'s letters, last first, each fading back to its dash over `each` seconds with
+        every one of its letters on the board, the starts spread across `run_time`, the letter
+        thud at each start. A linear clock, so each fade lands on its thud."""
+        b = self.view.board
+        filled = [(k, l) for k, l in enumerate(box.letters) if l is not None][::-1]
+        starts = [i * (run_time - each) / max(1, len(filled) - 1) for i in range(len(filled))]
+        glyphs = []
+        for k, l in filled:
+            spots = [(r, c) for r, c, ch in b.puzzle if ch == l.char and (r, c) in b._shown]
+            glyphs.append([b.letters[rc] for rc in spots])
+            b._shown.difference_update(spots)
 
         def step(_, a):
-            for k, l in filled:
-                l.set_opacity(1 - smooth(a))
-                box.dashes[k].set_stroke(opacity=smooth(a))
-        return UpdateFromAlphaFunc(box, step)
+            t = a * run_time
+            for (k, l), gs, t0 in zip(filled, glyphs, starts):
+                f = smooth(np.clip((t - t0) / each, 0, 1))
+                l.set_opacity(1 - f)
+                box.dashes[k].set_stroke(opacity=f)
+                for g in gs:
+                    g.set_opacity(1 - f)
+        for t0 in starts:
+            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
+        self.play(UpdateFromAlphaFunc(box, step, rate_func=linear),
+                  UpdateFromAlphaFunc(b, lambda *_: None), run_time=run_time)
+        for _, l in filled:
+            box.remove(l)
+        box.letters = [None] * len(box.letters)
 
     @subscene
     def undo(self):
-        P09.PrizeWedge._undo(self, "", 1.6, 0.15, self._box_back(self.box))
-        for l in self.box.letters:
-            if l is not None:
-                self.box.remove(l)
-        self.box.letters = [None] * len(self.box.letters)
+        self._undo(self.box, run_time=2.0, each=0.25)
 
     # e : R S T L N, E into the box
     @subscene
