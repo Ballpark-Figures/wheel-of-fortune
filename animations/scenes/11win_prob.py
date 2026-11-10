@@ -19,11 +19,11 @@ two real games; then the Adjusted Win % column, and the rest of the table.
   j rounds      — Round 1 Win, Round 2 Win
   k pw_pickup   — Prize Wedge Pickup
   l pw_win      — Prize Wedge Win
-  m ttu         — a row left empty, then Triple Toss-Up
+  m ttu         — a row left empty but for its stripe, then Triple Toss-Up
   n ttu_sweep   — TTU Sweep
   o round_4     — Round 4 Win
   p final_spin  — Round 4 Win (Final Spin)
-  q round_3     — Round 3 Win, in the empty row
+  q round_3     — Round 3 Win, in the empty row, its name in its Adjusted Win %'s colour
 
 Follows talking head THG; scene 12 is voiceover only and THH follows it, so 11 starts with
 the header up and ends with the whole table up.
@@ -45,6 +45,8 @@ REUSE MAP
   table cells (a-q) — 10's columns (10mystery.py:575-597): every cell crisp_text white,
                     centred on its column, the header bold (10's HEAD_SIZE to TABLE_SIZE,
                     scaled to fit 12 rows), on bpkfigures.table `row_stripes` (z -1)
+  % colours (b-q)  — 10's: each % by its value, red to green (assets/pct_color.py, 10's
+                    ramp shared); Round 3 Win's name in its Adjusted Win %'s (q, the user)
   rows in (b-d, j-q) — config `play_items` with its tut (08finish_game.py:757-768,
                     03first_guess.py:845-851), each row with its stripe as 08's `_row`
   table left (i)  — 10's `historical` (10mystery.py:631-649): the columns shift, the
@@ -52,14 +54,16 @@ REUSE MAP
                     move's last 70%, move_sfx; then Win % to WHEEL_DIM with scoreboard
                     `_fades` (08's "faded", 08finish_game.py:648)
   faded cells (j-q) — Win % cells come in already at WHEEL_DIM (the user)
-  strips (e-g)    — scoreboard ScoreBox's look (scoreboard.py:68-81): RoundedRectangle in
+  strips (e-g)    — across the whole frame (the user); scoreboard ScoreBox's look
+                    (scoreboard.py:68-81): RoundedRectangle in
                     SEAT_COLORS, BOX_STROKE, BOX_CORNER; amounts bold BG_COLOR (07u/08's on-
                     bar labels); totals a CrispCounter with scoreboard `money`, no flash
-  strips up / off (e, h) — a shift by OFF with whoosh_sfx (08finish_game.py:599-601)
+  strips up / off (e, h) — a shift by OFF: up with whoosh_sfx (08finish_game.py:599-601),
+                    off with quick_whoosh_sfx (the user)
   labels (e)      — crisp_text white at 08's MONEY_LABEL_SIZE; Triple Toss-Up on two lines,
                     one crisp_text a line (08's `_lines`)
   check (f, g)    — NO precedent: a two-stroke check in ACCENT_GREEN (the user), FadeIn with
-                    the ding (08's glock, gain -10; the user)
+                    chime1-up4 (the user)
   the $1K's flight (f, g) — NO precedent (the user: cell to cell): `.animate.move_to`,
                     move_sfx, both totals counting with it
   game swap (g)   — NO precedent (the user: the strips stay): game 1's amounts, totals and
@@ -87,6 +91,7 @@ from bpkfigures.table import row_stripes
 from assets.scoreboard import (SEATS, SEAT_COLORS, BOX_STROKE, BOX_CORNER, WHEEL_DIM,
                                money, _fades)
 from assets.tiles import fits
+from assets.pct_color import pct_color
 from assets.win_prob_data import load
 
 DATA = load()
@@ -112,7 +117,8 @@ DIM = WHEEL_DIM
 # e-h: the strips
 COLUMNS = ["TU1", "TU2", "R1", "R2", "R3", "TTU", "R4", "Total"]
 LABELS = {"TTU": ("Triple", "Toss-Up")}  # the script's: on two lines
-STRIP_L, STRIP_R = -7.2, 5.4
+STRIP_L, STRIP_R = -7.2, 5.4                # the columns' span; the strips run off both edges
+STRIP_W = 17                                # e: all the way across the frame (the user)
 STRIP_H = 0.8
 STRIP_Y = {"red": -0.6, "yellow": -1.65, "blue": -2.7}
 AMOUNT_SIZE = 26
@@ -165,9 +171,8 @@ class WinProb(WheelOfFortuneScene):
     def _row_y(self, k):
         return ROW_Y0 - k * ROW_PITCH
 
-    def _cell(self, text, x, k, weight=NORMAL):
-        return crisp_text(text, font_size=TABLE_SIZE, color=WHITE,
-                          weight=weight).move_to([x, self._row_y(k), 0])
+    def _cell(self, text, x, k, color=WHITE):
+        return crisp_text(text, font_size=TABLE_SIZE, color=color).move_to([x, self._row_y(k), 0])
 
     def _head(self, text, x):
         return crisp_text(text, font_size=HEAD_SIZE, color=WHITE,
@@ -182,8 +187,12 @@ class WinProb(WheelOfFortuneScene):
         n = len(TABLE)
         self.heads = [self._head(h, x) for h, x in zip(HEADERS, COL_X)]
         # every cell built now at its place before i; the later columns join in i
-        self.events = [self._cell(r["row"], COL_X[0], k) for k, r in enumerate(TABLE)]
-        self.wins = [self._cell(_pct(r["win"]), COL_X[1], k) for k, r in enumerate(TABLE)]
+        # q: Round 3 Win's name in its Adjusted Win %'s colour (the user)
+        self.events = [self._cell(r["row"], COL_X[0], k,
+                                  pct_color(r["adjusted"]) if k == GAP_ROW else WHITE)
+                       for k, r in enumerate(TABLE)]
+        self.wins = [self._cell(_pct(r["win"]), COL_X[1], k, pct_color(r["win"]))
+                     for k, r in enumerate(TABLE)]
         w_event = max(m.width for m in self.events)
         w_pct = max(m.width for m in self.wins)
         before = self._stripe_span(COL_X, (w_event, w_pct))
@@ -194,7 +203,7 @@ class WinProb(WheelOfFortuneScene):
         odd = list(range(1, n, 2))
         self.stripe_before = dict(zip(odd, row_stripes(ys, *before, ROW_PITCH).set_z_index(-1)))
         self.stripe_after = dict(zip(odd, row_stripes(ys, *after, ROW_PITCH).set_z_index(-1)))
-        self.adj_cells = {k: self._cell(_pct(r["adjusted"]), COL3_X, k)
+        self.adj_cells = {k: self._cell(_pct(r["adjusted"]), COL3_X, k, pct_color(r["adjusted"]))
                          for k, r in enumerate(TABLE) if r["row"] != "Default"}
         self.adj_head = self._head(ADJUSTED, COL3_X)
         fits(VGroup(*self.heads, *self.events, *self.wins, *self.stripe_before.values()),
@@ -204,21 +213,31 @@ class WinProb(WheelOfFortuneScene):
                        self.adj_head, *self.adj_cells.values(), *self.stripe_after.values())
         fits(whole, "the table after i")
         self.adj_on = False                     # i on: the Adjusted column is up
+        self.stripes_on = set()                 # rows whose stripe is up (m brings GAP_ROW's)
         self.add(*self.heads)
 
-    def _row(self, k):
-        """Row k as it comes in: its cells and its stripe (08's `_row`)."""
+    def _stripe(self, k):
+        """Row k's stripe, if it has one and it is not up yet."""
+        stripes = self.stripe_after if self.adj_on else self.stripe_before
+        if k in stripes and k not in self.stripes_on:
+            self.stripes_on.add(k)
+            return [stripes[k]]
+        return []
+
+    def _row(self, k, *also):
+        """Row k as it comes in: its cells and its stripe (08's `_row`); `also`: other
+        rows' stripes coming in with it."""
         parts = [self.events[k], self.wins[k]]
         if k in self.adj_cells and self.adj_on:
             parts.append(self.adj_cells[k])
-        stripes = self.stripe_after if self.adj_on else self.stripe_before
-        if k in stripes:
-            parts.append(stripes[k])
+        parts += self._stripe(k)
+        for j in also:
+            parts += self._stripe(j)
         return VGroup(*parts)
 
-    def _rows_in(self, ks, run_time):
-        self.play_items([self._row(k) for k in ks], run_time=run_time,
-                        lag_ratio=0.45 if len(ks) > 1 else 0.12)
+    def _rows_in(self, ks, run_time, also=()):
+        self.play_items([self._row(k, *(also if i == 0 else ())) for i, k in enumerate(ks)],
+                        run_time=run_time, lag_ratio=0.45 if len(ks) > 1 else 0.12)
 
     # a : the header, on screen from the first frame; nothing moves
     @subscene
@@ -269,16 +288,17 @@ class WinProb(WheelOfFortuneScene):
 
     def _setup_strips(self):
         self.rects = VGroup(*[
-            RoundedRectangle(width=STRIP_R - STRIP_L, height=STRIP_H,
+            RoundedRectangle(width=STRIP_W, height=STRIP_H,
                              corner_radius=BOX_CORNER, stroke_color=BOX_STROKE[0],
                              stroke_width=BOX_STROKE[1], fill_color=SEAT_COLORS[s],
-                             fill_opacity=1).move_to([(STRIP_L + STRIP_R) / 2, STRIP_Y[s], 0])
+                             fill_opacity=1).move_to([0, STRIP_Y[s], 0])
             for s in SEATS])
         self.labels = VGroup(*[self._label(c) for c in COLUMNS])
         self.game = self._game(GAMES[0])
         self.checks = {s: [] for s in SEATS}
         self.strip_group = VGroup(self.rects, self.labels, self.game.group)
-        fits(VGroup(self.strip_group, *[self._check_at(s, 2) for s in SEATS]), "the strips")
+        fits(VGroup(self.labels, self.game.group, *[self._check_at(s, 2) for s in SEATS]),
+             "the strips' text and checks")
         assert self.labels.get_top()[1] < self._row_y(2) - ROW_PITCH / 2, "labels meet row 3"
 
     def _check_at(self, seat, n):
@@ -296,7 +316,7 @@ class WinProb(WheelOfFortuneScene):
         """A check by `seat`'s strip, beside any already there, with the ding."""
         c = self._check_at(seat, len(self.checks[seat]))
         self.checks[seat].append(c)
-        self.sfx("glock", gain=-10)
+        self.sfx("chime1-up4")                  # the user, 2026-11-10
         self.play(FadeIn(c, scale=0.6), run_time=run_time)
 
     def _give(self, frm, to, amount, run_time):
@@ -359,7 +379,7 @@ class WinProb(WheelOfFortuneScene):
         leaving = VGroup(self.rects, self.labels, *[c for cs in self.checks.values() for c in cs],
                          *[m for cs in self.game.cells.values() for m in cs.values()],
                          *[t.mob for t in self.game.totals.values()])
-        self.whoosh_sfx(1.2)
+        self.quick_whoosh_sfx(1.2)
         self.play(leaving.animate.shift(DOWN * OFF), run_time=1.2)
         self.remove(leaving, *leaving.submobjects)
         self.strip_group = self.rects = self.labels = self.game = self.checks = None
@@ -390,6 +410,7 @@ class WinProb(WheelOfFortuneScene):
             self.remove(a)
             self.add(b)
         self.adj_on = True
+        self.stripes_on = {k for k in shown if k in self.stripe_after}
         win_col = [self.heads[1], *[self.wins[k] for k in shown]]
         self.play(_fades([(m, DIM) for m in win_col], VGroup(*win_col)), run_time=0.5)
         # the rows still to come bring their Win % in already faded (the user)
@@ -412,10 +433,10 @@ class WinProb(WheelOfFortuneScene):
     def pw_win(self):
         self._rows_in([6], 0.5)
 
-    # m : a row left empty (GAP_ROW, Round 3 Win's), then Triple Toss-Up
+    # m : a row left empty (GAP_ROW, Round 3 Win's) but its stripe, then Triple Toss-Up
     @subscene
     def ttu(self):
-        self._rows_in([GAP_ROW + 1], 0.5)
+        self._rows_in([GAP_ROW + 1], 0.5, also=[GAP_ROW])
 
     # n : TTU Sweep
     @subscene
