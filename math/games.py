@@ -1972,6 +1972,17 @@ def keep(game, drop_fan_games=True, drop_unaired=True):
                 or (drop_unaired and lab == "unaired"))
 
 
+def main_puzzles(game):
+    """How many puzzles the main game played: its wheel and Speed-Up rounds, a puzzle the
+    bell tore in two (an unsolved round followed by a Speed-Up) counted once. Toss-ups and
+    the bonus round are not counted. (The count asked for in chat 2026-11-09; the final-spin
+    notebook's "Main-game puzzles per game" and scene 13b read it.)"""
+    rs = [r for r in game["rounds"] if r["type"] in ("wheel", "speed_up")]
+    torn = sum(1 for i, r in enumerate(rs[:-1])
+               if not r.get("solver") and rs[i + 1]["type"] == "speed_up")
+    return len(rs) - torn
+
+
 _GAME_COLS = ("episode_id", "air_date", "season", "label", "team_week", "winner")
 
 

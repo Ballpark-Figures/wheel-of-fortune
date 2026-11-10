@@ -1,0 +1,132 @@
+{
+ "puzzle": "THE FINAL COUNTDOWN",
+ "category": "SONG LYRICS",
+ "landing": 600,
+ "value": 1600,
+ "rounds": {
+  "games": 5066,
+  "bins": [
+   {
+    "label": "3 or fewer",
+    "games": 1,
+    "pct": 0.01973943939992104
+   },
+   {
+    "label": "4",
+    "games": 3877,
+    "pct": 76.52980655349388
+   },
+   {
+    "label": "5",
+    "games": 1082,
+    "pct": 21.35807343071457
+   },
+   {
+    "label": "6 or more",
+    "games": 106,
+    "pct": 2.0923805763916303
+   }
+  ]
+ },
+ "calls": [
+  {
+   "letter": "T",
+   "seat": "yellow",
+   "hit": true,
+   "copies": 2,
+   "chance": 0.8384462615689219,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "E",
+   "seat": "blue",
+   "hit": true,
+   "copies": 1,
+   "chance": 0.9906518794697182,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "H",
+   "seat": "red",
+   "hit": true,
+   "copies": 1,
+   "chance": 0.9979926605692847,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "S",
+   "seat": "yellow",
+   "hit": false,
+   "copies": 0,
+   "chance": 0.8984891789089886,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "C",
+   "seat": "blue",
+   "hit": true,
+   "copies": 1,
+   "chance": 0.9388637126552534,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "R",
+   "seat": "red",
+   "hit": false,
+   "copies": 0,
+   "chance": 0.7450240219629376,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "D",
+   "seat": "yellow",
+   "hit": true,
+   "copies": 1,
+   "chance": 1.0,
+   "tie": true,
+   "fallback": []
+  },
+  {
+   "letter": "N",
+   "seat": "blue",
+   "hit": true,
+   "copies": 3,
+   "chance": 1.0,
+   "tie": true,
+   "fallback": []
+  },
+  {
+   "letter": "W",
+   "seat": "red",
+   "hit": true,
+   "copies": 1,
+   "chance": 1.0,
+   "tie": false,
+   "fallback": []
+  },
+  {
+   "letter": "F",
+   "seat": "yellow",
+   "hit": true,
+   "copies": 1,
+   "chance": 0.48,
+   "tie": true,
+   "fallback": []
+  },
+  {
+   "letter": "L",
+   "seat": "blue",
+   "hit": true,
+   "copies": 1,
+   "chance": 0.8333333333333334,
+   "tie": false,
+   "fallback": []
+  }
+ ]
+}
