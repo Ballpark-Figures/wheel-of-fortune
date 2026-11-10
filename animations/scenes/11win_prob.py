@@ -45,9 +45,10 @@ REUSE MAP
   table cells (a-q) — 10's columns (10mystery.py:575-597): every cell crisp_text white,
                     centred on its column, the header bold (10's HEAD_SIZE to TABLE_SIZE,
                     scaled to fit 12 rows), on bpkfigures.table `row_stripes` (z -1)
-  % colours (b-q)  — 10's: each % by its value, red to green (assets/pct_color.py, 10's
-                    ramp shared), here over 33.3-80% (the user); Round 3 Win's name in its
-                    Adjusted Win %'s (q, the user)
+  % colours (b-q)  — 10's: each % by its value, red to green (wordle's
+                    win_color, assets/pct_color.py), the table's smallest % red and its
+                    largest green (the user); Round 3 Win's name in its Adjusted Win %'s
+                    (q, the user)
   rows in (b-d, j-q) — config `play_items` with its tut (08finish_game.py:757-768,
                     03first_guess.py:845-851), each row with its stripe as 08's `_row`
   table left (i)  — 10's `historical` (10mystery.py:631-649): the columns shift, the
@@ -58,7 +59,8 @@ REUSE MAP
   strips (e-g)    — across the whole frame (the user); scoreboard ScoreBox's look
                     (scoreboard.py:68-81): RoundedRectangle in
                     SEAT_COLORS, BOX_STROKE, BOX_CORNER; amounts bold BG_COLOR (07u/08's on-
-                    bar labels); totals a CrispCounter with scoreboard `money`, no flash
+                    bar labels), without the $ but on
+                    the Total (the user); totals a CrispCounter with scoreboard `money`, no flash
   strips up / off (e, h) — a shift by OFF (08finish_game.py:599-601), with
                     quick_whoosh_sfx both ways (the user)
   labels (e)      — crisp_text white at 08's MONEY_LABEL_SIZE; Triple Toss-Up on two lines,
@@ -90,7 +92,7 @@ from bpkfigures.table import row_stripes
 from assets.scoreboard import (SEATS, SEAT_COLORS, BOX_STROKE, BOX_CORNER, WHEEL_DIM,
                                money, _fades)
 from assets.tiles import fits
-from assets.pct_color import pct_color
+from assets.pct_color import win_color
 from assets.win_prob_data import load
 
 DATA = load()
@@ -116,7 +118,7 @@ DIM = WHEEL_DIM
 # e-h: the strips
 COLUMNS = ["TU1", "TU2", "R1", "R2", "R3", "TTU", "R4", "Total"]
 LABELS = {"TTU": ("Triple", "Toss-Up")}  # the script's: on two lines
-STRIP_L, STRIP_R = -7.2, 5.4                # the columns' span; the strips run off both edges
+STRIP_L, STRIP_R = -7.6, 5.7                # the columns' span; the strips run off both edges
 STRIP_W = 17                                # e: all the way across the frame (the user)
 STRIP_H = 0.8
 STRIP_Y = {"red": -0.6, "yellow": -1.65, "blue": -2.7}
@@ -124,12 +126,15 @@ AMOUNT_SIZE = 26
 MONEY_LABEL_SIZE = 28                    # 07's, 08's
 LABEL_Y = 0.2                            # a one-line label's centre
 LINE_PITCH = 0.36                        # a two-line label's baselines apart
-CHECK_X0, CHECK_STEP = 5.9, 0.6          # the first check's centre, and the next's step
+CHECK_X0, CHECK_STEP = 6.15, 0.55         # the first check's centre, and the next's step
 CHECK_SIZE = 0.42
 
 _pct = lambda v: f"{v:.1f}%"
-PCT_LO, PCT_HI = TABLE[0]["win"], 80.0   # the colour scale: red at Default's 33.3%, green at 80% (the user)
-_color = lambda v: pct_color(v, PCT_LO, PCT_HI)
+# a % coloured as 10's tables are (wordle's win_color), the table's smallest % red and its
+# largest green (the user, 2026-11-10), over both columns so a value has one colour
+_ALL = [r[c] for r in TABLE for c in ("win", "adjusted")]
+PCT_LO, PCT_HI = min(_ALL), max(_ALL)
+_color = lambda v: win_color((v - PCT_LO) / (PCT_HI - PCT_LO))
 
 
 def _col_x(c):
@@ -272,7 +277,8 @@ class WinProb(WheelOfFortuneScene):
                         for i, s in enumerate(lines)])
 
     def _amount(self, v, seat, c):
-        return crisp_text(money(v), font_size=AMOUNT_SIZE, color=BG_COLOR,
+        # no dollar sign but on the Total (the user, 2026-11-10)
+        return crisp_text(f"{v:,}", font_size=AMOUNT_SIZE, color=BG_COLOR,
                           weight=BOLD).move_to([_col_x(c), STRIP_Y[seat], 0])
 
     def _game(self, g):

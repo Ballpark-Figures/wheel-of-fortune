@@ -1,16 +1,23 @@
-"""A % coloured by its value: 0% LIGHT_RED to 100% LIGHT_GREEN, through orange and yellow.
-
-Scene 10's tables (the user, 2026-11-10: red to green; the stops are tier_list's `_rainbow`'s),
-shared so 11's table colours its percentages the same way.
+"""A % coloured red to green: wordle's `win_color` (wordle assets/strategy_line.py:73), as
+scene 10's tables use it (10mystery.py, copied verbatim there), shared so 11's table can call
+it rather than hold a third copy.
 """
-from manim import interpolate_color
-from config import LIGHT_RED, LIGHT_ORANGE, LIGHT_YELLOW, LIGHT_GREEN
+import colorsys
+import math
 
-PCT_STOPS = [LIGHT_RED, LIGHT_ORANGE, LIGHT_YELLOW, LIGHT_GREEN]
+from manim import ManimColor
+from config import LIGHT_RED, LIGHT_GREEN
+
+WIN_LOW, WIN_HIGH = LIGHT_RED, LIGHT_GREEN
+TABLE_MID = 0.5
 
 
-def pct_color(v, lo=0.0, hi=100.0):
-    """The colour for `v` percent: LIGHT_RED at `lo` and below, LIGHT_GREEN at `hi` and above."""
-    seg = min(max((v - lo) / (hi - lo), 0.0), 1.0) * (len(PCT_STOPS) - 1)
-    i = min(int(seg), len(PCT_STOPS) - 2)
-    return interpolate_color(PCT_STOPS[i], PCT_STOPS[i + 1], seg - i)
+def win_color(rate, mid=TABLE_MID):
+    """wordle's: a rate (0..1) on the red -> green scale, halfway at `mid`, via a power
+    law in the loss rate, interpolated round the hue wheel."""
+    p = math.log(0.5) / math.log(1 - mid)
+    t = 1 - (1 - rate) ** p
+    (h0, s0, v0), (h1, s1, v1) = (colorsys.rgb_to_hsv(*ManimColor(c).to_rgb())
+                                  for c in (WIN_LOW, WIN_HIGH))
+    hsv = [a + (b - a) * t for a, b in ((h0, h1), (s0, s1), (v0, v1))]
+    return ManimColor.from_rgb(colorsys.hsv_to_rgb(*hsv))
