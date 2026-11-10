@@ -94,7 +94,7 @@ FLAGGED (guesses the script and the user did not settle):
     (Win Rate's line)
   - the charts' x ticks are the windows' last years (2000, 2010, 2020)
   - k: the script's "partially fading win rate column" replaced by the user's Win Rate gone
-    by l; WHAT ARE YOU DOING?'s end label on two lines (the user)
+    by l; WHAT ARE / YOU DOING? on two lines in the table from k and at its line's end (the user)
   - m-o: each row's emphasis and its line in one play
 
 Render:  render 14a --very-fast
@@ -150,6 +150,7 @@ FIVE = {"cell": 24, "head": 22, "head_bottom": 2.75, "row_y0": 2.05, "pitch": 1.
         "col_x": (-5.45, -2.85, -1.3)}
 TABLE_RIGHT = 1.1                        # the table's right edge stays left of this
 FIVE_PAD = 0.25                          # k's stripes past the text (10's 0.5, tightened to fit)
+NAME_PITCH = 0.36                        # a two-line name's baselines apart (11's LINE_PITCH)
 # l-p: the charts on the right (13b / 12c's corner chart text sizes)
 CHART_TITLE_SIZE = 28                    # 13's ROUNDS_TITLE_SIZE
 CHART_TEXT_SIZE = 22                     # 13's ROUNDS_TEXT_SIZE, 12c's ticks
@@ -160,7 +161,8 @@ CHART_Y_MAX = 60                         # both in %, ticks 20 40 60
 CHART_X_TICKS = (2000, 2010, 2020)       # windows by their last year
 TITLE_GAP = 0.25
 END_LABEL_SIZE = 15
-END_LABEL_LINES = {"WHAT ARE YOU DOING?": ("WHAT ARE YOU", "DOING?")}   # the user: two lines
+NAME_LINES = {"WHAT ARE YOU DOING?": ("WHAT ARE", "YOU DOING?")}   # the user: two words a line,
+                                         # in the table from k and at its line's end
 END_GAP = 0.12
 LINE_GAP = 0.04                          # spread_label_ys' gap between end labels
 WIN_LINE = LIGHT_BLUE                    # charts are LIGHT_BLUE
@@ -373,6 +375,15 @@ class BonusCategories(WheelOfFortuneScene):
             fills = (WHITE, WHITE, odds_c[r["category"]])
             cells[r["category"]] = [crisp_text(t, font_size=L["cell"], color=c).move_to([x, y(k), 0])
                                     for t, c, x in zip(texts, fills, L["col_x"])]
+            if r["category"] in NAME_LINES:      # on two lines (the user): a crisp_text a
+                lines = NAME_LINES[r["category"]]   # line on baselines NAME_PITCH apart (11's)
+                x0 = L["col_x"][0]
+                cap = crisp_text("H", font_size=L["cell"]).height
+                base0 = y(k) - cap / 2 + (len(lines) - 1) * NAME_PITCH / 2
+                cells[r["category"]][0] = VGroup(*[
+                    crisp_text(s, font_size=L["cell"], color=WHITE,
+                               baseline_at=(x0, base0 - i * NAME_PITCH)).set_x(x0)
+                    for i, s in enumerate(lines)])
         head = lambda *lines: crisp_paragraph(*lines, font_size=L["head"], color=WHITE,
                                               weight=BOLD, alignment="center")
         heads = [head(h) for h in HEADERS[:WIN_COL]] + [head(*ODDS_HEAD)]
@@ -418,8 +429,17 @@ class BonusCategories(WheelOfFortuneScene):
                   new.animate(rate_func=squish_rate_func(smooth, 0.3, 1)).set_opacity(1),
                   run_time=1.2)
         self.remove(win)
-        self.cells = {c: [*self.cells[c][:WIN_COL], self.cells_to[c][-1]] for c in self.cells_to}
-        self.heads = [*self.heads[:WIN_COL], self.heads_to[-1]]
+        # the targets in place of what morphed into them: a one-line name morphed into two
+        # lines leaves doubled glyph outlines (it read bold)
+        for a, b in zip([*self.heads[:WIN_COL], self.stripes,
+                         *[m for c in self.cells_to for m in self.cells[c][:WIN_COL]]],
+                        [*self.heads_to[:WIN_COL], self.stripes_to,
+                         *[m for c in self.cells_to for m in self.cells_to[c][:WIN_COL]]]):
+            self.remove(a)
+            self.add(b)
+        self.stripes = self.stripes_to
+        self.cells = dict(self.cells_to)
+        self.heads = list(self.heads_to)
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                           self.stripes)
         self.gone = self.cells_to = self.heads_to = self.stripes_to = None
@@ -452,7 +472,7 @@ class BonusCategories(WheelOfFortuneScene):
         if label_lines:
             for s in series:
                 end = line_point(geom, YEARS["ends"][-1], s["values"][-1])
-                lab = crisp_paragraph(*END_LABEL_LINES.get(s["label"], (s["label"],)),
+                lab = crisp_paragraph(*NAME_LINES.get(s["label"], (s["label"],)),
                                       font_size=END_LABEL_SIZE, color=s["color"],
                                       alignment="left")
                 labels[s["label"]] = lab.next_to(end, RIGHT, buff=END_GAP)
