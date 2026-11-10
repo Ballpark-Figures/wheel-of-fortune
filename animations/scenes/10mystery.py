@@ -13,8 +13,9 @@ and margin, and what players actually did by margin.
                     user), through e
   d safe          — yellow's bubble H; two H's, $1,000 each, into yellow's box
   e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
-  f wedges        — copies of both Mystery Wedges fly up, upright, big, side by side
-                    (the landed one left), as everything behind fades
+  f wedges        — both Mystery Wedges come off the wheel, uncovering the spaces under
+                    them, and fly up, upright, big, side by side (the landed one left),
+                    the landed one's border going, as everything behind fades
   g flip_win      — the left one flips to its $10,000 face
   h flip_bankrupt — the right one flips to BANKRUPT
   i values        — off the top; Mystery Values and the left bar up from the bottom: half
@@ -119,7 +120,7 @@ from bpkfigures.bar_graph import grow_bars, get_stacked_column
 from bpkfigures.table import row_stripes
 from assets.board import REVEAL_DELAY
 from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
-                               to_wheel_view, money_flights, flight_tail, _fades, SEATS,
+                               to_wheel_view, money_flights, flight_tail, _fades, fade_to, SEATS,
                                WHEEL_DIM, POINTER_DIM)
 from assets.tiles import fits
 from assets.wheel import (Wheel, Pointers, LAYOUT, POSITION_COLORS, TOP_DOLLAR, TD_POS,
@@ -433,6 +434,19 @@ class Mystery(WheelOfFortuneScene):
     # f : both Mystery Wedges up, upright and big, side by side; everything behind fades
     def _setup_wedges(self):
         w = self.wheel
+        # the spaces under the Mystery Wedges, from a wheel without them at the same
+        # pose, slipped in under their fills, dimmed as the rest (09b's `_setup_take`)
+        bare = Wheel(round=2, mystery_1=False, mystery_2=False)
+        c, _, turn = w.pose()
+        c0 = bare.ring.get_center()
+        bare.rotate(turn, about_point=c0)
+        bare.scale(w.ring.width / bare.ring.width, about_point=c0, scale_stroke=True)
+        bare.shift(c - c0)
+        for i in MYSTERY_POS:
+            first = min(w.fills.submobjects.index(f) for f in w._space_fills[i])
+            under = bare.space(i).set_opacity(WHEEL_DIM)
+            for m in reversed(list(under)):
+                w.fills.submobjects.insert(first, m)
         faces = _face_wheel()
         self.fronts, self.fronts_end, self.faces = [], [], []
         for i, x in zip((LANDED, OTHER), (-WEDGE_X, WEDGE_X)):
@@ -464,9 +478,14 @@ class Mystery(WheelOfFortuneScene):
     def wedges(self):
         self._setup_wedges()
         self.add(*self.fronts)
+        for i in MYSTERY_POS:                    # the wedges leave the wheel: the copies
+            space = self.wheel.space(i)          # fly, what is under them shows
+            P09._set_looks(space, _looks(space), 0)
         self.move_sfx(1.4)
+        # the landed wedge's border goes with it (after the wheel's fade, so it wins)
         self.play(self._fly(0), self._fly(1), _times(self.view, FADE),
-                  _times(self.wheel, FADE), _times(self.pointers, FADE), run_time=1.4)
+                  _times(self.wheel, FADE), _times(self.pointers, FADE),
+                  fade_to(self.wheel.border(LANDED), 0, self.wheel), run_time=1.4)
 
     # g, h : a wedge flips to its face
     def _flip(self, k, sound, run_time):
