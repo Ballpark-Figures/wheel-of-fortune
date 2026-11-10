@@ -724,11 +724,14 @@ class Wheel(VGroup):
 
     def pose(self):
         """(centre, scale, turn) of the wheel now: where it is, how much it has been
-        scaled since it was built, and how far it has turned (radians, anticlockwise)."""
+        scaled since it was built, and how far it has turned (radians, anticlockwise).
+        The scale is a peg's distance from the centre over its distance when built: the
+        ring's width, used before, swells by up to 3.5% as the pegged ring turns, which
+        made a relabel pulse in size during a spin (13d, 2026-11-10)."""
         c = self.ring.get_center()
         p = self.pegs[0].get_center() - c
         turn = np.arctan2(p[1], p[0]) - self._edge_angle(0)
-        return c, self.ring.width / (2 * (self.radius + RING_WIDTH)), turn
+        return c, np.linalg.norm(p) / (self.radius + RING_WIDTH / 2), turn
 
     def _fill(self, colors, edge_angle, width, space=None):
         """A sector filled with `colors`' fill, if any, from `edge_angle` clockwise."""
