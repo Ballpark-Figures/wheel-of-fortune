@@ -301,7 +301,8 @@ class Express(WheelOfFortuneScene):
         self.sfx(REGISTER[0], gain=REGISTER[1])
         self.play_solve(self.view.board, step=0.1,
                         also=[turn_undim(self.view.boxes, SEAT), FadeOut(self.bubble),
-                              self._box().count_anim(PRIZE)])
+                              self._box().count_anim(START[SEAT] + PRIZE)])   # the prize on
+                                                                              # top (the user)
         self._box().end_count()
         self.bubble = None
 
