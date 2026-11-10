@@ -80,6 +80,8 @@ REUSE MAP
                     08's MONEY_LABEL_SIZE white labels, BAR_UP / BAR_DOWN, the rest to DIM
                     (WHEEL_DIM) with `_fades` (08finish_game.py:596-662); title 07j's look
                     (crisp_text 44 bold, y 3.5), up with its content
+  % colours (p-s) — wordle's `win_color`, red to green round the hue wheel, halfway at
+                    50% as wordle 18's and 19's tables (copied: wordle is its only home)
   tables (p-s)    — 08's hand-laid rows on bpkfigures.table `row_stripes`
                     (08finish_game.py:698-720), 08's TABLE_SIZE; p up with the title as 08r
                     (08finish_game.py:735-743); q, r: off the left / in from the right with
@@ -93,9 +95,7 @@ FLAGGED (choices the script and the user did not settle):
   - i-k: the $10,000 half LIGHT_BLUE, the right bar LIGHT_GREEN (08's Consonant
     Earnings), the red bar LIGHT_RED; "50%" under each half, the names above; the
     Bankrupt half's "50%" drawn over k's red bar, which runs down through it
-  - p-s: the % coloured 0% red to 100% green through orange and yellow (the user asked
-    for red to green; the orange and yellow stops are mine, from tier_list's ramp), the
-    colour from the exact %, not the rounded one; the % as whole numbers; column headers bold white (no sibling: 03's and 08's
+  - p-s: the colour from the exact %, not the rounded one; the % as whole numbers; column headers bold white (no sibling: 03's and 08's
     tables have none); every cell centred on its column
   - r's labels: a hyphen range where both ends are positive (as q's), "to" where one is
     negative
@@ -105,7 +105,9 @@ Render:  render 10a --very-fast
 """
 from pathlib import Path
 from types import MethodType, SimpleNamespace
+import colorsys
 import importlib.util
+import math
 import sys
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -201,15 +203,26 @@ ROW_LABELS = {
 HISTORICAL = "Historical Flip %"         # s: the script's
 
 _pct = lambda v: f"{round(v)}%"
-# p-s: a % coloured by its value, 0% LIGHT_RED to 100% LIGHT_GREEN through orange and
-# yellow (the user, 2026-11-10: red to green; the stops are tier_list's `_rainbow`'s)
-PCT_STOPS = [LIGHT_RED, LIGHT_ORANGE, LIGHT_YELLOW, LIGHT_GREEN]
+# p-s: a % coloured red to green, as wordle's tables (18slant_price.py:309,
+# 19hard_mode.py:751): wordle's `win_color` (assets/strategy_line.py:73), copied verbatim,
+# with its halfway point at 50% as those tables' TABLE_MID
+WIN_LOW, WIN_HIGH = LIGHT_RED, LIGHT_GREEN
+TABLE_MID = 0.5
+
+
+def win_color(rate, mid=TABLE_MID):
+    """wordle's: a rate (0..1) on the red -> green scale, halfway at `mid`, via a power
+    law in the loss rate, interpolated round the hue wheel."""
+    p = math.log(0.5) / math.log(1 - mid)
+    t = 1 - (1 - rate) ** p
+    (h0, s0, v0), (h1, s1, v1) = (colorsys.rgb_to_hsv(*ManimColor(c).to_rgb())
+                                  for c in (WIN_LOW, WIN_HIGH))
+    hsv = [a + (b - a) * t for a, b in ((h0, h1), (s0, s1), (v0, v1))]
+    return ManimColor.from_rgb(colorsys.hsv_to_rgb(*hsv))
 
 
 def _pct_color(v):
-    seg = min(max(v / 100, 0.0), 1.0) * (len(PCT_STOPS) - 1)
-    i = min(int(seg), len(PCT_STOPS) - 2)
-    return interpolate_color(PCT_STOPS[i], PCT_STOPS[i + 1], seg - i)
+    return win_color(v / 100)
 
 
 def _looks(mob):
