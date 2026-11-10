@@ -1140,6 +1140,11 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
   `bpkfigures.tier_list` counts Y a vowel by default (hangman's convention), so any tier list
   or tier-list letter here passes `vowels=tl.WITHOUT_Y` (05 does). Check any other shared
   helper that colours or splits vowels before using it.
+- **A called consonant scores by the box COUNTING UP, with NO money flying from the tiles**
+  (the user, 2026-11-10): the letters' reveal (glock, thud, the bubble fading) plays with
+  the box's `count_anim` to the new total, as 01's calls (`01intro.py:131`) and 10d do.
+  `scoreboard.money_flights` (the wedge's value popping out of each letter and flying to the
+  box) was for the intro and rules (02) and is OFF by default: use it only when asked.
 - **A puzzle being solved plays the `tada` sound, by default, in every scene** (the user's
   call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
   the remaining letters appear left to right with no blue lead-in, each with the letter

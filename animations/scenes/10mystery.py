@@ -11,7 +11,7 @@ and margin, and what players actually did by margin.
                     view down from the top into its wheel-view pose, the pointers up from
                     the bottom; then yellow spins to Mystery 1. The wheel STAYS UP (the
                     user), through e
-  d safe          — yellow's bubble H; two H's, $1,000 each, into yellow's box
+  d safe          — yellow's bubble H; the two H's show as yellow's box counts up $2,000
   e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
   f wedges        — both Mystery Wedges come off the wheel, uncovering the spaces under
                     them, and fly up, upright, big, side by side (the landed one left),
@@ -65,8 +65,9 @@ REUSE MAP
                     08finish_game.py:276-294); the move a step a frame (09's _view_to);
                     yellow's turn by WHEEL_DIM / POINTER_DIM
   spin (c)        — config `play_spin(in_place=True, turns=0)` (09prize_wedge.py:321)
-  bubble, score (d) — scoreboard `guess_bubble` + config `play_bubble`; 02's `_score`
-                    with `money_flights` (02rules.py:278-296), 02's 0.8 / 0.3
+  bubble, score (d) — scoreboard `guess_bubble` + config `play_bubble`; 02's reveal with
+                    its glock and thud, the box's `count_anim` alongside (01intro.py:131),
+                    no money flying (the user: off by default)
   undo (e)        — the box's `count_anim` back, as 09e's (09prize_wedge.py:246-270)
   wedges up (f)   — take_wedge's flight (scoreboard.py:302-319), to the middle instead of
                     the corner; the fade behind multiplies each piece's opacity (09's
@@ -94,8 +95,8 @@ FLAGGED (choices the script and the user did not settle):
     $0; yellow to $3,500 in d and back in e
   - c: the pointers cross the wheel as they rise (they come up from below the frame)
   - f: the faded view, wheel and pointers at WHEEL_DIM times their opacity
-  - i-k: the $10,000 half LIGHT_BLUE, the right bar LIGHT_GREEN (08's Consonant
-    Earnings), the red bar LIGHT_RED; "50%" under each half, the names above; the
+  - i-k: the $10,000 half LIGHT_GREEN, the right bar LIGHT_BLUE (the user swapped
+    them), the red bar LIGHT_RED; "50%" under each half, the names above; the
     Bankrupt half's "50%" drawn over k's red bar, which runs down through it
   - p-s: the colour from the exact %, not the rounded one; the % as whole numbers; column headers bold white (no sibling: 03's and 08's
     tables have none); every cell centred on its column
@@ -118,9 +119,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.bar_graph import grow_bars, get_stacked_column
 from bpkfigures.table import row_stripes
-from assets.board import REVEAL_DELAY
 from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
-                               to_wheel_view, money_flights, flight_tail, _fades, fade_to, SEATS,
+                               to_wheel_view, _fades, fade_to, SEATS,
                                WHEEL_DIM, POINTER_DIM)
 from assets.tiles import fits
 from assets.wheel import (Wheel, Pointers, LAYOUT, POSITION_COLORS, TOP_DOLLAR, TD_POS,
@@ -165,7 +165,7 @@ RIGHT_X0 = 1.0                           # the right bar's left edge
 BASE_Y = -2.6                            # the bars' bottom
 UNIT = 0.00044                           # height per dollar
 DOWN_TO = -5.0                           # k: the red bar's bottom, below the frame
-WIN_COLOR, SAFE_COLOR, LOSS_COLOR = LIGHT_BLUE, LIGHT_GREEN, LIGHT_RED
+WIN_COLOR, SAFE_COLOR, LOSS_COLOR = LIGHT_GREEN, LIGHT_BLUE, LIGHT_RED   # the user's
 DIM = WHEEL_DIM                          # 08's: an un-emphasised part
 MONEY_LABEL_SIZE = 28                    # 07's, 08's
 LABEL_GAP = 0.2
@@ -314,21 +314,21 @@ class Mystery(WheelOfFortuneScene):
         self.bubble = guess_bubble(self.view, text)
         self.play_bubble(self.bubble, run_time=run_time)
 
-    def _score(self, letter, value, run_time=None, *, travel_time, count_time):
-        """02's `_score`: `letter`'s tiles light and show, the bubble fading as the first
-        lights, `value` flying from each tile to yellow's box. `run_time` (default: the
-        board's own timetable) scales the whole thing."""
-        tail = flight_tail(travel_time, count_time, REVEAL_DELAY)
-        reveal = self.view.board.reveal(letter, run_time, tail=tail)
+    def _score(self, letter, value, run_time=None):
+        """`letter`'s tiles light and show (02's, with the glock and thud), the bubble
+        fading as the first lights, yellow's box counting up by `value` a copy as they do
+        (01's calls, 01intro.py:131: no money flying, the user's default)."""
+        box = self.view.boxes.box(SEAT)
+        to = START_MONEY + value * PHRASE.count(letter)
+        reveal = self.view.board.reveal(letter, run_time)
         for t in reveal.light_times:
             self.sfx("glock", at=t, gain=-10)
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal,
                   bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
-                  money_flights(reveal, self.view.boxes.box(SEAT), value,
-                                travel_time=travel_time, count_time=count_time),
-                  run_time=reveal.run_time)
+                  box.count_anim(to), run_time=reveal.run_time)
+        box.end_count()
         self.bubble = None
 
     # a : 09's frame off the top as the Round 2 wheel, bare and full height, comes up
@@ -422,7 +422,7 @@ class Mystery(WheelOfFortuneScene):
     @subscene
     def safe(self):
         self._guess(LETTER, run_time=0.3)
-        self._score(LETTER, MYSTERY_VALUE, travel_time=0.8, count_time=0.3)
+        self._score(LETTER, MYSTERY_VALUE)
 
     # e : the box back; the H's stay (the user, 2026-11-10: undo the money, not the letters)
     @subscene
