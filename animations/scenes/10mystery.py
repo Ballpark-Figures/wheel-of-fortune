@@ -12,7 +12,7 @@ and margin, and what players actually did by margin.
                     the bottom; then yellow spins to Mystery 1. The wheel STAYS UP (the
                     user), through e
   d safe          — yellow's bubble H; two H's, $1,000 each, into yellow's box
-  e undo          — the H's hidden (07n's undo), the box back to $0
+  e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
   f wedges        — copies of both Mystery Wedges fly up, upright, big, side by side
                     (the landed one left), as everything behind fades
   g flip_win      — the left one flips to its $10,000 face
@@ -43,9 +43,9 @@ from 09's constants.
 NUMBERS: all from assets/mystery_cache.json (assets/mystery_data.py), wedges.ipynb's
 "Should the Mystery Wedge be flipped?" over 518 pickups (games from 2016-10-28, USABLE and
 non-theme-week), checked against its saved output:
-  p — should flip % by appearances (1 / 2 / 3 / 4 or more): 78 / 54 / 28 / 3
+  p — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
   q — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
-      $7,500-9,999 0, $10,000 or more 0
+      $7,500+ 0 (the notebook's top two bands pooled, 23 pickups)
   r — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
   s — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
   $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
@@ -66,7 +66,7 @@ REUSE MAP
   spin (c)        — config `play_spin(in_place=True, turns=0)` (09prize_wedge.py:321)
   bubble, score (d) — scoreboard `guess_bubble` + config `play_bubble`; 02's `_score`
                     with `money_flights` (02rules.py:278-296), 02's 0.8 / 0.3
-  undo (e)        — 09's `_undo` (09prize_wedge.py:246-270), the box counting back
+  undo (e)        — the box's `count_anim` back, as 09e's (09prize_wedge.py:246-270)
   wedges up (f)   — take_wedge's flight (scoreboard.py:302-319), to the middle instead of
                     the corner; the fade behind multiplies each piece's opacity (09's
                     _looks/_set_looks), so the board's hidden letters stay hidden; MOVE
@@ -94,8 +94,9 @@ FLAGGED (choices the script and the user did not settle):
     Earnings), the red bar LIGHT_RED; "50%" under each half, the names above; the
     Bankrupt half's "50%" drawn over k's red bar, which runs down through it
   - p-s: the % as whole numbers; column headers bold white (no sibling: 03's and 08's
-    tables have none); the bands as the notebook writes them; every cell centred on its
-    column
+    tables have none); every cell centred on its column
+  - r's labels: a hyphen range where both ends are positive (as q's), "to" where one is
+    negative
   - no sound for the emphasis changes (as 08)
 
 Render:  render 10a --very-fast
@@ -172,13 +173,28 @@ HEAD_SIZE = 32
 HEAD_Y = 2.35
 ROW_Y0, ROW_PITCH = 1.45, 0.72
 COL_X = (-2.6, 2.6)                      # two columns' centres
-S_SHIFT = -2.6                           # s: the table's move left
-COL3_X = 4.4                             # s: the third column's centre, after the move
+S_SHIFT = -1.8                           # s: the table's move left
+COL3_X = 5.2                             # s: the third column's centre, after the move
 STRIPE_PAD = 0.5                         # the stripes past the outer columns' text
 TABLES = {
     "appearances": ("Consonant Appearances", "Should Flip %"),
-    "money": ("Round Money", "Should Flip %"),
+    "money_scene": ("Round Money", "Should Flip %"),
     "margin": ("Game Margin", "Should Flip %"),
+}
+# the rows' labels on screen, by the cache's bands (the user, 2026-11-10: 4+, $7,500+, and
+# the margins in dollars as the round money is). The margin bands include their top end
+# (the notebook's pd.cut), the round money bands their bottom.
+ROW_LABELS = {
+    "4 or more": "4+",
+    "$7,500 or more": "$7,500+",
+    "below -10K": "-$10,000 or less",
+    "-10K to -5K": "-$9,999 to -$5,000",
+    "-5K to -2K": "-$4,999 to -$2,000",
+    "-2K to 0": "-$1,999 to $0",
+    "0 to 2K": "$1-2,000",
+    "2K to 5K": "$2,001-5,000",
+    "5K to 10K": "$5,001-10,000",
+    "10K or more": "$10,001+",
 }
 HISTORICAL = "Historical Flip %"         # s: the script's
 
@@ -229,7 +245,7 @@ class Mystery(WheelOfFortuneScene):
     emph          — the Mystery Wedges emphasised
     spin          — the wheel to its spot, the view and pointers in; yellow spins Mystery
     safe          — yellow calls H: two at $1,000
-    undo          — H undone
+    undo          — the H's money undone
     wedges        — both Mystery Wedges up big, everything behind faded
     flip_win      — the left one flips: $10,000
     flip_bankrupt — the right one flips: BANKRUPT
@@ -288,31 +304,6 @@ class Mystery(WheelOfFortuneScene):
                                 travel_time=travel_time, count_time=count_time),
                   run_time=reveal.run_time)
         self.bubble = None
-
-    def _undo(self, keep, run_time, each, *also):
-        """09's `_undo`: the board back to only `keep`'s letters, one letter after another
-        with the letter thud."""
-        b = self.view.board
-        order = []
-        for _, _, ch in b.puzzle:
-            if ch.isalpha() and ch not in order and ch not in keep:
-                order.append(ch)
-        shown = {ch for (r, c, ch) in b.puzzle if (r, c) in b._shown}
-        undone = [l for l in reversed(order) if l in shown]
-        starts = [k * (run_time - each) / max(1, len(undone) - 1) for k in range(len(undone))]
-        glyphs = [[b.letters[r, c] for r, c, ch in b.puzzle if ch == l] for l in undone]
-        for r, c, ch in b.puzzle:
-            if ch in undone:
-                b._shown.discard((r, c))
-
-        def hide(_, a):
-            t = a * run_time
-            for gs, t0 in zip(glyphs, starts):
-                for g in gs:
-                    g.set_opacity(1 - np.clip((t - t0) / each, 0, 1))
-        for t0 in starts:
-            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
-        self.play(UpdateFromAlphaFunc(b, hide), *also, run_time=run_time)
 
     # a : 09's frame off the top as the Round 2 wheel, bare and full height, comes up
     def _setup_wheel_in(self):
@@ -407,11 +398,11 @@ class Mystery(WheelOfFortuneScene):
         self._guess(LETTER, run_time=0.3)
         self._score(LETTER, MYSTERY_VALUE, travel_time=0.8, count_time=0.3)
 
-    # e : the H's hidden, the box back
+    # e : the box back; the H's stay (the user, 2026-11-10: undo the money, not the letters)
     @subscene
     def undo(self):
         box = self.view.boxes.box(SEAT)
-        self._undo(SHOWN_C, 0.6, 0.15, box.count_anim(START_MONEY))
+        self.play(box.count_anim(START_MONEY), run_time=0.6)
         box.end_count()
 
     # f : both Mystery Wedges up, upright and big, side by side; everything behind fades
@@ -514,8 +505,10 @@ class Mystery(WheelOfFortuneScene):
     def values(self):
         self._setup_values()
         leaving = Group(*self.mobjects)
+        # far enough that the whole wheel, which runs below the frame, clears the top
+        rise = max(OFF, config.frame_y_radius - leaving.get_bottom()[1] + 0.2)
         self.whoosh_sfx(1.5)
-        self.play(leaving.animate.shift(UP * OFF), self.values_new.animate.shift(UP * OFF),
+        self.play(leaving.animate.shift(UP * rise), self.values_new.animate.shift(UP * OFF),
                   run_time=1.5)
         self.remove(leaving, *leaving.submobjects)
         self.remove(self.values_new)
@@ -589,7 +582,7 @@ class Mystery(WheelOfFortuneScene):
     def _table(self, key):
         rows = DATA[key]
         labels = list(rows)
-        cols = [self._column(TABLES[key][0], labels, COL_X[0]),
+        cols = [self._column(TABLES[key][0], [ROW_LABELS.get(l, l) for l in labels], COL_X[0]),
                 self._column(TABLES[key][1], [_pct(rows[l]["pct"]) for l in labels], COL_X[1])]
         t = VGroup(*cols, self._stripes(len(labels), cols))
         t.cols = cols
@@ -621,7 +614,7 @@ class Mystery(WheelOfFortuneScene):
 
     @subscene
     def table_money(self):
-        self._next_table("money", 1.5)
+        self._next_table("money_scene", 1.5)
 
     @subscene
     def table_margin(self):
