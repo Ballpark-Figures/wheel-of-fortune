@@ -12,7 +12,8 @@ common ones it leaves open.
   d combos        — players' six favourite combos, each into the right box and onto the board
                     in one play, a ping each, each replacing the last, with the letters its
                     patterns predict in dark green (CRIMSON where the prediction is wrong)
-  e leaders       — the board off the top as the two tables of the model's leaders come up
+  e leaders       — the board off the top as the model's top 5 combos now come up, with 3
+                    consonants and with the Wild Card
   f sure_patterns — the tables off the top as the predictable patterns come up, each filled in
                     (predicted letters dark green on pale green) with its dotted tiles, in
                     three columns: words; starts then middles; ends
@@ -33,8 +34,9 @@ run7 is done, flagged by the cache's `run_current`):
         `base_pick` + `window_shares`), checked against the notebook's saved output; with
         each, the letters its predictable patterns give on this board, the combo at its own
         best threshold in the run (the user's; `word_predictions`)
-  e   — the last 5 runs of the search model's leader per number of consonants
-        (`bonus_analysis.py leaders`, leader_runs.csv); a STUB until that exists
+  e   — the search model's top 5 sets now, with 3 consonants and with the Wild Card (run7's
+        results.csv, each at its best threshold, ranked unrounded; each #1 checked against
+        `bonus_analysis.py leaders`' last leader)
   f   — every predictable pattern of the run's best 3-consonant set at its own threshold
         (`build_letters` + `score_letters`), the case and its %
   g   — the 8 open words, starts and endings (no interior runs, the user's) on that set's
@@ -77,7 +79,9 @@ own best threshold, a wrong one in red (CRIMSON, scoreboard's MISS_BORDER); f in
 Then: c's I and G go together, one thud; f shows only the filled-in case, its predicted
 letters on a pale green tile (config's INFERRED_FILL, paler than WHEEL_PALE_GREEN at the
 user's ask), in three columns (words; starts and middles; ends); g leaves out cases under 5%
-and shows at most 3 (its ranking unchanged: the words its top 5 cover).
+and shows at most 3 (its ranking unchanged: the words its top 5 cover). e shows the top 5
+current combos for each, letters only, in place of the leaders over time (the user, who is
+rewriting e's VO to match).
 
 FLAGGED (guesses the script and the user did not settle):
   - every size and place below; the dates as YYYY-MM-DD
@@ -131,14 +135,12 @@ UNDO_EACH = 0.25                         # 15d's
 
 # e: the leaders' tables
 LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
-COL_HEADS = ("From", "To")               # the user's
-LEAD_X = (-4.0, 4.0)                     # each table's centre
-LEAD_HEAD_Y, LEAD_COL_Y = 3.3, 2.45      # its name; its column heads
-LEAD_ROW_Y0, LEAD_PITCH = 1.55, 0.95
-LEAD_TILE = 0.42
-LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 26, 34, 24
-LEAD_GAP = 0.35                          # the letters to From, From to To
-STRIPE_PAD = 0.3
+LEAD_X = (-3.6, 3.6)                     # each table's centre
+LEAD_HEAD_Y = 2.9                        # its name
+LEAD_ROW_Y0, LEAD_PITCH = 1.7, 1.0
+LEAD_TILE = 0.7
+LEAD_HEAD = 38
+STRIPE_PAD = 0.5
 
 # f: the predictable patterns filled in, in sections, in three columns (the user's): words;
 # starts and middles; ends
@@ -202,7 +204,7 @@ class BonusPatterns(WheelOfFortuneScene):
     ing           — b: the I and G round the N lit blue, then shown dark green
     lone_a        — c: I and G undone; the A lit, shown dark green, undone
     combos        — d: players' six favourite combos, into the box and onto the board
-    leaders       — e: the board off the top; the leaders' tables up
+    leaders       — e: the board off the top; the top 5 combos up
     sure_patterns — f: the tables off the top; the predictable patterns up
     open_patterns — g: those off to the left; the open patterns in from the right
     """
@@ -447,36 +449,20 @@ class BonusPatterns(WheelOfFortuneScene):
                 self.wait(0.4)
             self._combo(combo, step)
 
-    # e : the board off the top; the two tables of the model's leaders up from the bottom
+    # e : the board off the top; the model's top 5 combos now, with 3 consonants and with the
+    #     Wild Card, up from the bottom (the user's)
     def _lead_table(self, size, x):
-        """One leaders' table centred on `x`: its name, From / To, a row per run (newest
-        first): the letters as tiles, its first and last dates; or a STUB until the runs
-        are computed."""
+        """One table centred on `x`: its name, then the top sets best first, each as tiles
+        (consonants then the vowel, as players say them), on 14's stripes."""
         head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
                           weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
-        runs = (DATA["leaders"] or {}).get(size)
-        if not runs:
-            stub = crisp_paragraph("STUB: leader_runs.csv\nnot computed yet", font_size=28,
-                                   color=LIGHT_RED).move_to([x, 0, 0])
-            return VGroup(head, stub)
         y = lambda k: LEAD_ROW_Y0 - k * LEAD_PITCH
-        rows = [(tiles(r["letters"], LEAD_TILE),
-                 crisp_text(r["first"], font_size=LEAD_CELL, color=WHITE),
-                 crisp_text(r["last"], font_size=LEAD_CELL, color=WHITE)) for r in runs]
-        w = [max(row[i].width for row in rows) for i in range(3)]
-        total = sum(w) + 2 * LEAD_GAP
-        lefts = [x - total / 2, x - total / 2 + w[0] + LEAD_GAP,
-                 x - total / 2 + w[0] + w[1] + 2 * LEAD_GAP]
-        cells = VGroup()
-        for k, row in enumerate(rows):
-            for m, left in zip(row, lefts):
-                cells.add(m.move_to([left + m.width / 2, y(k), 0]))
-        cols = VGroup(*[crisp_text(t, font_size=LEAD_COL_HEAD, color=WHITE, weight=BOLD)
-                        .move_to([left + wi / 2, LEAD_COL_Y, 0])
-                        for t, left, wi in zip(COL_HEADS, lefts[1:], w[1:])])
-        stripes = row_stripes([y(k) for k in range(len(rows))], lefts[0] - STRIPE_PAD,
-                              lefts[2] + w[2] + STRIPE_PAD, LEAD_PITCH).set_z_index(-1)
-        return VGroup(head, cols, cells, stripes)
+        rows = VGroup(*[tiles(r["letters"][1:] + r["letters"][0], LEAD_TILE).move_to([x, y(k), 0])
+                        for k, r in enumerate(DATA["top"][size])])
+        half = rows.width / 2 + STRIPE_PAD
+        stripes = row_stripes([y(k) for k in range(len(rows))], x - half, x + half,
+                              LEAD_PITCH).set_z_index(-1)
+        return VGroup(head, rows, stripes)
 
     def _setup_leaders(self):
         self.lead = VGroup(*[self._lead_table(s, x) for s, x in zip(LEAD_HEADS, LEAD_X)])

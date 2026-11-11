@@ -152,69 +152,59 @@
    }
   ]
  },
- "leaders": {
+ "top": {
   "3": [
    {
     "letters": "OCDP",
-    "first": "2026-10-16",
-    "last": "2026-10-20",
-    "puzzles": 3
+    "threshold": 0.65,
+    "ewma": 44.3261
    },
    {
     "letters": "OBDP",
-    "first": "2026-10-08",
-    "last": "2026-10-15",
-    "puzzles": 6
+    "threshold": 0.8,
+    "ewma": 44.3255
    },
    {
     "letters": "OBGP",
-    "first": "2019-06-06",
-    "last": "2026-10-07",
-    "puzzles": 1285
+    "threshold": 0.75,
+    "ewma": 44.3043
    },
    {
-    "letters": "OGHP",
-    "first": "2015-11-10",
-    "last": "2019-06-05",
-    "puzzles": 700
+    "letters": "OCGP",
+    "threshold": 0.65,
+    "ewma": 44.17
    },
    {
-    "letters": "OBGH",
-    "first": "2015-11-05",
-    "last": "2015-11-09",
-    "puzzles": 3
+    "letters": "ODHP",
+    "threshold": 0.8,
+    "ewma": 44.169
    }
   ],
   "4": [
    {
     "letters": "ADHPY",
-    "first": "2024-01-26",
-    "last": "2026-10-20",
-    "puzzles": 477
+    "threshold": 0.7,
+    "ewma": 50.7576
+   },
+   {
+    "letters": "OBDHP",
+    "threshold": 0.8,
+    "ewma": 50.5144
+   },
+   {
+    "letters": "OCDHP",
+    "threshold": 0.8,
+    "ewma": 50.4172
+   },
+   {
+    "letters": "AGHPY",
+    "threshold": 0.7,
+    "ewma": 50.3418
    },
    {
     "letters": "OBGHP",
-    "first": "2023-12-06",
-    "last": "2024-01-25",
-    "puzzles": 35
-   },
-   {
-    "letters": "ADHPY",
-    "first": "2023-11-28",
-    "last": "2023-12-05",
-    "puzzles": 6
-   },
-   {
-    "letters": "OBGHP",
-    "first": "2023-11-15",
-    "last": "2023-11-27",
-    "puzzles": 7
-   },
-   {
-    "letters": "ADHPY",
-    "first": "2023-11-09",
-    "last": "2023-11-14",
-    "puzzles": 4
+    "threshold": 0.8,
+    "ewma": 50.3344
    }
   ]
  },

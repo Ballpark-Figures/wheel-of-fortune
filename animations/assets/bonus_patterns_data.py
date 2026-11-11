@@ -1,4 +1,4 @@
-"""Scene 16's numbers: the letter combos players pick, the search model's leaders over time,
+"""Scene 16's numbers: the letter combos players pick, the search model's current top combos,
 and the patterns its best set leaves on the board.
 
 Each value from the math pipeline (`math/bonus_analysis.py`), nothing new computed here:
@@ -10,9 +10,10 @@ Each value from the math pipeline (`math/bonus_analysis.py`), nothing new comput
               board (the run's set at its own best threshold, the user's; `word_predictions`,
               checked on the best set: its wrong puzzles are score_letters' scored-0 ones),
               right or wrong.
-  leaders  -- 16e: the last LEADER_RUNS runs of the search model's leader, per number of
-              consonants, newest first (`bonus_analysis.py leaders`, the run's
-              leader_runs.csv). None until that file exists: the scene shows a STUB.
+  top      -- 16e: per number of consonants, the TOP_SETS sets with the highest final EWMA
+              in the run (results.csv), each at its own best threshold, ranked unrounded
+              (re-scored: results.csv rounds to 2 dp); each #1 checked against the run's last
+              leader (`bonus_analysis.py leaders`). The user's, replacing the leaders' runs.
   sure     -- 16f: every predictable pattern of the run's best 3-consonant set at its own
               threshold (results.csv's top by final EWMA), scored with the run's settings
               (`build_letters` + `score_letters`); the case and its %.
@@ -41,7 +42,7 @@ CACHE = HERE / "bonus_patterns_cache.json"
 RUN = "run7"
 WINDOW = 5                             # the notebook's TOP_WINDOW
 COMBOS = 6                             # 16d: the user's "players' top 6"
-LEADER_RUNS = 5                        # 16e: the user's "last 5 runs"
+TOP_SETS = 5                           # 16e: the user's top 5 current combos
 OPEN_ROWS = 8                          # 16g: the user's 8
 OUTCOMES = 5                           # 16g: ranked by the words its top 5 cover (the user's)
 SHOWN = 3                              # 16g: at most 3 shown (the user's, over the script's 5)
@@ -95,18 +96,23 @@ def _combos(bonus):
             "letters": [n.replace(" ", "") for n, _ in top]}
 
 
-def _leaders(run):
-    import pandas as pd
-    path = run / "leader_runs.csv"
-    if not path.exists():
-        print(f"16e: {path} not there yet: the scene shows a STUB")
-        return None
-    runs = pd.read_csv(path)
+def _top_sets(search, score):
+    """16e: per number of consonants, the TOP_SETS letter sets with the highest final EWMA,
+    each at its own best threshold, ranked UNROUNDED: results.csv rounds to 2 dp (run7's top
+    two 3-consonant sets tie there), so the candidates' tied thresholds are re-scored
+    (`score(letters, share)` gives the unrounded final EWMA)."""
     out = {}
-    for k, d in runs.groupby("consonants"):
-        last = d.tail(LEADER_RUNS).iloc[::-1]
-        out[str(k)] = [{"letters": r.letters, "first": r.first, "last": r.last,
-                        "puzzles": int(r.puzzles)} for r in last.itertuples()]
+    for k, rows in search.groupby("consonants"):
+        best = rows.groupby("letters")["final EWMA %"].max()
+        cutoff = best.nlargest(TOP_SETS).iloc[-1]
+        ranked = []
+        for letters, v in best[best >= cutoff - 0.01].items():   # every set that could place
+            ties = rows[(rows["letters"] == letters) & (rows["final EWMA %"] == v)]
+            ranked.append(max((score(letters, float(t)), letters, float(t))
+                              for t in ties["threshold"]))
+        ranked.sort(reverse=True)
+        out[str(k)] = [{"letters": l, "threshold": t, "ewma": round(e, 4)}
+                       for e, l, t in ranked[:TOP_SETS]]
     return out
 
 
@@ -120,21 +126,31 @@ def build(run_name=RUN):
     meta = json.loads((run / "meta.json").read_text())
     meta.setdefault("ngram_sizes", [])
     search = pd.read_csv(run / "results.csv")
-    # the best 3-consonant set: the last leader (`leaders`, judged unrounded) where the run has
-    # one, since results.csv rounds to 2 dp and run7's top two tie there (OCDP @ 0.65 44.3261,
-    # OBDP @ 0.8 44.3255); else results.csv's top
-    lead_path = run / "leaders.csv"
-    if lead_path.exists():
-        last = pd.read_csv(lead_path).query("consonants == 3").iloc[-1]
-        best = search[(search["letters"] == last["letters"])
-                      & (search["threshold"] == last["threshold"])].iloc[0]
-    else:
-        best = search[search["consonants"] == 3].nlargest(1, "final EWMA %").iloc[0]
-    letters, share = best["letters"], float(best["threshold"])
-
     bonus, _ = load_filtered()
     bin_rate = all_rounds_bin_rate(bonus, meta["start"], meta["end"])
     eval_df, words, _ = eval_puzzles(bonus, meta["start"], meta["end"])
+
+    cache = {}
+
+    def score(letters_, share_):
+        if letters_ not in cache:
+            cache[letters_] = build_letters(letters_, words, meta["min_affix_letters"],
+                                            meta["ngram_sizes"])
+        return score_letters(letters_, cache[letters_], meta["min_appearances"], share_,
+                             bin_rate, meta["half_life"], series=True)[2].iloc[-1] * 100
+
+    top = _top_sets(search, score)
+    # the known-positive: each #1 is the run's last leader (`leaders`, judged unrounded)
+    lead_path = run / "leaders.csv"
+    if lead_path.exists():
+        lead = pd.read_csv(lead_path)
+        for k, rows in top.items():
+            last = lead[lead["consonants"] == int(k)].iloc[-1]
+            assert (rows[0]["letters"], rows[0]["threshold"]) == (
+                last["letters"], float(last["threshold"])), f"{k}: {rows[0]} vs {last.to_dict()}"
+    best = search[(search["letters"] == top["3"][0]["letters"])
+                  & (search["threshold"] == top["3"][0]["threshold"])].iloc[0]
+    letters, share = best["letters"], float(best["threshold"])
     built = build_letters(letters, words, meta["min_affix_letters"], meta["ngram_sizes"])
     summary, listing = score_letters(letters, built, meta["min_appearances"], share, bin_rate,
                                      meta["half_life"])
@@ -183,7 +199,7 @@ def build(run_name=RUN):
     combos = _combos(bonus)
     combos["predicted"] = [_predicted_for(c, words, meta, search) for c in combos["letters"]]
     out = {"run": run_name, "run_current": current, "letters": letters, "threshold": share,
-           "puzzle": PUZZLE, "combos": combos, "leaders": _leaders(run), "sure": sure, "open": open_rows}
+           "puzzle": PUZZLE, "combos": combos, "top": top, "sure": sure, "open": open_rows}
     CACHE.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
