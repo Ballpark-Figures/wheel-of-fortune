@@ -6,7 +6,10 @@ Each value from the math pipeline (`math/bonus_analysis.py`), nothing new comput
   combos   -- 16d: the COMBOS combinations players picked most in the last WINDOW-year window
               (bonus.ipynb cell 15: `base_pick`, the Wild Card letter out, counted by
               `window_shares`), checked against the notebook's saved output. Only the letters
-              are shown.
+              are shown; with each, the letters its predictable patterns put on PUZZLE's
+              board (the run's set at its own best threshold, the user's; `word_predictions`,
+              checked on the best set: its wrong puzzles are score_letters' scored-0 ones),
+              right or wrong.
   leaders  -- 16e: the last LEADER_RUNS runs of the search model's leader, per number of
               consonants, newest first (`bonus_analysis.py leaders`, the run's
               leader_runs.csv). None until that file exists: the scene shows a STUB.
@@ -14,7 +17,8 @@ Each value from the math pipeline (`math/bonus_analysis.py`), nothing new comput
               threshold (results.csv's top by final EWMA), scored with the run's settings
               (`build_letters` + `score_letters`); the case and its %.
   open     -- 16g: the OPEN_ROWS words, starts and endings (no interior runs, the user's call)
-              on that set's board with the most appearances that are NOT predictable (a blank
+              on that set's board whose top OUTCOMES cases cover the most puzzle words (the
+              user's ranking) among those NOT predictable (a blank
               left, top case at or under the threshold), counted
               the same way (`pattern_table`), each with its top OUTCOMES cases and %.
 
@@ -39,10 +43,36 @@ COMBOS = 6                             # 16d: the user's "players' top 6"
 LEADER_RUNS = 5                        # 16e: the user's "last 5 runs"
 OPEN_ROWS = 8                          # 16g: the user's 8
 OUTCOMES = 5                           # 16g: the script's "up to their top 5 outcomes"
+PUZZLE = "WATCHING A VIDEO"            # 16a-d's puzzle (the script's)
 
 # bonus.ipynb cell 15's saved output, the 2022-2026 window (2026-11-10)
 COMBO_PCT = {"CDM A": 6.6, "CDM O": 3.5, "CMP A": 3.4, "GHP O": 3.0, "CDH A": 2.6,
              "CHM A": 2.2}
+
+
+def _predicted_for(letters, words, meta, search):
+    """For one of d's combos (`letters`, consonants then the vowel): the run's set at its own
+    best threshold (the highest final EWMA, the higher threshold on a tie, as bonus.ipynb cell
+    46), and every letter its predictable patterns put on PUZZLE's board after RSTLNE plus the
+    combo: [word, position, letter, right]."""
+    from bonus_analysis import (GIVEN, build_letters, after_guess, word_predictions,
+                                _predicted)
+    name = letters[-1] + "".join(c for c in meta["consonants"] if c in letters[:-1])
+    rows = search[search["letters"] == name]
+    assert len(rows), f"{name} is not in the run"
+    best = rows.sort_values(["final EWMA %", "threshold"], ascending=False).iloc[0]
+    built = build_letters(name, words, meta["min_affix_letters"], meta["ngram_sizes"])
+    predicted_case, _, outer, _ = _predicted(built, meta["min_appearances"],
+                                             float(best["threshold"]))
+    out = []
+    for w, word in enumerate(PUZZLE.split()):
+        board = "".join(c if c in GIVEN or not c.isalpha() else "_" for c in word)
+        pattern = after_guess(board, word, set(letters))
+        for pos, ch in sorted(word_predictions(pattern, word, predicted_case, outer,
+                                               meta["min_affix_letters"],
+                                               meta["ngram_sizes"]).items()):
+            out.append([w, pos, ch, ch == word[pos]])
+    return {"letters": letters, "threshold": float(best["threshold"]), "inferred": out}
 
 
 def _combos(bonus):
@@ -104,6 +134,15 @@ def build(run_name=RUN):
     if current:
         assert round(float(summary["final EWMA %"]), 2) == round(float(best["final EWMA %"]), 2)
 
+    # the known-positive for word_predictions: a puzzle with a wrong prediction is exactly a
+    # puzzle score_letters scores 0
+    from bonus_analysis import word_predictions, _predicted
+    pc, _, outer, _ = _predicted(built, meta["min_appearances"], share)
+    wrong = sum(any(any(ch != w[p] for p, ch in word_predictions(
+        pat, w, pc, outer, meta["min_affix_letters"], meta["ngram_sizes"]).items())
+        for pat, w, _ in puzzle) for puzzle in built["boards"])
+    assert wrong == summary["scored 0"], f"{wrong} puzzles wrong, score_letters {summary['scored 0']}"
+
     table = pattern_table(built, meta["min_appearances"], share)
     pred = table[table["predictable"]]
     # the known-positive: pattern_table's predictable rows are score_letters' listing
@@ -118,14 +157,19 @@ def build(run_name=RUN):
     # no interior runs (the user's call, 2026-11-10: most are bare blanks that say nothing)
     opn = table[~table["predictable"] & table["pattern"].str.contains("_")
                 & (table["kind"] != "interior")]
-    opn = opn.sort_values(["appearances", "pattern"], ascending=[False, True]).head(OPEN_ROWS)
+    # ranked by the puzzle words its top OUTCOMES cases cover (the user's, 2026-11-10)
+    opn = opn.assign(top=[sum(n for _, n in c[:OUTCOMES]) for c in opn["cases"]])
+    opn = opn.sort_values(["top", "pattern"], ascending=[False, True]).head(OPEN_ROWS)
     open_rows = [{"kind": r.kind, "pattern": r.pattern, "appearances": int(r.appearances),
+                  "top_words": int(r.top),
                   "outcomes": [{"case": c, "pct": round(100 * n / r.appearances, 1)}
                                for c, n in r.cases[:OUTCOMES]]}
                  for r in opn.itertuples()]
 
+    combos = _combos(bonus)
+    combos["predicted"] = [_predicted_for(c, words, meta, search) for c in combos["letters"]]
     out = {"run": run_name, "run_current": current, "letters": letters, "threshold": share,
-           "combos": _combos(bonus), "leaders": _leaders(run), "sure": sure, "open": open_rows}
+           "puzzle": PUZZLE, "combos": combos, "leaders": _leaders(run), "sure": sure, "open": open_rows}
     CACHE.write_text(json.dumps(out, indent=1) + "\n")
     return out
 

@@ -3,6 +3,7 @@
  "run_current": false,
  "letters": "OCDP",
  "threshold": 0.65,
+ "puzzle": "WATCHING A VIDEO",
  "combos": {
   "years": [
    2022,
@@ -15,6 +16,140 @@
    "GHPO",
    "CDHA",
    "CHMA"
+  ],
+  "predicted": [
+   {
+    "letters": "CDMA",
+    "threshold": 0.65,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      0,
+      7,
+      "G",
+      true
+     ],
+     [
+      2,
+      1,
+      "I",
+      true
+     ]
+    ]
+   },
+   {
+    "letters": "CDMO",
+    "threshold": 0.6,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      0,
+      7,
+      "G",
+      true
+     ],
+     [
+      1,
+      0,
+      "A",
+      true
+     ],
+     [
+      2,
+      1,
+      "I",
+      true
+     ]
+    ]
+   },
+   {
+    "letters": "CMPA",
+    "threshold": 0.65,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      0,
+      7,
+      "G",
+      true
+     ]
+    ]
+   },
+   {
+    "letters": "GHPO",
+    "threshold": 0.8,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      1,
+      0,
+      "A",
+      true
+     ]
+    ]
+   },
+   {
+    "letters": "CDHA",
+    "threshold": 0.65,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      0,
+      7,
+      "G",
+      true
+     ],
+     [
+      2,
+      1,
+      "I",
+      true
+     ]
+    ]
+   },
+   {
+    "letters": "CHMA",
+    "threshold": 0.65,
+    "inferred": [
+     [
+      0,
+      5,
+      "I",
+      true
+     ],
+     [
+      0,
+      7,
+      "G",
+      true
+     ]
+    ]
+   }
   ]
  },
  "leaders": null,
@@ -235,6 +370,7 @@
    "kind": "start",
    "pattern": "__\u2013",
    "appearances": 1575,
+   "top_words": 543,
    "outcomes": [
     {
      "case": "BA",
@@ -260,35 +396,9 @@
   },
   {
    "kind": "start",
-   "pattern": "___\u2013",
-   "appearances": 677,
-   "outcomes": [
-    {
-     "case": "QUA",
-     "pct": 4.7
-    },
-    {
-     "case": "FAM",
-     "pct": 4.3
-    },
-    {
-     "case": "HIG",
-     "pct": 4.0
-    },
-    {
-     "case": "QUI",
-     "pct": 3.8
-    },
-    {
-     "case": "BAK",
-     "pct": 3.4
-    }
-   ]
-  },
-  {
-   "kind": "start",
    "pattern": "_O\u2013",
    "appearances": 591,
+   "top_words": 423,
    "outcomes": [
     {
      "case": "HO",
@@ -316,6 +426,7 @@
    "kind": "end",
    "pattern": "\u2013__N_",
    "appearances": 459,
+   "top_words": 320,
    "outcomes": [
     {
      "case": "KING",
@@ -340,63 +451,10 @@
    ]
   },
   {
-   "kind": "start",
-   "pattern": "____\u2013",
-   "appearances": 408,
-   "outcomes": [
-    {
-     "case": "HIGH",
-     "pct": 6.6
-    },
-    {
-     "case": "FAMI",
-     "pct": 5.4
-    },
-    {
-     "case": "MAKI",
-     "pct": 5.1
-    },
-    {
-     "case": "FIGU",
-     "pct": 4.9
-    },
-    {
-     "case": "BUYI",
-     "pct": 4.2
-    }
-   ]
-  },
-  {
-   "kind": "end",
-   "pattern": "\u2013__",
-   "appearances": 325,
-   "outcomes": [
-    {
-     "case": "AY",
-     "pct": 21.2
-    },
-    {
-     "case": "IA",
-     "pct": 8.9
-    },
-    {
-     "case": "HY",
-     "pct": 7.1
-    },
-    {
-     "case": "FF",
-     "pct": 6.8
-    },
-    {
-     "case": "KY",
-     "pct": 6.5
-    }
-   ]
-  },
-  {
    "kind": "end",
    "pattern": "\u2013_E",
    "appearances": 305,
+   "top_words": 259,
    "outcomes": [
     {
      "case": "GE",
@@ -422,28 +480,109 @@
   },
   {
    "kind": "start",
-   "pattern": "_O_\u2013",
-   "appearances": 285,
+   "pattern": "P_\u2013",
+   "appearances": 250,
+   "top_words": 250,
    "outcomes": [
     {
-     "case": "BOU",
-     "pct": 15.4
+     "case": "PA",
+     "pct": 47.2
     },
     {
-     "case": "MOV",
-     "pct": 8.1
+     "case": "PI",
+     "pct": 20.8
     },
     {
-     "case": "JOU",
-     "pct": 7.0
+     "case": "PU",
+     "pct": 20.4
     },
     {
-     "case": "HOM",
-     "pct": 6.3
+     "case": "PH",
+     "pct": 11.6
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "_R\u2013",
+   "appearances": 207,
+   "top_words": 204,
+   "outcomes": [
+    {
+     "case": "BR",
+     "pct": 38.2
     },
     {
-     "case": "HOU",
-     "pct": 6.3
+     "case": "GR",
+     "pct": 23.7
+    },
+    {
+     "case": "FR",
+     "pct": 18.8
+    },
+    {
+     "case": "AR",
+     "pct": 15.5
+    },
+    {
+     "case": "WR",
+     "pct": 2.4
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "_L\u2013",
+   "appearances": 191,
+   "top_words": 191,
+   "outcomes": [
+    {
+     "case": "FL",
+     "pct": 45.5
+    },
+    {
+     "case": "BL",
+     "pct": 24.6
+    },
+    {
+     "case": "GL",
+     "pct": 19.9
+    },
+    {
+     "case": "AL",
+     "pct": 9.4
+    },
+    {
+     "case": "UL",
+     "pct": 0.5
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "C_\u2013",
+   "appearances": 182,
+   "top_words": 182,
+   "outcomes": [
+    {
+     "case": "CH",
+     "pct": 53.3
+    },
+    {
+     "case": "CA",
+     "pct": 28.6
+    },
+    {
+     "case": "CU",
+     "pct": 14.3
+    },
+    {
+     "case": "CI",
+     "pct": 2.7
+    },
+    {
+     "case": "CY",
+     "pct": 1.1
     }
    ]
   }

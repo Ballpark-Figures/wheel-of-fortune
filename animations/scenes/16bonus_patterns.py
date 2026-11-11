@@ -7,11 +7,13 @@ common ones it leaves open.
                     DOING) comes up with the RSTLNE box bottom left and an empty three-and-one
                     box bottom right
   b ing           — the I and G round the N lit blue, then shown in dark green
-  c lone_a        — the I and G undone; the lone A lit blue, shown dark green, undone
+  c lone_a        — the I and G undone as the lone A lights blue; the A shown dark green, undone
   d combos        — players' six favourite combos, each into the right box and onto the board
-                    in one play, a ping each, each replacing the last
+                    in one play, a ping each, each replacing the last, with the letters its
+                    patterns predict in dark green (CRIMSON where the prediction is wrong)
   e leaders       — the board off the top as the two tables of the model's leaders come up
-  f sure_patterns — the tables off the top as the predictable patterns come up
+  f sure_patterns — the tables off the top as the predictable patterns come up: words, starts,
+                    ends, middles, each section whole, in two columns as even as they go
   g open_patterns — those off to the left as the common open patterns come in from the right
 
 The script (fetched from the Doc 2026-11-10; fetch-script.sh fails on row 27, scene 17, so
@@ -26,13 +28,16 @@ NUMBERS: all from assets/bonus_patterns_cache.json (assets/bonus_patterns_data.p
 math/bonus_analysis.py, the search run the cache names (run7, the user's choice; run6 until
 run7 is done, flagged by the cache's `run_current`):
   d   — the six combos players picked most in the last 5-year window (bonus.ipynb cell 15,
-        `base_pick` + `window_shares`), checked against the notebook's saved output
+        `base_pick` + `window_shares`), checked against the notebook's saved output; with
+        each, the letters its predictable patterns give on this board, the combo at its own
+        best threshold in the run (the user's; `word_predictions`)
   e   — the last 5 runs of the search model's leader per number of consonants
         (`bonus_analysis.py leaders`, leader_runs.csv); a STUB until that exists
   f   — every predictable pattern of the run's best 3-consonant set at its own threshold
         (`build_letters` + `score_letters`), the case and its %
-  g   — the 8 open words, starts and endings (no interior runs, the user's) with the most
-        appearances on that set's board (`pattern_table`), each with its top 5 cases and %
+  g   — the 8 open words, starts and endings (no interior runs, the user's) on that set's
+        board whose top 5 cases cover the most puzzle words (the user's ranking;
+        `pattern_table`), each with its top 5 cases and %
 
 REUSE MAP
   15's end (setup)  — 15's `_setup_charts`, `_chart`, `_line_style`, `_tiles`, `_setup_marks`
@@ -64,6 +69,9 @@ SETTLED (the user, 2026-11-10): the A flashed, shown green and undone too; playe
 combos in the last window, each swapping the last in one play; e from the search model over
 time, pattern tables from all puzzles, two tables of the last 5 runs with "3 Consonants" /
 "With Wild Card" and From / To; f in two columns; g 8 words, starts and endings.
+Later the same day: c's I and G go as the A lights; d's predicted letters, each combo at its
+own best threshold, a wrong one in red (CRIMSON, scoreboard's MISS_BORDER); f in sections
+(words, starts, ends, middles) with gaps, no headings; g ranked by the words its top 5 cover.
 
 FLAGGED (guesses the script and the user did not settle):
   - every size and place below; the dates as YYYY-MM-DD
@@ -81,7 +89,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from assets.board import Board, LIT_COLOR, TILE_W, TILE_GAP
+from assets.board import Board, LIT_COLOR, TILE_W, TILE_GAP, LETTER_FONT_SIZE
 from assets.scoreboard import CategoryPill, BOARD_SCALE
 from assets.tiles import fits, tiles, pct
 from assets.letter_box import LetterBox, BOX_H
@@ -126,7 +134,9 @@ LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 28, 34, 26
 LEAD_GAP = 0.45                          # the letters to From, From to To
 STRIPE_PAD = 0.3
 
-# f: the predictable patterns, in two columns
+# f: the predictable patterns, in sections (the user's), in two columns
+SECTIONS = ("whole", "start", "end", "interior")   # words, starts, ends, middles (the user's)
+SECTION_GAP = 0.6                        # rows' worth of space between sections
 SURE_TILE = 0.38
 SURE_CELL = 24
 SURE_X = (-3.6, 4.2)                     # each column's pattern/word seam
@@ -228,10 +238,11 @@ class BonusPatterns(WheelOfFortuneScene):
         at = {(r, c): ch for r, c, ch in self.board.puzzle}
         return [at[rc] for rc in cells]
 
-    def _light(self, cells, run_time):
-        """`cells`' tiles lit blue together (Board.tint), the glock as they light."""
+    def _light(self, cells, run_time, also=()):
+        """`cells`' tiles lit blue together (Board.tint), the glock as they light; `also`:
+        animations played alongside (c: the I and G undone)."""
         self.sfx(P15.GLOCK[0], gain=P15.GLOCK[1])
-        self.play(self.board.tint(cells, LIT_COLOR, run_time), run_time=run_time)
+        self.play(self.board.tint(cells, LIT_COLOR, run_time), *also, run_time=run_time)
 
     def _green(self, cells, run_time):
         """`cells`' tiles back to white showing their letters in dark green, the thud."""
@@ -243,10 +254,10 @@ class BonusPatterns(WheelOfFortuneScene):
                   UpdateFromAlphaFunc(b, lambda _, a: [g.set_opacity(a) for g in glyphs]),
                   run_time=run_time)
 
-    def _undo(self, cells, run_time, each):
-        """15's undo, the board only: `cells`' letters, last first, each fading out over
-        `each`, the starts spread across `run_time`, the thud at each start; then back to
-        black, hidden."""
+    def _undo_anim(self, cells, run_time, each):
+        """15's undo, the board only, as an animation to play (with `also` beside it): `cells`'
+        letters, last first, each fading out over `each`, the starts spread across `run_time`,
+        the thud at each start. Call `_undone(cells)` after the play."""
         b = self.board
         glyphs = [b.letters[rc] for rc in cells][::-1]
         starts = [i * (run_time - each) / max(1, len(glyphs) - 1) for i in range(len(glyphs))]
@@ -256,15 +267,41 @@ class BonusPatterns(WheelOfFortuneScene):
                 g.set_opacity(1 - smooth(np.clip((a * run_time - t0) / each, 0, 1)))
         for t0 in starts:
             self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
-        self.play(UpdateFromAlphaFunc(b, step, rate_func=linear), run_time=run_time)
-        for g in glyphs:
-            g.set_color(BLACK)
-        b._shown.difference_update(cells)
+        return UpdateFromAlphaFunc(b, step, rate_func=linear)
 
-    def _combo(self, letters, run_time):
-        """`letters` (three consonants then the vowel) into the right box, each slot's dash
-        or old letter fading to the new one, and onto the board, the last combo's letters
-        going as these come: one play, the ping as it starts (15's `_fill`, 15m's board)."""
+    def _undone(self, cells):
+        """The undone letters back to black, hidden."""
+        for rc in cells:
+            self.board.letters[rc].set_color(BLACK)
+        self.board._shown.difference_update(cells)
+
+    def _undo(self, cells, run_time, each):
+        self.play(self._undo_anim(cells, run_time, each), run_time=run_time)
+        self._undone(cells)
+
+    def _board_states(self, combo):
+        """{cell: its look} for `combo` (a cache entry): 'plain' for the combo's letters,
+        'green' for a letter its patterns predict rightly, ('red', letter) for a wrong one."""
+        b = self.board
+        words = b.words()
+        states = {(r, c): "plain" for r, c, ch in b.puzzle if ch in combo["letters"]}
+        for w, pos, ch, right in combo["inferred"]:
+            states[words[w][pos]] = "green" if right else ("red", ch)
+        return states
+
+    def _red(self, rc, ch):
+        """`ch` on cell `rc`'s tile in CRIMSON (scoreboard's MISS_BORDER, a wrong letter),
+        set as the board's own letters are (Board._glyph, then the board's scale)."""
+        tile = self.board.tile(*rc)
+        return Board._glyph(ch, tile, LETTER_FONT_SIZE).set_color(CRIMSON).scale(
+            BOARD_SCALE, about_point=tile.get_center())
+
+    def _combo(self, combo, run_time):
+        """`combo`'s letters (three consonants then the vowel) into the right box, each slot's
+        dash or old letter fading to the new one, and onto the board with the letters its
+        patterns predict (dark green, or CRIMSON where wrong), the last combo's going as these
+        come: one play, the ping as it starts (15's `_fill`, 15m's board)."""
+        letters = combo["letters"]
         box, b = self.box, self.board
         fades = []                               # (mobject, 1 fading in / 0 out, a stroke?)
         olds = []
@@ -282,15 +319,37 @@ class BonusPatterns(WheelOfFortuneScene):
             else:
                 fades.append((old, 0, False))
                 olds.append(old)
-        was, now = set(self.shown_combo), set(letters)
-        for r, c, ch in b.puzzle:
-            if ch in now - was:
-                fades.append((b.letters[r, c], 1, False))
-                b._shown.add((r, c))
-            elif ch in was - now:
-                fades.append((b.letters[r, c], 0, False))
-                b._shown.discard((r, c))
-        self.shown_combo = letters
+        # the board, cell by cell: the true letter shown plain or green, or a red guess
+        color = {"plain": BLACK, "green": ManimColor(LETTER_GREEN)}
+        was, now = self.board_states, self._board_states(combo)
+        recolor, gone = [], []                   # (glyph, from, to); red glyphs to remove
+        for rc in set(was) | set(now):
+            o, n = was.get(rc), now.get(rc)
+            if o == n:
+                continue
+            g = b.letters[rc]
+            if o in color and n in color:        # shown both times: only its colour moves
+                recolor.append((g, color[o], color[n]))
+                continue
+            if o in color:
+                fades.append((g, 0, False))
+            elif o is not None:                  # a red guess going
+                red = self.reds.pop(rc)
+                fades.append((red, 0, False))
+                gone.append(red)
+            if n in color:
+                g.set_color(color[n])
+                fades.append((g, 1, False))
+            elif n is not None:                  # a red guess coming
+                red = self._red(rc, n[1]).set_opacity(0)
+                b.add(red)
+                self.reds[rc] = red
+                fades.append((red, 1, False))
+            if n in color:
+                b._shown.add(rc)
+            else:
+                b._shown.discard(rc)
+        self.board_states = now
 
         def step(_, a):
             for m, up, stroke in fades:
@@ -299,11 +358,18 @@ class BonusPatterns(WheelOfFortuneScene):
                     m.set_stroke(opacity=f)
                 else:
                     m.set_opacity(f)
+            for g, c0, c1 in recolor:
+                g.set_color(interpolate_color(c0, c1, a))
         self.sfx(PING[0], gain=PING[1])
         self.play(UpdateFromAlphaFunc(box, step), UpdateFromAlphaFunc(b, lambda *_: None),
                   run_time=run_time)
         for old in olds:
             box.remove(old)
+        for red in gone:
+            b.remove(red)
+        for rc, s in was.items():                # a letter hidden again is black
+            if rc not in now and s in color:
+                b.letters[rc].set_color(BLACK)
 
     # a : 15's charts off the top; the board, the RSTLNE box and an empty box up
     def _setup_board_in(self):
@@ -328,7 +394,8 @@ class BonusPatterns(WheelOfFortuneScene):
             given.dashes[k].set_stroke(opacity=0)
         self.box = LetterBox(*NEW_SLOTS)
         self.box.move_to([P15.BOX_EDGE - self.box.width / 2, box_y, 0])
-        self.board, self.shown_combo = board, ""
+        assert DATA["puzzle"] == " ".join(PHRASE.split()), "the cache's puzzle is not a's"
+        self.board, self.board_states, self.reds = board, {}, {}
         self.view = VGroup(board, pill, given, self.box)
         fits(self.view, "a's board")
 
@@ -347,14 +414,15 @@ class BonusPatterns(WheelOfFortuneScene):
         self.wait(0.3)
         self._green(cells, 0.4)
 
-    # c : the I and G undone; the lone A the same way, then undone too (the user)
+    # c : the I and G undone as the lone A lights blue (the user); the A shown dark green,
+    #     then undone too (the user)
     @subscene
     def lone_a(self):
-        self._undo(self._cells(ING_AT), run_time=0.6, each=UNDO_EACH)
-        self.wait(0.5)
-        a = self._cells(A_AT)
+        ing, a = self._cells(ING_AT), self._cells(A_AT)
         assert self._chars(a) == ["A"], "not the A"
-        self._light(a, 0.4)
+        undo = self._undo_anim(ing, 0.5, UNDO_EACH)
+        self._light(a, 0.5, also=[undo])
+        self._undone(ing)
         self.wait(0.3)
         self._green(a, 0.4)
         self.wait(0.8)
@@ -364,10 +432,10 @@ class BonusPatterns(WheelOfFortuneScene):
     @subscene
     def combos(self):
         step = 0.9                               # the same for every combo (lockstep)
-        for k, letters in enumerate(DATA["combos"]["letters"]):
+        for k, combo in enumerate(DATA["combos"]["predicted"]):
             if k:
                 self.wait(0.4)
-            self._combo(letters, step)
+            self._combo(combo, step)
 
     # e : the board off the top; the two tables of the model's leaders up from the bottom
     def _lead_table(self, size, x):
@@ -414,23 +482,33 @@ class BonusPatterns(WheelOfFortuneScene):
 
     # f : the tables off the top; every predictable pattern up, in two columns
     def _setup_sure(self):
-        rows = DATA["sure"]
-        per = (len(rows) + 1) // 2
-        pitch = 2 * SURE_TOP / (per - 1)
+        # the sections in order, each whole, split into two columns as evenly as they go
+        # (the user's), a gap between sections, no headings (the user's)
+        sections = [[r for r in DATA["sure"] if r["kind"] == k] for k in SECTIONS]
+        sections = [s for s in sections if s]
+        height = lambda secs: sum(len(s) for s in secs) + SECTION_GAP * (len(secs) - 1)
+        cut = min(range(1, len(sections)),
+                  key=lambda i: max(height(sections[:i]), height(sections[i:])))
+        columns = [sections[:cut], sections[cut:]]
+        pitch = 2 * SURE_TOP / (max(height(c) for c in columns) - 1)
         sure = VGroup()
-        for k, r in enumerate(rows):
-            seam, y = SURE_X[k // per], SURE_TOP - (k % per) * pitch
-            p = _pattern(r["pattern"], SURE_TILE)
-            p.shift([seam - WORD_GAP / 2 - p.get_right()[0], y - p.word.get_y(), 0])
-            w = _case(r["pattern"], r["case"], SURE_TILE)
-            w.move_to([seam + WORD_GAP / 2 + w.width / 2, y, 0])
-            t = crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE)
-            t.move_to([seam + PCT_X + t.width / 2, y, 0])
-            sure.add(VGroup(p, w, t))
+        for seam, column in zip(SURE_X, columns):
+            y, col = SURE_TOP, VGroup()
+            for s in column:
+                for r in s:
+                    p = _pattern(r["pattern"], SURE_TILE)
+                    p.shift([seam - WORD_GAP / 2 - p.get_right()[0], y - p.word.get_y(), 0])
+                    w = _case(r["pattern"], r["case"], SURE_TILE)
+                    w.move_to([seam + WORD_GAP / 2 + w.width / 2, y, 0])
+                    t = crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE)
+                    t.move_to([seam + PCT_X + t.width / 2, y, 0])
+                    col.add(VGroup(p, w, t))
+                    y -= pitch
+                y -= SECTION_GAP * pitch
+            sure.add(col)
         self.sure = fits(sure, "f's patterns")
-        for a in sure[:per]:
-            assert a.get_right()[0] < min(m.get_left()[0] for m in sure[per:]) - 0.3, \
-                "f's columns meet"
+        assert sure[0].get_right()[0] < sure[1].get_left()[0] - 0.3, "f's columns meet"
+        assert pitch * SECTION_GAP > 0 and pitch > SURE_TILE * 1.05, "f's rows are too tight"
 
     @subscene
     def sure_patterns(self):

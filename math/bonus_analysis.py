@@ -524,6 +524,25 @@ def pattern_table(built, min_appearances, dominant_share):
                                        'predictable'])
 
 
+def word_predictions(pattern, word, predicted_case, outer, min_affix, ngram_sizes=()):
+    """{position: predicted letter} for one word on the board (`pattern`), from the predictable
+    patterns `_predicted` returns, read exactly as `score_letters` reads them (an interior run
+    inside a predictable word, start or ending skipped), whether or not the prediction is right:
+    a wrong one predicts letters the word does not have. (Added 2026-11-10 for scene 16d.)"""
+    out = {}
+    for kind, n, key, actual, positions, inside in segments_with_containers(
+            pattern, word, min_affix, ngram_sizes):
+        if inside & outer:
+            continue
+        case = predicted_case.get(((kind, n), key))
+        if case is None:
+            continue
+        for pos, ch in zip(positions, case):
+            if pattern[pos] == '_':
+                out[pos] = ch
+    return out
+
+
 def score_letters(letters, built, min_appearances, dominant_share, bin_rate, half_life,
                   bin_pct=BIN_PCT, series=False):
     """(summary, predictable patterns) for one letter set at one pair of thresholds; with
