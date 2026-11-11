@@ -459,14 +459,21 @@ class BonusPatterns(WheelOfFortuneScene):
         (consonants then the vowel, as players say them)."""
         head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
                           weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
-        y = lambda k: LEAD_ROW_Y0 - k * LEAD_PITCH
         rows = VGroup()
         for k, r in enumerate(DATA["top"][size]):
             # the consonants, a gap, the vowel (the user's); all but the top a little smaller
             scale = LEAD_TILE * (1 if k == 0 else LEAD_REST)
             cons, vowel = tiles(r["letters"][1:], scale), tiles(r["letters"][0], scale)
             vowel.next_to(cons, RIGHT, buff=LEAD_VOWEL_GAP * scale)
-            rows.add(VGroup(cons, vowel).move_to([x, y(k), 0]))
+            row = VGroup(cons, vowel)
+            # the same gap between every pair of rows, the bigger top row's included (the
+            # user's): the gap the smaller rows have at LEAD_PITCH apart
+            if k == 0:
+                row.move_to([x, LEAD_ROW_Y0, 0])
+            else:
+                row.move_to([x, 0, 0]).align_to(rows[-1], UP).shift(
+                    DOWN * (rows[-1].height + LEAD_PITCH - row.height))
+            rows.add(row)
         return VGroup(head, rows)                # no stripes (the user's)
 
     def _setup_leaders(self):
