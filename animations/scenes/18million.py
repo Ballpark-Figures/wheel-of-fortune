@@ -1,0 +1,546 @@
+"""Scene 18: what the Million Dollar Wedge is really worth. The million as a green rectangle,
+cut down step by step to what a pickup is worth; then against an $800 first spin.
+
+MONEY IS GREEN AREA: the 18a rectangle is $1,000,000, and every piece after it is worth its
+area against that. The pieces live in WORLD coordinates (18a's frame: the rectangle is
+x -7..7, y -4..3); a CAMERA (zoom Z, offset) puts the world on screen, and each step zooms
+in a little (the script: "we should have been zooming in a little with each step"), the
+shapes scaling and the text staying its size (the user, 2026-11-10: like 03's _zoom, no
+manim camera).
+
+  a million_in     — the green rectangle, $1,000,000 at top, up from the bottom (no scene 17
+                     yet: a blank start, the user's call; 17's last frame goes off the top once
+                     17 exists)
+  b annuity        — 20 bars; payment k shrinks to 1/1.05^k (the notebook's discount, the
+                     user's call over the script's .95^k); $1,000,000 counts to $654,266
+  c even_out       — the bars to equal heights, the same area; together again
+  d envelope       — the $100,000 it replaces, off the right; $554,266
+  e one_in_24      — a 4 x 6 grid; all but the bottom left cell off the frame; $23,094
+  f bonus_win      — the chance of losing the bonus round off the right; $9,020
+  g game_win       — the chance the picker does not win the game off the right; $3,431
+  h kept           — off the top, to the chance they keep it given they win; $1,770
+  i by_round       — the $1,770 bar to top middle; copies down, resized for Rounds 1-3 (no
+                     pickup in round 4, the user's call)
+  j first_spin     — a copy off Round 1's for the First Spin
+  k zoom_out       — back to 18a's size, everything but the first spin bar fading; the
+                     million's outline, $1,000,000 at top
+  l mdw_beside     — zoom back in, the first spin bar on the left, the Million Dollar Wedge
+                     beside it
+  m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled
+  n copies         — x 2.115 copies: $1,692
+  o no_bankrupt    — x the chance it is banked: $895
+  p vowels         — plus access to vowels: $909
+  q bonus          — plus the bonus round EV: $1,341
+  r average        — the $800 wedge off the bottom, a mini wheel up; the bar to the average
+                     over the wheel's cash spaces, $1,246
+
+REUSE MAP
+  - base: WheelOfFortuneScene (config.py); whoosh_sfx for a big send or zoom, quick_whoosh_sfx
+    for one piece leaving or coming, move_sfx for a move with no sound of its own, bars_up_sfx
+    for a bar growing (config.py:94-113)
+  - the counter: CrispCounter (bpkfigures/style.py:184), centred (align=ORIGIN), _dollars
+    (07's / 08's str-method format, 08finish_game.py:189), count_anim(v, flash="none") in the
+    play that changes the shape (08finish_game.py:509-527)
+  - green: LIGHT_GREEN, the MDW's own green (assets/wheel.py:34), fill and the 18k border
+  - send in from the bottom: OFF = 9.5 and the play of 07vowel_cost.py:806-818 / 15's 15a
+  - the zoom: 03first_guess.py:372's idea, done here as a world-to-screen map (_cam_on, _screen)
+  - wedges: assets/wheel.py's Wheel (S44 Round 1), Wheel.space(i) copied and turned upright as
+    scoreboard.take_wedge does (scoreboard.py:302-319), at its WEDGE_SCALE; the MDW is the
+    middle third of MDW_POS (wheel.py:16-21, 34)
+  - the mini wheel: Wheel(round=1) scaled by its ring as 02rules.py:501-522, up from the
+    bottom as 02rules.py:550-570
+  - the $800 bar's entrance: bar_graph.grow_bars (bpkfigures)
+  - text: crisp_text; the counter 44 bold (03j/15's title size); Round N / First Spin 34 white
+    (11win_prob.py:107's table names), values 34 bold
+  - the 20 bars, the grid and the chops are plain Rectangles: shapes, not a chart, so there is
+    no chart helper for them (get_stacked_column cannot split widths)
+
+Every number from assets/million_data.py's cache (wedges.ipynb, regular.ipynb).
+
+Render:  render 18a --very-fast
+"""
+from pathlib import Path
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from bpkfigures.bar_graph import grow_bars
+from assets.tiles import fits
+from assets.wheel import Wheel, MDW_POS, LAYOUT
+from assets.scoreboard import WEDGE_SCALE
+from assets.million_data import load
+
+DATA = load()
+MDW = DATA["mdw"]
+SPIN = DATA["spin"]
+AVERAGE = DATA["average"]
+
+OFF = 9.5                                # 05's: a shift that takes a thing off the frame
+GREEN = LIGHT_GREEN                      # the MDW's green (the script: bright green)
+COUNTER_Y, COUNTER_SIZE = 3.75, 44
+LABEL_SIZE, LABEL_GAP = 34, 0.2
+GAP = 0.06                               # between split pieces, on screen
+BORDER = 6                               # 18k's outline
+
+# the world: 18a's rectangle, $1,000,000
+W0, H0 = 14.0, 7.0
+X0, Y0 = -7.0, -4.0                      # its bottom left
+PRIZE = MDW["prize"]
+
+# each step's box (x0, y0, x1, y1), in the world: every cut keeps the bottom left
+_pv = MDW["pv"] / PRIZE
+BOX_C = (X0, Y0, X0 + W0, Y0 + H0 * _pv)                         # c: the bars evened out
+_w = W0 * MDW["gain"] / MDW["pv"]
+BOX_D = (X0, Y0, X0 + _w, BOX_C[3])                              # d: less the envelope
+COLS, ROWS = 6, 4                                                # e: 1 in 24
+BOX_E = (X0, Y0, X0 + _w / COLS, Y0 + (BOX_C[3] - Y0) / ROWS)
+BOX_F = (X0, Y0, X0 + (BOX_E[2] - X0) * MDW["p_bonus"], BOX_E[3])  # f: the bonus round won
+BOX_G = (X0, Y0, X0 + (BOX_F[2] - X0) * MDW["p_game"], BOX_E[3])   # g: the game won
+_kept = MDW["ev_exact"]["all"] / MDW["holder"]
+BOX_H = (X0, Y0, BOX_G[2], Y0 + (BOX_E[3] - Y0) * _kept)         # h: kept, given won
+BAR_W = BOX_H[2] - X0                                            # a value bar's width
+UNIT_H = (BOX_H[3] - Y0) / MDW["ev_exact"]["all"]                # its height per dollar
+
+# each step's zoom, and where the kept piece's centre goes on screen
+PIECE_AT = (0.0, -0.45)
+ZOOM = {"a": 1.0, "b": 1.03, "c": 1.07, "d": 1.22, "e": 1.65, "f": 2.3, "g": 2.9, "h": 3.2}
+
+# i-j: the bars by round, at this zoom: the $1,770 bar top middle, the copies in a row
+ROW_Z = 3.6
+TOP_BAR_TOP = 3.2
+ROW_BOTTOM = -3.25
+ROW_X = (-4.5, -1.5, 1.5, 4.5)           # Round 1, 2, 3, First Spin
+NAME_Y = 0.15                            # the names on one line, over the tallest copy
+COPIES = [("Round 1", "1"), ("Round 2", "2"), ("Round 3", "3")]
+
+# l-r: the two bars side by side, at this zoom
+SIDE_Z = 8.0
+SIDE_BOTTOM = -2.9
+LEFT_BAR_X, MDW_X = -4.9, -1.8
+RIGHT_BAR_X, WEDGE_X = 4.9, 1.6
+WEDGE_Y = -0.9
+MINI_D, MINI_Y = 3.0, -0.6               # r's wheel: its ring's diameter, its centre's y
+STEP_POS = LAYOUT.index("$800")
+
+_dollars = "${:,.0f}".format
+
+
+def _rect(x, y, w, h, **kw):
+    r = Rectangle(width=w, height=h, stroke_width=0, fill_color=GREEN, fill_opacity=1, **kw)
+    return r.move_to([x, y, 0])
+
+
+# A camera, world to screen: (z, ox, oy), screen = z * world + (ox, oy). A plain tuple, so
+# it pickles into a snapshot (a class of this path-loaded module would not).
+def _cam_on(box, z, at=PIECE_AT):
+    """The camera at zoom z that puts box's centre at `at`."""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return (z, at[0] - z * cx, at[1] - z * cy)
+
+
+def _screen(cam, box, inset=0.0):
+    """(centre x, centre y, width, height) of a world box on screen under `cam`, `inset` off
+    each side (a split piece's gap)."""
+    z, ox, oy = cam
+    x0, y0 = z * box[0] + ox + inset, z * box[1] + oy + inset
+    x1, y1 = z * box[2] + ox - inset, z * box[3] + oy - inset
+    return (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+
+
+def _point(cam, x, y):
+    z, ox, oy = cam
+    return np.array([z * x + ox, z * y + oy, 0])
+
+
+def _piece(cam, box, inset=0.0):
+    x, y, w, h = _screen(cam, box, inset)
+    return _rect(x, y, w, h)
+
+
+def _to(mob, cam, box, inset=0.0, shift=ORIGIN):
+    """`mob` (a Rectangle) to world `box` under `cam`, then `shift` (an animation)."""
+    x, y, w, h = _screen(cam, box, inset)
+    return mob.animate.stretch_to_fit_width(w).stretch_to_fit_height(h).move_to(
+        np.array([x, y, 0]) + shift)
+
+
+def _label(text, weight=NORMAL):
+    return crisp_text(text, font_size=LABEL_SIZE, color=WHITE, weight=weight)
+
+
+def _upright(wheel, i, part=None):
+    """Wheel space i (or its `part`th third) on its own, turned upright, rim at the top, at
+    take_wedge's WEDGE_SCALE."""
+    if part is None:
+        wedge = wheel.space(i).copy()
+    else:
+        wedge = VGroup(wheel._space_fills[i][part], wheel.labels[i][part]).copy()
+    wedge.rotate(PI / 2 - wheel.space_angle(i), about_point=wheel.ring.get_center())
+    return wedge.scale(WEDGE_SCALE, scale_stroke=True)
+
+
+class Million(WheelOfFortuneScene):
+    def setup_scene(self):
+        pass
+
+    # ---- helpers -------------------------------------------------------------------------
+
+    def _count(self, value):
+        return self.counter.count_anim(value, flash="none")
+
+    def _chop(self, box_keep, box_cut, z, away):
+        """The piece cut in two (instantly: the kept part and the cut part, tiling it), then
+        the cut part off the frame by `away` as the kept part zooms to `z`, the counter
+        counting to the kept part's worth (`value` set by the caller)."""
+        cam = self.cam
+        keep, cut = _piece(cam, box_keep), _piece(cam, box_cut)
+        self.remove(self.piece)
+        self.add(keep, cut)
+        self.piece = keep
+        new = _cam_on(box_keep, z)
+        return cut, [_to(keep, new, box_keep), _to(cut, new, box_cut, shift=away)], new
+
+    # a : the green rectangle, $1,000,000 at top, up from the bottom
+    def _setup_million_in(self):
+        self.cam = (ZOOM["a"], 0.0, 0.0)
+        self.piece = _piece(self.cam, (X0, Y0, X0 + W0, Y0 + H0))
+        self.counter = CrispCounter("", ValueTracker(PRIZE), left=0, y=COUNTER_Y,
+                                    font_size=COUNTER_SIZE, color=WHITE, weight=BOLD,
+                                    fmt=_dollars, align=ORIGIN)
+        self.top = VGroup(self.piece, self.counter.mob)
+        fits(self.top, "a's rectangle")
+        self.top.shift(DOWN * OFF)
+
+    @subscene
+    def million_in(self):
+        self._setup_million_in()
+        self.whoosh_sfx(1.5)
+        self.play(self.top.animate.shift(UP * OFF), run_time=1.5)
+        # its parts on their own, so each can be removed or moved apart later
+        self.remove(self.top)
+        self.add(self.piece, self.counter.mob)
+        self.top = None
+
+    # b : 20 bars, payment k to 1/1.05^k; the counter to the present value
+    def _setup_annuity(self):
+        n = len(MDW["payments"])
+        w = W0 / n
+        self.bar_boxes = [(X0 + k * w, Y0, X0 + (k + 1) * w, Y0 + H0) for k in range(n)]
+        self.bars = [_piece(self.cam, b) for b in self.bar_boxes]
+        self.shrunk = [(b[0], Y0, b[2], Y0 + H0 * d)
+                       for b, d in zip(self.bar_boxes, MDW["payments"])]
+
+    @subscene
+    def annuity(self):
+        self._setup_annuity()
+        self.remove(self.piece)
+        self.add(*self.bars)
+        self.move_sfx(0.6)
+        self.play(*[_to(m, self.cam, b, inset=GAP / 2) for m, b in zip(self.bars, self.bar_boxes)],
+                  run_time=0.6)
+        self.wait(0.3)
+        new = _cam_on((X0, Y0, X0 + W0, Y0 + H0), ZOOM["b"])
+        self.move_sfx(2.0)
+        self.play(*[_to(m, new, b, inset=GAP / 2) for m, b in zip(self.bars, self.shrunk)],
+                  self._count(MDW["pv"]), run_time=2.0)
+        self.counter.end_count()
+        self.cam = new
+
+    # c : the bars to equal heights, the same area; together again
+    @subscene
+    def even_out(self):
+        even = [(b[0], Y0, b[2], BOX_C[3]) for b in self.bar_boxes]
+        new = _cam_on(BOX_C, ZOOM["c"])
+        self.move_sfx(1.5)
+        self.play(*[_to(m, new, b, inset=GAP / 2) for m, b in zip(self.bars, even)],
+                  run_time=1.5)
+        self.cam = new
+        self.wait(0.3)
+        self.move_sfx(0.8)
+        self.play(*[_to(m, self.cam, b) for m, b in zip(self.bars, even)], run_time=0.8)
+        self.piece = _piece(self.cam, BOX_C)
+        self.remove(*self.bars)
+        self.add(self.piece)
+        self.bars = self.bar_boxes = self.shrunk = None
+
+    # d : the $100,000 envelope it replaces, off the right
+    @subscene
+    def envelope(self):
+        cut, moves, new = self._chop(BOX_D, (BOX_D[2], Y0, BOX_C[2], BOX_C[3]), ZOOM["d"],
+                                     RIGHT * OFF)
+        self.quick_whoosh_sfx(1.5)
+        self.play(*moves, self._count(MDW["gain"]), run_time=1.5)
+        self.counter.end_count()
+        self.remove(cut)
+        self.cam = new
+
+    # e : a 4 x 6 grid; all but the bottom left cell off the frame
+    def _setup_one_in_24(self):
+        cw, ch = (BOX_D[2] - X0) / COLS, (BOX_D[3] - Y0) / ROWS
+        self.cell_boxes = [(X0 + i * cw, Y0 + j * ch, X0 + (i + 1) * cw, Y0 + (j + 1) * ch)
+                           for j in range(ROWS) for i in range(COLS)]
+        self.cells = [_piece(self.cam, b) for b in self.cell_boxes]
+
+    @subscene
+    def one_in_24(self):
+        self._setup_one_in_24()
+        self.remove(self.piece)
+        self.add(*self.cells)
+        self.move_sfx(0.6)
+        self.play(*[_to(m, self.cam, b, inset=GAP / 2) for m, b in zip(self.cells, self.cell_boxes)],
+                  run_time=0.6)
+        self.wait(0.3)
+        new = _cam_on(BOX_E, ZOOM["e"])
+        keep, rest = self.cells[0], self.cells[1:]
+        home = _point(new, *BOX_E[:2])
+        moves = [_to(keep, new, BOX_E)]
+        for m, b in zip(rest, self.cell_boxes[1:]):
+            d = _point(new, b[0], b[1]) - home
+            moves.append(_to(m, new, b, inset=GAP / 2, shift=d / np.linalg.norm(d) * 2 * OFF))
+        self.whoosh_sfx(1.8)
+        self.play(*moves, self._count(MDW["per_spin"]), run_time=1.8)
+        self.counter.end_count()
+        self.remove(*rest)
+        self.piece, self.cam = keep, new
+        self.cells = self.cell_boxes = None
+
+    # f : the chance of losing the bonus round off the right
+    @subscene
+    def bonus_win(self):
+        cut, moves, new = self._chop(BOX_F, (BOX_F[2], Y0, BOX_E[2], BOX_E[3]), ZOOM["f"],
+                                     RIGHT * OFF)
+        self.quick_whoosh_sfx(1.5)
+        self.play(*moves, self._count(MDW["if_held"]), run_time=1.5)
+        self.counter.end_count()
+        self.remove(cut)
+        self.cam = new
+
+    # g : the chance the picker does not win the game off the right
+    @subscene
+    def game_win(self):
+        cut, moves, new = self._chop(BOX_G, (BOX_G[2], Y0, BOX_F[2], BOX_F[3]), ZOOM["g"],
+                                     RIGHT * OFF)
+        self.quick_whoosh_sfx(1.5)
+        self.play(*moves, self._count(MDW["holder"]), run_time=1.5)
+        self.counter.end_count()
+        self.remove(cut)
+        self.cam = new
+
+    # h : off the top, to the chance they keep it given they win
+    @subscene
+    def kept(self):
+        cut, moves, new = self._chop(BOX_H, (X0, BOX_H[3], BOX_G[2], BOX_G[3]), ZOOM["h"],
+                                     UP * OFF)
+        self.quick_whoosh_sfx(1.5)
+        self.play(*moves, self._count(MDW["ev_exact"]["all"]), run_time=1.5)
+        self.counter.end_count()
+        self.remove(cut)
+        self.cam = new
+
+    # i : the $1,770 bar to top middle; copies down for Rounds 1-3, resized, labelled
+    def _bar_box(self, x, bottom, value, z):
+        """(world box, camera) for a value bar at zoom z, centred on screen x, its bottom on
+        screen y `bottom`: the world box is BOX_H's width and value x UNIT_H tall."""
+        box = (X0, Y0, X0 + BAR_W, Y0 + value * UNIT_H)
+        cam = (z, x - z * (X0 + BAR_W / 2), bottom - z * Y0)
+        return box, cam
+
+    def _setup_by_round(self):
+        h = MDW["ev_exact"]["all"] * UNIT_H * ROW_Z
+        self.top_box, self.top_cam = self._bar_box(0.0, TOP_BAR_TOP - h, MDW["ev_exact"]["all"], ROW_Z)
+        self.round_bars, self.copy_moves, self.names, self.values = [], [], [], []
+        for (name, key), x in zip(COPIES, ROW_X):
+            value = MDW["ev_exact"][key]
+            box, cam = self._bar_box(x, ROW_BOTTOM, value, ROW_Z)
+            self.round_bars.append((box, cam))
+            bx, by, bw, bh = _screen(cam, box)
+            self.names.append(_label(name).move_to([x, NAME_Y, 0]))
+            self.values.append(_label(_dollars(MDW["ev"][key]), BOLD).next_to(
+                [x, ROW_BOTTOM, 0], DOWN, buff=LABEL_GAP))
+        fits(VGroup(*self.names, *self.values), "i's labels")
+
+    @subscene
+    def by_round(self):
+        self._setup_by_round()
+        self.move_sfx(1.2)
+        self.play(_to(self.piece, self.top_cam, self.top_box), run_time=1.2)
+        self.wait(0.3)
+        mobs = [self.piece.copy() for _ in self.round_bars]
+        self.add(*mobs)
+        self.move_sfx(1.5)
+        self.play(*[_to(m, cam, box) for m, (box, cam) in zip(mobs, self.round_bars)],
+                  *[FadeIn(m) for m in self.names + self.values], run_time=1.5)
+        self.copy_bars = mobs
+
+    # j : a copy off Round 1's for the First Spin
+    def _setup_first_spin(self):
+        value = MDW["first_spin"]
+        self.fs_box, self.fs_cam = self._bar_box(ROW_X[3], ROW_BOTTOM, value, ROW_Z)
+        self.fs_name = _label("First Spin").move_to([ROW_X[3], NAME_Y, 0])
+        self.fs_value = _label(_dollars(value), BOLD).next_to([ROW_X[3], ROW_BOTTOM, 0], DOWN,
+                                                              buff=LABEL_GAP)
+        fits(VGroup(self.fs_name, self.fs_value), "j's labels")
+
+    @subscene
+    def first_spin(self):
+        self._setup_first_spin()
+        self.fs_bar = self.copy_bars[0].copy()
+        self.add(self.fs_bar)
+        self.move_sfx(1.2)
+        self.play(_to(self.fs_bar, self.fs_cam, self.fs_box), FadeIn(self.fs_name),
+                  FadeIn(self.fs_value), run_time=1.2)
+
+    # k : back to 18a's size, everything but the first spin bar fading; the million's outline
+    def _fs_labels_at(self, cam, beside=False):
+        """The first spin bar's name and value, placed by the bar under `cam` (copies): over
+        and under it, or `beside` it on the right, name over value (18k: at its true size
+        the bar sits in the corner, with no room over or under it)."""
+        x, y, w, h = _screen(cam, self.fs_box)
+        name, value = self.fs_name.copy(), self.fs_value.copy()
+        if beside:
+            name.next_to([x + w / 2, y + h / 2, 0], RIGHT, buff=LABEL_GAP).align_to(
+                [0, y + h / 2 + 0.6, 0], DOWN)
+            value.next_to(name, DOWN, buff=LABEL_GAP, aligned_edge=LEFT)
+            return name, value
+        return (name.next_to([x, y + h / 2, 0], UP, buff=LABEL_GAP),
+                value.next_to([x, y - h / 2, 0], DOWN, buff=LABEL_GAP))
+
+    def _setup_zoom_out(self):
+        # the zoom that takes the bar to its true size in the outline's bottom left corner
+        f = 1 / self.fs_cam[0]
+        p = _point(self.fs_cam, X0, Y0)
+        t = np.array([X0, Y0, 0])
+        self.zoom_q = (t - f * p) / (1 - f)
+        self.outline = Rectangle(width=W0, height=H0, stroke_color=GREEN, stroke_width=BORDER,
+                                 fill_opacity=0).move_to([X0 + W0 / 2, Y0 + H0 / 2, 0])
+        self.outline.scale(1 / f, about_point=self.zoom_q).set_stroke(opacity=0)
+        self.million = crisp_text(_dollars(PRIZE), font_size=COUNTER_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([0, COUNTER_Y, 0])
+        self.true_cam = (1.0, 0.0, 0.0)
+        self.fs_name_to, self.fs_value_to = self._fs_labels_at(self.true_cam, beside=True)
+        fits(VGroup(self.fs_name_to, self.fs_value_to), "k's labels")
+
+    @subscene
+    def zoom_out(self):
+        self._setup_zoom_out()
+        self.add(self.outline)
+        f = 1 / self.fs_cam[0]
+        leaving = [self.piece, *self.copy_bars, *self.names, *self.values, self.counter.mob]
+        self.whoosh_sfx(2.5)
+        self.play(self.fs_bar.animate.scale(f, about_point=self.zoom_q),
+                  self.outline.animate.scale(f, about_point=self.zoom_q).set_stroke(opacity=1),
+                  self.fs_name.animate.move_to(self.fs_name_to),
+                  self.fs_value.animate.move_to(self.fs_value_to),
+                  *[FadeOut(m) for m in leaving], FadeIn(self.million), run_time=2.5)
+        self.remove(*leaving)
+        self.fs_cam = self.true_cam
+        self.piece = self.copy_bars = self.names = self.values = None
+        self.counter = None
+
+    # l : zoom back in, the first spin bar on the left, the Million Dollar Wedge beside it
+    def _side_box(self, x, value):
+        return self._bar_box(x, SIDE_BOTTOM, value, SIDE_Z)
+
+    def _setup_mdw_beside(self):
+        self.side_box, self.side_cam = self._side_box(LEFT_BAR_X, MDW["first_spin"])
+        # the zoom that takes the bar there, for the outline to ride
+        f = SIDE_Z / self.fs_cam[0]
+        p, t = _point(self.fs_cam, X0, Y0), _point(self.side_cam, X0, Y0)
+        self.zoom_q = (t - f * p) / (1 - f)
+        self.zoom_f = f
+        self.fs_name_to, self.fs_value_to = self._fs_labels_at(self.side_cam)
+        self.wheel = Wheel(round=1)
+        self.mdw = _upright(self.wheel, MDW_POS, part=1).move_to([MDW_X, WEDGE_Y, 0])
+        self.mdw_home = self.mdw.get_center()
+        fits(VGroup(self.mdw, self.fs_name_to, self.fs_value_to), "l's wedge and labels")
+        self.mdw.shift(DOWN * OFF)
+
+    @subscene
+    def mdw_beside(self):
+        self._setup_mdw_beside()
+        self.whoosh_sfx(2.0)
+        self.play(_to(self.fs_bar, self.side_cam, self.side_box),
+                  self.outline.animate.scale(self.zoom_f, about_point=self.zoom_q).set_stroke(opacity=0),
+                  FadeOut(self.million),
+                  self.fs_name.animate.move_to(self.fs_name_to),
+                  self.fs_value.animate.move_to(self.fs_value_to), run_time=2.0)
+        self.remove(self.outline, self.million)
+        self.outline = self.million = None
+        self.fs_box, self.fs_cam = self.side_box, self.side_cam
+        self.quick_whoosh_sfx(0.8)
+        self.play(self.mdw.animate.move_to(self.mdw_home), run_time=0.8)
+
+    # m : on the right, the $800 wedge and an $800 bar, its height labelled
+    def _setup_spin_800(self):
+        self.wedge = _upright(self.wheel, STEP_POS).move_to([WEDGE_X, WEDGE_Y, 0])
+        self.wedge_home = self.wedge.get_center()
+        self.step_box, self.step_cam = self._side_box(RIGHT_BAR_X, SPIN["value"])
+        self.step_bar = _piece(self.step_cam, self.step_box)
+        self.step = CrispCounter("", ValueTracker(SPIN["value"]), left=RIGHT_BAR_X,
+                                 y=SIDE_BOTTOM - LABEL_GAP - 0.17, font_size=LABEL_SIZE,
+                                 color=WHITE, weight=BOLD, fmt=_dollars, align=ORIGIN)
+        # the height to its baseline: the first spin's value sits the same
+        self.step.place(y=self.fs_value.get_y())
+        fits(VGroup(self.wedge, self.step_bar, self.step.mob), "m's wedge and bar")
+        self.wedge.shift(DOWN * OFF)
+
+    @subscene
+    def spin_800(self):
+        self._setup_spin_800()
+        self.quick_whoosh_sfx(0.8)
+        self.play(self.wedge.animate.move_to(self.wedge_home), run_time=0.8)
+        self.bars_up_sfx()
+        grow_bars(self, [self.step_bar], 0.85, extra=[FadeIn(self.step.mob)])
+
+    def _step_to(self, value, run_time):
+        """The $800 bar to `value`, its bottom fixed, the label counting along."""
+        box = (X0, Y0, X0 + BAR_W, Y0 + value * UNIT_H)
+        self.play(_to(self.step_bar, self.step_cam, box),
+                  self.step.count_anim(value, flash="none"), run_time=run_time)
+        self.step.end_count()
+
+    # n : x the average copies
+    @subscene
+    def copies(self):
+        self.bars_up_sfx(1)
+        self._step_to(SPIN["copies"], 0.76)
+
+    # o : x the chance it is banked
+    @subscene
+    def no_bankrupt(self):
+        self.sfx(BAR_DOWN[0], gain=BAR_DOWN[1])
+        self._step_to(SPIN["a"], 0.85)
+
+    # p : plus access to vowels
+    @subscene
+    def vowels(self):
+        self.bars_up_sfx()
+        self._step_to(SPIN["cash"], 0.85)
+
+    # q : plus the bonus round EV
+    @subscene
+    def bonus(self):
+        self.bars_up_sfx(1)
+        self._step_to(SPIN["total"], 0.76)
+
+    # r : the $800 wedge off the bottom, a mini wheel up; the bar to the wedge average
+    def _setup_average(self):
+        w = self.wheel
+        w.scale(MINI_D / w.ring.width, about_point=w.ring.get_center(), scale_stroke=True)
+        w.move_to([WEDGE_X, MINI_Y, 0])
+        fits(w, "r's wheel")
+        w.shift(DOWN * OFF)
+
+    @subscene
+    def average(self):
+        self._setup_average()
+        box = (X0, Y0, X0 + BAR_W, Y0 + AVERAGE * UNIT_H)
+        self.whoosh_sfx(1.5)
+        self.play(self.wedge.animate.shift(DOWN * OFF), self.wheel.animate.shift(UP * OFF),
+                  _to(self.step_bar, self.step_cam, box),
+                  self.step.count_anim(AVERAGE, flash="none"), run_time=1.5)
+        self.step.end_count()
+        self.remove(self.wedge)
+        self.wedge = None
