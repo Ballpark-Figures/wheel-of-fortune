@@ -17,7 +17,8 @@ manim camera).
                      HELD spot by the board's top-left corner
   b bonus_in       — the board off the top, the MDW staying; the bonus wheel up from the
                      bottom, the envelope line of its top space (the A of AMERICA'S) missing
-  c mdw_in         — the MDW, shrunk to the missing line's length, into its place
+  c mdw_in         — the MDW turned on its side (half of 10g's flip) as it shrinks into the
+                     missing line's place, ending as that silver line
   d million_in     — the bonus wheel and the MDW off the top; the green rectangle,
                      $1,000,000 at top, up from the bottom
   e annuity        — 20 bars, split and shrunk in one play, BAR_DOWN (the user): payment k
@@ -51,9 +52,8 @@ manim camera).
 
 FLAGGED (a-c, 2026-11-11): the seats' money is 17's (yellow $0, red's $2,300 and blue's
 $1,450 stand-ins); yellow's turn, as 17. The script's 18b "send board and wheel off top":
-after 17a's take the wheel is already below the frame, so only the board leaves. 18c's "flip
-MDW on its side": at the top space the missing line is upright, as the held MDW is, so it
-only shrinks and moves into place (the user chose the top space, along the line).
+after 17a's take the wheel is already below the frame, so only the board leaves. 18c: "on its
+side" is half of the flip, ending edge-on as the line (the user, 2026-11-11).
 
 REUSE MAP
   - a's wheel view: 17's setup_scene (17wild_card.py:221-238): ScoreboardView, Wheel(round=1),
@@ -364,7 +364,8 @@ class Million(WheelOfFortuneScene):
     # b : the board off the top, the MDW staying; the bonus wheel up from the bottom, its
     # top space's envelope line missing
     def _setup_bonus_in(self):
-        b = self.bonus = BonusWheel()
+        # not `self.bonus`: that is t's subscene method
+        b = self.bonus_wheel = BonusWheel()
         b.scale(BONUS_H / b.ring.height, scale_stroke=True).move_to(ORIGIN)
         self.gap_line = b.labels[GAP_SPACE][1]
         self.gap_line.set_stroke(opacity=0)
@@ -374,22 +375,37 @@ class Million(WheelOfFortuneScene):
     @subscene
     def bonus_in(self):
         self._setup_bonus_in()
-        self.add(self.bonus)
+        self.add(self.bonus_wheel)
         self.whoosh_sfx(1.5)
-        self.play(self.view.animate.shift(UP * OFF), self.bonus.animate.shift(UP * OFF),
+        self.play(self.view.animate.shift(UP * OFF), self.bonus_wheel.animate.shift(UP * OFF),
                   run_time=1.5)
         self.remove(self.view)
         self.view = None
 
-    # c : the MDW into the missing line's place, shrunk to its length
+    # c : the MDW turned on its side into the missing line's place: half of 10g's flip (it
+    # narrows edge-on about its vertical axis) as it shrinks to the line's length and moves
+    # there, the silver line showing as it thins, so it ends as one more envelope line (the
+    # user, 2026-11-11)
     @subscene
     def mdw_in(self):
         line = self.gap_line
         length = np.linalg.norm(line.get_end() - line.get_start())
-        self.move_sfx(1.2)
-        self.play(self.held.animate.scale(length / self.held.height).move_to(line.get_center()),
+        start, c0 = self.held.copy(), self.held.get_center()
+        k, c1 = length / self.held.height, line.get_center()
+
+        def edge_on(m, a):
+            m.become(start)
+            m.scale(interpolate(1, k, a), scale_stroke=True)
+            m.stretch(max(np.cos(PI / 2 * a), 1e-3), dim=0)
+            m.move_to(interpolate(c0, c1, a))
+
+        self.quick_whoosh_sfx(1.2)               # 10g's flip sound
+        self.play(UpdateFromAlphaFunc(self.held, edge_on),
+                  UpdateFromAlphaFunc(line, lambda m, a: m.set_stroke(
+                      opacity=np.clip((a - 0.6) / 0.4, 0, 1))),
                   run_time=1.2)
-        self.gap_line = None
+        self.remove(self.held)
+        self.held = self.gap_line = None
 
     # d : the bonus wheel and the MDW off the top; the green rectangle, $1,000,000 at top, up
     # from the bottom
@@ -406,12 +422,11 @@ class Million(WheelOfFortuneScene):
     @subscene
     def million_in(self):
         self._setup_million_in()
-        leaving = VGroup(self.bonus, self.held)
         self.whoosh_sfx(1.5)
-        self.play(leaving.animate.shift(UP * OFF), self.top.animate.shift(UP * OFF),
+        self.play(self.bonus_wheel.animate.shift(UP * OFF), self.top.animate.shift(UP * OFF),
                   run_time=1.5)
-        self.remove(leaving, self.bonus, self.held)
-        self.bonus = self.held = None
+        self.remove(self.bonus_wheel)
+        self.bonus_wheel = None
         # its parts on their own, so each can be removed or moved apart later
         self.remove(self.top)
         self.add(self.piece, self.counter.mob)
