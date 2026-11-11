@@ -12,8 +12,9 @@ consonant H; what it is worth in the bonus round; how often it is used; and when
   c call_c      — yellow's bubble C as the WILD CARD poofs (spent); C, the box up $500
   d bonus_board — everything off the left; from the right, 15's LIKE AND SUBSCRIBE board,
                   FAMOUS DUO, RSTLNE and C D on the board, the RSTLN E box bottom left and a
-                  C D P O box bottom right
-  e blank       — the right box widens to the left, a fourth consonant dash after P
+                  C D P O box bottom right, the card by the board's top-left corner
+  e blank       — the right box widens to the left, a fourth consonant dash after P, as
+                  the card poofs (spent)
   f fill_h      — H into it (no H in the puzzle: no tiles)
   g value       — off the top; up from the bottom, Wild Card Value / (Bonus Round), one bar
                   Average Prize with $50,499 above it
@@ -39,7 +40,8 @@ against wedges.ipynb's saved output:
   the wedges (k-m) — wc04's best threshold rule (R1 $800+, R2 $3,500+, R3 $850+, R4 $5,000+),
                   each round's S44 cash values at or above it (`cash_values`), one a value
 $500 a letter on the WILD CARD: assets/wheel.py UNDER_WILD (the VO's "a $500 wedge").
-Yellow's $0 at the start: the user's (2026-11-10).
+Yellow's $0 at the start: the user's (2026-11-10). FLAGGED: red's $2,300 and blue's $1,450
+are stand-ins (the user asked for some money on the board; no figure was given).
 
 REUSE MAP
   board, boxes, pill (a-c) — assets/scoreboard.py `ScoreboardView`, yellow's turn by the
@@ -134,7 +136,9 @@ BOARD_LINES = "THE WILD\nCHILD"           # the script's two lines
 CATEGORY = "RHYME TIME"
 SHOWN = "THEIL"                           # the script's
 SEAT = "yellow"                           # the user's
-START = 0                                 # the user's
+START = {"red": 2300, "yellow": 0, "blue": 1450}   # yellow's $0 the user's; red's and
+                                                    # blue's stand-ins (the user: some money
+                                                    # on the board)
 VALUE = int(UNDER_WILD.strip("$").replace(",", ""))   # the WILD CARD's $500 (and c's, the
                                                       # previous spin's value)
 CALLS = ("D", "C")                        # the script's
@@ -220,9 +224,9 @@ class WildCard(WheelOfFortuneScene):
         # on screen from the first frame: the scene follows a talking head
         v = self.view = ScoreboardView(BOARD_LINES, CATEGORY)
         v.board.show_letters(SHOWN)
-        v.boxes.box(SEAT).set_value(START)
-        for s in SEATS:                         # yellow's turn
-            if s != SEAT:
+        for s in SEATS:
+            v.boxes.box(s).set_value(START[s])
+            if s != SEAT:                       # yellow's turn
                 v.boxes.box(s).set_opacity(WHEEL_DIM)
         self.wheel = Wheel(round=1)
         self.pointers = Pointers(self.wheel)
@@ -331,6 +335,8 @@ class WildCard(WheelOfFortuneScene):
     @subscene
     def call_c(self):
         wedge = self.view.drop_wedge()
+        self.card_shape = wedge.copy()          # d brings the card back by the bonus board
+        self.card_gap = self.view.box_gap       # its left edge from the frame's
         self.quick_whoosh_sfx(0.5)
         self._guess(CALLS[1], FadeOut(wedge), run_time=0.5, grow_time=0.3)
         self.remove(wedge)
@@ -359,7 +365,13 @@ class WildCard(WheelOfFortuneScene):
             for k, ch in enumerate(letters):
                 self._put(box, k, ch)
         board.show_letters("".join(P15.GIVEN) + "".join(PICKS))   # those in the puzzle
-        self.coming = VGroup(self.bview, given, self.box)
+        # the card held into the bonus round, by the board's top-left corner as in a-c (the
+        # user)
+        self.card = self.card_shape.copy()
+        self.card.move_to([-config.frame_x_radius + self.card_gap + self.card.width / 2,
+                           board.frame.get_top()[1] - self.card.height / 2, 0])
+        self.card_shape = None
+        self.coming = VGroup(self.bview, given, self.box, self.card)
         fits(self.coming, "d's board and boxes")
         self.coming.shift(-OFF_LEFT)
 
@@ -398,10 +410,13 @@ class WildCard(WheelOfFortuneScene):
         old, wide = self.box, self.wide
         dash = wide.dashes[self.blank_k]
         self.sfx(PING[0], at=0.3, gain=PING[1])
+        self.quick_whoosh_sfx(0.8)              # the card spent: its poof (12n's)
         self.play(Transform(old.frame, wide.frame),
                   *[l.animate.shift(RIGHT * dx) for l, dx in self.slides],
                   dash.animate(rate_func=squish_rate_func(smooth, 0.4, 1)).set_stroke(opacity=1),
-                  run_time=0.8)
+                  FadeOut(self.card), run_time=0.8)
+        self.remove(self.card)
+        self.card = None
         # the wide box takes over: its frame and dashes, the letters that slid
         for k, j in enumerate(self.slot_map):
             l = old.letters[k]
