@@ -292,35 +292,50 @@ FLAPPER_STEPS = 10          # physics steps per frame, so the frame rate barely 
 
 class Pointers(VGroup):
     """The pointers round `wheel`, each with its flapper. Role handles: `.yellow`,
-    `.blue`, `.red`, and `.flappers` (in the same order)."""
+    `.blue`, `.red`, and `.flappers` (in the same order).
 
-    def __init__(self, wheel, **kwargs):
+    `seats`: which pointers to build (POINTERS order); `triangles=False` builds only the
+    flappers (the bonus wheel's, 14c); `flapper_scale` sizes the flappers' round top and
+    reach (not their lift, which sets how they meet the pegs). The flappers react to the
+    wheel's own pegs, so this works on the bonus wheel (48) as on a round one (72)."""
+
+    def __init__(self, wheel, seats=("yellow", "blue", "red"), *, triangles=True,
+                 flapper_scale=1.0, **kwargs):
         super().__init__(**kwargs)
+        names = ("yellow", "blue", "red")
+        self._seats = [s for s in names if s in seats]
+        self._angles = [POINTERS[names.index(s)][0] for s in self._seats]
+        self._rho = FLAPPER_RADIUS * flapper_scale
+        self._reach = FLAPPER_REACH * flapper_scale
         center = wheel.ring.get_center()
         tip_r = wheel.radius + RING_WIDTH + POINTER_GAP
-        for angle, color in POINTERS:
-            out = np.array([np.cos(angle), np.sin(angle), 0.0])
-            side = np.array([-out[1], out[0], 0.0])
-            base = center + out * (tip_r + POINTER_LENGTH)
-            self.add(Polygon(center + out * tip_r, base + side * POINTER_WIDTH / 2,
-                             base - side * POINTER_WIDTH / 2, stroke_width=0,
-                             fill_color=color, fill_opacity=1))
-        self.yellow, self.blue, self.red = self
+        if triangles:
+            for s in self._seats:
+                angle, color = POINTERS[names.index(s)]
+                out = np.array([np.cos(angle), np.sin(angle), 0.0])
+                side = np.array([-out[1], out[0], 0.0])
+                base = center + out * (tip_r + POINTER_LENGTH)
+                tri = Polygon(center + out * tip_r, base + side * POINTER_WIDTH / 2,
+                              base - side * POINTER_WIDTH / 2, stroke_width=0,
+                              fill_color=color, fill_opacity=1)
+                self.add(tri)
+                setattr(self, s, tri)
         # each flapper's tip among the pegs, just outside their centres: built at the
         # top, then turned to its pointer
         tip = center + UP * (wheel.radius + RING_WIDTH / 2 + FLAPPER_LIFT)
         self.flappers = VGroup(*[
-            self._flapper(tip).rotate(angle - PI / 2, about_point=center)
-            for angle, _ in POINTERS])
+            self._flapper(tip, self._rho, self._reach).rotate(angle - PI / 2,
+                                                              about_point=center)
+            for angle in self._angles])
         self.add(self.flappers)
         # each flapper's hinge as a point that moves and scales with the pointers, so a
         # flapper always turns about its own pivot (worked out each frame from the ring's
         # box instead, the pivot wobbled as the ring turned and the flappers crept off
         # centre over a scene)
-        hinge_top = tip + UP * FLAPPER_REACH
+        hinge_top = tip + UP * self._reach
         self.hinges = VGroup(*[
             VectorizedPoint(hinge_top).rotate(angle - PI / 2, about_point=center)
-            for angle, _ in POINTERS])
+            for angle in self._angles])
         self.add(self.hinges)
 
         # for track(): each flapper's hinge, and its outline as seen from the hinge, at
@@ -329,13 +344,14 @@ class Pointers(VGroup):
         self._center = center
         self._ring_width = wheel.ring.width
         self._peg_r = wheel.radius + RING_WIDTH / 2
-        self._hinge_r = self._peg_r + FLAPPER_LIFT + FLAPPER_REACH
-        hinge = tip + UP * FLAPPER_REACH
-        pts = self._outline(tip) - hinge
+        self._peg_count = len(wheel.pegs)
+        self._hinge_r = self._peg_r + FLAPPER_LIFT + self._reach
+        hinge = tip + UP * self._reach
+        pts = self._outline(tip, self._rho, self._reach) - hinge
         self._out_d = np.hypot(pts[:, 0], pts[:, 1])
         self._out_a = np.arctan2(pts[:, 0], -pts[:, 1])
-        self._swing = np.zeros(len(POINTERS))
-        self._speed = np.zeros(len(POINTERS))
+        self._swing = np.zeros(len(self._angles))
+        self._speed = np.zeros(len(self._angles))
         self._wheel = None
         self._last = None
         self._clock = 0.0           # seconds of tracking so far
@@ -401,8 +417,8 @@ class Pointers(VGroup):
         self._clock += dt
         for n in range(1, FLAPPER_STEPS + 1):
             first = start + turn * n / FLAPPER_STEPS
-            pegs = first - np.arange(PEG_COUNT) * TAU / PEG_COUNT
-            for f, (angle, _) in enumerate(POINTERS):
+            pegs = first - np.arange(self._peg_count) * TAU / self._peg_count
+            for f, angle in enumerate(self._angles):
                 # spring, then the pegs as a hard stop
                 self._speed[f] += (-k * k * self._swing[f] - c * self._speed[f]) * h
                 swing = self._swing[f] + self._speed[f] * h
@@ -445,10 +461,9 @@ class Pointers(VGroup):
         return np.array([np.cos(a), np.sin(a), 0.0])
 
     @staticmethod
-    def _outline(tip):
+    def _outline(tip, rho=FLAPPER_RADIUS, reach=FLAPPER_REACH):
         """Points round the flapper's edge, drawn at the top: the two straight sides
         sampled finely, and the round top."""
-        rho, reach = FLAPPER_RADIUS, FLAPPER_REACH
         c = tip + UP * reach
         half = PI / 2 - np.arcsin(rho / reach)
         start, sweep = -PI / 2 + half, TAU - 2 * half
@@ -460,8 +475,7 @@ class Pointers(VGroup):
         return np.array(sides + arc)
 
     @staticmethod
-    def _flapper(tip):
-        rho, reach = FLAPPER_RADIUS, FLAPPER_REACH
+    def _flapper(tip, rho=FLAPPER_RADIUS, reach=FLAPPER_REACH):
         c = tip + UP * reach
         half = PI / 2 - np.arcsin(rho / reach)      # tip direction to each tangent point
         down = -PI / 2
