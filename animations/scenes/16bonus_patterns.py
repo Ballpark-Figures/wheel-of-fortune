@@ -60,8 +60,9 @@ REUSE MAP
                       a thud each, the board's letters only
   combos (d)        — 15's `_fill` (15bonus_letters.py:256-280): a dash or letter fading to the
                       new letter, the ping; the board's letters together with it (15m's)
-  tables (e)        — 14's navy table (14bonus_categories.py:293-312): crisp_text cells,
-                      headers bold, `row_stripes` at z -1; the letters as `tiles`
+  tables (e)        — the title at 15's size and place (15bonus_letters.py:138, the user's
+                      title), coming up with the tables; headings bold; the letters as
+                      `tiles`, no stripes (the user's)
   pattern rows (f-g) — 04's table rows (04letter_patterns.py:219-237): the pattern's tiles,
                       the word with its added letters dark green, `pct`; a start's, ending's
                       or interior run's dotted tiles from 04's `_dotted` and DOT_FADES
@@ -103,7 +104,6 @@ from assets.board import Board, LIT_COLOR, TILE_W, TILE_GAP, LETTER_FONT_SIZE
 from assets.scoreboard import CategoryPill, BOARD_SCALE
 from assets.tiles import fits, tiles, pct
 from assets.letter_box import LetterBox, BOX_H
-from bpkfigures.table import row_stripes
 from assets.bonus_patterns_data import load
 
 DATA = load()
@@ -134,15 +134,15 @@ A_AT = (1, (0,))                         # word 1, the lone A
 UNDO_EACH = 0.25                         # 15d's
 
 # e: the leaders' tables
+LEAD_TITLE = "Top Bonus Letter Picks"    # the user's; 15's title size and place
 LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
 LEAD_X = (-3.6, 3.6)                     # each table's centre
-LEAD_HEAD_Y = 2.9                        # its name
-LEAD_ROW_Y0, LEAD_PITCH = 1.7, 1.0
+LEAD_HEAD_Y = 2.25                       # its name
+LEAD_ROW_Y0, LEAD_PITCH = 1.15, 0.95
 LEAD_TILE = 0.7                          # the top set's tiles
 LEAD_REST = 0.82                         # the rest, a little smaller (the user's)
 LEAD_VOWEL_GAP = 0.6                     # consonants to vowel, in tile widths at that scale
 LEAD_HEAD = 38
-STRIPE_PAD = 0.5
 
 # f: the predictable patterns filled in, in sections, in three columns (the user's): words;
 # starts and middles; ends
@@ -455,7 +455,7 @@ class BonusPatterns(WheelOfFortuneScene):
     #     Wild Card, up from the bottom (the user's)
     def _lead_table(self, size, x):
         """One table centred on `x`: its name, then the top sets best first, each as tiles
-        (consonants then the vowel, as players say them), on 14's stripes."""
+        (consonants then the vowel, as players say them)."""
         head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
                           weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
         y = lambda k: LEAD_ROW_Y0 - k * LEAD_PITCH
@@ -466,16 +466,17 @@ class BonusPatterns(WheelOfFortuneScene):
             cons, vowel = tiles(r["letters"][1:], scale), tiles(r["letters"][0], scale)
             vowel.next_to(cons, RIGHT, buff=LEAD_VOWEL_GAP * scale)
             rows.add(VGroup(cons, vowel).move_to([x, y(k), 0]))
-        half = rows.width / 2 + STRIPE_PAD
-        stripes = row_stripes([y(k) for k in range(len(rows))], x - half, x + half,
-                              LEAD_PITCH).set_z_index(-1)
-        return VGroup(head, rows, stripes)
+        return VGroup(head, rows)                # no stripes (the user's)
 
     def _setup_leaders(self):
-        self.lead = VGroup(*[self._lead_table(s, x) for s, x in zip(LEAD_HEADS, LEAD_X)])
-        a, b = self.lead
+        title = crisp_text(LEAD_TITLE, font_size=P15.TITLE_SIZE, color=WHITE,
+                           weight=BOLD).move_to([0, P15.TITLE_Y, 0])
+        tables = [self._lead_table(s, x) for s, x in zip(LEAD_HEADS, LEAD_X)]
+        a, b = tables
         assert a.get_right()[0] < b.get_left()[0] - 0.3, "the leaders' tables meet"
-        fits(self.lead, "e's tables")
+        assert max(t[0].get_top()[1] for t in tables) < title.get_bottom()[1] - 0.3, \
+            "e's headings meet the title"
+        self.lead = fits(VGroup(title, *tables), "e's tables")
 
     @subscene
     def leaders(self):
