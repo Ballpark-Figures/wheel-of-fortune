@@ -22,7 +22,7 @@ Each value from the math pipeline (`math/bonus_analysis.py`), nothing new comput
               user's ranking; a case under MIN_PCT is not shown, the user's) among those
               NOT predictable (a blank
               left, top case at or under the threshold), counted
-              the same way (`pattern_table`), each with its top OUTCOMES cases and %.
+              the same way (`pattern_table`), each with its top SHOWN cases and %.
 
 The run is RUN (the user's choice 2026-11-10: a new search on today's data, run7). `--run`
 picks another, e.g. run6 while run7 is not done; the cache records which.
@@ -44,7 +44,7 @@ WINDOW = 5                             # the notebook's TOP_WINDOW
 COMBOS = 6                             # 16d: the user's "players' top 6"
 TOP_SETS = 5                           # 16e: the user's top 5 current combos
 OPEN_ROWS = 8                          # 16g: the user's 8
-OUTCOMES = 5                           # 16g: ranked by the words its top 5 cover (the user's)
+OUTCOMES = 3                           # 16g: ranked by the words its top 3 cover (the user's, was 5)
 SHOWN = 3                              # 16g: at most 3 shown (the user's, over the script's 5)
 MIN_PCT = 5                            # 16g: no case under 5% shown (the user's)
 PUZZLE = "WATCHING A VIDEO"            # 16a-d's puzzle (the script's)

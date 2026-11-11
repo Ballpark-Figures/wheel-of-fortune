@@ -425,7 +425,7 @@
    "kind": "start",
    "pattern": "__\u2013",
    "appearances": 1575,
-   "top_words": 543,
+   "top_words": 366,
    "outcomes": [
     {
      "case": "BA",
@@ -445,7 +445,7 @@
    "kind": "start",
    "pattern": "_O\u2013",
    "appearances": 591,
-   "top_words": 423,
+   "top_words": 306,
    "outcomes": [
     {
      "case": "HO",
@@ -465,7 +465,7 @@
    "kind": "end",
    "pattern": "\u2013__N_",
    "appearances": 459,
-   "top_words": 320,
+   "top_words": 265,
    "outcomes": [
     {
      "case": "KING",
@@ -482,10 +482,30 @@
    ]
   },
   {
+   "kind": "start",
+   "pattern": "P_\u2013",
+   "appearances": 250,
+   "top_words": 221,
+   "outcomes": [
+    {
+     "case": "PA",
+     "pct": 47.2
+    },
+    {
+     "case": "PI",
+     "pct": 20.8
+    },
+    {
+     "case": "PU",
+     "pct": 20.4
+    }
+   ]
+  },
+  {
    "kind": "end",
    "pattern": "\u2013_E",
    "appearances": 305,
-   "top_words": 259,
+   "top_words": 202,
    "outcomes": [
     {
      "case": "GE",
@@ -503,41 +523,21 @@
   },
   {
    "kind": "start",
-   "pattern": "P_\u2013",
-   "appearances": 250,
-   "top_words": 250,
+   "pattern": "C_\u2013",
+   "appearances": 182,
+   "top_words": 175,
    "outcomes": [
     {
-     "case": "PA",
-     "pct": 47.2
+     "case": "CH",
+     "pct": 53.3
     },
     {
-     "case": "PI",
-     "pct": 20.8
+     "case": "CA",
+     "pct": 28.6
     },
     {
-     "case": "PU",
-     "pct": 20.4
-    }
-   ]
-  },
-  {
-   "kind": "start",
-   "pattern": "_R\u2013",
-   "appearances": 207,
-   "top_words": 204,
-   "outcomes": [
-    {
-     "case": "BR",
-     "pct": 38.2
-    },
-    {
-     "case": "GR",
-     "pct": 23.7
-    },
-    {
-     "case": "FR",
-     "pct": 18.8
+     "case": "CU",
+     "pct": 14.3
     }
    ]
   },
@@ -545,7 +545,7 @@
    "kind": "start",
    "pattern": "_L\u2013",
    "appearances": 191,
-   "top_words": 191,
+   "top_words": 172,
    "outcomes": [
     {
      "case": "FL",
@@ -563,21 +563,21 @@
   },
   {
    "kind": "start",
-   "pattern": "C_\u2013",
-   "appearances": 182,
-   "top_words": 182,
+   "pattern": "_R\u2013",
+   "appearances": 207,
+   "top_words": 167,
    "outcomes": [
     {
-     "case": "CH",
-     "pct": 53.3
+     "case": "BR",
+     "pct": 38.2
     },
     {
-     "case": "CA",
-     "pct": 28.6
+     "case": "GR",
+     "pct": 23.7
     },
     {
-     "case": "CU",
-     "pct": 14.3
+     "case": "FR",
+     "pct": 18.8
     }
    ]
   }

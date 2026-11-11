@@ -40,8 +40,8 @@ run7 is done, flagged by the cache's `run_current`):
   f   — every predictable pattern of the run's best 3-consonant set at its own threshold
         (`build_letters` + `score_letters`), the case and its %
   g   — the 8 open words, starts and endings (no interior runs, the user's) on that set's
-        board whose top 5 cases cover the most puzzle words (the user's ranking;
-        `pattern_table`), each with its top 5 cases and %
+        board whose top 3 cases cover the most puzzle words (the user's ranking;
+        `pattern_table`), each with its top 3 cases (5% and up) and %
 
 REUSE MAP
   15's end (setup)  — 15's `_setup_charts`, `_chart`, `_line_style`, `_tiles`, `_setup_marks`
