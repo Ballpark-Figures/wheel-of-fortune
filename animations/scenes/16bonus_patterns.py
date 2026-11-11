@@ -157,7 +157,8 @@ COLUMN_MARGIN = 0.5                      # the outer columns' distance from the 
 # g: the open patterns
 OPEN_TILE = 0.48
 OPEN_CELL = 28
-OPEN_TOP, OPEN_PITCH = 3.5, 1.0
+OPEN_PITCH = 0.92
+SECTIONS_G = ("whole", "start", "end")   # g's sections, in order (the user's)
 OPEN_GAP = 0.6                           # the pattern to its first outcome
 OUTCOME_GAP = 0.4                        # an outcome's % to the next outcome
 PCT_BUFF = 0.12                          # a case's tiles to its %
@@ -533,7 +534,9 @@ class BonusPatterns(WheelOfFortuneScene):
     # g : f off to the left as the open patterns, each with its top outcomes, come in from
     #     the right (10's _next_table)
     def _setup_open(self):
-        rows = DATA["open"]
+        # words, then starts, then ends, each its own section (the user's), ranked within
+        kinds = [k for k in SECTIONS_G if any(r["kind"] == k for r in DATA["open"])]
+        rows = [r for k in kinds for r in DATA["open"] if r["kind"] == k]
         built = []
         for r in rows:
             p = _pattern(r["pattern"], OPEN_TILE)
@@ -551,8 +554,11 @@ class BonusPatterns(WheelOfFortuneScene):
         total = pat_w + OPEN_GAP + sum(out_w) + OUTCOME_GAP * (n_out - 1)
         x0 = -total / 2
         opn = VGroup()
+        y = OPEN_PITCH
         for k, (p, outs) in enumerate(built):
-            y = OPEN_TOP - k * OPEN_PITCH
+            y -= OPEN_PITCH
+            if k and rows[k]["kind"] != rows[k - 1]["kind"]:
+                y -= SECTION_GAP * OPEN_PITCH    # a gap between sections, no headings (f's)
             p.shift([x0 + pat_w - p.get_right()[0], y - p.word.get_y(), 0])
             row = VGroup(p)
             left = x0 + pat_w + OPEN_GAP
@@ -561,6 +567,7 @@ class BonusPatterns(WheelOfFortuneScene):
                 row.add(o)
                 left += w + OUTCOME_GAP
             opn.add(row)
+        opn.set_y(0)                             # the block centred top to bottom
         self.open = fits(opn, "g's patterns")
 
     @subscene
