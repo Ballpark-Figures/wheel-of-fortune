@@ -5,8 +5,9 @@ consonant H; what it is worth in the bonus round; how often it is used; and when
   a wild        — on screen from the first frame (it follows talking head THJ): the Round 1
                   wheel view resting on the WILD CARD under yellow's pointer (landed: the
                   rest dimmed), THE WILD / CHILD, RHYME TIME, THEIL showing, yellow $0; the
-                  wheel goes down, the board comes back, and the WILD CARD goes to the HELD
-                  spot by the board's top-left corner, its green $500 left on the wheel
+                  wheel goes down, the board comes back, and the card alone comes off the
+                  wedge to the HELD spot by the board's top-left corner, the green $500
+                  left on the wheel (the user: not the whole wedge)
   b call_d      — yellow's bubble D; QUICK SCORING, two D's, the box up $1,000
   c call_c      — yellow's bubble C as the WILD CARD poofs (spent); C, the box up $500
   d bonus_board — everything off the left; from the right, 15's LIKE AND SUBSCRIBE board,
@@ -48,9 +49,11 @@ REUSE MAP
                       once (09's `_done`), resting as 13's setup rests (13final_spin.py:137);
                       the landing's dims applied at once (`spin_dims`, as a spin leaves them);
                       off down by config `play_return` (09:326)
-  wild to the corner (a) — 09's `_take_held` (09:300-316), called from 09's class; the $500
-                      slipped under its fills from `Wheel(wild_card=False)` at the same pose
-                      (09's `_setup_take`, 09:278-298)
+  card to the corner (a) — the card alone (the space label's first piece) on scoreboard
+                      `take_wedge`'s move, ending at 09's HELD spot (`_take_held`,
+                      09:300-316); the $500 slipped under the space's fills from
+                      `Wheel(wild_card=False)` at the same pose (09's `_setup_take`,
+                      09:278-298), the space itself hidden, so only the card leaves
   bubbles (b, c)    — `guess_bubble` over the held wedge + config `play_bubble` (09:222-226)
   quick scoring (b, c) — 12's `_quick_score` (12express.py:608-625): one glock, one thud,
                       the box counting the letter's whole money
@@ -76,7 +79,8 @@ REUSE MAP
                       y_max 100, LIGHT_BLUE, `_name` names, x.x% above, x axis; both bars up
                       in i, Actual then Model (grow_bars' lag), one BAR_UP
   round labels (j)  — crisp_text 36 (08's T_TITLE_SIZE) white on one baseline, in with the
-                      title
+                      title; labels and wedges placed so the title to the labels equals the
+                      wedges to the frame's bottom (the user)
   wedges (k-m)      — copies of a `Wheel(round=r)`'s spaces stood upright (10's `_upright`,
                       10mystery.py:247-250) and scaled to WEDGE_H (10:450-460); up from below
                       the frame with quick_whoosh_sfx, a lag between them; a row re-centring
@@ -102,7 +106,7 @@ from bpkfigures.bar_graph import (get_bar_chart, grow_bars, get_stacked_column, 
 from assets.board import Board
 from assets.scoreboard import (ScoreboardView, CategoryPill, BOARD_SCALE, guess_bubble,
                                bubble_out, place_wheel, to_wheel_view, spin_dims, SEATS,
-                               WHEEL_DIM, POINTER_DIM, WEDGE_Z, OFF_LEFT)
+                               WHEEL_DIM, POINTER_DIM, WEDGE_Z, WEDGE_SCALE, OFF_LEFT)
 from assets.tiles import fits
 from assets.wheel import Wheel, Pointers, LAYOUT, WILD_POS, UNDER_WILD, TD_POS, ROUNDS
 from assets.letter_box import LetterBox, BOX_H
@@ -285,7 +289,27 @@ class WildCard(WheelOfFortuneScene):
         for m in reversed(list(under)):
             w.fills.submobjects.insert(first, m)
         self.wild_space = w.space(WILD_POS)
-        return P09.PrizeWedge._take_held(self, WILD_POS)
+        return self._take_card()
+
+    def _take_card(self):
+        """(card, animation): a copy of the WILD CARD's card alone (its label's first piece),
+        and take_wedge's move for it, turning upright and growing WEDGE_SCALE times, to the
+        HELD spot by the board's top-left corner (09's `_take_held`; the user: the card
+        comes off, not the whole wedge)."""
+        v, w = self.view, self.wheel
+        card = w.labels[WILD_POS][0].copy().set_z_index(WEDGE_Z)
+        _, _, turn = w.pose()
+        angle = (PI / 2 - w.space_angle(WILD_POS) - turn + PI) % TAU - PI
+        upright = card.copy().rotate(angle).scale(WEDGE_SCALE, scale_stroke=True)
+        corner = v.wedge_spot(upright.width, upright.height)
+        held = np.array([corner[0], v.full_board_top - upright.height / 2, 0])
+        start, c0 = card.copy(), card.get_center()
+
+        def step(m, a):
+            m.become(start).rotate(angle * a).scale(interpolate(1, WEDGE_SCALE, a),
+                                                     scale_stroke=True)
+            m.move_to(interpolate(c0, held, a))
+        return card, UpdateFromAlphaFunc(card, step)
 
     @subscene
     def wild(self):
@@ -466,6 +490,13 @@ class WildCard(WheelOfFortuneScene):
         self.rounds = VGroup(*[crisp_text(f"Round {n}", font_size=ROUND_SIZE, color=WHITE,
                                           baseline_at=(x, ROUND_Y))
                                for n, x in zip(sorted(WHEN), ROUND_X)])
+        # the labels and wedges lowered together, so the title to the labels is as far as
+        # the wedges to the frame's bottom (the user)
+        top = self.rounds.get_top()[1]
+        bottom = ROUND_Y - WEDGE_TOP_GAP - WEDGE_H
+        s = (self.w_title.get_bottom()[1] - top - bottom - config.frame_y_radius) / 2
+        self.rounds.shift(UP * s)
+        self.round_y = ROUND_Y + s
         fits(VGroup(self.w_title, self.rounds), "j's title and rounds")
         assert self.rounds.get_top()[1] < self.w_title.get_bottom()[1] - 0.2, "a round meets the title"
         self.coming = VGroup(self.w_title, self.rounds).shift(-OFF_LEFT)
@@ -484,7 +515,7 @@ class WildCard(WheelOfFortuneScene):
         w = _wedge(n, WHEN[n][0]).width
         pitch = w + WEDGE_GAP
         x0 = ROUND_X[n - 1] - (count - 1) * pitch / 2
-        y = ROUND_Y - WEDGE_TOP_GAP - WEDGE_H / 2
+        y = self.round_y - WEDGE_TOP_GAP - WEDGE_H / 2
         return [np.array([x0 + k * pitch, y, 0]) for k in range(count)]
 
     def _wedges_up(self, adds, run_time):
