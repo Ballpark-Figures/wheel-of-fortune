@@ -17,8 +17,8 @@ manim camera).
                      HELD spot by the board's top-left corner
   b bonus_in       — the board off the top, the MDW staying; the bonus wheel up from the
                      bottom, the envelope line of its top space (the A of AMERICA'S) missing
-  c mdw_in         — the MDW turned on its side (half of 10g's flip) as it shrinks into the
-                     missing line's place, ending as that silver line
+  c mdw_in         — the MDW turned on its side: half a flip over, so edge-on it is a thin
+                     silver bar, moving into the gap and becoming the missing line
   d million_in     — the bonus wheel and the MDW off the top; the green rectangle,
                      $1,000,000 at top, up from the bottom
   e annuity        — 20 bars, split and shrunk in one play, BAR_DOWN (the user): payment k
@@ -50,8 +50,8 @@ manim camera).
   u average        — the $800 wedge off the bottom, a mini wheel up; the bar to the average
                      over the wheel's cash spaces, $1,246; the quick whoosh (the user)
 
-FLAGGED (a-c, 2026-11-11): the seats' money is 17's (yellow $0, red's $2,300 and blue's
-$1,450 stand-ins); yellow's turn, as 17. The script's 18b "send board and wheel off top":
+FLAGGED (a-c, 2026-11-11): the seats' money, red $1,850, yellow $0, blue $3,400, is a
+stand-in (the user asked for figures other than 17's); yellow's turn, as 17. The script's 18b "send board and wheel off top":
 after 17a's take the wheel is already below the frame, so only the board leaves. 18c: "on its
 side" is half of the flip, ending edge-on as the line (the user, 2026-11-11).
 
@@ -102,7 +102,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.bar_graph import grow_bars
 from assets.tiles import fits
-from assets.wheel import Wheel, BonusWheel, Pointers, CELEBRITY_MDW_POS, LAYOUT, MDW_POS
+from assets.wheel import (Wheel, BonusWheel, Pointers, CELEBRITY_MDW_POS, LAYOUT, MDW_POS,
+                          ENVELOPE)
 from assets.scoreboard import (WEDGE_SCALE, WEDGE_Z, ScoreboardView, place_wheel,
                                to_wheel_view, spin_dims, SEATS, WHEEL_DIM)
 from assets.million_data import load
@@ -126,7 +127,8 @@ BOARD_LINES = "IF I HAD A\nMILLION\nDOLLARS"   # three lines (the user)
 CATEGORY = "SONG LYRICS"
 HIDDEN = "FDHO"                                 # everything else showing (the user)
 SHOWN = "".join(sorted(set(PHRASE) - set(HIDDEN) - {" "}))
-SEAT, START = P17.SEAT, P17.START               # FLAGGED: 17's seat and money
+SEAT = P17.SEAT                                 # yellow's turn, as 17
+START = {"red": 1850, "yellow": 0, "blue": 3400}   # FLAGGED: stand-ins (the user: not 17's)
 assert set(HIDDEN) <= set(PHRASE)
 
 # b-c: the bonus wheel, centred, its height (ring to ring)
@@ -382,29 +384,42 @@ class Million(WheelOfFortuneScene):
         self.remove(self.view)
         self.view = None
 
-    # c : the MDW turned on its side into the missing line's place: half of 10g's flip (it
-    # narrows edge-on about its vertical axis) as it shrinks to the line's length and moves
-    # there, the silver line showing as it thins, so it ends as one more envelope line (the
-    # user, 2026-11-11)
+    # c : the MDW turned on its side into the missing line's place: HALF of a flip over (the
+    # user, 2026-11-11). The card itself turns edge-on about its vertical axis as it moves
+    # into the gap, its length to the line's; edge-on it is a thin silver bar, the line's
+    # width and colour, so it BECOMES the missing line. Nothing else fades in: at the end the
+    # bar is swapped for the wheel's own line, identical on screen.
     @subscene
     def mdw_in(self):
         line = self.gap_line
         length = np.linalg.norm(line.get_end() - line.get_start())
+        thick = line.get_stroke_width() * 0.01   # a stroke's width in frame units (manim's
+                                                 # cairo_line_width_multiple)
         start, c0 = self.held.copy(), self.held.get_center()
         k, c1 = length / self.held.height, line.get_center()
+        edge = thick / (self.held.width * k)     # the width left when it is edge-on
+        silver = ManimColor(ENVELOPE[0])
 
-        def edge_on(m, a):
+        def half_flip(m, a):
+            turn = 1 - np.cos(PI / 2 * a)        # 0 face-on, 1 edge-on
             m.become(start)
             m.scale(interpolate(1, k, a), scale_stroke=True)
-            m.stretch(max(np.cos(PI / 2 * a), 1e-3), dim=0)
+            m.stretch(interpolate(1, edge, turn), dim=0)
             m.move_to(interpolate(c0, c1, a))
+            for p in m.family_members_with_points():   # its edge is silver
+                fill, stroke = p.get_fill_color(), p.get_stroke_color()
+                back = p.get_stroke_color(background=True)
+                if fill is not None:
+                    p.set_fill(interpolate_color(fill, silver, turn))
+                if stroke is not None:
+                    p.set_stroke(interpolate_color(stroke, silver, turn))
+                if back is not None:
+                    p.set_stroke(interpolate_color(back, silver, turn), background=True)
 
         self.quick_whoosh_sfx(1.2)               # 10g's flip sound
-        self.play(UpdateFromAlphaFunc(self.held, edge_on),
-                  UpdateFromAlphaFunc(line, lambda m, a: m.set_stroke(
-                      opacity=np.clip((a - 0.6) / 0.4, 0, 1))),
-                  run_time=1.2)
+        self.play(UpdateFromAlphaFunc(self.held, half_flip), run_time=1.2)
         self.remove(self.held)
+        line.set_stroke(opacity=1)
         self.held = self.gap_line = None
 
     # d : the bonus wheel and the MDW off the top; the green rectangle, $1,000,000 at top, up
