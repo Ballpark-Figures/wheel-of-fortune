@@ -20,18 +20,18 @@ manim camera).
   f bonus_win      — the chance of losing the bonus round off the right; $9,020
   g game_win       — the chance the picker does not win the game off the top; $3,431
   h kept           — off the right, to the chance they keep it given they win; $1,770
-  i by_round       — the $1,770 bar to top middle; copies down, resized for Rounds 1-3 (no
-                     pickup in round 4, the user's call), centred
+  i by_round       — the $1,770 bar to top middle as its copies go down, resized for Rounds
+                     1-3 (no pickup in round 4, the user's call), centred, in one play
   j first_spin     — a copy off Round 1's for the First Spin, on the row's left, the rounds
                      moving right to keep the row centred (the user)
   k zoom_out       — back to 18a's size, everything but the first spin bar off the right; the
                      million's outline, $1,000,000 riding just over it (the user)
   l mdw_beside     — zoom back in, the first spin bar on the left, First Spin up to the top as
-                     the title (17's), the Million Dollar Wedge coming in beside it in the
-                     same play: a full MDW, from the Celebrity Wheel mockup (95h; the user)
-  m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled, and
-                     Wedge Values under the title (15/17's subtitle), together; the wedges'
-                     and the wheel's centres level with the left bar's
+                     the title (17's) with Wedge Values under it (15/17's subtitle), the
+                     Million Dollar Wedge coming in beside it, all in one play: a full MDW,
+                     from the Celebrity Wheel mockup (95h; the user)
+  m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled,
+                     together; the wedges' and the wheel's centres level with the left bar's
   n copies         — x 2.115 copies: $1,692
   o no_bankrupt    — x the chance it is banked: $895
   p vowels         — plus access to vowels: $909
@@ -393,13 +393,12 @@ class Million(WheelOfFortuneScene):
     @subscene
     def by_round(self):
         self._setup_by_round()
-        self.move_sfx(1.2)
-        self.play(_to(self.piece, self.top_cam, self.top_box), run_time=1.2)
-        self.wait(0.3)
+        # the bar to the top and its copies down in one play (the user, 2026-11-11)
         mobs = [self.piece.copy() for _ in self.round_bars]
         self.add(*mobs)
         self.move_sfx(1.5)
-        self.play(*[_to(m, cam, box) for m, (box, cam) in zip(mobs, self.round_bars)],
+        self.play(_to(self.piece, self.top_cam, self.top_box),
+                  *[_to(m, cam, box) for m, (box, cam) in zip(mobs, self.round_bars)],
                   *[FadeIn(m) for m in self.names + self.values], run_time=1.5)
         self.copy_bars = mobs
 
@@ -494,12 +493,16 @@ class Million(WheelOfFortuneScene):
         self.fs_name_to, self.fs_value_to = self._fs_labels_at(self.side_cam)
         # First Spin up to the top as the title (17's), not fading (the user, 2026-11-10)
         self.fs_title = P17._title("First Spin")
+        # Wedge Values under it, at 15's subtitle size (17g's), in the same play (the user)
+        self.subtitle = crisp_text("Wedge Values", font_size=P15.SUBTITLE_SIZE, color=WHITE) \
+            .next_to(self.fs_title, DOWN, buff=P15.SUBTITLE_GAP)
         self.wheel = Wheel(round=1)
         # a full Million Dollar Wedge, from the Celebrity Wheel mockup (95h; the user, 2026-11-10)
         self.mdw = _upright(Wheel(celebrity_mdw=True), CELEBRITY_MDW_POS[0]).move_to(
             [MDW_X, WEDGE_Y, 0])
         self.mdw_home = self.mdw.get_center()
-        fits(VGroup(self.mdw, self.fs_name_to, self.fs_value_to), "l's wedge and labels")
+        fits(VGroup(self.mdw, self.fs_name_to, self.fs_value_to, self.subtitle),
+             "l's wedge and labels")
         self.mdw.shift(DOWN * OFF)
 
     @subscene
@@ -513,6 +516,7 @@ class Million(WheelOfFortuneScene):
         self.play(_to(self.fs_bar, self.side_cam, self.side_box),
                   self.outline.animate.scale(self.zoom_f, about_point=self.zoom_q).set_stroke(opacity=0),
                   FadeOut(self.million), Transform(self.fs_name, self.fs_title),
+                  FadeIn(self.subtitle),
                   self.fs_value.animate.move_to(self.fs_value_to),
                   self.mdw.animate.move_to(self.mdw_home), run_time=2.0)
         self.million.clear_updaters()
@@ -531,10 +535,7 @@ class Million(WheelOfFortuneScene):
                                  color=WHITE, weight=BOLD, fmt=_dollars, align=ORIGIN)
         # the height to its baseline: the first spin's value sits the same
         self.step.place(y=self.fs_value.get_y())
-        # Wedge Values under the title, at 15's subtitle size (17g's)
-        self.subtitle = crisp_text("Wedge Values", font_size=P15.SUBTITLE_SIZE, color=WHITE) \
-            .next_to(self.fs_name, DOWN, buff=P15.SUBTITLE_GAP)
-        fits(VGroup(self.wedge, self.step_bar, self.step.mob, self.subtitle), "m's wedge and bar")
+        fits(VGroup(self.wedge, self.step_bar, self.step.mob), "m's wedge and bar")
         self.wedge.shift(DOWN * OFF)
 
     @subscene
@@ -544,8 +545,7 @@ class Million(WheelOfFortuneScene):
         self.quick_whoosh_sfx(0.85)
         self.bars_up_sfx()
         grow_bars(self, [self.step_bar], 0.85,
-                  extra=[FadeIn(self.step.mob), FadeIn(self.subtitle),
-                         self.wedge.animate.move_to(self.wedge_home)])
+                  extra=[FadeIn(self.step.mob), self.wedge.animate.move_to(self.wedge_home)])
 
     def _step_to(self, value, run_time):
         """The $800 bar to `value`, its bottom fixed, the label counting along."""
