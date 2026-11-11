@@ -9,7 +9,8 @@ beside the win rate and each category's use over the years.
   b chosen         — THING and WHAT ARE YOU DOING? dim; then THING off the top and WHAT ARE
                      YOU DOING? off the bottom
   c bonus_wheel    — FAMOUS DUO up to the top as the bonus wheel comes up from the bottom
-                     spinning, under a big flapper (no pointer); it lands on GAME's E
+                     spinning, under a big flapper (no pointer); it lands on GAME's E, the
+                     rest of the wheel dimming as it stops
   d prizes         — FAMOUS DUO and the wheel off the top as Bonus Round Prizes and its histogram come up
                      from the bottom
   e table          — the chart off the bottom as the table (Category, # Puzzles, Win Rate)
@@ -89,6 +90,8 @@ REUSE MAP
                        and `rise` as `play_spin` (config.py:118-164), the "peg" taps at its -12
   wheel in (c)       — rising spin under whoosh_sfx (02zd, 02rules.py:562-569); FAMOUS DUO's
                        move rides the same rise
+  landing (c)        — scoreboard `spin_dims`' wheel dim (scoreboard.py:369-397): the other
+                       spaces, ring and pegs to WHEEL_DIM with `landing_rate`, via `_fades`
   wheel off (d)      — with FAMOUS DUO in the 10i swap
 
 SETTLED (the user, 2026-11-10): pills one width; the $1M its own bar after a gap, prizes
@@ -121,7 +124,8 @@ from bpkfigures.histogram import get_histogram
 from bpkfigures.line_graph import get_line_graph, line_point, spread_label_ys
 
 from bpkfigures.table import row_stripes
-from assets.scoreboard import CategoryPill, PILL_H, PILL_STROKE, WHEEL_DIM, _fades
+from assets.scoreboard import (CategoryPill, PILL_H, PILL_STROKE, WHEEL_DIM, _fades,
+                               landing_rate)
 from assets.tiles import fits
 from assets.pct_color import win_color
 from assets.bonus_categories_data import load
@@ -282,6 +286,14 @@ class BonusCategories(WheelOfFortuneScene):
         both.shift(DOWN * rise)
         self.wheel_rise = UP * rise
 
+    def _landed(self, spin_time, total):
+        """The landed space emphasised as the wheel stops: every other space, the ring and
+        the pegs to WHEEL_DIM (spin_dims' parts and timing; the bonus wheel has no border)."""
+        w = self.bonus
+        parts = [(w.space(i), 1.0 if i == LANDING else DIM) for i in range(len(w.labels))]
+        parts += [(w.ring, DIM), (w.pegs, DIM)]
+        return _fades(parts, w, rate_func=landing_rate(spin_time, total))
+
     @subscene
     def bonus_wheel(self):
         self._setup_wheel()
@@ -299,6 +311,7 @@ class BonusCategories(WheelOfFortuneScene):
                                   rate_func=squish_rate_func(linear, 0, f)),
                   duo.animate(rate_func=squish_rate_func(smooth, 0, f * rise_share))
                   .shift(self.duo_rise),
+                  self._landed(spin_time, spin_time + settle),
                   run_time=spin_time + settle)
         for at in self.flapper.take_hits(min_top=-config.frame_y_radius):
             self.sfx("peg", at=at, gain=-12)

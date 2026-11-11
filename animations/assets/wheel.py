@@ -1073,8 +1073,16 @@ class BonusWheel(Wheel):
             for i in range(n)])
         self.hub = Circle(radius=self.hub_radius, stroke_width=0, fill_color=BONUS_HUB,
                           fill_opacity=1)
-        self.labels = VGroup(*[self._bonus_label(item, self.space_angle(i))
-                               for i, item in enumerate(self.layout)])
+        # every envelope line the same distance from the centre (the user, 2026-11-11):
+        # each starts just below the lowest item and runs the same length
+        pieces = [self._bonus_piece(item) for item in self.layout]
+        y = min(p.get_bottom()[1] for p in pieces) - ENVELOPE_GAP
+        end = max(y - ENVELOPE_LENGTH, self.hub_radius + 0.1)
+        self.labels = VGroup(*[
+            VGroup(piece, Line(UP * y, UP * end, stroke_color=ENVELOPE[0],
+                               stroke_width=ENVELOPE[1]))
+            .rotate(self.space_angle(i) - PI / 2, about_point=ORIGIN)
+            for i, piece in enumerate(pieces)])
         self.ring = Annulus(inner_radius=radius, outer_radius=radius + RING_WIDTH,
                             fill_color=BONUS_RING, fill_opacity=1, stroke_width=0)
         peg_r = radius + RING_WIDTH / 2
@@ -1085,9 +1093,9 @@ class BonusWheel(Wheel):
         self.borders = VGroup()
         self.add(self.ring, self.pegs, self.fills, self.lines, self.hub, self.labels)
 
-    def _bonus_label(self, item, angle):
-        """`item` (a character, or "*"s for that many stars) and its envelope line,
-        built upright with the rim at the top, then turned into place. The item is as
+    def _bonus_piece(self, item):
+        """`item` (a character, or "*"s for that many stars), built upright with the rim
+        at the top (turned into place with its envelope line in __init__). The item is as
         large as BONUS_FONT_SIZE allows within BONUS_ITEM_FILL of the space's width where
         it sits; two stars sit side by side, three in a triangle, one on top."""
         if item.startswith("*"):
@@ -1115,10 +1123,7 @@ class BonusWheel(Wheel):
         piece.set_stroke(BONUS_OUTLINE[0], width=BONUS_OUTLINE[1], background=True)
         for m in piece.family_members_with_points():
             m.joint_type = LineJointType.ROUND
-        y = piece.get_bottom()[1] - ENVELOPE_GAP
-        envelope = Line(UP * y, UP * max(y - ENVELOPE_LENGTH, self.hub_radius + 0.1),
-                        stroke_color=ENVELOPE[0], stroke_width=ENVELOPE[1])
-        return VGroup(piece, envelope).rotate(angle - PI / 2, about_point=ORIGIN)
+        return piece
 
 
 class _RisingSpin(Animation):
