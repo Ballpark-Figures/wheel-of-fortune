@@ -114,6 +114,7 @@ BOX_C = (X0, Y0, X0 + W0, Y0 + H0 * _pv)                         # c: the bars e
 _w = W0 * MDW["gain"] / MDW["pv"]
 BOX_D = (X0, Y0, X0 + _w, BOX_C[3])                              # d: less the envelope
 COLS, ROWS = 6, 4                                                # e: 1 in 24
+SPREAD = OFF                             # e: each column's and row's step apart: the nearest leave the frame
 BOX_E = (X0, Y0, X0 + _w / COLS, Y0 + (BOX_C[3] - Y0) / ROWS)
 BOX_F = (X0, Y0, X0 + (BOX_E[2] - X0) * MDW["p_bonus"], BOX_E[3])  # f: the bonus round won
 # g off the top, h off the right (the user, 2026-11-10)
@@ -324,11 +325,13 @@ class Million(WheelOfFortuneScene):
         self.wait(0.3)
         new = _cam_on(BOX_E, ZOOM["e"])
         keep, rest = self.cells[0], self.cells[1:]
-        home = _point(new, *BOX_E[:2])
         moves = [_to(keep, new, BOX_E)]
-        for m, b in zip(rest, self.cell_boxes[1:]):
-            d = _point(new, b[0], b[1]) - home
-            moves.append(_to(m, new, b, inset=GAP / 2, shift=d / np.linalg.norm(d) * 2 * OFF))
+        # each cell moves by its column and row times one step, so every gap between
+        # neighbours stays the same as they separate (the user)
+        for k, (m, b) in enumerate(zip(rest, self.cell_boxes[1:]), start=1):
+            col, row = k % COLS, k // COLS
+            moves.append(_to(m, new, b, inset=GAP / 2,
+                             shift=np.array([col, row, 0]) * SPREAD))
         self.whoosh_sfx(1.8)
         self.play(*moves, self._count(MDW["per_spin"]), run_time=1.8)
         self.counter.end_count()
@@ -503,7 +506,8 @@ class Million(WheelOfFortuneScene):
         self.mdw_home = self.mdw.get_center()
         fits(VGroup(self.mdw, self.fs_name_to, self.fs_value_to, self.subtitle),
              "l's wedge and labels")
-        self.mdw.shift(DOWN * OFF)
+        # just under the frame's bottom, so it shows from the start (as m's)
+        self.mdw.shift(DOWN * (self.mdw.get_top()[1] + config.frame_y_radius))
 
     @subscene
     def mdw_beside(self):
@@ -516,7 +520,9 @@ class Million(WheelOfFortuneScene):
         self.play(_to(self.fs_bar, self.side_cam, self.side_box),
                   self.outline.animate.scale(self.zoom_f, about_point=self.zoom_q).set_stroke(opacity=0),
                   FadeOut(self.million), Transform(self.fs_name, self.fs_title),
-                  FadeIn(self.subtitle),
+                  # under First Spin all the way up, fading in (the user, 2026-11-11)
+                  UpdateFromAlphaFunc(self.subtitle, lambda m, a: m.next_to(
+                      self.fs_name, DOWN, buff=P15.SUBTITLE_GAP).set_opacity(a)),
                   self.fs_value.animate.move_to(self.fs_value_to),
                   self.mdw.animate.move_to(self.mdw_home), run_time=2.0)
         self.million.clear_updaters()
@@ -536,7 +542,8 @@ class Million(WheelOfFortuneScene):
         # the height to its baseline: the first spin's value sits the same
         self.step.place(y=self.fs_value.get_y())
         fits(VGroup(self.wedge, self.step_bar, self.step.mob), "m's wedge and bar")
-        self.wedge.shift(DOWN * OFF)
+        # just under the frame's bottom, so it shows from the start (17's wedges, the user)
+        self.wedge.shift(DOWN * (self.wedge.get_top()[1] + config.frame_y_radius))
 
     @subscene
     def spin_800(self):
@@ -584,14 +591,19 @@ class Million(WheelOfFortuneScene):
         w.scale(MINI_D / w.ring.width, about_point=w.ring.get_center(), scale_stroke=True)
         w.shift([WEDGE_X, WEDGE_Y, 0] - w.ring.get_center())
         fits(w, "r's wheel")
-        w.shift(DOWN * OFF)
+        # just under the frame's bottom, so it shows from the start (as m's wedge)
+        self.wheel_rise = w.get_top()[1] + config.frame_y_radius
+        w.shift(DOWN * self.wheel_rise)
 
     @subscene
     def average(self):
         self._setup_average()
         box = (X0, Y0, X0 + BAR_W, Y0 + AVERAGE * UNIT_H)
         self.whoosh_sfx(1.5)
-        self.play(self.wedge.animate.shift(DOWN * OFF), self.wheel.animate.shift(UP * OFF),
+        # the wedge just clear of the frame's bottom, as the wheel comes from just under it
+        drop = self.wedge.get_top()[1] + config.frame_y_radius
+        self.play(self.wedge.animate.shift(DOWN * drop),
+                  self.wheel.animate.shift(UP * self.wheel_rise),
                   _to(self.step_bar, self.step_cam, box),
                   self.step.count_anim(AVERAGE, flash="none"), run_time=1.5)
         self.step.end_count()
