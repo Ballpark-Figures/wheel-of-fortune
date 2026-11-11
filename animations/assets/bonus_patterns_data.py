@@ -43,7 +43,8 @@ WINDOW = 5                             # the notebook's TOP_WINDOW
 COMBOS = 6                             # 16d: the user's "players' top 6"
 LEADER_RUNS = 5                        # 16e: the user's "last 5 runs"
 OPEN_ROWS = 8                          # 16g: the user's 8
-OUTCOMES = 5                           # 16g: the script's "up to their top 5 outcomes"
+OUTCOMES = 5                           # 16g: ranked by the words its top 5 cover (the user's)
+SHOWN = 3                              # 16g: at most 3 shown (the user's, over the script's 5)
 MIN_PCT = 5                            # 16g: no case under 5% shown (the user's)
 PUZZLE = "WATCHING A VIDEO"            # 16a-d's puzzle (the script's)
 
@@ -166,7 +167,7 @@ def build(run_name=RUN):
                   "top_words": int(r.top),
                   # cases under MIN_PCT left out (the user's, 2026-11-10)
                   "outcomes": [{"case": c, "pct": round(100 * n / r.appearances, 1)}
-                               for c, n in r.cases[:OUTCOMES]
+                               for c, n in r.cases[:SHOWN]
                                if 100 * n / r.appearances >= MIN_PCT]}
                  for r in opn.itertuples()]
 

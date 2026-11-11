@@ -19,9 +19,12 @@ BLACK_BACKING = "#808080"   # behind a black (BANKRUPT) space, so it fades to gr
 BOARD_GREEN = "#2E8B4A"        # an empty tile
 BOARD_SLIVER = "#8FD9A0"       # the light green between the tiles' black borders
 BOARD_GOLD = "#F2C230"         # the pill-shaped frame round the board
-LETTER_GREEN = "#17552B"       # a dark green letter on a white tile: the letters a word adds
+LETTER_GREEN = "#1D7A3B"       # a dark green letter on a white tile: the letters a word adds
                                # to its pattern (04's table; the user asked for darker than
-                               # BOARD_GREEN)
+                               # BOARD_GREEN, then, 2026-11-10, a little less dark than the
+                               # first #17552B, which read as black)
+INFERRED_FILL = "#C5F4D7"      # a predicted letter's tile behind LETTER_GREEN (16f): LIGHT_GREEN
+                               # 70% to white, paler than WHEEL_PALE_GREEN's 45% (the user)
 LIGHT_TEAL = "#3FD0C4"         # a teal at the light palette's brightness: in place of
                                # LIGHT_BLUE in every multi-part bar and pie (the user,
                                # 2026-11-06), since LIGHT_BLUE is the board's own blue (its

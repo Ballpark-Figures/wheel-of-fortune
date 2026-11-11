@@ -75,8 +75,9 @@ Later the same day: c's I and G go as the A lights; d's predicted letters, each 
 own best threshold, a wrong one in red (CRIMSON, scoreboard's MISS_BORDER); f in sections
 (words, starts, ends, middles) with gaps, no headings; g ranked by the words its top 5 cover.
 Then: c's I and G go together, one thud; f shows only the filled-in case, its predicted
-letters on a pale green tile (WHEEL_PALE_GREEN, the video's pale green), in three columns
-(words; starts and middles; ends); g leaves out cases under 5% (its ranking unchanged).
+letters on a pale green tile (config's INFERRED_FILL, paler than WHEEL_PALE_GREEN at the
+user's ask), in three columns (words; starts and middles; ends); g leaves out cases under 5%
+and shows at most 3 (its ranking unchanged: the words its top 5 cover).
 
 FLAGGED (guesses the script and the user did not settle):
   - every size and place below; the dates as YYYY-MM-DD
@@ -143,8 +144,6 @@ STRIPE_PAD = 0.3
 # starts and middles; ends
 COLUMNS = (("whole",), ("start", "interior"), ("end",))
 SECTION_GAP = 0.6                        # rows' worth of space between sections
-INFERRED_FILL = WHEEL_PALE_GREEN         # a predicted letter's tile (the user's "pale
-                                         # green"; the video's pale green, the 1983 wheel's)
 SURE_TILE = 0.44
 SURE_CELL = 26
 SURE_TOP = 4.0                           # the first row's y
@@ -152,8 +151,8 @@ PCT_GAP = 0.25                           # a word's tiles to its %
 COLUMN_MARGIN = 0.5                      # the outer columns' distance from the frame's edge
 
 # g: the open patterns
-OPEN_TILE = 0.38
-OPEN_CELL = 24
+OPEN_TILE = 0.48
+OPEN_CELL = 28
 OPEN_TOP, OPEN_PITCH = 3.5, 1.0
 OPEN_GAP = 0.6                           # the pattern to its first outcome
 OUTCOME_GAP = 0.4                        # an outcome's % to the next outcome
