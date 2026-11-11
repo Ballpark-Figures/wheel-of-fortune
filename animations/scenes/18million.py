@@ -145,6 +145,7 @@ RIGHT_BAR_X, WEDGE_X = 4.9, 1.6
 # the wedges' and the mini wheel's centres, level with the first spin bar's (the user)
 WEDGE_Y = SIDE_BOTTOM + MDW["first_spin"] * UNIT_H * SIDE_Z / 2
 MINI_D = 3.0                             # r's wheel: its ring's diameter
+MINI_X = WEDGE_X - 0.35                  # its centre, left of the $800 wedge's: farther from the bar (the user)
 STEP_POS = LAYOUT.index("$800")
 
 _dollars = "${:,.0f}".format
@@ -589,7 +590,7 @@ class Million(WheelOfFortuneScene):
     def _setup_average(self):
         w = self.wheel
         w.scale(MINI_D / w.ring.width, about_point=w.ring.get_center(), scale_stroke=True)
-        w.shift([WEDGE_X, WEDGE_Y, 0] - w.ring.get_center())
+        w.shift([MINI_X, WEDGE_Y, 0] - w.ring.get_center())
         fits(w, "r's wheel")
         # just under the frame's bottom, so it shows from the start (as m's wedge)
         self.wheel_rise = w.get_top()[1] + config.frame_y_radius
