@@ -8,29 +8,30 @@ in a little (the script: "we should have been zooming in a little with each step
 shapes scaling and the text staying its size (the user, 2026-11-10: like 03's _zoom, no
 manim camera).
 
-  a million_in     — the green rectangle, $1,000,000 at top, up from the bottom (no scene 17
-                     yet: a blank start, the user's call; 17's last frame goes off the top once
-                     17 exists)
-  b annuity        — 20 bars, split and shrunk in one play: payment k to 1/1.05^k (the notebook's discount, the
-                     user's call over the script's .95^k); $1,000,000 counts to $654,266
+  a million_in     — 17's last frame (rebuilt live from 17's builders) off the top; the green
+                     rectangle, $1,000,000 at top, up from the bottom
+  b annuity        — 20 bars, split and shrunk in one play, BAR_DOWN (the user): payment k
+                     to 1/1.05^k (the notebook's discount, the user's call over the script's
+                     .95^k); $1,000,000 counts to $654,266
   c even_out       — the bars to equal heights, the same area, and together again, in one play
   d envelope       — the $100,000 it replaces, off the right; $554,266
-  e one_in_24      — a 4 x 6 grid, all but the bottom left cell off the frame, and a bigger
-                     zoom, in one play; $23,094
+  e one_in_24      — a 4 x 6 grid; then all but the bottom left cell off the frame, with a
+                     bigger zoom; $23,094
   f bonus_win      — the chance of losing the bonus round off the right; $9,020
-  g game_win       — the chance the picker does not win the game off the right; $3,431
-  h kept           — off the top, to the chance they keep it given they win; $1,770
+  g game_win       — the chance the picker does not win the game off the top; $3,431
+  h kept           — off the right, to the chance they keep it given they win; $1,770
   i by_round       — the $1,770 bar to top middle; copies down, resized for Rounds 1-3 (no
                      pickup in round 4, the user's call), centred
   j first_spin     — a copy off Round 1's for the First Spin, on the row's left, the rounds
                      moving right to keep the row centred (the user)
   k zoom_out       — back to 18a's size, everything but the first spin bar off the right; the
                      million's outline, $1,000,000 riding just over it (the user)
-  l mdw_beside     — zoom back in, the first spin bar on the left, First Spin fading, the
-                     Million Dollar Wedge coming in beside it in the same play: a full MDW,
-                     from the Celebrity Wheel mockup (95h; the user)
-  m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled,
-                     together; the wedges' and the wheel's centres level with the left bar's
+  l mdw_beside     — zoom back in, the first spin bar on the left, First Spin up to the top as
+                     the title (17's), the Million Dollar Wedge coming in beside it in the
+                     same play: a full MDW, from the Celebrity Wheel mockup (95h; the user)
+  m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled, and
+                     Wedge Values under the title (15/17's subtitle), together; the wedges'
+                     and the wheel's centres level with the left bar's
   n copies         — x 2.115 copies: $1,692
   o no_bankrupt    — x the chance it is banked: $895
   p vowels         — plus access to vowels: $909
@@ -63,7 +64,9 @@ Every number from assets/million_data.py's cache (wedges.ipynb, regular.ipynb).
 
 Render:  render 18a --very-fast
 """
+import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -75,6 +78,18 @@ from assets.tiles import fits
 from assets.wheel import Wheel, CELEBRITY_MDW_POS, LAYOUT
 from assets.scoreboard import WEDGE_SCALE
 from assets.million_data import load
+
+
+
+def _module(name, file):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+P17 = _module("wild_card_17", "17wild_card.py")   # its last frame
+P15 = _module("bonus_letters_15", "15bonus_letters.py")   # the subtitle's size and gap
 
 DATA = load()
 MDW = DATA["mdw"]
@@ -101,9 +116,10 @@ BOX_D = (X0, Y0, X0 + _w, BOX_C[3])                              # d: less the e
 COLS, ROWS = 6, 4                                                # e: 1 in 24
 BOX_E = (X0, Y0, X0 + _w / COLS, Y0 + (BOX_C[3] - Y0) / ROWS)
 BOX_F = (X0, Y0, X0 + (BOX_E[2] - X0) * MDW["p_bonus"], BOX_E[3])  # f: the bonus round won
-BOX_G = (X0, Y0, X0 + (BOX_F[2] - X0) * MDW["p_game"], BOX_E[3])   # g: the game won
+# g off the top, h off the right (the user, 2026-11-10)
+BOX_G = (X0, Y0, BOX_F[2], Y0 + (BOX_F[3] - Y0) * MDW["p_game"])   # g: the game won
 _kept = MDW["ev_exact"]["all"] / MDW["holder"]
-BOX_H = (X0, Y0, BOX_G[2], Y0 + (BOX_E[3] - Y0) * _kept)         # h: kept, given won
+BOX_H = (X0, Y0, X0 + (BOX_G[2] - X0) * _kept, BOX_G[3])         # h: kept, given won
 BAR_W = BOX_H[2] - X0                                            # a value bar's width
 UNIT_H = (BOX_H[3] - Y0) / MDW["ev_exact"]["all"]                # its height per dollar
 
@@ -189,7 +205,16 @@ def _upright(wheel, i, part=None):
 
 class Million(WheelOfFortuneScene):
     def setup_scene(self):
-        pass
+        # 17's last frame (17m), rebuilt from 17's own builders and constants (as 15 opens on
+        # 14): When to Use Wild, Round 1 to 4, and the wedges k-m leave in each row
+        S, ns = P17.WildCard, SimpleNamespace()
+        S._setup_when(ns)
+        ns.coming.shift(P17.OFF_LEFT)           # its setup leaves it off the right
+        rows = {1: P17.WHEN[1], 2: P17.WHEN[2][:1], 3: P17.WHEN[3], 4: P17.WHEN[4][:1]}
+        wedges = [P17._wedge(n, v).move_to(at) for n, values in rows.items()
+                  for v, at in zip(values, S._slots(ns, n, len(values)))]
+        self.prev = VGroup(ns.w_title, *ns.rounds, *wedges)
+        self.add(self.prev)
 
     # ---- helpers -------------------------------------------------------------------------
 
@@ -223,7 +248,10 @@ class Million(WheelOfFortuneScene):
     def million_in(self):
         self._setup_million_in()
         self.whoosh_sfx(1.5)
-        self.play(self.top.animate.shift(UP * OFF), run_time=1.5)
+        self.play(self.prev.animate.shift(UP * OFF), self.top.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(self.prev)
+        self.prev = None
         # its parts on their own, so each can be removed or moved apart later
         self.remove(self.top)
         self.add(self.piece, self.counter.mob)
@@ -245,9 +273,10 @@ class Million(WheelOfFortuneScene):
         self.add(*self.bars)
         # split and lowered in one play (the user, 2026-11-10)
         new = _cam_on((X0, Y0, X0 + W0, Y0 + H0), ZOOM["b"])
-        self.move_sfx(2.0)
+        # BAR_DOWN (the user), its length the play's, as every bar sound here
+        self.sfx(BAR_DOWN[0], gain=BAR_DOWN[1])
         self.play(*[_to(m, new, b, inset=GAP / 2) for m, b in zip(self.bars, self.shrunk)],
-                  self._count(MDW["pv"]), run_time=2.0)
+                  self._count(MDW["pv"]), run_time=0.85)
         self.counter.end_count()
         self.cam = new
 
@@ -288,7 +317,11 @@ class Million(WheelOfFortuneScene):
         self._setup_one_in_24()
         self.remove(self.piece)
         self.add(*self.cells)
-        # split, sent off and zoomed in one play (the user, 2026-11-10)
+        # split, then sent off and zoomed (two plays, the user's second thought)
+        self.move_sfx(0.6)
+        self.play(*[_to(m, self.cam, b, inset=GAP / 2) for m, b in zip(self.cells, self.cell_boxes)],
+                  run_time=0.6)
+        self.wait(0.3)
         new = _cam_on(BOX_E, ZOOM["e"])
         keep, rest = self.cells[0], self.cells[1:]
         home = _point(new, *BOX_E[:2])
@@ -317,8 +350,8 @@ class Million(WheelOfFortuneScene):
     # g : the chance the picker does not win the game off the right
     @subscene
     def game_win(self):
-        cut, moves, new = self._chop(BOX_G, (BOX_G[2], Y0, BOX_F[2], BOX_F[3]), ZOOM["g"],
-                                     RIGHT * OFF)
+        cut, moves, new = self._chop(BOX_G, (X0, BOX_G[3], BOX_F[2], BOX_F[3]), ZOOM["g"],
+                                     UP * OFF)
         self.quick_whoosh_sfx(1.5)
         self.play(*moves, self._count(MDW["holder"]), run_time=1.5)
         self.counter.end_count()
@@ -328,8 +361,8 @@ class Million(WheelOfFortuneScene):
     # h : off the top, to the chance they keep it given they win
     @subscene
     def kept(self):
-        cut, moves, new = self._chop(BOX_H, (X0, BOX_H[3], BOX_G[2], BOX_G[3]), ZOOM["h"],
-                                     UP * OFF)
+        cut, moves, new = self._chop(BOX_H, (BOX_H[2], Y0, BOX_G[2], BOX_G[3]), ZOOM["h"],
+                                     RIGHT * OFF)
         self.quick_whoosh_sfx(1.5)
         self.play(*moves, self._count(MDW["ev_exact"]["all"]), run_time=1.5)
         self.counter.end_count()
@@ -459,6 +492,8 @@ class Million(WheelOfFortuneScene):
         self.zoom_q = (t - f * p) / (1 - f)
         self.zoom_f = f
         self.fs_name_to, self.fs_value_to = self._fs_labels_at(self.side_cam)
+        # First Spin up to the top as the title (17's), not fading (the user, 2026-11-10)
+        self.fs_title = P17._title("First Spin")
         self.wheel = Wheel(round=1)
         # a full Million Dollar Wedge, from the Celebrity Wheel mockup (95h; the user, 2026-11-10)
         self.mdw = _upright(Wheel(celebrity_mdw=True), CELEBRITY_MDW_POS[0]).move_to(
@@ -470,19 +505,19 @@ class Million(WheelOfFortuneScene):
     @subscene
     def mdw_beside(self):
         self._setup_mdw_beside()
-        # the million rides the outline away; the wedge comes in and First Spin fades, in the
-        # same play (the user, 2026-11-10)
+        # the million rides the outline away; the wedge comes in and First Spin goes up to be
+        # the title, in the same play (the user, 2026-11-10)
         self.million.add_updater(
             lambda m: m.next_to(self.outline, UP, buff=self.million_buff))
         self.whoosh_sfx(2.0)
         self.play(_to(self.fs_bar, self.side_cam, self.side_box),
                   self.outline.animate.scale(self.zoom_f, about_point=self.zoom_q).set_stroke(opacity=0),
-                  FadeOut(self.million), FadeOut(self.fs_name),
+                  FadeOut(self.million), Transform(self.fs_name, self.fs_title),
                   self.fs_value.animate.move_to(self.fs_value_to),
                   self.mdw.animate.move_to(self.mdw_home), run_time=2.0)
         self.million.clear_updaters()
-        self.remove(self.outline, self.million, self.fs_name)
-        self.outline = self.million = self.fs_name = None
+        self.remove(self.outline, self.million)
+        self.outline = self.million = self.fs_title = None
         self.fs_box, self.fs_cam = self.side_box, self.side_cam
 
     # m : on the right, the $800 wedge and an $800 bar, its height labelled
@@ -496,7 +531,10 @@ class Million(WheelOfFortuneScene):
                                  color=WHITE, weight=BOLD, fmt=_dollars, align=ORIGIN)
         # the height to its baseline: the first spin's value sits the same
         self.step.place(y=self.fs_value.get_y())
-        fits(VGroup(self.wedge, self.step_bar, self.step.mob), "m's wedge and bar")
+        # Wedge Values under the title, at 15's subtitle size (17g's)
+        self.subtitle = crisp_text("Wedge Values", font_size=P15.SUBTITLE_SIZE, color=WHITE) \
+            .next_to(self.fs_name, DOWN, buff=P15.SUBTITLE_GAP)
+        fits(VGroup(self.wedge, self.step_bar, self.step.mob, self.subtitle), "m's wedge and bar")
         self.wedge.shift(DOWN * OFF)
 
     @subscene
@@ -506,7 +544,8 @@ class Million(WheelOfFortuneScene):
         self.quick_whoosh_sfx(0.85)
         self.bars_up_sfx()
         grow_bars(self, [self.step_bar], 0.85,
-                  extra=[FadeIn(self.step.mob), self.wedge.animate.move_to(self.wedge_home)])
+                  extra=[FadeIn(self.step.mob), FadeIn(self.subtitle),
+                         self.wedge.animate.move_to(self.wedge_home)])
 
     def _step_to(self, value, run_time):
         """The $800 bar to `value`, its bottom fixed, the label counting along."""
