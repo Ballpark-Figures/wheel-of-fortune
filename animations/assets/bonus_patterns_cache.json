@@ -1,6 +1,6 @@
 {
- "run": "run6",
- "run_current": false,
+ "run": "run7",
+ "run_current": true,
  "letters": "OCDP",
  "threshold": 0.65,
  "puzzle": "WATCHING A VIDEO",
@@ -74,7 +74,7 @@
    },
    {
     "letters": "CMPA",
-    "threshold": 0.65,
+    "threshold": 0.7,
     "inferred": [
      [
       0,
@@ -92,7 +92,7 @@
    },
    {
     "letters": "GHPO",
-    "threshold": 0.8,
+    "threshold": 0.85,
     "inferred": [
      [
       0,
@@ -152,7 +152,72 @@
    }
   ]
  },
- "leaders": null,
+ "leaders": {
+  "3": [
+   {
+    "letters": "OCDP",
+    "first": "2026-10-16",
+    "last": "2026-10-20",
+    "puzzles": 3
+   },
+   {
+    "letters": "OBDP",
+    "first": "2026-10-08",
+    "last": "2026-10-15",
+    "puzzles": 6
+   },
+   {
+    "letters": "OBGP",
+    "first": "2019-06-06",
+    "last": "2026-10-07",
+    "puzzles": 1285
+   },
+   {
+    "letters": "OGHP",
+    "first": "2015-11-10",
+    "last": "2019-06-05",
+    "puzzles": 700
+   },
+   {
+    "letters": "OBGH",
+    "first": "2015-11-05",
+    "last": "2015-11-09",
+    "puzzles": 3
+   }
+  ],
+  "4": [
+   {
+    "letters": "ADHPY",
+    "first": "2024-01-26",
+    "last": "2026-10-20",
+    "puzzles": 477
+   },
+   {
+    "letters": "OBGHP",
+    "first": "2023-12-06",
+    "last": "2024-01-25",
+    "puzzles": 35
+   },
+   {
+    "letters": "ADHPY",
+    "first": "2023-11-28",
+    "last": "2023-12-05",
+    "puzzles": 6
+   },
+   {
+    "letters": "OBGHP",
+    "first": "2023-11-15",
+    "last": "2023-11-27",
+    "puzzles": 7
+   },
+   {
+    "letters": "ADHPY",
+    "first": "2023-11-09",
+    "last": "2023-11-14",
+    "puzzles": 4
+   }
+  ]
+ },
  "sure": [
   {
    "kind": "whole",

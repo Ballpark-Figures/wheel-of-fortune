@@ -1,0 +1,35 @@
+{
+ "start": null,
+ "end": null,
+ "min_appearances": 50,
+ "half_life": 1000.0,
+ "min_affix_letters": 6,
+ "ngram_sizes": [
+  2,
+  3
+ ],
+ "vowels": "AIOU",
+ "consonants": "BCDFGHKMPVWY",
+ "sizes": [
+  3,
+  4
+ ],
+ "shares": [
+  0.5,
+  0.55,
+  0.6,
+  0.65,
+  0.7,
+  0.75,
+  0.8,
+  0.85,
+  0.9,
+  0.95,
+  1.0
+ ],
+ "puzzles": 6162,
+ "undated_left_out": 161,
+ "dropped_board_mismatch": 52,
+ "first_air_date": "1992-09-07",
+ "last_air_date": "2026-10-20"
+}

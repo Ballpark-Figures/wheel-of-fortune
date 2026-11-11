@@ -120,7 +120,16 @@ def build(run_name=RUN):
     meta = json.loads((run / "meta.json").read_text())
     meta.setdefault("ngram_sizes", [])
     search = pd.read_csv(run / "results.csv")
-    best = search[search["consonants"] == 3].nlargest(1, "final EWMA %").iloc[0]
+    # the best 3-consonant set: the last leader (`leaders`, judged unrounded) where the run has
+    # one, since results.csv rounds to 2 dp and run7's top two tie there (OCDP @ 0.65 44.3261,
+    # OBDP @ 0.8 44.3255); else results.csv's top
+    lead_path = run / "leaders.csv"
+    if lead_path.exists():
+        last = pd.read_csv(lead_path).query("consonants == 3").iloc[-1]
+        best = search[(search["letters"] == last["letters"])
+                      & (search["threshold"] == last["threshold"])].iloc[0]
+    else:
+        best = search[search["consonants"] == 3].nlargest(1, "final EWMA %").iloc[0]
     letters, share = best["letters"], float(best["threshold"])
 
     bonus, _ = load_filtered()

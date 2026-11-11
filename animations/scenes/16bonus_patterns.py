@@ -132,12 +132,12 @@ UNDO_EACH = 0.25                         # 15d's
 # e: the leaders' tables
 LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
 COL_HEADS = ("From", "To")               # the user's
-LEAD_X = (-3.9, 3.9)                     # each table's centre
+LEAD_X = (-4.0, 4.0)                     # each table's centre
 LEAD_HEAD_Y, LEAD_COL_Y = 3.3, 2.45      # its name; its column heads
 LEAD_ROW_Y0, LEAD_PITCH = 1.55, 0.95
-LEAD_TILE = 0.5
-LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 28, 34, 26
-LEAD_GAP = 0.45                          # the letters to From, From to To
+LEAD_TILE = 0.42
+LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 26, 34, 24
+LEAD_GAP = 0.35                          # the letters to From, From to To
 STRIPE_PAD = 0.3
 
 # f: the predictable patterns filled in, in sections, in three columns (the user's): words;
