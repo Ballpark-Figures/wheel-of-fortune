@@ -135,7 +135,7 @@ UNDO_EACH = 0.25                         # 15d's
 
 # e: the leaders' tables
 LEAD_TITLE = "Top Bonus Letter Picks"    # the user's; 15's title size and place
-LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
+LEAD_HEADS = {"3": "3 Consonants", "4": "4 Consonants"}   # the user's
 LEAD_X = (-3.6, 3.6)                     # each table's centre
 LEAD_HEAD_Y = 2.25                       # its name
 LEAD_ROW_Y0, LEAD_PITCH = 1.15, 0.95
