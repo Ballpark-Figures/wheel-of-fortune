@@ -7,13 +7,15 @@ common ones it leaves open.
                     DOING) comes up with the RSTLNE box bottom left and an empty three-and-one
                     box bottom right
   b ing           — the I and G round the N lit blue, then shown in dark green
-  c lone_a        — the I and G undone as the lone A lights blue; the A shown dark green, undone
+  c lone_a        — the I and G undone together as the lone A lights blue; the A shown dark
+                    green, undone
   d combos        — players' six favourite combos, each into the right box and onto the board
                     in one play, a ping each, each replacing the last, with the letters its
                     patterns predict in dark green (CRIMSON where the prediction is wrong)
   e leaders       — the board off the top as the two tables of the model's leaders come up
-  f sure_patterns — the tables off the top as the predictable patterns come up: words, starts,
-                    ends, middles, each section whole, in two columns as even as they go
+  f sure_patterns — the tables off the top as the predictable patterns come up, each filled in
+                    (predicted letters dark green on pale green) with its dotted tiles, in
+                    three columns: words; starts then middles; ends
   g open_patterns — those off to the left as the common open patterns come in from the right
 
 The script (fetched from the Doc 2026-11-10; fetch-script.sh fails on row 27, scene 17, so
@@ -72,6 +74,9 @@ time, pattern tables from all puzzles, two tables of the last 5 runs with "3 Con
 Later the same day: c's I and G go as the A lights; d's predicted letters, each combo at its
 own best threshold, a wrong one in red (CRIMSON, scoreboard's MISS_BORDER); f in sections
 (words, starts, ends, middles) with gaps, no headings; g ranked by the words its top 5 cover.
+Then: c's I and G go together, one thud; f shows only the filled-in case, its predicted
+letters on a pale green tile (WHEEL_PALE_GREEN, the video's pale green), in three columns
+(words; starts and middles; ends); g leaves out cases under 5% (its ranking unchanged).
 
 FLAGGED (guesses the script and the user did not settle):
   - every size and place below; the dates as YYYY-MM-DD
@@ -134,15 +139,17 @@ LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 28, 34, 26
 LEAD_GAP = 0.45                          # the letters to From, From to To
 STRIPE_PAD = 0.3
 
-# f: the predictable patterns, in sections (the user's), in two columns
-SECTIONS = ("whole", "start", "end", "interior")   # words, starts, ends, middles (the user's)
+# f: the predictable patterns filled in, in sections, in three columns (the user's): words;
+# starts and middles; ends
+COLUMNS = (("whole",), ("start", "interior"), ("end",))
 SECTION_GAP = 0.6                        # rows' worth of space between sections
-SURE_TILE = 0.38
-SURE_CELL = 24
-SURE_X = (-3.6, 4.2)                     # each column's pattern/word seam
+INFERRED_FILL = WHEEL_PALE_GREEN         # a predicted letter's tile (the user's "pale
+                                         # green"; the video's pale green, the 1983 wheel's)
+SURE_TILE = 0.44
+SURE_CELL = 26
 SURE_TOP = 4.0                           # the first row's y
-WORD_GAP = 0.3                           # the pattern's right edge to the word's left
-PCT_X = 1.95                             # the %s' left edge, from the seam
+PCT_GAP = 0.25                           # a word's tiles to its %
+COLUMN_MARGIN = 0.5                      # the outer columns' distance from the frame's edge
 
 # g: the open patterns
 OPEN_TILE = 0.38
@@ -158,13 +165,19 @@ def _dots(scale, n):
     return [P04._dotted(scale, f) for f in list(reversed(P04.DOT_FADES))[:n]]
 
 
-def _pattern(key, scale):
+def _pattern(key, scale, case=None):
     """`key`'s tiles (bonus_analysis's notation: `_` a blank, a leading DASH an ending, a
     trailing one a start, both an interior run), with 04's three dotted tiles on each side the
-    word goes on. `.word` is the pattern's own tiles."""
+    word goes on. With `case`, its letters filled in instead, the ones `key` does not show
+    dark green on a pale green tile (f, the user's). `.word` is the pattern's own tiles."""
     before, after = key.startswith(DASH), key.endswith(DASH)
     core = key.strip(DASH)
-    word = tiles(core, scale)
+    word = tiles(core if case is None else case, scale)
+    if case is not None:
+        for cell, ch in zip(word.cells, core):
+            if ch == "_":
+                cell[0].set_fill(INFERRED_FILL)
+                cell[1].set_color(LETTER_GREEN)
     pitch = (TILE_W + TILE_GAP) * scale
     g = VGroup(word)
     for on, end, side in ((before, word.cells[0], LEFT), (after, word.cells[-1], RIGHT)):
@@ -175,15 +188,6 @@ def _pattern(key, scale):
             g.add(d)
     g.word = word
     return g
-
-
-def _case(key, case, scale):
-    """`case`'s tiles, the letters `key` does not show in dark green (04's)."""
-    t = tiles(case, scale)
-    for cell, ch in zip(t.cells, key.strip(DASH)):
-        if ch == "_":
-            cell[1].set_color(LETTER_GREEN)
-    return t
 
 
 class BonusPatterns(WheelOfFortuneScene):
@@ -265,7 +269,7 @@ class BonusPatterns(WheelOfFortuneScene):
         def step(_, a):
             for g, t0 in zip(glyphs, starts):
                 g.set_opacity(1 - smooth(np.clip((a * run_time - t0) / each, 0, 1)))
-        for t0 in starts:
+        for t0 in sorted(set(starts)):           # letters going together share one thud
             self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
         return UpdateFromAlphaFunc(b, step, rate_func=linear)
 
@@ -420,7 +424,7 @@ class BonusPatterns(WheelOfFortuneScene):
     def lone_a(self):
         ing, a = self._cells(ING_AT), self._cells(A_AT)
         assert self._chars(a) == ["A"], "not the A"
-        undo = self._undo_anim(ing, 0.5, UNDO_EACH)
+        undo = self._undo_anim(ing, 0.5, 0.5)    # together (the user): each over the whole
         self._light(a, 0.5, also=[undo])
         self._undone(ing)
         self.wait(0.3)
@@ -482,33 +486,43 @@ class BonusPatterns(WheelOfFortuneScene):
 
     # f : the tables off the top; every predictable pattern up, in two columns
     def _setup_sure(self):
-        # the sections in order, each whole, split into two columns as evenly as they go
-        # (the user's), a gap between sections, no headings (the user's)
-        sections = [[r for r in DATA["sure"] if r["kind"] == k] for k in SECTIONS]
-        sections = [s for s in sections if s]
-        height = lambda secs: sum(len(s) for s in secs) + SECTION_GAP * (len(secs) - 1)
-        cut = min(range(1, len(sections)),
-                  key=lambda i: max(height(sections[:i]), height(sections[i:])))
-        columns = [sections[:cut], sections[cut:]]
+        # each row the case filled in with its dotted tiles (no blank pattern, the user's);
+        # a column's sections in order, a gap between them, no headings (the user's)
+        columns = [[[r for r in DATA["sure"] if r["kind"] == k] for k in kinds]
+                   for kinds in COLUMNS]
+        columns = [[s for s in c if s] for c in columns]
+        height = lambda c: sum(len(s) for s in c) + SECTION_GAP * (len(c) - 1)
         pitch = 2 * SURE_TOP / (max(height(c) for c in columns) - 1)
-        sure = VGroup()
-        for seam, column in zip(SURE_X, columns):
-            y, col = SURE_TOP, VGroup()
+        built = []
+        for column in columns:
+            rows, y = [], SURE_TOP
             for s in column:
                 for r in s:
-                    p = _pattern(r["pattern"], SURE_TILE)
-                    p.shift([seam - WORD_GAP / 2 - p.get_right()[0], y - p.word.get_y(), 0])
-                    w = _case(r["pattern"], r["case"], SURE_TILE)
-                    w.move_to([seam + WORD_GAP / 2 + w.width / 2, y, 0])
-                    t = crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE)
-                    t.move_to([seam + PCT_X + t.width / 2, y, 0])
-                    col.add(VGroup(p, w, t))
+                    rows.append((_pattern(r["pattern"], SURE_TILE, case=r["case"]),
+                                 crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE), y))
                     y -= pitch
                 y -= SECTION_GAP * pitch
+            built.append(rows)
+        # each column: the tiles right-aligned on a seam, the %s left-aligned after it; the
+        # columns spread with equal gaps between their edges
+        widths = [(max(p.width for p, _, _ in rows), max(t.width for _, t, _ in rows))
+                  for rows in built]
+        span = 2 * (config.frame_x_radius - COLUMN_MARGIN)
+        gap = (span - sum(a + PCT_GAP + b for a, b in widths)) / (len(widths) - 1)
+        left = -span / 2
+        sure = VGroup()
+        for rows, (a, b) in zip(built, widths):
+            seam = left + a
+            col = VGroup()
+            for p, t, y in rows:
+                p.shift([seam - p.get_right()[0], y - p.word.get_y(), 0])
+                t.move_to([seam + PCT_GAP + t.width / 2, y, 0])
+                col.add(VGroup(p, t))
             sure.add(col)
+            left = seam + PCT_GAP + b + gap
         self.sure = fits(sure, "f's patterns")
-        assert sure[0].get_right()[0] < sure[1].get_left()[0] - 0.3, "f's columns meet"
-        assert pitch * SECTION_GAP > 0 and pitch > SURE_TILE * 1.05, "f's rows are too tight"
+        assert gap > 0.4, f"f's columns are {gap:.2f} apart"
+        assert pitch > SURE_TILE * 1.05, "f's rows are too tight"
 
     @subscene
     def sure_patterns(self):

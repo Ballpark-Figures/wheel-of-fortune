@@ -18,7 +18,8 @@ Each value from the math pipeline (`math/bonus_analysis.py`), nothing new comput
               (`build_letters` + `score_letters`); the case and its %.
   open     -- 16g: the OPEN_ROWS words, starts and endings (no interior runs, the user's call)
               on that set's board whose top OUTCOMES cases cover the most puzzle words (the
-              user's ranking) among those NOT predictable (a blank
+              user's ranking; a case under MIN_PCT is not shown, the user's) among those
+              NOT predictable (a blank
               left, top case at or under the threshold), counted
               the same way (`pattern_table`), each with its top OUTCOMES cases and %.
 
@@ -43,6 +44,7 @@ COMBOS = 6                             # 16d: the user's "players' top 6"
 LEADER_RUNS = 5                        # 16e: the user's "last 5 runs"
 OPEN_ROWS = 8                          # 16g: the user's 8
 OUTCOMES = 5                           # 16g: the script's "up to their top 5 outcomes"
+MIN_PCT = 5                            # 16g: no case under 5% shown (the user's)
 PUZZLE = "WATCHING A VIDEO"            # 16a-d's puzzle (the script's)
 
 # bonus.ipynb cell 15's saved output, the 2022-2026 window (2026-11-10)
@@ -162,8 +164,10 @@ def build(run_name=RUN):
     opn = opn.sort_values(["top", "pattern"], ascending=[False, True]).head(OPEN_ROWS)
     open_rows = [{"kind": r.kind, "pattern": r.pattern, "appearances": int(r.appearances),
                   "top_words": int(r.top),
+                  # cases under MIN_PCT left out (the user's, 2026-11-10)
                   "outcomes": [{"case": c, "pct": round(100 * n / r.appearances, 1)}
-                               for c, n in r.cases[:OUTCOMES]]}
+                               for c, n in r.cases[:OUTCOMES]
+                               if 100 * n / r.appearances >= MIN_PCT]}
                  for r in opn.itertuples()]
 
     combos = _combos(bonus)
