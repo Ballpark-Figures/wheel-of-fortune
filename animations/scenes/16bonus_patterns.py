@@ -164,6 +164,16 @@ def _dots(scale, n):
     return [P04._dotted(scale, f) for f in list(reversed(P04.DOT_FADES))[:n]]
 
 
+def _mark_filled(word, core):
+    """`word`'s tiles (a case of the pattern `core`, no dashes): each letter `core` leaves
+    blank dark green on a pale green tile (f and g, the user's)."""
+    for cell, ch in zip(word.cells, core):
+        if ch == "_":
+            cell[0].set_fill(INFERRED_FILL)
+            cell[1].set_color(LETTER_GREEN)
+    return word
+
+
 def _pattern(key, scale, case=None):
     """`key`'s tiles (bonus_analysis's notation: `_` a blank, a leading DASH an ending, a
     trailing one a start, both an interior run), with 04's three dotted tiles on each side the
@@ -173,10 +183,7 @@ def _pattern(key, scale, case=None):
     core = key.strip(DASH)
     word = tiles(core if case is None else case, scale)
     if case is not None:
-        for cell, ch in zip(word.cells, core):
-            if ch == "_":
-                cell[0].set_fill(INFERRED_FILL)
-                cell[1].set_color(LETTER_GREEN)
+        _mark_filled(word, core)
     pitch = (TILE_W + TILE_GAP) * scale
     g = VGroup(word)
     for on, end, side in ((before, word.cells[0], LEFT), (after, word.cells[-1], RIGHT)):
@@ -538,7 +545,7 @@ class BonusPatterns(WheelOfFortuneScene):
             p = _pattern(r["pattern"], OPEN_TILE)
             outs = []
             for o in r["outcomes"]:
-                t = tiles(o["case"], OPEN_TILE)
+                t = _mark_filled(tiles(o["case"], OPEN_TILE), r["pattern"].strip(DASH))
                 n = crisp_text(pct(o["pct"]), font_size=OPEN_CELL, color=WHITE)
                 n.next_to(t, RIGHT, buff=PCT_BUFF)
                 outs.append(VGroup(t, n))
