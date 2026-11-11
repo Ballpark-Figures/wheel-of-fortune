@@ -138,7 +138,9 @@ LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
 LEAD_X = (-3.6, 3.6)                     # each table's centre
 LEAD_HEAD_Y = 2.9                        # its name
 LEAD_ROW_Y0, LEAD_PITCH = 1.7, 1.0
-LEAD_TILE = 0.7
+LEAD_TILE = 0.7                          # the top set's tiles
+LEAD_REST = 0.82                         # the rest, a little smaller (the user's)
+LEAD_VOWEL_GAP = 0.6                     # consonants to vowel, in tile widths at that scale
 LEAD_HEAD = 38
 STRIPE_PAD = 0.5
 
@@ -457,8 +459,13 @@ class BonusPatterns(WheelOfFortuneScene):
         head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
                           weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
         y = lambda k: LEAD_ROW_Y0 - k * LEAD_PITCH
-        rows = VGroup(*[tiles(r["letters"][1:] + r["letters"][0], LEAD_TILE).move_to([x, y(k), 0])
-                        for k, r in enumerate(DATA["top"][size])])
+        rows = VGroup()
+        for k, r in enumerate(DATA["top"][size]):
+            # the consonants, a gap, the vowel (the user's); all but the top a little smaller
+            scale = LEAD_TILE * (1 if k == 0 else LEAD_REST)
+            cons, vowel = tiles(r["letters"][1:], scale), tiles(r["letters"][0], scale)
+            vowel.next_to(cons, RIGHT, buff=LEAD_VOWEL_GAP * scale)
+            rows.add(VGroup(cons, vowel).move_to([x, y(k), 0]))
         half = rows.width / 2 + STRIPE_PAD
         stripes = row_stripes([y(k) for k in range(len(rows))], x - half, x + half,
                               LEAD_PITCH).set_z_index(-1)
