@@ -11,9 +11,9 @@ manim camera).
   a million_in     — the green rectangle, $1,000,000 at top, up from the bottom (no scene 17
                      yet: a blank start, the user's call; 17's last frame goes off the top once
                      17 exists)
-  b annuity        — 20 bars; payment k shrinks to 1/1.05^k (the notebook's discount, the
+  b annuity        — 20 bars, split and shrunk in one play: payment k to 1/1.05^k (the notebook's discount, the
                      user's call over the script's .95^k); $1,000,000 counts to $654,266
-  c even_out       — the bars to equal heights, the same area; together again
+  c even_out       — the bars to equal heights, the same area, and together again, in one play
   d envelope       — the $100,000 it replaces, off the right; $554,266
   e one_in_24      — a 4 x 6 grid; all but the bottom left cell off the frame; $23,094
   f bonus_win      — the chance of losing the bonus round off the right; $9,020
@@ -21,11 +21,11 @@ manim camera).
   h kept           — off the top, to the chance they keep it given they win; $1,770
   i by_round       — the $1,770 bar to top middle; copies down, resized for Rounds 1-3 (no
                      pickup in round 4, the user's call)
-  j first_spin     — a copy off Round 1's for the First Spin
+  j first_spin     — a copy off Round 1's for the First Spin, on the row's left (the user)
   k zoom_out       — back to 18a's size, everything but the first spin bar fading; the
                      million's outline, $1,000,000 at top
   l mdw_beside     — zoom back in, the first spin bar on the left, the Million Dollar Wedge
-                     beside it
+                     beside it: a full MDW, from the Celebrity Wheel mockup (95h; the user)
   m spin_800       — on the right, the $800 wedge and an $800 bar, its height labelled
   n copies         — x 2.115 copies: $1,692
   o no_bankrupt    — x the chance it is banked: $895
@@ -45,8 +45,8 @@ REUSE MAP
   - send in from the bottom: OFF = 9.5 and the play of 07vowel_cost.py:806-818 / 15's 15a
   - the zoom: 03first_guess.py:372's idea, done here as a world-to-screen map (_cam_on, _screen)
   - wedges: assets/wheel.py's Wheel (S44 Round 1), Wheel.space(i) copied and turned upright as
-    scoreboard.take_wedge does (scoreboard.py:302-319), at its WEDGE_SCALE; the MDW is the
-    middle third of MDW_POS (wheel.py:16-21, 34)
+    scoreboard.take_wedge does (scoreboard.py:302-319), at its WEDGE_SCALE; the MDW is a full
+    one, Wheel(celebrity_mdw=True)'s first CELEBRITY_MDW_POS (95wheel_test.py:82-83)
   - the mini wheel: Wheel(round=1) scaled by its ring as 02rules.py:501-522, up from the
     bottom as 02rules.py:550-570
   - the $800 bar's entrance: bar_graph.grow_bars (bpkfigures)
@@ -68,7 +68,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.bar_graph import grow_bars
 from assets.tiles import fits
-from assets.wheel import Wheel, MDW_POS, LAYOUT
+from assets.wheel import Wheel, CELEBRITY_MDW_POS, LAYOUT
 from assets.scoreboard import WEDGE_SCALE
 from assets.million_data import load
 
@@ -111,7 +111,7 @@ ZOOM = {"a": 1.0, "b": 1.03, "c": 1.07, "d": 1.22, "e": 1.65, "f": 2.3, "g": 2.9
 ROW_Z = 3.6
 TOP_BAR_TOP = 3.2
 ROW_BOTTOM = -3.25
-ROW_X = (-4.5, -1.5, 1.5, 4.5)           # Round 1, 2, 3, First Spin
+ROW_X = (-4.5, -1.5, 1.5, 4.5)           # First Spin (on the left, the user), Round 1, 2, 3
 NAME_Y = 0.15                            # the names on one line, over the tallest copy
 COPIES = [("Round 1", "1"), ("Round 2", "2"), ("Round 3", "3")]
 
@@ -121,7 +121,7 @@ SIDE_BOTTOM = -2.9
 LEFT_BAR_X, MDW_X = -4.9, -1.8
 RIGHT_BAR_X, WEDGE_X = 4.9, 1.6
 WEDGE_Y = -0.9
-MINI_D, MINI_Y = 3.0, -0.6               # r's wheel: its ring's diameter, its centre's y
+MINI_D, MINI_Y = 3.0, -1.4               # r's wheel: its ring's diameter, its centre's y (its bottom by the bars', the user: lower)
 STEP_POS = LAYOUT.index("$800")
 
 _dollars = "${:,.0f}".format
@@ -237,10 +237,7 @@ class Million(WheelOfFortuneScene):
         self._setup_annuity()
         self.remove(self.piece)
         self.add(*self.bars)
-        self.move_sfx(0.6)
-        self.play(*[_to(m, self.cam, b, inset=GAP / 2) for m, b in zip(self.bars, self.bar_boxes)],
-                  run_time=0.6)
-        self.wait(0.3)
+        # split and lowered in one play (the user, 2026-11-10)
         new = _cam_on((X0, Y0, X0 + W0, Y0 + H0), ZOOM["b"])
         self.move_sfx(2.0)
         self.play(*[_to(m, new, b, inset=GAP / 2) for m, b in zip(self.bars, self.shrunk)],
@@ -253,13 +250,10 @@ class Million(WheelOfFortuneScene):
     def even_out(self):
         even = [(b[0], Y0, b[2], BOX_C[3]) for b in self.bar_boxes]
         new = _cam_on(BOX_C, ZOOM["c"])
+        # evened out and together again in one play (the user, 2026-11-10)
         self.move_sfx(1.5)
-        self.play(*[_to(m, new, b, inset=GAP / 2) for m, b in zip(self.bars, even)],
-                  run_time=1.5)
+        self.play(*[_to(m, new, b) for m, b in zip(self.bars, even)], run_time=1.5)
         self.cam = new
-        self.wait(0.3)
-        self.move_sfx(0.8)
-        self.play(*[_to(m, self.cam, b) for m, b in zip(self.bars, even)], run_time=0.8)
         self.piece = _piece(self.cam, BOX_C)
         self.remove(*self.bars)
         self.add(self.piece)
@@ -351,7 +345,7 @@ class Million(WheelOfFortuneScene):
         h = MDW["ev_exact"]["all"] * UNIT_H * ROW_Z
         self.top_box, self.top_cam = self._bar_box(0.0, TOP_BAR_TOP - h, MDW["ev_exact"]["all"], ROW_Z)
         self.round_bars, self.copy_moves, self.names, self.values = [], [], [], []
-        for (name, key), x in zip(COPIES, ROW_X):
+        for (name, key), x in zip(COPIES, ROW_X[1:]):
             value = MDW["ev_exact"][key]
             box, cam = self._bar_box(x, ROW_BOTTOM, value, ROW_Z)
             self.round_bars.append((box, cam))
@@ -377,9 +371,9 @@ class Million(WheelOfFortuneScene):
     # j : a copy off Round 1's for the First Spin
     def _setup_first_spin(self):
         value = MDW["first_spin"]
-        self.fs_box, self.fs_cam = self._bar_box(ROW_X[3], ROW_BOTTOM, value, ROW_Z)
-        self.fs_name = _label("First Spin").move_to([ROW_X[3], NAME_Y, 0])
-        self.fs_value = _label(_dollars(value), BOLD).next_to([ROW_X[3], ROW_BOTTOM, 0], DOWN,
+        self.fs_box, self.fs_cam = self._bar_box(ROW_X[0], ROW_BOTTOM, value, ROW_Z)
+        self.fs_name = _label("First Spin").move_to([ROW_X[0], NAME_Y, 0])
+        self.fs_value = _label(_dollars(value), BOLD).next_to([ROW_X[0], ROW_BOTTOM, 0], DOWN,
                                                               buff=LABEL_GAP)
         fits(VGroup(self.fs_name, self.fs_value), "j's labels")
 
@@ -452,7 +446,9 @@ class Million(WheelOfFortuneScene):
         self.zoom_f = f
         self.fs_name_to, self.fs_value_to = self._fs_labels_at(self.side_cam)
         self.wheel = Wheel(round=1)
-        self.mdw = _upright(self.wheel, MDW_POS, part=1).move_to([MDW_X, WEDGE_Y, 0])
+        # a full Million Dollar Wedge, from the Celebrity Wheel mockup (95h; the user, 2026-11-10)
+        self.mdw = _upright(Wheel(celebrity_mdw=True), CELEBRITY_MDW_POS[0]).move_to(
+            [MDW_X, WEDGE_Y, 0])
         self.mdw_home = self.mdw.get_center()
         fits(VGroup(self.mdw, self.fs_name_to, self.fs_value_to), "l's wedge and labels")
         self.mdw.shift(DOWN * OFF)
