@@ -1,0 +1,482 @@
+"""Scene 16: choosing the bonus round's letters. Patterns already give some letters away (the
+ING, the lone A), so the letters are better spent elsewhere; players' favourite combos; the
+search model's best combos over time; the patterns its best set makes predictable, and the
+common ones it leaves open.
+
+  a board_in      — 15's four charts off the top as the board (WATCHING A VIDEO, WHAT ARE YOU
+                    DOING) comes up with the RSTLNE box bottom left and an empty three-and-one
+                    box bottom right
+  b ing           — the I and G round the N lit blue, then shown in dark green
+  c lone_a        — the I and G undone; the lone A lit blue, shown dark green, undone
+  d combos        — players' six favourite combos, each into the right box and onto the board
+                    in one play, a ping each, each replacing the last
+  e leaders       — the board off the top as the two tables of the model's leaders come up
+  f sure_patterns — the tables off the top as the predictable patterns come up
+  g open_patterns — those off to the left as the common open patterns come in from the right
+
+The script (fetched from the Doc 2026-11-10; fetch-script.sh fails on row 27, scene 17, so
+Script.md is stale for 16) has 7 beats, the em dash advancing the VO and the en dash before c
+holding it.
+
+Follows scene 15 (animated), so it opens on 15's last frame (15s: the four charts, G H P O lit,
+the 2015 marks), rebuilt in setup_scene from 15's own builders and constants (as 15 opens on
+14). Followed by THJ (a talking head), so it ends with g's patterns up.
+
+NUMBERS: all from assets/bonus_patterns_cache.json (assets/bonus_patterns_data.py), from
+math/bonus_analysis.py, the search run the cache names (run7, the user's choice; run6 until
+run7 is done, flagged by the cache's `run_current`):
+  d   — the six combos players picked most in the last 5-year window (bonus.ipynb cell 15,
+        `base_pick` + `window_shares`), checked against the notebook's saved output
+  e   — the last 5 runs of the search model's leader per number of consonants
+        (`bonus_analysis.py leaders`, leader_runs.csv); a STUB until that exists
+  f   — every predictable pattern of the run's best 3-consonant set at its own threshold
+        (`build_letters` + `score_letters`), the case and its %
+  g   — the 8 open words, starts and endings (no interior runs, the user's) with the most
+        appearances on that set's board (`pattern_table`), each with its top 5 cases and %
+
+REUSE MAP
+  15's end (setup)  — 15's `_setup_charts`, `_chart`, `_line_style`, `_tiles`, `_setup_marks`
+                      bound on a namespace (15bonus_letters.py:483-657; 15's own rebuild of 14,
+                      :233-253); the lines in 15r's GHPO look
+  send (a, e, f)    — 15's swap (15bonus_letters.py:313-317, 613-619): what is up goes off the
+                      top as the new comes up from the bottom, whoosh_sfx(1.5)
+  board + pill (a)  — 15's `_setup_board_in` (15bonus_letters.py:293-308), its equal gaps and
+                      PILL_GAP; `Board.show_letters` for the RSTLNE already up (06k's)
+  boxes (a)         — `LetterBox` at 15's places (15bonus_letters.py:389, 399), the RSTLNE box
+                      as 15e left it (each dash replaced by its letter)
+  lit / shown (b-c) — `Board.tint` with board.LIT_COLOR, the glock as each tile lights
+                      (15's GLOCK); the letter in 04's dark green (LETTER_GREEN, 04's
+                      ADDED_COLOR, 04letter_patterns.py:97) with the letter thud
+  undo (c)          — 15's `_undo` (15bonus_letters.py:342-369): one at a time, last first,
+                      a thud each, the board's letters only
+  combos (d)        — 15's `_fill` (15bonus_letters.py:256-280): a dash or letter fading to the
+                      new letter, the ping; the board's letters together with it (15m's)
+  tables (e)        — 14's navy table (14bonus_categories.py:293-312): crisp_text cells,
+                      headers bold, `row_stripes` at z -1; the letters as `tiles`
+  pattern rows (f-g) — 04's table rows (04letter_patterns.py:219-237): the pattern's tiles,
+                      the word with its added letters dark green, `pct`; a start's, ending's
+                      or interior run's dotted tiles from 04's `_dotted` and DOT_FADES
+                      (04letter_patterns.py:120-140), on both sides for an interior run
+  off left (g)      — 10's `_next_table` (10mystery.py:653-659): off to the left as the new
+                      comes in from the right, SIDE_OFF, whoosh_sfx
+
+SETTLED (the user, 2026-11-10): the A flashed, shown green and undone too; players' top 6
+combos in the last window, each swapping the last in one play; e from the search model over
+time, pattern tables from all puzzles, two tables of the last 5 runs with "3 Consonants" /
+"With Wild Card" and From / To; f in two columns; g 8 words, starts and endings.
+
+FLAGGED (guesses the script and the user did not settle):
+  - every size and place below; the dates as YYYY-MM-DD
+  - b's blue then green as two plays; d's 0.9s a combo with a 0.4s hold
+  - the case column in f without dotted tiles (the pattern beside it has them)
+
+Render:  render 16a --very-fast
+"""
+import importlib.util
+from pathlib import Path
+from types import MethodType, SimpleNamespace
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from assets.board import Board, LIT_COLOR, TILE_W, TILE_GAP
+from assets.scoreboard import CategoryPill, BOARD_SCALE
+from assets.tiles import fits, tiles, pct
+from assets.letter_box import LetterBox, BOX_H
+from bpkfigures.table import row_stripes
+from assets.bonus_patterns_data import load
+
+DATA = load()
+
+
+def _module(name, file):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+P15 = _module("bonus_letters_15", "15bonus_letters.py")       # its last frame, its layout
+P04 = _module("letter_patterns_04", "04letter_patterns.py")   # its dotted tiles
+
+OFF = P15.OFF                            # a shift that takes a thing off the frame
+SIDE_OFF = 16.0                          # 10's: off to the side
+DASH = "–"                               # bonus_analysis's: the word goes on past the pattern
+
+# a: the board (the script's puzzle and category), 15's layout
+PHRASE, CATEGORY = "WATCHING A\nVIDEO", "WHAT ARE YOU DOING"   # on 2 lines (the script's)
+GIVEN = ("RSTLN", "E")                   # 15's
+NEW_SLOTS = (3, 1)                       # 15g's three consonants and a vowel
+
+# b-c: the patterns' letters
+ING_AT = (0, (5, 7))                     # the I and G of word 0, WATCHING
+A_AT = (1, (0,))                         # word 1, the lone A
+UNDO_EACH = 0.25                         # 15d's
+
+# e: the leaders' tables
+LEAD_HEADS = {"3": "3 Consonants", "4": "With Wild Card"}   # the user's
+COL_HEADS = ("From", "To")               # the user's
+LEAD_X = (-3.9, 3.9)                     # each table's centre
+LEAD_HEAD_Y, LEAD_COL_Y = 3.3, 2.45      # its name; its column heads
+LEAD_ROW_Y0, LEAD_PITCH = 1.55, 0.95
+LEAD_TILE = 0.5
+LEAD_CELL, LEAD_HEAD, LEAD_COL_HEAD = 28, 34, 26
+LEAD_GAP = 0.45                          # the letters to From, From to To
+STRIPE_PAD = 0.3
+
+# f: the predictable patterns, in two columns
+SURE_TILE = 0.38
+SURE_CELL = 24
+SURE_X = (-3.6, 4.2)                     # each column's pattern/word seam
+SURE_TOP = 4.0                           # the first row's y
+WORD_GAP = 0.3                           # the pattern's right edge to the word's left
+PCT_X = 1.95                             # the %s' left edge, from the seam
+
+# g: the open patterns
+OPEN_TILE = 0.38
+OPEN_CELL = 24
+OPEN_TOP, OPEN_PITCH = 3.5, 1.0
+OPEN_GAP = 0.6                           # the pattern to its first outcome
+OUTCOME_GAP = 0.4                        # an outcome's % to the next outcome
+PCT_BUFF = 0.12                          # a case's tiles to its %
+
+
+def _dots(scale, n):
+    """04's dotted tiles, `n` deep, nearest the word first, as a list."""
+    return [P04._dotted(scale, f) for f in list(reversed(P04.DOT_FADES))[:n]]
+
+
+def _pattern(key, scale):
+    """`key`'s tiles (bonus_analysis's notation: `_` a blank, a leading DASH an ending, a
+    trailing one a start, both an interior run), with 04's three dotted tiles on each side the
+    word goes on. `.word` is the pattern's own tiles."""
+    before, after = key.startswith(DASH), key.endswith(DASH)
+    core = key.strip(DASH)
+    word = tiles(core, scale)
+    pitch = (TILE_W + TILE_GAP) * scale
+    g = VGroup(word)
+    for on, end, side in ((before, word.cells[0], LEFT), (after, word.cells[-1], RIGHT)):
+        if not on:
+            continue
+        for k, d in enumerate(_dots(scale, len(P04.DOT_FADES))):
+            d.shift(end.get_center() + side * pitch * (k + 1) - d.cells[0].get_center())
+            g.add(d)
+    g.word = word
+    return g
+
+
+def _case(key, case, scale):
+    """`case`'s tiles, the letters `key` does not show in dark green (04's)."""
+    t = tiles(case, scale)
+    for cell, ch in zip(t.cells, key.strip(DASH)):
+        if ch == "_":
+            cell[1].set_color(LETTER_GREEN)
+    return t
+
+
+class BonusPatterns(WheelOfFortuneScene):
+    """BEAT MAP
+    board_in      — a: 15's charts off the top; the board and both boxes up from the bottom
+    ing           — b: the I and G round the N lit blue, then shown dark green
+    lone_a        — c: I and G undone; the A lit, shown dark green, undone
+    combos        — d: players' six favourite combos, into the box and onto the board
+    leaders       — e: the board off the top; the leaders' tables up
+    sure_patterns — f: the tables off the top; the predictable patterns up
+    open_patterns — g: those off to the left; the open patterns in from the right
+    """
+
+    def setup_scene(self):
+        # 15's last frame (15s), rebuilt from 15's own builders and constants: the title and
+        # subtitle, the four charts with every line drawn in 15r's G H P O look and their end
+        # tiles, and the 2015 marks on the bottom two
+        S = P15.BonusLetters
+        ns = SimpleNamespace(add=lambda *m: None)
+        for name in ("_chart", "_tile_spot", "_line_style", "_tiles", "_setup_charts",
+                     "_setup_marks"):
+            setattr(ns, name, MethodType(getattr(S, name), ns))
+        ns._setup_charts()
+        ns.coming.shift(UP * OFF)                # _setup_charts readies them to come up
+        lines, end_tiles = [], []
+        for c in ns.charts:
+            for l, line in c.lines.items():
+                w, o = ns._line_style(c, l, P15.GHPO)
+                lines.append(line.set_stroke(width=w, opacity=o))
+            ns._tiles(c, P15.GHPO)               # places the lit letters' tiles
+            end_tiles += [c.tiles[l].set_opacity(1) for l in c.shown]
+        ns._setup_marks()
+        self.prev = VGroup(ns.l_title, ns.l_sub, *ns.charts, *lines, *end_tiles, *ns.marks)
+        self.add(self.prev)
+
+    # ── the beats' steps ──────────────────────────────────────────────────────────────
+    def _send(self, leaving, coming, run_time):
+        """15's swap: `leaving` off the top as `coming` (built in place) comes up from the
+        bottom."""
+        coming.shift(DOWN * OFF)
+        self.whoosh_sfx(run_time)
+        self.play(leaving.animate.shift(UP * OFF), coming.animate.shift(UP * OFF),
+                  run_time=run_time)
+        self.remove(leaving, *leaving.submobjects)
+
+    def _cells(self, at):
+        """The board cells (row, col) of word `at[0]`'s letters at `at[1]`."""
+        word = self.board.words()[at[0]]
+        return [word[i] for i in at[1]]
+
+    def _chars(self, cells):
+        at = {(r, c): ch for r, c, ch in self.board.puzzle}
+        return [at[rc] for rc in cells]
+
+    def _light(self, cells, run_time):
+        """`cells`' tiles lit blue together (Board.tint), the glock as they light."""
+        self.sfx(P15.GLOCK[0], gain=P15.GLOCK[1])
+        self.play(self.board.tint(cells, LIT_COLOR, run_time), run_time=run_time)
+
+    def _green(self, cells, run_time):
+        """`cells`' tiles back to white showing their letters in dark green, the thud."""
+        b = self.board
+        glyphs = [b.letters[rc].set_color(LETTER_GREEN) for rc in cells]
+        b._shown.update(cells)
+        self.sfx(LETTER_THUD[0], gain=LETTER_THUD[1])
+        self.play(b.tint(cells, WHITE, run_time),
+                  UpdateFromAlphaFunc(b, lambda _, a: [g.set_opacity(a) for g in glyphs]),
+                  run_time=run_time)
+
+    def _undo(self, cells, run_time, each):
+        """15's undo, the board only: `cells`' letters, last first, each fading out over
+        `each`, the starts spread across `run_time`, the thud at each start; then back to
+        black, hidden."""
+        b = self.board
+        glyphs = [b.letters[rc] for rc in cells][::-1]
+        starts = [i * (run_time - each) / max(1, len(glyphs) - 1) for i in range(len(glyphs))]
+
+        def step(_, a):
+            for g, t0 in zip(glyphs, starts):
+                g.set_opacity(1 - smooth(np.clip((a * run_time - t0) / each, 0, 1)))
+        for t0 in starts:
+            self.sfx(LETTER_THUD[0], at=t0, gain=LETTER_THUD[1])
+        self.play(UpdateFromAlphaFunc(b, step, rate_func=linear), run_time=run_time)
+        for g in glyphs:
+            g.set_color(BLACK)
+        b._shown.difference_update(cells)
+
+    def _combo(self, letters, run_time):
+        """`letters` (three consonants then the vowel) into the right box, each slot's dash
+        or old letter fading to the new one, and onto the board, the last combo's letters
+        going as these come: one play, the ping as it starts (15's `_fill`, 15m's board)."""
+        box, b = self.box, self.board
+        fades = []                               # (mobject, 1 fading in / 0 out, a stroke?)
+        olds = []
+        for k, ch in enumerate(letters):
+            old = box.letters[k]
+            if old is not None and old.char == ch:
+                continue
+            new = box.letter(k, ch).set_opacity(0)
+            new.char = ch
+            box.add(new)
+            box.letters[k] = new
+            fades.append((new, 1, False))
+            if old is None:
+                fades.append((box.dashes[k], 0, True))
+            else:
+                fades.append((old, 0, False))
+                olds.append(old)
+        was, now = set(self.shown_combo), set(letters)
+        for r, c, ch in b.puzzle:
+            if ch in now - was:
+                fades.append((b.letters[r, c], 1, False))
+                b._shown.add((r, c))
+            elif ch in was - now:
+                fades.append((b.letters[r, c], 0, False))
+                b._shown.discard((r, c))
+        self.shown_combo = letters
+
+        def step(_, a):
+            for m, up, stroke in fades:
+                f = a if up else 1 - a
+                if stroke:
+                    m.set_stroke(opacity=f)
+                else:
+                    m.set_opacity(f)
+        self.sfx(PING[0], gain=PING[1])
+        self.play(UpdateFromAlphaFunc(box, step), UpdateFromAlphaFunc(b, lambda *_: None),
+                  run_time=run_time)
+        for old in olds:
+            box.remove(old)
+
+    # a : 15's charts off the top; the board, the RSTLNE box and an empty box up
+    def _setup_board_in(self):
+        board = Board()
+        board.show_puzzle(PHRASE)                # before scaling: its letters scale too
+        board.scale(BOARD_SCALE, scale_stroke=True)
+        board.show_letters("".join(GIVEN))       # RSTLNE given: on the board from the start
+        pill = CategoryPill(CATEGORY)
+        # 15's equal gaps: the frame's top to the board, the pill to the boxes, the boxes to
+        # the frame's bottom
+        h = config.frame_y_radius
+        gap = (2 * h - board.frame.height - P15.PILL_GAP - pill.height - BOX_H) / 3
+        board.move_to([0, h - gap - board.frame.height / 2, 0])
+        pill.next_to(board.frame, DOWN, buff=P15.PILL_GAP)
+        box_y = -h + gap + BOX_H / 2
+        given = LetterBox(len(GIVEN[0]), len(GIVEN[1]))
+        given.move_to([-P15.BOX_EDGE + given.width / 2, box_y, 0])
+        for k, ch in enumerate("".join(GIVEN)):  # as 15e left it
+            given.letters[k] = given.letter(k, ch)
+            given.letters[k].char = ch
+            given.add(given.letters[k])
+            given.dashes[k].set_stroke(opacity=0)
+        self.box = LetterBox(*NEW_SLOTS)
+        self.box.move_to([P15.BOX_EDGE - self.box.width / 2, box_y, 0])
+        self.board, self.shown_combo = board, ""
+        self.view = VGroup(board, pill, given, self.box)
+        fits(self.view, "a's board")
+
+    @subscene
+    def board_in(self):
+        self._setup_board_in()
+        self._send(self.prev, self.view, 1.5)
+        self.prev = None
+
+    # b : the I and G round the N lit blue, then shown in dark green
+    @subscene
+    def ing(self):
+        cells = self._cells(ING_AT)
+        assert self._chars(cells) == ["I", "G"], "not the I and G"
+        self._light(cells, 0.4)
+        self.wait(0.3)
+        self._green(cells, 0.4)
+
+    # c : the I and G undone; the lone A the same way, then undone too (the user)
+    @subscene
+    def lone_a(self):
+        self._undo(self._cells(ING_AT), run_time=0.6, each=UNDO_EACH)
+        self.wait(0.5)
+        a = self._cells(A_AT)
+        assert self._chars(a) == ["A"], "not the A"
+        self._light(a, 0.4)
+        self.wait(0.3)
+        self._green(a, 0.4)
+        self.wait(0.8)
+        self._undo(a, run_time=UNDO_EACH, each=UNDO_EACH)
+
+    # d : players' six favourite combos, each into the box and onto the board in one play
+    @subscene
+    def combos(self):
+        step = 0.9                               # the same for every combo (lockstep)
+        for k, letters in enumerate(DATA["combos"]["letters"]):
+            if k:
+                self.wait(0.4)
+            self._combo(letters, step)
+
+    # e : the board off the top; the two tables of the model's leaders up from the bottom
+    def _lead_table(self, size, x):
+        """One leaders' table centred on `x`: its name, From / To, a row per run (newest
+        first): the letters as tiles, its first and last dates; or a STUB until the runs
+        are computed."""
+        head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
+                          weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
+        runs = (DATA["leaders"] or {}).get(size)
+        if not runs:
+            stub = crisp_paragraph("STUB: leader_runs.csv\nnot computed yet", font_size=28,
+                                   color=LIGHT_RED).move_to([x, 0, 0])
+            return VGroup(head, stub)
+        y = lambda k: LEAD_ROW_Y0 - k * LEAD_PITCH
+        rows = [(tiles(r["letters"], LEAD_TILE),
+                 crisp_text(r["first"], font_size=LEAD_CELL, color=WHITE),
+                 crisp_text(r["last"], font_size=LEAD_CELL, color=WHITE)) for r in runs]
+        w = [max(row[i].width for row in rows) for i in range(3)]
+        total = sum(w) + 2 * LEAD_GAP
+        lefts = [x - total / 2, x - total / 2 + w[0] + LEAD_GAP,
+                 x - total / 2 + w[0] + w[1] + 2 * LEAD_GAP]
+        cells = VGroup()
+        for k, row in enumerate(rows):
+            for m, left in zip(row, lefts):
+                cells.add(m.move_to([left + m.width / 2, y(k), 0]))
+        cols = VGroup(*[crisp_text(t, font_size=LEAD_COL_HEAD, color=WHITE, weight=BOLD)
+                        .move_to([left + wi / 2, LEAD_COL_Y, 0])
+                        for t, left, wi in zip(COL_HEADS, lefts[1:], w[1:])])
+        stripes = row_stripes([y(k) for k in range(len(rows))], lefts[0] - STRIPE_PAD,
+                              lefts[2] + w[2] + STRIPE_PAD, LEAD_PITCH).set_z_index(-1)
+        return VGroup(head, cols, cells, stripes)
+
+    def _setup_leaders(self):
+        self.lead = VGroup(*[self._lead_table(s, x) for s, x in zip(LEAD_HEADS, LEAD_X)])
+        a, b = self.lead
+        assert a.get_right()[0] < b.get_left()[0] - 0.3, "the leaders' tables meet"
+        fits(self.lead, "e's tables")
+
+    @subscene
+    def leaders(self):
+        self._setup_leaders()
+        self._send(self.view, self.lead, 1.5)
+        self.view = self.board = self.box = None
+
+    # f : the tables off the top; every predictable pattern up, in two columns
+    def _setup_sure(self):
+        rows = DATA["sure"]
+        per = (len(rows) + 1) // 2
+        pitch = 2 * SURE_TOP / (per - 1)
+        sure = VGroup()
+        for k, r in enumerate(rows):
+            seam, y = SURE_X[k // per], SURE_TOP - (k % per) * pitch
+            p = _pattern(r["pattern"], SURE_TILE)
+            p.shift([seam - WORD_GAP / 2 - p.get_right()[0], y - p.word.get_y(), 0])
+            w = _case(r["pattern"], r["case"], SURE_TILE)
+            w.move_to([seam + WORD_GAP / 2 + w.width / 2, y, 0])
+            t = crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE)
+            t.move_to([seam + PCT_X + t.width / 2, y, 0])
+            sure.add(VGroup(p, w, t))
+        self.sure = fits(sure, "f's patterns")
+        for a in sure[:per]:
+            assert a.get_right()[0] < min(m.get_left()[0] for m in sure[per:]) - 0.3, \
+                "f's columns meet"
+
+    @subscene
+    def sure_patterns(self):
+        self._setup_sure()
+        self._send(self.lead, self.sure, 1.5)
+        self.lead = None
+
+    # g : f off to the left as the open patterns, each with its top outcomes, come in from
+    #     the right (10's _next_table)
+    def _setup_open(self):
+        rows = DATA["open"]
+        built = []
+        for r in rows:
+            p = _pattern(r["pattern"], OPEN_TILE)
+            outs = []
+            for o in r["outcomes"]:
+                t = tiles(o["case"], OPEN_TILE)
+                n = crisp_text(pct(o["pct"]), font_size=OPEN_CELL, color=WHITE)
+                n.next_to(t, RIGHT, buff=PCT_BUFF)
+                outs.append(VGroup(t, n))
+            built.append((p, outs))
+        # columns: the patterns right-aligned, each outcome column as wide as its widest
+        pat_w = max(p.width for p, _ in built)
+        n_out = max(len(o) for _, o in built)
+        out_w = [max(o[i].width for _, o in built if len(o) > i) for i in range(n_out)]
+        total = pat_w + OPEN_GAP + sum(out_w) + OUTCOME_GAP * (n_out - 1)
+        x0 = -total / 2
+        opn = VGroup()
+        for k, (p, outs) in enumerate(built):
+            y = OPEN_TOP - k * OPEN_PITCH
+            p.shift([x0 + pat_w - p.get_right()[0], y - p.word.get_y(), 0])
+            row = VGroup(p)
+            left = x0 + pat_w + OPEN_GAP
+            for o, w in zip(outs, out_w):
+                o.shift([left - o.get_left()[0], y - o[0].get_y(), 0])
+                row.add(o)
+                left += w + OUTCOME_GAP
+            opn.add(row)
+        self.open = fits(opn, "g's patterns")
+
+    @subscene
+    def open_patterns(self):
+        self._setup_open()
+        self.open.shift(RIGHT * SIDE_OFF)
+        self.whoosh_sfx(1.5)
+        self.play(self.sure.animate.shift(LEFT * SIDE_OFF),
+                  self.open.animate.shift(LEFT * SIDE_OFF), run_time=1.5)
+        self.remove(self.sure)
+        self.sure = None

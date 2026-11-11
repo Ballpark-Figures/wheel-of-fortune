@@ -1,0 +1,451 @@
+{
+ "run": "run6",
+ "run_current": false,
+ "letters": "OCDP",
+ "threshold": 0.65,
+ "combos": {
+  "years": [
+   2022,
+   2026
+  ],
+  "letters": [
+   "CDMA",
+   "CDMO",
+   "CMPA",
+   "GHPO",
+   "CDHA",
+   "CHMA"
+  ]
+ },
+ "leaders": null,
+ "sure": [
+  {
+   "kind": "whole",
+   "pattern": "_ND",
+   "case": "AND",
+   "pct": 100.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "_P",
+   "case": "UP",
+   "pct": 100.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013T_ON",
+   "case": "TION",
+   "pct": 100.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "_OR",
+   "case": "FOR",
+   "pct": 100.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "_'_",
+   "case": "I'M",
+   "pct": 100.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013O_ND",
+   "case": "OUND",
+   "pct": 100.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013T_N_",
+   "case": "TING",
+   "pct": 100.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "O_",
+   "case": "OF",
+   "pct": 99.1
+  },
+  {
+   "kind": "whole",
+   "pattern": "T_E",
+   "case": "THE",
+   "pct": 99.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "O_T",
+   "case": "OUT",
+   "pct": 98.8
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_C",
+   "case": "IC",
+   "pct": 98.3
+  },
+  {
+   "kind": "interior",
+   "pattern": "\u2013D_N\u2013",
+   "case": "DIN",
+   "pct": 98.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_RD",
+   "case": "ARD",
+   "pct": 95.6
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_N_",
+   "case": "ING",
+   "pct": 95.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013N_",
+   "case": "NG",
+   "pct": 94.6
+  },
+  {
+   "kind": "whole",
+   "pattern": "_T",
+   "case": "IT",
+   "pct": 91.8
+  },
+  {
+   "kind": "whole",
+   "pattern": "O__",
+   "case": "OFF",
+   "pct": 88.9
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_CE",
+   "case": "ICE",
+   "pct": 85.9
+  },
+  {
+   "kind": "whole",
+   "pattern": "_",
+   "case": "A",
+   "pct": 85.4
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013P_N_",
+   "case": "PING",
+   "pct": 83.6
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013O_S",
+   "case": "OUS",
+   "pct": 82.2
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_ON",
+   "case": "ION",
+   "pct": 80.3
+  },
+  {
+   "kind": "whole",
+   "pattern": "_O_R",
+   "case": "YOUR",
+   "pct": 79.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_R",
+   "case": "AR",
+   "pct": 77.4
+  },
+  {
+   "kind": "whole",
+   "pattern": "_N",
+   "case": "IN",
+   "pct": 76.7
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013T_",
+   "case": "TY",
+   "pct": 75.4
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_ND",
+   "case": "UND",
+   "pct": 75.0
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013L_",
+   "case": "LY",
+   "pct": 73.5
+  },
+  {
+   "kind": "interior",
+   "pattern": "\u2013_DE\u2013",
+   "case": "IDE",
+   "pct": 73.0
+  },
+  {
+   "kind": "whole",
+   "pattern": "__C_",
+   "case": "BACK",
+   "pct": 72.6
+  },
+  {
+   "kind": "interior",
+   "pattern": "\u2013C_E\u2013",
+   "case": "CKE",
+   "pct": 72.3
+  },
+  {
+   "kind": "start",
+   "pattern": "O__\u2013",
+   "case": "OFF",
+   "pct": 71.9
+  },
+  {
+   "kind": "whole",
+   "pattern": "__",
+   "case": "MY",
+   "pct": 67.9
+  },
+  {
+   "kind": "interior",
+   "pattern": "\u2013L_N\u2013",
+   "case": "LIN",
+   "pct": 67.7
+  },
+  {
+   "kind": "whole",
+   "pattern": "___C_",
+   "case": "QUICK",
+   "pct": 65.6
+  }
+ ],
+ "open": [
+  {
+   "kind": "start",
+   "pattern": "__\u2013",
+   "appearances": 1575,
+   "outcomes": [
+    {
+     "case": "BA",
+     "pct": 9.7
+    },
+    {
+     "case": "BU",
+     "pct": 7.0
+    },
+    {
+     "case": "FA",
+     "pct": 6.5
+    },
+    {
+     "case": "HA",
+     "pct": 5.8
+    },
+    {
+     "case": "FI",
+     "pct": 5.5
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "___\u2013",
+   "appearances": 677,
+   "outcomes": [
+    {
+     "case": "QUA",
+     "pct": 4.7
+    },
+    {
+     "case": "FAM",
+     "pct": 4.3
+    },
+    {
+     "case": "HIG",
+     "pct": 4.0
+    },
+    {
+     "case": "QUI",
+     "pct": 3.8
+    },
+    {
+     "case": "BAK",
+     "pct": 3.4
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "_O\u2013",
+   "appearances": 591,
+   "outcomes": [
+    {
+     "case": "HO",
+     "pct": 18.1
+    },
+    {
+     "case": "BO",
+     "pct": 17.8
+    },
+    {
+     "case": "FO",
+     "pct": 15.9
+    },
+    {
+     "case": "GO",
+     "pct": 10.0
+    },
+    {
+     "case": "JO",
+     "pct": 9.8
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013__N_",
+   "appearances": 459,
+   "outcomes": [
+    {
+     "case": "KING",
+     "pct": 29.6
+    },
+    {
+     "case": "YING",
+     "pct": 14.2
+    },
+    {
+     "case": "VING",
+     "pct": 13.9
+    },
+    {
+     "case": "XING",
+     "pct": 6.1
+    },
+    {
+     "case": "MING",
+     "pct": 5.9
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "____\u2013",
+   "appearances": 408,
+   "outcomes": [
+    {
+     "case": "HIGH",
+     "pct": 6.6
+    },
+    {
+     "case": "FAMI",
+     "pct": 5.4
+    },
+    {
+     "case": "MAKI",
+     "pct": 5.1
+    },
+    {
+     "case": "FIGU",
+     "pct": 4.9
+    },
+    {
+     "case": "BUYI",
+     "pct": 4.2
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013__",
+   "appearances": 325,
+   "outcomes": [
+    {
+     "case": "AY",
+     "pct": 21.2
+    },
+    {
+     "case": "IA",
+     "pct": 8.9
+    },
+    {
+     "case": "HY",
+     "pct": 7.1
+    },
+    {
+     "case": "FF",
+     "pct": 6.8
+    },
+    {
+     "case": "KY",
+     "pct": 6.5
+    }
+   ]
+  },
+  {
+   "kind": "end",
+   "pattern": "\u2013_E",
+   "appearances": 305,
+   "outcomes": [
+    {
+     "case": "GE",
+     "pct": 36.7
+    },
+    {
+     "case": "UE",
+     "pct": 15.7
+    },
+    {
+     "case": "VE",
+     "pct": 13.8
+    },
+    {
+     "case": "IE",
+     "pct": 10.2
+    },
+    {
+     "case": "ME",
+     "pct": 8.5
+    }
+   ]
+  },
+  {
+   "kind": "start",
+   "pattern": "_O_\u2013",
+   "appearances": 285,
+   "outcomes": [
+    {
+     "case": "BOU",
+     "pct": 15.4
+    },
+    {
+     "case": "MOV",
+     "pct": 8.1
+    },
+    {
+     "case": "JOU",
+     "pct": 7.0
+    },
+    {
+     "case": "HOM",
+     "pct": 6.3
+    },
+    {
+     "case": "HOU",
+     "pct": 6.3
+    }
+   ]
+  }
+ ]
+}

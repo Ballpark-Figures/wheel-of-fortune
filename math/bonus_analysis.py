@@ -26,6 +26,7 @@ Usage:
         --min-appearances 100 --half-life 500 --min-affix-letters 6 --ngram-sizes 2 3 \\
         --vowels AIOU --consonants BCDFGHKMPVWY --sizes 3 4 \\
         --shares 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0
+    .venv/bin/python math/bonus_analysis.py leaders --run math/data/shared/bonus_search/run6
 """
 import argparse
 import json
@@ -486,9 +487,9 @@ def build_letters(letters, puzzle_words, min_affix, ngram_sizes=()):
     return {'boards': boards, 'counts': counts, 'interior': interior}
 
 
-def score_letters(letters, built, min_appearances, dominant_share, bin_rate, half_life,
-                  bin_pct=BIN_PCT):
-    """(summary, predictable patterns) for one letter set at one pair of thresholds."""
+def _predicted(built, min_appearances, dominant_share):
+    """(predicted cases, listing rows, outer predictable patterns, interior-run counts) for one
+    letter set at one pair of thresholds: the counting `score_letters` and `pattern_table` share."""
     predicted_case, listing = predictable_cases(built['counts'], min_appearances, dominant_share)
     outer = set(predicted_case)
     interior_counts = {}
@@ -500,6 +501,34 @@ def score_letters(letters, built, min_appearances, dominant_share, bin_rate, hal
     more, more_rows = predictable_cases(interior_counts, min_appearances, dominant_share)
     predicted_case.update(more)
     listing += more_rows
+    return predicted_case, listing, outer, interior_counts
+
+
+def pattern_table(built, min_appearances, dominant_share):
+    """Every pattern on the boards `build_letters` built with at least `min_appearances`
+    appearances, counted exactly as `score_letters` counts them (an interior run inside a
+    predictable word, start or ending left out): kind, n, pattern, its cases as [(case, count)]
+    most common first, appearances, and whether it is predictable at `dominant_share`.
+    (Added 2026-11-10 for scene 16: the patterns with no single likely case.)"""
+    predicted_case, _, _, interior_counts = _predicted(built, min_appearances, dominant_share)
+    rows = []
+    for counts in (built['counts'], interior_counts):
+        for (kind, n), by_key in counts.items():
+            for key, by_case in by_key.items():
+                total = sum(by_case.values())
+                if total < min_appearances:
+                    continue
+                cases = sorted(by_case.items(), key=lambda kv: (-kv[1], kv[0]))
+                rows.append((kind, n, key, cases, total, ((kind, n), key) in predicted_case))
+    return pd.DataFrame(rows, columns=['kind', 'n', 'pattern', 'cases', 'appearances',
+                                       'predictable'])
+
+
+def score_letters(letters, built, min_appearances, dominant_share, bin_rate, half_life,
+                  bin_pct=BIN_PCT, series=False):
+    """(summary, predictable patterns) for one letter set at one pair of thresholds; with
+    `series`, also the per-puzzle EWMA (NaN for the first half-life), in puzzle order."""
+    predicted_case, listing, outer, _ = _predicted(built, min_appearances, dominant_share)
 
     wins, zeros = [], 0
     for puzzle in built['boards']:
@@ -529,17 +558,21 @@ def score_letters(letters, built, min_appearances, dominant_share, bin_rate, hal
         else:
             wins.append(bin_rate.get(share_bin(filled, letters_total, bin_pct), float('nan')))
     wins = pd.Series(wins)
-    ewma = wins.ewm(halflife=half_life, min_periods=max(1, int(half_life)),
-                    ignore_na=True).mean().dropna()
+    ewma_all = wins.ewm(halflife=half_life, min_periods=max(1, int(half_life)),
+                        ignore_na=True).mean()
+    ewma = ewma_all.dropna()
     listing = pd.DataFrame(listing, columns=['kind', 'n', 'pattern', 'case', 'case count',
                                              'appearances'])
     listing['case %'] = (100 * listing['case count'] / listing['appearances']).round(1)
     listing = listing.sort_values(['case %', 'appearances'], ascending=False).reset_index(drop=True)
-    return {'letters': letters,
-            'final EWMA %': round(100 * ewma.iloc[-1], 2) if len(ewma) else float('nan'),
-            'win %': round(100 * wins.mean(), 2), 'puzzles': int(wins.notna().sum()),
-            'scored 0': zeros, 'empty bin': int(wins.isna().sum()),
-            'predictable patterns': len(listing)}, listing
+    summary = {'letters': letters,
+               'final EWMA %': round(100 * ewma.iloc[-1], 2) if len(ewma) else float('nan'),
+               'win %': round(100 * wins.mean(), 2), 'puzzles': int(wins.notna().sum()),
+               'scored 0': zeros, 'empty bin': int(wins.isna().sum()),
+               'predictable patterns': len(listing)}
+    if series:
+        return summary, listing, ewma_all
+    return summary, listing
 
 
 # ---------------------------------------------------------------------------------------
@@ -623,6 +656,112 @@ def search(out, start, end, min_appearances, half_life, min_affix_letters, ngram
     print(f'\nDone. Results in {results_path}; new bests in {bests_path}')
 
 
+def leaders(run, local, limit=None):
+    """The search run's leader over time: at each puzzle, the (letter set, threshold) of the run's
+    grid with the highest EWMA so far, per number of consonants, scored exactly as `search` scores
+    them (its `meta.json` settings; the pattern tables come from all its puzzles, as the final EWMA's
+    do). A tie keeps the first in the search's own order, as `results.csv`'s nlargest does.
+
+    Writes `leaders.csv` (one row per puzzle and number of consonants) and `leader_runs.csv` (one row
+    per run of the same letter set: letters, first, last, puzzles) into `run`, only once the last
+    leader of each size is the run's top by final EWMA in `results.csv`. Resumable: a checkpoint in
+    `local` is saved after each letter set. `limit` scores only the first N letter sets per size, a
+    smoke test that writes into `local` instead of `run`. (Added 2026-11-10 for scene 16.)"""
+    import numpy as np
+    run, local = pathlib.Path(run), pathlib.Path(local)
+    meta = json.loads((run / 'meta.json').read_text())
+    meta.setdefault('ngram_sizes', [])
+    search_rows = pd.read_csv(run / 'results.csv')
+    local.mkdir(parents=True, exist_ok=True)
+    tag = run.name + ('_leaders' if limit is None else f'_leaders_limit{limit}')
+    ckpt = local / f'{tag}.npz'
+
+    bonus, _ = load_filtered()
+    bin_rate = all_rounds_bin_rate(bonus, meta['start'], meta['end'])
+    eval_df, puzzle_words, _ = eval_puzzles(bonus, meta['start'], meta['end'])
+    if len(eval_df) != meta['puzzles']:
+        sys.exit(f"{len(eval_df):,} puzzles now against the run's {meta['puzzles']:,}: the data "
+                 f'changed since the run, so its scores cannot be reproduced')
+    n = len(eval_df)
+    sizes, shares = meta['sizes'], meta['shares']
+    grid = {k: [v + ''.join(cs) for v in meta['vowels']
+                for cs in combinations(meta['consonants'], k)] for k in sizes}
+    if limit is not None:
+        grid = {k: sets[:limit] for k, sets in grid.items()}
+
+    best = {k: np.full(n, -np.inf) for k in sizes}
+    label = {k: np.full(n, -1, dtype=np.int64) for k in sizes}     # index into grid[k] x shares
+    done = {k: 0 for k in sizes}
+    if ckpt.exists():
+        z = np.load(ckpt)
+        for k in sizes:
+            best[k], label[k], done[k] = z[f'best{k}'], z[f'label{k}'], int(z[f'done{k}'])
+        print(f'resuming from {ckpt}: ' + ', '.join(f'{done[k]:,} of {len(grid[k]):,} sets with '
+                                                    f'{k} consonants' for k in sizes))
+    total = sum(len(s) for s in grid.values())
+    started, count = time.time(), sum(done.values())
+    for k in sizes:
+        for i in range(done[k], len(grid[k])):
+            letters = grid[k][i]
+            built = build_letters(letters, puzzle_words, meta['min_affix_letters'],
+                                  meta['ngram_sizes'])
+            for j, share in enumerate(shares):
+                _, _, ewma = score_letters(letters, built, meta['min_appearances'], share,
+                                           bin_rate, meta['half_life'], series=True)
+                e = ewma.to_numpy()
+                better = e > best[k]                    # NaN compares False: never a leader
+                best[k][better] = e[better]
+                label[k][better] = i * len(shares) + j
+            done[k] = i + 1
+            np.savez(ckpt, **{f'{p}{kk}': v for kk in sizes
+                              for p, v in (('best', best[kk]), ('label', label[kk]))},
+                     **{f'done{kk}': done[kk] for kk in sizes})
+            count += 1
+            if count % 50 == 0 or count == total:
+                elapsed = time.time() - started
+                print(f'... {count:,} of {total:,} letter sets, {elapsed / 60:.1f} min', flush=True)
+
+    rows = []
+    for k in sizes:
+        for p in range(n):
+            if label[k][p] < 0:
+                continue
+            i, j = divmod(int(label[k][p]), len(shares))
+            rows.append({'air_date': f"{eval_df['air_date'].iloc[p]:%Y-%m-%d}",
+                         'episode_id': eval_df['episode_id'].iloc[p], 'consonants': k,
+                         'letters': grid[k][i], 'threshold': shares[j],
+                         'EWMA %': round(100 * best[k][p], 2)})
+    per_puzzle = pd.DataFrame(rows)
+
+    # The known-positive: the last leader of each size is the run's top by final EWMA.
+    for k in sizes:
+        last = per_puzzle[per_puzzle['consonants'] == k].iloc[-1]
+        pool = search_rows[(search_rows['consonants'] == k) & search_rows['letters'].isin(grid[k])]
+        top = pool.nlargest(1, 'final EWMA %').iloc[0]
+        print(f"{k} consonants: last leader {last['letters']} @ {last['threshold']:g} "
+              f"{last['EWMA %']:.2f}%; results.csv top {top['letters']} @ {top['threshold']:g} "
+              f"{top['final EWMA %']:.2f}%")
+        if (last['letters'], float(last['threshold']), last['EWMA %']) != (
+                top['letters'], float(top['threshold']), round(float(top['final EWMA %']), 2)):
+            sys.exit('the last leader is not the run\'s top by final EWMA: nothing written')
+
+    runs = []
+    for k in sizes:
+        d = per_puzzle[per_puzzle['consonants'] == k]
+        block = (d['letters'] != d['letters'].shift()).cumsum()
+        runs.append(d.groupby(block).agg(consonants=('consonants', 'first'),
+                                         letters=('letters', 'first'), first=('air_date', 'min'),
+                                         last=('air_date', 'max'), puzzles=('letters', 'size')))
+    runs = pd.concat(runs, ignore_index=True)
+    out = run if limit is None else local / tag
+    out.mkdir(parents=True, exist_ok=True)
+    per_puzzle.to_csv(out / 'leaders.csv', index=False)
+    runs.to_csv(out / 'leader_runs.csv', index=False)
+    print(f"\nDone. {out / 'leaders.csv'} and {out / 'leader_runs.csv'}; the last runs:")
+    for k in sizes:
+        print(runs[runs['consonants'] == k].tail(8).to_string(index=False))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -641,7 +780,16 @@ def main():
     s.add_argument('--sizes', type=int, nargs='+', required=True, help='numbers of consonants')
     s.add_argument('--shares', type=float, nargs='+', required=True,
                    help='share thresholds: the top case must be over this share')
+    lead = sub.add_parser('leaders', help="a search run's leader over time (leaders.csv, "
+                                          'leader_runs.csv in the run directory)')
+    lead.add_argument('--run', required=True, help='a finished search run directory')
+    lead.add_argument('--local', default=str(BASE / 'data' / 'local' / 'bonus_search'),
+                      help='where the resumable checkpoint goes (gitignored)')
+    lead.add_argument('--limit', type=int, default=None,
+                      help='smoke test: only the first N letter sets per size, written under --local')
     a = ap.parse_args()
+    if a.cmd == 'leaders':
+        leaders(a.run, a.local, a.limit)
     if a.cmd == 'search':
         bad = (set(a.vowels.upper()) | set(a.consonants.upper())) & GIVEN
         if bad:
