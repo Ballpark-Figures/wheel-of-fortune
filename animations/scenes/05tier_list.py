@@ -24,7 +24,9 @@ BEAT MAP
                  re-rank (vowels
                  now included), a row leaving
                  the top 10 going down off the bottom and one joining it coming up; then
-                 the next call, the same way, until every letter is up. A letter not in
+                 the next call, the same way, until every letter is up. Each call's first
+                 ding (a miss: its wrong sound) starts the next re-rank, in the same play
+                 (the user, 2026-11-12). A letter not in
                  the puzzle (O, A, E, F, S), 04m's missed N's look, comes up from the
                  bottom (the user)
                  into a row under the category (the script's "not present" animation)
@@ -316,8 +318,9 @@ class TierList(WheelOfFortuneScene):
             x += share * BAR_FULL
         return anims
 
-    def _next_step(self, run_time, *, fade_frac):
-        """One animation (the user): the called row fades away over the first `fade_frac`
+    def _next_step_anims(self, fade_frac):
+        """The next step's move, as animations to play (with the rows leaving the top 10,
+        to remove after). One animation (the user): the called row fades away over the first `fade_frac`
         of it, as every other row returns to full, takes the next step's bar lengths and
         moves to its new rank; a row leaving the top 10 goes down off the bottom, one
         joining it comes up from there at its new length."""
@@ -337,9 +340,45 @@ class TierList(WheelOfFortuneScene):
                 row = self._row(l, k).shift(DOWN * OFF)
                 self.rows[l] = row
                 anims.append(row.animate.shift(UP * OFF))
+        return anims, leaving
+
+    def _next_step(self, run_time, *, fade_frac):
+        """The next step's move on its own (_next_step_anims)."""
+        anims, leaving = self._next_step_anims(fade_frac)
         self._move_sfx(run_time)
         self.play(*anims, run_time=run_time)
         self.remove(*leaving)
+
+    def _call_and_next(self, step_time, *, fade_frac, miss_time=0.8):
+        """The step's call (as _call) with the NEXT step's move starting at its first
+        ding (a miss: with the wrong sound), in one play (the user, 2026-11-12): as soon
+        as a letter lights, the next pick is already on its way to the top."""
+        letter = STEPS[self._step]["pick"]
+        if STEPS[self._step]["hit"]:
+            reveal = self.board.reveal(letter, None, step=REVEAL_STEP, delay=REVEAL_DELAY)
+            for t in reveal.light_times:
+                self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
+            for t in reveal.show_times:
+                self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
+            call, call_time, start = reveal, reveal.run_time, reveal.light_times[0]
+            box = None
+        else:
+            box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
+            fits(box, f"the missed {letter}")
+            home = box.get_center()
+            box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))   # up from below
+            self.sfx(WRONG[0], gain=WRONG[1])
+            call, call_time, start = box.animate(run_time=miss_time).move_to(home), miss_time, 0
+        anims, leaving = self._next_step_anims(fade_frac)
+        total = max(call_time, start + step_time)
+        move = AnimationGroup(*anims, run_time=step_time)
+        self.sfx(MOVE[0], at=max(0, start + step_time / 2 - MOVE[2]), gain=MOVE[1])
+        self.play(Succession(call, Wait(total - call_time)) if total > call_time else call,
+                  Succession(Wait(start), move) if start > 0 else move, run_time=total)
+        self.remove(*leaving)
+        if box is not None:
+            self.misses.add(box)
+            self.left.add(box)              # it leaves with the board
 
     # a : 04's last frame off the top; the board and its pill up from the bottom
     def _setup_from_04(self):
@@ -405,14 +444,18 @@ class TierList(WheelOfFortuneScene):
         self._call()
 
     # d : resize, re-rank and call, again and again to a full board (one beat; every
-    #     step the same, so a lockstep loop)
+    #     step the same, so a lockstep loop); each call's first ding starts the next
+    #     step's re-rank
     @subscene
     def calls(self):
         step_time, dim_time = 0.6, 0.4
-        while self._step + 1 < len(STEPS):
-            self._next_step(step_time, fade_frac=0.35)
+        self._next_step(step_time, fade_frac=0.35)       # after c's call
+        while True:
             self._emphasize_top(dim_time)
-            self._call()
+            if self._step + 1 == len(STEPS):
+                self._call()                            # the last call: no next step
+                break
+            self._call_and_next(step_time, fade_frac=0.35)
 
     # e : everything off the top; the split screen up; the two clips play
     def _setup_videos(self):
