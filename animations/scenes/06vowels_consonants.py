@@ -16,44 +16,46 @@ BEAT MAP
   e emph_aeio        — every letter but A, E, I, O dims
   f emph_u           — the spotlight to U
   g emph_y           — the spotlight to Y
-  h tiers_out        — the tier list off the left
-  i less_risk        — bullet "Less risk of losing turn"
-  j no_more_vowels   — bullet 'Told "No More Vowels"'
-  k board_in         — BALLPARK FIGURES OF SPEECH (BEFORE & AFTER) up from the bottom on
+  h deemph_y         — the Y back to full with every other letter (the user, 2026-11-12,
+                       not in the script yet: the Doc needs a beat here)
+  i tiers_out        — the tier list off the left
+  j less_risk        — bullet "Less risk of losing turn"
+  k no_more_vowels   — bullet 'Told "No More Vowels"'
+  l board_in         — BALLPARK FIGURES OF SPEECH (BEFORE & AFTER) up from the bottom on
                        the left, B A L R I E S O H showing
-  l fill_u           — U is called: its tile lights and shows, at 05's quick timing
-  m board_out        — the board back off the bottom
-  n give_money       — bullet "Give money" on the right
-  o more_helpful     — bullet "More helpful to solve puzzle" on the right (the user's
+  m fill_u           — U is called: its tile lights and shows, at 05's quick timing
+  n board_out        — the board back off the bottom
+  o give_money       — bullet "Give money" on the right
+  p more_helpful     — bullet "More helpful to solve puzzle" on the right (the user's
                        wording, over the script's "in solving")
-  p chart            — everything off the top as the chart's frame and title come up; then
+  q chart            — everything off the top as the chart's frame and title come up; then
                        the 5% bands' bars grow
-  q quartiles        — every bar becomes four, one per puzzle-length quartile, with a
+  r quartiles        — every bar becomes four, one per puzzle-length quartile, with a
                        legend: the notebook's chart (regular.ipynb, by_length_quantile)
-  r back             — each band's four become its one again
-  s logistic         — the logistic line drawn over the bars
-  t grid             — the title stays; the chart goes off the left as the 3D chart,
+  s back             — each band's four become its one again
+  t logistic         — the logistic line drawn over the bars
+  u grid             — the title stays; the chart goes off the left as the 3D chart,
                        already at its angle, comes in from the right (no camera move: the
                        user; and no perspective, which made the slide look like a turn);
                        then its bars grow
-  u surface          — the fitted surface, over the whole floor, fills in continuously from
+  v surface          — the fitted surface, over the whole floor, fills in continuously from
                        low probability to high, its edge a line of equal probability
                        cutting a fixed mesh; each bar dims as the edge passes (the user)
-  v line50           — the 50% line drawn on the surface, edge to edge, then its label
+  w line50           — the 50% line drawn on the surface, edge to edge, then its label
                        "50% Chance" (the user's)
-  w flatten          — the bars, surface, z axis and its labels fade (the title stays); the
+  x flatten          — the bars, surface, z axis and its labels fade (the title stays); the
                        camera returns overhead; the line drops to the floor; the axis names
                        turn to lie along their axes
-  x triangle         — the right triangle along the line (over -1, up 1.55), a leg per
-                       marker tick (sounds.py TRI_DRAW; the user: in x, not w)
-  y numbers          — the triangle's 1 and 1.55 rise in as list items, with the tut (the
+  y triangle         — the right triangle along the line (over -1, up 1.55), a leg per
+                       marker tick (sounds.py TRI_DRAW; the user: in y, not x)
+  z numbers          — the triangle's 1 and 1.55 rise in as list items, with the tut (the
                        user: a beat of their own, after the triangle; not in the script)
 
 NUMBERS: every one from assets/vowels_consonants_cache.json, written by
-assets/vowels_consonants_data.py (regular-play attempts, 44,414). p-r: success by 5% band
+assets/vowels_consonants_data.py (regular-play attempts, 44,414). q-s: success by 5% band
 of the puzzle filled in, overall and by length quartile; s: the logistic fit on the share
-filled in; t: the vowel x consonant cells with at least 50 attempts; u-x: the fit on both
-shares without the interaction, its 50% line and slope (-1.55). The tier list (d-h) is
+filled in; u: the vowel x consonant cells with at least 50 attempts; v-y: the fit on both
+shares without the interaction, its 50% line and slope (-1.55). The tier list (d-i) is
 05's (assets/tier_list_cache.json).
 
 ON-SCREEN TEXT: the two titles, the five bullets (column 2's words), the tier list, the
@@ -63,36 +65,36 @@ and its % ticks, the quartile legend's letter ranges, the 3D chart's axis names 
 the triangle's 1 and 1.55 (the user; 1.55 is the cache's slope).
 
 REUSE MAP
-  titles (a, b, p)       — 03j's look: crisp_text TITLE_SIZE bold white at TITLE_Y
+  titles (a, b, q)       — 03j's look: crisp_text TITLE_SIZE bold white at TITLE_Y
                            (03first_guess.py:692); a and b down from UP * OFF with the
                            quick whoosh (the user's call), the reverse of 03j's up from
                            the bottom
-  bullets (c, i, j, n, o)— list items: WheelOfFortuneScene.play_items (the rising fade, tut)
+  bullets (c, j, k, o, p)— list items: WheelOfFortuneScene.play_items (the rising fade, tut)
                            (config.py); no bullet precedent in any video, the "•" is new
-  tier list (d-h)        — 05f's: 05tier_list.py `_tier_tile` and TIERS into
+  tier list (d-i)        — 05f's: 05tier_list.py `_tier_tile` and TIERS into
                            bpkfigures.tier_list `filled_list` (05tier_list.py:435), scaled
                            to the left column; emphasis tier_list `emphasize_letters` (05h)
   in/out from the side   — shift by OFF_X under the quick whoosh
-  board (k-m)            — 05a's: assets/board.py `Board.show_puzzle` at HALF with its
+  board (l-n)            — 05a's: assets/board.py `Board.show_puzzle` at HALF with its
                            CategoryPill under it (05tier_list.py:342); the letters already
                            up by `Board.show_letters` (added for this scene)
-  fill (l)               — 05's `_call`: Board.reveal with the glock as the tile lights and
+  fill (m)               — 05's `_call`: Board.reveal with the glock as the tile lights and
                            the thud as it shows (05tier_list.py:278)
   sends off the top      — 03/05's: shift UP * OFF, the new thing up from DOWN * OFF, under
                            the whoosh (config.WheelOfFortuneScene.whoosh_sfx: a big move);
-                           one element on or off (a, b, d, h, k, m) the quick whoosh
+                           one element on or off (a, b, d, i, l, n) the quick whoosh
                            (`quick_whoosh_sfx`)
-  bar chart (p-s)        — bpkfigures.bar_graph `get_bar_chart` (93's), with `x_ticks`
+  bar chart (q-t)        — bpkfigures.bar_graph `get_bar_chart` (93's), with `x_ticks`
                            (added for this scene) for the bands' % edges; bars in by
                            `grow_bars` with BAR_UP (03g)
-  quartile bars (q, r)   — the notebook's chart (notebook_charts.success_by_share_shown
+  quartile bars (r, s)   — the notebook's chart (notebook_charts.success_by_share_shown
                            with the quartile groups): four bars side by side in each band,
                            SERIES_COLORS' blue / orange / green / purple in the light
                            palette, legend upper left; each main bar splits into its four
                            (TransformFromCopy) and they merge back
-  logistic line (s)      — Create, white, with sounds.py LINE_DRAW (the marker stroke; the
+  logistic line (t)      — Create, white, with sounds.py LINE_DRAW (the marker stroke; the
                            user's), run_time the sound's length
-  3D chart (t-w)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
+  3D chart (u-x)         — bpkfigures.three_d (`bar_grid`, `grow_bar_grid`, `picklable`)
                            on config.WheelOfFortune3DScene, as 92threed_test.py; in from
                            the right with the 2D chart pinned to the screen and the camera
                            set to the 3D angle at once, its focal distance far off (no
@@ -101,8 +103,8 @@ REUSE MAP
                            corner (clear of the vowel labels); the fill by
                            three_d.RevealSurface (added for this scene); the flatten's
                            camera move with MOVE
-  triangle's numbers (x) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
-  50% line (v)           — Create with LINE50_DRAW (the user's), as s; CRIMSON with its label
+  triangle's numbers (z) — WheelOfFortuneScene.play_items (the bullets' rising fade, tut)
+  50% line (w)           — Create with LINE50_DRAW (the user's), as t; CRIMSON with its label
                            on the gold, both LIGHT_RED once flat on the navy; the triangle
                            ACCENT_GOLD
   colours                — bars LIGHT_BLUE (92's), surface ACCENT_GOLD (92's)
@@ -201,7 +203,7 @@ TILT_PHI, TILT_THETA = 65 * DEGREES, -60 * DEGREES      # 92's
 TILT_CENTER = np.array([0.0, 0.0, 2.3])  # the view aimed this high, so the chart sits under
                                          # the title with the z axis at the back corner
 TILT_ZOOM = 0.92
-NO_PERSPECTIVE = 1e4                   # the camera's focal distance from t on: so far that
+NO_PERSPECTIVE = 1e4                   # the camera's focal distance from u on: so far that
                                        # the view has no perspective, and the chart sliding
                                        # in from the right does not seem to turn
 FLAT_ZOOM = 0.95                       # clear of the frame's bottom edge (the user)
@@ -321,6 +323,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     emph_aeio         — spotlight A E I O
     emph_u            — spotlight U
     emph_y            — spotlight Y
+    deemph_y          — Y back to full, nothing emphasised
     tiers_out         — tier list off the left
     less_risk         — bullet Less risk of losing turn
     no_more_vowels    — bullet Told "No More Vowels"
@@ -355,12 +358,12 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # a : "Vowels" down from the top, left column
     @subscene
     def vowels_title(self):
-        self._down_from_top(_title("Vowels", -COL_X), 1.0)
+        self._down_from_top(_title("Vowels", -COL_X), 0.5)
 
     # b : "Consonants" down from the top, right column
     @subscene
     def consonants_title(self):
-        self._down_from_top(_title("Consonants", COL_X), 1.0)
+        self._down_from_top(_title("Consonants", COL_X), 0.5)
 
     def _bullet_in(self, text, side, k, run_time):
         b = _bullet(text, side, k)
@@ -370,7 +373,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     # c : bullet "Really common" up-fades on the left
     @subscene
     def common(self):
-        self._bullet_in("Really common", -1, 0, 0.6)
+        self._bullet_in("More common", -1, 0, 0.6)
 
     # d : the tier list in from the left, under the bullet
     def _setup_tiers_in(self):
@@ -408,7 +411,12 @@ class VowelsConsonants(WheelOfFortune3DScene):
     def emph_y(self):
         self._spotlight("Y", 0.6)
 
-    # h : the tier list off the left
+    # h : the Y back to full with every other letter: no letter emphasised
+    @subscene
+    def deemph_y(self):
+        self.play(*tl.reset_letters([(self.tiers, TIERS["letters"])]), run_time=0.6)
+
+    # i : the tier list off the left
     @subscene
     def tiers_out(self):
         self.quick_whoosh_sfx(1.2)
@@ -416,17 +424,17 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(self.tiers)
         self.tiers = None
 
-    # i : bullet "Less risk of losing turn"
+    # j : bullet "Less risk of losing turn"
     @subscene
     def less_risk(self):
         self._bullet_in("Less risk of losing turn", -1, 1, 0.6)
 
-    # j : bullet 'Told "No More Vowels"'
+    # k : bullet 'Told "No More Vowels"'
     @subscene
     def no_more_vowels(self):
         self._bullet_in("Told “No More Vowels”", -1, 2, 0.6)
 
-    # k : the board up from the bottom on the left, its letters partly showing
+    # l : the board up from the bottom on the left, its letters partly showing
     def _setup_board_in(self):
         self.board = Board()
         self.board.show_puzzle(PHRASE)
@@ -445,7 +453,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.quick_whoosh_sfx(1.2)
         self.play(self.left.animate.shift(UP * OFF), run_time=1.2)
 
-    # l : U is called: its tile lights and shows (05's `_call`)
+    # m : U is called: its tile lights and shows (05's `_call`)
     @subscene
     def fill_u(self):
         # 05's quick reveal timing (the user); the tail holds for the glock's ring
@@ -457,7 +465,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.play(reveal, run_time=reveal.run_time)
 
-    # m : the board back off the bottom
+    # n : the board back off the bottom
     @subscene
     def board_out(self):
         self.quick_whoosh_sfx(1.2)
@@ -465,17 +473,17 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(self.left)
         self.left = self.board = None
 
-    # n : bullet "Give money" on the right
+    # o : bullet "Give money" on the right
     @subscene
     def give_money(self):
         self._bullet_in("Give money", 1, 0, 0.6)
 
-    # o : bullet "More helpful to solve puzzle" on the right
+    # p : bullet "More helpful to solve puzzle" on the right
     @subscene
     def more_helpful(self):
         self._bullet_in("More helpful to solve puzzle", 1, 1, 0.6)
 
-    # p : everything off the top as the chart's frame and title come up; the bars grow
+    # q : everything off the top as the chart's frame and title come up; the bars grow
     def _setup_chart(self):
         self.chart = _chart(DATA["bands"], CHART_CENTER, CHART_W, CHART_H, TICK_SIZE,
                             [0, 0.25, 0.5, 0.75, 1.0], 4)
@@ -498,7 +506,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bars_up_sfx(0)
         grow_bars(self, self.chart.bars, 0.85, lag=0.05)     # the sound's length (sounds.py BAR_UP)
 
-    # q : every bar becomes four, one per length quartile (the notebook's chart)
+    # r : every bar becomes four, one per length quartile (the notebook's chart)
     def _setup_quartiles(self):
         """Four bars per band, each a quartile's, side by side across the band's bar; and
         the legend. Placed by band number (every quartile has all 20 bands)."""
@@ -532,7 +540,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.play(*split, self.chart.bars.animate.set_opacity(0), FadeIn(self.legend),
                   run_time=0.8)
 
-    # r : and back: each band's four bars become its one again
+    # s : and back: each band's four bars become its one again
     @subscene
     def back(self):
         merge = [Transform(row[i], main.copy().set_opacity(1))
@@ -542,7 +550,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(*[b for row in self.qbars for b in row])
         self.qbars = self.legend = None
 
-    # s : the logistic line drawn over the bars
+    # t : the logistic line drawn over the bars
     def _setup_logistic(self):
         g = self.chart.chart_geom
         left = g["center"][0] - g["width"] / 2
@@ -558,7 +566,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.sfx(LINE_DRAW[0], gain=LINE_DRAW[1])
         self.play(Create(self.curve), run_time=0.7)     # LINE_DRAW's length
 
-    # t : the title stays; the chart off the left as the 3D chart, already at its angle,
+    # u : the title stays; the chart off the left as the 3D chart, already at its angle,
     #     comes in from the right; then its bars grow (the user: no camera move here)
     def _setup_grid(self):
         self.axes = ThreeDAxes(x_range=[0, C_MAX, 10], y_range=[0, V_MAX, 10],
@@ -627,7 +635,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.bars_up_sfx(0)
         self.play(grow_bar_grid(self.bars), run_time=0.85)     # the sound's length (BAR_UP)
 
-    # u : the surface fills in continuously from low probability to high: its edge a line
+    # v : the surface fills in continuously from low probability to high: its edge a line
     #     of equal probability cutting the fixed mesh (three_d.RevealSurface); each bar
     #     dims as the edge passes it
     def _setup_surface(self):
@@ -654,7 +662,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         picklable(self.surface)              # done filling: drop its function
         self.bar_k = None
 
-    # v : the 50% line drawn on the surface, edge to edge, and its label "50% Chance"
+    # w : the 50% line drawn on the surface, edge to edge, and its label "50% Chance"
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_3D_COLOR,
@@ -674,7 +682,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.play(Create(self.line), run_time=0.24)    # LINE50_DRAW's length
         self.play(FadeIn(self.line_label), run_time=0.5)
 
-    # w : the bars, surface and z axis fade (the title stays); overhead; the line drops to
+    # x : the bars, surface and z axis fade (the title stays); overhead; the line drops to
     #     the floor; the axis names turn along their axes
     @subscene
     def flatten(self):
@@ -694,7 +702,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.remove(self.bars, self.surface)
         self.bars = self.surface = None
 
-    # x : the right triangle along the line, a leg per marker tick (the user: in x, not w)
+    # y : the right triangle along the line, a leg per marker tick (the user: in x, not w)
     def _triangle_points(self):
         """The triangle's corners: p on the line, q over -1 (TRI_OVER points) from it, r up
         from q by the fit's slope, back on the line."""
@@ -716,7 +724,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.sfx(TRI_DRAW[1][0], gain=TRI_DRAW[1][1])
         self.play(Create(self.up), run_time=0.24)       # the second tick's length
 
-    # y : the triangle's 1 and 1.55 rise in as list items, with the tut (the user: a beat
+    # z : the triangle's 1 and 1.55 rise in as list items, with the tut (the user: a beat
     #     of their own after the triangle)
     def _setup_numbers(self):
         p, q, r = self._triangle_points()
