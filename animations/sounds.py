@@ -36,7 +36,7 @@ WRONG = ("error", -5.0)         # (name, gain): a letter not in the puzzle (the 
                                 # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
 LOSE_A_TURN = ("lose-turn", -5.0)   # (name, gain): a spin landing on LOSE A TURN (the
                                     # user's Code Fail 09, 2026-11-05)
-BANKRUPT = ("bankrupt-whistle", 0.0)    # (name, gain): a spin landing on BANKRUPT (the
+BANKRUPT = ("bankrupt-whistle", -5.0)   # (name, gain): a spin landing on BANKRUPT (the
                                         # user, 2026-11-05: Slide Whistle, Short Up and
                                         # Down, its 3s whistle, over whistle-down)
 PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordle's
