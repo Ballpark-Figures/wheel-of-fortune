@@ -148,9 +148,9 @@ LOSE_TURN_SPACE = LAYOUT.index("LOSE A TURN")
 # the whole BANKRUPT spaces each spin lands on. p: from LOSE A TURN at the top, blue's
 # pointer is 22 spaces from BANKRUPT 0, reached with no extra turn (the user, 2026-11-12:
 # one bankrupt earlier than BANKRUPT 14 after a whole turn, 32 spaces); then red's
-# pointer is 2 spaces from BANKRUPT 14, which r reaches after a whole turn (26 spaces;
-# BANKRUPT 0 would now be 40)
-BANKRUPT_P, BANKRUPT_R = 0, 14
+# pointer is 16 spaces from BANKRUPT 0, again with no extra turn (the user: r shortened
+# the same way, from BANKRUPT 14 after a whole turn, 26 spaces)
+BANKRUPT_P, BANKRUPT_R = 0, 0
 assert LAYOUT[BANKRUPT_P] == LAYOUT[BANKRUPT_R] == "BANKRUPT"
 VOWEL_COST = 250            # the script: a vowel costs $250
 SPIN_PEAK = 2.0             # as 01intro.py: revs a second at top speed
@@ -417,8 +417,8 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def spin_bankrupt_red(self):
         self._spin_lose(BANKRUPT_R, SPINNER, BANKRUPT,
-                        self._bankrupt_loss(SPINNER, spin_time=2.8, settle=0.8),
-                        spin_time=2.8, settle=0.8, in_place=True, turns=1)
+                        self._bankrupt_loss(SPINNER, spin_time=2.2, settle=0.8),
+                        spin_time=2.2, settle=0.8, in_place=True, turns=0)
         self.view.boxes.box(SPINNER).end_count()
 
     # s : the turn passes to yellow; the wheel back to full
