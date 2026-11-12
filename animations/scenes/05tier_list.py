@@ -269,11 +269,14 @@ class TierList(WheelOfFortuneScene):
         return row
 
     def _emphasize_top(self, run_time):
-        """Every row but the top one dims."""
+        """Every row but the top one dims; with no other row left, the same time held,
+        so the last call keeps the rhythm (the user, 2026-11-12)."""
         top = _top(self._step)[0][0]
         others = [row.animate.set_opacity(DIM) for l, row in self.rows.items() if l != top]
-        if others:                          # the last letters can stand alone
+        if others:
             self.play(*others, run_time=run_time)
+        else:                               # the last letter stands alone
+            self.wait(run_time)
 
     def _call(self, run_time=None, miss_time=0.8):
         """The step's letter: a hit revealed on the board (02's glock as each tile lights,
@@ -405,7 +408,7 @@ class TierList(WheelOfFortuneScene):
     #     step the same, so a lockstep loop)
     @subscene
     def calls(self):
-        step_time, dim_time = 1.2, 0.4
+        step_time, dim_time = 0.6, 0.4
         while self._step + 1 < len(STEPS):
             self._next_step(step_time, fade_frac=0.35)
             self._emphasize_top(dim_time)
