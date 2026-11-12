@@ -60,9 +60,9 @@ BEAT MAP
                come in from the right; the boxes bump into them, and blue's total counts
                to blue's round money
   za totals_off — the TOTAL boxes off the top
-  zb round_wheels — the four round wheels, stacked, spin in from the left in one fluid
-               motion (the user's call): R1 stops at its place, and R2, R3 and R4 carry
-               on out from under the one before, each to its place in the row
+  zb round_wheels — four short hops, each with its own quick whoosh (the user,
+               2026-11-12): the four round wheels, stacked, roll in from the left to R1's
+               place; then R2 rolls out from under R1, R3 from under R2, R4 from under R3
   zc speed_boards — solved boards spelling FORTUNE FRENZY (over R1) and TRIPLE TOSS-UP
                (over R4) come down from the top, one at a time
   zd bonus_wheel — the bonus wheel spins up from the bottom to sit under the row (the
@@ -210,7 +210,7 @@ class Rules(WheelOfFortuneScene):
     solve             — the rest of the letters show
     totals            — off left, the TOTALs in; the boxes bump into them
     totals_off        — the TOTALs off the top
-    round_wheels      — the four spin in together; each stops at its place in turn
+    round_wheels      — four hops: R1 in from the left, then each from under the last
     speed_boards      — FORTUNE FRENZY and TRIPLE TOSS-UP down from the top
     bonus_wheel       — the bonus wheel spins up from the bottom to its place
     """
@@ -510,18 +510,37 @@ class Rules(WheelOfFortuneScene):
             w.shift(start - w.ring.get_center())
             w.rise = np.array([x, y, 0]) - start
             w.set_z_index(len(self.rounds) - i)     # over the next, which comes from under it
-            # turning about as far as it would rolling there: whole turns, at least one
+            # turning about as far as it would rolling there: whole turns, at least one,
+            # shared out over its hops by distance (_roll), so it ends upright
             w.turns = max(1, round(np.linalg.norm(w.rise) / (PI * WHEEL_D)))
+            w.dist = np.linalg.norm(w.rise)
 
-    # zb : all four in one motion from off the left, stacked: R1 stops first, and each
-    #      later one carries on out from under the one before to its place
+    def _roll(self, k, run_time):
+        """Hop k of zb: the wheels still stacked (k and those under it) roll right, from
+        round k-1's place (off the left for k=0) to round k's, under the quick whoosh."""
+        x0 = self.rounds[0].get_x() if k == 0 else ROUNDS_X[k - 1]
+        dx = ROUNDS_X[k] - x0
+        anims = []
+        for w in self.rounds[k:]:
+            v = (w.turned - w.turns * TAU * dx / w.dist) / w.step   # where it stops
+            end = round(v)
+            anims.append(w.spin(end, run_time=run_time, land=v - end, turns=0,
+                                rise=RIGHT * dx, rise_share=1.0))
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, run_time / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
+        self.play(*anims, run_time=run_time)
+
+    # zb : four hops, each under its own quick whoosh: R1 rolls in from off the left with
+    #      the rest stacked under it; then R2 rolls out from under R1, R3 from under R2,
+    #      R4 from under R3 (the user, 2026-11-12)
     @subscene
     def round_wheels(self):
         self._setup_rounds()
         self.add(*self.rounds)
-        self.sfx(WHOOSH_SFX, at=max(0, 2.0 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
-        self.play(*[w.spin(0, run_time=2.0, turns=w.turns, rise=w.rise, rise_share=1.0)
-                    for w in self.rounds], run_time=2.0)
+        self._roll(0, 0.6)
+        self._roll(1, 0.5)
+        self._roll(2, 0.5)
+        self._roll(3, 0.5)
 
     def _setup_speed_boards(self):
         y, _, _ = _montage()
@@ -564,7 +583,8 @@ class Rules(WheelOfFortuneScene):
     def bonus_wheel(self):
         self._setup_bonus()
         self.add(self.bonus)
-        self.sfx(WHOOSH_SFX, at=max(0, 1.5 / 2 - WHOOSH_PEAK), gain=WHOOSH_GAIN)
+        self.sfx(QUICK_WHOOSH_SFX, at=max(0, 1.5 / 2 - QUICK_WHOOSH_PEAK),
+                 gain=QUICK_WHOOSH_GAIN)
         self.play(self.bonus.spin(0, run_time=1.5, turns=1, rise=self.bonus.rise,
                                   rise_share=1.0),
                   run_time=1.5)
