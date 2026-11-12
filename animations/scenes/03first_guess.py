@@ -56,12 +56,14 @@ BEAT MAP
   t table_s     — the pie off the right; the tiles shrink into a table of the shapes
                   ending in '_ (1-1 to 7-1), right-aligned; "Most Common Letter" and
                   S's tile with 100% come in, then the other rows
-  u pie_31      — every row but 3-1 and 1-1 goes; 3-1 moves to the top of the left
-                  half, 1-1 to the top of the right; the pie of the 3-1 words
-  v pie_11      — the pie of the 1-1 words
-  w grid_2      — the pies and shapes off the top; _'__, __'__, ___'__ and ____'__
+  u shapes_up   — every row but 3-1 and 1-1 goes; 3-1 moves to the top of the left
+                  half, 1-1 to the top of the right
+  v pie_31      — the pie of the 3-1 words (split from u, the user, 2026-11-12, not in
+                  the script yet: the Doc needs a beat here)
+  w pie_11      — the pie of the 1-1 words
+  x grid_2      — the pies and shapes off the top; _'__, __'__, ___'__ and ____'__
                   come up in a 2x2 grid, room left under each for its pie
-  x pie_12 / y pie_22 / z pie_32 / za pie_42 — each shape's pie, one a beat
+  y pie_12 / z pie_22 / za pie_32 / zb pie_42 — each shape's pie, one a beat
 
 NUMBERS: every one from assets/first_guess_cache.json, written by
 assets/first_guess_data.py from math/first_guess.py (regular.ipynb's word-structure
@@ -448,7 +450,8 @@ class FirstGuess(WheelOfFortuneScene):
     its_left    — IT'S's tiles move to the left
     its_pie     — the __'_ words' pie on the right
     table_s     — the pie off; the table of shapes ending in '_
-    pie_31      — all but 3-1 and 1-1 go; they move to the tops; the 3-1 pie
+    shapes_up   — all but 3-1 and 1-1 go; they move to the tops
+    pie_31      — the 3-1 pie
     pie_11      — the 1-1 pie
     grid_2      — all off the top; the four '__ shapes up in a 2x2 grid
     pie_12      — the 1-2 pie
@@ -871,14 +874,9 @@ class FirstGuess(WheelOfFortuneScene):
                  for i in range(len(SHAPE_ROWS))]
         self.play_items(parts, run_time=0.92, lag_ratio=0.45)   # 0.25s fades
 
-    # u : all but 3-1 and 1-1 go; they move to the tops of their halves; the 3-1 pie
-    def _setup_pie_31(self):
-        self.pie31 = _shape_pie("___'_", -4.0, R_PIE_Y, R_PIE_R)
-        self.pie11 = _shape_pie("_'_", 4.0, R_PIE_Y, R_PIE_R)
-
+    # u : all but 3-1 and 1-1 go; they move to the tops of their halves
     @subscene
-    def pie_31(self):
-        self._setup_pie_31()
+    def shapes_up(self):
         i31, i11 = SHAPE_ROWS.index("___'_"), SHAPE_ROWS.index("_'_")
         self.s31, self.s11 = self.q_rows[i31], self.q_rows[i11]
         going = [m for i, m in enumerate(self.q_rows) if i not in (i31, i11)]
@@ -889,14 +887,23 @@ class FirstGuess(WheelOfFortuneScene):
                   self.s31.animate.move_to([-4.0, HALF_TOP, 0]),
                   self.s11.animate.move_to([4.0, HALF_TOP, 0]), run_time=move)
         self.q_rows = self.q_cells = self.q_header = self.q_stripes = None
+
+    # v : the 3-1 pie
+    def _setup_pie_31(self):
+        self.pie31 = _shape_pie("___'_", -4.0, R_PIE_Y, R_PIE_R)
+        self.pie11 = _shape_pie("_'_", 4.0, R_PIE_Y, R_PIE_R)
+
+    @subscene
+    def pie_31(self):
+        self._setup_pie_31()
         self.pie31.fan_all(self, 1.2)
 
-    # v : the 1-1 pie
+    # w : the 1-1 pie
     @subscene
     def pie_11(self):
         self.pie11.fan_all(self, 1.2)
 
-    # w : all off the top; the four '__ shapes up in a 2x2 grid
+    # x : all off the top; the four '__ shapes up in a 2x2 grid
     def _setup_grid_2(self):
         self.grid_shapes = [tiles(s, Q_TILE).move_to(at).shift(DOWN * OFF)
                             for s, at in zip(GRID_SHAPES, GRID_AT)]
@@ -914,7 +921,7 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(leaving)
         self.s31 = self.s11 = self.pie31 = self.pie11 = None
 
-    # x-za : each shape's pie
+    # y-zb : each shape's pie
     @subscene
     def pie_12(self):
         self.grid_pies[0].fan_all(self, 1.2)
