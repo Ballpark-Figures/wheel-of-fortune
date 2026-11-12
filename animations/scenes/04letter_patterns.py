@@ -18,25 +18,28 @@ BEAT MAP
                 letters a word adds to its pattern in dark green (the user's calls)
   c row_t_word — its word and %: THE 92%
   d row_e     — __E: THE 90%
-  e rows_3    — T_, _N_, __R: TO, AND, FOR, one at a time
-  f row_a     — _: A
-  g row_a2    — (not first word) _: A
-  h ends      — the title and table off the top; from the bottom, ...R on the left (three
+  e row_to    — T_: TO
+  f row_and   — _N_: AND
+  g row_for   — __R: FOR (e-g: the script's one beat in three, the user, 2026-11-12:
+                the Doc needs two more beats)
+  h row_a     — _: A
+  i row_a2    — (not first word) _: A
+  j ends      — the title and table off the top; from the bottom, ...R on the left (three
                 dotted tiles on navy, fading out to the left, then _R) and _T... on the
                 right
-  i pie_r_e   — the pie of the letter before the R: its E slice
-  j pie_r_o   — its O slice
-  k pie_r_rest — its A and Other slices (the user split the script's one beat in three)
-  l pie_t     — the pie of the letter before the T
-  m o_        — all off the top; O_ up from the bottom on the left
-  n pie_o     — the pie of the O_ words on the right
-  o n_miss    — a red-bordered N comes up from the bottom, in a missed letter's look (02m)
-  p no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
+  k pie_r_e   — the pie of the letter before the R: its E slice
+  l pie_r_o   — its O slice
+  m pie_r_rest — its A and Other slices (the user split the script's one beat in three)
+  n pie_t     — the pie of the letter before the T
+  o o_        — all off the top; O_ up from the bottom on the left
+  p pie_o     — the pie of the O_ words on the right
+  q n_miss    — a red-bordered N comes up from the bottom, in a missed letter's look (02m)
+  r no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
                 (the user split the script's one beat in two)
-  q ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
-  r no_s      — a red-bordered S comes up from the bottom as o's N does (the user, 2026-11-06:
+  s ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
+  t no_s      — a red-bordered S comes up from the bottom as q's N does (the user, 2026-11-06:
                 the script's S being called and missing); then the cases with an S eaten
-  s no_t      — the same for T, beside the S; then the cases with a T eaten
+  u no_t      — the same for T, beside the S; then the cases with a T eaten
 
 NUMBERS: every one from assets/letter_patterns_cache.json, written by
 assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
@@ -64,7 +67,7 @@ REUSE MAP
                             board's glyph) with the WRONG sound (config.play_miss); up from
                             below the frame's bottom edge (the user's call, 2026-11-06, as
                             05's misses; it had come in from the left)
-  the S and T (r, s)      — o's N exactly, at ..._N_'s tile scale, the pair centred where the
+  the S and T (t, u)      — q's N exactly, at ..._N_'s tile scale, the pair centred where the
                             N was (`_ing_misses`, which 05 also builds 04's last frame from)
   eaten wedges            — bpkfigures pie_chart `resize_sectors`
   dotted tiles            — new: a blank tile with a black dot, faded (the script's "3
@@ -185,7 +188,7 @@ def _miss(letter, scale):
 
 
 def _ing_misses():
-    """r's and s's missed S and T, at their places: o's look at ..._N_'s tile scale, the
+    """t's and u's missed S and T, at their places: q's look at ..._N_'s tile scale, the
     pair centred on MISS_AT, S first. Scene 05 builds 04's last frame from this too."""
     boxes = [_miss(l, ING_TILE) for l in ING_MISSES]
     pitch = boxes[0].width + ING_MISS_GAP
@@ -208,7 +211,9 @@ class LetterPatterns(WheelOfFortuneScene):
     row_t   — the table's first row's pattern, T__, under the title
     row_t_word — its word and %
     row_e   — __E
-    rows_3  — T_, _N_, __R, one at a time
+    row_to  — T_
+    row_and — _N_
+    row_for — __R
     row_a   — _
     row_a2  — (not first word) _
     ends    — all off the top; ...R left and _T... right up from the bottom
@@ -292,24 +297,32 @@ class LetterPatterns(WheelOfFortuneScene):
     def row_e(self):
         self._rows_in(["__E"], 0.5)
 
-    # e : T_, _N_, __R, one at a time
+    # e : T_
     @subscene
-    def rows_3(self):
+    def row_to(self):
         self._rows_in(["T_"], 0.5)
+
+    # f : _N_
+    @subscene
+    def row_and(self):
         self._rows_in(["_N_"], 0.5)
+
+    # g : __R
+    @subscene
+    def row_for(self):
         self._rows_in(["__R"], 0.5)
 
-    # f : _
+    # h : _
     @subscene
     def row_a(self):
         self._rows_in(["_"], 0.5)
 
-    # g : (not first word) _
+    # i : (not first word) _
     @subscene
     def row_a2(self):
         self._rows_in(["_ not first"], 0.5)
 
-    # h : the title and table off the top; ...R and _T... up from the bottom
+    # j : the title and table off the top; ...R and _T... up from the bottom
     def _setup_ends(self):
         self.end_r = _with_dots("_R", END_TILE, True).move_to([-HALF_X, END_Y, 0])
         self.start_t = _with_dots("_T", END_TILE, False).move_to([HALF_X, END_Y, 0])
@@ -327,7 +340,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.remove(leaving)
         self.title = self.table_parts = None
 
-    # i : the R pie's E slice
+    # k : the R pie's E slice
     def _setup_pie_r_e(self):
         self.pie_r = _pie("before_r", 0, -HALF_X, PIE_Y, PIE_R, letter=True,
                           what="the R pie")
@@ -338,24 +351,24 @@ class LetterPatterns(WheelOfFortuneScene):
         self._setup_pie_r_e()
         self.pie_r.fan_sectors(self, [0], 1.0)
 
-    # j : the R pie's O slice
+    # l : the R pie's O slice
     @subscene
     def pie_r_o(self):
         self.pie_r.fan_sectors(self, [1], 1.0)
 
-    # k : the R pie's A and Other slices, from one origin
+    # m : the R pie's A and Other slices, from one origin
     @subscene
     def pie_r_rest(self):
         self.pie_r.fan_group(self, [2, 3], 1.0)
 
-    # l : the letter before the T
+    # n : the letter before the T
     @subscene
     def pie_t(self):
         self.pie_t = _pie("second_t", 0, HALF_X, PIE_Y, PIE_R, letter=True,
                           what="the T pie")
         self.pie_t.fan_all(self, 1.2)
 
-    # m : all off the top; O_ up from the bottom on the left
+    # o : all off the top; O_ up from the bottom on the left
     def _setup_o_(self):
         self.side = tiles("O_", SIDE_TILE).move_to(SIDE_AT)
         fits(self.side, "O_")
@@ -371,13 +384,13 @@ class LetterPatterns(WheelOfFortuneScene):
         self.remove(leaving)
         self.end_r = self.start_t = self.pie_r = self.pie_t = None
 
-    # n : the O_ pie on the right
+    # p : the O_ pie on the right
     @subscene
     def pie_o(self):
         self.pie = _pie("o_", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the O_ pie")
         self.pie.fan_all(self, 1.2)
 
-    # o : the missed N comes up from the bottom
+    # q : the missed N comes up from the bottom
     def _setup_n_miss(self):
         self.miss = _miss("N", SIDE_TILE).move_to(MISS_AT)
         fits(self.miss, "the N")
@@ -389,12 +402,12 @@ class LetterPatterns(WheelOfFortuneScene):
         self.sfx(WRONG[0], gain=WRONG[1])
         self.play(self.miss.animate.move_to(MISS_AT), run_time=0.8)
 
-    # p : the ON wedge is eaten
+    # r : the ON wedge is eaten
     @subscene
     def no_n(self):
         self.pie.resize_sectors(self, PIES["o_"]["stages"][1]["values"], 1.2)
 
-    # q : all off the top; ..._N_ and its pie, already formed, up from the bottom
+    # s : all off the top; ..._N_ and its pie, already formed, up from the bottom
     def _setup_ing(self):
         self.ing = _with_dots("_N_", ING_TILE, True).move_to(SIDE_AT)
         fits(self.ing, "..._N_")
@@ -414,7 +427,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # r : a red-bordered S comes up from the bottom (as o's N); then the S cases eaten
+    # t : a red-bordered S comes up from the bottom (as q's N); then the S cases eaten
     def _setup_no_s(self):
         self.miss_s, self.miss_t = _ing_misses()
         fits(VGroup(self.miss_s, self.miss_t), "the S and T")
@@ -427,7 +440,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.play(self.miss_s.animate.move_to(self.miss_s_home), run_time=0.8)
         self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
 
-    # s : a red-bordered T comes up from the bottom beside it; then the T cases eaten
+    # u : a red-bordered T comes up from the bottom beside it; then the T cases eaten
     def _setup_no_t(self):
         self.miss_t_home = _from_below(self.miss_t)
 
