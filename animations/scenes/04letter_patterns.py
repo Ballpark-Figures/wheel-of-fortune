@@ -38,8 +38,9 @@ BEAT MAP
                 (the user split the script's one beat in two)
   s ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
   t no_s      — a red-bordered S comes up from the bottom as q's N does (the user, 2026-11-06:
-                the script's S being called and missing); then the cases with an S eaten
-  u no_t      — the same for T, beside the S; then the cases with a T eaten
+                the script's S being called and missing) as the cases with an S are
+                eaten, together (the user, 2026-11-12)
+  u no_t      — the same for T, beside the S, as the cases with a T are eaten
 
 NUMBERS: every one from assets/letter_patterns_cache.json, written by
 assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
@@ -226,8 +227,8 @@ class LetterPatterns(WheelOfFortuneScene):
     n_miss  — the missed N up from the bottom
     no_n    — ON is eaten
     ing     — all off the top; ..._N_ and its pie up together
-    no_s    — the missed S up from the bottom; the S cases eaten
-    no_t    — the missed T up from the bottom; the T cases eaten
+    no_s    — the missed S up from the bottom as the S cases are eaten
+    no_t    — the missed T up from the bottom as the T cases are eaten
     """
 
     def setup_scene(self):
@@ -427,7 +428,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # t : a red-bordered S comes up from the bottom (as q's N); then the S cases eaten
+    # t : a red-bordered S comes up from the bottom (as q's N) as the S cases are eaten
     def _setup_no_s(self):
         self.miss_s, self.miss_t = _ing_misses()
         fits(VGroup(self.miss_s, self.miss_t), "the S and T")
@@ -437,10 +438,10 @@ class LetterPatterns(WheelOfFortuneScene):
     def no_s(self):
         self._setup_no_s()
         self.sfx(WRONG[0], gain=WRONG[1])
-        self.play(self.miss_s.animate.move_to(self.miss_s_home), run_time=0.8)
-        self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
+        self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2,
+                                extra=[self.miss_s.animate.move_to(self.miss_s_home)])
 
-    # u : a red-bordered T comes up from the bottom beside it; then the T cases eaten
+    # u : a red-bordered T comes up from the bottom beside it as the T cases are eaten
     def _setup_no_t(self):
         self.miss_t_home = _from_below(self.miss_t)
 
@@ -448,5 +449,5 @@ class LetterPatterns(WheelOfFortuneScene):
     def no_t(self):
         self._setup_no_t()
         self.sfx(WRONG[0], gain=WRONG[1])
-        self.play(self.miss_t.animate.move_to(self.miss_t_home), run_time=0.8)
-        self.pie.resize_sectors(self, PIES["ing"]["stages"][2]["values"], 1.2)
+        self.pie.resize_sectors(self, PIES["ing"]["stages"][2]["values"], 1.2,
+                                extra=[self.miss_t.animate.move_to(self.miss_t_home)])
