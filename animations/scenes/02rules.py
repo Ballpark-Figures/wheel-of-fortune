@@ -140,7 +140,7 @@ SPINNER = "red"
 NEXT = "yellow"             # whose turn it is after red's miss
 # the agent's picks of each value's spaces on the wheel
 LANDINGS = {500: 7,         # the purple $500
-            700: 4,         # the red $700, 3 spaces on from the $500: a short spin (the user, 2026-11-12)
+            700: 17,        # the blue $700
             600: 10}        # the red $600, on the MDW/BANKRUPT space's right
 for _v, _i in LANDINGS.items():
     assert LAYOUT[_i] == f"${_v}"
@@ -345,7 +345,7 @@ class Rules(WheelOfFortuneScene):
     # f : the $500 wedge out as red spins to $700; the $700 wedge in
     @subscene
     def spin_700(self):
-        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.0), spin_time=2.5, settle=0.0)
+        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.8), spin_time=2.5, settle=0.8)
         self._wedge_gone()
         self._return(700, run_time=1.0)
 
