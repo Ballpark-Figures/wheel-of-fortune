@@ -183,11 +183,12 @@ class WheelOfFortuneScene(BpkScene):
                   run_time=run_time)
 
     def play_bump(self, view, big, solver, final, *, bump_time, count_time):
-        """The view's small boxes bump into the TOTAL boxes `big`: the big ones rise to
-        the frame's vertical centre as the small ones slide in behind them, the others'
-        ticking down to $0 on the way (only `solver` banks), with the letter thud as
-        they meet; then the big ones count to `final` ({seat: money}), with the
-        register. The small boxes are gone after."""
+        """`solver`'s small box bumps into its TOTAL box in `big`: the big ones rise to
+        the frame's vertical centre as the solver's slides in behind its own, with the
+        letter thud as they meet, while the other small boxes stay where they are,
+        ticking down to $0 (only `solver` banks) as they fade out (the user, 2026-11-12);
+        then the big ones count to `final` ({seat: money}), with the register. The small
+        boxes are gone after."""
         from assets.scoreboard import SEATS, slide
         small = view.boxes
         small.set_z_index(-0.5)     # behind the big boxes, so each slides in under its own
@@ -195,10 +196,21 @@ class WheelOfFortuneScene(BpkScene):
         anims = [big.animate(rate_func=rush_into).shift(lift)]   # moving until they meet
         for s in SEATS:
             box, b = small.box(s), big.box(s)
-            anims.append(slide(box, b.get_center() + lift - box.get_center(),
-                               rate_func=rush_into))
-            if s != solver:                 # their round money is lost: down to $0
-                anims.append(box.count_anim(0, follow=True))
+            if s == solver:
+                anims.append(slide(box, b.get_center() + lift - box.get_center(),
+                                   rate_func=rush_into))
+                continue
+            # their round money is lost: down to $0 where they are, fading as it counts.
+            # The readout is rebuilt each frame at full opacity, so its fade is an updater
+            # added after the count's.
+            anims.append(box.count_anim(0))
+            fade = {"a": 0.0}
+
+            def step(m, a, fade=fade):
+                fade["a"] = a
+                m.set_opacity(1 - a)
+            anims.append(UpdateFromAlphaFunc(box, step))
+            box.counter.mob.add_updater(lambda m, fade=fade: m.set_opacity(1 - fade["a"]))
         self.sfx(LETTER_THUD[0], at=bump_time, gain=LETTER_THUD[1])    # as they meet
         # the register starts as the totals start counting, in the play after this one
         self.sfx(REGISTER[0], at=bump_time, gain=REGISTER[1])
