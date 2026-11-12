@@ -87,7 +87,7 @@ REUSE MAP
   bonus wheel (c)    — assets/wheel.py `BonusWheel` (02zd's); its flapper a `Pointers` of the
                        yellow seat alone, no triangle, `flapper_scale` (added for 14c), so it
                        reacts to the bonus wheel's 48 pegs; the spin `Wheel.spin` with `full`
-                       and `rise` as `play_spin` (config.py:118-164), the "peg" taps at its -12
+                       and `rise` as `play_spin` (config.py:118-164), the "peg" taps at its gain (sounds.py PEG)
   wheel in (c)       — rising spin under whoosh_sfx (02zd, 02rules.py:562-569); FAMOUS DUO's
                        move rides the same rise
   landing (c)        — scoreboard `spin_dims`' wheel dim (scoreboard.py:369-397): the other
@@ -314,7 +314,7 @@ class BonusCategories(WheelOfFortuneScene):
                   self._landed(spin_time, spin_time + settle),
                   run_time=spin_time + settle)
         for at in self.flapper.take_hits(min_top=-config.frame_y_radius):
-            self.sfx("peg", at=at, gain=-12)
+            self.sfx(PEG[0], at=at, gain=PEG[1])
         self.flapper.untrack()
 
     # d : FAMOUS DUO and the wheel off the top; Bonus Round Prizes up from the bottom (10i's)

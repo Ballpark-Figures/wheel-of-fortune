@@ -27,6 +27,8 @@ QUICK_WHOOSH_PEAK = 0.20
 SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
+PEG = ("peg", -9.0)            # (name, gain): each peg the flapper hits in a spin, play_spin
+                                # and the bonus wheel (14c); was -12, the user: louder 2026-11-12
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
 WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the user's
                                 # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)

@@ -162,7 +162,7 @@ class WheelOfFortuneScene(BpkScene):
                   *also,
                   run_time=total)
         for at in pointers.take_hits():
-            self.sfx("peg", at=at, gain=-12)
+            self.sfx(PEG[0], at=at, gain=PEG[1])
         pointers.untrack()
 
     def play_return(self, view, wheel, pointers, rise, *also, run_time):
