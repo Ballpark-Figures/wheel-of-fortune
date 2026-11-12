@@ -64,14 +64,14 @@ PIE_EAT = ("swish-close", -10.0, 0.14)
 # tape-style, as the pies; bars going DOWN (03e) play it reversed (ascend-rev), loudest
 # at its end. Each sound STARTS with the bars, whose run_time is the sound's length
 # (0.85s, 0.76s, 0.67s; the user's call, 2026-11-06, over the earlier loudest-mid-motion
-# placement), so the two end together. 13 dB under the library level (10, as the pie swishes, then 3 down, the user 2026-11-12)
+# placement), so the two end together. 16 dB under the library level (10, as the pie swishes, then 6 down, the user 2026-11-12)
 # (a guess, by analogy). Peaks are kept for reference; the bars no longer use them.
-BAR_UP = [("ascend", -13.0, 0.05), ("ascend-up2", -13.0, 0.045),
-          ("ascend-up4", -13.0, 0.04)]
-BAR_DOWN = ("ascend-rev", -13.0, 0.835)    # (name, gain, peak), as BAR_UP
+BAR_UP = [("ascend", -16.0, 0.05), ("ascend-up2", -16.0, 0.045),
+          ("ascend-up4", -16.0, 0.04)]
+BAR_DOWN = ("ascend-rev", -16.0, 0.835)    # (name, gain, peak), as BAR_UP
 # a bar lowered a second time (07l, the user's call 2026-11-07): BAR_DOWN 2 semitones
 # down, 0.95s
-BAR_DOWN2 = ("ascend-rev-down2", -13.0, 0.93)
+BAR_DOWN2 = ("ascend-rev-down2", -16.0, 0.93)
 # Something moving that has no sound of its own (the user's call, 2026-11-05): the FIFTH
 # whoosh of "Designed, Whoosh, Tonal Whoosh Bubbly Resonance Tonal 01" (the user swapped
 # it for the first), loudest 0.355s in,
@@ -90,7 +90,7 @@ TRI_DRAW = [("marker-tick1", -10.0, 0.26), ("marker-tick2", -10.0, 0.24)]   # (n
 # The 50% line (the user's call, 2026-11-06): the first of the two marks near 14s in the
 # same recording, 0.24s, starting with the line, whose run_time is its length. 06v.
 LINE50_DRAW = ("marker-stroke", -10.0, 0.24)   # (name, gain, length)
-LIST_ITEM = ("tut", -8.0, 0.0)  # (name, gain, peak): a list item showing up (8 dB down, 2026-11-12; the user's
+LIST_ITEM = ("tut", -11.0, 0.0) # (name, gain, peak): a list item showing up (11 dB down, 2026-11-12; the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
 WAVE_VISIBLE = 1 / 3            # in a wave of list items, each sound this far into its
