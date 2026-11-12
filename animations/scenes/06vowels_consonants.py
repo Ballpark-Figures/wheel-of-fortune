@@ -144,6 +144,9 @@ _spec.loader.exec_module(P05)
 
 DATA = load()
 TIERS = P05.TIERS
+# m's reveal timing: 05's calls' until 2026-11-12, when 05 moved to quick scoring and
+# dropped these (kept here, as 15 keeps its copy, so m looks as it did)
+REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6
 
 OFF = 9.5                              # a shift that takes a thing off the top/bottom
 OFF_X = 16.0                           # ...off the left/right
@@ -457,7 +460,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     @subscene
     def fill_u(self):
         # 05's quick reveal timing (the user); the tail holds for the glock's ring
-        reveal = self.board.reveal(FILL, step=P05.REVEAL_STEP, delay=P05.REVEAL_DELAY,
+        reveal = self.board.reveal(FILL, step=REVEAL_STEP, delay=REVEAL_DELAY,
                                    tail=2.3)
         for t in reveal.light_times:
             self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
