@@ -230,7 +230,7 @@ class PrizeWedge(WheelOfFortuneScene):
         _score, no money: a vowel)."""
         reveal = self.view.board.reveal(letter, run_time)
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal, bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
@@ -441,7 +441,7 @@ class PrizeWedge(WheelOfFortuneScene):
         thud (the user: each letter all at the same time, with the sound); yellow's box
         counting down by the vowel's cost meanwhile. `run_time` scales the whole."""
         reveal = self.view.board.reveal(letter, run_time, step=0, delay=QUICK_STEP)
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         box = self.view.boxes.box(SEAT)
         to = box.counter.tracker.get_value() - VOWEL_COST

@@ -25,8 +25,10 @@ QUICK_WHOOSH_PEAK = 0.20
 # A puzzle being solved: every solve in this video plays SOLVE_SFX as its letters start
 # to show, over the letter thud for each one (the user's call, 2026-11-04). Use play_solve.
 SOLVE_SFX = "tada"
-SOLVE_GAIN = -10.0
+SOLVE_GAIN = -15.0              # was -10; the user: 5 dB quieter, 2026-11-12
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
+GLOCK = ("glock", -15.0)        # (name, gain): a tile lighting up, the letter ding (was -10,
+                                # typed in at each call; the user: 5 dB quieter, 2026-11-12)
 PEG = ("peg", -12.0)           # (name, gain): each peg the flapper hits in a spin, play_spin
                                 # and the bonus wheel (14c)
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)

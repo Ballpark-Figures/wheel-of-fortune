@@ -126,7 +126,7 @@ class Intro(WheelOfFortuneScene):
         for call in DATA["calls"]:  # lockstep: back to back, no wait
             reveal = board.reveal(call["letter"], step=step, delay=step)
             for t in reveal.light_times:
-                self.sfx("glock", at=t, gain=-10)
+                self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
             for t in reveal.show_times:
                 self.sfx("thud", at=t, gain=-18)
             box = boxes.box(call["seat"])
@@ -138,7 +138,7 @@ class Intro(WheelOfFortuneScene):
             else:
                 self.play(reveal, run_time=reveal.total)
         # a still hold, so the last glock rings out before the clip ends (the user's call;
-        # a glock at -10 dB stays above the edit's -60 dBFS cut-off for ~2.8s)
+        # a glock at -10 dB stayed above the edit's -60 dBFS cut-off for ~2.8s; GLOCK is -15 now)
         self.wait(1.5)
 
     # c : the category comes up from the bottom
@@ -233,7 +233,7 @@ class Intro(WheelOfFortuneScene):
     def w(self):
         reveal = self.view.board.reveal(DATA["missed"]["letter"], step=0.35, delay=0.35)
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         total = self.big.box(DATA["solver"])

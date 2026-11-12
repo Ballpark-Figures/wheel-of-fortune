@@ -885,7 +885,7 @@ class VowelCost(WheelOfFortuneScene):
         scales the whole (default: as set out). `letter`: default the step's pick."""
         letter = letter or self._steps[self._step]["pick"]
         reveal = self.board.reveal(letter, run_time, step=0, delay=QUICK_STEP, tail=tail)
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         return reveal
 

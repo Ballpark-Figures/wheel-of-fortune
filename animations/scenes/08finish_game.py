@@ -681,7 +681,7 @@ class FinishGame(WheelOfFortuneScene):
         tiles turning blue (the user: a missing letter's boxes blue, a lit tile's
         LIT_COLOR), with the ding (the glock that lights a tile: the user)."""
         b = self.board
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         glyphs = [(b.letters[rc], 1.0) for rc in self._cells(shown)]
         glyphs += [(b.letters[rc], 0.0) for rc in self._cells(hidden)]
         return [_fades(glyphs, b), b.tint(self._cells(shown), WHITE, run_time),
@@ -748,7 +748,7 @@ class FinishGame(WheelOfFortuneScene):
         self.pct_lose = self.pct_win = self.value = self.earnings = None
         # once the move is over (the user): the P's tile blue, with the ding, as row 1
         # comes in (no list sound, as s and t)
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         self.play_items([self._row(1)],
                         self.board.tint(self._cells(TABLE_HIDDEN[1]), LIT_COLOR, 0.6),
                         run_time=0.6, sound=False)

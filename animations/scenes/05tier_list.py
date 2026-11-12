@@ -293,7 +293,7 @@ class TierList(WheelOfFortuneScene):
         reveal = self.board.reveal(letter, run_time,
                                    step=REVEAL_STEP, delay=REVEAL_DELAY)
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
         self.play(reveal, run_time=reveal.run_time)

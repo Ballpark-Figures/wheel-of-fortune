@@ -518,7 +518,7 @@ class Express(WheelOfFortuneScene):
         to = box.counter.tracker.get_value() + value * PHRASE.count(letter)
         reveal = self.view.board.reveal(letter, run_time)
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal,
@@ -593,7 +593,7 @@ class Express(WheelOfFortuneScene):
                                                                              # starts as its
                                                                              # letter shows
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal, bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
@@ -617,7 +617,7 @@ class Express(WheelOfFortuneScene):
         to = box.counter.tracker.get_value() + (-VOWEL_COST if letter in VOWELS
                                                 else VALUE * call["copies"])
         reveal = self.view.board.reveal(letter, run_time, step=0, delay=P07.QUICK_STEP)
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         self.play(reveal, bubble_out(self.bubble, 0, 0.5, reveal.run_time),
                   box.count_anim(to), run_time=reveal.run_time)

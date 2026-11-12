@@ -321,7 +321,7 @@ class Mystery(WheelOfFortuneScene):
         to = START_MONEY + value * PHRASE.count(letter)
         reveal = self.view.board.reveal(letter, run_time)
         for t in reveal.light_times:
-            self.sfx("glock", at=t, gain=-10)
+            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
         for t in reveal.show_times:
             self.sfx("thud", at=t, gain=-18)
         self.play(reveal,

@@ -260,7 +260,7 @@ class WildCard(WheelOfFortuneScene):
         box = self._box()
         to = box.counter.tracker.get_value() + VALUE * PHRASE.count(letter)
         reveal = self.view.board.reveal(letter, run_time, step=0, delay=P07.QUICK_STEP)
-        self.sfx("glock", gain=-10)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         self.play(reveal, bubble_out(self.bubble, 0, 0.5, reveal.run_time),
                   box.count_anim(to), run_time=reveal.run_time)

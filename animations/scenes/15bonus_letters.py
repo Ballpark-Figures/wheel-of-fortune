@@ -149,7 +149,7 @@ NEW_SLOTS = (3, 1)                       # g: three consonants and a vowel
 
 FILL_SHARE = 0.6                         # of each letter's turn, spent fading in
 REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6     # 05's
-GLOCK = ("glock", -10)                   # 09's
+
 
 # i-k: the pies (03's grid pies: radius, legend tile scale, label size)
 PIE_NAMES = ["R", "S", "T", "L", "N", "E", "Other"]
