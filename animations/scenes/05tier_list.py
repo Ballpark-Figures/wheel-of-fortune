@@ -26,7 +26,7 @@ BEAT MAP
                  the top 10 going down off the bottom and one joining it coming up; then
                  the next call, the same way, until every letter is up. Each call's first
                  ding (a miss: its wrong sound) starts the next re-rank, in the same play
-                 (the user, 2026-11-12). A letter not in
+                 (the user, 2026-11-12). Every sound effect in d is CALLS_SFX_TRIM dB down. A letter not in
                  the puzzle (O, A, E, F, S), 04m's missed N's look, comes up from the
                  bottom (the user)
                  into a row under the category (the script's "not present" animation)
@@ -172,6 +172,7 @@ MISS_BELOW = 0.35                      # their row's top, this far under the pil
 
 # ── d: the videos ─────────────────────────────────────────────────────────────
 CLIP_TIME = 20.0                       # see FLAGGED
+CALLS_SFX_TRIM = -5.0                  # dB on every sound effect in d (the user, 2026-11-12)
 
 # ── e-i: the tier list ────────────────────────────────────────────────────────
 TITLE_Y, TITLE_SIZE = 3.5, 44          # 03j's title
@@ -269,6 +270,12 @@ class TierList(WheelOfFortuneScene):
         row = fits(VGroup(lab, bar), f"{letter}'s row")
         row.letter, row.tile, row.bar = letter, lab, bar
         return row
+
+    _sfx_trim = 0.0                         # dB added to every cue (d sets it)
+
+    def sfx(self, name, at=0.0, gain=None):
+        """BpkScene.sfx, with `_sfx_trim` dB added (0 but in d)."""
+        super().sfx(name, at=at, gain=(gain or 0.0) + self._sfx_trim)
 
     def _emphasize_top(self, run_time):
         """Every row but the top one dims; with no other row left, the same time held,
@@ -444,6 +451,7 @@ class TierList(WheelOfFortuneScene):
     @subscene
     def calls(self):
         step_time, dim_time, call_time = 0.6, 0.4, 0.8
+        self._sfx_trim = CALLS_SFX_TRIM                 # every sound in d quieter
         self._next_step(step_time, fade_frac=0.35)       # after c's call
         while True:
             self._emphasize_top(dim_time)
@@ -451,6 +459,7 @@ class TierList(WheelOfFortuneScene):
                 self._call(call_time)                   # the last call: no next step
                 break
             self._call_and_next(call_time, step_time, fade_frac=0.35)
+        self._sfx_trim = 0.0
 
     # e : everything off the top; the split screen up; the two clips play
     def _setup_videos(self):
