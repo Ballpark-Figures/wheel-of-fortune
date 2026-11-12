@@ -18,7 +18,7 @@ WHOOSH_SFX = "whoosh"           # the standard whoosh, under a big move
 WHOOSH_GAIN = -14.0
 WHOOSH_PEAK = 0.5               # s into the file where it is loudest
 QUICK_WHOOSH_SFX = "whoosh-mids"    # the short one
-QUICK_WHOOSH_GAIN = -17.0
+QUICK_WHOOSH_GAIN = -14.0
 QUICK_WHOOSH_PEAK = 0.20
 
 
