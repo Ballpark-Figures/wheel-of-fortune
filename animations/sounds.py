@@ -47,16 +47,16 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
 #   Close, Variations 04" (swish-open, the eating sound's complement), pitched by the
 #   first wedge it brings in: the first wedge 2 semitones DOWN, then up 2 a wedge
 #   (tape-style, swish-open-down2 .. -up8; a seventh wedge and beyond the highest). So a
-#   pie built slice by slice climbs and one that grows in one go plays the lowest. 10 dB
-#   under the library level, as swish-open was; peaks measured, s into each file;
-# - an eaten wedge (resize_sectors): the second swish (swish-close), 10 dB under the
+#   pie built slice by slice climbs and one that grows in one go plays the lowest. 15 dB
+#   under the library level (10, then 5 down, the user 2026-11-12); peaks measured, s into each file;
+# - an eaten wedge (resize_sectors): the second swish (swish-close), 15 dB under the
 #   library level, its loudest moment (measured, 0.14s into the file) at the middle.
 # (Tried before: swish-open alone; the four pops pop-rise-1..4; and in 04 only the
 #  Bright Chime chime1-up0..12, all still in the library.)
-PIE_OPEN = [("swish-open-down2", -10.0, 0.299), ("swish-open", -10.0, 0.266),
-            ("swish-open-up2", -10.0, 0.239), ("swish-open-up4", -10.0, 0.214),
-            ("swish-open-up6", -10.0, 0.189), ("swish-open-up8", -10.0, 0.167)]
-PIE_EAT = ("swish-close", -10.0, 0.14)
+PIE_OPEN = [("swish-open-down2", -15.0, 0.299), ("swish-open", -15.0, 0.266),
+            ("swish-open-up2", -15.0, 0.239), ("swish-open-up4", -15.0, 0.214),
+            ("swish-open-up6", -15.0, 0.189), ("swish-open-up8", -15.0, 0.167)]
+PIE_EAT = ("swish-close", -15.0, 0.14)
 # A bar chart's bars going up (the user's call, 2026-11-06): "Games, Video, Retro, Ascend,
 # Climb, Jump, Synthesized" (ascend), loudest 0.05s in, fading over 0.85s. It replaced the
 # last bubble of "Water, Bubbles, Bubble Burst, Drip" (2026-11-05), still in the library.
