@@ -15,7 +15,7 @@ here and an edit to it would leave stale snapshots behind.
 # Whooshes, as wordle plays them (wordle/animations/assets/stacks_view.py). Each is placed
 # so its loudest moment lands at the middle of the move: at=run_time/2 - its PEAK.
 WHOOSH_SFX = "whoosh"           # the standard whoosh, under a big move
-WHOOSH_GAIN = -14.0
+WHOOSH_GAIN = -17.0
 WHOOSH_PEAK = 0.5               # s into the file where it is loudest
 QUICK_WHOOSH_SFX = "whoosh-mids"    # the short one
 QUICK_WHOOSH_GAIN = -17.0
@@ -47,16 +47,16 @@ PING = ("notify-app-03", -9.0)  # (name, gain): a speech bubble appearing; wordl
 #   Close, Variations 04" (swish-open, the eating sound's complement), pitched by the
 #   first wedge it brings in: the first wedge 2 semitones DOWN, then up 2 a wedge
 #   (tape-style, swish-open-down2 .. -up8; a seventh wedge and beyond the highest). So a
-#   pie built slice by slice climbs and one that grows in one go plays the lowest. 18 dB
-#   under the library level (10, then 8 down, the user 2026-11-12); peaks measured, s into each file;
-# - an eaten wedge (resize_sectors): the second swish (swish-close), 18 dB under the
+#   pie built slice by slice climbs and one that grows in one go plays the lowest. 21 dB
+#   under the library level (10, then 11 down, the user 2026-11-12); peaks measured, s into each file;
+# - an eaten wedge (resize_sectors): the second swish (swish-close), 21 dB under the
 #   library level, its loudest moment (measured, 0.14s into the file) at the middle.
 # (Tried before: swish-open alone; the four pops pop-rise-1..4; and in 04 only the
 #  Bright Chime chime1-up0..12, all still in the library.)
-PIE_OPEN = [("swish-open-down2", -18.0, 0.299), ("swish-open", -18.0, 0.266),
-            ("swish-open-up2", -18.0, 0.239), ("swish-open-up4", -18.0, 0.214),
-            ("swish-open-up6", -18.0, 0.189), ("swish-open-up8", -18.0, 0.167)]
-PIE_EAT = ("swish-close", -18.0, 0.14)
+PIE_OPEN = [("swish-open-down2", -21.0, 0.299), ("swish-open", -21.0, 0.266),
+            ("swish-open-up2", -21.0, 0.239), ("swish-open-up4", -21.0, 0.214),
+            ("swish-open-up6", -21.0, 0.189), ("swish-open-up8", -21.0, 0.167)]
+PIE_EAT = ("swish-close", -21.0, 0.14)
 # A bar chart's bars going up (the user's call, 2026-11-06): "Games, Video, Retro, Ascend,
 # Climb, Jump, Synthesized" (ascend), loudest 0.05s in, fading over 0.85s. It replaced the
 # last bubble of "Water, Bubbles, Bubble Burst, Drip" (2026-11-05), still in the library.
