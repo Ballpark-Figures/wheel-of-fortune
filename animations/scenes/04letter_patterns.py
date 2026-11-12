@@ -3,37 +3,40 @@ usually is; then the letter before a long word's final R and the first letter of
 word whose second is T, as pies; then O_, whose ON is eaten once N is known to be missing;
 then a long word's -_N_ ending, its S and T cases eaten in turn.
 
-Follows talking head THC, so it starts on an empty frame. It ends with the last pie up:
+Opens on 03's last frame, the four apostrophe shapes and their pies, rebuilt live from
+03first_guess.py (`_end_of_03`, the user's call, 2026-11-12); a sends it off the top as
+the title comes up. It ends with the last pie up:
 05 opens on this frame (rebuilt from this file's `_with_dots` and `_pie`) and sends it
 off the top, so a change to the end of 04 changes 05's first beat too.
 
 BEAT MAP
-  a row_t     — "Common Letter Patterns" is up from the first frame (the script's "Start
-                with title"); the table's first row's pattern, T__ (the user split the
-                script's beat in two, 2026-11-12: the Doc needs a beat here). No row
-                stripes, and the letters a word adds to its pattern in dark green (the
-                user's calls)
-  b row_t_word — its word and %: THE 92%
-  c row_e     — __E: THE 90%
-  d rows_3    — T_, _N_, __R: TO, AND, FOR, one at a time
-  e row_a     — _: A
-  f row_a2    — (not first word) _: A
-  g ends      — the title and table off the top; from the bottom, ...R on the left (three
+  a send      — 03's last frame (on from the first frame) off the top as "Common Letter
+                Patterns" comes up from the bottom, under the standard whoosh (the user,
+                2026-11-12, over the script's "Start with title": the Doc needs a beat)
+  b row_t     — the table's first row's pattern, T__ (the user split the script's beat
+                in two, 2026-11-12: the Doc needs a beat here). No row stripes, and the
+                letters a word adds to its pattern in dark green (the user's calls)
+  c row_t_word — its word and %: THE 92%
+  d row_e     — __E: THE 90%
+  e rows_3    — T_, _N_, __R: TO, AND, FOR, one at a time
+  f row_a     — _: A
+  g row_a2    — (not first word) _: A
+  h ends      — the title and table off the top; from the bottom, ...R on the left (three
                 dotted tiles on navy, fading out to the left, then _R) and _T... on the
                 right
-  h pie_r_e   — the pie of the letter before the R: its E slice
-  i pie_r_o   — its O slice
-  j pie_r_rest — its A and Other slices (the user split the script's one beat in three)
-  k pie_t     — the pie of the letter before the T
-  l o_        — all off the top; O_ up from the bottom on the left
-  m pie_o     — the pie of the O_ words on the right
-  n n_miss    — a red-bordered N comes up from the bottom, in a missed letter's look (02m)
-  o no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
+  i pie_r_e   — the pie of the letter before the R: its E slice
+  j pie_r_o   — its O slice
+  k pie_r_rest — its A and Other slices (the user split the script's one beat in three)
+  l pie_t     — the pie of the letter before the T
+  m o_        — all off the top; O_ up from the bottom on the left
+  n pie_o     — the pie of the O_ words on the right
+  o n_miss    — a red-bordered N comes up from the bottom, in a missed letter's look (02m)
+  p no_n      — the ON wedge is eaten, the pie still starting at the top (resize_sectors)
                 (the user split the script's one beat in two)
-  p ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
-  q no_s      — a red-bordered S comes up from the bottom as n's N does (the user, 2026-11-06:
+  q ing       — all off the top; ..._N_ and its pie, already formed, up from the bottom
+  r no_s      — a red-bordered S comes up from the bottom as o's N does (the user, 2026-11-06:
                 the script's S being called and missing); then the cases with an S eaten
-  r no_t      — the same for T, beside the S; then the cases with a T eaten
+  s no_t      — the same for T, beside the S; then the cases with a T eaten
 
 NUMBERS: every one from assets/letter_patterns_cache.json, written by
 assets/letter_patterns_data.py from math/regular_patterns.py `pattern_counts` (the counting
@@ -43,8 +46,10 @@ Other; each later stage is the same pattern with more letters called, so a remov
 counted, not renormalised. Every % shown whole.
 
 REUSE MAP
-  title                   — 03i's look: crisp_text TITLE_SIZE bold white at TITLE_Y; on
-                            screen from the first frame (setup_scene)
+  title                   — 03i's look: crisp_text TITLE_SIZE bold white at TITLE_Y; up
+                            from the bottom in a as 03k's does (03first_guess.py's `title`)
+  03's last frame (a)     — rebuilt from 03first_guess.py (`_end_of_03`), as 05 rebuilds
+                            04's; off the top as 03's sends are
   tiles, cells, legends   — assets/tiles.py (03's `_tiles`, `_cell`, `_legend_label`,
                             `_pie`, `_fits`, promoted there for this scene)
   table rows              — 03e/q's: rows FadeIn(shift=UP * 0.3), several LaggedStart lag
@@ -59,7 +64,7 @@ REUSE MAP
                             board's glyph) with the WRONG sound (config.play_miss); up from
                             below the frame's bottom edge (the user's call, 2026-11-06, as
                             05's misses; it had come in from the left)
-  the S and T (q, r)      — n's N exactly, at ..._N_'s tile scale, the pair centred where the
+  the S and T (r, s)      — o's N exactly, at ..._N_'s tile scale, the pair centred where the
                             N was (`_ing_misses`, which 05 also builds 04's last frame from)
   eaten wedges            — bpkfigures pie_chart `resize_sectors`
   dotted tiles            — new: a blank tile with a black dot, faded (the script's "3
@@ -80,6 +85,23 @@ from assets.scoreboard import MISS_BORDER
 from assets.tiles import tiles, cell, legend_pie, fits, pct
 
 from assets.letter_patterns_data import load
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location(
+    "first_guess_03", Path(__file__).resolve().parent / "03first_guess.py")
+P03 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P03)
+
+
+def _end_of_03():
+    """03's last frame (03zb's end): the four apostrophe shapes in the 2x2 grid, each
+    with its pie, built from 03's own constants and helpers so it follows that scene."""
+    shapes = [P03.tiles(sh, P03.Q_TILE).move_to(at)
+              for sh, at in zip(P03.GRID_SHAPES, P03.GRID_AT)]
+    pies = [P03._shape_pie(sh, at[0], at[1] + P03.GRID_PIE_DY, P03.GRID_PIE_R,
+                           scale=P03.GRID_TILE, size=P03.GRID_LABEL, gap=P03.GRID_GAP)
+            for sh, at in zip(P03.GRID_SHAPES, P03.GRID_AT)]
+    return VGroup(*shapes, *pies)
 
 DATA = load()
 ROWS = {r["row"]: r for r in DATA["table"]}
@@ -163,7 +185,7 @@ def _miss(letter, scale):
 
 
 def _ing_misses():
-    """q's and r's missed S and T, at their places: n's look at ..._N_'s tile scale, the
+    """r's and s's missed S and T, at their places: o's look at ..._N_'s tile scale, the
     pair centred on MISS_AT, S first. Scene 05 builds 04's last frame from this too."""
     boxes = [_miss(l, ING_TILE) for l in ING_MISSES]
     pitch = boxes[0].width + ING_MISS_GAP
@@ -182,6 +204,7 @@ def _from_below(box):
 
 class LetterPatterns(WheelOfFortuneScene):
     """BEAT MAP
+    send    — 03's last frame off the top; the title up from the bottom
     row_t   — the table's first row's pattern, T__, under the title
     row_t_word — its word and %
     row_e   — __E
@@ -203,11 +226,8 @@ class LetterPatterns(WheelOfFortuneScene):
     """
 
     def setup_scene(self):
-        # "Start with title": on screen from the first frame (the user's call)
-        self.title = crisp_text("Common Letter Patterns", font_size=TITLE_SIZE, color=WHITE,
-                                weight=BOLD).move_to([0, TITLE_Y, 0])
-        fits(self.title, "the title")
-        self.add(self.title)
+        self.prev = _end_of_03()        # 03's last frame, on from the first frame
+        self.add(self.prev)
 
     # ── helpers ───────────────────────────────────────────────────────────────
     def _send_sfx(self, run_time):
@@ -219,7 +239,23 @@ class LetterPatterns(WheelOfFortuneScene):
     def _rows_in(self, names, run_time):
         self.play_items([self.table_parts[n] for n in names], run_time=run_time)
 
-    # a : the table's first row's pattern, under the title already up
+    # a : 03's last frame off the top as the title comes up from the bottom
+    def _setup_send(self):
+        self.title = crisp_text("Common Letter Patterns", font_size=TITLE_SIZE, color=WHITE,
+                                weight=BOLD).move_to([0, TITLE_Y, 0])
+        fits(self.title, "the title")
+        self.title.shift(DOWN * OFF)
+
+    @subscene
+    def send(self):
+        self._setup_send()
+        self._send_sfx(1.5)
+        self.play(self.prev.animate.shift(UP * OFF), self.title.animate.shift(UP * OFF),
+                  run_time=1.5)
+        self.remove(self.prev)
+        self.prev = None
+
+    # b : the table's first row's pattern, under the title
     def _setup_row_t(self):
         self.table_parts = {}
         for i, name in enumerate(TABLE_ROWS):
@@ -245,35 +281,35 @@ class LetterPatterns(WheelOfFortuneScene):
         self._setup_row_t()
         self.play_items([self.table_parts["T__"][0]], run_time=0.5)    # the pattern
 
-    # b : the first row's word and %
+    # c : the first row's word and %
     @subscene
     def row_t_word(self):
         row = self.table_parts["T__"]
         self.play_items([VGroup(row[1], row[2])], run_time=0.5)
 
-    # c : __E
+    # d : __E
     @subscene
     def row_e(self):
         self._rows_in(["__E"], 0.5)
 
-    # d : T_, _N_, __R, one at a time
+    # e : T_, _N_, __R, one at a time
     @subscene
     def rows_3(self):
         self._rows_in(["T_"], 0.5)
         self._rows_in(["_N_"], 0.5)
         self._rows_in(["__R"], 0.5)
 
-    # e : _
+    # f : _
     @subscene
     def row_a(self):
         self._rows_in(["_"], 0.5)
 
-    # f : (not first word) _
+    # g : (not first word) _
     @subscene
     def row_a2(self):
         self._rows_in(["_ not first"], 0.5)
 
-    # g : the title and table off the top; ...R and _T... up from the bottom
+    # h : the title and table off the top; ...R and _T... up from the bottom
     def _setup_ends(self):
         self.end_r = _with_dots("_R", END_TILE, True).move_to([-HALF_X, END_Y, 0])
         self.start_t = _with_dots("_T", END_TILE, False).move_to([HALF_X, END_Y, 0])
@@ -291,7 +327,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.remove(leaving)
         self.title = self.table_parts = None
 
-    # h : the R pie's E slice
+    # i : the R pie's E slice
     def _setup_pie_r_e(self):
         self.pie_r = _pie("before_r", 0, -HALF_X, PIE_Y, PIE_R, letter=True,
                           what="the R pie")
@@ -302,24 +338,24 @@ class LetterPatterns(WheelOfFortuneScene):
         self._setup_pie_r_e()
         self.pie_r.fan_sectors(self, [0], 1.0)
 
-    # i : the R pie's O slice
+    # j : the R pie's O slice
     @subscene
     def pie_r_o(self):
         self.pie_r.fan_sectors(self, [1], 1.0)
 
-    # j : the R pie's A and Other slices, from one origin
+    # k : the R pie's A and Other slices, from one origin
     @subscene
     def pie_r_rest(self):
         self.pie_r.fan_group(self, [2, 3], 1.0)
 
-    # k : the letter before the T
+    # l : the letter before the T
     @subscene
     def pie_t(self):
         self.pie_t = _pie("second_t", 0, HALF_X, PIE_Y, PIE_R, letter=True,
                           what="the T pie")
         self.pie_t.fan_all(self, 1.2)
 
-    # l : all off the top; O_ up from the bottom on the left
+    # m : all off the top; O_ up from the bottom on the left
     def _setup_o_(self):
         self.side = tiles("O_", SIDE_TILE).move_to(SIDE_AT)
         fits(self.side, "O_")
@@ -335,13 +371,13 @@ class LetterPatterns(WheelOfFortuneScene):
         self.remove(leaving)
         self.end_r = self.start_t = self.pie_r = self.pie_t = None
 
-    # m : the O_ pie on the right
+    # n : the O_ pie on the right
     @subscene
     def pie_o(self):
         self.pie = _pie("o_", 0, SIDE_PIE_X, 0, SIDE_PIE_R, what="the O_ pie")
         self.pie.fan_all(self, 1.2)
 
-    # n : the missed N comes up from the bottom
+    # o : the missed N comes up from the bottom
     def _setup_n_miss(self):
         self.miss = _miss("N", SIDE_TILE).move_to(MISS_AT)
         fits(self.miss, "the N")
@@ -353,12 +389,12 @@ class LetterPatterns(WheelOfFortuneScene):
         self.sfx(WRONG[0], gain=WRONG[1])
         self.play(self.miss.animate.move_to(MISS_AT), run_time=0.8)
 
-    # o : the ON wedge is eaten
+    # p : the ON wedge is eaten
     @subscene
     def no_n(self):
         self.pie.resize_sectors(self, PIES["o_"]["stages"][1]["values"], 1.2)
 
-    # p : all off the top; ..._N_ and its pie, already formed, up from the bottom
+    # q : all off the top; ..._N_ and its pie, already formed, up from the bottom
     def _setup_ing(self):
         self.ing = _with_dots("_N_", ING_TILE, True).move_to(SIDE_AT)
         fits(self.ing, "..._N_")
@@ -378,7 +414,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.side = self.miss = None
         self.pie, self.ing_pie = self.ing_pie, None
 
-    # q : a red-bordered S comes up from the bottom (as n's N); then the S cases eaten
+    # r : a red-bordered S comes up from the bottom (as o's N); then the S cases eaten
     def _setup_no_s(self):
         self.miss_s, self.miss_t = _ing_misses()
         fits(VGroup(self.miss_s, self.miss_t), "the S and T")
@@ -391,7 +427,7 @@ class LetterPatterns(WheelOfFortuneScene):
         self.play(self.miss_s.animate.move_to(self.miss_s_home), run_time=0.8)
         self.pie.resize_sectors(self, PIES["ing"]["stages"][1]["values"], 1.2)
 
-    # r : a red-bordered T comes up from the bottom beside it; then the T cases eaten
+    # s : a red-bordered T comes up from the bottom beside it; then the T cases eaten
     def _setup_no_t(self):
         self.miss_t_home = _from_below(self.miss_t)
 
