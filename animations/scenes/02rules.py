@@ -145,10 +145,12 @@ LANDINGS = {500: 7,         # the purple $500
 for _v, _i in LANDINGS.items():
     assert LAYOUT[_i] == f"${_v}"
 LOSE_TURN_SPACE = LAYOUT.index("LOSE A TURN")
-# the whole BANKRUPT spaces each spin lands on: the nearest to its pointer, so the
-# spins from the wheel view stay short (from LOSE A TURN at the top, the $500 left of
-# blue's pointer is 8 spaces from BANKRUPT 14; then red's is 6 from BANKRUPT 0)
-BANKRUPT_P, BANKRUPT_R = 14, 0
+# the whole BANKRUPT spaces each spin lands on. p: from LOSE A TURN at the top, blue's
+# pointer is 22 spaces from BANKRUPT 0, reached with no extra turn (the user, 2026-11-12:
+# one bankrupt earlier than BANKRUPT 14 after a whole turn, 32 spaces); then red's
+# pointer is 2 spaces from BANKRUPT 14, which r reaches after a whole turn (26 spaces;
+# BANKRUPT 0 would now be 40)
+BANKRUPT_P, BANKRUPT_R = 0, 14
 assert LAYOUT[BANKRUPT_P] == LAYOUT[BANKRUPT_R] == "BANKRUPT"
 VOWEL_COST = 250            # the script: a vowel costs $250
 SPIN_PEAK = 2.0             # as 01intro.py: revs a second at top speed
@@ -374,7 +376,7 @@ class Rules(WheelOfFortuneScene):
     # k : red spins to $600; the $600 wedge in
     @subscene
     def spin_600(self):
-        self._spin(600, spin_time=2.5, settle=0.8)
+        self._spin(600, spin_time=1.0, settle=0.0)
         self._return(600, run_time=1.0)
 
     # l : red calls S
@@ -403,8 +405,8 @@ class Rules(WheelOfFortuneScene):
     # p : blue spins BANKRUPT from the wheel view, with nothing to lose
     @subscene
     def spin_bankrupt(self):
-        self._spin_lose(BANKRUPT_P, "blue", BANKRUPT, spin_time=2.8, settle=0.8,
-                        in_place=True, turns=1)
+        self._spin_lose(BANKRUPT_P, "blue", BANKRUPT, spin_time=2.3, settle=0.8,
+                        in_place=True, turns=0)
 
     # q : the turn passes to red; the wheel back to full
     @subscene
