@@ -472,8 +472,8 @@ ANSWER_FONT_SIZE = 40       # a solve's bubble (the user's call, 2026-11-05: sma
                             # than a letter's, over two lines)
 BUBBLE_STROKE = (BLACK, 4.0)    # (colour, width): darker and thicker than speech_bubble's
                                 # grey 2 (the user, 2026-11-12)
-ANSWER_PAD = (0.5, 0.4)     # (pad_w, pad_h) round a phrase: more margin than
-                            # speech_bubble's 0.3 (the user, 2026-11-12)
+ANSWER_PAD = (0.5, 0.3)     # (pad_w, pad_h) round a phrase: more side margin than
+                            # speech_bubble's 0.3, the same top and bottom (the user, 2026-11-12)
 
 
 def guess_bubble(view, letter):
