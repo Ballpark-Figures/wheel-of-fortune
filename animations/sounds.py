@@ -90,7 +90,7 @@ TRI_DRAW = [("marker-tick1", -10.0, 0.26), ("marker-tick2", -10.0, 0.24)]   # (n
 # The 50% line (the user's call, 2026-11-06): the first of the two marks near 14s in the
 # same recording, 0.24s, starting with the line, whose run_time is its length. 06v.
 LINE50_DRAW = ("marker-stroke", -10.0, 0.24)   # (name, gain, length)
-LIST_ITEM = ("tut", None, 0.0)  # (name, gain, peak): a list item showing up (the user's
+LIST_ITEM = ("tut", -5.0, 0.0)  # (name, gain, peak): a list item showing up (5 dB down, 2026-11-12; the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
 WAVE_VISIBLE = 1 / 3            # in a wave of list items, each sound this far into its
