@@ -345,7 +345,7 @@ class Rules(WheelOfFortuneScene):
     # f : the $500 wedge out as red spins to $700; the $700 wedge in
     @subscene
     def spin_700(self):
-        self._spin(700, self._wedge_leaving(0.7, 2.5 + 0.8), spin_time=2.5, settle=0.8)
+        self._spin(700, self._wedge_leaving(0.7, 2.0 + 0.8), spin_time=2.0, settle=0.8)
         self._wedge_gone()
         self._return(700, run_time=1.0)
 
