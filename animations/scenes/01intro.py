@@ -62,6 +62,9 @@ REUSE MAP
     category in (c)       — a rise from below the frame, as the script asks
     pointers, boxes dim (d) — `spin_dims(boxes=)`: red's and blue's, as the wheel rises
     boxes back (f, k)     — `turn_undim`, alongside play_solve
+    wedge to corner (e)   — scoreboard `take_wedge` with play_return, then `set_wedge`,
+                            as 02c (02rules.py `_return`; the user, 2026-11-12)
+    wedge off (g)         — `drop_wedge`, in play_send's leaving group with the board
     totals dim (j)        — `pass_turn`, over the reveal's first 0.5s
     view out, big boxes in (f) — a shift left, together
     small boxes out (g)   — `slide` in behind their big boxes (z below them), no fade,
@@ -79,7 +82,7 @@ from config import *
 from assets.intro_data import load
 from assets.scoreboard import (ScoreboardView, SEATS, WHEEL_DIM, BOX_W, BOX_H,
                                place_wheel, landing_rate, turn_undim, pass_turn,
-                               total_boxes, OFF_LEFT)
+                               total_boxes, OFF_LEFT, take_wedge)
 from assets.wheel import Wheel, Pointers, spaces_layout
 
 DATA = load()
@@ -174,7 +177,11 @@ class Intro(WheelOfFortuneScene):
     # e : the wheel goes back down and the board returns to full screen
     @subscene
     def back(self):
-        self.play_return(self.view, self.wheel, self.pointers, self.rise, run_time=1.0)
+        # the landed wedge to the bottom-left corner, as 02c's (02rules.py `_return`)
+        wedge, move = take_wedge(self.view, self.wheel, DATA["landing"])
+        self.play_return(self.view, self.wheel, self.pointers, self.rise, move,
+                         run_time=1.0)
+        self.view.set_wedge(wedge)
 
     # f : the rest of the letters show, left to right
     @subscene
@@ -189,8 +196,11 @@ class Intro(WheelOfFortuneScene):
     @subscene
     def send(self):
         self._setup_send()
-        leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers)
+        wedge = self.view.drop_wedge()      # the corner wedge (e) goes off with the board
+        leaving = VGroup(self.view.board, self.view.category, self.wheel, self.pointers,
+                         wedge)
         self.play_send(leaving, self.big, run_time=1.5)
+        self.remove(wedge)                  # off the frame now: gone for good
 
     # h : the small boxes bump into the large ones, which count to the final scores
     @subscene
