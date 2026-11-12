@@ -148,8 +148,9 @@ STEPS = GREEDY["steps"]
 TIERS = DATA["tiers"]
 
 FOOTAGE = Path(__file__).resolve().parents[2] / "footage"
-HANGMAN_FILE, HANGMAN_START = str(FOOTAGE / "hangman.mp4"), "23:46"    # the script's
-WORDLE_FILE, WORDLE_START = str(FOOTAGE / "wordle.mp4"), "35:37"
+HANGMAN_FILE, HANGMAN_START = str(FOOTAGE / "hangman.mp4"), "23:49"
+WORDLE_FILE, WORDLE_START = str(FOOTAGE / "wordle.mp4"), "35:40"
+# the script's 23:46 and 35:37, each 3 s later (the user, 2026-11-12)
 
 OFF = 9.5                              # a shift that takes a thing off the top/bottom
 
@@ -171,7 +172,8 @@ MISS_GAP = 0.12                        # between missed letters
 MISS_BELOW = 0.35                      # their row's top, this far under the pill
 
 # ── d: the videos ─────────────────────────────────────────────────────────────
-CLIP_TIME = 20.0                       # see FLAGGED
+CLIP_TIME = 12.0                       # see FLAGGED; 20 until 2026-11-12, the user: 3 s off
+                                       # the start and 5 off the end
 CALLS_SFX_TRIM = -5.0                  # dB on every sound effect in d (the user, 2026-11-12)
 
 # ── e-i: the tier list ────────────────────────────────────────────────────────
