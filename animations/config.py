@@ -45,15 +45,17 @@ class WheelOfFortuneScene(BpkScene):
         self.camera.background_color = BG_COLOR
         super().construct()
 
-    def play_solve(self, board, step, run_time=None, also=()):
+    def play_solve(self, board, step, run_time=None, also=(), tada=True):
         """The puzzle on `board` solved: every letter not yet shown appears, left to
         right, `step` seconds apart (no blue lead-in), each with the letter thud, and
         SOLVE_SFX as the first appears. `run_time` (default: the letters' own timetable)
-        scales the whole thing. `also`: animations to play alongside (e.g. turn_undim)."""
+        scales the whole thing. `also`: animations to play alongside (e.g. turn_undim).
+        `tada=False`: the thuds only, no SOLVE_SFX (01k, the user's call)."""
         reveal = board.reveal_rest(run_time, lit=False, step=step)
         for t in reveal.show_times:
             self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
-        self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
+        if tada:
+            self.sfx(SOLVE_SFX, gain=SOLVE_GAIN)
         self.play(reveal, *also, run_time=reveal.run_time)
 
     def play_items(self, items, *also, run_time, lag_ratio=0.12, shift=UP * 0.3,

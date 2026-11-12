@@ -1148,7 +1148,8 @@ puzzle away. Never fold vowel-then-solve turns into it; set them apart if they a
 - **A puzzle being solved plays the `tada` sound, by default, in every scene** (the user's
   call, 2026-11-04). Solve through `WheelOfFortuneScene.play_solve` (`animations/config.py`):
   the remaining letters appear left to right with no blue lead-in, each with the letter
-  thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve.
+  thud, and `SOLVE_SFX` as the first appears. Don't hand-roll a solve. Where the
+  user asks for no tada, pass `tada=False` (the thuds stay): 01k, 2026-11-12.
 - **Every pie animation plays ONE sound, centred in it, by default in every scene** (the
   user's calls, 2026-11-05): a fan-in plays `swish-open` pitched by the first wedge it
   brings in (the first wedge 2 semitones down, `swish-open-down2`, then up 2 a wedge:

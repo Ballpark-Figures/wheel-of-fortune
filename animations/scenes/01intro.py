@@ -52,8 +52,9 @@ REUSE MAP
                             `landing_rate`
   sounds                  — config.py's WHOOSH_* (wordle's standard whoosh: e, g, i) and
                             QUICK_WHOOSH_* (whoosh-mids: c), each peaking mid-move;
-                            config.py's play_solve in f and k (each letter's thud and
-                            the solve's tada); the letter thud as the boxes meet in h; the register as yellow's total starts counting
+                            config.py's play_solve in f and k (each letter's thud, and
+                            the solve's tada in f only: k has `tada=False`, the
+                            user's call 2026-11-12); the letter thud as the boxes meet in h; the register as yellow's total starts counting
                             in h
   TOTAL boxes             — scoreboard.py `total_boxes`; config.py `play_send` (g) and
                             `play_bump` (h), shared with 02
@@ -237,5 +238,5 @@ class Intro(WheelOfFortuneScene):
     # k : the rest of the letters show, left to right, as in (f)
     @subscene
     def finish(self):
-        self.play_solve(self.view.board, step=0.1,
+        self.play_solve(self.view.board, step=0.1, tada=False,
                         also=[turn_undim(self.big, DATA["solver"])])
