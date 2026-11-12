@@ -110,10 +110,10 @@ REUSE MAP
   tier emphasis (g)       — tier_list `emphasize` / `reset`
   letter emphasis (h-j)   — tier_list `emphasize_letters` / `reset_letters` (wordle 09f-h)
 
-FLAGGED: the reveal's step and delay (REVEAL_STEP / REVEAL_DELAY below) are quicker than
-the board's default, which takes ~3.5 s for a three-tile letter and would make d run
-about a minute; the clips' run_time (CLIP_TIME) has to cover the VO itself, since a
-playing clip cannot be stretched in the edit as a still can.
+A call (c, d) is QUICK SCORING: every tile of the letter at once, one glock and one thud;
+a hit and a miss take the same time (the user, 2026-11-12). The clips' run_time (CLIP_TIME)
+has to cover the VO itself, since a playing clip cannot be stretched in the edit as a
+still can.
 
 Render:  render 05a --fast
 """
@@ -164,7 +164,7 @@ ROW_TOP, ROW_PITCH = 3.4, 0.75
 BAR_H = 0.42
 LETTER_TILE = 0.55
 DIM = 0.2                              # an un-emphasised row
-REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6   # see FLAGGED
+QUICK_STEP = 0.35                      # a call's lit-to-shown: quick scoring (07's, 09's)
 MISS_SCALE = HALF                      # a missed letter's tile: the board's own size (the
                                        # user)
 MISS_GAP = 0.12                        # between missed letters
@@ -280,28 +280,39 @@ class TierList(WheelOfFortuneScene):
         else:                               # the last letter stands alone
             self.wait(run_time)
 
-    def _call(self, run_time=None, miss_time=0.8):
-        """The step's letter: a hit revealed on the board (02's glock as each tile lights,
-        thud as it shows); a miss up from below the frame into the next slot under the
-        category (04m's, with WRONG), taking `miss_time`."""
+    def _call_anim(self, call_time):
+        """The step's letter as ONE animation `call_time` long, hit or miss alike (the
+        user, 2026-11-12: the same length for both), with its sounds; returns (the
+        animation, the missed box or None). A hit is QUICK SCORING (07m-t's, 09f's,
+        12's `_quick_score`): every tile lit at once with ONE glock, every letter shown
+        QUICK_STEP later with ONE thud. A miss comes up from below the frame into the
+        next slot under the category (04m's, with WRONG)."""
         letter = STEPS[self._step]["pick"]
-        if not STEPS[self._step]["hit"]:
-            box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
-            fits(box, f"the missed {letter}")
-            home = box.get_center()
-            box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))   # up from below
-            self.sfx(WRONG[0], gain=WRONG[1])
-            self.play(box.animate.move_to(home), run_time=miss_time)
+        if STEPS[self._step]["hit"]:
+            # shown QUICK_STEP after lighting, then held to `call_time` (a scaled run_time
+            # would stretch the lit-to-shown gap too)
+            reveal = self.board.reveal(letter, None, step=0, delay=QUICK_STEP,
+                                       tail=call_time - QUICK_STEP)
+            self.sfx(GLOCK[0], at=reveal.light_times[0], gain=GLOCK[1])
+            self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
+            return reveal, None
+        box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
+        fits(box, f"the missed {letter}")
+        home = box.get_center()
+        box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))   # up from below
+        self.sfx(WRONG[0], gain=WRONG[1])
+        return box.animate(run_time=call_time).move_to(home), box
+
+    def _keep_miss(self, box):
+        if box is not None:
             self.misses.add(box)
             self.left.add(box)              # it leaves with the board
-            return
-        reveal = self.board.reveal(letter, run_time,
-                                   step=REVEAL_STEP, delay=REVEAL_DELAY)
-        for t in reveal.light_times:
-            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
-        for t in reveal.show_times:
-            self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
-        self.play(reveal, run_time=reveal.run_time)
+
+    def _call(self, call_time):
+        """The step's letter on its own (_call_anim)."""
+        anim, box = self._call_anim(call_time)
+        self.play(anim, run_time=call_time)
+        self._keep_miss(box)
 
     def _row_to(self, row, y):
         """Animations taking `row` to height `y` at full opacity, its bar to this step's
@@ -349,36 +360,20 @@ class TierList(WheelOfFortuneScene):
         self.play(*anims, run_time=run_time)
         self.remove(*leaving)
 
-    def _call_and_next(self, step_time, *, fade_frac, miss_time=0.8):
-        """The step's call (as _call) with the NEXT step's move starting at its first
-        ding (a miss: with the wrong sound), in one play (the user, 2026-11-12): as soon
-        as a letter lights, the next pick is already on its way to the top."""
-        letter = STEPS[self._step]["pick"]
-        if STEPS[self._step]["hit"]:
-            reveal = self.board.reveal(letter, None, step=REVEAL_STEP, delay=REVEAL_DELAY)
-            for t in reveal.light_times:
-                self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
-            for t in reveal.show_times:
-                self.sfx(LETTER_THUD[0], at=t, gain=LETTER_THUD[1])
-            call, call_time, start = reveal, reveal.run_time, reveal.light_times[0]
-            box = None
-        else:
-            box = P04._miss(letter, MISS_SCALE).move_to(self.miss_slots[len(self.misses)])
-            fits(box, f"the missed {letter}")
-            home = box.get_center()
-            box.shift(DOWN * (config.frame_y_radius + box.get_top()[1]))   # up from below
-            self.sfx(WRONG[0], gain=WRONG[1])
-            call, call_time, start = box.animate(run_time=miss_time).move_to(home), miss_time, 0
+    def _call_and_next(self, call_time, step_time, *, fade_frac):
+        """The step's call (_call_anim) with the NEXT step's move starting as it does (at
+        its ding, or a miss's wrong sound), in one play (the user, 2026-11-12): as soon as
+        a letter lights, the next pick is already on its way to the top."""
+        call, box = self._call_anim(call_time)
         anims, leaving = self._next_step_anims(fade_frac)
-        total = max(call_time, start + step_time)
+        total = max(call_time, step_time)
         move = AnimationGroup(*anims, run_time=step_time)
-        self.sfx(MOVE[0], at=max(0, start + step_time / 2 - MOVE[2]), gain=MOVE[1])
+        self.sfx(MOVE[0], at=max(0, step_time / 2 - MOVE[2]), gain=MOVE[1])
         self.play(Succession(call, Wait(total - call_time)) if total > call_time else call,
-                  Succession(Wait(start), move) if start > 0 else move, run_time=total)
+                  Succession(move, Wait(total - step_time)) if total > step_time else move,
+                  run_time=total)
         self.remove(*leaving)
-        if box is not None:
-            self.misses.add(box)
-            self.left.add(box)              # it leaves with the board
+        self._keep_miss(box)
 
     # a : 04's last frame off the top; the board and its pill up from the bottom
     def _setup_from_04(self):
@@ -441,21 +436,21 @@ class TierList(WheelOfFortuneScene):
     @subscene
     def first_call(self):
         self._emphasize_top(0.5)
-        self._call()
+        self._call(0.8)
 
     # d : resize, re-rank and call, again and again to a full board (one beat; every
     #     step the same, so a lockstep loop); each call's first ding starts the next
     #     step's re-rank
     @subscene
     def calls(self):
-        step_time, dim_time = 0.6, 0.4
+        step_time, dim_time, call_time = 0.6, 0.4, 0.8
         self._next_step(step_time, fade_frac=0.35)       # after c's call
         while True:
             self._emphasize_top(dim_time)
             if self._step + 1 == len(STEPS):
-                self._call()                            # the last call: no next step
+                self._call(call_time)                   # the last call: no next step
                 break
-            self._call_and_next(step_time, fade_frac=0.35)
+            self._call_and_next(call_time, step_time, fade_frac=0.35)
 
     # e : everything off the top; the split screen up; the two clips play
     def _setup_videos(self):
