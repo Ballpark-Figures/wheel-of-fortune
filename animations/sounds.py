@@ -15,10 +15,10 @@ here and an edit to it would leave stale snapshots behind.
 # Whooshes, as wordle plays them (wordle/animations/assets/stacks_view.py). Each is placed
 # so its loudest moment lands at the middle of the move: at=run_time/2 - its PEAK.
 WHOOSH_SFX = "whoosh"           # the standard whoosh, under a big move
-WHOOSH_GAIN = -11.0             # was -14 (wordle's), the user: louder 2026-11-12
+WHOOSH_GAIN = -14.0
 WHOOSH_PEAK = 0.5               # s into the file where it is loudest
 QUICK_WHOOSH_SFX = "whoosh-mids"    # the short one
-QUICK_WHOOSH_GAIN = -14.0
+QUICK_WHOOSH_GAIN = -17.0
 QUICK_WHOOSH_PEAK = 0.20
 
 
@@ -27,8 +27,8 @@ QUICK_WHOOSH_PEAK = 0.20
 SOLVE_SFX = "tada"
 SOLVE_GAIN = -10.0
 LETTER_THUD = ("thud", -18.0)   # (name, gain): a tile showing its letter
-PEG = ("peg", -9.0)            # (name, gain): each peg the flapper hits in a spin, play_spin
-                                # and the bonus wheel (14c); was -12, the user: louder 2026-11-12
+PEG = ("peg", -12.0)           # (name, gain): each peg the flapper hits in a spin, play_spin
+                                # and the bonus wheel (14c)
 REGISTER = ("register", -12.0)  # (name, gain): a box counting, as 01h's (COUNT_GAIN)
 WRONG = ("error", 0.0)          # (name, gain): a letter not in the puzzle (the user's
                                 # Error, Wrong, Negative 02, 2026-11-05, over Code Fail 06)
