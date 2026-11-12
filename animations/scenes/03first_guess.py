@@ -26,36 +26,40 @@ BEAT MAP
                   same colours (no %s: the user's call), the table centred
   f given       — everything off the top as a half-size board (A GIVEN / PUZZLE, blank)
                   comes up from the bottom on the left
-  g bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
-                  word 1's tiles turn colour 1 as each letter's bar grows by P(in word
-                  1); word 2 in colour 2, the bars extended by P(not in 1) * P(in 2);
-                  word 3 the same; then each bar's total % at its end
-  h vowel_colors — the vowels turn red and the consonants blue: the letters, not the
+  g word_colors — the puzzle's words take their colours, one word at a time: word 1's
+                  tiles colour 1, then word 2's, then word 3's (the user, 2026-11-12,
+                  not in the script yet: the Doc needs a beat here, or every letter from
+                  here on is one off)
+  h bars_words  — the top 10 letters by the puzzle's chance in a column on the right;
+                  each letter's bar grows by P(in word 1), in word 1's colour; then by
+                  P(not in 1) * P(in 2) in word 2's; word 3 the same; then each bar's
+                  total % at its end
+  i vowel_colors — the vowels turn red and the consonants blue: the letters, not the
                   tiles, in hangman's colours for a light ground (the user's, not in the
                   script yet: the Doc needs a beat here, or every letter from here on
                   is one off)
-  i consonants  — the vowels fade; the consonants move up and four more come up from
+  j consonants  — the vowels fade; the consonants move up and four more come up from
                   the bottom to make the top 10 consonants
-  j title       — everything off the top; "Top Starting Letters" comes up on the left
-  k t_slice     — the pie (the model's top consonant over every puzzle) fills its T
+  k title       — everything off the top; "Top Starting Letters" comes up on the left
+  l t_slice     — the pie (the model's top consonant over every puzzle) fills its T
                   slice as a blank puzzle where T is the top pick comes up on the right
-  l n_slice     — the N slice, the puzzle off the top, the N puzzle up from the bottom
-  m r_slice     — the R slice, likewise for R
-  n rest        — the S and Other slices, from one origin (fan_group), the puzzle off
+  m n_slice     — the N slice, the puzzle off the top, the N puzzle up from the bottom
+  n r_slice     — the R slice, likewise for R
+  o rest        — the S and Other slices, from one origin (fan_group), the puzzle off
                   the top
-  o its         — a blank puzzle with IT'S in it comes up on the right
-  p zoom_its    — everything else fades quickly (IT'S's tiles lifted off, as c); then
+  p its         — a blank puzzle with IT'S in it comes up on the right
+  q zoom_its    — everything else fades quickly (IT'S's tiles lifted off, as c); then
                   the tiles grow and move to the left
-  q its_pie     — a pie of the __'_ words on the right
-  r table_s     — the pie off the right; the tiles shrink into a table of the shapes
+  r its_pie     — a pie of the __'_ words on the right
+  s table_s     — the pie off the right; the tiles shrink into a table of the shapes
                   ending in '_ (1-1 to 7-1), right-aligned; "Most Common Letter" and
                   S's tile with 100% come in, then the other rows
-  s pie_31      — every row but 3-1 and 1-1 goes; 3-1 moves to the top of the left
+  t pie_31      — every row but 3-1 and 1-1 goes; 3-1 moves to the top of the left
                   half, 1-1 to the top of the right; the pie of the 3-1 words
-  t pie_11      — the pie of the 1-1 words
-  u grid_2      — the pies and shapes off the top; _'__, __'__, ___'__ and ____'__
+  u pie_11      — the pie of the 1-1 words
+  v grid_2      — the pies and shapes off the top; _'__, __'__, ___'__ and ____'__
                   come up in a 2x2 grid, room left under each for its pie
-  v pie_12 / w pie_22 / x pie_32 / y pie_42 — each shape's pie, one a beat
+  w pie_12 / x pie_22 / y pie_32 / z pie_42 — each shape's pie, one a beat
 
 NUMBERS: every one from assets/first_guess_cache.json, written by
 assets/first_guess_data.py from math/first_guess.py (regular.ipynb's word-structure
@@ -428,7 +432,8 @@ class FirstGuess(WheelOfFortuneScene):
     bars        — the top 5 letters for 6-letter words, bars up, letters on tiles
     table       — the bars down; the lengths 1-10 rise in, d's letters into row 6
     given       — all off the top; A GIVEN / PUZZLE up from the bottom on the left
-    bars_words  — the top 10 letters; word by word, its colour and its part of each bar
+    word_colors — the puzzle's words take their colours, one at a time
+    bars_words  — the top 10 letters; word by word, its part of each bar
     vowel_colors — the vowels red, the consonants blue
     consonants  — the vowels go; the consonants up, four more up from the bottom
     title       — all off the top; Top Starting Letters up on the left
@@ -593,7 +598,6 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(self.table_all)
         self.table_all = None
 
-    # g : the top 10 letters, then word by word its colour and its part of each bar
     def _letter_row(self, letter, parts, slot, color=None):
         """A letter on its tile (the letter `color` if given), its stacked bar, and the
         bar's total % at its end."""
@@ -617,7 +621,6 @@ class FirstGuess(WheelOfFortuneScene):
             for seg in row.bar.segments:
                 seg.save_state()
                 seg.stretch(1e-3, dim=0, about_edge=LEFT)
-        self.word_cells = _words(self.given)
 
     def _tint(self, cells, color, run_time):
         """The board's tiles at `cells` turning `color` (played on the board itself, so
@@ -630,14 +633,22 @@ class FirstGuess(WheelOfFortuneScene):
                 t.set_fill(interpolate_color(c0, color, a))
         return UpdateFromAlphaFunc(self.given, step, run_time=run_time)
 
-    def _word_bars(self, k, tint_run_time, bar_run_time):
-        """Word k's tiles turn its colour as its part of each bar starts to grow, with
-        the retro ascend, 2 semitones higher for each word."""
-        self._bars_up(k, bar_run_time)
-        self.play(self._tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
-                  *[Restore(row.bar.segments[k], run_time=bar_run_time)
-                    for row in self.letter_rows])
+    def _word_bars(self, k, run_time):
+        """Word k's part of each bar grows, in its colour, with the retro ascend, 2
+        semitones higher for each word."""
+        self._bars_up(k, run_time)
+        self.play(*[Restore(row.bar.segments[k]) for row in self.letter_rows],
+                  run_time=run_time)
 
+    # g : the puzzle's words take their colours, one at a time
+    @subscene
+    def word_colors(self):
+        self.word_cells = _words(self.given)
+        self.play(self._tint(self.word_cells[0], WORD_COLORS[0], run_time=0.6), run_time=0.6)
+        self.play(self._tint(self.word_cells[1], WORD_COLORS[1], run_time=0.6), run_time=0.6)
+        self.play(self._tint(self.word_cells[2], WORD_COLORS[2], run_time=0.6), run_time=0.6)
+
+    # h : the top 10 letters, then word by word its part of each bar
     @subscene
     def bars_words(self):
         self._setup_bars_words()
@@ -645,18 +656,18 @@ class FirstGuess(WheelOfFortuneScene):
         bars = [row.bar for row in self.letter_rows]
         self.add(*bars)
         self.play_items(labels, run_time=0.75, lag_ratio=0.22)   # 0.25s fades
-        self._word_bars(0, tint_run_time=0.6, bar_run_time=0.85)
-        self._word_bars(1, tint_run_time=0.6, bar_run_time=0.76)
-        self._word_bars(2, tint_run_time=0.6, bar_run_time=0.67)
+        self._word_bars(0, run_time=0.85)
+        self._word_bars(1, run_time=0.76)
+        self._word_bars(2, run_time=0.67)
         self.play(*[FadeIn(row.total) for row in self.letter_rows], run_time=0.6)
 
-    # h : the vowels turn red and the consonants blue (the letters, as hangman's)
+    # i : the vowels turn red and the consonants blue (the letters, as hangman's)
     @subscene
     def vowel_colors(self):
         self.play(*[row.tile.cells[0][1].animate.set_color(_letter_color(row.letter))
                     for row in self.letter_rows], run_time=0.8)
 
-    # i : the vowels go; the consonants move up, four more come up from the bottom
+    # j : the vowels go; the consonants move up, four more come up from the bottom
     def _setup_consonants(self):
         ex = DATA["example"]
         have = {row.letter: row for row in self.letter_rows}
@@ -681,7 +692,7 @@ class FirstGuess(WheelOfFortuneScene):
         self.letter_rows = [row for row, _ in self.kept] + self.new_rows
         self.vowel_rows = self.kept = self.new_rows = self.word_cells = None
 
-    # j : everything off the top; Top Starting Letters up on the left
+    # k : everything off the top; Top Starting Letters up on the left
     def _setup_title(self):
         names = [l for l, _ in DATA["top_consonant"]]
         values = [v for _, v in DATA["top_consonant"]]
@@ -705,7 +716,7 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(leaving)
         self.given = self.letter_rows = None
 
-    # k-n : the top-consonant pie, slice by slice, an example puzzle for each
+    # l-o : the top-consonant pie, slice by slice, an example puzzle for each
     def _example(self, letter):
         b = _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD)
         fits(b, f"the {letter} puzzle")
@@ -770,14 +781,14 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(self.puzzle)
         self.puzzle = None
 
-    # o : a blank puzzle with IT'S in it comes up on the right
+    # p : a blank puzzle with IT'S in it comes up on the right
     @subscene
     def its(self):
         self.puzzle = self._example("S")
         self._rise_sfx(1.2)
         self.play(self.puzzle.animate.shift(UP * OFF), run_time=1.2)
 
-    # p : IT'S's tiles lift off and grow to the left as everything else fades
+    # q : IT'S's tiles lift off and grow to the left as everything else fades
     def _setup_zoom_its(self):
         chars = {(r, c): ch for r, c, ch in self.puzzle.puzzle}
         cells = next(w for w in _words(self.puzzle)
@@ -797,13 +808,13 @@ class FirstGuess(WheelOfFortuneScene):
                   .move_to(SHAPE_LEFT), run_time=move)
         self.puzzle = self.pie = self.title = None
 
-    # q : the __'_ words' pie on the right
+    # r : the __'_ words' pie on the right
     @subscene
     def its_pie(self):
         self.pie = _shape_pie("__'_", SHAPE_PIE_X, 0, SHAPE_PIE_R)
         self.pie.fan_all(self, 1.2)
 
-    # r : the pie off the right; the table of shapes ending in '_
+    # s : the pie off the right; the table of shapes ending in '_
     def _q_y(self, i):
         return Q_TOP - i * Q_PITCH
 
@@ -850,7 +861,7 @@ class FirstGuess(WheelOfFortuneScene):
                  for i in range(len(SHAPE_ROWS))]
         self.play_items(parts, run_time=0.92, lag_ratio=0.45)   # 0.25s fades
 
-    # s : all but 3-1 and 1-1 go; they move to the tops of their halves; the 3-1 pie
+    # t : all but 3-1 and 1-1 go; they move to the tops of their halves; the 3-1 pie
     def _setup_pie_31(self):
         self.pie31 = _shape_pie("___'_", -4.0, R_PIE_Y, R_PIE_R)
         self.pie11 = _shape_pie("_'_", 4.0, R_PIE_Y, R_PIE_R)
@@ -870,12 +881,12 @@ class FirstGuess(WheelOfFortuneScene):
         self.q_rows = self.q_cells = self.q_header = self.q_stripes = None
         self.pie31.fan_all(self, 1.2)
 
-    # t : the 1-1 pie
+    # u : the 1-1 pie
     @subscene
     def pie_11(self):
         self.pie11.fan_all(self, 1.2)
 
-    # u : all off the top; the four '__ shapes up in a 2x2 grid
+    # v : all off the top; the four '__ shapes up in a 2x2 grid
     def _setup_grid_2(self):
         self.grid_shapes = [tiles(s, Q_TILE).move_to(at).shift(DOWN * OFF)
                             for s, at in zip(GRID_SHAPES, GRID_AT)]
@@ -893,7 +904,7 @@ class FirstGuess(WheelOfFortuneScene):
         self.remove(leaving)
         self.s31 = self.s11 = self.pie31 = self.pie11 = None
 
-    # v-y : each shape's pie
+    # w-z : each shape's pie
     @subscene
     def pie_12(self):
         self.grid_pies[0].fan_all(self, 1.2)
