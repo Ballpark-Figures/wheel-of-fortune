@@ -16,14 +16,15 @@ two real games; then the Adjusted Win % column, and the rest of the table.
   h strips_off  — the strips off the bottom
   i adjusted    — the table left as Adjusted Win % comes in, its Default, 1K and 2K values;
                   Win % faded
-  j rounds      — Round 1 Win, Round 2 Win
-  k pw_pickup   — Prize Wedge Pickup
-  l pw_win      — Prize Wedge Win
-  m ttu         — a row left empty but for its stripe, then Triple Toss-Up
-  n ttu_sweep   — TTU Sweep
-  o round_4     — Round 4 Win
-  p final_spin  — Round 4 Win (Final Spin)
-  q round_3     — Round 3 Win, in the empty row, its name in its Adjusted Win %'s colour
+  j round_1     — Round 1 Win
+  k round_2     — Round 2 Win
+  l pw_pickup   — Prize Wedge Pickup
+  m pw_win      — Prize Wedge Win
+  n ttu         — a row left empty but for its stripe, then Triple Toss-Up
+  o ttu_sweep   — TTU Sweep
+  p round_4     — Round 4 Win
+  q final_spin  — Round 4 Win (Final Spin)
+  r round_3     — Round 3 Win, in the empty row, its name in its Adjusted Win %'s colour
 
 Follows talking head THG; scene 12 is voiceover only and THH follows it, so 11 starts with
 the header up and ends with the whole table up.
@@ -42,20 +43,20 @@ NUMBERS: all from assets/win_prob_cache.json (assets/win_prob_data.py):
                Total (asserted in the data module).
 
 REUSE MAP
-  table cells (a-q) — 10's columns (10mystery.py:575-597): every cell crisp_text white,
+  table cells (a-r) — 10's columns (10mystery.py:575-597): every cell crisp_text white,
                     centred on its column, the header bold (10's HEAD_SIZE to TABLE_SIZE,
                     scaled to fit 12 rows), on bpkfigures.table `row_stripes` (z -1)
-  % colours (b-q)  — 10's: each % by its value, red to green (wordle's
+  % colours (b-r)  — 10's: each % by its value, red to green (wordle's
                     win_color, assets/pct_color.py), the table's smallest % red and its
                     largest green (the user); Round 3 Win's name in its Adjusted Win %'s
-                    (q, the user)
-  rows in (b-d, j-q) — config `play_items` with its tut (08finish_game.py:757-768,
+                    (r, the user)
+  rows in (b-d, j-r) — config `play_items` with its tut (08finish_game.py:757-768,
                     03first_guess.py:845-851), each row with its stripe as 08's `_row`
   table left (i)  — 10's `historical` (10mystery.py:631-649): the columns shift, the
                     stripes Transform to the wider ones, the new column fading in over the
                     move's last 70%, move_sfx; then Win % to WHEEL_DIM with scoreboard
                     `_fades` (08's "faded", 08finish_game.py:648)
-  faded cells (j-q) — Win % cells come in already at WHEEL_DIM (the user)
+  faded cells (j-r) — Win % cells come in already at WHEEL_DIM (the user)
   strips (e-g)    — across the whole frame (the user); scoreboard ScoreBox's look
                     (scoreboard.py:68-81): RoundedRectangle in
                     SEAT_COLORS, BOX_STROKE, BOX_CORNER; amounts bold BG_COLOR (07u/08's on-
@@ -162,14 +163,15 @@ class WinProb(WheelOfFortuneScene):
       reassign_2   — g: game 2, the same
       strips_off   — h: the strips off the bottom
       adjusted     — i: the table left, Adjusted Win %; Win % faded
-      rounds       — j: Round 1 Win, Round 2 Win
-      pw_pickup    — k: Prize Wedge Pickup
-      pw_win       — l: Prize Wedge Win
-      ttu          — m: a gap row, Triple Toss-Up
-      ttu_sweep    — n: TTU Sweep
-      round_4      — o: Round 4 Win
-      final_spin   — p: Round 4 Win (Final Spin)
-      round_3      — q: Round 3 Win, in the gap row
+      round_1      — j: Round 1 Win
+      round_2      — k: Round 2 Win
+      pw_pickup    — l: Prize Wedge Pickup
+      pw_win       — m: Prize Wedge Win
+      ttu          — n: a gap row, Triple Toss-Up
+      ttu_sweep    — o: TTU Sweep
+      round_4      — p: Round 4 Win
+      final_spin   — q: Round 4 Win (Final Spin)
+      round_3      — r: Round 3 Win, in the gap row
     """
 
     # ── the table ───────────────────────────────────────────────────────────────
@@ -193,7 +195,7 @@ class WinProb(WheelOfFortuneScene):
         n = len(TABLE)
         self.heads = [self._head(h, x) for h, x in zip(HEADERS, COL_X)]
         # every cell built now at its place before i; the later columns join in i
-        # q: Round 3 Win's name in its Adjusted Win %'s colour (the user)
+        # r: Round 3 Win's name in its Adjusted Win %'s colour (the user)
         self.events = [self._cell(r["row"], COL_X[0], k,
                                   _color(r["adjusted"]) if k == GAP_ROW else WHITE)
                        for k, r in enumerate(TABLE)]
@@ -425,42 +427,47 @@ class WinProb(WheelOfFortuneScene):
             if k not in shown:
                 self.wins[k].set_opacity(DIM)
 
-    # j : Round 1 Win, Round 2 Win
+    # j : Round 1 Win
     @subscene
-    def rounds(self):
-        self._rows_in([3, 4], 0.9)
+    def round_1(self):
+        self._rows_in([3], 0.5)
 
-    # k : Prize Wedge Pickup
+    # k : Round 2 Win
+    @subscene
+    def round_2(self):
+        self._rows_in([4], 0.5)
+
+    # l : Prize Wedge Pickup
     @subscene
     def pw_pickup(self):
         self._rows_in([5], 0.5)
 
-    # l : Prize Wedge Win
+    # m : Prize Wedge Win
     @subscene
     def pw_win(self):
         self._rows_in([6], 0.5)
 
-    # m : a row left empty (GAP_ROW, Round 3 Win's) but its stripe, then Triple Toss-Up
+    # n : a row left empty (GAP_ROW, Round 3 Win's) but its stripe, then Triple Toss-Up
     @subscene
     def ttu(self):
         self._rows_in([GAP_ROW + 1], 0.5, also=[GAP_ROW])
 
-    # n : TTU Sweep
+    # o : TTU Sweep
     @subscene
     def ttu_sweep(self):
         self._rows_in([9], 0.5)
 
-    # o : Round 4 Win
+    # p : Round 4 Win
     @subscene
     def round_4(self):
         self._rows_in([10], 0.5)
 
-    # p : Round 4 Win (Final Spin)
+    # q : Round 4 Win (Final Spin)
     @subscene
     def final_spin(self):
         self._rows_in([11], 0.5)
 
-    # q : Round 3 Win, in the empty row
+    # r : Round 3 Win, in the empty row
     @subscene
     def round_3(self):
         self._rows_in([GAP_ROW], 0.5)
