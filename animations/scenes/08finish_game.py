@@ -34,15 +34,19 @@
                   back to full
   s table       — off the top; the board (all but P) and, over the table only, Score
                   Cutoff by / Consonant Copies; once the move is over, the P's tile blue
-                  with the ding as row 1 comes in (the user)
-  t two         — row 2; the board all but the Zs (blue, with the ding only)
-  u three       — row 3; the board all but the Ts
-  v win_model   — (Win % Model) on a third line; the cutoffs count to the win-% model's
-  w no_million  — (No Million) on the third line; the cutoffs count to the simple model's
+                  with the ding (the user)
+  t row_1       — row 1, with the list sound
+  u board_2     — the board all but the Zs (blue, with the ding), its own beat (the user)
+  v two         — row 2
+  w board_3     — the board all but the Ts, with the ding
+  x three       — row 3
+  y win_model   — (Win % Model) on a third line; the cutoffs count to the win-% model's
+  z no_million  — (No Million) on the third line; the cutoffs count to the simple model's
                   with the MDW taken
 
-THE SCRIPT'S BEATS h-i ARE THESE i-j AND ITS j-u ARE THESE l-w: the user split g's unfading
-into a beat of its own, and added k (the MDW back), which the script does not have.
+THE SCRIPT'S BEATS h-i ARE THESE i-j, ITS j-p ARE l-r, ITS q, r AND s ARE s-t, u-v AND w-x,
+AND ITS t-u ARE y-z: the user split g's unfading into a beat of its own, added k (the MDW back), which
+the script does not have, and split the table's rows from their board changes (t-x).
 
 Follows talking head THE and ends into talking head THF, so it starts with the board up
 and ends with the table up.
@@ -250,9 +254,12 @@ class FinishGame(WheelOfFortuneScene):
     little     — the pink shorter; the green emphasised
     lots       — the pink longer and emphasised
     balance    — the pink to $4,050, the areas equal; everything back
-    table      — off the top; the board (all but P), the title and row 1
-    two        — row 2; the board all but the Zs
-    three      — row 3; the board all but the Ts
+    table      — off the top; the board (all but P) and the title; the P blue
+    row_1      — row 1
+    board_2    — the board all but the Zs
+    two        — row 2
+    board_3    — the board all but the Ts
+    three      — row 3
     win_model  — (Win % Model); the cutoffs count to its values
     no_million — (No Million); the cutoffs count to the MDW-taken values
     """
@@ -589,7 +596,7 @@ class FinishGame(WheelOfFortuneScene):
     def _greens(self):
         return [self.green, self.pct_win, self.value, self.earnings]
 
-    # lk : off the top; Money Changes and the Current Round Money bar up from the bottom
+    # l : off the top; Money Changes and the Current Round Money bar up from the bottom
     def _setup_money(self):
         p_lose = SIMPLE["lose_thirds"] / SIMPLE["total_thirds"]
         self.pink_w = BAR_W * p_lose
@@ -660,7 +667,7 @@ class FinishGame(WheelOfFortuneScene):
         self.add(self.m_title, self.chart)
         self.wheel = self.under = self.spaces_now = self.money_new = None
 
-    # ml : the bar covered in pink from the top; 15% above it
+    # m : the bar covered in pink from the top; 15% above it
     @subscene
     def lose(self):
         # the current part's own size: column_cover's whole column also takes in the
@@ -675,7 +682,7 @@ class FinishGame(WheelOfFortuneScene):
         self.col.segments[1].set_fill(PINK)
         self.chart.remove(cover)
 
-    # nm : the pink extends down: Opponent's Round Money
+    # n : the pink extends down: Opponent's Round Money
     @subscene
     def opponent(self):
         parts = [OPPONENT0, CURRENT0]
@@ -686,7 +693,7 @@ class FinishGame(WheelOfFortuneScene):
                   _fades([(self.opp_label, 1.0)], self.chart,
                          rate_func=squish_rate_func(smooth, 0.3, 1)), run_time=0.8)
 
-    # on : the green bar up from the pink's top right: 85%, $730, Consonant Earnings
+    # o : the green bar up from the pink's top right: 85%, $730, Consonant Earnings
     @subscene
     def consonant(self):
         self.green.set_opacity(1)
@@ -695,7 +702,7 @@ class FinishGame(WheelOfFortuneScene):
             _fades([(m, 1.0) for m in self._greens()[1:]], self.chart,
                    rate_func=squish_rate_func(smooth, 0.4, 1))])
 
-    # po : the column's total on it; the column shorter, then faded (the green emphasised)
+    # p : the column's total on it; the column shorter, then faded (the green emphasised)
     @subscene
     def little(self):
         self.play(_fades([(self.total.mob, 1.0)], self.chart), run_time=0.3)
@@ -704,7 +711,7 @@ class FinishGame(WheelOfFortuneScene):
         self._column_to(LITTLE, 1.0)
         self.play(_fades([(m, DIM) for m in self._pinks()], self.chart), run_time=0.5)
 
-    # qp : the column back to full, longer, then the green faded (the red emphasised)
+    # q : the column back to full, longer, then the green faded (the red emphasised)
     @subscene
     def lots(self):
         # back to full as it grows (the user), not before
@@ -712,7 +719,7 @@ class FinishGame(WheelOfFortuneScene):
         self._column_to(LOTS, 1.2, _fades([(m, 1.0) for m in self._pinks()], self.chart))
         self.play(_fades([(m, DIM) for m in self._greens()], self.chart), run_time=0.5)
 
-    # rq : the column to the cutoff, its total $4,050 on it, the two areas equal; the green
+    # r : the column to the cutoff, its total $4,050 on it, the two areas equal; the green
     #     back to full with it
     @subscene
     def balance(self):
@@ -786,7 +793,7 @@ class FinishGame(WheelOfFortuneScene):
         return VGroup(self.copies[k], self.cutoffs[k].mob,
                       *([self.stripe_of[k]] if k in self.stripe_of else []))
 
-    # sr : off the top; the board (all but P), the title and row 1 up from the bottom
+    # s : off the top; the board (all but P) and the title up from the bottom; the P blue
     @subscene
     def table(self):
         self._setup_table()
@@ -802,24 +809,35 @@ class FinishGame(WheelOfFortuneScene):
         self.col = self.green_col = self.green = None
         self.cur_label = self.opp_label = self.total = None
         self.pct_lose = self.pct_win = self.value = self.earnings = None
-        # once the move is over (the user): the P's tile blue, with the ding, as row 1
-        # comes in (no list sound, as s and t)
+        # once the move is over (the user): the P's tile blue, with the ding
         self.sfx(GLOCK[0], gain=GLOCK[1])
-        self.play_items([self._row(1)],
-                        self.board.tint(self._cells(TABLE_HIDDEN[1]), LIT_COLOR, 0.6),
-                        run_time=0.6, sound=False)
+        self.play(self.board.tint(self._cells(TABLE_HIDDEN[1]), LIT_COLOR, 0.6),
+                  run_time=0.6)
 
-    # ts : row 2; the board all but the Zs; the ding only, no list sound (the user)
+    # t : row 1, with the list sound (the ding is in s, u and w now)
+    @subscene
+    def row_1(self):
+        self.play_items([self._row(1)], run_time=0.6)
+
+    # u : the board all but the Zs, with the ding (the user: its own beat)
+    @subscene
+    def board_2(self):
+        self.play(*self._board_shows(TABLE_HIDDEN[1], TABLE_HIDDEN[2], 0.6), run_time=0.6)
+
+    # v : row 2
     @subscene
     def two(self):
-        self.play_items([self._row(2)], *self._board_shows(TABLE_HIDDEN[1], TABLE_HIDDEN[2],
-                                                           0.6), run_time=0.6, sound=False)
+        self.play_items([self._row(2)], run_time=0.6)
 
-    # ut : row 3; the board all but the Ts; the ding only
+    # w : the board all but the Ts, with the ding
+    @subscene
+    def board_3(self):
+        self.play(*self._board_shows(TABLE_HIDDEN[2], TABLE_HIDDEN[3], 0.6), run_time=0.6)
+
+    # x : row 3
     @subscene
     def three(self):
-        self.play_items([self._row(3)], *self._board_shows(TABLE_HIDDEN[2], TABLE_HIDDEN[3],
-                                                           0.6), run_time=0.6, sound=False)
+        self.play_items([self._row(3)], run_time=0.6)
 
     # ── the title's third line and the counts (t, u) ────────────────────────────────
 
@@ -835,12 +853,12 @@ class FinishGame(WheelOfFortuneScene):
             c.end_count()
         self.t_third = new
 
-    # vu : (Win % Model) on a third line (the user); the cutoffs count to the win-% model's
+    # y : (Win % Model) on a third line (the user); the cutoffs count to the win-% model's
     @subscene
     def win_model(self):
         self._count_to({k: WIN[k]["cutoff"] for k in TABLE_HIDDEN}, THIRD_LINES[0], 1.2)
 
-    # wv : (No Million) on the third line; the cutoffs count to the simple model's with the
+    # z : (No Million) on the third line; the cutoffs count to the simple model's with the
     #     MDW taken
     @subscene
     def no_million(self):
