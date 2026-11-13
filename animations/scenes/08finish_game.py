@@ -1,7 +1,7 @@
 """Scene 08: once you know the answer, solve now or spin once more?
 
   a puzzle      — THE ANSWER TO THIS PUZZLE (CLUE), every letter but W, P and Z shown, the
-                  boxes over it at $0, yellow's turn: on screen from the first frame (it
+                  boxes over it at red $1,750, yellow $2,400, blue $600 (stand-ins, START), yellow's turn: on screen from the first frame (it
                   follows talking head THE), so a has no animation of its own
   b bubble      — yellow's bubble with the answer, the board left as it is
   c wheel       — the view shrinks up as the wheel (with a PRIZE wedge) rises, not turning;
@@ -131,6 +131,9 @@ TABLE_HIDDEN = {1: "P", 2: "Z", 3: "T"}
 for _k, _l in TABLE_HIDDEN.items():
     assert PHRASE.count(_l) == _k, (_l, _k)
 SEAT = "yellow"                          # the script: yellow spins
+# the boxes' money from the first frame: FLAGGED stand-ins (the user asked for realistic
+# money, as 12, 17 and 18 have); yellow's is k-l's Current Round Money (CURRENT0)
+START = {"red": 1750, "yellow": 2400, "blue": 600}
 
 OFF = 9.5                                # 05's: a shift that takes a thing off the frame
 TITLE_Y, TITLE_SIZE = 3.5, 44            # 03j's title
@@ -255,8 +258,9 @@ class FinishGame(WheelOfFortuneScene):
         self.view = ScoreboardView(PHRASE, CATEGORY)
         self.view.board.show_letters("".join(sorted(set(PHRASE.replace(" ", ""))
                                                     - set(HIDDEN_A))))
-        for s in SEATS:                         # yellow's turn
-            if s != SEAT:
+        for s in SEATS:
+            self.view.boxes.box(s).set_value(START[s])
+            if s != SEAT:                       # yellow's turn
                 self.view.boxes.box(s).set_opacity(WHEEL_DIM)
         self.add(self.view)
         self.under = None                       # the $500 under the MDW, from g on
