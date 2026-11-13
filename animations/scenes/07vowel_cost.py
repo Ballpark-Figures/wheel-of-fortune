@@ -62,11 +62,12 @@ Follows 06 directly and ends into talking head THE, so it ends with the chart up
 
 06'S LAST FRAME IS A STILL, assets/vowel_cost_06_end.png: 06 is a 3D scene whose end is
 seen through its camera (overhead, zoomed), which this 2D scene cannot rebuild, so it opens
-on a picture of that frame, full-frame, and sends it off the top. IT GOES STALE WHEN 06x
-CHANGES. Refresh it from a 1080p render of 06x (from animations/scenes/):
-    render 06x --frames "-0.02" --extract
-    cp media/videos/06vowels_consonants/1080p60/frames/06x_numbers_end0.02.png ../assets/vowel_cost_06_end.png
-then render 07 with --recompute (the snapshot cache does not see a changed .png).
+on a picture of that frame, full-frame, and sends it off the top. render keeps the picture
+current (OPENS_ON_STILL, bpkfigures/render.py): after any render of 06, and before any
+render of 07, it takes the last frame of 06's newest 1080p render of its LAST subscene
+(whatever its letter now) and rewrites the picture if it differs, which re-renders 07's
+clips (setup reads the picture). Until 06's last subscene has a 1080p render it does
+nothing, and says so.
 
 The pie is the wheel itself: one wedge per space, where it sits on the wheel, each with
 its own label (the user, 2026-11-06); no regrouping by value.
@@ -182,7 +183,9 @@ _spec = importlib.util.spec_from_file_location(
 P05 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P05)
 
-END_06 = Path(__file__).resolve().parent.parent / "assets" / "vowel_cost_06_end.png"
+# 06's last frame as a picture (see the docstring); render keeps it current
+OPENS_ON_STILL = ("06", "../assets/vowel_cost_06_end.png")
+END_06 = (Path(__file__).resolve().parent / OPENS_ON_STILL[1]).resolve()
 
 DATA = load()
 SPACES = DATA["spaces"]
