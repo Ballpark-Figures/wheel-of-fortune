@@ -37,7 +37,7 @@ much of a puzzle RSTLNE covers; CDMA; and the bonus round's letter frequencies o
   za deemph        — everything back to plain
   zb emph_ghpo     — G, H, P and O emphasised on all four
   zc mark_2015     — a line through 2015 on the two appearance charts
-  zd emph_top      — every vowel and the six most-guessed consonants (C M D H P G, the
+  zd emph_top      — the 2015 lines out as every vowel and the six most-guessed consonants (C M D H P G, the
                      latest window's) emphasised on all four (the user)
 
 THE SCRIPT HAS ONE BEAT FOR y AND z (its 15o, "De-emph top charts while bringing Consonant
@@ -194,7 +194,8 @@ LINE_PALETTE = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL), LIG
                 LIGHT_ORANGE, LIGHT_GREEN, LIGHT_RED, LIGHT_YELLOW, LIGHT_BLUE]
 FIXED_COLORS = {"C": ManimColor(WHEEL_PINK), "D": ManimColor(LIGHT_TEAL), "M": LIGHT_YELLOW,
                 "G": LIGHT_ORANGE, "H": LIGHT_GREEN, "P": LIGHT_PURPLE,
-                "A": ACCENT_GOLD, "O": ManimColor(LIGHT_TEAL)}
+                "A": ACCENT_GOLD, "O": ManimColor(LIGHT_TEAL),
+                "U": LIGHT_PURPLE}   # U: the cycle gave it O's teal, and zd lights both (the user)
 BASE_SW, FOCUS_SW, DIM_OP = 4.0, 7.0, 0.16   # yahtzee 08line_graph's _focus
 END_TILE = 0.3                           # an emphasised line's letter tile at its end
 END_GAP = 0.2
@@ -671,7 +672,7 @@ class BonusLetters(WheelOfFortuneScene):
         rest = [l for l in cons + vowels if l not in FIXED_COLORS]
         self.letter_color = {l: LINE_PALETTE[i % len(LINE_PALETTE)] for i, l in enumerate(rest)}
         self.letter_color.update(FIXED_COLORS)
-        for group in (CDMA[:3], GHPO[:3], [CDMA[3], GHPO[3]]):
+        for group in (CDMA[:3], GHPO[:3], [CDMA[3], GHPO[3]], VOWEL_LINES, TOP_GUESSED):
             assert len({str(self.letter_color[l]) for l in group}) == len(group), group
         self.charts = [self._chart(k) for k in range(len(CHARTS))]
         self.l_title = crisp_text("Bonus Round Letter Frequencies", font_size=TITLE_SIZE,
@@ -744,4 +745,7 @@ class BonusLetters(WheelOfFortuneScene):
     @subscene
     def emph_top(self):
         focus = VOWEL_LINES + TOP_GUESSED
-        self.play(*[a for c in self.charts for a in self._look(c, focus)], run_time=0.5)
+        # zc's 2015 lines fade out with it (the user)
+        self.play(*[a for c in self.charts for a in self._look(c, focus)],
+                  *[FadeOut(m) for m in self.marks], run_time=0.5)
+        self.marks = None
