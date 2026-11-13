@@ -11,7 +11,7 @@ and margin, and what players actually did by margin.
                     view and the pointers down from the top together (the user: the wheel
                     comes up to meet them); then yellow spins to Mystery 1. The wheel STAYS UP (the
                     user), through e
-  d safe          — yellow's bubble H; the two H's show as yellow's box counts up $2,000
+  d safe          — yellow's bubble H; the two H's quick-score as yellow's box counts up $2,000
   e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
   f wedges        — both Mystery Wedges come off the wheel, uncovering the spaces under
                     them, and fly up, upright, big, side by side (the landed one left),
@@ -314,18 +314,17 @@ class Mystery(WheelOfFortuneScene):
         self.play_bubble(self.bubble, run_time=run_time)
 
     def _score(self, letter, value, run_time=None):
-        """`letter`'s tiles light and show (02's, with the glock and thud), the bubble
-        fading as the first lights, yellow's box counting up by `value` a copy as they do
-        (01's calls, 01intro.py:131: no money flying, the user's default)."""
+        """QUICK SCORING (the user's term; 09f's `_quick`, 12's `_quick_score`): every tile
+        of `letter` lit at once with ONE glock, every letter shown P09.QUICK_STEP later
+        with ONE thud, the bubble fading as they light, yellow's box counting up by
+        `value` a copy over the reveal (the user, 2026-11-13). `run_time` scales the
+        whole."""
         box = self.view.boxes.box(SEAT)
         to = START_MONEY + value * PHRASE.count(letter)
-        reveal = self.view.board.reveal(letter, run_time)
-        for t in reveal.light_times:
-            self.sfx(GLOCK[0], at=t, gain=GLOCK[1])
-        for t in reveal.show_times:
-            self.sfx("thud", at=t, gain=-18)
-        self.play(reveal,
-                  bubble_out(self.bubble, reveal.light_times[0], 0.5, reveal.run_time),
+        reveal = self.view.board.reveal(letter, run_time, step=0, delay=P09.QUICK_STEP)
+        self.sfx(GLOCK[0], gain=GLOCK[1])
+        self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
+        self.play(reveal, bubble_out(self.bubble, 0, 0.5, reveal.run_time),
                   box.count_anim(to), run_time=reveal.run_time)
         box.end_count()
         self.bubble = None
