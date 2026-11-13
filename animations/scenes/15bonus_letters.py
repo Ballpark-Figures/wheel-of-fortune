@@ -37,6 +37,8 @@ much of a puzzle RSTLNE covers; CDMA; and the bonus round's letter frequencies o
   za deemph        — everything back to plain
   zb emph_ghpo     — G, H, P and O emphasised on all four
   zc mark_2015     — a line through 2015 on the two appearance charts
+  zd emph_top      — every vowel and the six most-guessed consonants (C M D H P G, the
+                     latest window's) emphasised on all four (the user)
 
 THE SCRIPT HAS ONE BEAT FOR y AND z (its 15o, "De-emph top charts while bringing Consonant
 Appearances ..."): the user split it at 2003, so the script's 15p-r are za-zc here.
@@ -200,6 +202,9 @@ CDMA = ["C", "D", "M", "A"]              # the script's
 GHPO = ["G", "H", "P", "O"]              # the script's
 PAUSE_YEAR = 2003                        # y: the user's "about 2003"
 MARK_YEAR = 2015                         # zc: the script's
+# zd: every vowel, and the six most-guessed consonants in the latest window (the user's)
+TOP_GUESSED = sorted(LINES["guess_cons"], key=lambda l: -LINES["guess_cons"][l][-1])[:6]
+VOWEL_LINES = list(LINES["guess_vowels"])
 MARK_STROKE = 4
 
 
@@ -243,6 +248,7 @@ class BonusLetters(WheelOfFortuneScene):
     deemph       — za: everything plain
     emph_ghpo    — zb: G, H, P, O
     mark_2015    — zc: a line through 2015 on the appearance charts
+    emph_top     — zd: every vowel and the top six guessed consonants
     """
 
     def setup_scene(self):
@@ -733,3 +739,9 @@ class BonusLetters(WheelOfFortuneScene):
         self._setup_marks()
         self.sfx(LINE50_DRAW[0], gain=LINE50_DRAW[1])
         self.play(*[Create(m) for m in self.marks], run_time=0.24)   # LINE50_DRAW's length
+
+    # zd : every vowel and the six most-guessed consonants emphasised on all four (the user)
+    @subscene
+    def emph_top(self):
+        focus = VOWEL_LINES + TOP_GUESSED
+        self.play(*[a for c in self.charts for a in self._look(c, focus)], run_time=0.5)
