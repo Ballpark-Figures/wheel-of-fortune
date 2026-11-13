@@ -30,14 +30,13 @@ and margin, and what players actually did by margin.
   o emph_bankrupt — the Bankrupt half (and the red bar) emphasised
   p emph_right    — the right bar emphasised
   q deemph        — everything back to full
-  r table_appear  — off the top; How Often Should People Flip? and the table by consonant
-                    appearances up from the bottom
-  s table_money   — the table off the left, the one by round money in from the right
-  t table_margin  — the same, by game margin
-  u flip_usage    — off the top; from the bottom, Mystery Flip Frequency, Actual and Model
+  r flip_usage    — off the top; from the bottom, Mystery Flip Frequency, Actual and Model
                     growing (17i's graph; the user, 2026-11-13)
-  v table_back    — the graph off the top; the title and the margin table back up
-  w historical    — the table shifts left as the Historical Flip % column comes in
+  s table_appear  — the graph off the top; How Often Should People Flip? and the table by
+                    consonant appearances up from the bottom
+  t table_money   — the table off the left, the one by round money in from the right
+  u table_margin  — the same, by game margin
+  v historical    — the table shifts left as the Historical Flip % column comes in
 
 Follows 09 (animated) and ends into talking head THG, so it opens on 09's last frame and
 ends with the table up.
@@ -50,12 +49,12 @@ from 09's constants.
 NUMBERS: all from assets/mystery_cache.json (assets/mystery_data.py), wedges.ipynb's
 "Should the Mystery Wedge be flipped?" over 518 pickups (games from 2016-10-28, USABLE and
 non-theme-week), checked against its saved output:
-  r — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
-  s — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
+  r — of the 518, Actual 71.4% flipped (370), Model 58.3% should (302)
+  s — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
+  t — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
       $7,500+ 0 (the notebook's top two bands pooled, 23 pickups)
-  t — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
-  u — of the 518, Actual 71.4% flipped (370), Model 58.3% should (302)
-  w — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
+  u — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
+  v — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
   $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
   $5,000 = 5 x $1,000 (the script); H's two copies from the puzzle.
 
@@ -304,11 +303,10 @@ class Mystery(WheelOfFortuneScene):
     emph_bankrupt — the Bankrupt half emphasised
     emph_right    — the right bar emphasised
     deemph        — back to full
-    table_appear  — off the top; How Often Should People Flip?, by appearances
+    flip_usage    — off the top; Mystery Flip Frequency, Actual and Model up
+    table_appear  — the graph off the top; How Often Should People Flip?, by appearances
     table_money   — by round money, in from the right
     table_margin  — by game margin, in from the right
-    flip_usage    — off the top; Mystery Flip Frequency, Actual and Model up
-    table_back    — the graph off the top; the margin table back up
     historical    — the Historical Flip % column in, the table shifting left
     """
 
@@ -691,39 +689,7 @@ class Mystery(WheelOfFortuneScene):
         fits(t, f"{key}'s table")
         return t
 
-    @subscene
-    def table_appear(self):
-        self.table = self._table("appearances")
-        self.t_title = crisp_text(T_TITLE, font_size=TITLE_SIZE, color=WHITE,
-                                  weight=BOLD).move_to([0, TITLE_Y, 0])
-        new = VGroup(self.t_title, self.table).shift(DOWN * OFF)
-        leaving = Group(*self.mobjects)
-        self.whoosh_sfx(1.5)
-        self.play(leaving.animate.shift(UP * OFF), new.animate.shift(UP * OFF), run_time=1.5)
-        self.remove(leaving, *leaving.submobjects)
-        self.remove(new)
-        self.add(self.t_title, self.table)
-        self.v_title = self.chart = self.win_bar = self.right_bar = self.red_bar = None
-        self.win_pct = self.bk_pct = self.win_name = self.bk_name = self.right_name = None
-        self.right_value = self.right_lines = None
-
-    def _next_table(self, key, run_time):
-        new = self._table(key).shift(RIGHT * SIDE_OFF)
-        self.whoosh_sfx(run_time)
-        self.play(self.table.animate.shift(LEFT * SIDE_OFF), new.animate.shift(LEFT * SIDE_OFF),
-                  run_time=run_time)
-        self.remove(self.table)
-        self.table = new
-
-    @subscene
-    def table_money(self):
-        self._next_table("money_scene", 1.5)
-
-    @subscene
-    def table_margin(self):
-        self._next_table("margin", 1.5)
-
-    # u : the title and table off the top; from the bottom, how often people should and do
+    # r : the Mystery Values bars off the top; from the bottom, how often people should and do
     #     flip, as 17i's graph: the title and axis up, then Actual and Model grow (the user)
     def _setup_usage(self):
         self.u_title = crisp_text(U_TITLE, font_size=TITLE_SIZE, color=WHITE,
@@ -760,24 +726,49 @@ class Mystery(WheelOfFortuneScene):
     @subscene
     def flip_usage(self):
         self._setup_usage()
-        # the margin table and its title off the top; the graph's title and axis up
-        self._swap_up(VGroup(self.t_title, self.table), self.u_coming, run_time=1.5)
+        # everything (Mystery Values and its bars) off the top; the graph's title and axis up
+        self._swap_up(Group(*self.mobjects), self.u_coming, run_time=1.5)
         self.u_coming = None
+        self.v_title = self.chart = self.win_bar = self.right_bar = self.red_bar = None
+        self.win_pct = self.bk_pct = self.win_name = self.bk_name = self.right_name = None
+        self.right_value = self.right_lines = None
         # Actual and Model grow, their %s in late
         self._usage_bars(run_time=1.2, pcts_start_at=0.48)
 
-    # v : the graph off the top; the title and the margin table back up from the bottom
+    # s : the graph off the top; How Often Should People Flip? and the table by consonant
+    #     appearances up from the bottom
     @subscene
-    def table_back(self):
-        back = VGroup(self.t_title, self.table).shift(DOWN * 2 * OFF)   # from above to below
+    def table_appear(self):
+        self.table = self._table("appearances")
+        self.t_title = crisp_text(T_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([0, TITLE_Y, 0])
+        new = VGroup(self.t_title, self.table).shift(DOWN * OFF)
         graph = VGroup(self.u_title, self.u_chart.x_axis, *self.u_chart.labels,
                        *self.u_chart.bars, *self.u_pcts)
-        self._swap_up(graph, back, run_time=1.5)
+        self._swap_up(graph, new, run_time=1.5)
         self.remove(*graph.submobjects)
-        self.add(self.t_title, self.table)
         self.u_title = self.u_chart = self.u_pcts = None
 
-    # w : the table shifts left as the Historical Flip % column comes in
+    def _next_table(self, key, run_time):
+        new = self._table(key).shift(RIGHT * SIDE_OFF)
+        self.whoosh_sfx(run_time)
+        self.play(self.table.animate.shift(LEFT * SIDE_OFF), new.animate.shift(LEFT * SIDE_OFF),
+                  run_time=run_time)
+        self.remove(self.table)
+        self.table = new
+
+    # t : the table off the left, the one by round money in from the right
+    @subscene
+    def table_money(self):
+        self._next_table("money_scene", 1.5)
+
+    # u : by game margin, in from the right
+
+    @subscene
+    def table_margin(self):
+        self._next_table("margin", 1.5)
+
+    # v : the table shifts left as the Historical Flip % column comes in
     def _setup_historical(self):
         rows = DATA["margin_flipped"]
         assert list(rows) == list(DATA["margin"])
