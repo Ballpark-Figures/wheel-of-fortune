@@ -105,7 +105,7 @@ from bpkfigures.histogram import get_histogram
 from bpkfigures.style import CrispCounter
 from bpkfigures.table import row_stripes
 from assets.board import FRAME_WIDTH
-from assets.scoreboard import (ScoreboardView, CategoryPill, guess_bubble, bubble_out,
+from assets.scoreboard import (bubble_fade, ScoreboardView, CategoryPill, guess_bubble, bubble_out,
                                place_wheel, to_wheel_view, take_wedge, turn_undim,
                                pass_turn, SEATS, WHEEL_DIM, POINTER_DIM, WEDGE_Z,
                                VIEW_SCALE, WEDGE_SCALE)
@@ -244,7 +244,7 @@ class PrizeWedge(WheelOfFortuneScene):
     def _solve(self):
         """The rest of the letters (02y's), the bubble fading and the others' boxes back."""
         self.play_solve(self.view.board, step=0.1,
-                        also=[turn_undim(self.view.boxes, SEAT), FadeOut(self.bubble)])
+                        also=[turn_undim(self.view.boxes, SEAT), bubble_fade(self.bubble)])
         self.bubble = None
 
     def _undo(self, keep, run_time, each, *also):

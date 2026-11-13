@@ -70,7 +70,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from bpkfigures.bar_graph import get_bar_chart, grow_bars, shrink_bars
-from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
+from assets.scoreboard import (bubble_fade, ScoreboardView, guess_bubble, bubble_out, place_wheel,
                                to_wheel_view, take_wedge, landing_rate, pass_turn,
                                turn_undim, SEATS, WHEEL_DIM, POINTER_DIM, WEDGE_Z)
 from assets.tiles import fits
@@ -297,5 +297,5 @@ class FinalSpin(WheelOfFortuneScene):
         self._score(10)
         self._bubble(ANSWER, run_time=0.3)
         self.play_solve(self.view.board, step=0.1,
-                        also=[turn_undim(self.view.boxes, self.turn), FadeOut(self.bubble)])
+                        also=[turn_undim(self.view.boxes, self.turn), bubble_fade(self.bubble)])
         self.bubble = None

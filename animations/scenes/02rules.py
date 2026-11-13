@@ -128,7 +128,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from assets.scoreboard import (ScoreboardView, place_wheel, take_wedge, guess_bubble,
+from assets.scoreboard import (bubble_fade, ScoreboardView, place_wheel, take_wedge, guess_bubble,
                                bubble_out, money_flights, flight_tail, wedge_out,
                                pass_turn, pass_pointers, wheel_undim, turn_undim,
                                landing_rate, total_boxes, SEATS)
@@ -472,7 +472,7 @@ class Rules(WheelOfFortuneScene):
     @subscene
     def solve(self):
         self.play_solve(self.view.board, step=0.1,
-                        also=[turn_undim(self.view.boxes, SOLVER), FadeOut(self.bubble)])
+                        also=[turn_undim(self.view.boxes, SOLVER), bubble_fade(self.bubble)])
         self.bubble = None
 
     def _setup_totals(self):

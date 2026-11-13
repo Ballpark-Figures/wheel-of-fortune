@@ -502,6 +502,25 @@ def bubble_out(bubble, start, run_time, total):
                                                       min(1, (start + run_time) / total)))
 
 
+class _CappedFade(FadeOut):
+    """bubble_fade's animation: its rate func is set once the play's run time is known."""
+
+    def __init__(self, bubble, fade, **kwargs):
+        self.fade = fade
+        super().__init__(bubble, **kwargs)
+
+    def begin(self):
+        self.rate_func = squish_rate_func(smooth, 0, min(1, self.fade / self.run_time))
+        super().begin()
+
+
+def bubble_fade(bubble, run_time=0.5):
+    """The bubble fading out from the play's start over `run_time` seconds, or over the
+    whole play if that is shorter: a solve's bubble, which faded over the whole solve,
+    two seconds and more on a long board (the user, 2026-11-13: 0.5 s, as a call's)."""
+    return _CappedFade(bubble, run_time)
+
+
 # ── scoring: the value flies from each letter to the box ───────────────────────────
 FLIGHT_Z = 2                # over the board and the boxes
 

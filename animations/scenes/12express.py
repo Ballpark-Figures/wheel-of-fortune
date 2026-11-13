@@ -151,7 +151,7 @@ from config import *
 from bpkfigures.bar_graph import get_bar_chart, get_stacked_bar, grow_bars, shrink_bars
 from bpkfigures import tier_list as tl
 from assets.board import FRAME_WIDTH
-from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
+from assets.scoreboard import (bubble_fade, ScoreboardView, guess_bubble, bubble_out, place_wheel,
                                to_wheel_view, pass_turn, turn_undim, SEATS, WHEEL_DIM,
                                POINTER_DIM, WEDGE_Z, take_wedge)
 from assets.tiles import tiles, fits
@@ -335,7 +335,7 @@ class Express(WheelOfFortuneScene):
         self._guess(ANSWER, run_time=0.3)
         self.sfx(REGISTER[0], gain=REGISTER[1])
         self.play_solve(self.view.board, step=0.1,
-                        also=[turn_undim(self.view.boxes, SEAT), FadeOut(self.bubble),
+                        also=[turn_undim(self.view.boxes, SEAT), bubble_fade(self.bubble),
                               self._box().count_anim(START[SEAT] + PRIZE)])   # the prize on
                                                                               # top (the user)
         self._box().end_count()
