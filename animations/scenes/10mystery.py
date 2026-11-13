@@ -144,7 +144,7 @@ START_MONEY = 1500                       # FLAGGED: a stand-in (the user: money 
 MYSTERY_VALUE = DATA["mystery_value"]    # $1,000 a letter
 FLIP_VALUE = DATA["flip_value"]          # $10,000
 LANDED, OTHER = MYSTERY_POS              # c: yellow lands on Mystery 1, LOSE A TURN's left
-SPIN_FROM = 6                            # at the top before c's spin (08's, 09's)
+SPIN_FROM = 23                           # at the top before c's spin: 6 spaces clockwise to Mystery 1 (17), was 13 from 6 (the user: a shorter spin)
 SPIN_PEAK = 2.0                          # 02's
 
 OFF = 9.5                                # 05's: a shift that takes a thing off the frame
