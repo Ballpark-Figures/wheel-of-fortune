@@ -11,27 +11,28 @@ and margin, and what players actually did by margin.
                     view and the pointers down from the top together (the user: the wheel
                     comes up to meet them); then yellow spins to Mystery 1. The wheel STAYS UP (the
                     user), through e
-  d safe          — yellow's bubble H; the two H's quick-score as yellow's box counts up $2,000
-  e undo          — the box back to $0; the H's stay (the user: the money, not the letters)
-  f wedges        — both Mystery Wedges come off the wheel, uncovering the spaces under
+  d call_h        — yellow's bubble H (the user: its own beat)
+  e safe          — the two H's quick-score as yellow's box counts up $2,000, the bubble fading
+  f undo          — the box back to $0; the H's stay (the user: the money, not the letters)
+  g wedges        — both Mystery Wedges come off the wheel, uncovering the spaces under
                     them, and fly up, upright, big, side by side (the landed one left),
                     the landed one's border going, as everything behind fades
-  g flip_win      — the left one flips to its $10,000 face
-  h flip_bankrupt — the right one flips to BANKRUPT
-  i values        — off the top; Mystery Values and the left bar up from the bottom: half
+  h flip_win      — the left one flips to its $10,000 face
+  i flip_bankrupt — the right one flips to BANKRUPT
+  j values        — off the top; Mystery Values and the left bar up from the bottom: half
                     its width $10,000 tall, half 0, each half 50%, labelled $10,000 and
                     Bankrupt (08k-q's money bars: width a chance, height dollars)
-  j consonants    — the right bar up, the full width, $5,000 tall: 5 Consonant Appearances
-  k red           — a red bar from the Bankrupt half's 0 down off the frame
-  l emph_win      — the $10,000 half emphasised
-  m emph_bankrupt — the Bankrupt half (and the red bar) emphasised
-  n emph_right    — the right bar emphasised
-  o deemph        — everything back to full
-  p table_appear  — off the top; How Often Should People Flip? and the table by consonant
+  k consonants    — the right bar up, the full width, $5,000 tall: 5 Consonant Appearances
+  l red           — a red bar from the Bankrupt half's 0 down off the frame
+  m emph_win      — the $10,000 half emphasised
+  n emph_bankrupt — the Bankrupt half (and the red bar) emphasised
+  o emph_right    — the right bar emphasised
+  p deemph        — everything back to full
+  q table_appear  — off the top; How Often Should People Flip? and the table by consonant
                     appearances up from the bottom
-  q table_money   — the table off the left, the one by round money in from the right
-  r table_margin  — the same, by game margin
-  s historical    — the table shifts left as the Historical Flip % column comes in
+  r table_money   — the table off the left, the one by round money in from the right
+  s table_margin  — the same, by game margin
+  t historical    — the table shifts left as the Historical Flip % column comes in
 
 Follows 09 (animated) and ends into talking head THG, so it opens on 09's last frame and
 ends with the table up.
@@ -44,11 +45,11 @@ from 09's constants.
 NUMBERS: all from assets/mystery_cache.json (assets/mystery_data.py), wedges.ipynb's
 "Should the Mystery Wedge be flipped?" over 518 pickups (games from 2016-10-28, USABLE and
 non-theme-week), checked against its saved output:
-  p — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
-  q — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
+  q — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
+  r — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
       $7,500+ 0 (the notebook's top two bands pooled, 23 pickups)
-  r — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
-  s — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
+  s — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
+  t — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
   $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
   $5,000 = 5 x $1,000 (the script); H's two copies from the puzzle.
 
@@ -269,7 +270,8 @@ class Mystery(WheelOfFortuneScene):
     wheel_in      — 09's frame off the top; the Round 2 wheel up from the bottom
     emph          — the Mystery Wedges emphasised
     spin          — the wheel to its spot, the view and pointers in; yellow spins Mystery
-    safe          — yellow calls H: two at $1,000
+    call_h        — yellow calls H
+    safe          — the two H's at $1,000 each, quick-scored
     undo          — the H's money undone
     wedges        — both Mystery Wedges up big, everything behind faded
     flip_win      — the left one flips: $10,000
@@ -416,20 +418,24 @@ class Mystery(WheelOfFortuneScene):
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDED, SEAT,
                        spin_time=1.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
 
-    # d : yellow calls H; the safe option, $1,000 each
+    # d : yellow calls H (the user: a beat of its own)
+    @subscene
+    def call_h(self):
+        self._guess(LETTER, run_time=0.3)
+
+    # e : the H's show; the safe option, $1,000 each
     @subscene
     def safe(self):
-        self._guess(LETTER, run_time=0.3)
         self._score(LETTER, MYSTERY_VALUE)
 
-    # e : the box back; the H's stay (the user, 2026-11-10: undo the money, not the letters)
+    # f : the box back; the H's stay (the user, 2026-11-10: undo the money, not the letters)
     @subscene
     def undo(self):
         box = self.view.boxes.box(SEAT)
         self.play(box.count_anim(START_MONEY), run_time=0.6)
         box.end_count()
 
-    # f : both Mystery Wedges up, upright and big, side by side; everything behind fades
+    # g : both Mystery Wedges up, upright and big, side by side; everything behind fades
     def _setup_wedges(self):
         w = self.wheel
         # the spaces under the Mystery Wedges, from a wheel without them at the same
@@ -507,7 +513,7 @@ class Mystery(WheelOfFortuneScene):
     def flip_bankrupt(self):
         self._flip(1, BANKRUPT, run_time=0.8)
 
-    # i : off the top; Mystery Values and the left bar up from the bottom
+    # j : off the top; Mystery Values and the left bar up from the bottom
     def _setup_values(self):
         half = BAR_W / 2
         self.win_bar = get_stacked_column([FLIP_VALUE], [WIN_COLOR], width=half, unit=UNIT).shift(
@@ -558,7 +564,7 @@ class Mystery(WheelOfFortuneScene):
         self.view = self.wheel = self.pointers = self.rise = None
         self.fronts = self.fronts_end = self.faces = self.values_new = None
 
-    # j : the right bar up, the full width, $5,000 tall
+    # k : the right bar up, the full width, $5,000 tall
     @subscene
     def consonants(self):
         bar = self.right_bar.segments[0]
@@ -568,7 +574,7 @@ class Mystery(WheelOfFortuneScene):
             _fades([(self.right_name, 1.0)], self.chart,
                    rate_func=squish_rate_func(smooth, 0.4, 1))])
 
-    # k : a red bar from the Bankrupt half's 0 down off the frame
+    # l : a red bar from the Bankrupt half's 0 down off the frame
     @subscene
     def red(self):
         self.red_bar.set_opacity(1)
@@ -665,7 +671,7 @@ class Mystery(WheelOfFortuneScene):
     def table_margin(self):
         self._next_table("margin", 1.5)
 
-    # s : the table shifts left as the Historical Flip % column comes in
+    # t : the table shifts left as the Historical Flip % column comes in
     def _setup_historical(self):
         rows = DATA["margin_flipped"]
         assert list(rows) == list(DATA["margin"])
