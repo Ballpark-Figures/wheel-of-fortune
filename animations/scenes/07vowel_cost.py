@@ -185,6 +185,9 @@ _spec.loader.exec_module(P05)
 
 # 06's last frame as a picture (see the docstring); render keeps it current
 OPENS_ON_STILL = ("06", "../assets/vowel_cost_06_end.png")
+# o-s: staged for the edit ending with their 1.2 s call, the glock faded rather than
+# rung out (the user, 2026-11-13; render.py NO_RING_OUT)
+NO_RING_OUT = {"consonant_2", "consonant_3", "consonant_4", "consonant_5", "consonant_6"}
 END_06 = (Path(__file__).resolve().parent / OPENS_ON_STILL[1]).resolve()
 
 DATA = load()
@@ -782,12 +785,12 @@ class VowelCost(WheelOfFortuneScene):
     # g : to 2014
     @subscene
     def to_2014(self):
-        self._evolve(TO_2014, 5.0)
+        self._evolve(TO_2014, 2.0)
 
     # h : to the present
     @subscene
     def to_present(self):
-        self._evolve(PRESENT, 4.0)
+        self._evolve(PRESENT, 2.0)
 
     # i : the Vowel (2026) line at $250, its label to its left
     def _setup_vowel_2026(self):
