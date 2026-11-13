@@ -34,7 +34,10 @@ and margin, and what players actually did by margin.
                     appearances up from the bottom
   s table_money   — the table off the left, the one by round money in from the right
   t table_margin  — the same, by game margin
-  u historical    — the table shifts left as the Historical Flip % column comes in
+  u flip_usage    — off the top; from the bottom, Mystery Flip Frequency, Actual and Model
+                    growing (17i's graph; the user, 2026-11-13)
+  v table_back    — the graph off the top; the title and the margin table back up
+  w historical    — the table shifts left as the Historical Flip % column comes in
 
 Follows 09 (animated) and ends into talking head THG, so it opens on 09's last frame and
 ends with the table up.
@@ -51,7 +54,8 @@ non-theme-week), checked against its saved output:
   s — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
       $7,500+ 0 (the notebook's top two bands pooled, 23 pickups)
   t — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
-  u — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
+  u — of the 518, Actual 71.4% flipped (370), Model 58.3% should (302)
+  w — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
   $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
   $5,000 = 5 x $1,000 (the script); H's two copies from the puzzle.
 
@@ -119,7 +123,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from bpkfigures.bar_graph import grow_bars, get_stacked_column
+from bpkfigures.bar_graph import grow_bars, get_stacked_column, get_bar_chart
 from bpkfigures.table import row_stripes
 from assets.scoreboard import (ScoreboardView, guess_bubble, bubble_out, place_wheel,
                                to_wheel_view, _fades, fade_to, SEATS,
@@ -134,6 +138,13 @@ _spec = importlib.util.spec_from_file_location(
     "prize_wedge_09", Path(__file__).resolve().parent / "09prize_wedge.py")
 P09 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P09)
+
+# scene 17's module, for u's graph: its Wild Usage Frequency chart's size and place,
+# and 12's bar names and % labels through it (loaded by path, as 17 loads 12)
+_spec = importlib.util.spec_from_file_location(
+    "wild_card_17", Path(__file__).resolve().parent / "17wild_card.py")
+P17 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(P17)
 
 DATA = load()
 
@@ -177,6 +188,12 @@ CONSONANTS = 5                           # j: the script's 5 consonant appearanc
 
 # p-s: the tables
 T_TITLE = "How Often Should People Flip?"   # the script's
+# u (the user, 2026-11-13: how often people should and do flip, as 17i's Wild Card graph):
+# of the 518 pickups, the % flipped (Actual) and the % where flipping is better (Model),
+# wedges.ipynb's "they flipped in 370 (71.4%)" and "flipping is better in 302 (58.3%)"
+U_TITLE = "Mystery Flip Frequency"     # FLAGGED: not the script's; 17's title mirrored
+U_BARS = [("Actual", 100 * DATA["flipped"] / DATA["n"]),
+          ("Model", 100 * DATA["flip_better"] / DATA["n"])]
 TABLE_SIZE = 40                          # 08's
 HEAD_SIZE = 32
 HEAD_Y = 2.35
@@ -290,6 +307,8 @@ class Mystery(WheelOfFortuneScene):
     table_appear  — off the top; How Often Should People Flip?, by appearances
     table_money   — by round money, in from the right
     table_margin  — by game margin, in from the right
+    flip_usage    — off the top; Mystery Flip Frequency, Actual and Model up
+    table_back    — the graph off the top; the margin table back up
     historical    — the Historical Flip % column in, the table shifting left
     """
 
@@ -704,7 +723,61 @@ class Mystery(WheelOfFortuneScene):
     def table_margin(self):
         self._next_table("margin", 1.5)
 
-    # u : the table shifts left as the Historical Flip % column comes in
+    # u : the title and table off the top; from the bottom, how often people should and do
+    #     flip, as 17i's graph: the title and axis up, then Actual and Model grow (the user)
+    def _setup_usage(self):
+        self.u_title = crisp_text(U_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                                  weight=BOLD).move_to([0, TITLE_Y, 0])
+        self.u_chart = get_bar_chart(U_BARS, center=P17.U_CENTER, width=P17.U_WIDTH,
+                                     height=P17.U_HEIGHT, y_max=100, bar_color=LIGHT_BLUE,
+                                     ink_color=WHITE, label_factory=P17.P12._name, x_axis=True)
+        self.u_pcts = [crisp_text(f"{v:.1f}%", font_size=P17.P12.MONEY_LABEL_SIZE, color=WHITE)
+                       .next_to(bar, UP, buff=P17.P12.PCT_GAP)
+                       for bar, (_, v) in zip(self.u_chart.bars, U_BARS)]
+        fits(VGroup(self.u_title, self.u_chart, *self.u_pcts), "u's chart")
+        assert max(p.get_top()[1] for p in self.u_pcts) < self.u_title.get_bottom()[1] - 0.2, \
+            "a % meets the title"
+        self.u_coming = VGroup(self.u_title, self.u_chart.x_axis,
+                               *self.u_chart.labels).shift(DOWN * OFF)
+
+    def _swap_up(self, leaving, coming, *, run_time):
+        """`leaving` off the top as `coming` (below the frame) comes up, with the whoosh:
+        each frame swap in this scene (j's, r's)."""
+        self.whoosh_sfx(run_time)
+        self.play(leaving.animate.shift(UP * OFF), coming.animate.shift(UP * OFF),
+                  run_time=run_time)
+        self.remove(*leaving.submobjects)
+        self.add(*coming.submobjects)
+
+    def _usage_bars(self, *, run_time, pcts_start_at):
+        """Actual and Model grow over `run_time` with one BAR_UP (12's), their %s fading in
+        from `pcts_start_at` seconds (17i's)."""
+        late = squish_rate_func(smooth, pcts_start_at / run_time, 1)
+        self.bars_up_sfx(0)
+        grow_bars(self, list(self.u_chart.bars), run_time, lag=0.3,
+                  extra=[FadeIn(p, rate_func=late) for p in self.u_pcts])
+
+    @subscene
+    def flip_usage(self):
+        self._setup_usage()
+        # the margin table and its title off the top; the graph's title and axis up
+        self._swap_up(VGroup(self.t_title, self.table), self.u_coming, run_time=1.5)
+        self.u_coming = None
+        # Actual and Model grow, their %s in late
+        self._usage_bars(run_time=1.2, pcts_start_at=0.48)
+
+    # v : the graph off the top; the title and the margin table back up from the bottom
+    @subscene
+    def table_back(self):
+        back = VGroup(self.t_title, self.table).shift(DOWN * 2 * OFF)   # from above to below
+        graph = VGroup(self.u_title, self.u_chart.x_axis, *self.u_chart.labels,
+                       *self.u_chart.bars, *self.u_pcts)
+        self._swap_up(graph, back, run_time=1.5)
+        self.remove(*graph.submobjects)
+        self.add(self.t_title, self.table)
+        self.u_title = self.u_chart = self.u_pcts = None
+
+    # w : the table shifts left as the Historical Flip % column comes in
     def _setup_historical(self):
         rows = DATA["margin_flipped"]
         assert list(rows) == list(DATA["margin"])

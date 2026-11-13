@@ -8,6 +8,8 @@ mystery_decision.py), at the notebook's settings, nothing new computed here:
   money       -- the same, by the round money the player held at the pickup, in the
                  notebook's bands; money_scene, q's table, the same pickups with the top two
                  bands as one, $7,500 or more (the user, 2026-11-10)
+  flipped     -- u's graph: of the 518, how many the player flipped (the notebook's "they
+                 flipped in 370 (71.4%)"), the Actual beside flip_better's Model (58.3%)
   margin      -- r's table: the same, by the margin to the higher-ranked opponent before
                  the round; and s's Historical Flip %, the % of those SAME pickups the
                  player flipped (the notebook's `flipped %`; the user, 2026-11-09, over cell
@@ -49,7 +51,7 @@ SCENE_MONEY_EDGES = [-INF, 0, 1000, 2500, 5000, 7500, INF]
 SCENE_MONEY_LABELS = MONEY_LABELS[:5] + ["$7,500 or more"]
 # the notebook's saved output: what the build must reproduce
 NOTEBOOK = {
-    "n": 518, "flip_better": 302,
+    "n": 518, "flip_better": 302, "flipped": 370,
     "appearances": {"1": 77.7, "2": 53.7, "3": 28.4, "4 or more": 2.9},
     "money": {"$0-999": 70.2, "$1,000-2,499": 59.2, "$2,500-4,999": 38.7,
               "$5,000-7,499": 22.7, "$7,500-9,999": 0.0, "$10,000 or more": 0.0},
@@ -102,6 +104,9 @@ def build():
     money = pd.cut(d['round money'], MONEY_EDGES, right=False, labels=MONEY_LABELS)
     out = {
         "n": len(d), "flip_better": int(d['flip is better'].sum()),
+        # u's graph: of the same pickups, how many the player flipped (the notebook's
+        # "they flipped in 370 (71.4%)"), beside flip_better's should-flip
+        "flipped": int(d['flipped'].sum()),
         "appearances": _rates(d, appearances, 'flip is better'),
         "money": _rates(d, money, 'flip is better'),
         "money_scene": _rates(d, pd.cut(d['round money'], SCENE_MONEY_EDGES, right=False,
@@ -110,7 +115,8 @@ def build():
         "margin_flipped": _rates(d, margin, 'flipped'),
         "flip_value": FLIP_VALUE, "mystery_value": MYSTERY_VALUE,
     }
-    assert (out["n"], out["flip_better"]) == (NOTEBOOK["n"], NOTEBOOK["flip_better"]), out
+    assert (out["n"], out["flip_better"], out["flipped"]) == (
+        NOTEBOOK["n"], NOTEBOOK["flip_better"], NOTEBOOK["flipped"]), out
     for key in ("appearances", "money", "margin", "margin_flipped"):
         got = {k: round(v["pct"], 1) for k, v in out[key].items()}
         assert got == NOTEBOOK[key], f"{key}: {got}, notebook {NOTEBOOK[key]}"
@@ -131,7 +137,8 @@ def load():
 
 if __name__ == "__main__":
     d = build()
-    print(f"{d['n']} Mystery pickups decided; flipping better in {d['flip_better']}  "
+    print(f"{d['n']} Mystery pickups decided; flipping better in {d['flip_better']}; "
+          f"flipped in {d['flipped']}  "
           f"(wedges.ipynb; matches its saved output)")
     for key, name in (("appearances", "appearances"), ("money", "round money held"),
                       ("money_scene", "round money held, q's bands"),
