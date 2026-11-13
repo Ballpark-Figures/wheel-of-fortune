@@ -82,7 +82,7 @@ MOVE = ("tonal-whoosh", -14.0, 0.355)     # (name, gain, peak)
 # "Objects, Writing, Pen, Marker, Write, Medium", 0.70s. It starts with the line, whose
 # run_time is the sound's length, so the two end together (as BAR_UP). 06s. At
 # the bars' level (a guess, by analogy).
-LINE_DRAW = ("marker", -10.0, 0.70)        # (name, gain, length)
+LINE_DRAW = ("marker", -13.0, 0.70)        # (name, gain, length; 3 dB down 2026-11-12, the user)
 # The triangle's two legs (the user's call, 2026-11-06): the two short marker ticks back to
 # back near 12s in the same recording, one per leg, each starting with its leg, whose
 # run_time is the tick's length. 06x. Gain as LINE_DRAW.
