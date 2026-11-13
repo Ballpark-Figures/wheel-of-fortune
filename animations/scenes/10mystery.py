@@ -22,17 +22,19 @@ and margin, and what players actually did by margin.
   j values        — off the top; Mystery Values and the left bar up from the bottom: half
                     its width $10,000 tall, half 0, each half 50%, labelled $10,000 and
                     Bankrupt (08k-q's money bars: width a chance, height dollars)
-  k consonants    — the right bar up, the full width, $5,000 tall: 5 Consonant Appearances
-  l red           — a red bar from the Bankrupt half's 0 down off the frame
-  m emph_win      — the $10,000 half emphasised
-  n emph_bankrupt — the Bankrupt half (and the red bar) emphasised
-  o emph_right    — the right bar emphasised
-  p deemph        — everything back to full
-  q table_appear  — off the top; How Often Should People Flip? and the table by consonant
+  k consonants    — the right bar up, the full width, $5,000 tall, $5,000 above it
+  l consonant_label — 5 Consonant Appearances on the bar's left; a dividing line at each
+                    $1,000 (the user, 2026-11-13)
+  m red           — a red bar from the Bankrupt half's 0 down off the frame
+  n emph_win      — the $10,000 half emphasised
+  o emph_bankrupt — the Bankrupt half (and the red bar) emphasised
+  p emph_right    — the right bar emphasised
+  q deemph        — everything back to full
+  r table_appear  — off the top; How Often Should People Flip? and the table by consonant
                     appearances up from the bottom
-  r table_money   — the table off the left, the one by round money in from the right
-  s table_margin  — the same, by game margin
-  t historical    — the table shifts left as the Historical Flip % column comes in
+  s table_money   — the table off the left, the one by round money in from the right
+  t table_margin  — the same, by game margin
+  u historical    — the table shifts left as the Historical Flip % column comes in
 
 Follows 09 (animated) and ends into talking head THG, so it opens on 09's last frame and
 ends with the table up.
@@ -45,11 +47,11 @@ from 09's constants.
 NUMBERS: all from assets/mystery_cache.json (assets/mystery_data.py), wedges.ipynb's
 "Should the Mystery Wedge be flipped?" over 518 pickups (games from 2016-10-28, USABLE and
 non-theme-week), checked against its saved output:
-  q — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
-  r — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
+  r — should flip % by appearances (1 / 2 / 3 / 4+): 78 / 54 / 28 / 3
+  s — by round money held: $0-999 70, $1,000-2,499 59, $2,500-4,999 39, $5,000-7,499 23,
       $7,500+ 0 (the notebook's top two bands pooled, 23 pickups)
-  s — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
-  t — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
+  t — by margin to the higher-ranked opponent before the round: 87 81 68 55 54 20 18 11
+  u — the % of the same pickups that flipped, by margin: 72 77 72 67 75 68 70 59
   $10,000, $1,000 a letter, 50% — the rule (the notebook's FLIP_VALUE, MYSTERY_VALUE);
   $5,000 = 5 x $1,000 (the script); H's two copies from the puzzle.
 
@@ -161,7 +163,7 @@ FADE = WHEEL_DIM                         # f: everything behind, times this
 # i-o: the bars, one dollar scale; widths are chances of one width
 BAR_W = 5.0
 LEFT_X0 = -6.5                           # the left bar's left edge
-RIGHT_X0 = 1.0                           # the right bar's left edge
+RIGHT_X0 = 1.5                           # the right bar's left edge (was 1.0: l's label on its left needs the room)
 BASE_Y = -2.6                            # the bars' bottom
 UNIT = 0.00044                           # height per dollar
 DOWN_TO = -5.0                           # k: the red bar's bottom, below the frame
@@ -169,6 +171,7 @@ WIN_COLOR, SAFE_COLOR, LOSS_COLOR = LIGHT_GREEN, LIGHT_BLUE, LIGHT_RED   # the u
 DIM = WHEEL_DIM                          # 08's: an un-emphasised part
 MONEY_LABEL_SIZE = 28                    # 07's, 08's
 LABEL_GAP = 0.2
+DIVIDE_GAP = 0.05                        # l: the right bar's dividing lines (07's TIER_GAP, 08's PART_GAP)
 V_TITLE = "Mystery Values"               # the script's
 CONSONANTS = 5                           # j: the script's 5 consonant appearances
 
@@ -277,7 +280,8 @@ class Mystery(WheelOfFortuneScene):
     flip_win      — the left one flips: $10,000
     flip_bankrupt — the right one flips: BANKRUPT
     values        — off the top; Mystery Values, the left bar
-    consonants    — the right bar: 5 Consonant Appearances
+    consonants    — the right bar up, $5,000 above it
+    consonant_label — 5 Consonant Appearances on its left; a line at each $1,000
     red           — the red bar down off the frame
     emph_win      — the $10,000 half emphasised
     emph_bankrupt — the Bankrupt half emphasised
@@ -533,19 +537,34 @@ class Mystery(WheelOfFortuneScene):
         self.right_bar = get_stacked_column([CONSONANTS * MYSTERY_VALUE], [SAFE_COLOR],
                                             width=BAR_W, unit=UNIT).shift(
             [RIGHT_X0 + BAR_W / 2, BASE_Y, 0])
-        self.right_name = crisp_paragraph(f"{CONSONANTS} Consonant", "Appearances",
-                                          font_size=MONEY_LABEL_SIZE, color=WHITE).next_to(
+        # k: its value above it, as the left bar's; l: what it is, on its left, and a
+        # dividing line at each $1,000 (the user, 2026-11-13)
+        self.right_value = _label(f"${CONSONANTS * MYSTERY_VALUE:,}").next_to(
             self.right_bar, UP, buff=LABEL_GAP)
+        self.right_name = crisp_paragraph(f"{CONSONANTS} Consonant", "Appearances",
+                                          font_size=MONEY_LABEL_SIZE, color=WHITE,
+                                          alignment="right").next_to(
+            self.right_bar, LEFT, buff=LABEL_GAP)
+        self.right_lines = VGroup(*[
+            Rectangle(width=BAR_W, height=DIVIDE_GAP, stroke_width=0, fill_color=BG_COLOR,
+                      fill_opacity=1).move_to([RIGHT_X0 + BAR_W / 2,
+                                               BASE_Y + k * MYSTERY_VALUE * UNIT, 0])
+            for k in range(1, CONSONANTS)])
         # from the 0 down past the frame's bottom: a column standing on DOWN_TO, grown
         # down from its top (k)
         self.red_bar = get_stacked_column([(BASE_Y - DOWN_TO) / UNIT], [LOSS_COLOR],
                                           width=half, unit=UNIT).shift(
             [self.bk_x, DOWN_TO, 0]).segments[0]
         fits(VGroup(self.win_bar, self.win_pct, self.bk_pct, self.win_name, self.bk_name,
-                    self.v_title, self.right_bar, self.right_name), "i-k's bars")
+                    self.v_title, self.right_bar, self.right_value, self.right_name),
+             "j-l's bars")
+        assert self.right_name.get_left()[0] > self.bk_x + BAR_W / 4, \
+            "5 Consonant Appearances meets the left chart"
         self.chart = VGroup(self.win_bar, self.win_pct, self.bk_pct, self.win_name,
-                            self.bk_name, self.right_bar, self.right_name, self.red_bar)
-        for m in (self.right_bar, self.right_name, self.red_bar):
+                            self.bk_name, self.right_bar, self.right_value, self.right_name,
+                            self.right_lines, self.red_bar)
+        for m in (self.right_bar, self.right_value, self.right_name, self.right_lines,
+                  self.red_bar):
             m.set_opacity(0)
         self.values_new = VGroup(self.v_title, self.chart).shift(DOWN * OFF)
 
@@ -565,16 +584,28 @@ class Mystery(WheelOfFortuneScene):
         self.fronts = self.fronts_end = self.faces = self.values_new = None
 
     # k : the right bar up, the full width, $5,000 tall
-    @subscene
-    def consonants(self):
+    def _right_bar_up(self, *, run_time, value_starts_at):
+        """The right bar up over `run_time` with BAR_UP, its $5,000 fading in from
+        `value_starts_at` seconds."""
         bar = self.right_bar.segments[0]
         bar.set_opacity(1)
         self.bars_up_sfx()
-        grow_bars(self, [bar], 0.8, extra=[
-            _fades([(self.right_name, 1.0)], self.chart,
-                   rate_func=squish_rate_func(smooth, 0.4, 1))])
+        grow_bars(self, [bar], run_time, extra=[
+            _fades([(self.right_value, 1.0)], self.chart,
+                   rate_func=squish_rate_func(smooth, value_starts_at / run_time, 1))])
 
-    # l : a red bar from the Bankrupt half's 0 down off the frame
+    @subscene
+    def consonants(self):
+        # the right bar up, $5,000 above it
+        self._right_bar_up(run_time=0.8, value_starts_at=0.32)
+
+    # l : 5 Consonant Appearances on the bar's left, a dividing line at each $1,000 (the user)
+    @subscene
+    def consonant_label(self):
+        self.play(_fades([(self.right_name, 1.0), *[(m, 1.0) for m in self.right_lines]],
+                         self.chart), run_time=0.6)
+
+    # m : a red bar from the Bankrupt half's 0 down off the frame
     @subscene
     def red(self):
         self.red_bar.set_opacity(1)
@@ -586,7 +617,8 @@ class Mystery(WheelOfFortuneScene):
     def _parts(self):
         return {"win": [self.win_bar, self.win_pct, self.win_name],
                 "bankrupt": [self.red_bar, self.bk_pct, self.bk_name],
-                "right": [self.right_bar, self.right_name]}
+                "right": [self.right_bar, self.right_value, self.right_name,
+                          self.right_lines]}
 
     def _emph_part(self, keep, run_time):
         targets = [(m, 1.0 if keep in (None, k) else DIM)
@@ -654,6 +686,7 @@ class Mystery(WheelOfFortuneScene):
         self.add(self.t_title, self.table)
         self.v_title = self.chart = self.win_bar = self.right_bar = self.red_bar = None
         self.win_pct = self.bk_pct = self.win_name = self.bk_name = self.right_name = None
+        self.right_value = self.right_lines = None
 
     def _next_table(self, key, run_time):
         new = self._table(key).shift(RIGHT * SIDE_OFF)
@@ -671,7 +704,7 @@ class Mystery(WheelOfFortuneScene):
     def table_margin(self):
         self._next_table("margin", 1.5)
 
-    # t : the table shifts left as the Historical Flip % column comes in
+    # u : the table shifts left as the Historical Flip % column comes in
     def _setup_historical(self):
         rows = DATA["margin_flipped"]
         assert list(rows) == list(DATA["margin"])
