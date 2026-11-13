@@ -36,7 +36,7 @@ REUSE MAP
                     the others' boxes WHEEL_DIM and pointers POINTER_DIM (12a's)
   chart (b-c)     — bpkfigures.bar_graph `get_bar_chart`, standing bars (the user: both
                     corner charts vertical, as 12c's), LIGHT_BLUE (the video's chart
-                    colour), its % at 12's MONEY_LABEL_SIZE; in: `grow_bars` with
+                    colour), its % at 24, below 12's 28 (the user); in: `grow_bars` with
                     bars_up_sfx, the text fading in, the %s late (12's `_bar`); out:
                     `shrink_bars` with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
   spin, 1600 (d)  — config `play_spin(in_place=True, turns=0)` (12express.py `spin`), 3/4 of
@@ -108,7 +108,7 @@ ROUNDS_LEFT = -7.6                       # the chart's left edge
 ROUNDS_BOTTOM = -3.9                     # its bottom edge (the user: lower down)
 ROUNDS_TEXT_SIZE = 22
 ROUNDS_TITLE_SIZE = 28
-MONEY_LABEL_SIZE = 28                    # 07's and 12's: the %s
+ROUNDS_PCT_SIZE = 24                     # the %s: smaller than 12's 28 (the user)
 PCT_GAP = 0.1
 
 
@@ -208,7 +208,7 @@ class FinalSpin(WheelOfFortuneScene):
             ROUNDS_BARS, width=ROUNDS_WIDTH,
             height=ROUNDS_HEIGHT, bar_color=LIGHT_BLUE, ink_color=WHITE, label_factory=txt,
             label_buff=0.2, value_labels=True, value_buff=PCT_GAP,
-            value_factory=lambda v: crisp_text(f"{v:.1f}%", font_size=MONEY_LABEL_SIZE,
+            value_factory=lambda v: crisp_text(f"{v:.1f}%", font_size=ROUNDS_PCT_SIZE,
                                                 color=WHITE),
             title_mobject=crisp_text(ROUNDS_TITLE, font_size=ROUNDS_TITLE_SIZE, color=WHITE,
                                      weight=BOLD),
