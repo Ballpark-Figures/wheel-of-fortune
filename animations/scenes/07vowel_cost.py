@@ -607,9 +607,10 @@ class VowelCost(WheelOfFortuneScene):
             ink_color=WHITE, label_factory=text, x_axis=True, y_axis=True,
             y_ticks=Y_TICKS, y_tick_factory=tick)
 
-    @subscene
-    def histogram(self):
-        self._setup_histogram()
+    def _wedge_moves(self):
+        """7c's moving parts, built: (each Round 1 wedge into its block, its value label
+        to the axis, its "$" out; the other wedges and labels off the bottom), the chart
+        labels no wedge brings, and the wedges that become blocks."""
         pie, chart = self.pie, self.chart
         anims, used, moved = [], set(), []
         for i, (value, kind, _) in enumerate(SPACES):
@@ -624,15 +625,32 @@ class VowelCost(WheelOfFortuneScene):
             used.add(k)
             moved.append(sector)
         new_labels = [chart.labels[k] for k in range(len(LABELS)) if k not in used]
-        grow = squish_rate_func(smooth, 0.55, 1)     # once the blocks are nearly in
-        self.move_sfx(2.0)
-        grow_bars(self, self.rest, 2.0, rate_func=grow, extra=[
+        return anims, new_labels, moved
+
+    def _wedges_to_bars(self, *, run_time, rest_starts_at):
+        """The wedges into their blocks (the others off the bottom), the labels to the
+        axis, over `run_time`; the rest of each bar grows from `rest_starts_at` seconds in
+        to the end, with the axes and the missing labels fading in over the whole move.
+        Returns the wedges that became blocks."""
+        anims, new_labels, moved = self._wedge_moves()
+        chart = self.chart
+        grow = squish_rate_func(smooth, rest_starts_at / run_time, 1)
+        self.move_sfx(run_time)
+        grow_bars(self, self.rest, run_time, rate_func=grow, extra=[
             *anims, *[FadeIn(m) for m in new_labels],
             FadeIn(chart.x_axis), FadeIn(chart.y_axis), FadeIn(chart.yticks)])
+        return moved
+
+    @subscene
+    def histogram(self):
+        self._setup_histogram()
+        # the wedges into their blocks (the others drop off), the labels to the axis;
+        # the rest of each bar grows in over the end, with the axes
+        moved = self._wedges_to_bars(run_time=2.0, rest_starts_at=1.1)
         # in place, the blocks take the bars' colour
         self.play(*[m.animate.set_fill(BAR_COLOR) for m in moved], run_time=0.6)
         # the same picture as one chart, for the evolution
-        self._only(self.title.mob, chart)
+        self._only(self.title.mob, self.chart)
         self.pie = self.blocks = self.rest = None
 
     # d : the gold Vowel line at $250
