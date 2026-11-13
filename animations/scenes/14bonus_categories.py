@@ -301,7 +301,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.add(self.bonus, self.flapper)
         # as play_spin: the last spin_time of a regular spin, rising over its first
         # rise_share, then settle more as the flapper swings upright
-        spin_time, settle, rise_share = 4.0, 0.3, 0.35
+        spin_time, settle, rise_share = 2.0, 0.3, 0.35   # was 4.0 (the user: shorter)
         f = spin_time / (spin_time + settle)
         self.whoosh_sfx(spin_time * rise_share)
         self.flapper.track(self.bonus)
