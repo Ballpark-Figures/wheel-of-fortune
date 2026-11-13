@@ -7,13 +7,14 @@ consonants until only L is left, and L before the answer.
                   board empty, SONG LYRICS, every box $0, yellow's turn
   b rounds_in   — low on the left, the bars of Rounds per game grow up
   c rounds_out  — and straight back (b and c: one script beat, split by the user)
-  d spin        — yellow spins: $600, which turns into 1600 (01d's way); the wheel down
-                  and the board back to full screen, the 1600 to the corner (02c's)
-  e call_t      — yellow's T: two Ts, the box counting $1,600 each
-  f call_e      — the turn to blue; blue's E: one E, the box unchanged (vowels are free)
-  g consonants  — red H, yellow S (a miss), blue C, red R (a miss), yellow D, blue N, red
+  d spin        — yellow spins to the $600: a quarter turn, 1.0 s (the user: shorter)
+  e relabel     — the $600 turns into 1600 (01d's way, its own beat: the user); the wheel
+                  down and the board back to full screen, the 1600 to the corner (02c's)
+  f call_t      — yellow's T: two Ts, the box counting $1,600 each
+  g call_e      — the turn to blue; blue's E: one E, the box unchanged (vowels are free)
+  h consonants  — red H, yellow S (a miss), blue C, red R (a miss), yellow D, blue N, red
                   W, yellow F, each passing the turn; L the one consonant left
-  h solve       — blue's L, then blue's answer
+  i solve       — blue's L, then blue's answer
 
 THE PUZZLE ON TWO LINES (the user): THE FINAL / COUNTDOWN, fixed with a "\n" (board.layout).
 
@@ -39,17 +40,17 @@ REUSE MAP
                     colour), its % at 24, below 12's 28 (the user); in: `grow_bars` with
                     bars_up_sfx, the text fading in, the %s late (12's `_bar`); out:
                     `shrink_bars` with 03's BAR_DOWN (03first_guess.py:556-561), the text fading out
-  spin, 1600 (d)  — config `play_spin(in_place=True, turns=0)` (12express.py `spin`), 3/4 of
-                    a turn (the user's: SPIN_SPACES from the landing), with
-                    `relabel_anim` on `landing_rate` and 01's LABEL_LENGTH and SPIN_PEAK
-                    (01intro.py:160-169); `take_wedge` + `play_return` + `set_wedge`
+  spin (d)        — config `play_spin(in_place=True, turns=0)` (12express.py `spin`), a
+                    quarter turn (the user's: SPIN_SPACES from the landing), 01's SPIN_PEAK
+  1600 (e)        — `relabel_anim` with 01's LABEL_LENGTH (01intro.py:160-169), played on
+                    its own; `take_wedge` + `play_return` + `set_wedge`
                     (02rules.py:265-270)
-  bubbles (e-h)   — scoreboard `guess_bubble` + config `play_bubble` (12express.py `_guess`),
+  bubbles (f-i)   — scoreboard `guess_bubble` + config `play_bubble` (12express.py `_guess`),
                     the turn passing alongside (`pass_turn`, 09prize_wedge.py:428)
-  letters (e-h)   — 12's `_score` (12express.py:408-420): the reveal's glocks and thuds,
+  letters (f-i)   — 12's `_score` (12express.py:408-420): the reveal's glocks and thuds,
                     `bubble_out`, the box counting (no money flying: the video's default)
-  misses (g)      — config `play_miss` with the bubble's `bubble_out` (02rules.py:388)
-  solve (h)       — config `play_solve` with `turn_undim` and the bubble's FadeOut
+  misses (h)      — config `play_miss` with the bubble's `bubble_out` (02rules.py:388)
+  solve (i)       — config `play_solve` with `turn_undim` and the bubble's FadeOut
                     (12express.py `solve`)
 
 SETTLED (the user, 2026-11-10): Rounds per game is the 2026-11-09 count, S18 on, binned 3 or
@@ -97,7 +98,7 @@ VALUE = DATA["value"]                    # $1,600 a consonant copy
 SPINNER = CALLS[0]["seat"]               # yellow
 VOWELS = "AEIOU"                         # Y a consonant (the video's rule)
 LANDING_POS = 5                          # the blue $600 (the agent's pick of the three)
-SPIN_SPACES = 18                         # d's spin: 3/4 of the 24 spaces (the user's)
+SPIN_SPACES = 6                          # d's spin: a quarter of the 24 spaces (the user: shorter; was 18)
 
 # b: the chart, on the left beside the wheel view
 ROUNDS_TITLE = "Rounds per game"         # the script's
@@ -241,36 +242,38 @@ class FinalSpin(WheelOfFortuneScene):
         self.remove(self.chart, *self.chart.bars)
         self.chart = self.chart_text = None
 
-    # d : yellow spins: $600, which turns into 1600 (01d's); the wheel down and the board
-    #     back, the 1600 to the corner (02c's)
+    # d : yellow spins to the $600 (a short spin, the user's)
     @subscene
     def spin(self):
-        spin_time, settle = 2.5, 0.8
-        relabel = self.wheel.relabel_anim(
-            LANDING_POS, str(VALUE), P01.LABEL_LENGTH,
-            rate_func=landing_rate(spin_time, spin_time + settle))
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDING_POS,
-                       SPINNER, relabel, spin_time=spin_time, settle=settle,
-                       peak=P01.SPIN_PEAK, in_place=True, turns=0)
+                       SPINNER, spin_time=1.0, settle=0.8, peak=P01.SPIN_PEAK,
+                       in_place=True, turns=0)
+
+    # e : the $600 turns into 1600 (01d's relabel, on its own: the user); the wheel down
+    #     and the board back, the 1600 to the corner (02c's)
+    @subscene
+    def relabel(self):
+        self.play(self.wheel.relabel_anim(LANDING_POS, str(VALUE), P01.LABEL_LENGTH),
+                  run_time=0.6)
         wedge, move = take_wedge(self.view, self.wheel, LANDING_POS)
         self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
         self.view.set_wedge(wedge)
         self.remove(self.wheel, self.pointers)   # below the frame: put away for the game
         self.wheel = self.pointers = self.rise = None
 
-    # e : yellow's T, $1,600 a copy
+    # f : yellow's T, $1,600 a copy
     @subscene
     def call_t(self):
         self._guess(0, run_time=0.3)
         self._score(0)
 
-    # f : the turn to blue; blue's E, free
+    # g : the turn to blue; blue's E, free
     @subscene
     def call_e(self):
         self._guess(1, run_time=0.4)
         self._score(1)
 
-    # g : the model's consonants, a turn each, until only L is left
+    # h : the model's consonants, a turn each, until only L is left
     @subscene
     def consonants(self):
         self._guess(2, run_time=0.3)         # red H
@@ -290,7 +293,7 @@ class FinalSpin(WheelOfFortuneScene):
         self._guess(9, run_time=0.3)         # yellow F
         self._score(9, run_time=0.6)
 
-    # h : blue's L, then blue's answer
+    # i : blue's L, then blue's answer
     @subscene
     def solve(self):
         self._guess(10, run_time=0.3)
