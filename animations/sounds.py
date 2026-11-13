@@ -82,14 +82,14 @@ MOVE = ("tonal-whoosh", -14.0, 0.355)     # (name, gain, peak)
 # "Objects, Writing, Pen, Marker, Write, Medium", 0.70s. It starts with the line, whose
 # run_time is the sound's length, so the two end together (as BAR_UP). 06s. At
 # the bars' level (a guess, by analogy).
-LINE_DRAW = ("marker", -13.0, 0.70)        # (name, gain, length; 3 dB down 2026-11-12, the user)
+LINE_DRAW = ("marker", -16.0, 0.70)        # (name, gain, length; 6 dB down 2026-11-12, the user)
 # The triangle's two legs (the user's call, 2026-11-06): the two short marker ticks back to
 # back near 12s in the same recording, one per leg, each starting with its leg, whose
 # run_time is the tick's length. 06x. Gain as LINE_DRAW.
-TRI_DRAW = [("marker-tick1", -10.0, 0.26), ("marker-tick2", -10.0, 0.24)]   # (name, gain, length)
+TRI_DRAW = [("marker-tick1", -16.0, 0.26), ("marker-tick2", -16.0, 0.24)]   # (name, gain, length; 6 dB down 2026-11-12)
 # The 50% line (the user's call, 2026-11-06): the first of the two marks near 14s in the
 # same recording, 0.24s, starting with the line, whose run_time is its length. 06v.
-LINE50_DRAW = ("marker-stroke", -10.0, 0.24)   # (name, gain, length)
+LINE50_DRAW = ("marker-stroke", -16.0, 0.24)   # (name, gain, length; 6 dB down 2026-11-12)
 LIST_ITEM = ("tut", -14.0, 0.0) # (name, gain, peak): a list item showing up (14 dB down, 2026-11-12; the user's
                                 # "Voices, Reaction, Tut, Single 01", 2026-11-05); played
                                 # by play_items as each item's fade starts
