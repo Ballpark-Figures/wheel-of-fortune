@@ -414,7 +414,7 @@ class Mystery(WheelOfFortuneScene):
         self.play(self._wheel_back(), self.view.animate.shift(DOWN * OFF),
                   self.pointers.animate.shift(DOWN * OFF), run_time=1.5)
         self.play_spin(self.view, self.wheel, self.pointers, self.rise, LANDED, SEAT,
-                       spin_time=2.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
+                       spin_time=1.0, settle=0.8, peak=SPIN_PEAK, in_place=True, turns=0)
 
     # d : yellow calls H; the safe option, $1,000 each
     @subscene
