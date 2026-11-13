@@ -917,15 +917,17 @@ class VowelCost(WheelOfFortuneScene):
                 row.bar.segments[0].animate.stretch_to_fit_width(w)
                 .move_to([P05.BAR_X0 + w / 2, y, 0]).set_opacity(interpolate(1, P05.DIM, f1))]
 
-    def _reveal(self, run_time=None, tail=0.0, letter=None, delay=QUICK_STEP):
+    def _reveal(self, run_time=None, tail=0.0, letter=None, delay=QUICK_STEP, ding=True):
         """The step's letter as a quick fill (the user): every tile lit at once with ONE
         glock, then every letter shown at once QUICK_STEP later with ONE thud; `tail`
         seconds of stillness after (to share a play with a longer move); `run_time`
         scales the whole (default: as set out). `letter`: default the step's pick.
-        `delay`: seconds from the tiles lighting to the letters showing."""
+        `delay`: seconds from the tiles lighting to the letters showing. `ding=False`:
+        no glock (7t, the user), the thud alone."""
         letter = letter or self._steps[self._step]["pick"]
         reveal = self.board.reveal(letter, run_time, step=0, delay=delay, tail=tail)
-        self.sfx(GLOCK[0], gain=GLOCK[1])
+        if ding:
+            self.sfx(GLOCK[0], gain=GLOCK[1])
         self.sfx(LETTER_THUD[0], at=reveal.show_times[0], gain=LETTER_THUD[1])
         return reveal
 
@@ -967,7 +969,7 @@ class VowelCost(WheelOfFortuneScene):
                     anims.append(row.animate.shift(UP * OFF))
         return anims, leaving
 
-    def _move_and_call(self, run_time):
+    def _move_and_call(self, run_time, ding=True):
         """One animation per letter (the user, m-t): the step's pick, already at the top
         of the list (the user), appears on the board as its row fades and the rest move
         to the next step's chances (in m every row but the next pick fading too, its
@@ -976,7 +978,7 @@ class VowelCost(WheelOfFortuneScene):
         assert run_time > 0, f"a call needs a positive run_time, not {run_time}"
         gone = self._steps[self._step]["pick"]
         delay = QUICK_STEP if run_time >= QUICK_STEP else run_time / 2
-        reveal = self._reveal(tail=run_time - delay, letter=gone, delay=delay)
+        reveal = self._reveal(tail=run_time - delay, letter=gone, delay=delay, ding=ding)
         self._step += 1
         anims, leaving = self._rerank(called_out=gone, emphasize=not self.fade_vowels)
         self.move_sfx(run_time)
@@ -1099,7 +1101,7 @@ class VowelCost(WheelOfFortuneScene):
         # the last call (X) moves the rows to the data's last step, the chances once
         # every consonant is up (no call), so X's row leaves like every called row
         while self._step + 1 < len(self._steps):
-            self._move_and_call(0.25)
+            self._move_and_call(0.25, ding=False)    # no glock (the user)
 
     # ── Performance by Strategy (u-x) ───────────────────────────────────────────────
 
