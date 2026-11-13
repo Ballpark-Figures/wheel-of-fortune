@@ -23,8 +23,8 @@ The script (fetched from the Doc 2026-11-10; fetch-script.sh fails on row 27, sc
 Script.md is stale for 16) has 7 beats, the em dash advancing the VO and the en dash before c
 holding it.
 
-Follows scene 15 (animated), so it opens on 15's last frame (15s: the four charts, G H P O lit,
-the 2015 marks), rebuilt in setup_scene from 15's own builders and constants (as 15 opens on
+Follows scene 15 (animated), so it opens on 15's last frame (15zd: the four charts, every vowel
+and the six most-guessed consonants lit, 15's END_FOCUS; no 2015 marks), rebuilt in setup_scene from 15's own builders and constants (as 15 opens on
 14). Followed by THJ (a talking head), so it ends with g's patterns up.
 
 NUMBERS: all from assets/bonus_patterns_cache.json (assets/bonus_patterns_data.py), from
@@ -44,9 +44,9 @@ run7 is done, flagged by the cache's `run_current`):
         `pattern_table`), each with its top 3 cases (5% and up) and %
 
 REUSE MAP
-  15's end (setup)  — 15's `_setup_charts`, `_chart`, `_line_style`, `_tiles`, `_setup_marks`
+  15's end (setup)  — 15's `_setup_charts`, `_chart`, `_line_style`, `_tiles`
                       bound on a namespace (15bonus_letters.py:483-657; 15's own rebuild of 14,
-                      :233-253); the lines in 15r's GHPO look
+                      :233-253); the lines in 15zd's look (END_FOCUS)
   send (a, e, f)    — 15's swap (15bonus_letters.py:313-317, 613-619): what is up goes off the
                       top as the new comes up from the bottom, whoosh_sfx(1.5)
   board + pill (a)  — 15's `_setup_board_in` (15bonus_letters.py:293-308), its equal gaps and
@@ -213,25 +213,23 @@ class BonusPatterns(WheelOfFortuneScene):
     """
 
     def setup_scene(self):
-        # 15's last frame (15s), rebuilt from 15's own builders and constants: the title and
-        # subtitle, the four charts with every line drawn in 15r's G H P O look and their end
-        # tiles, and the 2015 marks on the bottom two
+        # 15's last frame (15zd), rebuilt from 15's own builders and constants: the title and
+        # subtitle, the four charts with every line drawn in 15zd's look (P15.END_FOCUS) and
+        # their end tiles; 15zd takes the 2015 marks off
         S = P15.BonusLetters
         ns = SimpleNamespace(add=lambda *m: None)
-        for name in ("_chart", "_tile_spot", "_line_style", "_tiles", "_setup_charts",
-                     "_setup_marks"):
+        for name in ("_chart", "_tile_spot", "_line_style", "_tiles", "_setup_charts"):
             setattr(ns, name, MethodType(getattr(S, name), ns))
         ns._setup_charts()
         ns.coming.shift(UP * OFF)                # _setup_charts readies them to come up
         lines, end_tiles = [], []
         for c in ns.charts:
             for l, line in c.lines.items():
-                w, o = ns._line_style(c, l, P15.GHPO)
+                w, o = ns._line_style(c, l, P15.END_FOCUS)
                 lines.append(line.set_stroke(width=w, opacity=o))
-            ns._tiles(c, P15.GHPO)               # places the lit letters' tiles
+            ns._tiles(c, P15.END_FOCUS)          # places the lit letters' tiles
             end_tiles += [c.tiles[l].set_opacity(1) for l in c.shown]
-        ns._setup_marks()
-        self.prev = VGroup(ns.l_title, ns.l_sub, *ns.charts, *lines, *end_tiles, *ns.marks)
+        self.prev = VGroup(ns.l_title, ns.l_sub, *ns.charts, *lines, *end_tiles)
         self.add(self.prev)
 
     # ── the beats' steps ──────────────────────────────────────────────────────────────

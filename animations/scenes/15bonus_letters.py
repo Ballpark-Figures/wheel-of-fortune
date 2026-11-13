@@ -206,6 +206,7 @@ MARK_YEAR = 2015                         # zc: the script's
 # zd: every vowel, and the six most-guessed consonants in the latest window (the user's)
 TOP_GUESSED = sorted(LINES["guess_cons"], key=lambda l: -LINES["guess_cons"][l][-1])[:6]
 VOWEL_LINES = list(LINES["guess_vowels"])
+END_FOCUS = VOWEL_LINES + TOP_GUESSED   # zd's look, the scene's last: 16 rebuilds it from this
 MARK_STROKE = 4
 
 
@@ -744,7 +745,7 @@ class BonusLetters(WheelOfFortuneScene):
     # zd : every vowel and the six most-guessed consonants emphasised on all four (the user)
     @subscene
     def emph_top(self):
-        focus = VOWEL_LINES + TOP_GUESSED
+        focus = END_FOCUS
         # zc's 2015 lines fade out with it (the user)
         self.play(*[a for c in self.charts for a in self._look(c, focus)],
                   *[FadeOut(m) for m in self.marks], run_time=0.5)
