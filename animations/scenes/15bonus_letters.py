@@ -9,28 +9,33 @@ much of a puzzle RSTLNE covers; CDMA; and the bonus round's letter frequencies o
   c old_show       — every tile of those letters, in board order, lit then shown
   d undo           — one at a time, last first, each box letter back to its dash with its
                      letters on the board, a thud each
-  e rstlne_box     — R S T L N and E into the box, a ping each
-  f rstlne_show    — RSTLNE on the board, in board order
-  g new_box        — the RSTLNE box to the bottom left; a three-and-one box up, bottom right
-  h freq_title     — the board off the top as Letter Frequency comes up from the bottom
-  i pie_english    — RSTLNE in English text: the left pie fans in with its title
-  j pie_regular    — in regular rounds: the middle pie
-  k pie_bonus      — in bonus rounds (2022-2026): the right pie
-  l back_to_board  — the pies off the bottom as the board and both boxes come back down
-  m cdma           — C, D, M and A into the right box, one at a time; then their tiles on the
+  e given_r        — R into the box, a ping
+  f given_s        — S, the same
+  g given_t        — T
+  h given_l        — L
+  i given_n        — N
+  j given_e        — E (the old e, R S T L N E, split a letter a beat: the user)
+  k rstlne_show    — RSTLNE on the board, in board order
+  l new_box        — the RSTLNE box to the bottom left; a three-and-one box up, bottom right
+  m freq_title     — the board off the top as Letter Frequency comes up from the bottom
+  n pie_english    — RSTLNE in English text: the left pie fans in with its title
+  o pie_regular    — in regular rounds: the middle pie
+  p pie_bonus      — in bonus rounds (2022-2026): the right pie
+  q back_to_board  — the pies off the bottom as the board and both boxes come back down
+  r cdma           — C, D, M and A into the right box, one at a time; then their tiles on the
                      board, in board order (M has none)
-  n letter_charts  — the board off the top as Bonus Round Letter Frequencies, its subtitle
+  s letter_charts  — the board off the top as Bonus Round Letter Frequencies, its subtitle
                      and Consonant / Vowel Guesses come up; the lines drawn with CDMA already
                      lit and the rest faded, the end tiles with them; no line sound (the user)
-  o appear_to_2003 — the top charts dim as Consonant / Vowel Frequency come up; their lines
+  t appear_to_2003 — the top charts dim as Consonant / Vowel Frequency come up; their lines
                      drawn, CDMA lit, to the window ending 2003 (the user: a pause there)
-  p appear_rest    — the rest of the way, the end tiles with them
-  q deemph         — everything back to plain
-  r emph_ghpo      — G, H, P and O emphasised on all four
-  s mark_2015      — a line through 2015 on the two appearance charts
+  u appear_rest    — the rest of the way, the end tiles with them
+  v deemph         — everything back to plain
+  w emph_ghpo      — G, H, P and O emphasised on all four
+  x mark_2015      — a line through 2015 on the two appearance charts
 
-THE SCRIPT HAS ONE BEAT FOR o AND p (its 15o, "De-emph top charts while bringing Consonant
-Appearances ..."): the user split it at 2003, so the script's 15p-r are q-s here.
+THE SCRIPT HAS ONE BEAT FOR t AND u (its 15o, "De-emph top charts while bringing Consonant
+Appearances ..."): the user split it at 2003, so the script's 15p-r are v-x here.
 
 The puzzle is the script's, LIKE AND SUBSCRIBE (FAMOUS DUO, 14's chosen category).
 
@@ -41,14 +46,14 @@ Scene 16 is animated and unwritten, so 15 ends with the four charts up, for 16 t
 
 NUMBERS: all from assets/bonus_letters_cache.json (assets/bonus_letters_data.py), each
 checked against the notebooks' saved output where one exists:
-  pies (i-k)    — each of R S T L N E as a % of all letters, and Other the rest.
+  pies (n-p)    — each of R S T L N E as a % of all letters, and Other the rest.
                   English text: `next_letter.letter_shares` over hangman's word list weighted
                   by `hangman_weights` (the user's approval; no saved figure): RSTLNE 45.0%.
                   Regular rounds: `letter_shares` over every regular puzzle's answer, no final
                   spin (regular.ipynb cell 23, 18,586 puzzles): 44.2%. Bonus rounds: the
                   window 2022-2026 of bonus.ipynb cell 17 (`bonus_analysis.window_shares`,
                   weighted by letters): 29.7% (the VO's "below 30%").
-  lines (n-s)   — trailing 5-year windows by their last year, 1996-2026, over `load_filtered`'s
+  lines (s-x)   — trailing 5-year windows by their last year, 1996-2026, over `load_filtered`'s
                   dated rounds: Guesses, a letter's % of the 6,036 rounds whose base pick
                   (`base_pick`, three consonants and a vowel, the Wild Card letter out) chose it
                   (bonus.ipynb cell 15); Appearances, its % of the window's answer letters
@@ -59,34 +64,34 @@ REUSE MAP
   board + pill (a)  — board `Board.show_puzzle` at scoreboard BOARD_SCALE, `CategoryPill`
                       (scoreboard.py:145); the swap 12a's (12express.py:320-330): what is
                       there off the top as the new comes up from the bottom, whoosh_sfx
-  letter boxes (b-g) — assets/letter_box.py `LetterBox` (NEW, the user's): a rounded box, navy, white border; dashes and letters
+  letter boxes (b-l) — assets/letter_box.py `LetterBox` (NEW, the user's): a rounded box, navy, white border; dashes and letters
                       LIGHT_BLUE for a consonant, LIGHT_RED for a vowel (07's VOWEL_BAR,
                       07vowel_cost.py:271; the user: the light palette on navy); letters
                       crisp_text bold; up from the bottom with quick_whoosh_sfx (14b's,
                       14bonus_categories.py:182-183); moved with move_sfx (14k's, :317)
-  box fill (b, e)   — each dash fading to its letter, PING (as config `play_bubble`)
-  reveal (c, f)     — board `reveal_letters` (added for 15c), 05's timing (step 0.4, delay
+  box fill (b, e-j)   — each dash fading to its letter, PING (as config `play_bubble`)
+  reveal (c, k)     — board `reveal_letters` (added for 15c), 05's timing (step 0.4, delay
                       0.6, 05tier_list.py:165) with a glock per tile lit and the thud per
                       letter shown (09prize_wedge.py:231-235)
   undo (d)          — the scene's `_undo`, after 09's (09prize_wedge.py:246-270): one letter at a
                       time, last first, the box's letter and its board letters together, the
                       letter thud each (the user)
-  title (h, n)      — crisp_text 44 bold white at y 3.5 (03j's, 14's TITLE_SIZE, TITLE_Y); n's
+  title (m, s)      — crisp_text 44 bold white at y 3.5 (03j's, 14's TITLE_SIZE, TITLE_Y); s's
                       subtitle smaller under it (the script's)
-  pies (i-k)        — tiles `legend_pie`'s build, Other's key row left out (the user), with 03's grid-pie sizes (03first_guess.py:194-196),
+  pies (n-p)        — tiles `legend_pie`'s build, Other's key row left out (the user), with 03's grid-pie sizes (03first_guess.py:194-196),
                       03's PIE_COLORS and 04's LIGHT_GREEN for the sixth, Other MUTED_GREY;
                       `hide_all` then `fan_all(extra=[its title's FadeIn])` (03first_guess.py:
                       899-911); titles 32 bold over each (the user's names)
-  back (l)          — 07t's reverse swap (07vowel_cost.py:1140-1146), whoosh_sfx
-  CDMA (m)          — b's fill, then c's board-order reveal
-  charts (n-s)      — bpkfigures `get_line_graph`, WHITE ink, as 14l's (14bonus_categories.py:
+  back (q)          — 07t's reverse swap (07vowel_cost.py:1140-1146), whoosh_sfx
+  CDMA (r)          — b's fill, then c's board-order reveal
+  charts (s-x)      — bpkfigures `get_line_graph`, WHITE ink, as 14l's (14bonus_categories.py:
                       436-467): % y ticks and years at CHART_TEXT_SIZE, titles 28 bold, x ticks
                       2000 / 2010 / 2020; frame in with a's swap; lines drawn left to right (as Create)
                       (yahtzee 08line_graph.py:142-156, wordle 16multiwordle.py:1158-1170),
                       no sound (the user); emphasis yahtzee 08's `_focus` (thick, the rest at DIM_OP,
                       08line_graph.py:99-111), a letter tile at a lit line's end
-                      (`spread_label_ys`); o's bottom charts in with a rising FadeIn
-  2015 (s)          — 07d's line: Create over LINE50_DRAW's length, its sound (07vowel_cost.py:
+                      (`spread_label_ys`); t's bottom charts in with a rising FadeIn
+  2015 (x)          — 07d's line: Create over LINE50_DRAW's length, its sound (07vowel_cost.py:
                       637-648), WHITE
 
 SETTLED (the user, 2026-11-10): blank start until 14 existed (it does now); the undo one
@@ -100,7 +105,7 @@ FLAGGED (guesses the script and the user did not settle):
   - letter_box.py's sizes, BOX_EDGE; the box's letters' size; PILL_GAP
   - the pies' and charts' sizes and places; the pie titles' size (32); the subtitle's (30)
   - the line colours: C D M G H P A O fixed and far apart, the rest the light palette in turn
-  - o's two plays: the bottom charts in, then their lines to 2003; the draws' run times
+  - t's two plays: the bottom charts in, then their lines to 2003; the draws' run times
 
 Render:  render 15a --very-fast
 """
@@ -141,17 +146,17 @@ TITLE_Y, TITLE_SIZE = 3.5, 44            # 03j's title
 PHRASE, CATEGORY = "LIKE AND\nSUBSCRIBE", "FAMOUS DUO"   # on 2 lines (the user)
 PILL_GAP = 0.2                           # the board's bottom to the pill's top
 
-# b-g: the letter boxes
+# b-l: the letter boxes
 BOX_EDGE = 7.2                           # a box's outer edge, from the frame's centre
 OLD_PICK = ("BCDFG", "A")                # the script's
 GIVEN = ("RSTLN", "E")                   # the script's
-NEW_SLOTS = (3, 1)                       # g: three consonants and a vowel
+NEW_SLOTS = (3, 1)                       # l: three consonants and a vowel
 
 FILL_SHARE = 0.6                         # of each letter's turn, spent fading in
 REVEAL_STEP, REVEAL_DELAY = 0.4, 0.6     # 05's
 
 
-# i-k: the pies (03's grid pies: radius, legend tile scale, label size)
+# n-p: the pies (03's grid pies: radius, legend tile scale, label size)
 PIE_NAMES = ["R", "S", "T", "L", "N", "E", "Other"]
 PIE_COLORS = [ACCENT_GOLD, ManimColor(WHEEL_PINK), ManimColor(LIGHT_TEAL), LIGHT_PURPLE,
               LIGHT_ORANGE, LIGHT_GREEN]  # 03's five, then 04's LIGHT_GREEN for the sixth
@@ -163,7 +168,7 @@ PIE_Y, PIE_R = -0.7, 1.1
 PIE_TILE, PIE_LABEL, PIE_GAP = 0.38, 24, 0.4   # 03's GRID_TILE, GRID_LABEL; a gap to fit
 PIE_TITLE_GAP, PIE_TITLE_SIZE = 0.45, 32   # a title over its pie and key
 
-# n-s: the line charts, 2 x 2, equal widths (the user's)
+# s-x: the line charts, 2 x 2, equal widths (the user's)
 SUBTITLE = "(5-Year Running Average)"    # the script's parenthetical, smaller
 SUBTITLE_SIZE = 30
 SUBTITLE_GAP = 0.12
@@ -189,8 +194,8 @@ END_TILE = 0.3                           # an emphasised line's letter tile at i
 END_GAP = 0.2
 CDMA = ["C", "D", "M", "A"]              # the script's
 GHPO = ["G", "H", "P", "O"]              # the script's
-PAUSE_YEAR = 2003                        # o: the user's "about 2003"
-MARK_YEAR = 2015                         # s: the script's
+PAUSE_YEAR = 2003                        # t: the user's "about 2003"
+MARK_YEAR = 2015                         # x: the script's
 MARK_STROKE = 4
 
 
@@ -209,21 +214,26 @@ class BonusLetters(WheelOfFortuneScene):
     old_box      — b: the five-and-one box up; B C D F G, A into it
     old_show     — c: those letters on the board, in board order
     undo         — d: off the board; the box back to dashes
-    rstlne_box   — e: R S T L N, E into the box
-    rstlne_show  — f: RSTLNE on the board
-    new_box      — g: the box to the bottom left; the three-and-one box up, bottom right
-    freq_title   — h: the board off the top; Letter Frequency up from the bottom
-    pie_english  — i: English text's pie
-    pie_regular  — j: regular rounds' pie
-    pie_bonus    — k: bonus rounds' pie
-    back_to_board — l: the pies off the bottom; the board back down
-    cdma         — m: C, D, M, A into the box, then onto the board
-    letter_charts — n: the board off; the title and the Guesses charts up; lines, CDMA lit
-    appear_to_2003 — o: the top charts dim; the Frequency charts up; lines to 2003
-    appear_rest  — p: the lines the rest of the way
-    deemph       — q: everything plain
-    emph_ghpo    — r: G, H, P, O
-    mark_2015    — s: a line through 2015 on the appearance charts
+    given_r      — e: R into the box
+    given_s      — f: S
+    given_t      — g: T
+    given_l      — h: L
+    given_n      — i: N
+    given_e      — j: E
+    rstlne_show  — k: RSTLNE on the board
+    new_box      — l: the box to the bottom left; the three-and-one box up, bottom right
+    freq_title   — m: the board off the top; Letter Frequency up from the bottom
+    pie_english  — n: English text's pie
+    pie_regular  — o: regular rounds' pie
+    pie_bonus    — p: bonus rounds' pie
+    back_to_board — q: the pies off the bottom; the board back down
+    cdma         — r: C, D, M, A into the box, then onto the board
+    letter_charts — s: the board off; the title and the Guesses charts up; lines, CDMA lit
+    appear_to_2003 — t: the top charts dim; the Frequency charts up; lines to 2003
+    appear_rest  — u: the lines the rest of the way
+    deemph       — v: everything plain
+    emph_ghpo    — w: G, H, P, O
+    mark_2015    — x: a line through 2015 on the appearance charts
     """
 
     def setup_scene(self):
@@ -256,7 +266,7 @@ class BonusLetters(WheelOfFortuneScene):
     def _fill(self, box, letters, run_time, also=()):
         """`letters` into `box`'s empty slots, in order, one at a time across `run_time`,
         each dash fading to its letter with the ping as it starts. `also`: animations
-        played alongside (m: the letter's tiles on the board)."""
+        played alongside (r: the letter's tiles on the board)."""
         slots = [k for k, l in enumerate(box.letters) if l is None][:len(letters)]
         each = run_time / len(slots)
         news = []
@@ -372,23 +382,51 @@ class BonusLetters(WheelOfFortuneScene):
     def undo(self):
         self._undo(self.box, run_time=2.0, each=0.25)
 
-    # e : R S T L N, E into the box
+    # e-j : R S T L N and E into the box, a letter a beat (the user), each 0.4 s (the
+    #       old e's 2.4 s over six)
+    # e : R
     @subscene
-    def rstlne_box(self):
-        self._fill(self.box, "".join(GIVEN), run_time=2.4)
+    def given_r(self):
+        self._fill(self.box, "R", run_time=0.4)
 
-    # f : RSTLNE on the board
+    # f : S
+    @subscene
+    def given_s(self):
+        self._fill(self.box, "S", run_time=0.4)
+
+    # g : T
+    @subscene
+    def given_t(self):
+        self._fill(self.box, "T", run_time=0.4)
+
+    # h : L
+    @subscene
+    def given_l(self):
+        self._fill(self.box, "L", run_time=0.4)
+
+    # i : N
+    @subscene
+    def given_n(self):
+        self._fill(self.box, "N", run_time=0.4)
+
+    # j : E
+    @subscene
+    def given_e(self):
+        assert "".join(GIVEN) == "RSTLNE"
+        self._fill(self.box, "E", run_time=0.4)
+
+    # k : RSTLNE on the board
     @subscene
     def rstlne_show(self):
         self._show("".join(GIVEN))
 
-    # g : the RSTLNE box to the bottom left; the three-and-one box up, bottom right
+    # l : the RSTLNE box to the bottom left; the three-and-one box up, bottom right
     def _setup_new_box(self):
         self.given_box = self.box
         self.box = LetterBox(*NEW_SLOTS)
         self.box.move_to([BOX_EDGE - self.box.width / 2, self.box_y, 0])
         self.box_home = self.box.get_center()
-        fits(self.box, "g's box")
+        fits(self.box, "l's box")
         self.box.shift(DOWN * (self.box.get_top()[1] + config.frame_y_radius))
 
     @subscene
@@ -400,11 +438,11 @@ class BonusLetters(WheelOfFortuneScene):
         self.quick_whoosh_sfx(0.8)
         self.play(self.box.animate.move_to(self.box_home), run_time=0.8)
 
-    # h : the board and boxes off the top; Letter Frequency up from the bottom
+    # m : the board and boxes off the top; Letter Frequency up from the bottom
     def _setup_freq_title(self):
         self.f_title = crisp_text("Letter Frequency", font_size=TITLE_SIZE, color=WHITE,
                                   weight=BOLD).move_to([0, TITLE_Y, 0])
-        fits(self.f_title, "h's title")
+        fits(self.f_title, "m's title")
         self.f_title.shift(DOWN * OFF)
         self.board_frame = VGroup(self.view, self.given_box, self.box)
 
@@ -416,7 +454,7 @@ class BonusLetters(WheelOfFortuneScene):
                   self.f_title.animate.shift(UP * OFF), run_time=1.5)
         self.remove(self.board_frame, *self.board_frame.submobjects)   # kept for l
 
-    # i-k : the pies, one a beat, each with its title (03's fan_all)
+    # n-p : the pies, one a beat, each with its title (03's fan_all)
     def _pie(self, k):
         key, title = PIES[k]
         pie = DATA["pies"][key]
@@ -459,7 +497,7 @@ class BonusLetters(WheelOfFortuneScene):
         pie, head = self.pies[2]
         pie.fan_all(self, 1.2, extra=[FadeIn(head)])
 
-    # l : the pies off the bottom; the board and both boxes back down from the top (07t's)
+    # q : the pies off the bottom; the board and both boxes back down from the top (07t's)
     @subscene
     def back_to_board(self):
         leaving = VGroup(self.f_title, *[m for p in self.pies for m in p])
@@ -472,13 +510,13 @@ class BonusLetters(WheelOfFortuneScene):
         self.add(*self.board_frame.submobjects)
         self.pies = self.f_title = None
 
-    # m : C, D, M, A into the box, then their tiles on the board, in board order (the user)
+    # r : C, D, M, A into the box, then their tiles on the board, in board order (the user)
     @subscene
     def cdma(self):
         self._fill(self.box, "".join(CDMA), run_time=1.6)
         self._show("".join(CDMA))
 
-    # n : the board off the top; the title, its subtitle and the top two charts up from
+    # s : the board off the top; the title, its subtitle and the top two charts up from
     #     the bottom; the lines drawn; C, D, M and A emphasised
     def _chart(self, k):
         """Chart k (CHARTS order): its plot box at its slot, every letter a line in its own
@@ -565,7 +603,7 @@ class BonusLetters(WheelOfFortuneScene):
         """Every line of `charts` drawn left to right together (yahtzee 08's draw), from
         where it stands to the window ending `upto`, already in `focus`'s look (the user:
         the other letters faded from the start); with `tiles`, the lit letters' end tiles
-        fading in with it. No sound (the user, n-p)."""
+        fading in with it. No sound (the user, s-u)."""
         ends = LINES["ends"]
         stop = (upto - ends[0]) / (ends[-1] - ends[0])   # the share of a line's segments
         anims = []
@@ -620,7 +658,7 @@ class BonusLetters(WheelOfFortuneScene):
         self.view = self.box = self.given_box = self.board_frame = self.coming = None
         self._draw(self.charts[:2], CDMA, LINES["ends"][-1], 1.5, tiles=True)
 
-    # o : the top charts dim as the bottom two come up; their lines drawn to 2003
+    # t : the top charts dim as the bottom two come up; their lines drawn to 2003
     @subscene
     def appear_to_2003(self):
         top, bottom = self.charts[:2], self.charts[2:]
@@ -630,24 +668,24 @@ class BonusLetters(WheelOfFortuneScene):
                   *[FadeIn(c, shift=UP * 0.3) for c in bottom], run_time=0.8)
         self._draw(bottom, CDMA, PAUSE_YEAR, 0.8)
 
-    # p : the rest of the way, the end tiles with them
+    # u : the rest of the way, the end tiles with them
     @subscene
     def appear_rest(self):
         self._draw(self.charts[2:], CDMA, LINES["ends"][-1], 1.2, tiles=True)
 
-    # q : everything back to plain
+    # v : everything back to plain
     @subscene
     def deemph(self):
         for c in self.charts:
             c.dimmed = False
         self.play(*[a for c in self.charts for a in self._look(c, None)], run_time=0.5)
 
-    # r : G, H, P and O emphasised on all four
+    # w : G, H, P and O emphasised on all four
     @subscene
     def emph_ghpo(self):
         self.play(*[a for c in self.charts for a in self._look(c, GHPO)], run_time=0.5)
 
-    # s : a line through 2015 on the appearance charts (07d's line, its sound)
+    # x : a line through 2015 on the appearance charts (07d's line, its sound)
     def _setup_marks(self):
         self.marks = []
         for c in self.charts[2:]:
