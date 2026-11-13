@@ -22,18 +22,19 @@ beside the win rate and each category's use over the years.
   h deemph_living  — back to full
   i emph_top       — the top 4
   j emph_bottom    — the bottom 4
-  k emph_expert    — ON THE MAP and WHAT ARE YOU WEARING?
-  l deemph_expert  — back to full
-  m common         — the rows under 300 puzzles fade out; in one move the five spread into the
+  k deemph_bottom  — back to full (the user: before the next emphasis)
+  l emph_expert    — ON THE MAP and WHAT ARE YOU WEARING?
+  m deemph_expert  — back to full
+  n common         — the rows under 300 puzzles fade out; in one move the five spread into the
                      left half, re-sorted by Adjusted Odds as that column fades in, Win Rate
                      recoloured over the five and fading part way; WHAT ARE / YOU DOING? on
                      two lines, so the four columns spread
-  n charts         — Win Rate (top right, its line) and an empty Category Use (bottom right)
+  o charts         — Win Rate (top right, its line) and an empty Category Use (bottom right)
                      in from the right
-  o emph_phrase    — PHRASE emphasised; its line drawn on Category Use with its name
-  p emph_thing     — THING, the same
-  q emph_wayd      — WHAT ARE YOU DOING?, the same
-  r deemph         — every row back; PLACE's and PERSON's lines drawn
+  p emph_phrase    — PHRASE emphasised; its line drawn on Category Use with its name
+  q emph_thing     — THING, the same
+  r emph_wayd      — WHAT ARE YOU DOING?, the same
+  s deemph         — every row back; PLACE's and PERSON's lines drawn
 
 Follows talking head THI, so it starts with the pills up. Scene 15 is not animated yet (a
 voiceover-only section means its animation is unwritten), so 14 ends with the table and both
@@ -46,15 +47,15 @@ each from math/bonus_analysis.py and checked against bonus.ipynb's saved output:
                   band under $40,000 (113), $5,000 bands to $100,000, and the 3 $1,000,000
                   prizes apart (the user's). The mean, $50,499, is the VO's "about $50,000"
                   (not on screen).
-  table (f-r)   — `success_by_category` (the notebook's "Success rate by category"), all
+  table (f-s)   — `success_by_category` (the notebook's "Success rate by category"), all
                   dates, 50+ puzzles, '(no category)' left out (the user's), in the notebook's
                   order. # Puzzles = rounds with an outcome; Win Rate = success %.
-  Adjusted Odds (m-r) — `adjusted_odds`, the notebook's season-adjusted odds ratio against the
+  Adjusted Odds (n-s) — `adjusted_odds`, the notebook's season-adjusted odds ratio against the
                   average bonus round (the user's choice for the script's "Relative Win Rate",
                   renamed by the user): PHRASE 1.09, PLACE 0.96, WAYD? 0.92, THING 0.85,
                   PERSON 0.83, the order l sorts to.
-  300 (m)       — the script's: PHRASE, PLACE, THING, PERSON, WHAT ARE YOU DOING? stay.
-  charts (n-r)  — 5-year windows by their last year, 1996-2026 (the user's): Win Rate,
+  300 (n)       — the script's: PHRASE, PLACE, THING, PERSON, WHAT ARE YOU DOING? stay.
+  charts (o-s)  — 5-year windows by their last year, 1996-2026 (the user's): Win Rate,
                   `moving_win_rate` (the notebook's moving average of % solved); Category Use,
                   `window_shares` (its category use, % of the window's bonus puzzles).
 
@@ -62,7 +63,7 @@ REUSE MAP
   pills (a)          — scoreboard `CategoryPill` (05tier_list.py:346), its outline rebuilt at
                        the widest pill's width (the user), scaled PILL_SCALE with its stroke;
                        in setup_scene (after a talking head: already on screen)
-  dims (b, g-r)      — scoreboard `_fades` to WHEEL_DIM, as 10's `_emph_part`
+  dims (b, g-s)      — scoreboard `_fades` to WHEEL_DIM, as 10's `_emph_part`
                        (10mystery.py:586-605); no sound (10's)
   pills off (b)      — a shift by OFF with quick_whoosh_sfx (11h, 11win_prob.py:385-392)
   swap (d, f)        — 10i's: what is there off one edge as the new thing comes on from the
@@ -72,20 +73,20 @@ REUSE MAP
                        (09prize_wedge.py:366-384); every label centred under its band's bar
                        (the user)
   title (e)          — crisp_text 44 bold white at y 3.5 (09's / 10's TITLE_SIZE, TITLE_Y)
-  table (f-r)        — 10's `_column` (10mystery.py:611-636): crisp_text white centred on its
+  table (f-s)        — 10's `_column` (10mystery.py:611-636): crisp_text white centred on its
                        column, the header bold, `row_stripes` behind at z -1; sizes 11's
                        scaled down to fit 15 rows
-  colours (f, m)     — assets/pct_color `win_color`, the shown rows' lowest red and highest
+  colours (f, n)     — assets/pct_color `win_color`, the shown rows' lowest red and highest
                        green (11win_prob.py:133-137); Adjusted Odds on it too (the user)
-  fade out (m)       — FadeOut with the poof (03's `_poof`, 03first_guess.py:733)
-  move, new column (m) — 10s's move (10mystery.py:680-689): cells Transform to their new
+  fade out (n)       — FadeOut with the poof (03's `_poof`, 03first_guess.py:733)
+  move, new column (n) — 10s's move (10mystery.py:680-689): cells Transform to their new
                        places, the stripes Transform, the new column fading in over the move's
                        last 70%, Win Rate to WHEEL_DIM within it (11i's fade), move_sfx
-  charts (n)         — bpkfigures.line_graph `get_line_graph`, WHITE ink (wordle 16's on navy,
+  charts (o)         — bpkfigures.line_graph `get_line_graph`, WHITE ink (wordle 16's on navy,
                        16multiwordle.py:1039-1048), ticks rewritten at 13's chart text size with
                        % on y; titles 13's corner chart title (28 bold); in from the right with
                        quick_whoosh_sfx (one element coming on)
-  lines (o-r)        — wordle 16's `_draw` (16multiwordle.py:1158-1171): Create, the end label
+  lines (p-s)        — wordle 16's `_draw` (16multiwordle.py:1158-1171): Create, the end label
                        fading in, labels on screen moved apart by `spread_label_ys`
   bonus wheel (c)    — assets/wheel.py `BonusWheel` (02zd's); its flapper a `Pointers` of the
                        yellow seat alone, no triangle, `flapper_scale` (added for 14c), so it
@@ -110,13 +111,13 @@ y-axes.
 FLAGGED (guesses the script and the user did not settle):
   - c: FLAPPER_SCALE 2.5, the spin's 4 s, the rise's share, the wheel's size (it fills the
     frame under FAMOUS DUO)
-  - PILL_SCALE 1.6 and PILL_GAP; the histogram's size; the tables' sizes and columns (m's
+  - PILL_SCALE 1.6 and PILL_GAP; the histogram's size; the tables' sizes and columns (n's
     stripes padded 0.25, not 10's 0.5, to fit the left half)
   - the line colours (USE_COLORS): none red or green (the table's gradient) nor LIGHT_BLUE
     (Win Rate's line)
   - the charts' x ticks are the windows' last years (2000, 2010, 2020)
-  - WHAT ARE / YOU DOING? on two lines in the table from m and at its line's end (the user)
-  - o-q: each row's emphasis and its line in one play; a dimmed row's Win Rate at DIM x DIM
+  - WHAT ARE / YOU DOING? on two lines in the table from n and at its line's end (the user)
+  - p-r: each row's emphasis and its line in one play; a dimmed row's Win Rate at DIM x DIM
 
 Render:  render 14a --very-fast
 """
@@ -169,21 +170,21 @@ HIST_W, HIST_H = 13.0, 5.0
 TICKS = (50000, 75000, 100000)           # at band edges, after the pooled <$40K
 TICK_GAP = 0.35
 
-# f-q: the table
+# f-r: the table
 HEADERS = ("Category", "# Puzzles", "Win Rate")   # the script's
-COMMON = 300                             # m: the script's
+COMMON = 300                             # n: the script's
 STRIPE_PAD = 0.5                         # 10's
 FULL = {"cell": 28, "head": 26, "head_y": 3.95, "row_y0": 3.35, "pitch": 0.5,
         "col_x": (-2.8, 1.5, 4.4)}       # f: 15 rows
-# m: the five, spread to fill the height in the left half (the user: spread, not grown), with
+# n: the five, spread to fill the height in the left half (the user: spread, not grown), with
 # the Adjusted Odds column, sorted by it
 ODDS_HEAD = ("Adjusted", "Odds")         # the user's name, on two lines to fit
 FIVE = {"cell": 24, "head": 22, "head_bottom": 2.75, "row_y0": 2.05, "pitch": 1.0,
         "col_x": (-6.25, -4.06, -2.24, -0.48)}
 TABLE_RIGHT = 1.1                        # the table's right edge stays left of this
-FIVE_PAD = 0.25                          # m's stripes past the text (10's 0.5, tightened to fit)
+FIVE_PAD = 0.25                          # n's stripes past the text (10's 0.5, tightened to fit)
 NAME_PITCH = 0.36                        # a two-line name's baselines apart (11's LINE_PITCH)
-# n-r: the charts on the right (13b / 12c's corner chart text sizes)
+# o-s: the charts on the right (13b / 12c's corner chart text sizes)
 CHART_TITLE_SIZE = 28                    # 13's ROUNDS_TITLE_SIZE
 CHART_TEXT_SIZE = 22                     # 13's ROUNDS_TEXT_SIZE, 12c's ticks
 CHART_TITLES = ("Win Rate", "Category Use")   # the user's names
@@ -206,7 +207,7 @@ YEARS = DATA["years"]
 TOP4 = [c["category"] for c in CATS[:4]]
 BOTTOM4 = [c["category"] for c in CATS[-4:]]
 LIVING = ["LIVING THINGS", "LIVING THING"]                    # g: the script's
-EXPERT = ["ON THE MAP", "WHAT ARE YOU WEARING?"]              # k: the script's
+EXPERT = ["ON THE MAP", "WHAT ARE YOU WEARING?"]              # l: the script's
 assert "LIVING THINGS" in TOP4 and "LIVING THING" in BOTTOM4
 
 _pct = lambda v: f"{v:.1f}%"
@@ -234,14 +235,15 @@ class BonusCategories(WheelOfFortuneScene):
     deemph_living  — h: back to full
     emph_top       — i: the top 4
     emph_bottom    — j: the bottom 4
-    emph_expert    — k: ON THE MAP, WHAT ARE YOU WEARING?
-    deemph_expert  — l: back to full
-    common         — m: under 300 out; the five left, by Adjusted Odds
-    charts         — n: Win Rate and Category Use in on the right
-    emph_phrase    — o: PHRASE, its line
-    emph_thing     — p: THING, its line
-    emph_wayd      — q: WHAT ARE YOU DOING?, its line
-    deemph         — r: back to full; the other lines
+    deemph_bottom  — k: back to full
+    emph_expert    — l: ON THE MAP, WHAT ARE YOU WEARING?
+    deemph_expert  — m: back to full
+    common         — n: under 300 out; the five left, by Adjusted Odds
+    charts         — o: Win Rate and Category Use in on the right
+    emph_phrase    — p: PHRASE, its line
+    emph_thing     — q: THING, its line
+    emph_wayd      — r: WHAT ARE YOU DOING?, its line
+    deemph         — s: back to full; the other lines
     """
 
     def setup_scene(self):
@@ -415,7 +417,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.tbl = VGroup(*self.heads, *[m for cs in self.cells.values() for m in cs],
                             self.stripes)
         self.tbl.shift(UP * OFF)
-        self.faded = []                          # m: the Win Rate cells, faded part way
+        self.faded = []                          # n: the Win Rate cells, faded part way
 
     @subscene
     def table(self):
@@ -426,7 +428,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.remove(self.chart)
         self.chart = self.hist = self.h_title = None
 
-    # f-q : rows emphasised, the rest dimmed (10's `_emph_part`); None: every row back. From
+    # f-r : rows emphasised, the rest dimmed (10's `_emph_part`); None: every row back. From
     #       k the Win Rate cells are faded part way: DIM in a lit row, DIM x DIM in a dimmed one
     def _emph_anim(self, keep):
         targets = []
@@ -457,6 +459,10 @@ class BonusCategories(WheelOfFortuneScene):
         self._emph(BOTTOM4, run_time=0.5)
 
     @subscene
+    def deemph_bottom(self):
+        self._emph(None, run_time=0.5)
+
+    @subscene
     def emph_expert(self):
         self._emph(EXPERT, run_time=0.5)
 
@@ -464,7 +470,7 @@ class BonusCategories(WheelOfFortuneScene):
     def deemph_expert(self):
         self._emph(None, run_time=0.5)
 
-    # m : the rows under 300 fade out; in one move, the five spread into the left half (the
+    # n : the rows under 300 fade out; in one move, the five spread into the left half (the
     #     two-line name making room), re-sorted by Adjusted Odds as that column fades in,
     #     Win Rate recoloured over the five and fading part way (10s's move, 11i's fade)
     def _five_layout(self, rows):
@@ -545,7 +551,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.faded = [cs[WIN_COL] for cs in self.cells.values()]
         self.gone = self.cells_to = self.heads_to = self.stripes_to = None
 
-    # n : the Win Rate chart in the top right, the empty Category Use chart in the bottom
+    # o : the Win Rate chart in the top right, the empty Category Use chart in the bottom
     #     right, in from the right (one element coming on: quick whoosh)
     def _chart(self, title, series, y, label_lines):
         """A line chart on the right (bpkfigures get_line_graph, WHITE ink as wordle 16's),
@@ -606,7 +612,7 @@ class BonusCategories(WheelOfFortuneScene):
         self.add(self.win_frame, self.win_line, self.use_frame)
         self.charts_in = None
 
-    # n-q : a row emphasised as its line is drawn with its end label (wordle 16's `_draw`:
+    # o-r : a row emphasised as its line is drawn with its end label (wordle 16's `_draw`:
     #       Create, the label fading in, labels already up sliding aside); p every row back
     #       and the other lines
     def _draw(self, keys):
