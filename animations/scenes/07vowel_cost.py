@@ -553,9 +553,10 @@ class VowelCost(WheelOfFortuneScene):
         return [UpdateFromAlphaFunc(w.ring, shrink, rate_func=smooth),
                 UpdateFromAlphaFunc(w.pegs, pegs_in, rate_func=smooth)]
 
-    @subscene
-    def pie(self):
-        self._setup_pie()
+    def _wheel_to_pie(self, *, run_time):
+        """One move over `run_time`, with the move sound: the wedges fill the centre over
+        the hub, the rim shrinks onto them, each word's characters fly out on their own
+        to be its label, the leaders fade in."""
         w, pie = self.wheel, self.pie
         fills = [w._space_fills[i][0] for i in range(len(SPACES))]
         backing = [m for m in w.fills if all(m is not f for f in fills)]
@@ -564,15 +565,20 @@ class VowelCost(WheelOfFortuneScene):
         w.add_to_back(w.hub)
         for label in w.labels:                  # outlines off, so they turn white whole
             label.set_stroke(width=0, background=True)
-        # one move: the wedges fill the centre, the rim shrinks onto them, each word's
-        # characters fly out on their own to be its label, the leaders fade in
-        self.move_sfx(1.8)
+        self.move_sfx(run_time)
         self.play(*[_space_to_wedge(w, i, f, pie) for i, f in enumerate(fills)],
                   *[a for i in range(len(SPACES)) for a in self._word_moves(i)],
                   *[FadeIn(p[0]) for p in pie.labels],
                   *[FadeOut(b) for b in backing],
-                  *self._rim_shrinks(), run_time=1.8)
-        self._only(self.title.mob, pie)
+                  *self._rim_shrinks(), run_time=run_time)
+
+    @subscene
+    def pie(self):
+        self._setup_pie()
+        # one move: the wedges fill the centre, the rim shrinks onto them, each word's
+        # characters fly out on their own to be its label, the leaders fade in
+        self._wheel_to_pie(run_time=1.8)
+        self._only(self.title.mob, self.pie)
         self.wheel = None
 
     # c : each wedge becomes its bar's block for every round it is on; the rest grows
@@ -1001,15 +1007,15 @@ class VowelCost(WheelOfFortuneScene):
         self._call()
 
     # n : back to one letter: the bars in one motion, the letters going one after another
-    @subscene
-    def undo(self):
-        # in ONE motion (the user): the rows straight back to T's step, the rows of the
-        # letters called since fading back in, m's dimming lifting; the letters hidden one
-        # after another across it, last called first, each with the letter thud
+    def _back_to_t(self, *, run_time, letter_fade):
+        """7n's one motion, over `run_time`: the rows straight back to T's step, the rows
+        of the letters called since fading back in, m's dimming lifting; the letters
+        hidden one after another across it, last called first, each over `letter_fade`
+        seconds and with the letter thud."""
         undone = [s["pick"] for s in ANY_STEPS[1:self._step + 1]][::-1]   # O, A, H, E
         self._step = 1
         anims, leaving = self._rerank(called_out=None, called_in=set(undone))
-        run_time, each = 1.6, 0.15                  # the motion; one letter's hiding
+        each = letter_fade
         starts = [k * (run_time - each) / (len(undone) - 1) for k in range(len(undone))]
         glyphs = [[self.board.letters[r, c] for r, c, ch in self.board.puzzle if ch == l]
                   for l in undone]
@@ -1027,13 +1033,23 @@ class VowelCost(WheelOfFortuneScene):
         self.play(UpdateFromAlphaFunc(self.board, hide, rate_func=linear), *anims,
                   run_time=run_time)
         self.remove(*leaving)
-        # T's step again, the same chances as the consonants' walk has there; from here
-        # the walk calls consonants, and the vowels fade (the only fade, the user)
+
+    def _to_consonant_walk(self):
+        """T's step again, the same chances as the consonants' walk has there; from here
+        the walk calls consonants, and the vowels fade. State only; returns the rows'
+        moves in place, which fade the vowels' rows."""
         assert CONS_STEPS[1]["chances"] == ANY_STEPS[1]["chances"]
         self.board._reveals = 1                     # as though T were the only call
         self._steps, self.fade_vowels = CONS_STEPS, True
-        self.play(*[a for row in self.rows.values() for a in self._row_to(row, row.get_y())],
-                  run_time=0.5)
+        return [a for row in self.rows.values() for a in self._row_to(row, row.get_y())]
+
+    @subscene
+    def undo(self):
+        # in ONE motion (the user): the rows straight back to T's step, the letters
+        # called since hidden one after another, last called first, each with a thud
+        self._back_to_t(run_time=1.6, letter_fade=0.15)
+        # the walk calls consonants from here: the vowels fade (the only fade, the user)
+        self.play(*self._to_consonant_walk(), run_time=0.5)
 
     # o : the 2nd consonant (H)
     @subscene
@@ -1177,10 +1193,16 @@ class VowelCost(WheelOfFortuneScene):
     # w : the rest at once, each up from the bottom in its parts (the user: one animation)
     @subscene
     def the_rest(self):
+        # bars 3 on up with their labels; their values fade in over the second half
+        self._rest_up(run_time=0.85, values_start_at=0.425)
+
+    def _rest_up(self, *, run_time, values_start_at):
+        """Bars 3 to the end grow over `run_time` with their labels and the bars-up
+        sound; their values fade in from `values_start_at` seconds in to the end."""
         rest = range(2, len(SBARS))
-        late = squish_rate_func(smooth, 0.5, 1)
+        late = squish_rate_func(smooth, values_start_at / run_time, 1)
         self.bars_up_sfx(0)
-        grow_bars(self, [self.p_cols[k] for k in rest], 0.85, extra=[
+        grow_bars(self, [self.p_cols[k] for k in rest], run_time, extra=[
             *[FadeIn(self.p_chart.labels[k]) for k in rest],
             *[FadeIn(v, rate_func=late) for k in rest for v in self.values[k]]])
 
@@ -1200,6 +1222,13 @@ class VowelCost(WheelOfFortuneScene):
     @subscene
     def median(self):
         self._setup_median()
+        # every bar, its labels and its values to the median; the title's second line in
+        self._to_median(run_time=0.85)
+
+    def _to_median(self, *, run_time):
+        """Every bar to the median value of winning over `run_time`, with BAR_DOWN: the
+        covers following, the tier names moving, the values counting there carried with
+        their parts' tops; the title's second line fading in."""
         anims = []
         for k, (col, cover) in enumerate(zip(self.p_cols, self.p_covers)):
             vals = [SBARS[k]["parts"]["median"][p] for p in PARTS]
@@ -1221,7 +1250,7 @@ class VowelCost(WheelOfFortuneScene):
         anims.append(t.animate.set_value(1))
         name, gain, _ = BAR_DOWN
         self.sfx(name, gain=gain)
-        self.play(*anims, FadeIn(self.median_line), run_time=0.85)
+        self.play(*anims, FadeIn(self.median_line), run_time=run_time)
         for cs in self.counters:
             for c in cs:
                 c.end_count()
