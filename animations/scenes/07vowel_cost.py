@@ -652,7 +652,7 @@ class VowelCost(WheelOfFortuneScene):
         self._setup_histogram()
         # the wedges into their blocks (the others drop off), the labels to the axis;
         # the rest of each bar grows in over the end, with the axes
-        moved = self._wedges_to_bars(run_time=2.0, rest_starts_at=1.1)
+        moved = self._wedges_to_bars(run_time=1.0, rest_starts_at=0.5)
         # in place, the blocks take the bars' colour
         self.play(*[m.animate.set_fill(BAR_COLOR) for m in moved], run_time=0.6)
         # the same picture as one chart, for the evolution
@@ -756,16 +756,23 @@ class VowelCost(WheelOfFortuneScene):
     def to_1996(self):
         self._setup_to_1996()
         self.add(self.wheel_line)
-        quick = squish_rate_func(smooth, 0, 0.1)         # as the move starts
+        # the move to 1996; over its first half second the line splits, labelled
+        self._split_to(TO_1996, run_time=5.0, split_over=0.5)
+        self.vowel_line = self.vowel_label = None
+
+    def _split_to(self, to, *, run_time, split_over):
+        """_evolve to Season `to` over `run_time`, the Vowel line splitting as the move
+        starts, over its first `split_over` seconds: the Vowel label out, the two new
+        labels in, the wheel's line turning orange."""
+        quick = squish_rate_func(smooth, 0, split_over / run_time)
         c0 = self.wheel_line.get_stroke_color()
-        self._evolve(TO_1996, 5.0, also=[
+        self._evolve(to, run_time, also=[
             FadeOut(self.vowel_label, rate_func=quick),
             FadeIn(self.real_label, rate_func=quick),
             FadeIn(self.wheel_label, rate_func=quick),
             # colour only (an .animate would also tween the points the updater sets)
             UpdateFromAlphaFunc(self.wheel_line, lambda m, a: m.set_stroke(
                 interpolate_color(c0, WHEEL_COLOR, quick(a))))])
-        self.vowel_line = self.vowel_label = None
 
     # f : to 1999
     @subscene
@@ -802,13 +809,16 @@ class VowelCost(WheelOfFortuneScene):
 
     # ── the money bars (j-l, u-x): bar_graph's stacked column under a cover ─────────
 
-    def _lower(self, column, cover, k, run_time, *also):
-        """`cover` lowered to the top of `column`'s part k, the parts above showing, with
-        BAR_DOWN (03e's bars going down) starting with it; the second drop (to part 0)
-        BAR_DOWN2, 2 semitones down (the user, 07l)."""
+    def _lower(self, column, cover, k, *, run_time, labels=(), labels_start_at=0.0):
+        """`cover` lowered to the top of `column`'s part k over `run_time`, the parts
+        above showing, with BAR_DOWN (03e's bars going down) starting with it; the second
+        drop (to part 0) BAR_DOWN2, 2 semitones down (the user, 07l). `labels` fade in
+        from `labels_start_at` seconds in to the end."""
+        late = squish_rate_func(smooth, labels_start_at / run_time, 1)
         name, gain, _ = BAR_DOWN if k else BAR_DOWN2
         self.sfx(name, gain=gain)
-        self.play(lower_cover(column, cover, k), *also, run_time=run_time)
+        self.play(lower_cover(column, cover, k),
+                  *[FadeIn(m, rate_func=late) for m in labels], run_time=run_time)
 
     def _side_label(self, column, k, text):
         """Part k's label, right of `column`, at the part's middle."""
@@ -848,15 +858,14 @@ class VowelCost(WheelOfFortuneScene):
     # k : the bar lowered, leaving faded remains, Vowel Cost
     @subscene
     def vowel_cost(self):
-        self._lower(self.j_col, self.j_cover, 1, 0.85,
-                    FadeIn(self.j_labels[2], rate_func=squish_rate_func(smooth, 0.4, 1)))
+        self._lower(self.j_col, self.j_cover, 1, run_time=0.85,
+                    labels=[self.j_labels[2]], labels_start_at=0.34)
 
     # l : lowered again, Didn't Win; what is left Average Round Winnings
     @subscene
     def didnt_win(self):
-        self._lower(self.j_col, self.j_cover, 0, 0.85,
-                    FadeIn(self.j_labels[1], rate_func=squish_rate_func(smooth, 0.4, 1)),
-                    FadeIn(self.j_labels[0], rate_func=squish_rate_func(smooth, 0.4, 1)))
+        self._lower(self.j_col, self.j_cover, 0, run_time=0.85,
+                    labels=[self.j_labels[1], self.j_labels[0]], labels_start_at=0.34)
 
     # ── the puzzle and its letter bars (m-t): 05's view ─────────────────────────────
 
@@ -1147,31 +1156,36 @@ class VowelCost(WheelOfFortuneScene):
             "a vowel cost meets the title"
         self.p_title.shift(UP * OFF)
 
-    def _fill(self, k):
-        """Bar k (0-based): the whole value up (a cover, in its bottom part's gold), its x
-        label with it; then lowered to show the vowels' part (none for All), then the
-        losing's, each value in as its part shows (07q's: "start with the full bar, and
-        then remove the other things")."""
+    def _bar_up(self, k, *, run_time):
+        """Bar k (0-based): the whole value up over `run_time` (a cover, in its bottom
+        part's gold), its x label with it (07q's: "start with the full bar, and then
+        remove the other things"); on bar 1 the x axis and its title too."""
         col = self.p_cols[k]
         cover = self.p_covers[k] = column_cover(col)
-        win, lose, vow = self.values[k]
-        late = squish_rate_func(smooth, 0.4, 1)
-        names = self.tier_labels if k == 0 else None
+        vow = self.values[k][2]
         self.bars_up_sfx(0)
-        grow_bars(self, [cover], 0.85, extra=[
+        grow_bars(self, [cover], run_time, extra=[
             FadeIn(self.p_chart.labels[k]),
             *([FadeIn(self.p_chart.x_axis), FadeIn(self.x_title)] if k == 0 else []),
             *([FadeIn(vow)] if SBARS[k]["parts"]["mean"]["vowels"] == 0 else [])])  # All's $0
         self.add(col)                               # under the cover until it is lowered
-        if SBARS[k]["parts"]["mean"]["vowels"] > 0:
-            self.wait(0.3)
-            self._lower(col, cover, 1, 0.85, FadeIn(vow, rate_func=late),
-                        *([FadeIn(names[2], rate_func=late)] if names else []))
-        self.wait(0.3)
-        self._lower(col, cover, 0, 0.85, FadeIn(win, rate_func=late),
-                    FadeIn(lose, rate_func=late),
-                    *([FadeIn(names[1], rate_func=late), FadeIn(names[0], rate_func=late)]
-                      if names else []))
+
+    def _show_vowels(self, k, *, run_time, labels_start_at):
+        """Bar k's cover lowered to show the vowels' part, its value (and on bar 1 the
+        part's name) in from `labels_start_at` seconds."""
+        assert SBARS[k]["parts"]["mean"]["vowels"] > 0, f"bar {k + 1} has no vowels' part"
+        vow = self.values[k][2]
+        names = [self.tier_labels[2]] if k == 0 else []
+        self._lower(self.p_cols[k], self.p_covers[k], 1, run_time=run_time,
+                    labels=[vow, *names], labels_start_at=labels_start_at)
+
+    def _show_losing(self, k, *, run_time, labels_start_at):
+        """Bar k's cover lowered to show the losing's part, the winnings' and losing's
+        values (and on bar 1 their names) in from `labels_start_at` seconds."""
+        win, lose, _ = self.values[k]
+        names = [self.tier_labels[1], self.tier_labels[0]] if k == 0 else []
+        self._lower(self.p_cols[k], self.p_covers[k], 0, run_time=run_time,
+                    labels=[win, lose, *names], labels_start_at=labels_start_at)
 
     @subscene
     def strategies(self):
@@ -1183,12 +1197,22 @@ class VowelCost(WheelOfFortuneScene):
         self.remove(leaving, *leaving.submobjects)
         self.left = self.board = None
         self.rows = {}
-        self._fill(0)
+        # bar 1: the whole value, then the vowels' part, then the losing's shown
+        self._bar_up(0, run_time=0.85)
+        self.wait(0.3)
+        self._show_vowels(0, run_time=0.85, labels_start_at=0.34)
+        self.wait(0.3)
+        self._show_losing(0, run_time=0.85, labels_start_at=0.34)
 
     # v : bar 2: the whole value, then the vowels and the losing taken off
     @subscene
     def strategy_2(self):
-        self._fill(1)
+        # bar 2: the whole value, then the vowels' part, then the losing's shown
+        self._bar_up(1, run_time=0.85)
+        self.wait(0.3)
+        self._show_vowels(1, run_time=0.85, labels_start_at=0.34)
+        self.wait(0.3)
+        self._show_losing(1, run_time=0.85, labels_start_at=0.34)
 
     # w : the rest at once, each up from the bottom in its parts (the user: one animation)
     @subscene
