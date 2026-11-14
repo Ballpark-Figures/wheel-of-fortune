@@ -29,7 +29,8 @@ manim camera).
   h even_out       — the bars to equal heights, the same area, and together again, in one play
   i envelope       — the $100,000 it replaces, off the right; $554,266; a footnote,
                      *$100,000 prize, not $1,000 (the user: correcting the VO), out with j's split
-  j one_in_24      — a 4 x 6 grid; then all but the bottom left cell off the frame, with a
+  j one_in_24      — a 4 x 6 grid; then all but one cell (second row from the bottom, third
+                     from the left: the user) off the frame every way, with a
                      bigger zoom; $23,094
   k bonus_win      — the chance of losing the bonus round off the right; $9,020
   l game_win       — the chance the picker does not win the game off the top; $3,431
@@ -161,6 +162,7 @@ BOX_C = (X0, Y0, X0 + W0, Y0 + H0 * _pv)                         # d: the bars e
 _w = W0 * MDW["gain"] / MDW["pv"]
 BOX_D = (X0, Y0, X0 + _w, BOX_C[3])                              # e: less the envelope
 COLS, ROWS = 6, 4                                                # f: 1 in 24
+KEEP_COL, KEEP_ROW = 2, 1                       # j: the cell kept, third from the left, second from the bottom (the user)
 SPREAD = OFF                             # f: each column's and row's step apart: the nearest leave the frame
 BOX_E = (X0, Y0, X0 + _w / COLS, Y0 + (BOX_C[3] - Y0) / ROWS)
 BOX_F = (X0, Y0, X0 + (BOX_E[2] - X0) * MDW["p_bonus"], BOX_E[3])  # h: the bonus round won
@@ -517,7 +519,7 @@ class Million(WheelOfFortuneScene):
         self.remove(cut)
         self.cam = new
 
-    # j : a 4 x 6 grid; all but the bottom left cell off the frame
+    # j : a 4 x 6 grid; all but one cell (third from the left, second from the bottom) off the frame every way
     def _setup_one_in_24(self):
         cw, ch = (BOX_D[2] - X0) / COLS, (BOX_D[3] - Y0) / ROWS
         self.cell_boxes = [(X0 + i * cw, Y0 + j * ch, X0 + (i + 1) * cw, Y0 + (j + 1) * ch)
@@ -538,14 +540,25 @@ class Million(WheelOfFortuneScene):
         self.note = None
         self.wait(0.3)
         new = _cam_on(BOX_E, ZOOM["e"])
-        keep, rest = self.cells[0], self.cells[1:]
+        # the KEPT cell (KEEP_COL, KEEP_ROW) ends where the bottom-left cell used to, on
+        # BOX_E, which the later beats build from: the whole grid is moved by `d` to put it
+        # there, so the camera closes in on it as the others fly off every way (the user)
+        k = KEEP_ROW * COLS + KEEP_COL
+        kb = self.cell_boxes[k]
+        d = (BOX_E[0] - kb[0], BOX_E[1] - kb[1])
+        keep = self.cells[k]
+        rest = [(i, m) for i, m in enumerate(self.cells) if i != k]
         moves = [_to(keep, new, BOX_E)]
-        # each cell moves by its column and row times one step, so every gap between
-        # neighbours stays the same as they separate (the user)
-        for k, (m, b) in enumerate(zip(rest, self.cell_boxes[1:]), start=1):
-            col, row = k % COLS, k // COLS
-            moves.append(_to(m, new, b, inset=GAP / 2,
-                             shift=np.array([col, row, 0]) * SPREAD))
+        # each cell moves by its column and row from the kept one times one step, so every
+        # gap between neighbours stays the same as they separate (the user)
+        for i, m in rest:
+            b = self.cell_boxes[i]
+            col, row = i % COLS - KEEP_COL, i // COLS - KEEP_ROW
+            moves.append(_to(m, new, (b[0] + d[0], b[1] + d[1], b[2] + d[0], b[3] + d[1]),
+                             inset=GAP / 2, shift=np.array([col, row, 0]) * SPREAD))
+        rest = [m for _i, m in rest]
+        for m in rest:      # under the counter as they leave past it (lower what leaves)
+            m.set_z_index(-1)
         self.whoosh_sfx(1.8)
         self.play(*moves, self._count(MDW["per_spin"]), run_time=1.8)
         self.counter.end_count()
