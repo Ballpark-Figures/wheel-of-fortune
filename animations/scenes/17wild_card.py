@@ -5,85 +5,87 @@ consonant H; what it is worth in the bonus round; how often it is used; and when
   a wild        — on screen from the first frame (it follows talking head THJ): the Round 1
                   wheel view resting on the WILD CARD under yellow's pointer (landed: the
                   rest dimmed), THE WILD / CHILD, RHYME TIME, THEIL showing, yellow $0; the
-                  wheel goes down, the board comes back, and the card alone comes off the
-                  wedge to the HELD spot by the board's top-left corner, the green $500
-                  left on the wheel (the user: not the whole wedge)
-  b call_d      — yellow's bubble D; QUICK SCORING, two D's, the box up $1,000
-  c call_c      — yellow's bubble C as the WILD CARD poofs (spent); C, the box up $500
-  d bonus_board — everything off the left; from the right, 15's LIKE AND SUBSCRIBE board,
+                  wheel goes down, the board comes back, and the card comes off the wedge to
+                  the HELD spot by the board's top-left corner as its green $500 goes to the
+                  money-wedge spot, bottom left (the user)
+  b calls       — yellow's bubble D; QUICK SCORING, two D's, the box up $1,000; then
+                  yellow's bubble C as the WILD CARD and its $500 poof (spent); C, the box
+                  up $500 (old b and c, one beat: the user)
+  c bonus_board — everything off the left; from the right, 15's LIKE AND SUBSCRIBE board,
                   FAMOUS DUO, RSTLNE and C D on the board, the RSTLN E box bottom left and a
                   C D P O box bottom right, the card by the board's top-left corner
-  e blank       — the right box widens to the left, a fourth consonant dash after P, as
+  d blank       — the right box widens to the left, a fourth consonant dash after P, as
                   the card poofs (spent)
-  f fill_h      — H into it (no H in the puzzle: no tiles)
-  g value       — off the top; up from the bottom, Wild Card Value / (Bonus Round), one bar
+  e fill_h      — H into it (no H in the puzzle: no tiles)
+  f value       — off the top; up from the bottom, Wild Card Value / (Bonus Round), one bar
                   Average Prize with $50,499 above it
-  h shrink      — the bar lowered to 6.32% of itself, the rest faded; $3,192 beside it
-  i usage       — off the left; from the right, Wild Usage Frequency; Actual and Model
+  g shrink      — the bar lowered to 6.32% of itself, the rest faded; $3,192 beside it
+  h usage       — off the left; from the right, Wild Usage Frequency; Actual and Model
                   grow (12's bars)
-  j when        — off the left; from the right, When to Use Wild, Round 1 to 4 across
-  k top_dollar  — each round's Top Dollar wedge up from the bottom under its label
-  l round1      — Round 1's $900, $850, $800 up beside its $2,500
-  m round3      — Round 3's $900, $850 up beside its $3,500
+  i when        — off the left; from the right, When to Use Wild, Round 1 to 4 across
+  j top_dollar  — each round's Top Dollar wedge up from the bottom under its label
+  k round1      — Round 1's $900, $850, $800 up beside its $2,500
+  l round3      — Round 3's $900, $850 up beside its $3,500
 
-Scene 18 is animated and unwritten, so 17 ends with m's frame up.
+Scene 18 is animated and unwritten, so 17 ends with l's frame up.
 
 NUMBERS: all from assets/wild_card_cache.json (assets/wild_card_data.py), each checked
 against wedges.ipynb's saved output:
-  $50,499, 6.32 points, $3,192 (g-h) — wc04, `bonus_analysis.wild_card_bonus_ev`: the bonus
+  $50,499, 6.32 points, $3,192 (f-g) — wc04, `bonus_analysis.wild_card_bonus_ev`: the bonus
                   search's best final EWMA with 4 consonants less with 3, times the average
                   bonus prize of the last 5 years ($1,000,000 included)
-  Model 27.6% (i)  — wc08's P(spent) under the best threshold rule, over its 478 scored
+  Model 27.6% (h)  — wc08's P(spent) under the best threshold rule, over its 478 scored
                   pickups ("all" row)
-  Actual 5.2% (i)  — of those same 478 pickups, the 25 really spent in the main game (the
+  Actual 5.2% (h)  — of those same 478 pickups, the 25 really spent in the main game (the
                   user's, 2026-11-10: per pickup, the model's set)
-  the wedges (k-m) — wc04's best threshold rule (R1 $800+, R2 $3,500+, R3 $850+, R4 $5,000+),
+  the wedges (j-l) — wc04's best threshold rule (R1 $800+, R2 $3,500+, R3 $850+, R4 $5,000+),
                   each round's S44 cash values at or above it (`cash_values`), one a value
 $500 a letter on the WILD CARD: assets/wheel.py UNDER_WILD (the VO's "a $500 wedge").
 Yellow's $0 at the start: the user's (2026-11-10). FLAGGED: red's $2,300 and blue's $1,450
 are stand-ins (the user asked for some money on the board; no figure was given).
 
 REUSE MAP
-  board, boxes, pill (a-c) — assets/scoreboard.py `ScoreboardView`, yellow's turn by the
+  board, boxes, pill (a-b) — assets/scoreboard.py `ScoreboardView`, yellow's turn by the
                       others' WHEEL_DIM (09's setup, 09prize_wedge.py:199-217); on from
-                      frame 0; off with d's send
+                      frame 0; off with c's send
   wheel view (a)    — `Wheel(round=1)`, `Pointers`, `place_wheel`, `to_wheel_view` applied at
                       once (09's `_done`), resting as 13's setup rests (13final_spin.py:137);
                       the landing's dims applied at once (`spin_dims`, as a spin leaves them);
                       off down by config `play_return` (09:326)
   card to the corner (a) — the card alone (the space label's first piece) on scoreboard
                       `take_wedge`'s move, ending at 09's HELD spot (`_take_held`,
-                      09:300-316); the $500 slipped under the space's fills from
+                      09:300-316); in the same play the $500, scoreboard `take_wedge` of
                       `Wheel(wild_card=False)` at the same pose (09's `_setup_take`,
-                      09:278-298), the space itself hidden, so only the card leaves
-  bubbles (b, c)    — `guess_bubble` over the held wedge + config `play_bubble` (09:222-226)
-  quick scoring (b, c) — 12's `_quick_score` (12express.py:608-625): one glock, one thud,
+                      09:278-298), to the money-wedge spot (the user); the space hidden
+  bubbles (b)       — `guess_bubble` over the held wedge + config `play_bubble` (09:222-226)
+  quick scoring (b) — 12's `_quick_score` (12express.py:608-625): one glock, one thud,
                       the box counting the letter's whole money
-  wild spent (c)    — 12n's held-wedge exit: `drop_wedge`, `FadeOut` with quick_whoosh_sfx
-                      (12express.py:643-653), alongside c's bubble
-  send off left (d, i, j) — scoreboard OFF_LEFT, config `play_send`'s move (01intro.py:192),
+  wild spent (b)    — 12n's held-wedge exit: `drop_wedge`, `FadeOut` with quick_whoosh_sfx
+                      (12express.py:643-653), the $500 fading with it (the user), alongside
+                      C's bubble
+  send off left (c, h, i) — scoreboard OFF_LEFT, config `play_send`'s move (01intro.py:192),
                       the new frame in from the right in the same play, whoosh_sfx
-  bonus board (d)   — 15's `_setup_board_in` placement (15bonus_letters.py:293-308) with
+  bonus board (c)   — 15's `_setup_board_in` placement (15bonus_letters.py:293-308) with
                       15's constants, `LetterBox` at 15's BOX_EDGE (15:386-401), RSTLN E
                       bottom left as 15g leaves it
-  blank (e)         — the box's frame to a LetterBox(4, 1)'s, the letters sliding to its
+  blank (d)         — the box's frame to a LetterBox(4, 1)'s, the letters sliding to its
                       slots, its fourth dash in with PING (no precedent; scene-local, the user)
-  fill H (f)        — 15's `_fill` (15:256-280), called from 15's class
-  off top / up from bottom (g) — 07j's swap (07vowel_cost.py:808-820), whoosh_sfx
-  titles (g, i, j)  — crisp_text 44 bold white at y 3.5 (07:203); g's subtitle 15n's
+  fill H (e)        — 15's `_fill` (15:256-280), called from 15's class
+  off top / up from bottom (f) — 07j's swap (07vowel_cost.py:808-820), whoosh_sfx
+  titles (f, h, i)  — crisp_text 44 bold white at y 3.5 (07:203); f's subtitle 15n's
                       (SUBTITLE_SIZE 30, SUBTITLE_GAP 0.12, 15:167-169)
-  value bar (g-h)   — 07's `_money_column` look: bar_graph `get_stacked_column` under a
+  value bar (f-g)   — 07's `_money_column` look: bar_graph `get_stacked_column` under a
                       `column_cover`, 07's BAR_BASE / FULL_H / J_W / TIER_GAP / FADED and
                       `_money_label`; lowered by `lower_cover` with BAR_DOWN (07k,
                       07:822-826); $3,192 07's `_side_label` (07:786-790), fading in late
                   (07l); "Average Prize" under it as 12's bar names (`_name`, 12:235-238)
-  usage bars (i)    — 12's `_setup_actual` / `_bar` (12express.py:673-702): `get_bar_chart`
+  usage bars (h)    — 12's `_setup_actual` / `_bar` (12express.py:673-702): `get_bar_chart`
                       y_max 100, LIGHT_BLUE, `_name` names, x.x% above, x axis; both bars up
-                      in i, Actual then Model (grow_bars' lag), one BAR_UP
-  round labels (j)  — crisp_text 36 (08's T_TITLE_SIZE) white on one baseline, in with the
+                      in h, Actual then Model (grow_bars' lag), one BAR_UP
+  round labels (i)  — crisp_text 36 (08's T_TITLE_SIZE) white on one baseline, in with the
                       title; labels and wedges placed so the title to the labels equals the
                       wedges to the frame's bottom (the user)
-  wedges (k-m)      — copies of a `Wheel(round=r)`'s spaces stood upright (10's `_upright`,
+  wedges (j-l)      — copies of a `Wheel(round=r)`'s spaces stood upright (10's `_upright`,
                       10mystery.py:247-250) and scaled to WEDGE_H (10:450-460); up from below
                       the frame with quick_whoosh_sfx, a lag between them; a row re-centring
                       as wedges join it, its Top Dollar sliding over
@@ -108,7 +110,8 @@ from bpkfigures.bar_graph import (get_bar_chart, grow_bars, get_stacked_column, 
 from assets.board import Board
 from assets.scoreboard import (ScoreboardView, CategoryPill, BOARD_SCALE, guess_bubble,
                                bubble_out, place_wheel, to_wheel_view, spin_dims, SEATS,
-                               WHEEL_DIM, POINTER_DIM, WEDGE_Z, WEDGE_SCALE, OFF_LEFT)
+                               WHEEL_DIM, POINTER_DIM, WEDGE_Z, WEDGE_SCALE, OFF_LEFT,
+                               take_wedge)
 from assets.tiles import fits
 from assets.wheel import Wheel, Pointers, LAYOUT, WILD_POS, UNDER_WILD, TD_POS, ROUNDS
 from assets.letter_box import LetterBox, BOX_H
@@ -149,26 +152,26 @@ OFF = 9.5                                 # 05's: a shift that takes a thing off
 TITLE_Y, TITLE_SIZE = 3.5, 44             # 03j's title
 SEND_TIME = 1.5                           # 07j's frame swap
 
-# d-f: the bonus board, as 15 leaves it with C D P O (the script's)
+# c-d: the bonus board, as 15 leaves it with C D P O (the script's)
 PICKS = ("CDP", "O")
-FOURTH = "H"                              # f: the script's
+FOURTH = "H"                              # e: the script's
 
-# g-h: the value bar
+# f-g: the value bar
 V_TITLE = "Wild Card Value"               # the script's
 V_SUBTITLE = "(Bonus Round)"              # the script's, at subtitle size
 V_NAME = "Average Prize"                  # the script's
 V_FULL_H = 4.5                            # the average prize's height: 07's FULL_H (5.0)
-                                          # put its label 0.05 under g's subtitle
+                                          # put its label 0.05 under f's subtitle
 V_UNIT = V_FULL_H / BONUS["prize"]
 NAME_GAP = 0.2
 
-# i: the usage bars
+# h: the usage bars
 U_TITLE = "Wild Usage Frequency"          # the script's
 U_BARS = [("Actual", USAGE["actual"]), ("Model", USAGE["model"])]
 U_CENTER = np.array([0.0, -0.7, 0])       # 12's B_CENTER
 U_WIDTH, U_HEIGHT = 6.0, 4.8              # 12's height; narrower for two bars
 
-# j-m: when to use it
+# i-l: when to use it
 W_TITLE = "When to Use Wild"              # the script's
 ROUND_X = (-6.0, -2.0, 2.0, 6.0)
 ROUND_Y = 2.35                            # the labels' baseline
@@ -181,7 +184,7 @@ WHEN = {int(n): v for n, v in RULE["values"].items()}
 assert [WHEN[n][0] for n in sorted(WHEN)] == [ROUNDS[n]["top_dollar"] for n in sorted(WHEN)], \
     "each round's first wedge is its Top Dollar"
 assert sorted(WHEN) == [1, 2, 3, 4]
-assert len(WHEN[2]) == len(WHEN[4]) == 1, "k-m bring up others only in Rounds 1 and 3"
+assert len(WHEN[2]) == len(WHEN[4]) == 1, "j-l bring up others only in Rounds 1 and 3"
 
 
 def _upright(wheel, i):
@@ -206,18 +209,17 @@ def _title(text):
 class WildCard(WheelOfFortuneScene):
     """BEAT MAP
     wild        — a: on the WILD CARD; the board back, the card to the corner
-    call_d      — b: D, $1,000
-    call_c      — c: C on the card, which poofs; $500
-    bonus_board — d: off the left; the LIKE AND SUBSCRIBE board with C D P O in from the right
-    blank       — e: a fourth consonant dash
-    fill_h      — f: H into it
-    value       — g: off the top; Wild Card Value, the Average Prize bar
-    shrink      — h: lowered to 6.32%; $3,192
-    usage       — i: off the left; Wild Usage Frequency, Actual and Model
-    when        — j: off the left; When to Use Wild, Round 1-4
-    top_dollar  — k: each round's Top Dollar wedge
-    round1      — l: Round 1's others
-    round3      — m: Round 3's others
+    calls       — b: D, $1,000; C on the card, which poofs with its $500; $500
+    bonus_board — c: off the left; the LIKE AND SUBSCRIBE board with C D P O in from the right
+    blank       — d: a fourth consonant dash
+    fill_h      — e: H into it
+    value       — f: off the top; Wild Card Value, the Average Prize bar
+    shrink      — g: lowered to 6.32%; $3,192
+    usage       — h: off the left; Wild Usage Frequency, Actual and Model
+    when        — i: off the left; When to Use Wild, Round 1-4
+    top_dollar  — j: each round's Top Dollar wedge
+    round1      — k: Round 1's others
+    round3      — l: Round 3's others
     """
 
     def setup_scene(self):
@@ -277,10 +279,13 @@ class WildCard(WheelOfFortuneScene):
                   run_time=run_time)
         self.remove(leaving, *leaving.submobjects)
 
-    # a : the board back, the WILD CARD to the held spot, its $500 left on the wheel
+    # a : the board back; the WILD CARD to the held spot (top left) as its $500 goes to the
+    #     money-wedge spot (bottom left) (the user)
     def _setup_take(self):
-        """09's `_setup_take` for the WILD CARD: its $500 from a wheel at the same pose
-        without it, slipped in under its fills."""
+        """09's `_setup_take` for the WILD CARD, both halves taken: the $500 from a wheel at
+        the same pose without the card (scoreboard `take_wedge`, to the money-wedge spot),
+        and the card alone (`_take_card`, to the held spot). Returns (card, its move, the
+        $500, its move)."""
         w = self.wheel
         bare = Wheel(round=1, wild_card=False)
         c, _, turn = w.pose()
@@ -288,12 +293,9 @@ class WildCard(WheelOfFortuneScene):
         bare.rotate(turn, about_point=c0)
         bare.scale(w.ring.width / bare.ring.width, about_point=c0, scale_stroke=True)
         bare.shift(c - c0)
-        first = min(w.fills.submobjects.index(f) for f in w._space_fills[WILD_POS])
-        under = bare.space(WILD_POS).set_opacity(WHEEL_DIM)   # the wheel is dimmed
-        for m in reversed(list(under)):
-            w.fills.submobjects.insert(first, m)
+        money, money_move = take_wedge(self.view, bare, WILD_POS)
         self.wild_space = w.space(WILD_POS)
-        return self._take_card()
+        return (*self._take_card(), money, money_move)
 
     def _take_card(self):
         """(card, animation): a copy of the WILD CARD's card alone (its label's first piece),
@@ -317,32 +319,31 @@ class WildCard(WheelOfFortuneScene):
 
     @subscene
     def wild(self):
-        wedge, move = self._setup_take()
-        P09._set_looks(self.wild_space, P09._looks(self.wild_space), 0)  # off as its copy lifts
-        self.play_return(self.view, self.wheel, self.pointers, self.rise, move, run_time=1.0)
-        self.view.set_wedge(wedge)
+        card, card_move, self.money, money_move = self._setup_take()
+        P09._set_looks(self.wild_space, P09._looks(self.wild_space), 0)  # off as its copies lift
+        self.play_return(self.view, self.wheel, self.pointers, self.rise, card_move,
+                         money_move, run_time=1.0)
+        self.view.set_wedge(card)
         self.remove(self.wheel, self.pointers)   # below the frame: gone for good
         self.wheel = self.pointers = self.rise = self.wild_space = None
 
-    # b : D, two copies at $500
+    # b : D, two copies at $500; then C on the WILD CARD (the previous spin's $500, no spin):
+    #     the card and the $500 poof as C's bubble grows (12n's exit) (the user: one beat)
     @subscene
-    def call_d(self):
+    def calls(self):
         self._guess(CALLS[0], run_time=0.3)
         self._quick_score(CALLS[0], run_time=0.6)
-
-    # c : C on the WILD CARD (the previous spin's $500, no spin): the card poofs as the
-    #     bubble grows (12n's exit)
-    @subscene
-    def call_c(self):
         wedge = self.view.drop_wedge()
-        self.card_shape = wedge.copy()          # d brings the card back by the bonus board
+        self.card_shape = wedge.copy()          # c brings the card back by the bonus board
         self.card_gap = self.view.box_gap       # its left edge from the frame's
         self.quick_whoosh_sfx(0.5)
-        self._guess(CALLS[1], FadeOut(wedge), run_time=0.5, grow_time=0.3)
-        self.remove(wedge)
+        self._guess(CALLS[1], FadeOut(wedge), FadeOut(self.money), run_time=0.5,
+                    grow_time=0.3)
+        self.remove(wedge, self.money)
+        self.money = None
         self._quick_score(CALLS[1], run_time=0.6)
 
-    # d : everything off the left; 15's board, C D P O, in from the right
+    # c : everything off the left; 15's board, C D P O, in from the right
     def _setup_bonus_board(self):
         board = Board()
         board.show_puzzle(P15.PHRASE)              # before scaling: its letters scale too
@@ -372,7 +373,7 @@ class WildCard(WheelOfFortuneScene):
                            board.frame.get_top()[1] - self.card.height / 2, 0])
         self.card_shape = None
         self.coming = VGroup(self.bview, given, self.box, self.card)
-        fits(self.coming, "d's board and boxes")
+        fits(self.coming, "c's board and boxes")
         self.coming.shift(-OFF_LEFT)
 
     def _put(self, box, k, ch):
@@ -391,7 +392,7 @@ class WildCard(WheelOfFortuneScene):
         self.add(*self.coming.submobjects)
         self.coming = None
 
-    # e : the box widens to the left (its right edge kept), a fourth consonant dash after P
+    # d : the box widens to the left (its right edge kept), a fourth consonant dash after P
     def _setup_blank(self):
         old = self.box
         self.wide = LetterBox(len(PICKS[0]) + 1, len(PICKS[1]))
@@ -428,13 +429,13 @@ class WildCard(WheelOfFortuneScene):
         self.add(wide)
         self.box, self.wide = wide, None
 
-    # f : H into the blank (15's fill)
+    # e : H into the blank (15's fill)
     @subscene
     def fill_h(self):
         assert FOURTH not in P15.PHRASE        # no tiles to show
         P15.BonusLetters._fill(self, self.box, FOURTH, run_time=0.6)
 
-    # g : off the top; up from the bottom, the title and the Average Prize bar (07j's)
+    # f : off the top; up from the bottom, the title and the Average Prize bar (07j's)
     def _setup_value(self):
         ev, prize = BONUS["ev"], BONUS["prize"]
         self.v_col = get_stacked_column([ev, prize - ev], [P07.BAR_COLOR] * 2, width=P07.J_W,
@@ -449,7 +450,7 @@ class WildCard(WheelOfFortuneScene):
         self.v_ev = P07.VowelCost._side_label(self, self.v_col, 0, P07._dollars(ev))
         fits(VGroup(self.v_title, self.v_sub, self.v_top, self.v_cover, self.v_name, self.v_ev),
              "g-h's bar and labels")
-        assert self.v_top.get_top()[1] < self.v_sub.get_bottom()[1] - 0.2, "g's label meets the subtitle"
+        assert self.v_top.get_top()[1] < self.v_sub.get_bottom()[1] - 0.2, "f's label meets the subtitle"
         self.v_new = VGroup(self.v_title, self.v_sub, self.v_cover, self.v_top,
                             self.v_name).shift(DOWN * OFF)
 
@@ -465,7 +466,7 @@ class WildCard(WheelOfFortuneScene):
         self.add(self.v_col)                    # under the cover until it is lowered
         self.bring_to_front(self.v_cover)
 
-    # h : lowered to the EV's part, the rest faded; $3,192 beside it (07k-l's)
+    # g : lowered to the EV's part, the rest faded; $3,192 beside it (07k-k's)
     @subscene
     def shrink(self):
         name, gain, _ = BAR_DOWN
@@ -473,7 +474,7 @@ class WildCard(WheelOfFortuneScene):
         self.play(lower_cover(self.v_col, self.v_cover, 0),
                   FadeIn(self.v_ev, rate_func=squish_rate_func(smooth, 0.4, 1)), run_time=0.85)
 
-    # i : off the left; from the right, the title and Actual and Model growing (12's)
+    # h : off the left; from the right, the title and Actual and Model growing (12's)
     def _setup_usage(self):
         self.u_title = _title(U_TITLE)
         self.chart = get_bar_chart(U_BARS, center=U_CENTER, width=U_WIDTH, height=U_HEIGHT,
@@ -482,7 +483,7 @@ class WildCard(WheelOfFortuneScene):
         self.pcts = [crisp_text(f"{v:.1f}%", font_size=P12.MONEY_LABEL_SIZE, color=WHITE)
                      .next_to(bar, UP, buff=P12.PCT_GAP)
                      for bar, (_, v) in zip(self.chart.bars, U_BARS)]
-        fits(VGroup(self.u_title, self.chart, *self.pcts), "i's chart")
+        fits(VGroup(self.u_title, self.chart, *self.pcts), "h's chart")
         assert max(p.get_top()[1] for p in self.pcts) < self.u_title.get_bottom()[1] - 0.2, \
             "a % meets the title"
         self.coming = VGroup(self.u_title, self.chart.x_axis, *self.chart.labels).shift(-OFF_LEFT)
@@ -499,7 +500,7 @@ class WildCard(WheelOfFortuneScene):
         grow_bars(self, list(self.chart.bars), 1.2, lag=0.3,
                   extra=[FadeIn(p, rate_func=late) for p in self.pcts])
 
-    # j : off the left; from the right, the title and the four rounds across
+    # i : off the left; from the right, the title and the four rounds across
     def _setup_when(self):
         self.w_title = _title(W_TITLE)
         self.rounds = VGroup(*[crisp_text(f"Round {n}", font_size=ROUND_SIZE, color=WHITE,
@@ -512,7 +513,7 @@ class WildCard(WheelOfFortuneScene):
         s = (self.w_title.get_bottom()[1] - top - bottom - config.frame_y_radius) / 2
         self.rounds.shift(UP * s)
         self.round_y = ROUND_Y + s
-        fits(VGroup(self.w_title, self.rounds), "j's title and rounds")
+        fits(VGroup(self.w_title, self.rounds), "i's title and rounds")
         assert self.rounds.get_top()[1] < self.w_title.get_bottom()[1] - 0.2, "a round meets the title"
         self.coming = VGroup(self.w_title, self.rounds).shift(-OFF_LEFT)
 
@@ -524,7 +525,7 @@ class WildCard(WheelOfFortuneScene):
         self.coming = self.chart = self.pcts = self.u_title = None
         self.rows = {n: [] for n in WHEN}       # the wedges up so far, round by round
 
-    # k-m : wedges up from the bottom into their rows, a row re-centring as they join it
+    # j-k : wedges up from the bottom into their rows, a row re-centring as they join it
     def _slots(self, n, count):
         """Round n's row of `count` wedges, centred under its label: the wedges' centres."""
         w = _wedge(n, WHEN[n][0]).width
