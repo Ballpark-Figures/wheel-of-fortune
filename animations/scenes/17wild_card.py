@@ -342,12 +342,13 @@ class WildCard(WheelOfFortuneScene):
     def calls(self):
         self._guess(CALLS[0], run_time=0.3)
         self._quick_score(CALLS[0], run_time=0.6)
+        self.wait(0.5)
         wedge = self.view.drop_wedge()
         self.card_shape = wedge.copy()          # c brings the card back by the bonus board
         self.card_gap = self.view.box_gap       # its left edge from the frame's
-        self.quick_whoosh_sfx(0.5)
-        self._guess(CALLS[1], FadeOut(wedge), FadeOut(self.money), run_time=0.5,
-                    grow_time=0.3)
+        # 0.3 s, as D's: the same time from the bubble to the letters (the user)
+        self.quick_whoosh_sfx(0.3)
+        self._guess(CALLS[1], FadeOut(wedge), FadeOut(self.money), run_time=0.3)
         self.remove(wedge, self.money)
         self.money = None
         self._quick_score(CALLS[1], run_time=0.6)
