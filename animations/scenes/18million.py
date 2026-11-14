@@ -27,7 +27,8 @@ manim camera).
                      notebook's discount, the user's call over the script's .95^k);
                      $1,000,000 counts to $654,266 (f and g: one play until the user's split)
   h even_out       — the bars to equal heights, the same area, and together again, in one play
-  i envelope       — the $100,000 it replaces, off the right; $554,266
+  i envelope       — the $100,000 it replaces, off the right; $554,266; a footnote,
+                     *$100,000 prize, not $1,000 (the user: correcting the VO), out with j's split
   j one_in_24      — a 4 x 6 grid; then all but the bottom left cell off the frame, with a
                      bigger zoom; $23,094
   k bonus_win      — the chance of losing the bonus round off the right; $9,020
@@ -495,13 +496,23 @@ class Million(WheelOfFortuneScene):
         self.add(self.piece)
         self.bars = self.bar_boxes = self.shrunk = None
 
-    # i : the $100,000 envelope it replaces, off the right
+    # i : the $100,000 envelope it replaces, off the right; a footnote correcting the VO
+    #     (the user, 2026-11-14), in for i and out with j
+    def _setup_note(self, new):
+        """The shared footnote (style.py; wordle 09's), centred in the space under the
+        rectangle where it ends (`new`, the camera i ends on)."""
+        self.note = footnote("$100,000 prize, not $1,000")
+        x, y, w, h = _screen(new, BOX_D)
+        self.note.move_to([0, (y - h / 2 - config.frame_y_radius) / 2, 0])
+        fits(self.note, "i's footnote")
+
     @subscene
     def envelope(self):
         cut, moves, new = self._chop(BOX_D, (BOX_D[2], Y0, BOX_C[2], BOX_C[3]), ZOOM["d"],
                                      RIGHT * OFF)
+        self._setup_note(new)
         self.quick_whoosh_sfx(1.5)
-        self.play(*moves, self._count(MDW["gain"]), run_time=1.5)
+        self.play(*moves, self._count(MDW["gain"]), FadeIn(self.note), run_time=1.5)
         self.counter.end_count()
         self.remove(cut)
         self.cam = new
@@ -518,10 +529,13 @@ class Million(WheelOfFortuneScene):
         self._setup_one_in_24()
         self.remove(self.piece)
         self.add(*self.cells)
-        # split, then sent off and zoomed (two plays, the user's second thought)
+        # split, then sent off and zoomed (two plays, the user's second thought); i's
+        # footnote out with the split
         self.move_sfx(0.6)
         self.play(*[_to(m, self.cam, b, inset=GAP / 2) for m, b in zip(self.cells, self.cell_boxes)],
-                  run_time=0.6)
+                  FadeOut(self.note), run_time=0.6)
+        self.remove(self.note)
+        self.note = None
         self.wait(0.3)
         new = _cam_on(BOX_E, ZOOM["e"])
         keep, rest = self.cells[0], self.cells[1:]
