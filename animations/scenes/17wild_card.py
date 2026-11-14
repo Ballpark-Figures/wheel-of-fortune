@@ -7,7 +7,7 @@ consonant H; what it is worth in the bonus round; how often it is used; and when
                   rest dimmed), THE WILD / CHILD, RHYME TIME, THEIL showing, yellow $0; the
                   wheel goes down, the board comes back, and the card comes off the wedge to
                   the HELD spot by the board's top-left corner as its green $500 goes to the
-                  money-wedge spot, bottom left (the user)
+                  money-wedge spot, bottom left (the user), a copy: the $500 stays on the wheel
   b calls       — yellow's bubble D; QUICK SCORING, two D's, the box up $1,000; then
                   yellow's bubble C as the WILD CARD and its $500 poof (spent); C, the box
                   up $500 (old b and c, one beat: the user)
@@ -56,7 +56,8 @@ REUSE MAP
                       `take_wedge`'s move, ending at 09's HELD spot (`_take_held`,
                       09:300-316); in the same play the $500, scoreboard `take_wedge` of
                       `Wheel(wild_card=False)` at the same pose (09's `_setup_take`,
-                      09:278-298), to the money-wedge spot (the user); the space hidden
+                      09:278-298), to the money-wedge spot (the user); the $500 itself stays on the
+                      wheel, slipped under the space's fills, as a money wedge does (01, 02c, 13)
   bubbles (b)       — `guess_bubble` over the held wedge + config `play_bubble` (09:222-226)
   quick scoring (b) — 12's `_quick_score` (12express.py:608-625): one glock, one thud,
                       the box counting the letter's whole money
@@ -294,6 +295,12 @@ class WildCard(WheelOfFortuneScene):
         bare.scale(w.ring.width / bare.ring.width, about_point=c0, scale_stroke=True)
         bare.shift(c - c0)
         money, money_move = take_wedge(self.view, bare, WILD_POS)
+        # the $500 stays on the wheel (a money wedge does: only a COPY goes to the corner,
+        # as 01, 02c, 13), slipped in under the space's fills; only the card leaves
+        first = min(w.fills.submobjects.index(f) for f in w._space_fills[WILD_POS])
+        under = bare.space(WILD_POS).set_opacity(WHEEL_DIM)   # the wheel is dimmed
+        for m in reversed(list(under)):
+            w.fills.submobjects.insert(first, m)
         self.wild_space = w.space(WILD_POS)
         return (*self._take_card(), money, money_move)
 

@@ -1120,6 +1120,13 @@ A turn where the solver called a vowel and then solved is NOT one: the vowel may
 puzzle away. Never fold vowel-then-solve turns into it; set them apart if they are counted at all.
 
 ## Gameplay layout
+- **A WEDGE TAKEN TO A CORNER: a money value STAYS on the wheel, a physical piece LEAVES
+  it** (as on the show; the user, 2026-11-14). A money wedge (01, 02c, 13's $600, 17's $500
+  under the Wild Card) goes to the bottom-left as a COPY (`take_wedge`: "the wheel keeps its
+  own space"). A piece a player picks up (09's prize, 12's Express, 17's Wild Card, 18's
+  Million Dollar Wedge) goes to the HELD spot and is hidden on the wheel as it lifts
+  (`P09._set_looks(space, ..., 0)`). (Bit us on 17a: asked to send the $500 to the corner
+  too, the agent hid the whole space, so the $500 vanished from the wheel.)
 - **A HELD wedge (the PRIZE, and any wedge kept past its spin) sits by the board's TOP-LEFT
   corner** (the user, 2026-11-09), not the bottom-left spot of the current money wedge
   (`scoreboard.wedge_spot`): its left edge where that wedge's is, its top level with the
