@@ -310,7 +310,9 @@ class WildCard(WheelOfFortuneScene):
         HELD spot by the board's top-left corner (09's `_take_held`; the user: the card
         comes off, not the whole wedge)."""
         v, w = self.view, self.wheel
-        card = w.labels[WILD_POS][0].copy().set_z_index(WEDGE_Z)
+        # over the $500's copy as they part, as it sat over its space on the wheel (the
+        # user), and under a speech bubble (WEDGE_Z + 1), which draws over a held piece
+        card = w.labels[WILD_POS][0].copy().set_z_index(WEDGE_Z + 0.5)
         _, _, turn = w.pose()
         angle = (PI / 2 - w.space_angle(WILD_POS) - turn + PI) % TAU - PI
         upright = card.copy().rotate(angle).scale(WEDGE_SCALE, scale_stroke=True)
