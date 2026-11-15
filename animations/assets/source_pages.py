@@ -32,8 +32,12 @@ PAGES = {
     # STAND-IN until the user's screenshot: the domain, and a title that says it is a
     # stand-in (browser.py cannot draw an empty title) -- both FLAGGED
     "compendium_standin": ("buyavowel.boards.net", "STAND-IN: user's Compendium screenshot"),
-    # address and title filled in from the user's screenshot when it lands
-    "compendium":         ("buyavowel.boards.net", "STAND-IN: title from the screenshot"),
+    # the user's Firefox screenshot, 2026-11-15, cropped to the page (rows 237-2181 of
+    # 3456x2234) and scaled to 1920x1080. Address as its bar showed it, less the
+    # `?utm_source=google&utm_medium=organic` tracking tail. Its tab cut the title to
+    # "Wheel of Fortune Puzzle Compe..."; the rest is completed, not read.
+    "compendium":         ("buyavowel.boards.net/page/compendium",
+                           "Wheel of Fortune Puzzle Compendium"),
     # read off the live page by web_shots.py, 2026-11-15
     "andynwof_home":      ("andynwof.wordpress.com",
                            "WHEEL of FORTUNE with Andy Nguyen – The One Place for Everything Wheel"),
