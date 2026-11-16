@@ -144,7 +144,7 @@ def _fill(g, slots, words):
     return g, len(done)
 
 
-def _word_sets():
+def word_sets():
     """air date -> the Compendium's crossword word set (letters only per word)."""
     out = {}
     with COMPENDIUM.open(encoding="utf-8") as fh:
@@ -170,7 +170,7 @@ def _episodes():
 
 def load():
     """One record per broadcast episode whose recap prints a crossword grid."""
-    eps, words = _episodes(), _word_sets()
+    eps, words = _episodes(), word_sets()
     out = {}
     for f in sorted(glob.glob(str(PAGES / "*.json"))):
         for post in json.load(open(f, encoding="utf-8"))["posts"]:

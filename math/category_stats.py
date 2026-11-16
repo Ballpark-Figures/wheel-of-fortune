@@ -57,6 +57,14 @@ def letter_distribution(per_puzzle, column='letter'):
     return d
 
 
+def letter_presence(answers):
+    """Each letter's % of the given answers containing it, highest first (ties: earlier
+    letter first)."""
+    sets = pd.Series(list(answers)).map(lambda a: set(ch for ch in str(a).upper() if ch in LETTERS))
+    pct = {l: 100 * sets.map(lambda s: l in s).mean() for l in LETTERS}
+    return pd.Series(dict(sorted(pct.items(), key=lambda kv: (-kv[1], kv[0]))))
+
+
 def top_letters(puzzles, n=5, min_puzzles=1):
     """Per category: its puzzles, then its `n` letters with the highest % of puzzles
     containing them (each cell `LETTER pct`; ties go to the earlier letter). Categories with
@@ -66,9 +74,7 @@ def top_letters(puzzles, n=5, min_puzzles=1):
     for cat, g in p.groupby('category'):
         if len(g) < min_puzzles:
             continue
-        sets = g['answer'].map(lambda a: set(ch for ch in str(a).upper() if ch in LETTERS))
-        pct = {l: 100 * sets.map(lambda s: l in s).mean() for l in LETTERS}
-        ranked = sorted(pct.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+        ranked = list(letter_presence(g['answer']).items())[:n]
         rows[cat] = {'puzzles': len(g), **{k: f'{l} {v:.1f}' for k, (l, v) in enumerate(ranked, 1)}}
     t = pd.DataFrame.from_dict(rows, orient='index').sort_values('puzzles', ascending=False)
     t.index.name = 'category'
