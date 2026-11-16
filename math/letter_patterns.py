@@ -120,11 +120,24 @@ def count_one_letter(answers, letters, min_affix=6, ngram_sizes=(2, 3), min_coun
     return {k: v for k, v in counts.items() if next(iter(k[0])) in k[3]}
 
 
-def one_letter_tables(counts, ngram_sizes=(2, 3), min_affix=6, top=1):
-    """{table name: (word table, next-letter table)} from `count_one_letter`, ranked by the
-    top `top` options' count (module doc)."""
+def _keep(t, min_pct, min_count):
+    """Rows whose option(s) hold at least `min_pct`% of the pattern's appearances (the top
+    option's share for top 1; the two together for top 2) and whose count is at least
+    `min_count`. Compared unrounded."""
+    if t.empty:
+        return t
+    ok = (100 * t['count'] >= min_pct * t['appearances']) & (t['count'] >= min_count)
+    return t[ok].reset_index(drop=True)
+
+
+def one_letter_tables(counts, ngram_sizes=(2, 3), min_affix=6, top=1, min_pct=0, min_count=0):
+    """{table name: (word table, next-letter table, patterns before the thresholds)} from
+    `count_one_letter`, ranked by the top `top` options' count (module doc), keeping only rows
+    that pass `min_pct` and `min_count` (`_keep`; 0 keeps every row)."""
     out = {}
     for kind, n in KINDS + [('interior', m) for m in ngram_sizes]:
         cells = [(k, v) for k, v in counts.items() if (k[1], k[2]) == (kind, n)]
-        out[table_name(kind, n, min_affix)] = _rows(cells, kind, top)
+        by_word, by_next = _rows(cells, kind, top)
+        out[table_name(kind, n, min_affix)] = (_keep(by_word, min_pct, min_count),
+                                               _keep(by_next, min_pct, min_count), len(cells))
     return out
