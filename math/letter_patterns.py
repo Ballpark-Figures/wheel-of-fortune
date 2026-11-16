@@ -32,7 +32,7 @@ from collections import Counter
 import pandas as pd
 
 import regular_patterns as rpat
-from bonus_analysis import DASH, answer_words, letter_count, table_name
+from bonus_analysis import DASH, answer_words, letter_count, segments, table_name
 
 KINDS = rpat.KINDS
 
@@ -130,14 +130,74 @@ def _keep(t, min_pct, min_count):
     return t[ok].reset_index(drop=True)
 
 
-def one_letter_tables(counts, ngram_sizes=(2, 3), min_affix=6, top=1, min_pct=0, min_count=0):
-    """{table name: (word table, next-letter table, patterns before the thresholds)} from
-    `count_one_letter`, ranked by the top `top` options' count (module doc), keeping only rows
-    that pass `min_pct` and `min_count` (`_keep`; 0 keeps every row)."""
+def _passing(counts, kinds, top, min_pct, min_count):
+    """{(kind, n): (word table, next-letter table)}, each cut to the rows passing the thresholds."""
     out = {}
-    for kind, n in KINDS + [('interior', m) for m in ngram_sizes]:
+    for kind, n in kinds:
         cells = [(k, v) for k, v in counts.items() if (k[1], k[2]) == (kind, n)]
-        by_word, by_next = _rows(cells, kind, top)
-        out[table_name(kind, n, min_affix)] = (_keep(by_word, min_pct, min_count),
-                                               _keep(by_next, min_pct, min_count), len(cells))
+        out[kind, n] = tuple(_keep(t, min_pct, min_count) for t in _rows(cells, kind, top)) + (len(cells),)
+    return out
+
+
+def _keys(t):
+    return set(zip(t['pattern'], t['called'])) if not t.empty else set()
+
+
+def _drop(t, keys):
+    if t.empty:
+        return t
+    return t[[k not in keys for k in zip(t['pattern'], t['called'])]].reset_index(drop=True)
+
+
+def _parts(pattern, min_affix, ngram_sizes):
+    """The (kind, n, key) starts, endings and interior runs a whole-word pattern carries,
+    cut exactly as count_patterns cuts them (`bonus_analysis.segments`)."""
+    return [(k, n, key) for k, n, key, _, _ in segments(pattern, pattern, min_affix, ngram_sizes)
+            if k != 'whole']
+
+
+def one_letter_tables(counts, ngram_sizes=(2, 3), min_affix=6, top=1, min_pct=0, min_count=0,
+                      top1_pct=None, top1_count=None):
+    """{table name: (word table, next-letter table, info)} from `count_one_letter`, ranked by
+    the top `top` options' count (module doc). The rules, in order, each per kind and for word
+    and next-letter tables apart (the user's, 2026-11-16):
+      1. a row passes `min_pct` and `min_count` (`_keep`; 0 keeps every row);
+      2. top 2 only, given `top1_pct`/`top1_count`: a pattern whose TOP option passes those on
+         its own is dropped (it belongs to the top-1 table);
+      3. a WHOLE-WORD row is dropped when one of its own starts, endings or interior runs, with
+         the same called letter, passes rule 1 in the same table (word or next letter, at this
+         `top`);
+      4. a NEXT-LETTER row is dropped when the same pattern and called letter is in the word
+         table left after rules 1-3.
+    `info` counts the patterns and what each rule removed."""
+    kinds = KINDS + [('interior', m) for m in ngram_sizes]
+    passed = _passing(counts, kinds, top, min_pct, min_count)
+    alone = (_passing(counts, kinds, 1, top1_pct, top1_count)
+             if top > 1 and top1_pct is not None else None)
+    out = {}
+    for kind, n in kinds:
+        word, nxt, n_patterns = passed[kind, n]
+        info = {'patterns': n_patterns, 'pass word': len(word), 'pass next': len(nxt)}
+        if alone is not None:
+            w1, x1, _ = alone[kind, n]
+            word, nxt = _drop(word, _keys(w1)), _drop(nxt, _keys(x1))
+            info['word: top 1 passes'] = info['pass word'] - len(word)
+            info['next: top 1 passes'] = info['pass next'] - len(nxt)
+        if kind == 'whole':
+            for i, name in ((0, 'word'), (1, 'next')):
+                t = word if i == 0 else nxt
+                qualify = {kn: _keys(passed[kn][i]) for kn in kinds if kn != ('whole', 0)}
+                bad = {(p, c) for p, c in _keys(t)
+                       if any((key, c) in qualify[k, m] for k, m, key in _parts(p, min_affix, ngram_sizes))}
+                before = len(t)
+                t = _drop(t, bad)
+                info[f'{name}: a part passes'] = before - len(t)
+                if i == 0:
+                    word = t
+                else:
+                    nxt = t
+        before = len(nxt)
+        nxt = _drop(nxt, _keys(word))
+        info['next: in word table'] = before - len(nxt)
+        out[table_name(kind, n, min_affix)] = (word, nxt, info)
     return out
