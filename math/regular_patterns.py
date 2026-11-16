@@ -71,11 +71,13 @@ def _min_for(key, min_count, min_apostrophe):
 
 
 def count_patterns(answers, family, min_affix, ngram_sizes=(), min_count=0, min_apostrophe=None,
-                   dominant_share=1.0):
+                   dominant_share=1.0, called_sets=None):
     """{(called, kind, n, key): [appearances, Counter(actual), Counter(next letter)]}, interior
-    runs included, less their occurrences inside a predictable word, start or ending (module doc)."""
+    runs included, less their occurrences inside a predictable word, start or ending (module doc).
+    `called_sets` (an iterable of letter sets) replaces every subset of `family` when given
+    (letter_patterns.py: one called letter at a time)."""
     words = Counter(w for a in answers for w in answer_words(a) or [] if any(ch.isalpha() for ch in w))
-    sets = subsets(family)
+    sets = subsets(family) if called_sets is None else [frozenset(c) for c in called_sets]
     out = defaultdict(lambda: [0, Counter(), Counter()])
     inner = defaultdict(int)          # (called, kind, n, key, actual, inside, hidden) -> appearances
     for word, n_word in words.items():
