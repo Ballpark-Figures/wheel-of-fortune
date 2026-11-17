@@ -52,3 +52,9 @@ math/data/local/
 
 # Ignore notebook checkpoints
 **/.ipynb_checkpoints/
+
+# Bonus graphics (bonus/): their --stills staging dir and snapshot cache.
+edit_clips_bonus/
+bonus/**/cache/
+bonus/footage/*
+!bonus/footage/README.md
