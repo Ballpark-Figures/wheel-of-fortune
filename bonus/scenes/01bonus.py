@@ -347,9 +347,9 @@ def _table(rows, aligns, title, what, heads=None):
 def _staggered_words(cut):
     """Card m's table: a row per word length, its blank tiles then its top words with
     their %. A length of `cut` or more takes TWO lines, staggered (the user, 2026-11-19):
-    words 1, 3, 5 on the first, 2 and 4 on the second, half a step to the right. The
-    one-line rows keep columns aligned with each other; stripes as 03e's, one band per
-    row (a two-line row's band covers both lines)."""
+    words 1, 3, 5 on the first, 2 and 4 on the second, each still in its own column, so
+    every row shares the same five columns; stripes as 03e's, one band per row (a
+    two-line row's band covers both lines)."""
     rows = []
     for n in range(1, 11):
         cells = [_with_pct(tiles(w, TABLE_TILE), v, 1)
@@ -357,23 +357,29 @@ def _staggered_words(cut):
         rows.append((n, tiles("_" * n, TABLE_TILE), cells, n >= cut))
     label_w = max(r[1].width for r in rows)
     x0 = label_w + COL_GAP
-    flat = [r[2] for r in rows if not r[3]]
-    widths = [max((c[i].width for c in flat if i < len(c)), default=0) for i in range(5)]
-    xs = [x0 + sum(widths[:i]) + i * COL_GAP for i in range(5)]
+    # ONE set of five columns for every row (the user, 2026-11-19): a two-line row puts
+    # word i in column i, on its line. So column i+1 clears the widest one-line word i,
+    # and column i+2 clears the widest two-line word i (the next on its line).
+    def widest(two, i):
+        return max((r[2][i].width for r in rows if r[3] == two and i < len(r[2])),
+                   default=0)
+    xs = []
+    for i in range(5):
+        x = x0
+        if i >= 1:
+            x = max(x, xs[i - 1] + widest(False, i - 1) + COL_GAP)
+        if i >= 2:
+            x = max(x, xs[i - 2] + widest(True, i - 2) + COL_GAP)
+        xs.append(x)
     g, bands, y = VGroup(), [], 0.0
     for n, label, cells, two in rows:
         height = 2 * PITCH if two else PITCH
         mid = y - height / 2
         label.move_to([0, mid, 0]).align_to(np.array([label_w, 0, 0]), RIGHT)
         g.add(label)
-        if two:
-            step = max(c.width for c in cells) + COL_GAP
-            for i, c in enumerate(cells):
-                line_y = mid + PITCH / 2 if i % 2 == 0 else mid - PITCH / 2
-                c.move_to([0, line_y, 0]).align_to(np.array([x0 + i * step / 2, 0, 0]), LEFT)
-        else:
-            for i, c in enumerate(cells):
-                c.move_to([0, mid, 0]).align_to(np.array([xs[i], 0, 0]), LEFT)
+        for i, c in enumerate(cells):
+            line_y = mid if not two else (mid + PITCH / 2 if i % 2 == 0 else mid - PITCH / 2)
+            c.move_to([0, line_y, 0]).align_to(np.array([xs[i], 0, 0]), LEFT)
         g.add(*cells)
         bands.append((mid, height))
         y -= height
