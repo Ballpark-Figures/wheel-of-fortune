@@ -55,7 +55,7 @@ built, so every letter is fixed from the start):
   zh  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
   zi  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
   zj  wordle_after       — its 11f last frame (ICILY, BEFIT)
-  zk  wheel_values       — 07h's last frame (Season 44, both inflation lines)
+  zk  wheel_values       — 07i's last frame (Season 44, both inflation lines and Vowel (2026))
   zl  solve_title        — title card "When to Solve Puzzles"
   zm  finish_table       — 08x's last frame ($4,050 / $8,100 / $12,150)
   zn  finish_table_win   — 08y's last frame (the Win % model's cutoffs)
@@ -104,7 +104,7 @@ built, so every letter is fixed from the start):
   zzv hangman            — I Tried to Solve Hangman
   zzw rober              — Mark Rober's I Solved Every Board Game
 
-FRAMES (u, zb-zd, zf, zg, zl-zp, zs, zv, zza): bonus/frames/*.png, each the last frame of that beat's newest 1080p
+FRAMES (u, zc-ze, zg-zk, zm-zn, zt, zw, zzb, zzd, zzf-zzg): bonus/frames/*.png, each the last frame of that beat's newest 1080p
 render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
 11d/11f renders), copied 2026-11-18. A copy, so a later change to the beat does not reach
 it: re-extract and copy, then re-render the card.
@@ -807,7 +807,7 @@ class Bonus(WheelOfFortuneScene):
     def wordle_after(self):
         self._frame("wordle_11f")
 
-    # zk : 07h's last frame: Season 44's wheel values with both inflation lines
+    # zk : 07i's last frame: Season 44's wheel values, both inflation lines and Vowel (2026)
     @still
     def wheel_values(self):
         self._frame("wheel_values")
