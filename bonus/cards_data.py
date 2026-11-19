@@ -67,7 +67,7 @@ BONUS_SHARE_ROUNDS = 6188       # its cell 30's saved rounds: 2,319 + 3,074 + 79
 LEAD_N = 10                     # the user's top 10
 SURE_SETS = ("OCDP", "OCDHP")   # the user's CDPO and CDHPO (vowel first, as the run writes them)
 SIXTY = 60                      # the user's threshold for the long cards
-SIXTY_CARDS = {"next_whole"}    # the cards that use it
+SIXTY_CARDS = {"next_whole", "next_parts"}    # the cards that use it (next_parts: 2026-11-19)
 
 # card -> (top 1 or 2, "word" or "next", whole words or the starts/endings/middles)
 CARDS = {

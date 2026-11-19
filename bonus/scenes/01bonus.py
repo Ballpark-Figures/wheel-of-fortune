@@ -31,8 +31,9 @@ built, so every letter is fixed from the start):
   m   words_by_length    — top 5 words per word length (1 letter: A and I only), longer lengths staggered over two lines
   n   words_one_letter   — whole words, one letter called: pattern, top word, %
   o   parts_one_letter   — starts, endings, middles, one letter called: the same
-  p   next_one_letter    — [NOT BUILT] whole words, one letter called: the next letter
-  q   next_parts_one_letter — starts, endings, middles: the next letter
+  p   next_one_letter    — whole words, one letter called: the next letter (60%, noted)
+  q   next_parts_one_letter — starts, endings, middles: the next letter (60%, noted),
+                            starts, a gap, middles | endings, as o
   r   word_pairs         — whole words, one letter called: the top two words
   s   part_pairs         — starts, endings, middles: the top two
   t   tier_title         — title card "Alphabet Tier List"
@@ -175,9 +176,12 @@ STRIPE_PAD = 0.3                       # 03e's
 MARGIN = 0.3                           # the table's clearance from the frame's edges
 TITLE_CLEAR = 0.45                     # under the title
 HEAD_SIZE = 30                         # a column heading: CELL_SIZE, bold
+FOOT_SIZE = 24                         # a footnote: Wordle bonus's FOOTNOTE_FS
+FOOT_CLEAR = 0.3                       # its clearance above (Wordle bonus's FOOTNOTE_GAP)
+SIXTY_NOTE = "*60% threshold required here"   # the user's words, 2026-11-18
 MAX_BLOCKS = 4
 ADDED_COLOR = P04.ADDED_COLOR
-SPLIT_PARTS = ("words_parts",)         # o: starts, a gap, middles | endings
+SPLIT_PARTS = ("words_parts", "next_parts")   # o, q: starts, a gap, middles | endings
 DASH = "–"                             # bonus_analysis.DASH: a start's/ending's open side
 
 # FLAGGED: titles and headings are Claude's wording, from the user's descriptions
@@ -187,6 +191,7 @@ TITLES = {
     "words_by_length": "Top Words by Word Length",
     "words_one_letter": "Words, One Letter Called",
     "parts_one_letter": "Starts, Endings and Middles, One Letter Called",
+    "next_one_letter": "Next Letter: Words",
     "next_parts_one_letter": "Next Letter: Starts, Endings and Middles",
     "word_pairs": "Top Two Words, One Letter Called",
     "part_pairs": "Top Two Starts, Endings and Middles",
@@ -316,33 +321,41 @@ def _split(rows, k):
     return [rows[i:i + per] for i in range(0, len(rows), per)]
 
 
-def _region(title):
+def _region(title, foot=None):
     top = (title.get_bottom()[1] - TITLE_CLEAR) if title else config.frame_y_radius - MARGIN
-    return 2 * (config.frame_x_radius - MARGIN), top - (-config.frame_y_radius + MARGIN), top
+    bottom = (foot.get_top()[1] + FOOT_CLEAR) if foot else -config.frame_y_radius + MARGIN
+    return 2 * (config.frame_x_radius - MARGIN), top - bottom, top
 
 
-def _placed(group, title, what):
-    """`group` scaled down (never up) to the region under `title`, centred in it."""
-    w, h, top = _region(title)
+def _footnote(text):
+    """A note at the bottom of the frame (the user's 60% note, 2026-11-18)."""
+    return _text(text, size=FOOT_SIZE).move_to(
+        [0, -config.frame_y_radius + MARGIN, 0], aligned_edge=DOWN)
+
+
+def _placed(group, title, what, foot=None):
+    """`group` scaled down (never up) to the region under `title` (and above `foot`),
+    centred in it."""
+    w, h, top = _region(title, foot)
     s = min(1.0, w / group.width, h / group.height)
     group.scale(s)
     group.move_to([0, top - h / 2, 0])
     return fits(group, what)
 
 
-def _table(rows, aligns, title, what, heads=None):
+def _table(rows, aligns, title, what, heads=None, foot=None):
     """One table, split into the number of side-by-side blocks (1..MAX_BLOCKS) that lets
     it be drawn biggest in the region; `heads` repeated over every block."""
     best = None
     for k in range(1, min(MAX_BLOCKS, len(rows)) + 1):
         blocks = VGroup(*[_block(r, aligns, heads=heads) for r in _split(rows, k)]).arrange(
             RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
-        w, h, _ = _region(title)
+        w, h, _ = _region(title, foot)
         s = min(w / blocks.width, h / blocks.height)
         if best is None or s > best[0]:
             best = (s, blocks)
         rows = [[c.copy() for c in r] for r in rows]       # fresh cells for the next try
-    return _placed(best[1], title, what)
+    return _placed(best[1], title, what, foot)
 
 
 def _staggered_words(cut):
@@ -523,6 +536,10 @@ class Bonus(WheelOfFortuneScene):
     def _pattern_card(self, key, card, *, next_letter=False):
         title = self._title(key)
         d = DATA["patterns"][card]
+        foot = None
+        if d["min_pct"] == 60:
+            foot = _footnote(SIXTY_NOTE)
+            self.add(foot)
         rows, kinds = [], []
         for r in d["rows"]:
             row = [_pattern(r["pattern"])]
@@ -545,9 +562,9 @@ class Bonus(WheelOfFortuneScene):
             cols = [first, of["end"], of["word"]]
             blocks = VGroup(*[_block(c, aligns) for c in cols if c]).arrange(
                 RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
-            self.add(_placed(blocks, title, card))
+            self.add(_placed(blocks, title, card, foot))
             return
-        self.add(_table(rows, aligns, title, card))
+        self.add(_table(rows, aligns, title, card, foot=foot))
 
     # a : title card "Wheel of Fortune"
     @still
@@ -664,7 +681,7 @@ class Bonus(WheelOfFortuneScene):
     # p : whole words, one letter called: the next letter
     @still
     def next_one_letter(self):
-        raise NotImplementedError("p: 150 rows at 60% -- waiting on the user's call")
+        self._pattern_card("next_one_letter", "next_whole", next_letter=True)
 
     # q : starts, endings and middles: the next letter
     @still
