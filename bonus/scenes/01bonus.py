@@ -86,8 +86,8 @@ built, so every letter is fixed from the start):
   zzf bonus_categories_title — title card "Bonus Round Categories"
   zzg category_success   — 14f's last frame (categories' win rates)
   zzh category_odds      — 14n's last frame (the five common ones, Adjusted Odds)
-  zzi wapo               — [NOT BUILT] The Washington Post, 2015, "How to win Wheel of
-                           Fortune": waits for the user's screenshot (archive.is CAPTCHAs)
+  zzi wapo               — The Washington Post, 2015, "How to win Wheel of Fortune": the
+                           user's screenshot of the archive.is copy, in scene 19's window
   zzj category_words     — bonus.ipynb's category table: # puzzles, average words, average
                            word length (50+ puzzles, by puzzles)
   zzk bonus_round_title  — title card "Bonus Round"
@@ -950,8 +950,11 @@ class Bonus(WheelOfFortuneScene):
     # zzi : The Washington Post's "How to win Wheel of Fortune" (2015)
     @still
     def wapo(self):
-        raise NotImplementedError("the WaPo page: waiting on the user's screenshot (archive.is blocks "
-                                  "automated browsers)")
+        # the user's Safari screenshot of the archive.is copy (2026-11-18), cropped as d's;
+        # the address is the article's own (the archived URL, less archive.is's prefix) and
+        # the title its headline -- FLAGGED: Claude's choice of what the window shows
+        self._page("wapo_article", "washingtonpost.com/news/wonk/wp/2015/01/05/how-to-win-wheel-of-fortune",
+                   "How to win Wheel of Fortune")
 
     # zzj : bonus categories: words and average word length
     @still
