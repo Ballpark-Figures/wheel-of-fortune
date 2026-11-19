@@ -209,7 +209,7 @@ TITLES = {
     "next_parts_one_letter": "Next Letter: Starts, Endings and Middles",
     "word_pairs": "Top Two Words, One Letter Called",
     "part_pairs": "Top Two Starts, Endings and Middles",
-    "unshown_patterns": "Most Common Patterns After CDPO",
+    "unshown_patterns": "Most Common Other Words After CDPO",   # the user's wording
     "category_letters": "Top 5 Letters by Category",
     "same_letter": "SAME LETTER: The Letter",
     "crossing_letters": "Crossword: Crossing Letters",
