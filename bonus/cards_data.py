@@ -50,6 +50,7 @@ MIN_PCT_TOP2, MIN_COUNT_TOP2 = 50, 100
 CAT_MIN_PUZZLES = 50            # categories.ipynb's MIN_PUZZLES and TOP_MIN_PUZZLES
 CAT_COUNTS_MIN = 100            # card w (the user, 2026-11-19), not the notebook's 50
 CAT_LETTERS_MIN = 400           # card x (the user, 2026-11-19)
+XW_NOTEBOOK = (783, 90.7, 2.7)  # categories.ipynb's saved crosswords, E's and Q's %
 CAT_TOP_N = 5                   # its TOP_N
 NO_CATEGORY = "(no category)"   # left out, as scene 14's table (the user's call, 2026-11-10)
 # regular.ipynb cells 16 and 18: the points before Rounds 2 and 3 and the Triple Toss-Up are
@@ -147,6 +148,10 @@ def _categories(calls):
     total = sum(known.values())
     import pandas as pd
     cross = pd.Series(known).sort_values(ascending=False).items()   # the notebook's order
+    xw_sets = cg.word_sets()
+    xw_letters = cs.letter_presence(" ".join(ws) for ws in xw_sets.values())
+    assert (len(xw_sets), round(xw_letters["E"], 1), round(xw_letters["Q"], 1)) == \
+        XW_NOTEBOOK, "crossword letters no longer match categories.ipynb's saved output"
     return {
         "n_puzzles": len(puzzles),
         "frequency": [[c, int(n)] for c, n in freq["puzzles"].items()],
@@ -156,6 +161,10 @@ def _categories(calls):
                         for c, r in tops.iterrows()],
         "same_letter": [[l, int(r["puzzles"]), float(r["pct"])] for l, r in sl.iterrows()],
         "crossing": [[l, int(n), 100 * n / total] for l, n in cross],
+        # every crossword the Compendium lists, a letter once per puzzle (categories.ipynb's
+        # "the most common letters" cell, no date filter)
+        "crossword_letters": [[l, float(v)] for l, v in xw_letters.items()],
+        "crossword_puzzles": len(xw_sets),
     }
 
 
