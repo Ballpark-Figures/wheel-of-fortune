@@ -96,16 +96,19 @@ built, so every letter is fixed from the start):
   zzm bonus_leaders      — 16e's table, top 10 sets with 3 and with 4 consonants, each with
                            its final EWMA % (scene 16's run)
   zzn patterns_cdpo      — 16f's table: OCDP's predictable patterns (identical to 16f)
-  zzo patterns_cdhpo     — the same table for OCDHP at its best threshold
-  zzp wild_card_title    — title card "Wild Card"
-  zzq mdw_title          — title card "Million Dollar Wedge"
-  zzr misc_title         — title card "Miscellaneous"
-  zzs bandcamp           — 6884.bandcamp.com in scene 19's window (web_shots.py)
-  zzt connect4           — 2swap's I Solved Connect 4, YouTube's dark watch page (05e's)
-  zzu yahtzee            — I Solved Yahtzee*
-  zzv wordle             — I Solved Wordle*
-  zzw hangman            — I Tried to Solve Hangman
-  zzx rober              — Mark Rober's I Solved Every Board Game
+  zzo unshown_patterns   — the 20 most common whole-word patterns after RSTLNE + CDPO that 16f
+                           does not show, completed words left out, with their words
+                           (bonus.ipynb's table, the user's request)
+  zzp patterns_cdhpo     — zzn's table (16f's) for OCDHP at its best threshold
+  zzq wild_card_title    — title card "Wild Card"
+  zzr mdw_title          — title card "Million Dollar Wedge"
+  zzs misc_title         — title card "Miscellaneous"
+  zzt bandcamp           — 6884.bandcamp.com in scene 19's window (web_shots.py)
+  zzu connect4           — 2swap's I Solved Connect 4, YouTube's dark watch page (05e's)
+  zzv yahtzee            — I Solved Yahtzee*
+  zzw wordle             — I Solved Wordle*
+  zzx hangman            — I Tried to Solve Hangman
+  zzy rober              — Mark Rober's I Solved Every Board Game
 
 FRAMES (u, zc-ze, zg-zk, zm-zn, zu, zx, zzc, zze, zzg-zzh): bonus/frames/*.png, each the last frame of that beat's newest 1080p
 render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
@@ -206,6 +209,7 @@ TITLES = {
     "next_parts_one_letter": "Next Letter: Starts, Endings and Middles",
     "word_pairs": "Top Two Words, One Letter Called",
     "part_pairs": "Top Two Starts, Endings and Middles",
+    "unshown_patterns": "Most Common Patterns After CDPO",
     "category_letters": "Top 5 Letters by Category",
     "same_letter": "SAME LETTER: The Letter",
     "crossing_letters": "Crossword: Crossing Letters",
@@ -994,53 +998,62 @@ class Bonus(WheelOfFortuneScene):
     def patterns_cdpo(self):
         self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDP"]["rows"]))
 
-    # zzo : the same for OCDHP
+    # zzo : the most common whole-word patterns after CDPO that 16f does not show
+    @still
+    def unshown_patterns(self):
+        title = self._title("unshown_patterns")
+        rows = [[_pattern(r["pattern"])] + [_with_pct(_fill(r["pattern"], w), v, 0)
+                                            for w, v in r["words"]]
+                for r in DATA["unshown"]]
+        self.add(_table(rows, [RIGHT] + [LEFT] * 5, title, "the unshown patterns"))
+
+    # zzp : zzn's table for OCDHP
     @still
     def patterns_cdhpo(self):
         self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDHP"]["rows"]))
 
-    # zzp : title card "Wild Card"
+    # zzq : title card "Wild Card"
     @still
     def wild_card_title(self):
         self._title_card("Wild Card")
 
-    # zzq : title card "Million Dollar Wedge"
+    # zzr : title card "Million Dollar Wedge"
     @still
     def mdw_title(self):
         self._title_card("Million Dollar Wedge")
 
-    # zzr : title card "Miscellaneous"
+    # zzs : title card "Miscellaneous"
     @still
     def misc_title(self):
         self._title_card("Miscellaneous")
 
-    # zzs : 6884's Bandcamp page in scene 19's window
+    # zzt : 6884's Bandcamp page in scene 19's window
     @still
     def bandcamp(self):
         # address and tab title as web_shots.py read them off the page, 2026-11-18
         self._page("bandcamp_6884", "6884.bandcamp.com", "Music | 6884")
 
-    # zzt : 2swap's I Solved Connect 4 on YouTube's dark watch page
+    # zzu : 2swap's I Solved Connect 4 on YouTube's dark watch page
     @still
     def connect4(self):
         self._youtube("connect4")
 
-    # zzu : I Solved Yahtzee*
+    # zzv : I Solved Yahtzee*
     @still
     def yahtzee(self):
         self._youtube("yahtzee")
 
-    # zzv : I Solved Wordle*
+    # zzw : I Solved Wordle*
     @still
     def wordle(self):
         self._youtube("wordle")
 
-    # zzw : I Tried to Solve Hangman
+    # zzx : I Tried to Solve Hangman
     @still
     def hangman(self):
         self._youtube("hangman")
 
-    # zzx : Mark Rober's I Solved Every Board Game
+    # zzy : Mark Rober's I Solved Every Board Game
     @still
     def rober(self):
         self._youtube("rober")

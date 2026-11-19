@@ -50,6 +50,9 @@ MIN_PCT_TOP2, MIN_COUNT_TOP2 = 50, 100
 CAT_MIN_PUZZLES = 50            # categories.ipynb's MIN_PUZZLES and TOP_MIN_PUZZLES
 CAT_COUNTS_MIN = 100            # card w (the user, 2026-11-19), not the notebook's 50
 CAT_LETTERS_MIN = 400           # card x (the user, 2026-11-19)
+UNSHOWN_LETTERS, UNSHOWN_SHARE, UNSHOWN_TOP, UNSHOWN_RUN = "OCDP", 0.65, 20, "run7"   # bonus.ipynb's
+UNSHOWN_MAX_WORDS, UNSHOWN_COVERAGE = 5, 90                          # its MAX_WORDS, COVERAGE_PCT
+UNSHOWN_NOTEBOOK = (15, "___", 231, "WAY", 20.8, "_O_N_", 41, 20)   # its saved output, 2026-11-19
 XW_NOTEBOOK = (783, 90.7, 2.7)  # categories.ipynb's saved crosswords, E's and Q's %
 CAT_TOP_N = 5                   # its TOP_N
 NO_CATEGORY = "(no category)"   # left out, as scene 14's table (the user's call, 2026-11-10)
@@ -216,6 +219,39 @@ def _wins_this_turn(regular, eventual):
     return [b for b in bands if b["starts"] >= WHO_WINS_MIN]
 
 
+def _unshown():
+    """bonus.ipynb's "Most common whole-word patterns after RSTLNE + CDPO, leaving out the
+    ones scene 16f shows" (the user, 2026-11-19), with its settings: the board after RSTLNE +
+    UNSHOWN_LETTERS, every whole-word pattern most common first, less 16f's (predictable at
+    UNSHOWN_SHARE with run7's min_appearances) and completed words (no blank); per pattern the
+    words behind it until MAX_WORDS or COVERAGE_PCT. Checked against the notebook's saved
+    output (UNSHOWN_NOTEBOOK)."""
+    sys.path.insert(0, str(MATH))
+    from bonus_analysis import load_filtered, eval_puzzles, build_letters, pattern_table
+    meta = json.loads((MATH / "data" / "shared" / "bonus_search" / UNSHOWN_RUN / "meta.json").read_text())
+    bonus, _ = load_filtered()
+    _, words, _ = eval_puzzles(bonus, meta["start"], meta["end"])
+    built = build_letters(UNSHOWN_LETTERS, words, meta["min_affix_letters"], meta["ngram_sizes"])
+    at_cut = pattern_table(built, meta["min_appearances"], UNSHOWN_SHARE)
+    shown = set(at_cut[(at_cut["kind"] == "whole") & at_cut["predictable"]]["pattern"])
+    every = pattern_table(built, 1, UNSHOWN_SHARE)
+    whole = every[(every["kind"] == "whole") & ~every["pattern"].isin(shown)]
+    whole = whole[whole["pattern"].str.contains("_", regex=False)]
+    rows = []
+    for r in whole.sort_values(["appearances", "pattern"], ascending=[False, True]).head(UNSHOWN_TOP).itertuples():
+        cum, ws = 0.0, []
+        for case, n in r.cases[:UNSHOWN_MAX_WORDS]:
+            if cum >= UNSHOWN_COVERAGE:
+                break
+            ws.append([case, 100 * n / r.appearances])
+            cum += 100 * n / r.appearances
+        rows.append({"pattern": r.pattern, "appearances": int(r.appearances), "words": ws})
+    got = (len(shown), rows[0]["pattern"], rows[0]["appearances"], rows[0]["words"][0][0],
+           round(rows[0]["words"][0][1], 1), rows[-1]["pattern"], rows[-1]["appearances"], len(rows))
+    assert got == UNSHOWN_NOTEBOOK, f"unshown patterns {got} no longer match bonus.ipynb's"
+    return rows
+
+
 def _round1_example():
     """Scene 11's example-game search (win_prob_data, its settings: S39 on, USABLE, the theme
     filter) with Round 1 in place of the $1K toss-up: the most recent game where Round 1's
@@ -372,6 +408,7 @@ def build():
             "categories": categories,
             "margins": _margins(), "who_wins": _who_wins(regular),
             "wins_this_turn": _wins_this_turn(regular, _who_wins(regular)),
+            "unshown": _unshown(),
             "round1": _round1_example(), "celebrity": _celebrity_pie(),
             "bonus": _bonus(), "bonus_sets": _bonus_sets(),
             "letters": {"appear": appear, "freq": freq},
