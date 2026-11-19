@@ -177,6 +177,7 @@ TITLE_CLEAR = 0.45                     # under the title
 HEAD_SIZE = 30                         # a column heading: CELL_SIZE, bold
 MAX_BLOCKS = 4
 ADDED_COLOR = P04.ADDED_COLOR
+SPLIT_PARTS = ("words_parts",)         # o: a column each for starts, endings and middles
 DASH = "–"                             # bonus_analysis.DASH: a start's/ending's open side
 
 # FLAGGED: titles and headings are Claude's wording, from the user's descriptions
@@ -522,14 +523,27 @@ class Bonus(WheelOfFortuneScene):
     def _pattern_card(self, key, card, *, next_letter=False):
         title = self._title(key)
         d = DATA["patterns"][card]
-        rows = []
+        rows, kinds = [], []
         for r in d["rows"]:
             row = [_pattern(r["pattern"])]
             for opt, v in r["options"]:
                 cell = _letter(opt) if next_letter else _fill(r["pattern"], opt)
                 row.append(_with_pct(cell, v, 0))
             rows.append(row)
+            p = r["pattern"]
+            kinds.append("middle" if p.startswith(DASH) and p.endswith(DASH) else
+                         "end" if p.startswith(DASH) else
+                         "start" if p.endswith(DASH) else "word")
         aligns = [RIGHT] + [LEFT] * (len(rows[0]) - 1)
+        if card in SPLIT_PARTS:
+            # a column per kind: starts, then endings, then middles, each in the
+            # table's own order (the user, 2026-11-19)
+            cols = [[row for row, k in zip(rows, kinds) if k == kind]
+                    for kind in ("start", "end", "middle", "word")]
+            blocks = VGroup(*[_block(c, aligns) for c in cols if c]).arrange(
+                RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
+            self.add(_placed(blocks, title, card))
+            return
         self.add(_table(rows, aligns, title, card))
 
     # a : title card "Wheel of Fortune"
