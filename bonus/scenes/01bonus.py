@@ -35,6 +35,28 @@ built, so every letter is fixed from the start):
   q   next_parts_one_letter — starts, endings, middles: the next letter
   r   word_pairs         — whole words, one letter called: the top two words
   s   part_pairs         — starts, endings, middles: the top two
+  t   tier_title         — title card "Alphabet Tier List"
+  u   tier_list          — 05f's last frame
+  v   categories_title   — title card "Puzzle Categories"
+  w   category_counts    — categories with 50+ puzzles, # Appearances (categories.ipynb)
+  x   category_letters   — the same categories, top 5 letters by % of puzzles
+  y   same_letter        — SAME LETTER puzzles by the letter most words start with
+  z   crossing_letters   — letters on crossword crossing squares (printed grids)
+  za  vowels_title       — title card "Vowels and Consonants"
+  zb  vowel_losses       — 07l's last frame (the blue stacked bar)
+  zc  strategies         — 07w's last frame (every strategy)
+  zd  strategies_median  — 07x's last frame (median consonant earnings)
+  ze  solve_title        — title card "When to Solve Puzzles"
+  zf  solve_chance       — 06t's last frame (the chart and its logistic line)
+  zg  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
+  zh  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
+  zi  wordle_after       — its 11f last frame (ICILY, BEFIT)
+  zj  wheel_values       — 07h's last frame (Season 44, both inflation lines)
+
+FRAMES (u, zb-zj): bonus/frames/*.png, each the last frame of that beat's newest 1080p
+render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
+11d/11f renders), copied 2026-11-18. A copy, so a later change to the beat does not reach
+it: re-extract and copy, then re-render the card.
 
 REUSE MAP — every kind of still copies the MAIN VIDEO's own version of it.
   background  -> WheelOfFortuneScene's navy (BG_COLOR), as every main scene
@@ -53,6 +75,8 @@ REUSE MAP — every kind of still copies the MAIN VIDEO's own version of it.
                  04j's faded dotted tiles on its open side(s) (04letter_patterns.py
                  `_dotted`, loaded by path)
   letters     -> 03e's: a letter tile in its vowel/consonant colour (03's `_letter_color`)
+  category table -> 14f's: category names white crisp_text, bold column headings
+  a chart from the video -> that beat's own render, its last frame (FRAMES above)
 """
 from pathlib import Path
 import importlib.util
@@ -113,7 +137,13 @@ TITLES = {
     "next_parts_one_letter": "Next Letter: Starts, Endings and Middles",
     "word_pairs": "Top Two Words, One Letter Called",
     "part_pairs": "Top Two Starts, Endings and Middles",
+    "category_letters": "Top 5 Letters by Category",
+    "same_letter": "SAME LETTER: The Letter",
+    "crossing_letters": "Crossword: Crossing Letters",
 }
+CAT_HEADS = ("Category", "# Appearances")      # the user's "# Appearances"; Category 14f's
+CATS = DATA["categories"]
+FRAMES = Path(__file__).resolve().parent.parent / "frames"
 RANK_HEADS = ("% of Puzzles", "% of All Letters")
 
 
@@ -167,9 +197,12 @@ def _fill(key, word):
     return t
 
 
-def _block(rows, aligns, head=None):
+def _block(rows, aligns, head=None, heads=None):
     """Rows of cells laid in columns (each column's cells LEFT or RIGHT aligned), row
-    pitch PITCH, 03e's stripes behind every other row; `head` a bold heading over it."""
+    pitch PITCH, 03e's stripes behind every other row; `head` a bold heading over it;
+    `heads` a bold heading per column (14f's table), aligned as its column."""
+    if heads is not None:
+        rows = [[_text(h, bold=True, size=HEAD_SIZE) for h in heads]] + rows
     n_cols = max(len(r) for r in rows)
     widths = [max((r[c].width for r in rows if c < len(r)), default=0) for c in range(n_cols)]
     xs, x = [], 0.0
@@ -187,6 +220,8 @@ def _block(rows, aligns, head=None):
                 cell.move_to([0, y, 0]).align_to(np.array([xs[c] + widths[c], 0, 0]), RIGHT)
             g.add(cell)
     left, right = g.get_left()[0] - STRIPE_PAD, g.get_right()[0] + STRIPE_PAD
+    if heads is not None:
+        ys = ys[1:]                     # the stripes start under the headings
     stripes = row_stripes(ys, left, right, PITCH)
     stripes.set_z_index(-1)
     out = VGroup(stripes, g)
@@ -215,12 +250,12 @@ def _placed(group, title, what):
     return fits(group, what)
 
 
-def _table(rows, aligns, title, what):
+def _table(rows, aligns, title, what, heads=None):
     """One table, split into the number of side-by-side blocks (1..MAX_BLOCKS) that lets
-    it be drawn biggest in the region."""
+    it be drawn biggest in the region; `heads` repeated over every block."""
     best = None
     for k in range(1, min(MAX_BLOCKS, len(rows)) + 1):
-        blocks = VGroup(*[_block(r, aligns) for r in _split(rows, k)]).arrange(
+        blocks = VGroup(*[_block(r, aligns, heads=heads) for r in _split(rows, k)]).arrange(
             RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
         w, h, _ = _region(title)
         s = min(w / blocks.width, h / blocks.height)
@@ -251,6 +286,10 @@ class Bonus(WheelOfFortuneScene):
         """A page in scene 19's browser window."""
         self.add(browser_window(url, title, image=str(source_pages.MEDIA / f"{image}.png"),
                                 width=source_pages.WIN_W, aspect=source_pages.ASPECT))
+
+    def _frame(self, name):
+        """A frame of a finished render (bonus/frames/<name>.png, 1920x1080), full frame."""
+        self.add(ImageMobject(str(FRAMES / f"{name}.png")).scale_to_fit_height(config.frame_height))
 
     def _pattern_card(self, key, card, *, next_letter=False):
         title = self._title(key)
@@ -390,3 +429,97 @@ class Bonus(WheelOfFortuneScene):
     @still
     def part_pairs(self):
         self._pattern_card("part_pairs", "pairs_parts")
+
+    # t : title card "Alphabet Tier List"
+    @still
+    def tier_title(self):
+        self._title_card("Alphabet Tier List")
+
+    # u : the tier list, 05f's last frame
+    @still
+    def tier_list(self):
+        self._frame("tier_list")
+
+    # v : title card "Puzzle Categories"
+    @still
+    def categories_title(self):
+        self._title_card("Puzzle Categories")
+
+    # w : the most common categories and their puzzles
+    @still
+    def category_counts(self):
+        rows = [[_text(c), _text(f"{n:,}")] for c, n in CATS["frequency"]]
+        self.add(_table(rows, [LEFT, RIGHT], None, "the category counts",
+                        heads=CAT_HEADS))
+
+    # x : the most common categories' top 5 letters
+    @still
+    def category_letters(self):
+        title = self._title("category_letters")
+        rows = [[_text(c)] + [_with_pct(_letter(l), v, 1) for l, v in tops]
+                for c, _, tops in CATS["top_letters"]]
+        self.add(_table(rows, [LEFT] * 6, title, "the category letters"))
+
+    # y : SAME LETTER's letter
+    @still
+    def same_letter(self):
+        title = self._title("same_letter")
+        rows = [[_with_pct(_letter(l), p, 1)] for l, _, p in CATS["same_letter"]]
+        self.add(_table(rows, [LEFT], title, "the SAME LETTER letters"))
+
+    # z : the crossword's crossing letters
+    @still
+    def crossing_letters(self):
+        title = self._title("crossing_letters")
+        rows = [[_with_pct(_letter(l), p, 1)] for l, _, p in CATS["crossing"]]
+        self.add(_table(rows, [LEFT], title, "the crossing letters"))
+
+    # za : title card "Vowels and Consonants"
+    @still
+    def vowels_title(self):
+        self._title_card("Vowels and Consonants")
+
+    # zb : 07l's last frame: Average Winnings, less vowel cost and didn't win
+    @still
+    def vowel_losses(self):
+        self._frame("vowel_losses")
+
+    # zc : 07w's last frame: every strategy
+    @still
+    def strategies(self):
+        self._frame("strategies")
+
+    # zd : 07x's last frame: the strategies on median consonant earnings
+    @still
+    def strategies_median(self):
+        self._frame("strategies_median")
+
+    # ze : title card "When to Solve Puzzles"
+    @still
+    def solve_title(self):
+        self._title_card("When to Solve Puzzles")
+
+    # zf : 06t's last frame: the chance by % filled, with the logistic line
+    @still
+    def solve_chance(self):
+        self._frame("solve_chance")
+
+    # zg : 06v's last frame: the 3D chart with its fitted surface
+    @still
+    def solve_chance_3d(self):
+        self._frame("solve_chance_3d")
+
+    # zh : the Wordle video's 11d last frame: I_I_Y and B_F_T
+    @still
+    def wordle_before(self):
+        self._frame("wordle_11d")
+
+    # zi : its 11f last frame: ICILY and BEFIT
+    @still
+    def wordle_after(self):
+        self._frame("wordle_11f")
+
+    # zj : 07h's last frame: Season 44's wheel values with both inflation lines
+    @still
+    def wheel_values(self):
+        self._frame("wheel_values")

@@ -44,6 +44,9 @@ MIN_APPEARANCES = 300
 MIN_APOSTROPHE = 100
 MIN_PCT, MIN_COUNT = 50, 100
 MIN_PCT_TOP2, MIN_COUNT_TOP2 = 50, 100
+CAT_MIN_PUZZLES = 50            # categories.ipynb's MIN_PUZZLES and TOP_MIN_PUZZLES
+CAT_TOP_N = 5                   # its TOP_N
+NO_CATEGORY = "(no category)"   # left out, as scene 14's table (the user's call, 2026-11-10)
 SIXTY = 60                      # the user's threshold for the long cards
 SIXTY_CARDS = {"next_whole"}    # the cards that use it
 
@@ -92,6 +95,34 @@ def _rows(tables, what, whole, top):
     return out
 
 
+def _categories(calls):
+    """categories.ipynb's tables, its settings as on disk (cells 1, 3, 5, 7, 9): every
+    regular-play puzzle, final spins included, no date filter."""
+    import category_stats as cs
+    import crossword_grids as cg
+    puzzles = calls.drop_duplicates(["episode_id", "round_label"])[
+        ["episode_id", "round_label", "air_date", "category", "answer"]].reset_index(drop=True)
+    freq = cs.frequency(puzzles)
+    freq = freq[(freq["puzzles"] >= CAT_MIN_PUZZLES) & (freq.index != NO_CATEGORY)]
+    tops = cs.top_letters(puzzles, n=CAT_TOP_N, min_puzzles=CAT_MIN_PUZZLES)
+    tops = tops[tops.index != NO_CATEGORY]
+    sl = cs.letter_distribution(cs.same_letter(puzzles[puzzles["category"] == "SAME LETTER"]))
+    known, _ = cg.crossing_letters(cg.load())
+    total = sum(known.values())
+    import pandas as pd
+    cross = pd.Series(known).sort_values(ascending=False).items()   # the notebook's order
+    return {
+        "n_puzzles": len(puzzles),
+        "frequency": [[c, int(n)] for c, n in freq["puzzles"].items()],
+        "top_letters": [[c, int(r["puzzles"]),
+                         [[cell.split()[0], float(cell.split()[1])]
+                          for cell in (r[k] for k in range(1, CAT_TOP_N + 1))]]
+                        for c, r in tops.iterrows()],
+        "same_letter": [[l, int(r["puzzles"]), float(r["pct"])] for l, r in sl.iterrows()],
+        "crossing": [[l, int(n), 100 * n / total] for l, n in cross],
+    }
+
+
 def build():
     sys.path.insert(0, str(MATH))
     import first_guess as fg
@@ -137,7 +168,10 @@ def build():
             pct = MIN_PCT if top_n == 1 else MIN_PCT_TOP2
         patterns[card] = {"min_pct": pct, "rows": rows}
 
+    categories = _categories(calls)
+
     return {"n_puzzles": len(answers), "letters_called": letters,
+            "categories": categories,
             "letters": {"appear": appear, "freq": freq},
             "top_consonant": top_consonant, "top_consonant_ties": ties,
             "by_length": by_length, "words_by_length": words_by_length,
@@ -157,5 +191,10 @@ if __name__ == "__main__":
     print("top consonant:", [(l, c, round(p, 2)) for l, c, p in data["top_consonant"]])
     for n, ws in data["words_by_length"].items():
         print(f"  {n:>2}: " + ", ".join(f"{w} {p:.1f}" for w, p in ws))
+    c = data["categories"]
+    print(f"categories: {c['n_puzzles']:,} puzzles; {len(c['frequency'])} with {CAT_MIN_PUZZLES}+;"
+          f" top {c['frequency'][:3]}")
+    print("top letters:", c["top_letters"][0])
+    print("same letter:", c["same_letter"][:3], "crossing:", [(l, n, round(p, 2)) for l, n, p in c["crossing"][:3]])
     for card, d in data["patterns"].items():
         print(f"{card}: {len(d['rows'])} rows at {d['min_pct']}%")
