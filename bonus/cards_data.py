@@ -333,6 +333,10 @@ def build():
         else:
             rows = _rows(base[top_n], what, whole, top_n)
             pct = MIN_PCT if top_n == 1 else MIN_PCT_TOP2
+            if top_n == 2:
+                # a top-two row whose top answer alone reaches the word table's % but
+                # misses its count (YOU'RE, 76% of 107) is left out (the user, 2026-11-19)
+                rows = [r for r in rows if r["options"][0][1] < MIN_PCT]
         patterns[card] = {"min_pct": pct, "rows": rows}
 
     categories = _categories(calls)

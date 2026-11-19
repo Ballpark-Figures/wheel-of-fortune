@@ -4789,96 +4789,6 @@
       ]
      ],
      "together": 75.8
-    },
-    {
-     "pattern": "__O",
-     "called": "O",
-     "table": "Whole words",
-     "appearances": 145,
-     "count": 119,
-     "options": [
-      [
-       "TWO",
-       53.1
-      ],
-      [
-       "WHO",
-       29.0
-      ]
-     ],
-     "together": 82.1
-    },
-    {
-     "pattern": "I'__",
-     "called": "I",
-     "table": "Whole words",
-     "appearances": 116,
-     "count": 116,
-     "options": [
-      [
-       "I'LL",
-       53.4
-      ],
-      [
-       "I'VE",
-       46.6
-      ]
-     ],
-     "together": 100.0
-    },
-    {
-     "pattern": "__A",
-     "called": "A",
-     "table": "Whole words",
-     "appearances": 164,
-     "count": 116,
-     "options": [
-      [
-       "SEA",
-       54.9
-      ],
-      [
-       "TEA",
-       15.9
-      ]
-     ],
-     "together": 70.7
-    },
-    {
-     "pattern": "___'_E",
-     "called": "E",
-     "table": "Whole words",
-     "appearances": 107,
-     "count": 107,
-     "options": [
-      [
-       "YOU'RE",
-       75.7
-      ],
-      [
-       "YOU'VE",
-       24.3
-      ]
-     ],
-     "together": 100.0
-    },
-    {
-     "pattern": "_T__",
-     "called": "T",
-     "table": "Whole words",
-     "appearances": 137,
-     "count": 106,
-     "options": [
-      [
-       "STAR",
-       58.4
-      ],
-      [
-       "STOP",
-       19.0
-      ]
-     ],
-     "together": 77.4
     }
    ]
   },
@@ -5318,24 +5228,6 @@
      "together": 56.3
     },
     {
-     "pattern": "\u2013_T'\u2013",
-     "called": "T",
-     "table": "3-letter interior runs (words of 5+ characters)",
-     "appearances": 165,
-     "count": 147,
-     "options": [
-      [
-       "AT'",
-       56.4
-      ],
-      [
-       "ET'",
-       32.7
-      ]
-     ],
-     "together": 89.1
-    },
-    {
      "pattern": "E_E_\u2013",
      "called": "E",
      "table": "4-letter starts (words of 6+ letters)",
@@ -5372,42 +5264,6 @@
      "together": 64.7
     },
     {
-     "pattern": "\u2013N'_",
-     "called": "N",
-     "table": "3-letter endings (words of 6+ letters)",
-     "appearances": 119,
-     "count": 119,
-     "options": [
-      [
-       "N'S",
-       66.4
-      ],
-      [
-       "N'T",
-       33.6
-      ]
-     ],
-     "together": 100.0
-    },
-    {
-     "pattern": "\u2013_'R\u2013",
-     "called": "R",
-     "table": "3-letter interior runs (words of 5+ characters)",
-     "appearances": 128,
-     "count": 118,
-     "options": [
-      [
-       "U'R",
-       63.3
-      ],
-      [
-       "E'R",
-       28.9
-      ]
-     ],
-     "together": 92.2
-    },
-    {
      "pattern": "\u2013EE_",
      "called": "E",
      "table": "3-letter endings (words of 6+ letters)",
@@ -5424,24 +5280,6 @@
       ]
      ],
      "together": 57.6
-    },
-    {
-     "pattern": "\u2013EE_E",
-     "called": "E",
-     "table": "4-letter endings (words of 6+ letters)",
-     "appearances": 114,
-     "count": 110,
-     "options": [
-      [
-       "EESE",
-       81.6
-      ],
-      [
-       "EEZE",
-       14.9
-      ]
-     ],
-     "together": 96.5
     },
     {
      "pattern": "E__E\u2013",
