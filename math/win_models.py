@@ -103,9 +103,26 @@ def solver_by_share_filled(df, band=5, seat=0):
     2026-11-18, for the bonus video): the share of turn starts in each band won by `seat` (0
     the player starting the turn). A puzzle fully filled in goes in the top band."""
     solvers, _ = turn_start_solvers(df)
-    share = 100 * df.loc[solvers.index, 'letters_filled'] / df.loc[solvers.index, 'total_letters']
+    return _by_share_filled(df, solvers == seat, band)
+
+
+def solved_this_turn_by_share_filled(df, band=5):
+    """[{'band', 'rate', 'starts'}]: as `solver_by_share_filled`, the same turn starts in the
+    same bands, but the share of them where the player starting the turn solves the puzzle IN
+    THAT TURN (`control_outcomes`' won_this_turn at the turn's first call), rather than at any
+    later point (the user, 2026-11-19, for the bonus video). Unsolved rounds are left out, as
+    there."""
+    solvers, _ = turn_start_solvers(df)
+    outcomes, _, _ = control_outcomes(df)
+    return _by_share_filled(df, outcomes.loc[solvers.index, 'won_this_turn'], band)
+
+
+def _by_share_filled(df, won, band):
+    """`won` (a bool per turn start, indexed as `df`) averaged over `band`% bands of the
+    puzzle filled in at the turn start; a puzzle fully filled in goes in the top band."""
+    share = 100 * df.loc[won.index, 'letters_filled'] / df.loc[won.index, 'total_letters']
     k = (share // band).clip(upper=100 // band - 1).astype(int)
-    t = pd.DataFrame({'band': k, 'won': solvers == seat})
+    t = pd.DataFrame({'band': k, 'won': won.astype(bool)})
     g = t.groupby('band')['won'].agg(['mean', 'size'])
     return [{'band': int(b), 'rate': float(r['mean']), 'starts': int(r['size'])}
             for b, r in g.iterrows()]

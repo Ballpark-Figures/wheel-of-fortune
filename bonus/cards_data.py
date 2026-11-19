@@ -200,6 +200,22 @@ def _who_wins(regular):
     return [b for b in bands if b["starts"] >= WHO_WINS_MIN]
 
 
+def _wins_this_turn(regular, eventual):
+    """win_models.solved_this_turn_by_share_filled: the same turn starts and bands as
+    `_who_wins`, the share where the player starting the turn solves IN THAT TURN (the user,
+    2026-11-19). Checked against `_who_wins`: the same starts in every band, and never a
+    higher rate (a solve this turn is a win for the current player)."""
+    from win_models import solved_this_turn_by_share_filled
+    bands = solved_this_turn_by_share_filled(regular, band=WHO_WINS_BAND)
+    assert sum(b["starts"] for b in bands) == WHO_WINS_NOTEBOOK[0]
+    later = {b["band"]: b for b in eventual}
+    for b in bands:
+        if b["band"] in later:
+            assert b["starts"] == later[b["band"]]["starts"] and \
+                b["rate"] <= later[b["band"]]["rate"] + 1e-12, b
+    return [b for b in bands if b["starts"] >= WHO_WINS_MIN]
+
+
 def _round1_example():
     """Scene 11's example-game search (win_prob_data, its settings: S39 on, USABLE, the theme
     filter) with Round 1 in place of the $1K toss-up: the most recent game where Round 1's
@@ -355,6 +371,7 @@ def build():
     return {"n_puzzles": len(answers), "letters_called": letters,
             "categories": categories,
             "margins": _margins(), "who_wins": _who_wins(regular),
+            "wins_this_turn": _wins_this_turn(regular, _who_wins(regular)),
             "round1": _round1_example(), "celebrity": _celebrity_pie(),
             "bonus": _bonus(), "bonus_sets": _bonus_sets(),
             "letters": {"appear": appear, "freq": freq},
@@ -387,6 +404,7 @@ if __name__ == "__main__":
         print(f"after {m['after']}: {m['players']} players, a {m['a']:.4f} b {m['b']:.4f}, "
               f"{len(m['bands'])} bands")
     print("who wins:", [(b["band"], round(100 * b["rate"], 1), b["starts"]) for b in data["who_wins"]])
+    print("wins this turn:", [(b["band"], round(100 * b["rate"], 1), b["starts"]) for b in data["wins_this_turn"]])
     r1 = data["round1"]
     print(f"round 1: ep{r1['episode_id']} {r1['air_date']}, {r1['games_with_all_three']} of "
           f"{r1['games_searched']} games; winners {[v['winner'] for v in r1['visits']]}")

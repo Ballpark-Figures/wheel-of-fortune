@@ -64,47 +64,50 @@ built, so every letter is fixed from the start):
   zp  margin_r2          — the same, after Round 2
   zq  margin_r3          — the same, after Round 3 (before the Triple Toss-Up: the user)
   zr  mystery_title      — title card "Mystery Wedges"
-  zs  who_wins           — the player whose turn it is: % of turn starts they go on to win the
+  zs  wins_this_turn     — the player whose turn it is: % of turn starts they solve the round
+                           IN that turn, by 5% band filled (win_models.control_outcomes'
+                           won_this_turn; the same turn starts as zt), 06q's chart look
+  zt  who_wins           — the player whose turn it is: % of turn starts they go on to win the
                            round from, by 5% band filled (regular.ipynb's who-wins, collapsed:
                            the user's pick), 06q's chart look
-  zt  mystery_table      — 10v's last frame (should / historical flip % by game margin)
-  zu  prize_wedge_title  — title card "Prize Wedge"
-  zv  prize_round_title  — title card "Prize Round"
-  zw  win_table          — 11r's last frame (events and win %s)
-  zx  round1_strips      — 11e's strips three times, Round 1's money to red, yellow, blue in
+  zu  mystery_table      — 10v's last frame (should / historical flip % by game margin)
+  zv  prize_wedge_title  — title card "Prize Wedge"
+  zw  prize_round_title  — title card "Prize Round"
+  zx  win_table          — 11r's last frame (events and win %s)
+  zy  round1_strips      — 11e's strips three times, Round 1's money to red, yellow, blue in
                            turn: ep170964, the most recent game where that makes each the winner
-  zy  celebrity_title    — title card "Celebrity Wheel of Fortune"
-  zz  rstlne_pies        — 15o-q's RSTLNE pies, 2x2, bonus pies in the right column with
+  zz  celebrity_title    — title card "Celebrity Wheel of Fortune"
+  zza rstlne_pies        — 15o-q's RSTLNE pies, 2x2, bonus pies in the right column with
                            Celebrity Bonus Rounds (the user)
-  zza express_title      — title card "Express Wedge"
-  zzb express_chart      — 12s's last frame (Riding Express Frequency)
-  zzc final_spin_title   — title card "Final Spin"
-  zzd rounds_per_game    — 13b's last frame (Rounds per game, over the wheel view)
-  zze bonus_categories_title — title card "Bonus Round Categories"
-  zzf category_success   — 14f's last frame (categories' win rates)
-  zzg category_odds      — 14n's last frame (the five common ones, Adjusted Odds)
-  zzh wapo               — [NOT BUILT] The Washington Post, 2015, "How to win Wheel of
+  zzb express_title      — title card "Express Wedge"
+  zzc express_chart      — 12s's last frame (Riding Express Frequency)
+  zzd final_spin_title   — title card "Final Spin"
+  zze rounds_per_game    — 13b's last frame (Rounds per game, over the wheel view)
+  zzf bonus_categories_title — title card "Bonus Round Categories"
+  zzg category_success   — 14f's last frame (categories' win rates)
+  zzh category_odds      — 14n's last frame (the five common ones, Adjusted Odds)
+  zzi wapo               — [NOT BUILT] The Washington Post, 2015, "How to win Wheel of
                            Fortune": waits for the user's screenshot (archive.is CAPTCHAs)
-  zzi category_words     — bonus.ipynb's category table: # puzzles, average words, average
+  zzj category_words     — bonus.ipynb's category table: # puzzles, average words, average
                            word length (50+ puzzles, by puzzles)
-  zzj bonus_round_title  — title card "Bonus Round"
-  zzk bonus_share        — bonus.ipynb cell 30: % solved by 5% band showing after the
+  zzk bonus_round_title  — title card "Bonus Round"
+  zzl bonus_share        — bonus.ipynb cell 30: % solved by 5% band showing after the
                            contestant's letters, 06q's chart look (no fit: none was made)
-  zzl bonus_leaders      — 16e's table, top 10 sets with 3 and with 4 consonants, each with
+  zzm bonus_leaders      — 16e's table, top 10 sets with 3 and with 4 consonants, each with
                            its final EWMA % (scene 16's run)
-  zzm patterns_cdpo      — 16f's table: OCDP's predictable patterns (identical to 16f)
-  zzn patterns_cdhpo     — the same table for OCDHP at its best threshold
-  zzo wild_card_title    — title card "Wild Card"
-  zzp mdw_title          — title card "Million Dollar Wedge"
-  zzq misc_title         — title card "Miscellaneous"
-  zzr bandcamp           — 6884.bandcamp.com in scene 19's window (web_shots.py)
-  zzs connect4           — 2swap's I Solved Connect 4, YouTube's dark watch page (05e's)
-  zzt yahtzee            — I Solved Yahtzee*
-  zzu wordle             — I Solved Wordle*
-  zzv hangman            — I Tried to Solve Hangman
-  zzw rober              — Mark Rober's I Solved Every Board Game
+  zzn patterns_cdpo      — 16f's table: OCDP's predictable patterns (identical to 16f)
+  zzo patterns_cdhpo     — the same table for OCDHP at its best threshold
+  zzp wild_card_title    — title card "Wild Card"
+  zzq mdw_title          — title card "Million Dollar Wedge"
+  zzr misc_title         — title card "Miscellaneous"
+  zzs bandcamp           — 6884.bandcamp.com in scene 19's window (web_shots.py)
+  zzt connect4           — 2swap's I Solved Connect 4, YouTube's dark watch page (05e's)
+  zzu yahtzee            — I Solved Yahtzee*
+  zzv wordle             — I Solved Wordle*
+  zzw hangman            — I Tried to Solve Hangman
+  zzx rober              — Mark Rober's I Solved Every Board Game
 
-FRAMES (u, zc-ze, zg-zk, zm-zn, zt, zw, zzb, zzd, zzf-zzg): bonus/frames/*.png, each the last frame of that beat's newest 1080p
+FRAMES (u, zc-ze, zg-zk, zm-zn, zu, zx, zzc, zze, zzg-zzh): bonus/frames/*.png, each the last frame of that beat's newest 1080p
 render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
 11d/11f renders), copied 2026-11-18. A copy, so a later change to the beat does not reach
 it: re-extract and copy, then re-render the card.
@@ -221,7 +224,8 @@ MARGIN_RANGE = 10                                       # bands -$10K..+$10K (ca
 AXIS_TITLE_SIZE = 26
 AXIS_TITLE_GAP = 0.25
 # who-wins chart (zr): 06q's chart over the 5% bands (win_models.solver_by_share_filled)
-WHO_WINS_TITLE = "Chances of Winning the Round by % Filled"   # FLAGGED: Claude's wording
+WHO_WINS_TITLE = "Chance of Current Player Winning Round Eventually by % Filled"   # the user's
+THIS_TURN_TITLE = "Chance of Winning Round this Turn by % Filled"                # the user's
 # Round 1 strips (zw): 11e's strips, three sets, Round 1 given to red, yellow, blue in turn
 R1_STRIP_H, R1_PITCH, R1_SET_GAP = 0.6, 0.72, 0.45
 R1_TOP = 3.2                           # the first strip's centre (clear of Triple / Toss-Up)
@@ -847,91 +851,99 @@ class Bonus(WheelOfFortuneScene):
     def mystery_title(self):
         self._title_card("Mystery Wedges")
 
-    # zs : the current player's chance of winning the round, by % filled
+    # zs : the current player's chance of solving the round in this turn, by % filled
+    @still
+    def wins_this_turn(self):
+        chart = P06._chart(DATA["wins_this_turn"], P06.CHART_CENTER, P06.CHART_W, P06.CHART_H,
+                           P06.TICK_SIZE, [0, 0.25, 0.5, 0.75, 1.0], 4)
+        title = fit_to_frame(P06._title(THIS_TURN_TITLE, 0), buff=MARGIN)   # a long title shrinks
+        self.add(fits(VGroup(chart, title), "the this-turn chart"))
+
+    # zt : the current player's chance of winning the round at all, by % filled
     @still
     def who_wins(self):
         chart = P06._chart(DATA["who_wins"], P06.CHART_CENTER, P06.CHART_W, P06.CHART_H,
                            P06.TICK_SIZE, [0, 0.25, 0.5, 0.75, 1.0], 4)
-        title = P06._title(WHO_WINS_TITLE, 0)
+        title = fit_to_frame(P06._title(WHO_WINS_TITLE, 0), buff=MARGIN)   # a long title shrinks
         self.add(fits(VGroup(chart, title), "the who-wins chart"))
 
-    # zt : 10v's last frame: should flip and historical flip %, by game margin
+    # zu : 10v's last frame: should flip and historical flip %, by game margin
     @still
     def mystery_table(self):
         self._frame("mystery_table")
 
-    # zu : title card "Prize Wedge"
+    # zv : title card "Prize Wedge"
     @still
     def prize_wedge_title(self):
         self._title_card("Prize Wedge")
 
-    # zv : title card "Prize Round"
+    # zw : title card "Prize Round"
     @still
     def prize_round_title(self):
         self._title_card("Prize Round")
 
-    # zw : 11r's last frame: the events and their win %s
+    # zx : 11r's last frame: the events and their win %s
     @still
     def win_table(self):
         self._frame("win_table")
 
-    # zx : 11e's strips, three sets: Round 1 to red, yellow, blue in turn
+    # zy : 11e's strips, three sets: Round 1 to red, yellow, blue in turn
     @still
     def round1_strips(self):
         self._round1_strips()
 
-    # zy : title card "Celebrity Wheel of Fortune"
+    # zz : title card "Celebrity Wheel of Fortune"
     @still
     def celebrity_title(self):
         self._title_card("Celebrity Wheel of Fortune")
 
-    # zz : 15o-q's RSTLNE pies, 2x2, with Celebrity Bonus Rounds
+    # zza : 15o-q's RSTLNE pies, 2x2, with Celebrity Bonus Rounds
     @still
     def rstlne_pies(self):
         self._pies()
 
-    # zza : title card "Express Wedge"
+    # zzb : title card "Express Wedge"
     @still
     def express_title(self):
         self._title_card("Express Wedge")
 
-    # zzb : 12s's last frame: Riding Express Frequency, Actual and the models
+    # zzc : 12s's last frame: Riding Express Frequency, Actual and the models
     @still
     def express_chart(self):
         self._frame("express_chart")
 
-    # zzc : title card "Final Spin"
+    # zzd : title card "Final Spin"
     @still
     def final_spin_title(self):
         self._title_card("Final Spin")
 
-    # zzd : 13b's last frame: Rounds per game
+    # zze : 13b's last frame: Rounds per game
     @still
     def rounds_per_game(self):
         self._frame("rounds_per_game")
 
-    # zze : title card "Bonus Round Categories"
+    # zzf : title card "Bonus Round Categories"
     @still
     def bonus_categories_title(self):
         self._title_card("Bonus Round Categories")
 
-    # zzf : 14f's last frame: the categories' win rates
+    # zzg : 14f's last frame: the categories' win rates
     @still
     def category_success(self):
         self._frame("category_success")
 
-    # zzg : 14n's last frame: the five common categories with Adjusted Odds
+    # zzh : 14n's last frame: the five common categories with Adjusted Odds
     @still
     def category_odds(self):
         self._frame("category_odds")
 
-    # zzh : The Washington Post's "How to win Wheel of Fortune" (2015)
+    # zzi : The Washington Post's "How to win Wheel of Fortune" (2015)
     @still
     def wapo(self):
-        raise NotImplementedError("zzg: waiting on the user's screenshot (archive.is blocks "
+        raise NotImplementedError("the WaPo page: waiting on the user's screenshot (archive.is blocks "
                                   "automated browsers)")
 
-    # zzi : bonus categories: words and average word length
+    # zzj : bonus categories: words and average word length
     @still
     def category_words(self):
         rows = [[_text(c), _text(f"{n:,}"), _text(f"{w:.2f}"), _text(f"{l:.2f}")]
@@ -939,12 +951,12 @@ class Bonus(WheelOfFortuneScene):
         self.add(_table(rows, [LEFT, RIGHT, RIGHT, RIGHT], None, "the category words",
                         heads=WORD_HEADS))
 
-    # zzj : title card "Bonus Round"
+    # zzk : title card "Bonus Round"
     @still
     def bonus_round_title(self):
         self._title_card("Bonus Round")
 
-    # zzk : bonus success by % of the puzzle showing after the contestant's letters
+    # zzl : bonus success by % of the puzzle showing after the contestant's letters
     @still
     def bonus_share(self):
         chart = P06._chart(DATA["bonus"]["share"], P06.CHART_CENTER, P06.CHART_W, P06.CHART_H,
@@ -952,7 +964,7 @@ class Bonus(WheelOfFortuneScene):
         title = P06._title(BONUS_SHARE_TITLE, 0)
         self.add(fits(VGroup(chart, title), "the bonus share chart"))
 
-    # zzl : 16e's table, top 10 of each, with their %s
+    # zzm : 16e's table, top 10 of each, with their %s
     @still
     def bonus_leaders(self):
         title = crisp_text(P16.LEAD_TITLE, font_size=TITLE_SIZE, color=WHITE,
@@ -964,58 +976,58 @@ class Bonus(WheelOfFortuneScene):
                           for k, x in zip(P16.LEAD_HEADS, P16.LEAD_X)])
         self.add(title, _placed(tables, title, "the leaders"))
 
-    # zzm : 16f's table: OCDP's predictable patterns
+    # zzn : 16f's table: OCDP's predictable patterns
     @still
     def patterns_cdpo(self):
         self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDP"]["rows"]))
 
-    # zzn : the same for OCDHP
+    # zzo : the same for OCDHP
     @still
     def patterns_cdhpo(self):
         self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDHP"]["rows"]))
 
-    # zzo : title card "Wild Card"
+    # zzp : title card "Wild Card"
     @still
     def wild_card_title(self):
         self._title_card("Wild Card")
 
-    # zzp : title card "Million Dollar Wedge"
+    # zzq : title card "Million Dollar Wedge"
     @still
     def mdw_title(self):
         self._title_card("Million Dollar Wedge")
 
-    # zzq : title card "Miscellaneous"
+    # zzr : title card "Miscellaneous"
     @still
     def misc_title(self):
         self._title_card("Miscellaneous")
 
-    # zzr : 6884's Bandcamp page in scene 19's window
+    # zzs : 6884's Bandcamp page in scene 19's window
     @still
     def bandcamp(self):
         # address and tab title as web_shots.py read them off the page, 2026-11-18
         self._page("bandcamp_6884", "6884.bandcamp.com", "Music | 6884")
 
-    # zzs : 2swap's I Solved Connect 4 on YouTube's dark watch page
+    # zzt : 2swap's I Solved Connect 4 on YouTube's dark watch page
     @still
     def connect4(self):
         self._youtube("connect4")
 
-    # zzt : I Solved Yahtzee*
+    # zzu : I Solved Yahtzee*
     @still
     def yahtzee(self):
         self._youtube("yahtzee")
 
-    # zzu : I Solved Wordle*
+    # zzv : I Solved Wordle*
     @still
     def wordle(self):
         self._youtube("wordle")
 
-    # zzv : I Tried to Solve Hangman
+    # zzw : I Tried to Solve Hangman
     @still
     def hangman(self):
         self._youtube("hangman")
 
-    # zzw : Mark Rober's I Solved Every Board Game
+    # zzx : Mark Rober's I Solved Every Board Game
     @still
     def rober(self):
         self._youtube("rober")
