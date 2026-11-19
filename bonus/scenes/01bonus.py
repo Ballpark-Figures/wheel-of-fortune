@@ -222,6 +222,8 @@ WORD_HEADS = ("Category", "# Puzzles", "Avg Words", "Avg Word Length")   # FLAGG
 # zzj: bonus.ipynb cell 30's bars in 06q's look (no fit: the notebook has none)
 BONUS_SHARE_TITLE = "Bonus Round Success by % Filled"                    # FLAGGED: Claude's wording
 RANK_HEADS = ("% of Puzzles", "% of All Letters")
+SAME_RANK_OPACITY = 0.45   # h: a letter ranked the same in both lists, only slightly faded
+                           # (the user, 2026-11-19); scoreboard's WHEEL_DIM value
 
 
 def _pct(v, places):
@@ -530,8 +532,13 @@ class Bonus(WheelOfFortuneScene):
     @still
     def letter_rankings(self):
         panels = VGroup()
+        order = {name: [l for l, _ in DATA["letters"][name]] for name in ("appear", "freq")}
+        same = {l for i, l in enumerate(order["appear"]) if order["freq"][i] == l}
         for name, head in zip(("appear", "freq"), RANK_HEADS):
             rows = [[_with_pct(_letter(l), v, 1)] for l, v in DATA["letters"][name]]
+            for (l, _), (cell,) in zip(DATA["letters"][name], rows):
+                if l in same:               # ranked the same in both: faded a little
+                    cell.set_opacity(SAME_RANK_OPACITY)
             blocks = VGroup(*[_block(r, [LEFT]) for r in _split(rows, 2)]).arrange(
                 RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
             h = _text(head, bold=True, size=HEAD_SIZE).next_to(blocks, UP, buff=PITCH / 2)
