@@ -80,7 +80,7 @@ built, so every letter is fixed from the start):
   zza rstlne_pies        — 15o-q's RSTLNE pies, 2x2, bonus pies in the right column with
                            Celebrity Bonus Rounds (the user)
   zzb express_title      — title card "Express Wedge"
-  zzc express_chart      — 12r's last frame (Riding Express Frequency, Actual and Model only)
+  zzc express_chart      — 12s's last frame (Riding Express Frequency)
   zzd final_spin_title   — title card "Final Spin"
   zze rounds_per_game    — 13b's last frame (Rounds per game, over the wheel view)
   zzf bonus_categories_title — title card "Bonus Round Categories"
@@ -912,7 +912,7 @@ class Bonus(WheelOfFortuneScene):
     def express_title(self):
         self._title_card("Express Wedge")
 
-    # zzc : 12r's last frame: Riding Express Frequency, Actual and Model
+    # zzc : 12s's last frame: Riding Express Frequency, Actual and the models
     @still
     def express_chart(self):
         self._frame("express_chart")
