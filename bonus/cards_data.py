@@ -48,6 +48,7 @@ MIN_APOSTROPHE = 100
 MIN_PCT, MIN_COUNT = 50, 100
 MIN_PCT_TOP2, MIN_COUNT_TOP2 = 50, 100
 CAT_MIN_PUZZLES = 50            # categories.ipynb's MIN_PUZZLES and TOP_MIN_PUZZLES
+CAT_COUNTS_MIN = 100            # card w only (the user, 2026-11-19); x keeps CAT_MIN_PUZZLES
 CAT_TOP_N = 5                   # its TOP_N
 NO_CATEGORY = "(no category)"   # left out, as scene 14's table (the user's call, 2026-11-10)
 # regular.ipynb cells 16 and 18: the points before Rounds 2 and 3 and the Triple Toss-Up are
@@ -137,7 +138,7 @@ def _categories(calls):
     puzzles = calls.drop_duplicates(["episode_id", "round_label"])[
         ["episode_id", "round_label", "air_date", "category", "answer"]].reset_index(drop=True)
     freq = cs.frequency(puzzles)
-    freq = freq[(freq["puzzles"] >= CAT_MIN_PUZZLES) & (freq.index != NO_CATEGORY)]
+    freq = freq[(freq["puzzles"] >= CAT_COUNTS_MIN) & (freq.index != NO_CATEGORY)]
     tops = cs.top_letters(puzzles, n=CAT_TOP_N, min_puzzles=CAT_MIN_PUZZLES)
     tops = tops[tops.index != NO_CATEGORY]
     sl = cs.letter_distribution(cs.same_letter(puzzles[puzzles["category"] == "SAME LETTER"]))
@@ -366,7 +367,7 @@ if __name__ == "__main__":
     for n, ws in data["words_by_length"].items():
         print(f"  {n:>2}: " + ", ".join(f"{w} {p:.1f}" for w, p in ws))
     c = data["categories"]
-    print(f"categories: {c['n_puzzles']:,} puzzles; {len(c['frequency'])} with {CAT_MIN_PUZZLES}+;"
+    print(f"categories: {c['n_puzzles']:,} puzzles; {len(c['frequency'])} with {CAT_COUNTS_MIN}+;"
           f" top {c['frequency'][:3]}")
     print("top letters:", c["top_letters"][0])
     print("same letter:", c["same_letter"][:3], "crossing:", [(l, n, round(p, 2)) for l, n, p in c["crossing"][:3]])
