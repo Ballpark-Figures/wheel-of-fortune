@@ -19,7 +19,7 @@ committed cards_cache.json beside this file so the render never reads math/.
                        per card, its rows (pattern, called letter, option(s), %, count) and the
                        threshold used. A card in CUTS is built with every rule at the
                        notebook's 50%, then keeps only rows whose option is at least its cut
-                       (the user, 2026-11-19: p at 80%, q at 60%, the word tables staying at
+                       (the user, 2026-11-19: p and q at 60%, p after trying 75% and 80%, the word tables staying at
                        50%). Applying the cut to the RULES instead made p longer, not shorter
                        (150 rows at 60%): fewer starts and endings pass, so rule 3 drops fewer
                        whole words. Its next-letter rows are also dropped where the 50% word
@@ -68,7 +68,7 @@ BONUS_WORDS_NOTEBOOK = (1.46, 6.04)     # its saved ON THE MAP avg_words, avg_wo
 BONUS_SHARE_ROUNDS = 6188       # its cell 30's saved rounds: 2,319 + 3,074 + 795
 LEAD_N = 10                     # the user's top 10
 SURE_SETS = ("OCDP", "OCDHP")   # the user's CDPO and CDHPO (vowel first, as the run writes them)
-CUTS = {"next_whole": 80, "next_parts": 60}   # the user's cuts for the long cards (2026-11-19)
+CUTS = {"next_whole": 60, "next_parts": 60}   # the user's cuts for the long cards (2026-11-19)
 # p also leaves out a row whose next letter is in BASE_RATE_MAX% or more of the words of that
 # length anyway (the user, 2026-11-19): first_guess.shares, the main video's measure (card l's
 # table), over words of that many letters, or of that shape for a word with an apostrophe

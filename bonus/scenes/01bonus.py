@@ -31,7 +31,7 @@ built, so every letter is fixed from the start):
   m   words_by_length    — top 5 words per word length (1 letter: A and I only), longer lengths staggered over two lines
   n   words_one_letter   — whole words, one letter called: pattern, top word, %
   o   parts_one_letter   — starts, endings, middles, one letter called: the same
-  p   next_one_letter    — whole words, one letter called: the next letter (80%, noted)
+  p   next_one_letter    — whole words, one letter called: the next letter (60%, noted; letters already in 50%+ of words that long left out)
   q   next_parts_one_letter — starts, endings, middles: the next letter (60%, noted),
                             starts, a gap, middles | endings, as o
   r   word_pairs         — whole words, one letter called: the top two words
