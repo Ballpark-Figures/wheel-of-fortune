@@ -40,7 +40,7 @@ built, so every letter is fixed from the start):
   u   tier_list          — 05f's last frame
   v   categories_title   — title card "Puzzle Categories"
   w   category_counts    — categories with 100+ puzzles, # Appearances (categories.ipynb)
-  x   category_letters   — the same categories, top 5 letters by % of puzzles
+  x   category_letters   — the same categories (100+), top 5 letters by % of puzzles
   y   same_letter        — SAME LETTER puzzles by the letter most words start with
   z   crossing_letters   — letters on crossword crossing squares (printed grids)
   za  vowels_title       — title card "Vowels and Consonants"
