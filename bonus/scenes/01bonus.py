@@ -182,7 +182,11 @@ CUT_NOTE = "*{}% threshold required here"   # the user's words, 2026-11-18; a ca
                                              # whose cut is above the notebook's 50%
 MAX_BLOCKS = 4
 ADDED_COLOR = P04.ADDED_COLOR
-SPLIT_PARTS = ("words_parts", "next_parts", "pairs_parts")   # o, q, s: by starts, middles, endings
+# o, q, s: a column per list of kinds, a row's gap between kinds in one column (the user,
+# 2026-11-19): o and q starts then middles | endings; s starts then endings | middles
+SPLIT_PARTS = {"words_parts": [["start", "middle"], ["end"]],
+               "next_parts": [["start", "middle"], ["end"]],
+               "pairs_parts": [["start", "end"], ["middle"]]}
 DASH = "–"                             # bonus_analysis.DASH: a start's/ending's open side
 
 # FLAGGED: titles and headings are Claude's wording, from the user's descriptions
@@ -554,25 +558,20 @@ class Bonus(WheelOfFortuneScene):
                          "start" if p.endswith(DASH) else "word")
         aligns = [RIGHT] + [LEFT] * (len(rows[0]) - 1)
         if card in SPLIT_PARTS:
-            # starts, a row's gap, then middles in the first column; endings in the
-            # second; each in the table's own order (the user, 2026-11-19)
+            # each kind in the table's own order, laid out as SPLIT_PARTS says
             of = {kind: [row for row, k in zip(rows, kinds) if k == kind]
                   for kind in ("start", "end", "middle", "word")}
-            # middles under the starts (o, q), or their own column between starts
-            # and endings when that draws the card bigger (s's 14 middles, 2026-11-19)
-            stacked = [of["start"] + ([[]] if of["start"] and of["middle"] else []) +
-                       of["middle"], of["end"], of["word"]]
-            three = [of["start"], of["middle"], of["end"], of["word"]]
-            best = None
-            for cols in (stacked, three):
-                cols = [[[c.copy() for c in r] for r in col] for col in cols]
-                blocks = VGroup(*[_block(c, aligns) for c in cols if c]).arrange(
-                    RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
-                w, h, _ = _region(title, foot)
-                sc = min(w / blocks.width, h / blocks.height)
-                if best is None or sc > best[0]:
-                    best = (sc, blocks)
-            self.add(_placed(best[1], title, card, foot))
+            cols = []
+            for kinds_in_col in SPLIT_PARTS[card] + [["word"]]:
+                col = []
+                for kind in kinds_in_col:
+                    if col and of[kind]:
+                        col.append([])                    # a row's gap between kinds
+                    col += of[kind]
+                cols.append(col)
+            blocks = VGroup(*[_block(c, aligns) for c in cols if c]).arrange(
+                RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
+            self.add(_placed(blocks, title, card, foot))
             return
         self.add(_table(rows, aligns, title, card, foot=foot))
 
