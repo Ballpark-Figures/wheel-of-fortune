@@ -12,8 +12,9 @@ committed cards_cache.json beside this file so the render never reads math/.
   by_length         -- scene 03e's table: top 5 letters per word length 1-10, % of that
                        length's words holding them, read from animations/assets/
                        first_guess_cache.json (a letter under 1% left out, as 03e)
-  words_by_length   -- letter_patterns.words_by_length: top 5 words per length 1-10, under 1%
-                       left out (the user's, 2026-11-18)
+  words_by_length   -- letter_patterns.words_by_length: top 5 words per length 1-10; the 1-letter
+                       row keeps only words at 1% or more (A and I; the user, 2026-11-19); until then
+                       every length dropped words under 1% (2026-11-18)
   patterns          -- letter_patterns.one_letter_tables, letter_patterns.ipynb's settings:
                        per card, its rows (pattern, called letter, option(s), %, count) and the
                        threshold used. A card in SIXTY uses 60% where the notebook uses 50%
@@ -285,8 +286,12 @@ def build():
                      for l, c in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
     by_length = json.loads(FIRST_GUESS_CACHE.read_text())["by_length"]
+    # the whole top 5 of every length, except one-letter words: just A and I there, the
+    # 1% cut kept for that row only (the user, 2026-11-19)
     words_by_length = {str(n): [[w, p] for w, p in ws]
-                       for n, ws in LP.words_by_length(answers.tolist()).items()}
+                       for n, ws in LP.words_by_length(answers.tolist(), min_pct=0).items()}
+    words_by_length["1"] = [[w, p] for w, p in
+                            LP.words_by_length(answers.tolist(), lengths=[1])[1]]
 
     tiers = json.loads(TIER_CACHE.read_text())["tiers"]
     letters = "".join(l for l, (name, _) in zip(tiers["letters"], tiers["names"])

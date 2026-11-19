@@ -28,7 +28,7 @@ built, so every letter is fixed from the start):
   j   tossups            — title card "Toss-Up Rounds"
   k   letter_patterns    — title card "Letter Patterns"
   l   letters_by_length  — 03e's table with its %s: top 5 letters per word length
-  m   words_by_length    — top 5 words per word length, under 1% left out
+  m   words_by_length    — top 5 words per word length (1 letter: A and I only), longer lengths staggered over two lines
   n   words_one_letter   — whole words, one letter called: pattern, top word, %
   o   parts_one_letter   — starts, endings, middles, one letter called: the same
   p   next_one_letter    — [NOT BUILT] whole words, one letter called: the next letter
@@ -344,6 +344,46 @@ def _table(rows, aligns, title, what, heads=None):
     return _placed(best[1], title, what)
 
 
+def _staggered_words(cut):
+    """Card m's table: a row per word length, its blank tiles then its top words with
+    their %. A length of `cut` or more takes TWO lines, staggered (the user, 2026-11-19):
+    words 1, 3, 5 on the first, 2 and 4 on the second, half a step to the right. The
+    one-line rows keep columns aligned with each other; stripes as 03e's, one band per
+    row (a two-line row's band covers both lines)."""
+    rows = []
+    for n in range(1, 11):
+        cells = [_with_pct(tiles(w, TABLE_TILE), v, 1)
+                 for w, v in DATA["words_by_length"][str(n)]]
+        rows.append((n, tiles("_" * n, TABLE_TILE), cells, n >= cut))
+    label_w = max(r[1].width for r in rows)
+    x0 = label_w + COL_GAP
+    flat = [r[2] for r in rows if not r[3]]
+    widths = [max((c[i].width for c in flat if i < len(c)), default=0) for i in range(5)]
+    xs = [x0 + sum(widths[:i]) + i * COL_GAP for i in range(5)]
+    g, bands, y = VGroup(), [], 0.0
+    for n, label, cells, two in rows:
+        height = 2 * PITCH if two else PITCH
+        mid = y - height / 2
+        label.move_to([0, mid, 0]).align_to(np.array([label_w, 0, 0]), RIGHT)
+        g.add(label)
+        if two:
+            step = max(c.width for c in cells) + COL_GAP
+            for i, c in enumerate(cells):
+                line_y = mid + PITCH / 2 if i % 2 == 0 else mid - PITCH / 2
+                c.move_to([0, line_y, 0]).align_to(np.array([x0 + i * step / 2, 0, 0]), LEFT)
+        else:
+            for i, c in enumerate(cells):
+                c.move_to([0, mid, 0]).align_to(np.array([xs[i], 0, 0]), LEFT)
+        g.add(*cells)
+        bands.append((mid, height))
+        y -= height
+    left, right = g.get_left()[0] - STRIPE_PAD, g.get_right()[0] + STRIPE_PAD
+    stripes = VGroup(*[row_stripes([mid], left, right, height, first=0)
+                       for k, (mid, height) in enumerate(bands) if k % 2 == 1])
+    stripes.set_z_index(-1)
+    return VGroup(stripes, g)
+
+
 class Bonus(WheelOfFortuneScene):
     def setup_scene(self):
         pass
@@ -579,13 +619,14 @@ class Bonus(WheelOfFortuneScene):
     @still
     def words_by_length(self):
         title = self._title("words_by_length")
-        rows = []
-        for n in range(1, 11):
-            row = [tiles("_" * n, TABLE_TILE)]
-            row += [_with_pct(tiles(w, TABLE_TILE), v, 1)
-                    for w, v in DATA["words_by_length"][str(n)]]
-            rows.append(row)
-        self.add(_table(rows, [RIGHT] + [LEFT] * 5, title, "the words by length"))
+        best = None
+        for cut in range(1, 12):        # lengths >= cut on two staggered lines
+            g = _staggered_words(cut)
+            w, h, _ = _region(title)
+            s = min(w / g.width, h / g.height)
+            if best is None or s > best[0]:
+                best = (s, g)
+        self.add(_placed(best[1], title, "the words by length"))
 
     # n : whole words, one letter called
     @still
