@@ -448,9 +448,12 @@ class Bonus(WheelOfFortuneScene):
         from assets.youtube_data import get as yt_get
         self.add(youtube_watch(**yt_get(key), dark=True))
 
-    def _frame(self, name):
-        """A frame of a finished render (bonus/frames/<name>.png, 1920x1080), full frame."""
-        self.add(ImageMobject(str(FRAMES / f"{name}.png")).scale_to_fit_height(config.frame_height))
+    def _frame(self, name, shift_px=0):
+        """A frame of a finished render (bonus/frames/<name>.png, 1920x1080), full frame,
+        moved right by `shift_px` of its pixels (the frame's own navy shows either side, the
+        bonus background being the same BOARD_NAVY)."""
+        img = ImageMobject(str(FRAMES / f"{name}.png")).scale_to_fit_height(config.frame_height)
+        self.add(img.shift(RIGHT * shift_px * config.frame_width / 1920))
 
     def _margin_chart(self, k):
         """06q's bar chart over the margin's $1,000 bands (-$10K to +$10K), 06t's logistic
@@ -937,10 +940,12 @@ class Bonus(WheelOfFortuneScene):
     def category_success(self):
         self._frame("category_success")
 
-    # zzh : 14n's last frame: the five common categories with Adjusted Odds
+    # zzh : 14n's last frame, the table centred: the five common categories with Adjusted Odds
     @still
     def category_odds(self):
-        self._frame("category_odds")
+        # the table centred (the user, 2026-11-19): in the frame its cells run x 57..1011 px
+        # (measured off the PNG against the background), so it moves right 960 - 534 px
+        self._frame("category_odds", shift_px=426)
 
     # zzi : The Washington Post's "How to win Wheel of Fortune" (2015)
     @still
