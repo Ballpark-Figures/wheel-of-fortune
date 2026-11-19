@@ -19,7 +19,7 @@ committed cards_cache.json beside this file so the render never reads math/.
                        per card, its rows (pattern, called letter, option(s), %, count) and the
                        threshold used. A card in CUTS is built with every rule at the
                        notebook's 50%, then keeps only rows whose option is at least its cut
-                       (the user, 2026-11-19: p at 75%, q at 60%, the word tables staying at
+                       (the user, 2026-11-19: p at 80%, q at 60%, the word tables staying at
                        50%). Applying the cut to the RULES instead made p longer, not shorter
                        (150 rows at 60%): fewer starts and endings pass, so rule 3 drops fewer
                        whole words. Its next-letter rows are also dropped where the 50% word
@@ -68,7 +68,13 @@ BONUS_WORDS_NOTEBOOK = (1.46, 6.04)     # its saved ON THE MAP avg_words, avg_wo
 BONUS_SHARE_ROUNDS = 6188       # its cell 30's saved rounds: 2,319 + 3,074 + 795
 LEAD_N = 10                     # the user's top 10
 SURE_SETS = ("OCDP", "OCDHP")   # the user's CDPO and CDHPO (vowel first, as the run writes them)
-CUTS = {"next_whole": 75, "next_parts": 60}   # the user's cuts for the long cards (2026-11-19)
+CUTS = {"next_whole": 80, "next_parts": 60}   # the user's cuts for the long cards (2026-11-19)
+# p also leaves out a row whose next letter is in BASE_RATE_MAX% or more of the words of that
+# length anyway (the user, 2026-11-19): first_guess.shares, the main video's measure (card l's
+# table), over words of that many letters, or of that shape for a word with an apostrophe
+# (first_guess.word_rate's split)
+BASE_RATE_CARDS = {"next_whole"}
+BASE_RATE_MAX = 50
 
 # card -> (top 1 or 2, "word" or "next", whole words or the starts/endings/middles)
 CARDS = {
@@ -88,6 +94,14 @@ def _tables(LP, one_letter, top, pct):
     return LP.one_letter_tables(one_letter, NGRAM_SIZES, MIN_AFFIX_LETTERS, top=2,
                                 min_pct=pct, min_count=MIN_COUNT_TOP2,
                                 top1_pct=MIN_PCT, top1_count=MIN_COUNT)
+
+
+def _base_rate(fg, by_len, by_shape, pattern, letter):
+    """% of the words a whole-word pattern stands for (same letter count; same shape when
+    it has an apostrophe) that contain `letter`."""
+    if "'" in pattern:
+        return fg.shares(by_shape[fg.shape(pattern.replace("_", "X"))])[letter]
+    return fg.shares(by_len[len(pattern)])[letter]
 
 
 def _rows(tables, what, whole, top):
@@ -311,6 +325,11 @@ def build():
                          for r in _rows(base[top_n], "word", whole, top_n)}
                 rows = [r for r in rows if (r["pattern"], r["called"]) not in shown]
             rows = [r for r in rows if r["options"][0][1] >= pct]
+            if card in BASE_RATE_CARDS:
+                for r in rows:
+                    r["base_pct"] = _base_rate(fg, by_len, by_shape, r["pattern"],
+                                               r["options"][0][0])
+                rows = [r for r in rows if r["base_pct"] < BASE_RATE_MAX]
         else:
             rows = _rows(base[top_n], what, whole, top_n)
             pct = MIN_PCT if top_n == 1 else MIN_PCT_TOP2
