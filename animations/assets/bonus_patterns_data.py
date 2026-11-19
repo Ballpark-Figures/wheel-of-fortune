@@ -96,15 +96,15 @@ def _combos(bonus):
             "letters": [n.replace(" ", "") for n, _ in top]}
 
 
-def _top_sets(search, score):
-    """16e: per number of consonants, the TOP_SETS letter sets with the highest final EWMA,
+def _top_sets(search, score, n=TOP_SETS):
+    """16e: per number of consonants, the `n` (TOP_SETS) letter sets with the highest final EWMA,
     each at its own best threshold, ranked UNROUNDED: results.csv rounds to 2 dp (run7's top
     two 3-consonant sets tie there), so the candidates' tied thresholds are re-scored
     (`score(letters, share)` gives the unrounded final EWMA)."""
     out = {}
     for k, rows in search.groupby("consonants"):
         best = rows.groupby("letters")["final EWMA %"].max()
-        cutoff = best.nlargest(TOP_SETS).iloc[-1]
+        cutoff = best.nlargest(n).iloc[-1]
         ranked = []
         for letters, v in best[best >= cutoff - 0.01].items():   # every set that could place
             ties = rows[(rows["letters"] == letters) & (rows["final EWMA %"] == v)]
@@ -112,15 +112,17 @@ def _top_sets(search, score):
                               for t in ties["threshold"]))
         ranked.sort(reverse=True)
         out[str(k)] = [{"letters": l, "threshold": t, "ewma": round(e, 4)}
-                       for e, l, t in ranked[:TOP_SETS]]
+                       for e, l, t in ranked[:n]]
     return out
 
 
-def build(run_name=RUN):
+def context(run_name=RUN):
+    """The run's settings and results, the puzzles it scores, and `score(letters, share)`
+    (the unrounded final EWMA): what build() and the bonus video's cards both start from."""
     sys.path.insert(0, str(MATH))
     import pandas as pd
     from bonus_analysis import (load_filtered, all_rounds_bin_rate, eval_puzzles, build_letters,
-                                score_letters, pattern_table)
+                                score_letters)
 
     run = MATH / "data" / "shared" / "bonus_search" / run_name
     meta = json.loads((run / "meta.json").read_text())
@@ -138,6 +140,37 @@ def build(run_name=RUN):
                                             meta["ngram_sizes"])
         return score_letters(letters_, cache[letters_], meta["min_appearances"], share_,
                              bin_rate, meta["half_life"], series=True)[2].iloc[-1] * 100
+
+    return {"run": run, "meta": meta, "search": search, "bonus": bonus, "bin_rate": bin_rate,
+            "eval_df": eval_df, "words": words, "score": score}
+
+
+def sure_rows(listing):
+    """16f's rows from score_letters' listing: every predictable pattern, its case and %."""
+    return [{"kind": r.kind, "pattern": r.pattern, "case": r.case,
+             "pct": round(float(r._asdict()["_7"]), 1)}
+            for r in listing[["kind", "n", "pattern", "case", "case count", "appearances",
+                              "case %"]].itertuples()]
+
+
+def predictable(letters, share, ctx):
+    """(summary, listing) of `letters` at threshold `share`: build_letters + score_letters at
+    the run's settings."""
+    from bonus_analysis import build_letters, score_letters
+    meta = ctx["meta"]
+    built = build_letters(letters, ctx["words"], meta["min_affix_letters"], meta["ngram_sizes"])
+    return score_letters(letters, built, meta["min_appearances"], share, ctx["bin_rate"],
+                         meta["half_life"])
+
+
+def build(run_name=RUN):
+    sys.path.insert(0, str(MATH))
+    from bonus_analysis import build_letters, score_letters, pattern_table
+
+    ctx = context(run_name)
+    run, meta, search, bonus = ctx["run"], ctx["meta"], ctx["search"], ctx["bonus"]
+    bin_rate, eval_df, words, score = ctx["bin_rate"], ctx["eval_df"], ctx["words"], ctx["score"]
+    import pandas as pd
 
     top = _top_sets(search, score)
     # the known-positive: each #1 is the run's last leader (`leaders`, judged unrounded)
@@ -178,10 +211,7 @@ def build(run_name=RUN):
     b = sorted(zip(listing["kind"], listing["n"], listing["pattern"], listing["case"]))
     assert a == b, "pattern_table and score_letters disagree on the predictable patterns"
 
-    sure = [{"kind": r.kind, "pattern": r.pattern, "case": r.case,
-             "pct": round(float(r._asdict()["_7"]), 1)}
-            for r in listing[["kind", "n", "pattern", "case", "case count", "appearances",
-                              "case %"]].itertuples()]
+    sure = sure_rows(listing)
     # no interior runs (the user's call, 2026-11-10: most are bare blanks that say nothing)
     opn = table[~table["predictable"] & table["pattern"].str.contains("_")
                 & (table["kind"] != "interior")]

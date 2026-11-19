@@ -25,7 +25,10 @@ OUT = Path(__file__).resolve().parent
 _ENV = Path(__file__).resolve().parents[4] / "analytics" / ".env"
 CHANNELS = {"bpk": "@BPKFigures"}   # key -> channel handle
 VIDEOS = {"hangman": "ApdLgfgfh5o",   # key -> video id (Ballpark Figures, "I Tried to Solve Hangman")
-          "wordle": "h-Rusd72W7U"}    # Ballpark Figures, "I Solved Wordle*"
+          "wordle": "h-Rusd72W7U",    # Ballpark Figures, "I Solved Wordle*"
+          "yahtzee": "DOgb5wrb7mM",   # Ballpark Figures, "I Solved Yahtzee*" (bonus video)
+          "connect4": "KaljD3Q3ct0",  # 2swap, "I Solved Connect 4" (bonus video)
+          "rober": "26P1KyvrmjI"}     # Mark Rober, "I Solved Every Board Game" (bonus video)
 
 
 def _api_key():

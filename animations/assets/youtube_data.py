@@ -26,8 +26,12 @@ _ANALYTICS = Path(__file__).resolve().parents[3] / "analytics"
 
 # tracked videos to cache: short scene key -> YouTube video id
 VIDEOS = {"hangman": "ApdLgfgfh5o",   # Ballpark Figures — "I Tried to Solve Hangman"
-          "wordle": "h-Rusd72W7U"}    # Ballpark Figures — "I Solved Wordle*"
-OWN_CHANNEL = {"hangman", "wordle"}           # keys whose channel is ours (use bpk_logo.png)
+          "wordle": "h-Rusd72W7U",    # Ballpark Figures — "I Solved Wordle*"
+          # the bonus video's mockups (2026-11-18)
+          "yahtzee": "DOgb5wrb7mM",   # Ballpark Figures — "I Solved Yahtzee*"
+          "connect4": "KaljD3Q3ct0",  # 2swap — "I Solved Connect 4"
+          "rober": "26P1KyvrmjI"}     # Mark Rober — "I Solved Every Board Game"
+OWN_CHANNEL = {"hangman", "wordle", "yahtzee"}  # keys whose channel is ours (use bpk_logo.png)
 
 
 def _fmt_views(n):

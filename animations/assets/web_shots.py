@@ -30,6 +30,12 @@ RECIPES = {
     # from the WordPress API's newest post in "Season 44"), as the homepage is captured
     "andynwof_recap": ("https://andynwof.wordpress.com/2026/11/17/wof-recap-november-17-2026/",
                        [("hide", ".widget_eu_cookie_law_widget")], {"scheme": "light"}),
+    # the bonus video's cards (2026-11-18): the user's links
+    # the cookie dialog dismissed with its least-consent button
+    "bandcamp_6884": ("https://6884.bandcamp.com/", [("text", "Accept necessary only")],
+                      {"scheme": "light"}),
+    # The Washington Post's 2015 "How to win Wheel of Fortune" is NOT a recipe: its archive.is
+    # copy serves a CAPTCHA to automated browsers (2026-11-18), so the screenshot is the user's
 }
 
 if __name__ == "__main__":

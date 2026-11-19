@@ -28,5 +28,50 @@
   },
   "thumbnail": "youtube_media/wordle_thumb.png",
   "avatar": "youtube_media/bpk_logo.png"
+ },
+ "yahtzee": {
+  "video_id": "DOgb5wrb7mM",
+  "title": "I Solved Yahtzee*",
+  "channel": "Ballpark Figures",
+  "duration": "33:16",
+  "meta": "1.2M views \u00b7 4 months ago",
+  "source": {
+   "view_count": 1154193,
+   "published_at": "2026-07-19T20:30:25+00:00",
+   "duration_seconds": 1996,
+   "sampled_at": "2026-11-19T03:07:43.990323+00:00"
+  },
+  "thumbnail": "youtube_media/yahtzee_thumb.png",
+  "avatar": "youtube_media/bpk_logo.png"
+ },
+ "connect4": {
+  "video_id": "KaljD3Q3ct0",
+  "title": "I Solved Connect 4",
+  "channel": "2swap",
+  "duration": "18:56",
+  "meta": "1.7M views \u00b7 7 months ago",
+  "source": {
+   "view_count": 1744749,
+   "published_at": "2026-04-08T14:19:36+00:00",
+   "duration_seconds": 1136,
+   "sampled_at": "2026-11-19T03:07:54.655874+00:00"
+  },
+  "thumbnail": "youtube_media/connect4_thumb.png",
+  "avatar": "youtube_media/connect4_avatar.png"
+ },
+ "rober": {
+  "video_id": "26P1KyvrmjI",
+  "title": "I Solved Every Board Game",
+  "channel": "Mark Rober",
+  "duration": "28:54",
+  "meta": "25M views \u00b7 3 weeks ago",
+  "source": {
+   "view_count": 25246807,
+   "published_at": "2026-10-24T13:00:22+00:00",
+   "duration_seconds": 1734,
+   "sampled_at": "2026-11-19T03:07:22.847684+00:00"
+  },
+  "thumbnail": "youtube_media/rober_thumb.png",
+  "avatar": "youtube_media/rober_avatar.png"
  }
 }

@@ -201,6 +201,75 @@ def _pattern(key, scale, case=None):
     return g
 
 
+def lead_table(top, name, x, pcts=None, pct_size=None):
+    """e's table centred on `x`: its name, then the sets `top` (best first, `letters` vowel
+    first), each as tiles (consonants then the vowel, as players say them). Module level so the
+    bonus video's cards draw the same table; `pcts`, a % right of each row (the cards')."""
+    head = crisp_text(name, font_size=LEAD_HEAD, color=WHITE,
+                      weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
+    rows = VGroup()
+    for k, r in enumerate(top):
+        # the consonants, a gap, the vowel (the user's); all but the top a little smaller
+        scale = LEAD_TILE * (1 if k == 0 else LEAD_REST)
+        cons, vowel = tiles(r["letters"][1:], scale), tiles(r["letters"][0], scale)
+        vowel.next_to(cons, RIGHT, buff=LEAD_VOWEL_GAP * scale)
+        row = VGroup(cons, vowel)
+        if pcts is not None:
+            row.add(crisp_text(pcts[k], font_size=pct_size, color=WHITE)
+                    .next_to(vowel, RIGHT, buff=LEAD_VOWEL_GAP * scale))
+        # the same gap between every pair of rows, the bigger top row's included (the
+        # user's): the gap the smaller rows have at LEAD_PITCH apart
+        if k == 0:
+            row.move_to([x, LEAD_ROW_Y0, 0])
+        else:
+            row.move_to([x, 0, 0]).align_to(rows[-1], UP).shift(
+                DOWN * (rows[-1].height + LEAD_PITCH - row.height))
+        rows.add(row)
+    return VGroup(head, rows)                # no stripes (the user's)
+
+
+def sure_table(sure):
+    """f's predictable patterns `sure` in three columns: words; starts then middles; ends.
+    Module level so the bonus video's cards draw the same table for another letter set."""
+    # each row the case filled in with its dotted tiles (no blank pattern, the user's);
+    # a column's sections in order, a gap between them, no headings (the user's)
+    columns = [[[r for r in sure if r["kind"] == k] for k in kinds]
+               for kinds in COLUMNS]
+    columns = [[s for s in c if s] for c in columns]
+    height = lambda c: sum(len(s) for s in c) + SECTION_GAP * (len(c) - 1)
+    pitch = 2 * SURE_TOP / (max(height(c) for c in columns) - 1)
+    built = []
+    for column in columns:
+        rows, y = [], SURE_TOP
+        for s in column:
+            for r in s:
+                rows.append((_pattern(r["pattern"], SURE_TILE, case=r["case"]),
+                             crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE), y))
+                y -= pitch
+            y -= SECTION_GAP * pitch
+        built.append(rows)
+    # each column: the tiles right-aligned on a seam, the %s left-aligned after it; the
+    # columns spread with equal gaps between their edges
+    widths = [(max(p.width for p, _, _ in rows), max(t.width for _, t, _ in rows))
+              for rows in built]
+    span = 2 * (config.frame_x_radius - COLUMN_MARGIN)
+    gap = (span - sum(a + PCT_GAP + b for a, b in widths)) / (len(widths) - 1)
+    left = -span / 2
+    out = VGroup()
+    for rows, (a, b) in zip(built, widths):
+        seam = left + a
+        col = VGroup()
+        for p, t, y in rows:
+            p.shift([seam - p.get_right()[0], y - p.word.get_y(), 0])
+            t.move_to([seam + PCT_GAP + t.width / 2, y, 0])
+            col.add(VGroup(p, t))
+        out.add(col)
+        left = seam + PCT_GAP + b + gap
+    assert gap > 0.4, f"f's columns are {gap:.2f} apart"
+    assert pitch > SURE_TILE * 1.05, "f's rows are too tight"
+    return fits(out, "f's patterns")
+
+
 class BonusPatterns(WheelOfFortuneScene):
     """BEAT MAP
     board_in      — a: 15's charts off the top; the board and both boxes up from the bottom
@@ -453,26 +522,7 @@ class BonusPatterns(WheelOfFortuneScene):
     # e : the board off the top; the model's top 5 combos now, with 3 consonants and with the
     #     Wild Card, up from the bottom (the user's)
     def _lead_table(self, size, x):
-        """One table centred on `x`: its name, then the top sets best first, each as tiles
-        (consonants then the vowel, as players say them)."""
-        head = crisp_text(LEAD_HEADS[size], font_size=LEAD_HEAD, color=WHITE,
-                          weight=BOLD).move_to([x, LEAD_HEAD_Y, 0])
-        rows = VGroup()
-        for k, r in enumerate(DATA["top"][size]):
-            # the consonants, a gap, the vowel (the user's); all but the top a little smaller
-            scale = LEAD_TILE * (1 if k == 0 else LEAD_REST)
-            cons, vowel = tiles(r["letters"][1:], scale), tiles(r["letters"][0], scale)
-            vowel.next_to(cons, RIGHT, buff=LEAD_VOWEL_GAP * scale)
-            row = VGroup(cons, vowel)
-            # the same gap between every pair of rows, the bigger top row's included (the
-            # user's): the gap the smaller rows have at LEAD_PITCH apart
-            if k == 0:
-                row.move_to([x, LEAD_ROW_Y0, 0])
-            else:
-                row.move_to([x, 0, 0]).align_to(rows[-1], UP).shift(
-                    DOWN * (rows[-1].height + LEAD_PITCH - row.height))
-            rows.add(row)
-        return VGroup(head, rows)                # no stripes (the user's)
+        return lead_table(DATA["top"][size], LEAD_HEADS[size], x)
 
     def _setup_leaders(self):
         title = crisp_text(LEAD_TITLE, font_size=P15.TITLE_SIZE, color=WHITE,
@@ -492,43 +542,7 @@ class BonusPatterns(WheelOfFortuneScene):
 
     # f : the tables off the top; every predictable pattern up, in two columns
     def _setup_sure(self):
-        # each row the case filled in with its dotted tiles (no blank pattern, the user's);
-        # a column's sections in order, a gap between them, no headings (the user's)
-        columns = [[[r for r in DATA["sure"] if r["kind"] == k] for k in kinds]
-                   for kinds in COLUMNS]
-        columns = [[s for s in c if s] for c in columns]
-        height = lambda c: sum(len(s) for s in c) + SECTION_GAP * (len(c) - 1)
-        pitch = 2 * SURE_TOP / (max(height(c) for c in columns) - 1)
-        built = []
-        for column in columns:
-            rows, y = [], SURE_TOP
-            for s in column:
-                for r in s:
-                    rows.append((_pattern(r["pattern"], SURE_TILE, case=r["case"]),
-                                 crisp_text(pct(r["pct"]), font_size=SURE_CELL, color=WHITE), y))
-                    y -= pitch
-                y -= SECTION_GAP * pitch
-            built.append(rows)
-        # each column: the tiles right-aligned on a seam, the %s left-aligned after it; the
-        # columns spread with equal gaps between their edges
-        widths = [(max(p.width for p, _, _ in rows), max(t.width for _, t, _ in rows))
-                  for rows in built]
-        span = 2 * (config.frame_x_radius - COLUMN_MARGIN)
-        gap = (span - sum(a + PCT_GAP + b for a, b in widths)) / (len(widths) - 1)
-        left = -span / 2
-        sure = VGroup()
-        for rows, (a, b) in zip(built, widths):
-            seam = left + a
-            col = VGroup()
-            for p, t, y in rows:
-                p.shift([seam - p.get_right()[0], y - p.word.get_y(), 0])
-                t.move_to([seam + PCT_GAP + t.width / 2, y, 0])
-                col.add(VGroup(p, t))
-            sure.add(col)
-            left = seam + PCT_GAP + b + gap
-        self.sure = fits(sure, "f's patterns")
-        assert gap > 0.4, f"f's columns are {gap:.2f} apart"
-        assert pitch > SURE_TILE * 1.05, "f's rows are too tight"
+        self.sure = sure_table(DATA["sure"])
 
     @subscene
     def sure_patterns(self):

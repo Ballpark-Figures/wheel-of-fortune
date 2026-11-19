@@ -74,6 +74,31 @@ built, so every letter is fixed from the start):
                            Celebrity Bonus Rounds (the user)
   zz  express_title      — title card "Express Wedge"
   zza express_chart      — 12s's last frame (Riding Express Frequency)
+  zzb final_spin_title   — title card "Final Spin"
+  zzc rounds_per_game    — 13b's last frame (Rounds per game, over the wheel view)
+  zzd bonus_categories_title — title card "Bonus Round Categories"
+  zze category_success   — 14f's last frame (categories' win rates)
+  zzf category_odds      — 14n's last frame (the five common ones, Adjusted Odds)
+  zzg wapo               — [NOT BUILT] The Washington Post, 2015, "How to win Wheel of
+                           Fortune": waits for the user's screenshot (archive.is CAPTCHAs)
+  zzh category_words     — bonus.ipynb's category table: # puzzles, average words, average
+                           word length (50+ puzzles, by puzzles)
+  zzi bonus_round_title  — title card "Bonus Round"
+  zzj bonus_share        — bonus.ipynb cell 30: % solved by 5% band showing after the
+                           contestant's letters, 06q's chart look (no fit: none was made)
+  zzk bonus_leaders      — 16e's table, top 10 sets with 3 and with 4 consonants, each with
+                           its final EWMA % (scene 16's run)
+  zzl patterns_cdpo      — 16f's table: OCDP's predictable patterns (identical to 16f)
+  zzm patterns_cdhpo     — the same table for OCDHP at its best threshold
+  zzn wild_card_title    — title card "Wild Card"
+  zzo mdw_title          — title card "Million Dollar Wedge"
+  zzp misc_title         — title card "Miscellaneous"
+  zzq bandcamp           — 6884.bandcamp.com in scene 19's window (web_shots.py)
+  zzr connect4           — 2swap's I Solved Connect 4, YouTube's dark watch page (05e's)
+  zzs yahtzee            — I Solved Yahtzee*
+  zzt wordle             — I Solved Wordle*
+  zzu hangman            — I Tried to Solve Hangman
+  zzv rober              — Mark Rober's I Solved Every Board Game
 
 FRAMES (u, zb-zd, zf, zg, zl-zp, zs, zv, zza): bonus/frames/*.png, each the last frame of that beat's newest 1080p
 render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
@@ -132,6 +157,7 @@ P03 = P04.P03
 P06 = _scene("vowels_consonants_06", "06vowels_consonants.py")
 P11 = _scene("win_prob_11", "11win_prob.py")
 P15 = _scene("bonus_letters_15", "15bonus_letters.py")
+P16 = _scene("bonus_patterns_16", "16bonus_patterns.py")
 
 # title cards: wordle bonus's (yahtzee 00transitions') values, carried over verbatim
 TITLE_BASE_FS = 20     # built at this (under the crisp_text wrap threshold)...
@@ -191,6 +217,10 @@ PIE_GRID = [("english", "English Text", -4.0, 0.95), ("bonus", "Bonus Rounds", 4
             ("regular", "Regular Rounds", -4.0, -2.55),
             ("celebrity", "Celebrity Bonus Rounds", 4.0, -2.55)]
 PIE_R = 1.1                            # 15's
+# zzh: bonus.ipynb's category table's words (14f's headings for the first two)
+WORD_HEADS = ("Category", "# Puzzles", "Avg Words", "Avg Word Length")   # FLAGGED: last two Claude's
+# zzj: bonus.ipynb cell 30's bars in 06q's look (no fit: the notebook has none)
+BONUS_SHARE_TITLE = "Bonus Round Success by % Filled"                    # FLAGGED: Claude's wording
 RANK_HEADS = ("% of Puzzles", "% of All Letters")
 
 
@@ -333,6 +363,14 @@ class Bonus(WheelOfFortuneScene):
         """A page in scene 19's browser window."""
         self.add(browser_window(url, title, image=str(source_pages.MEDIA / f"{image}.png"),
                                 width=source_pages.WIN_W, aspect=source_pages.ASPECT))
+
+    def _youtube(self, key):
+        """A video on YouTube's dark watch page, as 05e's (and wordle's bonus `_youtube`):
+        title, channel, views and age from assets/youtube_data's committed cache (the
+        analytics DB); thumbnail and avatar from assets/youtube_media."""
+        from bpkfigures.youtube_card import youtube_watch
+        from assets.youtube_data import get as yt_get
+        self.add(youtube_watch(**yt_get(key), dark=True))
 
     def _frame(self, name):
         """A frame of a finished render (bonus/frames/<name>.png, 1920x1080), full frame."""
@@ -753,3 +791,123 @@ class Bonus(WheelOfFortuneScene):
     @still
     def express_chart(self):
         self._frame("express_chart")
+
+    # zzb : title card "Final Spin"
+    @still
+    def final_spin_title(self):
+        self._title_card("Final Spin")
+
+    # zzc : 13b's last frame: Rounds per game
+    @still
+    def rounds_per_game(self):
+        self._frame("rounds_per_game")
+
+    # zzd : title card "Bonus Round Categories"
+    @still
+    def bonus_categories_title(self):
+        self._title_card("Bonus Round Categories")
+
+    # zze : 14f's last frame: the categories' win rates
+    @still
+    def category_success(self):
+        self._frame("category_success")
+
+    # zzf : 14n's last frame: the five common categories with Adjusted Odds
+    @still
+    def category_odds(self):
+        self._frame("category_odds")
+
+    # zzg : The Washington Post's "How to win Wheel of Fortune" (2015)
+    @still
+    def wapo(self):
+        raise NotImplementedError("zzg: waiting on the user's screenshot (archive.is blocks "
+                                  "automated browsers)")
+
+    # zzh : bonus categories: words and average word length
+    @still
+    def category_words(self):
+        rows = [[_text(c), _text(f"{n:,}"), _text(f"{w:.2f}"), _text(f"{l:.2f}")]
+                for c, n, w, l in DATA["bonus"]["words"]]
+        self.add(_table(rows, [LEFT, RIGHT, RIGHT, RIGHT], None, "the category words",
+                        heads=WORD_HEADS))
+
+    # zzi : title card "Bonus Round"
+    @still
+    def bonus_round_title(self):
+        self._title_card("Bonus Round")
+
+    # zzj : bonus success by % of the puzzle showing after the contestant's letters
+    @still
+    def bonus_share(self):
+        chart = P06._chart(DATA["bonus"]["share"], P06.CHART_CENTER, P06.CHART_W, P06.CHART_H,
+                           P06.TICK_SIZE, [0, 0.25, 0.5, 0.75, 1.0], 4)
+        title = P06._title(BONUS_SHARE_TITLE, 0)
+        self.add(fits(VGroup(chart, title), "the bonus share chart"))
+
+    # zzk : 16e's table, top 10 of each, with their %s
+    @still
+    def bonus_leaders(self):
+        title = crisp_text(P16.LEAD_TITLE, font_size=TITLE_SIZE, color=WHITE,
+                           weight=BOLD).move_to([0, TITLE_Y, 0])
+        top = DATA["bonus_sets"]["top"]
+        tables = VGroup(*[P16.lead_table(top[k], P16.LEAD_HEADS[k], x,
+                                         pcts=[f"{r['ewma']:.1f}%" for r in top[k]],
+                                         pct_size=CELL_SIZE)
+                          for k, x in zip(P16.LEAD_HEADS, P16.LEAD_X)])
+        self.add(title, _placed(tables, title, "the leaders"))
+
+    # zzl : 16f's table: OCDP's predictable patterns
+    @still
+    def patterns_cdpo(self):
+        self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDP"]["rows"]))
+
+    # zzm : the same for OCDHP
+    @still
+    def patterns_cdhpo(self):
+        self.add(P16.sure_table(DATA["bonus_sets"]["sure"]["OCDHP"]["rows"]))
+
+    # zzn : title card "Wild Card"
+    @still
+    def wild_card_title(self):
+        self._title_card("Wild Card")
+
+    # zzo : title card "Million Dollar Wedge"
+    @still
+    def mdw_title(self):
+        self._title_card("Million Dollar Wedge")
+
+    # zzp : title card "Miscellaneous"
+    @still
+    def misc_title(self):
+        self._title_card("Miscellaneous")
+
+    # zzq : 6884's Bandcamp page in scene 19's window
+    @still
+    def bandcamp(self):
+        # address and tab title as web_shots.py read them off the page, 2026-11-18
+        self._page("bandcamp_6884", "6884.bandcamp.com", "Music | 6884")
+
+    # zzr : 2swap's I Solved Connect 4 on YouTube's dark watch page
+    @still
+    def connect4(self):
+        self._youtube("connect4")
+
+    # zzs : I Solved Yahtzee*
+    @still
+    def yahtzee(self):
+        self._youtube("yahtzee")
+
+    # zzt : I Solved Wordle*
+    @still
+    def wordle(self):
+        self._youtube("wordle")
+
+    # zzu : I Tried to Solve Hangman
+    @still
+    def hangman(self):
+        self._youtube("hangman")
+
+    # zzv : Mark Rober's I Solved Every Board Game
+    @still
+    def rober(self):
+        self._youtube("rober")

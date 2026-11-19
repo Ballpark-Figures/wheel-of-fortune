@@ -60,6 +60,11 @@ WHO_WINS_MIN = 30               # fewest turn starts for a band to be drawn (the
 WHO_WINS_NOTEBOOK = (61790, 44.1)   # regular.ipynb cell 14's saved "Overall" line
 ROUND1 = "Won Round 1"          # win_events' row
 CELEBRITY_RUN = MATH / "data" / "local" / "extraction" / "celebrity1"
+BONUS_MIN_ROUNDS = 50           # bonus.ipynb's MIN_ROUNDS
+BONUS_WORDS_NOTEBOOK = (1.46, 6.04)     # its saved ON THE MAP avg_words, avg_word_length
+BONUS_SHARE_ROUNDS = 6188       # its cell 30's saved rounds: 2,319 + 3,074 + 795
+LEAD_N = 10                     # the user's top 10
+SURE_SETS = ("OCDP", "OCDHP")   # the user's CDPO and CDHPO (vowel first, as the run writes them)
 SIXTY = 60                      # the user's threshold for the long cards
 SIXTY_CARDS = {"next_whole"}    # the cards that use it
 
@@ -215,6 +220,50 @@ def _celebrity_pie():
             "dates": [f"{dates.min():%Y-%m-%d}", f"{dates.max():%Y-%m-%d}"]}
 
 
+def _bonus():
+    """bonus.ipynb (its first cell: load_bonus_rounds, all dates): the category table's words
+    and word lengths (cell 5, MIN_ROUNDS 50, '(no category)' left out as scene 14), by puzzles;
+    the success rate by 5% band of the puzzle showing after the contestant's letters (cell 30,
+    `all_rounds_bin_rate`), checked against the notebook's saved round count."""
+    from bonus_analysis import (load_filtered, success_by_category, all_rounds_bin_rate,
+                                after_letters_rounds, board_stats)
+    bonus, _ = load_filtered()          # its cells 1-2: the board must match the answer
+    t = success_by_category(bonus, None, None, BONUS_MIN_ROUNDS)
+    t = t[t.index != NO_CATEGORY].sort_values("rounds", ascending=False, kind="stable")
+    got = (float(t.loc["ON THE MAP", "avg_words"]), float(t.loc["ON THE MAP", "avg_word_length"]))
+    assert got == BONUS_WORDS_NOTEBOOK, f"ON THE MAP: {got}"
+    words = [[c, int(r["rounds"]), float(r["avg_words"]), float(r["avg_word_length"])]
+             for c, r in t.iterrows()]
+    _, after_df = after_letters_rounds(bonus)
+    n = len(board_stats(after_df, "board_after"))
+    assert n == BONUS_SHARE_ROUNDS, f"{n} rounds after the contestant's letters"
+    rate = all_rounds_bin_rate(bonus)
+    return {"words": words, "share_rounds": n,
+            "share": [{"band": int(b), "rate": float(v)} for b, v in rate.items()]}
+
+
+def _bonus_sets():
+    """Scene 16's run (bonus_patterns_data.context): the top LEAD_N sets with 3 consonants
+    and with the Wild Card's 4, each at its own best threshold, ranked unrounded (16e's
+    `_top_sets`); and the predictable patterns (16f's `predictable` + `sure_rows`) of
+    OCDP and OCDHP at theirs, the two sets the user named."""
+    sys.path.insert(0, str(ROOT / "animations" / "assets"))
+    import bonus_patterns_data as bpd
+    ctx = bpd.context()
+    top = bpd._top_sets(ctx["search"], ctx["score"], n=LEAD_N)
+    sure = {}
+    for letters in SURE_SETS:
+        rows = top[str(len(letters) - 1)]
+        share = next(r["threshold"] for r in rows if r["letters"] == letters)
+        _, listing = bpd.predictable(letters, share, ctx)
+        sure[letters] = {"threshold": share, "rows": bpd.sure_rows(listing)}
+    cached = json.loads((ROOT / "animations" / "assets" / "bonus_patterns_cache.json").read_text())
+    assert top["3"][:5] == cached["top"]["3"] and top["4"][:5] == cached["top"]["4"], \
+        "the top 5 differ from scene 16's"
+    assert sure["OCDP"]["rows"] == cached["sure"], "OCDP's patterns differ from 16f's"
+    return {"run": ctx["run"].name, "top": top, "sure": sure}
+
+
 def build():
     sys.path.insert(0, str(MATH))
     import first_guess as fg
@@ -266,6 +315,7 @@ def build():
             "categories": categories,
             "margins": _margins(), "who_wins": _who_wins(regular),
             "round1": _round1_example(), "celebrity": _celebrity_pie(),
+            "bonus": _bonus(), "bonus_sets": _bonus_sets(),
             "letters": {"appear": appear, "freq": freq},
             "top_consonant": top_consonant, "top_consonant_ties": ties,
             "by_length": by_length, "words_by_length": words_by_length,
@@ -299,6 +349,13 @@ if __name__ == "__main__":
     r1 = data["round1"]
     print(f"round 1: ep{r1['episode_id']} {r1['air_date']}, {r1['games_with_all_three']} of "
           f"{r1['games_searched']} games; winners {[v['winner'] for v in r1['visits']]}")
+    b = data["bonus"]
+    print("bonus words:", b["words"][:3], f"; share bands {len(b['share'])} over {b['share_rounds']}")
+    s = data["bonus_sets"]
+    for k, rows in s["top"].items():
+        print(f"top {k}:", [(r["letters"], r["threshold"], round(r["ewma"], 1)) for r in rows])
+    for k, v in s["sure"].items():
+        print(f"sure {k} @ {v['threshold']}: {len(v['rows'])} patterns")
     c = data["celebrity"]
     print(f"celebrity: {c['rounds']} rounds ({c['dropped']} dropped), {c['dates']}, "
           f"RSTLNE {100 - c['pie']['other']:.1f}%")
