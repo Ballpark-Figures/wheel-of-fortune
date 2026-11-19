@@ -47,6 +47,19 @@ MIN_PCT_TOP2, MIN_COUNT_TOP2 = 50, 100
 CAT_MIN_PUZZLES = 50            # categories.ipynb's MIN_PUZZLES and TOP_MIN_PUZZLES
 CAT_TOP_N = 5                   # its TOP_N
 NO_CATEGORY = "(no category)"   # left out, as scene 14's table (the user's call, 2026-11-10)
+# regular.ipynb cells 16 and 18: the points before Rounds 2 and 3 and the Triple Toss-Up are
+# "after Round 1/2/3" (the user, 2026-11-18: after Round 3 is before the Triple Toss-Up)
+MARGIN_POINTS = [("Round 2", "Round 1"), ("Round 3", "Round 2"), ("Triple Toss-Up", "Round 3")]
+MARGIN_MIN_BAND = 30            # the notebook's MIN_BAND
+MARGIN_RANGE = 10               # its chart's +/-$10,000
+# its saved table (players, a, b), 2026-11-18
+MARGIN_NOTEBOOK = {"Round 2": (10527, -0.5625, 0.0978), "Round 3": (10527, -0.4767, 0.1203),
+                   "Triple Toss-Up": (2868, -0.1932, 0.2331)}
+WHO_WINS_BAND = 5               # 06's 5% bands
+WHO_WINS_MIN = 30               # fewest turn starts for a band to be drawn (the margins' MIN_BAND)
+WHO_WINS_NOTEBOOK = (61790, 44.1)   # regular.ipynb cell 14's saved "Overall" line
+ROUND1 = "Won Round 1"          # win_events' row
+CELEBRITY_RUN = MATH / "data" / "local" / "extraction" / "celebrity1"
 SIXTY = 60                      # the user's threshold for the long cards
 SIXTY_CARDS = {"next_whole"}    # the cards that use it
 
@@ -123,6 +136,85 @@ def _categories(calls):
     }
 
 
+def _margins():
+    """regular.ipynb cells 16 and 18 (margins.margin_logits) at the notebook's settings, the
+    three points after Rounds 1-3; each fit checked against the notebook's saved table."""
+    from games import load_games
+    from reports.games import usable_ids
+    import margins
+    all_games = [g for g in load_games() if g["label"] == "broadcast"]
+    usable = usable_ids(all_games)
+    games = [g for g in all_games if g["episode_id"] in usable and not g["theme"]["weird_rules"]]
+    fits = margins.margin_logits(games, [p for p, _ in MARGIN_POINTS], min_band=MARGIN_MIN_BAND,
+                                 band_range=MARGIN_RANGE)
+    out = []
+    for point, after in MARGIN_POINTS:
+        f = fits[point]
+        assert (f["players"], round(f["a"], 4), round(f["b"], 4)) == MARGIN_NOTEBOOK[point], \
+            f"{point}: {f['players']}, {f['a']:.4f}, {f['b']:.4f}; notebook {MARGIN_NOTEBOOK[point]}"
+        out.append({"point": point, "after": after, **f})
+    return out
+
+
+def _who_wins(regular):
+    """win_models.solver_by_share_filled: the current player's share of turn starts by 5%
+    band of the puzzle filled (the user's pick, 2026-11-18); its starts must add to the
+    notebook's 61,790 and its rate to the notebook's 44.1% overall."""
+    from win_models import solver_by_share_filled
+    bands = solver_by_share_filled(regular, band=WHO_WINS_BAND)
+    n = sum(b["starts"] for b in bands)
+    overall = 100 * sum(b["rate"] * b["starts"] for b in bands) / n
+    assert (n, round(overall, 1)) == WHO_WINS_NOTEBOOK, f"who wins: {n}, {overall:.1f}"
+    return [b for b in bands if b["starts"] >= WHO_WINS_MIN]
+
+
+def _round1_example():
+    """Scene 11's example-game search (win_prob_data, its settings: S39 on, USABLE, the theme
+    filter) with Round 1 in place of the $1K toss-up: the most recent game where Round 1's
+    money, given to each player in turn, makes each of the three the winner (the user's)."""
+    sys.path.insert(0, str(ROOT / "animations" / "assets"))
+    import win_prob_data as wp
+    from games import load_games
+    from win_events import select_games, events
+    all_games = [g for g in load_games() if g["label"] == "broadcast"]
+    kept, _, _ = select_games(all_games, wp.SEASONS, wp.USABLE_ONLY, wp.THEME_FILTER)
+    with_r1 = sorted((g for g in kept if any(r == ROUND1 for r, _, _ in events(g))),
+                     key=lambda g: (g["air_date"] or "", g["episode_id"]))
+    three = [g for g in with_r1 if wp._winners_with_1k(g, row=ROUND1) == 3]
+    assert three, "no game where Round 1 makes all three the winner"
+    # newest first; a game scene 11's strips cannot show (two rounds in one column, a tie) is
+    # passed over, and named
+    passed = []
+    for g in reversed(three):
+        try:
+            ex = wp._example(g, row=ROUND1, column="R1")
+        except AssertionError as e:
+            passed.append(str(e))
+            continue
+        return {**ex, "games_with_all_three": len(three), "games_searched": len(with_r1),
+                "passed_over": passed}
+    raise AssertionError(f"no qualifying game fits the strips: {passed}")
+
+
+def _celebrity_pie():
+    """RSTLNE in Celebrity Wheel's bonus rounds: bonus_letters_data's bonus pie (letters'
+    shares, `bonus_analysis.load_filtered`'s gate: the board after RSTLNE matches the answer),
+    over every celebrity bonus round (load_bonus_rounds on the celebrity1 game summary, built
+    2026-11-18 at the user's say-so)."""
+    from load import load_bonus_rounds
+    from bonus_analysis import board_matches_answer
+    from next_letter import letter_shares
+    b = load_bonus_rounds(run=CELEBRITY_RUN)
+    keep = [board_matches_answer(x, a) for x, a in zip(b["board_before"], b["answer"])]
+    kept = b[keep]
+    shares, n = letter_shares(kept["answer"])
+    six = {l: float(shares[l]) for l in "RSTLNE"}
+    dates = kept["air_date"].dropna()
+    return {"pie": {**six, "other": 100 - sum(six.values())}, "rounds": len(kept),
+            "dropped": len(b) - len(kept), "letters": int(n),
+            "dates": [f"{dates.min():%Y-%m-%d}", f"{dates.max():%Y-%m-%d}"]}
+
+
 def build():
     sys.path.insert(0, str(MATH))
     import first_guess as fg
@@ -172,6 +264,8 @@ def build():
 
     return {"n_puzzles": len(answers), "letters_called": letters,
             "categories": categories,
+            "margins": _margins(), "who_wins": _who_wins(regular),
+            "round1": _round1_example(), "celebrity": _celebrity_pie(),
             "letters": {"appear": appear, "freq": freq},
             "top_consonant": top_consonant, "top_consonant_ties": ties,
             "by_length": by_length, "words_by_length": words_by_length,
@@ -198,3 +292,13 @@ if __name__ == "__main__":
     print("same letter:", c["same_letter"][:3], "crossing:", [(l, n, round(p, 2)) for l, n, p in c["crossing"][:3]])
     for card, d in data["patterns"].items():
         print(f"{card}: {len(d['rows'])} rows at {d['min_pct']}%")
+    for m in data["margins"]:
+        print(f"after {m['after']}: {m['players']} players, a {m['a']:.4f} b {m['b']:.4f}, "
+              f"{len(m['bands'])} bands")
+    print("who wins:", [(b["band"], round(100 * b["rate"], 1), b["starts"]) for b in data["who_wins"]])
+    r1 = data["round1"]
+    print(f"round 1: ep{r1['episode_id']} {r1['air_date']}, {r1['games_with_all_three']} of "
+          f"{r1['games_searched']} games; winners {[v['winner'] for v in r1['visits']]}")
+    c = data["celebrity"]
+    print(f"celebrity: {c['rounds']} rounds ({c['dropped']} dropped), {c['dates']}, "
+          f"RSTLNE {100 - c['pie']['other']:.1f}%")

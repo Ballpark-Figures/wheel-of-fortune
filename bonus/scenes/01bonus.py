@@ -46,14 +46,36 @@ built, so every letter is fixed from the start):
   zb  vowel_losses       — 07l's last frame (the blue stacked bar)
   zc  strategies         — 07w's last frame (every strategy)
   zd  strategies_median  — 07x's last frame (median consonant earnings)
-  ze  solve_title        — title card "When to Solve Puzzles"
-  zf  solve_chance       — 06t's last frame (the chart and its logistic line)
-  zg  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
-  zh  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
-  zi  wordle_after       — its 11f last frame (ICILY, BEFIT)
-  zj  wheel_values       — 07h's last frame (Season 44, both inflation lines)
+  ze  knowing_title      — title card "Knowing the Answer" (before When to Solve: the user)
+  zf  finish_table       — 08x's last frame ($4,050 / $8,100 / $12,150)
+  zg  finish_table_win   — 08y's last frame (the Win % model's cutoffs)
+  zh  margin_r1          — win chance by margin to the higher-ranked opponent, after Round 1
+                           (regular.ipynb cells 16/18, before Round 2), 06t's chart look
+  zi  margin_r2          — the same, after Round 2
+  zj  margin_r3          — the same, after Round 3 (before the Triple Toss-Up: the user)
+  zk  solve_title        — title card "When to Solve Puzzles"
+  zl  solve_chance       — 06t's last frame (the chart and its logistic line)
+  zm  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
+  zn  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
+  zo  wordle_after       — its 11f last frame (ICILY, BEFIT)
+  zp  wheel_values       — 07h's last frame (Season 44, both inflation lines)
+  zq  mystery_title      — title card "Mystery Wedges"
+  zr  who_wins           — the player whose turn it is: % of turn starts they go on to win the
+                           round from, by 5% band filled (regular.ipynb's who-wins, collapsed:
+                           the user's pick), 06q's chart look
+  zs  mystery_table      — 10v's last frame (should / historical flip % by game margin)
+  zt  prize_wedge_title  — title card "Prize Wedge"
+  zu  prize_round_title  — title card "Prize Round"
+  zv  win_table          — 11r's last frame (events and win %s)
+  zw  round1_strips      — 11e's strips three times, Round 1's money to red, yellow, blue in
+                           turn: ep170964, the most recent game where that makes each the winner
+  zx  celebrity_title    — title card "Celebrity Wheel of Fortune"
+  zy  rstlne_pies        — 15o-q's RSTLNE pies, 2x2, bonus pies in the right column with
+                           Celebrity Bonus Rounds (the user)
+  zz  express_title      — title card "Express Wedge"
+  zza express_chart      — 12s's last frame (Riding Express Frequency)
 
-FRAMES (u, zb-zj): bonus/frames/*.png, each the last frame of that beat's newest 1080p
+FRAMES (u, zb-zd, zf, zg, zl-zp, zs, zv, zza): bonus/frames/*.png, each the last frame of that beat's newest 1080p
 render (`render <beat> --frames -0.02 --extract`; the Wordle two by ffmpeg from its
 11d/11f renders), copied 2026-11-18. A copy, so a later change to the beat does not reach
 it: re-extract and copy, then re-render the card.
@@ -87,6 +109,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from config import *
 from bpkfigures.table import row_stripes
+from bpkfigures.bar_graph import get_bar_chart
 from bpkfigures.browser import browser_window
 from assets.tiles import tiles, fits
 from assets import source_pages
@@ -106,6 +129,9 @@ def _scene(name, file):
 
 P04 = _scene("letter_patterns_04", "04letter_patterns.py")
 P03 = P04.P03
+P06 = _scene("vowels_consonants_06", "06vowels_consonants.py")
+P11 = _scene("win_prob_11", "11win_prob.py")
+P15 = _scene("bonus_letters_15", "15bonus_letters.py")
 
 # title cards: wordle bonus's (yahtzee 00transitions') values, carried over verbatim
 TITLE_BASE_FS = 20     # built at this (under the crisp_text wrap threshold)...
@@ -144,6 +170,27 @@ TITLES = {
 CAT_HEADS = ("Category", "# Appearances")      # the user's "# Appearances"; Category 14f's
 CATS = DATA["categories"]
 FRAMES = Path(__file__).resolve().parent.parent / "frames"
+
+# margin charts (zh-zj): 06q-t's chart, a bar per $1,000 band of the margin to the
+# higher-ranked opponent, -$10K to +$10K (the notebook's chart), its logistic line over them
+MARGIN_TITLE = "Chances of Winning After {}"            # FLAGGED: Claude's wording
+MARGIN_AXIS = "Margin to Higher-Ranked Opponent"        # FLAGGED: Claude's wording
+MARGIN_TICKS = (-10, -5, 0, 5, 10)                      # $K, at those bands' middles
+MARGIN_RANGE = 10                                       # bands -$10K..+$10K (cards_data's)
+AXIS_TITLE_SIZE = 26
+AXIS_TITLE_GAP = 0.25
+# who-wins chart (zr): 06q's chart over the 5% bands (win_models.solver_by_share_filled)
+WHO_WINS_TITLE = "Chances of Winning the Round by % Filled"   # FLAGGED: Claude's wording
+# Round 1 strips (zw): 11e's strips, three sets, Round 1 given to red, yellow, blue in turn
+R1_STRIP_H, R1_PITCH, R1_SET_GAP = 0.6, 0.72, 0.45
+R1_TOP = 3.2                           # the first strip's centre (clear of Triple / Toss-Up)
+R1_LABEL_Y = 4.05                      # the column labels' centre, once, at the top
+R1_AMOUNT_SIZE = 22                    # 11's AMOUNT_SIZE, scaled with the strips
+# pies (zy): 15o-q's pies in a 2x2 grid, the bonus pies in the right column (the user)
+PIE_GRID = [("english", "English Text", -4.0, 0.95), ("bonus", "Bonus Rounds", 4.0, 0.95),
+            ("regular", "Regular Rounds", -4.0, -2.55),
+            ("celebrity", "Celebrity Bonus Rounds", 4.0, -2.55)]
+PIE_R = 1.1                            # 15's
 RANK_HEADS = ("% of Puzzles", "% of All Letters")
 
 
@@ -290,6 +337,101 @@ class Bonus(WheelOfFortuneScene):
     def _frame(self, name):
         """A frame of a finished render (bonus/frames/<name>.png, 1920x1080), full frame."""
         self.add(ImageMobject(str(FRAMES / f"{name}.png")).scale_to_fit_height(config.frame_height))
+
+    def _margin_chart(self, k):
+        """06q's bar chart over the margin's $1,000 bands (-$10K to +$10K), 06t's logistic
+        line (the notebook's fit, evaluated) over them."""
+        m = DATA["margins"][k]
+        lim = MARGIN_RANGE
+        rate = {b: r for b, r, _ in m["bands"]}
+        items = [(str(b), rate.get(b, 0.0)) for b in range(-lim, lim + 1)]
+        n = len(items)
+        tick = lambda s: crisp_text(P06._pct(s) if not isinstance(s, str) else s,
+                                    font_size=P06.TICK_SIZE, color=WHITE)
+        label = lambda v: "$0" if v == 0 else f"{'+' if v > 0 else '-'}${abs(v)}K"
+        chart = get_bar_chart(items, center=P06.CHART_CENTER, width=P06.CHART_W,
+                              height=P06.CHART_H, y_max=1.0, n_slots=n, bar_color=P06.BAR_COLOR,
+                              ink_color=WHITE, bar_ratio=P06.BAR_RATIO, show_labels=False,
+                              x_axis=True, y_axis=True, y_ticks=[0, 0.25, 0.5, 0.75, 1.0],
+                              y_tick_factory=tick,
+                              x_ticks=[(v + lim + 0.5, label(v)) for v in MARGIN_TICKS],
+                              x_tick_factory=tick)
+        g = chart.chart_geom
+        left = g["center"][0] - g["width"] / 2
+        xs = np.linspace(-lim - 0.5, lim + 0.5, 211)
+        curve = VMobject(stroke_color=WHITE, stroke_width=P06.LINE_STROKE)
+        curve.set_points_smoothly([[left + (x + lim + 0.5) / n * g["width"],
+                                    g["base"] + P06._logistic(m["a"] + m["b"] * x) * g["height"], 0]
+                                   for x in xs])
+        axis = _text(MARGIN_AXIS, size=AXIS_TITLE_SIZE)
+        axis.next_to(chart, DOWN, buff=AXIS_TITLE_GAP).set_x(g["center"][0])
+        title = P06._title(MARGIN_TITLE.format(m["after"]), 0)
+        self.add(fits(VGroup(chart, curve, axis, title), "the margin chart"))
+
+    def _r1_label(self, c):
+        """11's column label (`_label`), at R1_LABEL_Y."""
+        x = P11._col_x(c)
+        lines = P11.LABELS.get(c, (c,))
+        cap = crisp_text("H", font_size=P11.MONEY_LABEL_SIZE).height
+        base0 = R1_LABEL_Y - cap / 2 + (len(lines) - 1) * P11.LINE_PITCH / 2
+        return VGroup(*[crisp_text(s, font_size=P11.MONEY_LABEL_SIZE, color=WHITE,
+                                   baseline_at=(x, base0 - i * P11.LINE_PITCH)).set_x(x)
+                        for i, s in enumerate(lines)])
+
+    def _round1_strips(self):
+        """Three sets of 11e's strips, one per player holding Round 1's money (red, yellow,
+        blue), a green check by each set's winner."""
+        ex = DATA["round1"]
+        orig, amount = ex["visits"][0]["holder"], ex["amount"]
+        out = VGroup(*[self._r1_label(c) for c in P11.COLUMNS])
+        for i, holder in enumerate(P11.SEATS):
+            visit = next(v for v in ex["visits"] if v["holder"] == holder)
+            money = {s: dict(ex["money"][s]) for s in P11.SEATS}
+            money[orig]["R1"] -= amount
+            money[holder]["R1"] += amount
+            for k, s in enumerate(P11.SEATS):
+                y = R1_TOP - (3 * i + k) * R1_PITCH - i * R1_SET_GAP
+                total = sum(money[s].values())
+                assert total == visit["totals"][s], f"{holder}: {s} {total} vs {visit['totals'][s]}"
+                out.add(RoundedRectangle(width=P11.STRIP_W, height=R1_STRIP_H,
+                                         corner_radius=P11.BOX_CORNER,
+                                         stroke_color=P11.BOX_STROKE[0],
+                                         stroke_width=P11.BOX_STROKE[1],
+                                         fill_color=P11.SEAT_COLORS[s], fill_opacity=1)
+                        .move_to([0, y, 0]))
+                for c, v in money[s].items():
+                    if v:
+                        out.add(crisp_text(f"{v:,}", font_size=R1_AMOUNT_SIZE, color=BG_COLOR,
+                                           weight=BOLD).move_to([P11._col_x(c), y, 0]))
+                out.add(crisp_text(P11.money(total), font_size=R1_AMOUNT_SIZE, color=BG_COLOR,
+                                   weight=BOLD).move_to([P11._col_x("Total"), y, 0]))
+                if s == visit["winner"]:
+                    out.add(P11._check().move_to([P11.CHECK_X0, y, 0]))
+        self.add(out)
+
+    def _pies(self):
+        """15o-q's pies (tiles.legend_pie's build, Other's key row left out), 2x2, under
+        15n's Letter Frequency title."""
+        from bpkfigures.pie_chart import get_pie_chart
+        from assets.tiles import LegendLabel
+        pies = {**P15.DATA["pies"], "celebrity": DATA["celebrity"]["pie"]}
+        title = crisp_text("Letter Frequency", font_size=TITLE_SIZE, color=WHITE,
+                           weight=BOLD).move_to([0, TITLE_Y, 0])
+        out = VGroup(title)
+        for key, head, x, y in PIE_GRID:
+            pie = pies[key]
+            values = [pie[l] for l in P15.PIE_NAMES[:-1]] + [pie["other"]]
+            kw = dict(colors=P15.PIE_COLORS + [P15.OTHER_COLOR], labels=P15.PIE_NAMES,
+                      radius=PIE_R, label_mode="legend", legend_side="right",
+                      legend_gap=P15.PIE_GAP, label_factory=LegendLabel(P15.PIE_TILE, P15.PIE_LABEL))
+            probe = P15._no_other_key(get_pie_chart(values, center=[0, y, 0], **kw))
+            dx = x - probe.get_center()[0]
+            chart = P15._no_other_key(get_pie_chart(values, center=[dx, y, 0], **kw))
+            h = crisp_text(head, font_size=P15.PIE_TITLE_SIZE, color=WHITE, weight=BOLD,
+                           baseline_at=(x, chart.get_top()[1] + P15.PIE_TITLE_GAP))
+            assert h.get_top()[1] < title.get_bottom()[1] - 0.15 or y < 0, f"{head} meets the title"
+            out.add(chart, h)
+        self.add(fits(out, "the pies"))
 
     def _pattern_card(self, key, card, *, next_letter=False):
         title = self._title(key)
@@ -494,32 +636,120 @@ class Bonus(WheelOfFortuneScene):
     def strategies_median(self):
         self._frame("strategies_median")
 
-    # ze : title card "When to Solve Puzzles"
+    # ze : title card "Knowing the Answer"
+    @still
+    def knowing_title(self):
+        self._title_card("Knowing the Answer")
+
+    # zf : 08x's last frame: the $4,050 / $8,100 / $12,150 table
+    @still
+    def finish_table(self):
+        self._frame("finish_table")
+
+    # zg : 08y's last frame: the table on the Win % model
+    @still
+    def finish_table_win(self):
+        self._frame("finish_table_win")
+
+    # zh : win chance by margin, after Round 1
+    @still
+    def margin_r1(self):
+        self._margin_chart(0)
+
+    # zi : after Round 2
+    @still
+    def margin_r2(self):
+        self._margin_chart(1)
+
+    # zj : after Round 3 (before the Triple Toss-Up)
+    @still
+    def margin_r3(self):
+        self._margin_chart(2)
+
+    # zk : title card "When to Solve Puzzles"
     @still
     def solve_title(self):
         self._title_card("When to Solve Puzzles")
 
-    # zf : 06t's last frame: the chance by % filled, with the logistic line
+    # zl : 06t's last frame: the chance by % filled, with the logistic line
     @still
     def solve_chance(self):
         self._frame("solve_chance")
 
-    # zg : 06v's last frame: the 3D chart with its fitted surface
+    # zm : 06v's last frame: the 3D chart with its fitted surface
     @still
     def solve_chance_3d(self):
         self._frame("solve_chance_3d")
 
-    # zh : the Wordle video's 11d last frame: I_I_Y and B_F_T
+    # zn : the Wordle video's 11d last frame: I_I_Y and B_F_T
     @still
     def wordle_before(self):
         self._frame("wordle_11d")
 
-    # zi : its 11f last frame: ICILY and BEFIT
+    # zo : its 11f last frame: ICILY and BEFIT
     @still
     def wordle_after(self):
         self._frame("wordle_11f")
 
-    # zj : 07h's last frame: Season 44's wheel values with both inflation lines
+    # zp : 07h's last frame: Season 44's wheel values with both inflation lines
     @still
     def wheel_values(self):
         self._frame("wheel_values")
+
+    # zq : title card "Mystery Wedges"
+    @still
+    def mystery_title(self):
+        self._title_card("Mystery Wedges")
+
+    # zr : the current player's chance of winning the round, by % filled
+    @still
+    def who_wins(self):
+        chart = P06._chart(DATA["who_wins"], P06.CHART_CENTER, P06.CHART_W, P06.CHART_H,
+                           P06.TICK_SIZE, [0, 0.25, 0.5, 0.75, 1.0], 4)
+        title = P06._title(WHO_WINS_TITLE, 0)
+        self.add(fits(VGroup(chart, title), "the who-wins chart"))
+
+    # zs : 10v's last frame: should flip and historical flip %, by game margin
+    @still
+    def mystery_table(self):
+        self._frame("mystery_table")
+
+    # zt : title card "Prize Wedge"
+    @still
+    def prize_wedge_title(self):
+        self._title_card("Prize Wedge")
+
+    # zu : title card "Prize Round"
+    @still
+    def prize_round_title(self):
+        self._title_card("Prize Round")
+
+    # zv : 11r's last frame: the events and their win %s
+    @still
+    def win_table(self):
+        self._frame("win_table")
+
+    # zw : 11e's strips, three sets: Round 1 to red, yellow, blue in turn
+    @still
+    def round1_strips(self):
+        self._round1_strips()
+
+    # zx : title card "Celebrity Wheel of Fortune"
+    @still
+    def celebrity_title(self):
+        self._title_card("Celebrity Wheel of Fortune")
+
+    # zy : 15o-q's RSTLNE pies, 2x2, with Celebrity Bonus Rounds
+    @still
+    def rstlne_pies(self):
+        self._pies()
+
+    # zz : title card "Express Wedge"
+    @still
+    def express_title(self):
+        self._title_card("Express Wedge")
+
+    # zza : 12s's last frame: Riding Express Frequency, Actual and the models
+    @still
+    def express_chart(self):
+        self._frame("express_chart")

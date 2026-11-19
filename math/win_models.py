@@ -96,6 +96,21 @@ def turn_start_solvers(df):
     return pd.Series(solver, dtype=int, name='solver'), too_many
 
 
+def solver_by_share_filled(df, band=5, seat=0):
+    """[{'band', 'rate', 'starts'}]: regular.ipynb's "Who wins the puzzle, from the board at the
+    start of a turn" (`turn_start_solvers`), its total-letters x letters-filled cells collapsed
+    to the % of the puzzle filled in at the turn start, in `band`% bands (the user's choice,
+    2026-11-18, for the bonus video): the share of turn starts in each band won by `seat` (0
+    the player starting the turn). A puzzle fully filled in goes in the top band."""
+    solvers, _ = turn_start_solvers(df)
+    share = 100 * df.loc[solvers.index, 'letters_filled'] / df.loc[solvers.index, 'total_letters']
+    k = (share // band).clip(upper=100 // band - 1).astype(int)
+    t = pd.DataFrame({'band': k, 'won': solvers == seat})
+    g = t.groupby('band')['won'].agg(['mean', 'size'])
+    return [{'band': int(b), 'rate': float(r['mean']), 'starts': int(r['size'])}
+            for b, r in g.iterrows()]
+
+
 def board_shares(df, index):
     """For the calls in `index`: v and c, the % of the puzzle's letters filled with vowels and
     with consonants just before the call (Y is a consonant), and L, its total letters."""

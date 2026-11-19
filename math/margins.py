@@ -74,6 +74,55 @@ def raw_observations(score, share):
     return out
 
 
+POINTS = ['Round 1', 'Round 2', 'Round 3', 'Triple Toss-Up', 'Round 4']
+
+
+def checkpoints(g):
+    """{point: index of the round it comes before} for the points this game reaches.
+    regular.ipynb's cell 16 `checkpoints`, moved here unchanged 2026-11-18 for the bonus
+    video's cards."""
+    out, n = {}, 0
+    for i, r in enumerate(g['rounds']):
+        point = None
+        if r['type'] == 'wheel' or (r['type'] == 'speed_up' and not r.get('continues_fragment')):
+            n += 1
+            point = f'Round {n}' if n <= 4 else None
+        elif r['type'] == 'toss_up' and r.get('puzzles') and 'FRENZY' not in r['label'].upper():
+            point = 'Triple Toss-Up'
+        if point and point not in out:
+            out[point] = i
+    return out
+
+
+def margin_logits(games, points=POINTS, min_band=30, band_range=10):
+    """{point: {'players', 'a', 'b', 'bands': [(band k, won rate, players)]}}: regular.ipynb
+    cell 18's logistic fit of winning the game on the margin to the higher-ranked opponent
+    (in $1,000s, unpooled), and the measured win rate of each $1,000 band within
+    +/-`band_range` holding at least `min_band` players, as its chart draws them. Moved here
+    unchanged 2026-11-18 for the bonus video's cards."""
+    import statsmodels.api as sm
+    raw = {pt: [] for pt in points}
+    for g in games:
+        share = winners(g)
+        if share is None:
+            continue
+        for pt, i in checkpoints(g).items():
+            if pt in raw:
+                raw[pt] += raw_observations(scores_before(g, i), share)
+    out = {}
+    for pt in points:
+        d = pd.DataFrame(raw[pt], columns=['higher', 'lower', 'won'])
+        X = sm.add_constant(d['higher'] / 1000)
+        fit = sm.GLM(d['won'], X, family=sm.families.Binomial()).fit()
+        a, b = fit.params
+        bands = d.assign(band=((d['higher'] + 500) // 1000).astype(int))
+        bands = bands[bands['band'].abs() <= band_range].groupby('band')['won'].agg(['mean', 'size'])
+        bands = bands[bands['size'] >= min_band]
+        out[pt] = {'players': len(d), 'a': float(a), 'b': float(b),
+                   'bands': [(int(k), float(r['mean']), int(r['size'])) for k, r in bands.iterrows()]}
+    return out
+
+
 def observations(score, share, limit):
     """[(higher band, lower band, won share)] for each of the three players at one point."""
     return [(band(hi, limit), band(lo, limit), s) for hi, lo, s in raw_observations(score, share)]

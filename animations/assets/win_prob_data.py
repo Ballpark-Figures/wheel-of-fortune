@@ -104,8 +104,9 @@ def _seats(episode_id, players):
     raise LookupError(f"ep{episode_id} not in the raw pages")
 
 
-def _example(g):
-    """One example game: money by seat and column, totals, and the $1K's visits."""
+def _example(g, row=TOSSUP_1K, column="TU1"):
+    """One example game: money by seat and column, totals, and the visits of event `row`'s
+    money (the $1K toss-up by default; the bonus video's cards pass Round 1, column R1)."""
     from win_events import totals, events, moved_totals, share
     tot = totals(g)
     seat_of = {v: k for k, v in _seats(g["episode_id"], g["players"]).items()}
@@ -122,8 +123,8 @@ def _example(g):
             money[seat_of[p]][col] += (b["cash"] or 0) + (b["prizes"] or 0)
     for p, s in seat_of.items():
         assert sum(money[s].values()) == tot[p], f"ep{g['episode_id']} {p}: columns do not add up"
-    (who, amount), = [(w, m) for row, w, m in events(g) if row == TOSSUP_1K]
-    assert money[seat_of[who]]["TU1"] == amount
+    (who, amount), = [(w, m) for r_, w, m in events(g) if r_ == row]
+    assert money[seat_of[who]][column] == amount
     # the $1K's visits: its holder first, then the other two in seat order after the holder
     k = SEATS.index(seat_of[who])
     order = [SEATS[(k + j) % 3] for j in range(3)]
@@ -140,13 +141,14 @@ def _example(g):
             "visits": visits}
 
 
-def _winners_with_1k(g):
-    """How many different players win when the $1K toss-up goes to each in turn."""
+def _winners_with_1k(g, row=TOSSUP_1K):
+    """How many different players win when the $1K toss-up (or event `row`'s money) goes to
+    each in turn."""
     from win_events import totals, events, moved_totals, share
     tot = totals(g)
     if any(v is None for v in tot.values()):
         return 0
-    (who, amount), = [(w, m) for row, w, m in events(g) if row == TOSSUP_1K]
+    (who, amount), = [(w, m) for r_, w, m in events(g) if r_ == row]
     return sum(share(moved_totals(tot, who, p, amount), p) == 1 for p in g["players"])
 
 
