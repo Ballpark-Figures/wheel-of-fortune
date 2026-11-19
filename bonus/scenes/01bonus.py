@@ -177,7 +177,7 @@ TITLE_CLEAR = 0.45                     # under the title
 HEAD_SIZE = 30                         # a column heading: CELL_SIZE, bold
 MAX_BLOCKS = 4
 ADDED_COLOR = P04.ADDED_COLOR
-SPLIT_PARTS = ("words_parts",)         # o: a column each for starts, endings and middles
+SPLIT_PARTS = ("words_parts",)         # o: starts, a gap, middles | endings
 DASH = "–"                             # bonus_analysis.DASH: a start's/ending's open side
 
 # FLAGGED: titles and headings are Claude's wording, from the user's descriptions
@@ -536,10 +536,13 @@ class Bonus(WheelOfFortuneScene):
                          "start" if p.endswith(DASH) else "word")
         aligns = [RIGHT] + [LEFT] * (len(rows[0]) - 1)
         if card in SPLIT_PARTS:
-            # a column per kind: starts, then endings, then middles, each in the
-            # table's own order (the user, 2026-11-19)
-            cols = [[row for row, k in zip(rows, kinds) if k == kind]
-                    for kind in ("start", "end", "middle", "word")]
+            # starts, a row's gap, then middles in the first column; endings in the
+            # second; each in the table's own order (the user, 2026-11-19)
+            of = {kind: [row for row, k in zip(rows, kinds) if k == kind]
+                  for kind in ("start", "end", "middle", "word")}
+            first = of["start"] + ([[]] if of["start"] and of["middle"] else []) + \
+                of["middle"]
+            cols = [first, of["end"], of["word"]]
             blocks = VGroup(*[_block(c, aligns) for c in cols if c]).arrange(
                 RIGHT, buff=BLOCK_GAP, aligned_edge=UP)
             self.add(_placed(blocks, title, card))
