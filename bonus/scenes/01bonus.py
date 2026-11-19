@@ -49,19 +49,20 @@ built, so every letter is fixed from the start):
   zc  vowel_losses       — 07l's last frame (the blue stacked bar)
   zd  strategies         — 07w's last frame (every strategy)
   ze  strategies_median  — 07x's last frame (median consonant earnings)
-  zf  knowing_title      — title card "Knowing the Answer" (before When to Solve: the user)
-  zg  finish_table       — 08x's last frame ($4,050 / $8,100 / $12,150)
-  zh  finish_table_win   — 08y's last frame (the Win % model's cutoffs)
-  zi  margin_r1          — win chance by margin to the higher-ranked opponent, after Round 1
-                           (regular.ipynb cells 16/18, before Round 2), 06t's chart look
-  zj  margin_r2          — the same, after Round 2
-  zk  margin_r3          — the same, after Round 3 (before the Triple Toss-Up: the user)
+  zf  knowing_title      — title card "Knowing the Answer" (before When to Solve, with the solve-
+                           chance cards after it: the user, 2026-11-19)
+  zg  solve_chance       — 06t's last frame (the chart and its logistic line)
+  zh  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
+  zi  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
+  zj  wordle_after       — its 11f last frame (ICILY, BEFIT)
+  zk  wheel_values       — 07h's last frame (Season 44, both inflation lines)
   zl  solve_title        — title card "When to Solve Puzzles"
-  zm  solve_chance       — 06t's last frame (the chart and its logistic line)
-  zn  solve_chance_3d    — 06v's last frame (the 3D chart and its fitted surface)
-  zo  wordle_before      — the Wordle video's 11d last frame (I_I_Y, B_F_T)
-  zp  wordle_after       — its 11f last frame (ICILY, BEFIT)
-  zq  wheel_values       — 07h's last frame (Season 44, both inflation lines)
+  zm  finish_table       — 08x's last frame ($4,050 / $8,100 / $12,150)
+  zn  finish_table_win   — 08y's last frame (the Win % model's cutoffs)
+  zo  margin_r1          — win chance by margin to the higher-ranked opponent, after Round 1
+                           (regular.ipynb cells 16/18, before Round 2), 06t's chart look
+  zp  margin_r2          — the same, after Round 2
+  zq  margin_r3          — the same, after Round 3 (before the Triple Toss-Up: the user)
   zr  mystery_title      — title card "Mystery Wedges"
   zs  who_wins           — the player whose turn it is: % of turn starts they go on to win the
                            round from, by 5% band filled (regular.ipynb's who-wins, collapsed:
@@ -786,60 +787,60 @@ class Bonus(WheelOfFortuneScene):
     def knowing_title(self):
         self._title_card("Knowing the Answer")
 
-    # zg : 08x's last frame: the $4,050 / $8,100 / $12,150 table
+    # zg : 06t's last frame: the chance by % filled, with the logistic line
     @still
-    def finish_table(self):
-        self._frame("finish_table")
+    def solve_chance(self):
+        self._frame("solve_chance")
 
-    # zh : 08y's last frame: the table on the Win % model
+    # zh : 06v's last frame: the 3D chart with its fitted surface
     @still
-    def finish_table_win(self):
-        self._frame("finish_table_win")
+    def solve_chance_3d(self):
+        self._frame("solve_chance_3d")
 
-    # zi : win chance by margin, after Round 1
+    # zi : the Wordle video's 11d last frame: I_I_Y and B_F_T
     @still
-    def margin_r1(self):
-        self._margin_chart(0)
+    def wordle_before(self):
+        self._frame("wordle_11d")
 
-    # zj : after Round 2
+    # zj : its 11f last frame: ICILY and BEFIT
     @still
-    def margin_r2(self):
-        self._margin_chart(1)
+    def wordle_after(self):
+        self._frame("wordle_11f")
 
-    # zk : after Round 3 (before the Triple Toss-Up)
+    # zk : 07h's last frame: Season 44's wheel values with both inflation lines
     @still
-    def margin_r3(self):
-        self._margin_chart(2)
+    def wheel_values(self):
+        self._frame("wheel_values")
 
     # zl : title card "When to Solve Puzzles"
     @still
     def solve_title(self):
         self._title_card("When to Solve Puzzles")
 
-    # zm : 06t's last frame: the chance by % filled, with the logistic line
+    # zm : 08x's last frame: the $4,050 / $8,100 / $12,150 table
     @still
-    def solve_chance(self):
-        self._frame("solve_chance")
+    def finish_table(self):
+        self._frame("finish_table")
 
-    # zn : 06v's last frame: the 3D chart with its fitted surface
+    # zn : 08y's last frame: the table on the Win % model
     @still
-    def solve_chance_3d(self):
-        self._frame("solve_chance_3d")
+    def finish_table_win(self):
+        self._frame("finish_table_win")
 
-    # zo : the Wordle video's 11d last frame: I_I_Y and B_F_T
+    # zo : win chance by margin, after Round 1
     @still
-    def wordle_before(self):
-        self._frame("wordle_11d")
+    def margin_r1(self):
+        self._margin_chart(0)
 
-    # zp : its 11f last frame: ICILY and BEFIT
+    # zp : after Round 2
     @still
-    def wordle_after(self):
-        self._frame("wordle_11f")
+    def margin_r2(self):
+        self._margin_chart(1)
 
-    # zq : 07h's last frame: Season 44's wheel values with both inflation lines
+    # zq : after Round 3 (before the Triple Toss-Up)
     @still
-    def wheel_values(self):
-        self._frame("wheel_values")
+    def margin_r3(self):
+        self._margin_chart(2)
 
     # zr : title card "Mystery Wedges"
     @still
