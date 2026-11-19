@@ -17,11 +17,13 @@ committed cards_cache.json beside this file so the render never reads math/.
                        every length dropped words under 1% (2026-11-18)
   patterns          -- letter_patterns.one_letter_tables, letter_patterns.ipynb's settings:
                        per card, its rows (pattern, called letter, option(s), %, count) and the
-                       threshold used. A card in SIXTY uses 60% where the notebook uses 50%
-                       (the user, 2026-11-18: those tables are too long at 50%), with its
-                       next-letter rows also dropped where the 50% word table on screen has
-                       the same pattern and letter (the notebook's rule 4, against the table
-                       actually shown)
+                       threshold used. A card in CUTS is built with every rule at the
+                       notebook's 50%, then keeps only rows whose option is at least its cut
+                       (the user, 2026-11-19: p at 75%, q at 60%, the word tables staying at
+                       50%). Applying the cut to the RULES instead made p longer, not shorter
+                       (150 rows at 60%): fewer starts and endings pass, so rule 3 drops fewer
+                       whole words. Its next-letter rows are also dropped where the 50% word
+                       table on screen has the same pattern and letter (rule 4)
 
 Run it to refresh the cache (needs math/'s local data):
     .venv/bin/python bonus/cards_data.py
@@ -66,8 +68,7 @@ BONUS_WORDS_NOTEBOOK = (1.46, 6.04)     # its saved ON THE MAP avg_words, avg_wo
 BONUS_SHARE_ROUNDS = 6188       # its cell 30's saved rounds: 2,319 + 3,074 + 795
 LEAD_N = 10                     # the user's top 10
 SURE_SETS = ("OCDP", "OCDHP")   # the user's CDPO and CDHPO (vowel first, as the run writes them)
-SIXTY = 60                      # the user's threshold for the long cards
-SIXTY_CARDS = {"next_whole", "next_parts"}    # the cards that use it (next_parts: 2026-11-19)
+CUTS = {"next_whole": 75, "next_parts": 60}   # the user's cuts for the long cards (2026-11-19)
 
 # card -> (top 1 or 2, "word" or "next", whole words or the starts/endings/middles)
 CARDS = {
@@ -302,13 +303,14 @@ def build():
     base = {1: _tables(LP, one_letter, 1, MIN_PCT), 2: _tables(LP, one_letter, 2, MIN_PCT_TOP2)}
     patterns = {}
     for card, (top_n, what, whole) in CARDS.items():
-        if card in SIXTY_CARDS:
-            rows = _rows(_tables(LP, one_letter, top_n, SIXTY), what, whole, top_n)
+        if card in CUTS:
+            pct = CUTS[card]
+            rows = _rows(base[top_n], what, whole, top_n)
             if what == "next":
                 shown = {(r["pattern"], r["called"])
                          for r in _rows(base[top_n], "word", whole, top_n)}
                 rows = [r for r in rows if (r["pattern"], r["called"]) not in shown]
-            pct = SIXTY
+            rows = [r for r in rows if r["options"][0][1] >= pct]
         else:
             rows = _rows(base[top_n], what, whole, top_n)
             pct = MIN_PCT if top_n == 1 else MIN_PCT_TOP2

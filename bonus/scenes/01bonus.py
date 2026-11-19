@@ -31,7 +31,7 @@ built, so every letter is fixed from the start):
   m   words_by_length    — top 5 words per word length (1 letter: A and I only), longer lengths staggered over two lines
   n   words_one_letter   — whole words, one letter called: pattern, top word, %
   o   parts_one_letter   — starts, endings, middles, one letter called: the same
-  p   next_one_letter    — whole words, one letter called: the next letter (60%, noted)
+  p   next_one_letter    — whole words, one letter called: the next letter (75%, noted)
   q   next_parts_one_letter — starts, endings, middles: the next letter (60%, noted),
                             starts, a gap, middles | endings, as o
   r   word_pairs         — whole words, one letter called: the top two words
@@ -178,7 +178,8 @@ TITLE_CLEAR = 0.45                     # under the title
 HEAD_SIZE = 30                         # a column heading: CELL_SIZE, bold
 FOOT_SIZE = 24                         # a footnote: Wordle bonus's FOOTNOTE_FS
 FOOT_CLEAR = 0.3                       # its clearance above (Wordle bonus's FOOTNOTE_GAP)
-SIXTY_NOTE = "*60% threshold required here"   # the user's words, 2026-11-18
+CUT_NOTE = "*{}% threshold required here"   # the user's words, 2026-11-18; a card
+                                             # whose cut is above the notebook's 50%
 MAX_BLOCKS = 4
 ADDED_COLOR = P04.ADDED_COLOR
 SPLIT_PARTS = ("words_parts", "next_parts")   # o, q: starts, a gap, middles | endings
@@ -537,8 +538,8 @@ class Bonus(WheelOfFortuneScene):
         title = self._title(key)
         d = DATA["patterns"][card]
         foot = None
-        if d["min_pct"] == 60:
-            foot = _footnote(SIXTY_NOTE)
+        if d["min_pct"] > 50:
+            foot = _footnote(CUT_NOTE.format(d["min_pct"]))
             self.add(foot)
         rows, kinds = [], []
         for r in d["rows"]:
