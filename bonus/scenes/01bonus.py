@@ -231,10 +231,11 @@ R1_STRIP_H, R1_PITCH, R1_SET_GAP = 0.6, 0.72, 0.45
 R1_TOP = 3.2                           # the first strip's centre (clear of Triple / Toss-Up)
 R1_LABEL_Y = 4.05                      # the column labels' centre, once, at the top
 R1_AMOUNT_SIZE = 22                    # 11's AMOUNT_SIZE, scaled with the strips
-# pies (zy): 15o-q's pies in a 2x2 grid, the bonus pies in the right column (the user)
+# pies (zza): 15o-q's pies in a 2x2 grid, the bonus pies in the right column (the user)
 PIE_GRID = [("english", "English Text", -4.0, 0.95), ("bonus", "Bonus Rounds", 4.0, 0.95),
-            ("regular", "Regular Rounds", -4.0, -2.55),
-            ("celebrity", "Celebrity Bonus Rounds", 4.0, -2.55)]
+            ("regular", "Regular Rounds", -4.0, -2.35),
+            ("celebrity", "Celebrity Bonus Rounds", 4.0, -2.35)]   # up 0.2 for the note
+PIE_NOTE = "*It's actually only a little bit higher - 33% instead of 30%"   # zza: the user's words
 PIE_R = 1.1                            # 15's
 # zzh: bonus.ipynb's category table's words (14f's headings for the first two)
 WORD_HEADS = ("Category", "# Puzzles", "Avg Words", "Avg Word Length")   # FLAGGED: last two Claude's
@@ -545,6 +546,10 @@ class Bonus(WheelOfFortuneScene):
             assert h.get_top()[1] < title.get_bottom()[1] - 0.15 or y < 0, f"{head} meets the title"
             out.add(chart, h)
         self.add(fits(out, "the pies"))
+        foot = _footnote(PIE_NOTE)
+        assert out.get_bottom()[1] > foot.get_top()[1] + FOOT_CLEAR, \
+            f"the pies ({out.get_bottom()[1]:.2f}) meet the note ({foot.get_top()[1]:.2f})"
+        self.add(foot)
 
     def _pattern_card(self, key, card, *, next_letter=False):
         title = self._title(key)
