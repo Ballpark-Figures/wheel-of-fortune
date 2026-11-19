@@ -62,6 +62,23 @@ def word_groups(answers):
     return all_words, by_len, by_shape
 
 
+def letter_rankings(answers):
+    """(appear, freq): regular.ipynb's "Letters by appearance and by frequency" (cell 23),
+    moved here unchanged 2026-11-18 for the bonus video's card. `appear`: the % of answers
+    holding each letter at least once; `freq`: each letter's share of all the letters in all
+    the answers, counting every occurrence. Each a list of (letter, %), highest first (pandas'
+    sort_values order, as the notebook)."""
+    import pandas as pd
+    letters_in = [[ch for ch in a if ch in string.ascii_uppercase] for a in answers]
+    appear = pd.Series({l: 100 * sum(l in ls for ls in letters_in) / len(letters_in)
+                        for l in string.ascii_uppercase})
+    counts = pd.Series(Counter(ch for ls in letters_in for ch in ls)).reindex(
+        LETTERS, fill_value=0)
+    freq = 100 * counts / counts.sum()
+    return ([(l, float(v)) for l, v in appear.sort_values(ascending=False).items()],
+            [(l, float(v)) for l, v in freq.sort_values(ascending=False).items()])
+
+
 def shares(sets):
     """{letter: % of the sets that contain it}, every letter."""
     return {l: 100 * sum(l in s for s in sets) / len(sets) for l in LETTERS}

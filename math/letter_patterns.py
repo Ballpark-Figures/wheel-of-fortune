@@ -67,6 +67,28 @@ def letters_by_length(words, n_letters=10):
     return pd.DataFrame(rows).set_index('letters in word'), matrix.round(1)
 
 
+def words_by_length(answers, lengths=range(1, 11), top=5, min_pct=1.0):
+    """{length: [(word, %)]}: the `top` most common words of each length, by their share of
+    all the words of that length, highest first, ties alphabetical; a word under `min_pct`%
+    is left out (the user's, 2026-11-18, for the bonus video). The words are scene 03e's
+    (`first_guess.word_groups`): every word of every answer, once per time it appears,
+    words with an apostrophe left out, length counted in letters."""
+    from first_guess import letter_set, n_letters, word_groups
+    all_words, _, _ = word_groups(answers)
+    counts = {}
+    for w in all_words:
+        if "'" in w or not letter_set(w):
+            continue
+        counts.setdefault(n_letters(w), Counter())[w] += 1
+    out = {}
+    for n in lengths:
+        c = counts.get(n, Counter())
+        total = sum(c.values())
+        ranked = sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:top]
+        out[n] = [(w, 100 * k / total) for w, k in ranked if 100 * k / total >= min_pct]
+    return out
+
+
 def _hidden(key, actual):
     """The letters in a pattern's blanks, for one thing behind it."""
     return {w for p, w in zip(key.strip(DASH), actual) if p == '_'}

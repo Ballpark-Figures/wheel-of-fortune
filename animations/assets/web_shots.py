@@ -26,6 +26,10 @@ RECIPES = {
     # banner across the bottom HIDDEN (not accepted): Jetpack's EU cookie-law widget
     "andynwof_home": ("https://andynwof.wordpress.com/",
                       [("hide", ".widget_eu_cookie_law_widget")], {"scheme": "light"}),
+    # the bonus video's card: the newest episode recap when captured (2026-11-18, read
+    # from the WordPress API's newest post in "Season 44"), as the homepage is captured
+    "andynwof_recap": ("https://andynwof.wordpress.com/2026/11/17/wof-recap-november-17-2026/",
+                       [("hide", ".widget_eu_cookie_law_widget")], {"scheme": "light"}),
 }
 
 if __name__ == "__main__":

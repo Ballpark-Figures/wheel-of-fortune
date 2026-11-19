@@ -1,0 +1,4424 @@
+{
+ "n_puzzles": 18586,
+ "letters_called": "EATNIRO",
+ "letters": {
+  "appear": [
+   [
+    "E",
+    92.24685246960077
+   ],
+   [
+    "A",
+    86.51135263101258
+   ],
+   [
+    "I",
+    83.06790057032175
+   ],
+   [
+    "T",
+    82.8204024534596
+   ],
+   [
+    "N",
+    81.43764123533843
+   ],
+   [
+    "O",
+    80.01721726030345
+   ],
+   [
+    "R",
+    78.97880124825137
+   ],
+   [
+    "S",
+    75.24480791993975
+   ],
+   [
+    "L",
+    64.04282793500484
+   ],
+   [
+    "H",
+    59.141289142365224
+   ],
+   [
+    "C",
+    52.70095771010438
+   ],
+   [
+    "D",
+    52.259765414828365
+   ],
+   [
+    "G",
+    48.28365436349941
+   ],
+   [
+    "U",
+    47.34746583449908
+   ],
+   [
+    "M",
+    42.90326051866997
+   ],
+   [
+    "P",
+    38.08780802754762
+   ],
+   [
+    "Y",
+    35.661250403529536
+   ],
+   [
+    "F",
+    35.5805444958571
+   ],
+   [
+    "B",
+    32.879586785752714
+   ],
+   [
+    "W",
+    30.974927364683094
+   ],
+   [
+    "K",
+    25.298611858388036
+   ],
+   [
+    "V",
+    17.970515441730335
+   ],
+   [
+    "J",
+    5.697837081674378
+   ],
+   [
+    "X",
+    3.7985580544495856
+   ],
+   [
+    "Z",
+    3.4542128483805015
+   ],
+   [
+    "Q",
+    2.2221026579145593
+   ]
+  ],
+  "freq": [
+   [
+    "E",
+    11.19606345891589
+   ],
+   [
+    "A",
+    8.558610207780864
+   ],
+   [
+    "T",
+    7.860884160398924
+   ],
+   [
+    "I",
+    7.418340436639888
+   ],
+   [
+    "O",
+    7.317584892035433
+   ],
+   [
+    "N",
+    7.2485441677665206
+   ],
+   [
+    "R",
+    6.689631449391685
+   ],
+   [
+    "S",
+    6.3766305686955205
+   ],
+   [
+    "L",
+    4.820896651158932
+   ],
+   [
+    "H",
+    4.06559600686016
+   ],
+   [
+    "C",
+    3.574504211972101
+   ],
+   [
+    "D",
+    3.3256648524163035
+   ],
+   [
+    "G",
+    2.9243503950934735
+   ],
+   [
+    "U",
+    2.8160320856397734
+   ],
+   [
+    "M",
+    2.645747896453551
+   ],
+   [
+    "P",
+    2.372756481411456
+   ],
+   [
+    "F",
+    2.125380882794222
+   ],
+   [
+    "Y",
+    2.000473282703469
+   ],
+   [
+    "B",
+    1.92313791311603
+   ],
+   [
+    "W",
+    1.741387596577727
+   ],
+   [
+    "K",
+    1.351783226763405
+   ],
+   [
+    "V",
+    0.8999690170601338
+   ],
+   [
+    "J",
+    0.2737232955113771
+   ],
+   [
+    "Z",
+    0.19102080248253855
+   ],
+   [
+    "X",
+    0.17662715325333067
+   ],
+   [
+    "Q",
+    0.10465890710729124
+   ]
+  ]
+ },
+ "top_consonant": [
+  [
+   "T",
+   8041,
+   43.26374690627354
+  ],
+  [
+   "N",
+   5496,
+   29.570644571182612
+  ],
+  [
+   "R",
+   3793,
+   20.40783385343807
+  ],
+  [
+   "S",
+   865,
+   4.654040675777467
+  ],
+  [
+   "M",
+   146,
+   0.7855375013450985
+  ],
+  [
+   "Y",
+   139,
+   0.7478747444312923
+  ],
+  [
+   "W",
+   36,
+   0.19369417841385989
+  ],
+  [
+   "L",
+   25,
+   0.13450984612073605
+  ],
+  [
+   "D",
+   19,
+   0.10222748305175938
+  ],
+  [
+   "H",
+   11,
+   0.05918433229312386
+  ],
+  [
+   "C",
+   10,
+   0.05380393844829442
+  ],
+  [
+   "G",
+   3,
+   0.016141181534488326
+  ],
+  [
+   "B",
+   2,
+   0.010760787689658883
+  ]
+ ],
+ "top_consonant_ties": 74,
+ "by_length": {
+  "1": [
+   [
+    "A",
+    80.71969696969697
+   ],
+   [
+    "I",
+    16.893939393939394
+   ],
+   [
+    "B",
+    0.3787878787878788
+   ],
+   [
+    "C",
+    0.30303030303030304
+   ],
+   [
+    "E",
+    0.30303030303030304
+   ]
+  ],
+  "2": [
+   [
+    "O",
+    48.024096385542165
+   ],
+   [
+    "N",
+    24.397590361445783
+   ],
+   [
+    "F",
+    24.08433734939759
+   ],
+   [
+    "I",
+    22.759036144578314
+   ],
+   [
+    "T",
+    18.72289156626506
+   ]
+  ],
+  "3": [
+   [
+    "E",
+    48.01076625452099
+   ],
+   [
+    "T",
+    46.690217848431324
+   ],
+   [
+    "H",
+    38.867861048027585
+   ],
+   [
+    "A",
+    26.638068803095297
+   ],
+   [
+    "O",
+    21.818487677685255
+   ]
+  ],
+  "4": [
+   [
+    "E",
+    36.46318732525629
+   ],
+   [
+    "A",
+    31.632494563529047
+   ],
+   [
+    "O",
+    30.949052500776638
+   ],
+   [
+    "T",
+    26.654240447343895
+   ],
+   [
+    "I",
+    25.955265610438023
+   ]
+  ],
+  "5": [
+   [
+    "E",
+    48.94243641231593
+   ],
+   [
+    "A",
+    43.186077643908966
+   ],
+   [
+    "R",
+    38.94689870593485
+   ],
+   [
+    "S",
+    36.358768406961175
+   ],
+   [
+    "T",
+    32.34270414993306
+   ]
+  ],
+  "6": [
+   [
+    "E",
+    61.477174849267875
+   ],
+   [
+    "R",
+    43.15245478036176
+   ],
+   [
+    "N",
+    39.24418604651163
+   ],
+   [
+    "A",
+    38.18906115417743
+   ],
+   [
+    "I",
+    38.01679586563308
+   ]
+  ],
+  "7": [
+   [
+    "E",
+    56.262425447316105
+   ],
+   [
+    "I",
+    54.52286282306163
+   ],
+   [
+    "N",
+    51.52833001988071
+   ],
+   [
+    "A",
+    48.633200795228625
+   ],
+   [
+    "R",
+    44.01093439363817
+   ]
+  ],
+  "8": [
+   [
+    "I",
+    62.515522441014724
+   ],
+   [
+    "E",
+    56.6968245520667
+   ],
+   [
+    "N",
+    55.36632960794749
+   ],
+   [
+    "A",
+    53.716515877239665
+   ],
+   [
+    "R",
+    50.895866595706934
+   ]
+  ],
+  "9": [
+   [
+    "E",
+    73.64568081991216
+   ],
+   [
+    "A",
+    59.26793557833089
+   ],
+   [
+    "I",
+    58.74084919472914
+   ],
+   [
+    "R",
+    56.54465592972181
+   ],
+   [
+    "T",
+    54.319180087847734
+   ]
+  ],
+  "10": [
+   [
+    "E",
+    78.1500707881076
+   ],
+   [
+    "N",
+    68.09815950920246
+   ],
+   [
+    "T",
+    66.44643699858423
+   ],
+   [
+    "I",
+    61.774421897121286
+   ],
+   [
+    "R",
+    60.35865974516281
+   ]
+  ]
+ },
+ "words_by_length": {
+  "1": [
+   [
+    "A",
+    80.71969696969697
+   ],
+   [
+    "I",
+    16.893939393939394
+   ]
+  ],
+  "2": [
+   [
+    "OF",
+    23.481927710843372
+   ],
+   [
+    "IN",
+    13.313253012048193
+   ],
+   [
+    "TO",
+    10.566265060240964
+   ],
+   [
+    "ON",
+    7.650602409638554
+   ],
+   [
+    "MY",
+    6.9397590361445785
+   ]
+  ],
+  "3": [
+   [
+    "THE",
+    35.39406173774077
+   ],
+   [
+    "AND",
+    10.791487930019345
+   ],
+   [
+    "YOU",
+    4.2896795357052735
+   ],
+   [
+    "FOR",
+    4.037345445369669
+   ],
+   [
+    "ALL",
+    1.9009168138615526
+   ]
+  ],
+  "4": [
+   [
+    "WITH",
+    3.657968313140727
+   ],
+   [
+    "YOUR",
+    3.331780055917987
+   ],
+   [
+    "THIS",
+    1.5843429636533084
+   ],
+   [
+    "FROM",
+    1.3435849642746194
+   ],
+   [
+    "LIKE",
+    1.2581547064305685
+   ]
+  ],
+  "5": [
+   [
+    "WORLD",
+    1.2672913877733154
+   ]
+  ],
+  "6": [
+   [
+    "LITTLE",
+    1.335055986218777
+   ]
+  ],
+  "7": [],
+  "8": [
+   [
+    "NATIONAL",
+    1.0289160901188577
+   ]
+  ],
+  "9": [
+   [
+    "CHOCOLATE",
+    2.166910688140556
+   ],
+   [
+    "BEAUTIFUL",
+    1.9619326500732064
+   ],
+   [
+    "CARIBBEAN",
+    1.171303074670571
+   ],
+   [
+    "MOUNTAINS",
+    1.171303074670571
+   ],
+   [
+    "CHRISTMAS",
+    1.083455344070278
+   ]
+  ],
+  "10": [
+   [
+    "EVERYTHING",
+    2.2652194431335535
+   ],
+   [
+    "TELEVISION",
+    2.2180273714016043
+   ],
+   [
+    "WASHINGTON",
+    2.1236432279377064
+   ],
+   [
+    "STRAWBERRY",
+    1.2269938650306749
+   ],
+   [
+    "SNORKELING",
+    1.179801793298726
+   ]
+  ]
+ },
+ "patterns": {
+  "words_whole": {
+   "min_pct": 50,
+   "rows": [
+    {
+     "pattern": "T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 4565,
+     "count": 4208,
+     "options": [
+      [
+       "THE",
+       92.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 4681,
+     "count": 4208,
+     "options": [
+      [
+       "THE",
+       89.9
+      ]
+     ]
+    },
+    {
+     "pattern": "O_",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 2742,
+     "count": 1949,
+     "options": [
+      [
+       "OF",
+       71.1
+      ]
+     ]
+    },
+    {
+     "pattern": "A__",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 1823,
+     "count": 1283,
+     "options": [
+      [
+       "AND",
+       70.4
+      ]
+     ]
+    },
+    {
+     "pattern": "_N_",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 1442,
+     "count": 1283,
+     "options": [
+      [
+       "AND",
+       89.0
+      ]
+     ]
+    },
+    {
+     "pattern": "I_",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 1881,
+     "count": 1105,
+     "options": [
+      [
+       "IN",
+       58.7
+      ]
+     ]
+    },
+    {
+     "pattern": "_N",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 1926,
+     "count": 1105,
+     "options": [
+      [
+       "IN",
+       57.4
+      ]
+     ]
+    },
+    {
+     "pattern": "T_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 908,
+     "count": 877,
+     "options": [
+      [
+       "TO",
+       96.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_O",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 1244,
+     "count": 877,
+     "options": [
+      [
+       "TO",
+       70.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__R",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 741,
+     "count": 480,
+     "options": [
+      [
+       "FOR",
+       64.8
+      ]
+     ]
+    },
+    {
+     "pattern": "__T_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 890,
+     "count": 471,
+     "options": [
+      [
+       "WITH",
+       52.9
+      ]
+     ]
+    },
+    {
+     "pattern": "_T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 641,
+     "count": 402,
+     "options": [
+      [
+       "IT",
+       62.7
+      ]
+     ]
+    },
+    {
+     "pattern": "N__",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 354,
+     "count": 191,
+     "options": [
+      [
+       "NEW",
+       54.0
+      ]
+     ]
+    },
+    {
+     "pattern": "I_'_",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 187,
+     "count": 187,
+     "options": [
+      [
+       "IT'S",
+       100.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_T'_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 187,
+     "count": 187,
+     "options": [
+      [
+       "IT'S",
+       100.0
+      ]
+     ]
+    },
+    {
+     "pattern": "I'_",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 187,
+     "count": 166,
+     "options": [
+      [
+       "I'M",
+       88.8
+      ]
+     ]
+    },
+    {
+     "pattern": "T__T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 180,
+     "count": 154,
+     "options": [
+      [
+       "THAT",
+       85.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_R_",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 240,
+     "count": 154,
+     "options": [
+      [
+       "ARE",
+       64.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__N'_",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 232,
+     "count": 127,
+     "options": [
+      [
+       "DON'T",
+       54.7
+      ]
+     ]
+    },
+    {
+     "pattern": "___'T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 223,
+     "count": 127,
+     "options": [
+      [
+       "DON'T",
+       57.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_R",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 182,
+     "count": 120,
+     "options": [
+      [
+       "OR",
+       65.9
+      ]
+     ]
+    }
+   ]
+  },
+  "words_parts": {
+   "min_pct": 50,
+   "rows": [
+    {
+     "pattern": "\u2013N_",
+     "called": "N",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 6733,
+     "count": 4507,
+     "options": [
+      [
+       "NG",
+       66.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013I__",
+     "called": "I",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 8124,
+     "count": 4466,
+     "options": [
+      [
+       "ING",
+       55.0
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_N_",
+     "called": "N",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 6694,
+     "count": 4466,
+     "options": [
+      [
+       "ING",
+       66.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_R",
+     "called": "R",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 2751,
+     "count": 2203,
+     "options": [
+      [
+       "ER",
+       80.1
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013O_",
+     "called": "O",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 2209,
+     "count": 1316,
+     "options": [
+      [
+       "ON",
+       59.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_T\u2013",
+     "called": "T",
+     "table": "2-letter starts (words of 6+ letters)",
+     "appearances": 853,
+     "count": 729,
+     "options": [
+      [
+       "ST",
+       85.5
+      ]
+     ]
+    },
+    {
+     "pattern": "R_\u2013",
+     "called": "R",
+     "table": "2-letter starts (words of 6+ letters)",
+     "appearances": 1293,
+     "count": 696,
+     "options": [
+      [
+       "RE",
+       53.8
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013N_N_",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 430,
+     "count": 392,
+     "options": [
+      [
+       "NING",
+       91.2
+      ]
+     ]
+    },
+    {
+     "pattern": "I_\u2013",
+     "called": "I",
+     "table": "2-letter starts (words of 6+ letters)",
+     "appearances": 653,
+     "count": 352,
+     "options": [
+      [
+       "IN",
+       53.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013T_T\u2013",
+     "called": "T",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 357,
+     "count": 250,
+     "options": [
+      [
+       "TAT",
+       70.0
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013O_'\u2013",
+     "called": "O",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 353,
+     "count": 181,
+     "options": [
+      [
+       "ON'",
+       51.3
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013NN__",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 216,
+     "count": 129,
+     "options": [
+      [
+       "NNER",
+       59.7
+      ]
+     ]
+    },
+    {
+     "pattern": "E_E\u2013",
+     "called": "E",
+     "table": "3-letter starts (words of 6+ letters)",
+     "appearances": 230,
+     "count": 127,
+     "options": [
+      [
+       "EVE",
+       55.2
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013E'_",
+     "called": "E",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 105,
+     "count": 105,
+     "options": [
+      [
+       "E'S",
+       100.0
+      ]
+     ]
+    }
+   ]
+  },
+  "next_whole": {
+   "min_pct": 60,
+   "rows": [
+    {
+     "pattern": "_O____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 1024,
+     "count": 728,
+     "options": [
+      [
+       "E",
+       71.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_A_____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 1067,
+     "count": 704,
+     "options": [
+      [
+       "N",
+       66.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_I____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 891,
+     "count": 691,
+     "options": [
+      [
+       "E",
+       77.6
+      ]
+     ]
+    },
+    {
+     "pattern": "___R",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 941,
+     "count": 609,
+     "options": [
+      [
+       "O",
+       64.7
+      ]
+     ]
+    },
+    {
+     "pattern": "____R",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 783,
+     "count": 591,
+     "options": [
+      [
+       "E",
+       75.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__A____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 862,
+     "count": 562,
+     "options": [
+      [
+       "E",
+       65.2
+      ]
+     ]
+    },
+    {
+     "pattern": "___A_",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 830,
+     "count": 552,
+     "options": [
+      [
+       "E",
+       66.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__E__",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 822,
+     "count": 529,
+     "options": [
+      [
+       "A",
+       64.4
+      ]
+     ]
+    },
+    {
+     "pattern": "__A___",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 689,
+     "count": 512,
+     "options": [
+      [
+       "E",
+       74.3
+      ]
+     ]
+    },
+    {
+     "pattern": "__R___",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 788,
+     "count": 495,
+     "options": [
+      [
+       "E",
+       62.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_E___",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 753,
+     "count": 473,
+     "options": [
+      [
+       "A",
+       62.8
+      ]
+     ]
+    },
+    {
+     "pattern": "____E__",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 635,
+     "count": 467,
+     "options": [
+      [
+       "S",
+       73.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__N___",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 618,
+     "count": 462,
+     "options": [
+      [
+       "E",
+       74.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_____T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 591,
+     "count": 459,
+     "options": [
+      [
+       "E",
+       77.7
+      ]
+     ]
+    },
+    {
+     "pattern": "___T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 725,
+     "count": 439,
+     "options": [
+      [
+       "E",
+       60.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_E_____",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 613,
+     "count": 428,
+     "options": [
+      [
+       "N",
+       69.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 437,
+     "count": 404,
+     "options": [
+      [
+       "S",
+       92.4
+      ]
+     ]
+    },
+    {
+     "pattern": "____T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 440,
+     "count": 382,
+     "options": [
+      [
+       "I",
+       86.8
+      ]
+     ]
+    },
+    {
+     "pattern": "______N",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 526,
+     "count": 377,
+     "options": [
+      [
+       "I",
+       71.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__I____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 477,
+     "count": 370,
+     "options": [
+      [
+       "E",
+       77.6
+      ]
+     ]
+    },
+    {
+     "pattern": "___N__",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 577,
+     "count": 367,
+     "options": [
+      [
+       "E",
+       63.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_R______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 485,
+     "count": 365,
+     "options": [
+      [
+       "I",
+       75.3
+      ]
+     ]
+    },
+    {
+     "pattern": "___T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 532,
+     "count": 362,
+     "options": [
+      [
+       "E",
+       68.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_______E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 438,
+     "count": 335,
+     "options": [
+      [
+       "I",
+       76.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_R_____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 517,
+     "count": 332,
+     "options": [
+      [
+       "E",
+       64.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_A______",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 530,
+     "count": 318,
+     "options": [
+      [
+       "I",
+       60.0
+      ]
+     ]
+    },
+    {
+     "pattern": "__O___",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 506,
+     "count": 315,
+     "options": [
+      [
+       "R",
+       62.3
+      ]
+     ]
+    },
+    {
+     "pattern": "_E__E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 391,
+     "count": 312,
+     "options": [
+      [
+       "R",
+       79.8
+      ]
+     ]
+    },
+    {
+     "pattern": "______T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 404,
+     "count": 290,
+     "options": [
+      [
+       "E",
+       71.8
+      ]
+     ]
+    },
+    {
+     "pattern": "__R_____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 411,
+     "count": 289,
+     "options": [
+      [
+       "A",
+       70.3
+      ]
+     ]
+    },
+    {
+     "pattern": "___A__",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 463,
+     "count": 287,
+     "options": [
+      [
+       "S",
+       62.0
+      ]
+     ]
+    },
+    {
+     "pattern": "__N____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 408,
+     "count": 286,
+     "options": [
+      [
+       "E",
+       70.1
+      ]
+     ]
+    },
+    {
+     "pattern": "______E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 465,
+     "count": 283,
+     "options": [
+      [
+       "I",
+       60.9
+      ]
+     ]
+    },
+    {
+     "pattern": "T_____",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 469,
+     "count": 282,
+     "options": [
+      [
+       "I",
+       60.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_____E__",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 335,
+     "count": 277,
+     "options": [
+      [
+       "S",
+       82.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 389,
+     "count": 274,
+     "options": [
+      [
+       "E",
+       70.4
+      ]
+     ]
+    },
+    {
+     "pattern": "_______N",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 336,
+     "count": 272,
+     "options": [
+      [
+       "I",
+       81.0
+      ]
+     ]
+    },
+    {
+     "pattern": "__A_____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 403,
+     "count": 267,
+     "options": [
+      [
+       "R",
+       66.3
+      ]
+     ]
+    },
+    {
+     "pattern": "____T____",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 307,
+     "count": 267,
+     "options": [
+      [
+       "I",
+       87.0
+      ]
+     ]
+    },
+    {
+     "pattern": "______E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 390,
+     "count": 255,
+     "options": [
+      [
+       "S",
+       65.4
+      ]
+     ]
+    },
+    {
+     "pattern": "___R___",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 344,
+     "count": 246,
+     "options": [
+      [
+       "E",
+       71.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_____A_",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 320,
+     "count": 237,
+     "options": [
+      [
+       "L",
+       74.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_____R___",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 254,
+     "count": 231,
+     "options": [
+      [
+       "E",
+       90.9
+      ]
+     ]
+    },
+    {
+     "pattern": "________E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 311,
+     "count": 230,
+     "options": [
+      [
+       "A",
+       74.0
+      ]
+     ]
+    },
+    {
+     "pattern": "____T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 380,
+     "count": 228,
+     "options": [
+      [
+       "R",
+       60.0
+      ]
+     ]
+    },
+    {
+     "pattern": "____I___",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 325,
+     "count": 226,
+     "options": [
+      [
+       "R",
+       69.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__O____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 312,
+     "count": 225,
+     "options": [
+      [
+       "R",
+       72.1
+      ]
+     ]
+    },
+    {
+     "pattern": "__R______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 302,
+     "count": 225,
+     "options": [
+      [
+       "I",
+       74.5
+      ]
+     ]
+    },
+    {
+     "pattern": "___A____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 331,
+     "count": 224,
+     "options": [
+      [
+       "E",
+       67.7
+      ]
+     ]
+    },
+    {
+     "pattern": "____R___",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 357,
+     "count": 223,
+     "options": [
+      [
+       "E",
+       62.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_O_______",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 325,
+     "count": 218,
+     "options": [
+      [
+       "N",
+       67.1
+      ]
+     ]
+    },
+    {
+     "pattern": "___R__",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 341,
+     "count": 218,
+     "options": [
+      [
+       "S",
+       63.9
+      ]
+     ]
+    },
+    {
+     "pattern": "_____T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 291,
+     "count": 217,
+     "options": [
+      [
+       "E",
+       74.6
+      ]
+     ]
+    },
+    {
+     "pattern": "__E___",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 312,
+     "count": 216,
+     "options": [
+      [
+       "R",
+       69.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__T_____",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 241,
+     "count": 210,
+     "options": [
+      [
+       "A",
+       87.1
+      ]
+     ]
+    },
+    {
+     "pattern": "___R____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 291,
+     "count": 210,
+     "options": [
+      [
+       "E",
+       72.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__E_____",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 230,
+     "count": 206,
+     "options": [
+      [
+       "I",
+       89.6
+      ]
+     ]
+    },
+    {
+     "pattern": "______T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 239,
+     "count": 204,
+     "options": [
+      [
+       "E",
+       85.4
+      ]
+     ]
+    },
+    {
+     "pattern": "_____A__",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 335,
+     "count": 203,
+     "options": [
+      [
+       "O",
+       60.6
+      ]
+     ]
+    },
+    {
+     "pattern": "______A__",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 253,
+     "count": 200,
+     "options": [
+      [
+       "E",
+       79.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_E_______",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 220,
+     "count": 196,
+     "options": [
+      [
+       "I",
+       89.1
+      ]
+     ]
+    },
+    {
+     "pattern": "__A______",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 258,
+     "count": 196,
+     "options": [
+      [
+       "E",
+       76.0
+      ]
+     ]
+    },
+    {
+     "pattern": "____E____",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 266,
+     "count": 196,
+     "options": [
+      [
+       "R",
+       73.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 314,
+     "count": 195,
+     "options": [
+      [
+       "A",
+       62.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_____T_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 258,
+     "count": 193,
+     "options": [
+      [
+       "E",
+       74.8
+      ]
+     ]
+    },
+    {
+     "pattern": "______I_",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 239,
+     "count": 189,
+     "options": [
+      [
+       "A",
+       79.1
+      ]
+     ]
+    },
+    {
+     "pattern": "___I____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 268,
+     "count": 188,
+     "options": [
+      [
+       "N",
+       70.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_N__",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 229,
+     "count": 187,
+     "options": [
+      [
+       "O",
+       81.7
+      ]
+     ]
+    },
+    {
+     "pattern": "_A_______",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 218,
+     "count": 186,
+     "options": [
+      [
+       "E",
+       85.3
+      ]
+     ]
+    },
+    {
+     "pattern": "__TT___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 230,
+     "count": 184,
+     "options": [
+      [
+       "N",
+       80.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_E______",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 256,
+     "count": 183,
+     "options": [
+      [
+       "A",
+       71.5
+      ]
+     ]
+    },
+    {
+     "pattern": "T______",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 265,
+     "count": 182,
+     "options": [
+      [
+       "R",
+       68.7
+      ]
+     ]
+    },
+    {
+     "pattern": "R______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 265,
+     "count": 179,
+     "options": [
+      [
+       "I",
+       67.5
+      ]
+     ]
+    },
+    {
+     "pattern": "___A___",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 258,
+     "count": 179,
+     "options": [
+      [
+       "E",
+       69.4
+      ]
+     ]
+    },
+    {
+     "pattern": "____N___",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 234,
+     "count": 179,
+     "options": [
+      [
+       "E",
+       76.5
+      ]
+     ]
+    },
+    {
+     "pattern": "___O__",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 281,
+     "count": 178,
+     "options": [
+      [
+       "R",
+       63.3
+      ]
+     ]
+    },
+    {
+     "pattern": "______O__",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 235,
+     "count": 178,
+     "options": [
+      [
+       "E",
+       75.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__O_____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 270,
+     "count": 173,
+     "options": [
+      [
+       "R",
+       64.1
+      ]
+     ]
+    },
+    {
+     "pattern": "___N___",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 279,
+     "count": 173,
+     "options": [
+      [
+       "E",
+       62.0
+      ]
+     ]
+    },
+    {
+     "pattern": "___R______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 188,
+     "count": 171,
+     "options": [
+      [
+       "N",
+       91.0
+      ]
+     ]
+    },
+    {
+     "pattern": "N___",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 219,
+     "count": 170,
+     "options": [
+      [
+       "E",
+       77.6
+      ]
+     ]
+    },
+    {
+     "pattern": "___O____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 221,
+     "count": 170,
+     "options": [
+      [
+       "E",
+       76.9
+      ]
+     ]
+    },
+    {
+     "pattern": "_____I_",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 266,
+     "count": 169,
+     "options": [
+      [
+       "A",
+       63.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_____N__",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 241,
+     "count": 169,
+     "options": [
+      [
+       "E",
+       70.1
+      ]
+     ]
+    },
+    {
+     "pattern": "______A_",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 236,
+     "count": 166,
+     "options": [
+      [
+       "I",
+       70.3
+      ]
+     ]
+    },
+    {
+     "pattern": "_________N",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 178,
+     "count": 166,
+     "options": [
+      [
+       "O",
+       93.3
+      ]
+     ]
+    },
+    {
+     "pattern": "O____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 208,
+     "count": 165,
+     "options": [
+      [
+       "E",
+       79.3
+      ]
+     ]
+    },
+    {
+     "pattern": "___I_____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 194,
+     "count": 165,
+     "options": [
+      [
+       "A",
+       85.1
+      ]
+     ]
+    },
+    {
+     "pattern": "T_______",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 212,
+     "count": 162,
+     "options": [
+      [
+       "R",
+       76.4
+      ]
+     ]
+    },
+    {
+     "pattern": "__E_E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 182,
+     "count": 160,
+     "options": [
+      [
+       "H",
+       87.9
+      ]
+     ]
+    },
+    {
+     "pattern": "_____I___",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 222,
+     "count": 160,
+     "options": [
+      [
+       "E",
+       72.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_____T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 212,
+     "count": 157,
+     "options": [
+      [
+       "E",
+       74.1
+      ]
+     ]
+    },
+    {
+     "pattern": "A______",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 217,
+     "count": 156,
+     "options": [
+      [
+       "E",
+       71.9
+      ]
+     ]
+    },
+    {
+     "pattern": "___E_____",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 199,
+     "count": 155,
+     "options": [
+      [
+       "T",
+       77.9
+      ]
+     ]
+    },
+    {
+     "pattern": "__N_____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 242,
+     "count": 151,
+     "options": [
+      [
+       "E",
+       62.4
+      ]
+     ]
+    },
+    {
+     "pattern": "_R_______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 208,
+     "count": 150,
+     "options": [
+      [
+       "T",
+       72.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_I_______",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 170,
+     "count": 148,
+     "options": [
+      [
+       "E",
+       87.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_______T_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 186,
+     "count": 145,
+     "options": [
+      [
+       "A",
+       78.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_O_'__",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 142,
+     "count": 142,
+     "options": [
+      [
+       "U",
+       100.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_____O__",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 223,
+     "count": 142,
+     "options": [
+      [
+       "R",
+       63.7
+      ]
+     ]
+    },
+    {
+     "pattern": "A________",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 154,
+     "count": 135,
+     "options": [
+      [
+       "E",
+       87.7
+      ]
+     ]
+    },
+    {
+     "pattern": "_T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 137,
+     "count": 133,
+     "options": [
+      [
+       "S",
+       97.1
+      ]
+     ]
+    },
+    {
+     "pattern": "____R__",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 189,
+     "count": 132,
+     "options": [
+      [
+       "E",
+       69.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_____T____",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 178,
+     "count": 131,
+     "options": [
+      [
+       "N",
+       73.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_E__E__",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 153,
+     "count": 130,
+     "options": [
+      [
+       "R",
+       85.0
+      ]
+     ]
+    },
+    {
+     "pattern": "____A___",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 175,
+     "count": 129,
+     "options": [
+      [
+       "E",
+       73.7
+      ]
+     ]
+    },
+    {
+     "pattern": "___E___",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 182,
+     "count": 128,
+     "options": [
+      [
+       "R",
+       70.3
+      ]
+     ]
+    },
+    {
+     "pattern": "____A____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 155,
+     "count": 128,
+     "options": [
+      [
+       "N",
+       82.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_______E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 194,
+     "count": 128,
+     "options": [
+      [
+       "A",
+       66.0
+      ]
+     ]
+    },
+    {
+     "pattern": "O___",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 181,
+     "count": 127,
+     "options": [
+      [
+       "E",
+       70.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_E___E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 193,
+     "count": 127,
+     "options": [
+      [
+       "A",
+       65.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_____R____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 149,
+     "count": 127,
+     "options": [
+      [
+       "E",
+       85.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_I______",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 199,
+     "count": 126,
+     "options": [
+      [
+       "A",
+       63.3
+      ]
+     ]
+    },
+    {
+     "pattern": "__A",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 164,
+     "count": 125,
+     "options": [
+      [
+       "E",
+       76.2
+      ]
+     ]
+    },
+    {
+     "pattern": "____E_____",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 173,
+     "count": 125,
+     "options": [
+      [
+       "T",
+       72.3
+      ]
+     ]
+    },
+    {
+     "pattern": "____O___",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 208,
+     "count": 125,
+     "options": [
+      [
+       "T",
+       60.1
+      ]
+     ]
+    },
+    {
+     "pattern": "________T",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 150,
+     "count": 125,
+     "options": [
+      [
+       "E",
+       83.3
+      ]
+     ]
+    },
+    {
+     "pattern": "____R_____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 134,
+     "count": 124,
+     "options": [
+      [
+       "E",
+       92.5
+      ]
+     ]
+    },
+    {
+     "pattern": "____R____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 173,
+     "count": 122,
+     "options": [
+      [
+       "A",
+       70.5
+      ]
+     ]
+    },
+    {
+     "pattern": "____I____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 147,
+     "count": 121,
+     "options": [
+      [
+       "E",
+       82.3
+      ]
+     ]
+    },
+    {
+     "pattern": "_______T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 146,
+     "count": 121,
+     "options": [
+      [
+       "A",
+       82.9
+      ]
+     ]
+    },
+    {
+     "pattern": "_N____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 176,
+     "count": 120,
+     "options": [
+      [
+       "E",
+       68.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__I_____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 161,
+     "count": 120,
+     "options": [
+      [
+       "E",
+       74.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_______T___",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 131,
+     "count": 120,
+     "options": [
+      [
+       "N",
+       91.6
+      ]
+     ]
+    },
+    {
+     "pattern": "________N",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 165,
+     "count": 120,
+     "options": [
+      [
+       "I",
+       72.7
+      ]
+     ]
+    },
+    {
+     "pattern": "O_____",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 132,
+     "count": 119,
+     "options": [
+      [
+       "E",
+       90.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_O________",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 143,
+     "count": 119,
+     "options": [
+      [
+       "E",
+       83.2
+      ]
+     ]
+    },
+    {
+     "pattern": "__O",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 145,
+     "count": 119,
+     "options": [
+      [
+       "W",
+       82.1
+      ]
+     ]
+    },
+    {
+     "pattern": "_E________",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 143,
+     "count": 118,
+     "options": [
+      [
+       "N",
+       82.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__N______",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 168,
+     "count": 118,
+     "options": [
+      [
+       "E",
+       70.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_____R__",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 167,
+     "count": 118,
+     "options": [
+      [
+       "E",
+       70.7
+      ]
+     ]
+    },
+    {
+     "pattern": "______T_",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 180,
+     "count": 118,
+     "options": [
+      [
+       "E",
+       65.6
+      ]
+     ]
+    },
+    {
+     "pattern": "R_______",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 153,
+     "count": 114,
+     "options": [
+      [
+       "N",
+       74.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_A_A____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 142,
+     "count": 114,
+     "options": [
+      [
+       "I",
+       80.3
+      ]
+     ]
+    },
+    {
+     "pattern": "_N_____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 146,
+     "count": 107,
+     "options": [
+      [
+       "E",
+       73.3
+      ]
+     ]
+    },
+    {
+     "pattern": "___'_E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 107,
+     "count": 107,
+     "options": [
+      [
+       "O",
+       100.0
+      ]
+     ]
+    },
+    {
+     "pattern": "______E__",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 143,
+     "count": 107,
+     "options": [
+      [
+       "R",
+       74.8
+      ]
+     ]
+    },
+    {
+     "pattern": "I_____",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 109,
+     "count": 106,
+     "options": [
+      [
+       "N",
+       97.2
+      ]
+     ]
+    },
+    {
+     "pattern": "___T_____",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 127,
+     "count": 106,
+     "options": [
+      [
+       "E",
+       83.5
+      ]
+     ]
+    },
+    {
+     "pattern": "____N____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 114,
+     "count": 106,
+     "options": [
+      [
+       "E",
+       93.0
+      ]
+     ]
+    },
+    {
+     "pattern": "_____A___",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 139,
+     "count": 105,
+     "options": [
+      [
+       "S",
+       75.5
+      ]
+     ]
+    },
+    {
+     "pattern": "______A____",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 116,
+     "count": 105,
+     "options": [
+      [
+       "T",
+       90.5
+      ]
+     ]
+    },
+    {
+     "pattern": "_E____E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 132,
+     "count": 104,
+     "options": [
+      [
+       "R",
+       78.8
+      ]
+     ]
+    },
+    {
+     "pattern": "_N___",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 147,
+     "count": 104,
+     "options": [
+      [
+       "E",
+       70.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__T______",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 120,
+     "count": 104,
+     "options": [
+      [
+       "R",
+       86.7
+      ]
+     ]
+    },
+    {
+     "pattern": "__A_'_",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 103,
+     "count": 103,
+     "options": [
+      [
+       "S",
+       100.0
+      ]
+     ]
+    },
+    {
+     "pattern": "__E__E_",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 134,
+     "count": 103,
+     "options": [
+      [
+       "R",
+       76.9
+      ]
+     ]
+    },
+    {
+     "pattern": "___O___",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 151,
+     "count": 103,
+     "options": [
+      [
+       "R",
+       68.2
+      ]
+     ]
+    },
+    {
+     "pattern": "___R_____",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 150,
+     "count": 100,
+     "options": [
+      [
+       "A",
+       66.7
+      ]
+     ]
+    },
+    {
+     "pattern": "______T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 117,
+     "count": 100,
+     "options": [
+      [
+       "E",
+       85.5
+      ]
+     ]
+    }
+   ]
+  },
+  "next_parts": {
+   "min_pct": 50,
+   "rows": [
+    {
+     "pattern": "\u2013__N\u2013",
+     "called": "N",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 12204,
+     "count": 6942,
+     "options": [
+      [
+       "I",
+       56.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_I__",
+     "called": "I",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 8092,
+     "count": 5996,
+     "options": [
+      [
+       "N",
+       74.1
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__N_",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 6261,
+     "count": 4864,
+     "options": [
+      [
+       "I",
+       77.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__R",
+     "called": "R",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 2712,
+     "count": 2214,
+     "options": [
+      [
+       "E",
+       81.6
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013___R",
+     "called": "R",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2523,
+     "count": 2094,
+     "options": [
+      [
+       "E",
+       83.0
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013T___",
+     "called": "T",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2941,
+     "count": 1671,
+     "options": [
+      [
+       "I",
+       56.8
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__N",
+     "called": "N",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 2641,
+     "count": 1404,
+     "options": [
+      [
+       "O",
+       53.2
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013___N",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2504,
+     "count": 1375,
+     "options": [
+      [
+       "O",
+       54.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__O_",
+     "called": "O",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1880,
+     "count": 1330,
+     "options": [
+      [
+       "N",
+       70.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013T__",
+     "called": "T",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 2262,
+     "count": 1319,
+     "options": [
+      [
+       "E",
+       58.3
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_E__",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2549,
+     "count": 1319,
+     "options": [
+      [
+       "S",
+       51.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_O_",
+     "called": "O",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 1916,
+     "count": 1277,
+     "options": [
+      [
+       "N",
+       66.6
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__R_",
+     "called": "R",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2115,
+     "count": 1275,
+     "options": [
+      [
+       "E",
+       60.3
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_R_",
+     "called": "R",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 2160,
+     "count": 1248,
+     "options": [
+      [
+       "E",
+       57.8
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013___T",
+     "called": "T",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2023,
+     "count": 1171,
+     "options": [
+      [
+       "E",
+       57.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__T",
+     "called": "T",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 2154,
+     "count": 1167,
+     "options": [
+      [
+       "E",
+       54.2
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013A___",
+     "called": "A",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1952,
+     "count": 1092,
+     "options": [
+      [
+       "E",
+       55.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013__A_",
+     "called": "A",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 2003,
+     "count": 1059,
+     "options": [
+      [
+       "L",
+       52.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_N__",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1768,
+     "count": 971,
+     "options": [
+      [
+       "E",
+       54.9
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_T__",
+     "called": "T",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1805,
+     "count": 964,
+     "options": [
+      [
+       "E",
+       53.4
+      ]
+     ]
+    },
+    {
+     "pattern": "__T_\u2013",
+     "called": "T",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 1618,
+     "count": 948,
+     "options": [
+      [
+       "A",
+       58.6
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013N___",
+     "called": "N",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1534,
+     "count": 915,
+     "options": [
+      [
+       "E",
+       59.6
+      ]
+     ]
+    },
+    {
+     "pattern": "__E_\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 1673,
+     "count": 873,
+     "options": [
+      [
+       "R",
+       52.2
+      ]
+     ]
+    },
+    {
+     "pattern": "_T_\u2013",
+     "called": "T",
+     "table": "3-letter starts (words of 6+ letters)",
+     "appearances": 789,
+     "count": 731,
+     "options": [
+      [
+       "S",
+       92.6
+      ]
+     ]
+    },
+    {
+     "pattern": "R__\u2013",
+     "called": "R",
+     "table": "3-letter starts (words of 6+ letters)",
+     "appearances": 1291,
+     "count": 696,
+     "options": [
+      [
+       "E",
+       53.9
+      ]
+     ]
+    },
+    {
+     "pattern": "R___\u2013",
+     "called": "R",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 1220,
+     "count": 692,
+     "options": [
+      [
+       "E",
+       56.7
+      ]
+     ]
+    },
+    {
+     "pattern": "_T__\u2013",
+     "called": "T",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 727,
+     "count": 669,
+     "options": [
+      [
+       "S",
+       92.0
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_R__",
+     "called": "R",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 1046,
+     "count": 554,
+     "options": [
+      [
+       "E",
+       53.0
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013TT__",
+     "called": "T",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 449,
+     "count": 391,
+     "options": [
+      [
+       "E",
+       87.1
+      ]
+     ]
+    },
+    {
+     "pattern": "I__\u2013",
+     "called": "I",
+     "table": "3-letter starts (words of 6+ letters)",
+     "appearances": 631,
+     "count": 346,
+     "options": [
+      [
+       "N",
+       54.8
+      ]
+     ]
+    },
+    {
+     "pattern": "I___\u2013",
+     "called": "I",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 546,
+     "count": 290,
+     "options": [
+      [
+       "N",
+       53.1
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013___A",
+     "called": "A",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 475,
+     "count": 255,
+     "options": [
+      [
+       "I",
+       53.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013E_E_",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 345,
+     "count": 195,
+     "options": [
+      [
+       "R",
+       56.5
+      ]
+     ]
+    },
+    {
+     "pattern": "__NN\u2013",
+     "called": "N",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 369,
+     "count": 187,
+     "options": [
+      [
+       "I",
+       50.7
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013E__E",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 316,
+     "count": 165,
+     "options": [
+      [
+       "N",
+       52.2
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013R__R",
+     "called": "R",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 174,
+     "count": 150,
+     "options": [
+      [
+       "E",
+       86.2
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013___O",
+     "called": "O",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 287,
+     "count": 148,
+     "options": [
+      [
+       "A",
+       51.6
+      ]
+     ]
+    },
+    {
+     "pattern": "E_E_\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 227,
+     "count": 135,
+     "options": [
+      [
+       "V",
+       59.5
+      ]
+     ]
+    },
+    {
+     "pattern": "E__E\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 175,
+     "count": 113,
+     "options": [
+      [
+       "X",
+       64.6
+      ]
+     ]
+    },
+    {
+     "pattern": "_O_O\u2013",
+     "called": "O",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 174,
+     "count": 107,
+     "options": [
+      [
+       "C",
+       61.5
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013E_'_",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 111,
+     "count": 105,
+     "options": [
+      [
+       "S",
+       94.6
+      ]
+     ]
+    },
+    {
+     "pattern": "\u2013_E'_",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 103,
+     "count": 103,
+     "options": [
+      [
+       "S",
+       100.0
+      ]
+     ]
+    }
+   ]
+  },
+  "pairs_whole": {
+   "min_pct": 50,
+   "rows": [
+    {
+     "pattern": "_O_",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 1832,
+     "count": 990,
+     "options": [
+      [
+       "YOU",
+       27.8
+      ],
+      [
+       "FOR",
+       26.2
+      ]
+     ],
+     "together": 54.0
+    },
+    {
+     "pattern": "___R",
+     "called": "R",
+     "table": "Whole words",
+     "appearances": 941,
+     "count": 509,
+     "options": [
+      [
+       "YOUR",
+       45.6
+      ],
+      [
+       "STAR",
+       8.5
+      ]
+     ],
+     "together": 54.1
+    },
+    {
+     "pattern": "A_",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 646,
+     "count": 435,
+     "options": [
+      [
+       "AT",
+       33.7
+      ],
+      [
+       "AS",
+       33.6
+      ]
+     ],
+     "together": 67.3
+    },
+    {
+     "pattern": "_E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 549,
+     "count": 416,
+     "options": [
+      [
+       "ME",
+       38.8
+      ],
+      [
+       "BE",
+       37.0
+      ]
+     ],
+     "together": 75.8
+    },
+    {
+     "pattern": "O__",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 590,
+     "count": 309,
+     "options": [
+      [
+       "OUT",
+       33.1
+      ],
+      [
+       "ONE",
+       19.3
+      ]
+     ],
+     "together": 52.4
+    },
+    {
+     "pattern": "N____",
+     "called": "N",
+     "table": "Whole words",
+     "appearances": 263,
+     "count": 147,
+     "options": [
+      [
+       "NIGHT",
+       35.0
+      ],
+      [
+       "NEVER",
+       20.9
+      ]
+     ],
+     "together": 55.9
+    },
+    {
+     "pattern": "__E_E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 182,
+     "count": 138,
+     "options": [
+      [
+       "THERE",
+       37.9
+      ],
+      [
+       "WHERE",
+       37.9
+      ]
+     ],
+     "together": 75.8
+    },
+    {
+     "pattern": "__O",
+     "called": "O",
+     "table": "Whole words",
+     "appearances": 145,
+     "count": 119,
+     "options": [
+      [
+       "TWO",
+       53.1
+      ],
+      [
+       "WHO",
+       29.0
+      ]
+     ],
+     "together": 82.1
+    },
+    {
+     "pattern": "I'__",
+     "called": "I",
+     "table": "Whole words",
+     "appearances": 116,
+     "count": 116,
+     "options": [
+      [
+       "I'LL",
+       53.4
+      ],
+      [
+       "I'VE",
+       46.6
+      ]
+     ],
+     "together": 100.0
+    },
+    {
+     "pattern": "__A",
+     "called": "A",
+     "table": "Whole words",
+     "appearances": 164,
+     "count": 116,
+     "options": [
+      [
+       "SEA",
+       54.9
+      ],
+      [
+       "TEA",
+       15.9
+      ]
+     ],
+     "together": 70.7
+    },
+    {
+     "pattern": "___'_E",
+     "called": "E",
+     "table": "Whole words",
+     "appearances": 107,
+     "count": 107,
+     "options": [
+      [
+       "YOU'RE",
+       75.7
+      ],
+      [
+       "YOU'VE",
+       24.3
+      ]
+     ],
+     "together": 100.0
+    },
+    {
+     "pattern": "_T__",
+     "called": "T",
+     "table": "Whole words",
+     "appearances": 137,
+     "count": 106,
+     "options": [
+      [
+       "STAR",
+       58.4
+      ],
+      [
+       "STOP",
+       19.0
+      ]
+     ],
+     "together": 77.4
+    }
+   ]
+  },
+  "pairs_parts": {
+   "min_pct": 50,
+   "rows": [
+    {
+     "pattern": "\u2013_N\u2013",
+     "called": "N",
+     "table": "2-letter interior runs (words of 4+ characters)",
+     "appearances": 17147,
+     "count": 10467,
+     "options": [
+      [
+       "IN",
+       43.0
+      ],
+      [
+       "AN",
+       18.0
+      ]
+     ],
+     "together": 61.0
+    },
+    {
+     "pattern": "\u2013_R\u2013",
+     "called": "R",
+     "table": "2-letter interior runs (words of 4+ characters)",
+     "appearances": 13782,
+     "count": 6914,
+     "options": [
+      [
+       "ER",
+       26.2
+      ],
+      [
+       "AR",
+       24.0
+      ]
+     ],
+     "together": 50.2
+    },
+    {
+     "pattern": "\u2013E_",
+     "called": "E",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 6252,
+     "count": 3639,
+     "options": [
+      [
+       "ER",
+       35.2
+      ],
+      [
+       "ES",
+       23.0
+      ]
+     ],
+     "together": 58.2
+    },
+    {
+     "pattern": "\u2013_N",
+     "called": "N",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 2677,
+     "count": 1778,
+     "options": [
+      [
+       "ON",
+       49.2
+      ],
+      [
+       "AN",
+       17.3
+      ]
+     ],
+     "together": 66.4
+    },
+    {
+     "pattern": "\u2013A_",
+     "called": "A",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 2164,
+     "count": 1297,
+     "options": [
+      [
+       "AL",
+       38.6
+      ],
+      [
+       "AN",
+       21.3
+      ]
+     ],
+     "together": 59.9
+    },
+    {
+     "pattern": "\u2013R_",
+     "called": "R",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 2247,
+     "count": 1161,
+     "options": [
+      [
+       "RS",
+       30.6
+      ],
+      [
+       "RY",
+       21.1
+      ]
+     ],
+     "together": 51.7
+    },
+    {
+     "pattern": "\u2013T_",
+     "called": "T",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 1547,
+     "count": 907,
+     "options": [
+      [
+       "TS",
+       35.7
+      ],
+      [
+       "TY",
+       22.9
+      ]
+     ],
+     "together": 58.6
+    },
+    {
+     "pattern": "\u2013I_",
+     "called": "I",
+     "table": "2-letter endings (words of 6+ letters)",
+     "appearances": 1439,
+     "count": 720,
+     "options": [
+      [
+       "IC",
+       30.2
+      ],
+      [
+       "IN",
+       19.9
+      ]
+     ],
+     "together": 50.0
+    },
+    {
+     "pattern": "\u2013TT_\u2013",
+     "called": "T",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 942,
+     "count": 579,
+     "options": [
+      [
+       "TTE",
+       39.3
+      ],
+      [
+       "TTI",
+       22.2
+      ]
+     ],
+     "together": 61.5
+    },
+    {
+     "pattern": "\u2013_TT\u2013",
+     "called": "T",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 985,
+     "count": 564,
+     "options": [
+      [
+       "ETT",
+       32.6
+      ],
+      [
+       "ITT",
+       24.7
+      ]
+     ],
+     "together": 57.3
+    },
+    {
+     "pattern": "E_\u2013",
+     "called": "E",
+     "table": "2-letter starts (words of 6+ letters)",
+     "appearances": 1022,
+     "count": 529,
+     "options": [
+      [
+       "EX",
+       28.4
+      ],
+      [
+       "EN",
+       23.4
+      ]
+     ],
+     "together": 51.8
+    },
+    {
+     "pattern": "\u2013NN_\u2013",
+     "called": "N",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 573,
+     "count": 484,
+     "options": [
+      [
+       "NNE",
+       42.9
+      ],
+      [
+       "NNI",
+       41.5
+      ]
+     ],
+     "together": 84.5
+    },
+    {
+     "pattern": "\u2013_EE\u2013",
+     "called": "E",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 897,
+     "count": 482,
+     "options": [
+      [
+       "REE",
+       31.8
+      ],
+      [
+       "HEE",
+       22.0
+      ]
+     ],
+     "together": 53.7
+    },
+    {
+     "pattern": "_T_\u2013",
+     "called": "T",
+     "table": "3-letter starts (words of 6+ letters)",
+     "appearances": 789,
+     "count": 467,
+     "options": [
+      [
+       "STR",
+       33.6
+      ],
+      [
+       "STA",
+       25.6
+      ]
+     ],
+     "together": 59.2
+    },
+    {
+     "pattern": "\u2013_NN\u2013",
+     "called": "N",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 644,
+     "count": 363,
+     "options": [
+      [
+       "INN",
+       38.4
+      ],
+      [
+       "ENN",
+       18.0
+      ]
+     ],
+     "together": 56.4
+    },
+    {
+     "pattern": "\u2013TT__",
+     "called": "T",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 449,
+     "count": 352,
+     "options": [
+      [
+       "TTLE",
+       40.8
+      ],
+      [
+       "TTER",
+       37.6
+      ]
+     ],
+     "together": 78.4
+    },
+    {
+     "pattern": "\u2013_RR\u2013",
+     "called": "R",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 498,
+     "count": 352,
+     "options": [
+      [
+       "ERR",
+       36.7
+      ],
+      [
+       "ARR",
+       33.9
+      ]
+     ],
+     "together": 70.7
+    },
+    {
+     "pattern": "N_\u2013",
+     "called": "N",
+     "table": "2-letter starts (words of 6+ letters)",
+     "appearances": 563,
+     "count": 306,
+     "options": [
+      [
+       "NA",
+       28.1
+      ],
+      [
+       "NE",
+       26.3
+      ]
+     ],
+     "together": 54.4
+    },
+    {
+     "pattern": "\u2013_N'\u2013",
+     "called": "N",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 377,
+     "count": 268,
+     "options": [
+      [
+       "ON'",
+       48.0
+      ],
+      [
+       "AN'",
+       23.1
+      ]
+     ],
+     "together": 71.1
+    },
+    {
+     "pattern": "\u2013O_O\u2013",
+     "called": "O",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 467,
+     "count": 258,
+     "options": [
+      [
+       "OCO",
+       31.7
+      ],
+      [
+       "OLO",
+       23.6
+      ]
+     ],
+     "together": 55.2
+    },
+    {
+     "pattern": "\u2013RR_\u2013",
+     "called": "R",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 350,
+     "count": 243,
+     "options": [
+      [
+       "RRI",
+       47.1
+      ],
+      [
+       "RRO",
+       22.3
+      ]
+     ],
+     "together": 69.4
+    },
+    {
+     "pattern": "\u2013A_'\u2013",
+     "called": "A",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 212,
+     "count": 180,
+     "options": [
+      [
+       "AT'",
+       43.9
+      ],
+      [
+       "AN'",
+       41.0
+      ]
+     ],
+     "together": 84.9
+    },
+    {
+     "pattern": "__EE\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 309,
+     "count": 164,
+     "options": [
+      [
+       "CHEE",
+       40.8
+      ],
+      [
+       "SLEE",
+       12.3
+      ]
+     ],
+     "together": 53.1
+    },
+    {
+     "pattern": "\u2013E_E",
+     "called": "E",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 270,
+     "count": 152,
+     "options": [
+      [
+       "ESE",
+       38.5
+      ],
+      [
+       "ERE",
+       17.8
+      ]
+     ],
+     "together": 56.3
+    },
+    {
+     "pattern": "\u2013_T'\u2013",
+     "called": "T",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 165,
+     "count": 147,
+     "options": [
+      [
+       "AT'",
+       56.4
+      ],
+      [
+       "ET'",
+       32.7
+      ]
+     ],
+     "together": 89.1
+    },
+    {
+     "pattern": "E_E_\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 227,
+     "count": 131,
+     "options": [
+      [
+       "EVER",
+       43.6
+      ],
+      [
+       "ELEC",
+       14.1
+      ]
+     ],
+     "together": 57.7
+    },
+    {
+     "pattern": "\u2013E_'\u2013",
+     "called": "E",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 184,
+     "count": 119,
+     "options": [
+      [
+       "ER'",
+       35.3
+      ],
+      [
+       "ET'",
+       29.3
+      ]
+     ],
+     "together": 64.7
+    },
+    {
+     "pattern": "\u2013N'_",
+     "called": "N",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 119,
+     "count": 119,
+     "options": [
+      [
+       "N'S",
+       66.4
+      ],
+      [
+       "N'T",
+       33.6
+      ]
+     ],
+     "together": 100.0
+    },
+    {
+     "pattern": "\u2013_'R\u2013",
+     "called": "R",
+     "table": "3-letter interior runs (words of 5+ characters)",
+     "appearances": 128,
+     "count": 118,
+     "options": [
+      [
+       "U'R",
+       63.3
+      ],
+      [
+       "E'R",
+       28.9
+      ]
+     ],
+     "together": 92.2
+    },
+    {
+     "pattern": "\u2013EE_",
+     "called": "E",
+     "table": "3-letter endings (words of 6+ letters)",
+     "appearances": 191,
+     "count": 110,
+     "options": [
+      [
+       "EEN",
+       37.2
+      ],
+      [
+       "EET",
+       20.4
+      ]
+     ],
+     "together": 57.6
+    },
+    {
+     "pattern": "\u2013EE_E",
+     "called": "E",
+     "table": "4-letter endings (words of 6+ letters)",
+     "appearances": 114,
+     "count": 110,
+     "options": [
+      [
+       "EESE",
+       81.6
+      ],
+      [
+       "EEZE",
+       14.9
+      ]
+     ],
+     "together": 96.5
+    },
+    {
+     "pattern": "E__E\u2013",
+     "called": "E",
+     "table": "4-letter starts (words of 6+ letters)",
+     "appearances": 175,
+     "count": 106,
+     "options": [
+      [
+       "EXPE",
+       42.9
+      ],
+      [
+       "EXCE",
+       17.7
+      ]
+     ],
+     "together": 60.6
+    }
+   ]
+  }
+ }
+}
