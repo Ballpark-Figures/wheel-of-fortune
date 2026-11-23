@@ -222,6 +222,7 @@ TRI_C = 50                             # where the triangle starts on the line (
 TRI_OVER = 20                          # its run, in points: "over 1" at 20x
 TRI_LABEL_SIZE = 30
 TRI_LABEL_GAP = 0.35                   # a leg's number this far out from its middle
+LINE50_Z, TRI_Z = -1, -2                # the 50% line under the axes, the triangle under it
 LINE50_LABEL = "50% Chance"            # the user's
 LINE50_LABEL_V = 30                    # the label sits right of the line at this vowel %
                                        # (the user: higher up the line than at 4)...
@@ -661,7 +662,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
         self.add(self.surface)
         self.play(UpdateFromAlphaFunc(VGroup(self.surface, self.bars),
                                       lambda _, a: self._fill(a)),
-                  run_time=3.0, rate_func=linear)
+                  run_time=1.5, rate_func=linear)
         picklable(self.surface)              # done filling: drop its function
         self.bar_k = None
 
@@ -669,7 +670,7 @@ class VowelsConsonants(WheelOfFortune3DScene):
     def _setup_line50(self):
         c0, c1 = _line_c(V_MAX), _line_c(0)
         self.line = Line(_pt(c0, V_MAX, 0.5), _pt(c1, 0, 0.5), color=LINE50_3D_COLOR,
-                         stroke_width=LINE_STROKE)
+                         stroke_width=LINE_STROKE).set_z_index(LINE50_Z)
         self.line_label = crisp_text(LINE50_LABEL, font_size=LABEL_SIZE, color=LINE50_3D_COLOR,
                                      weight=BOLD)          # bold, to hold on the yellow
         half = self.line_label.width / 2 / UNIT                # in consonant points
@@ -704,6 +705,12 @@ class VowelsConsonants(WheelOfFortune3DScene):
                          run_time=2.5)
         self.remove(self.bars, self.surface)
         self.bars = self.surface = None
+        # flat now: the x axis drawn by z_index, over the 50% line (the user). A 3D
+        # axis is shade_in_3d, which the 3D camera draws before every plain stroke
+        # whatever its z_index
+        for m in self.axes.x_axis.get_family():
+            m.shade_in_3d = False
+        self.axes.x_axis.set_z_index(1)
 
     # y : the right triangle along the line, a leg per marker tick (the user: in x, not w)
     def _triangle_points(self):
@@ -715,8 +722,12 @@ class VowelsConsonants(WheelOfFortune3DScene):
 
     def _setup_triangle(self):
         p, q, r = self._triangle_points()
-        self.over = Line(p, q, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
-        self.up = Line(q, r, color=ACCENT_GOLD, stroke_width=LINE_STROKE)
+        # round caps, so the two legs meet cleanly at the corner; under the 50% line,
+        # which is under the x axis (the user, 2026-11-22)
+        self.over = Line(p, q, color=ACCENT_GOLD, stroke_width=LINE_STROKE,
+                         cap_style=CapStyleType.ROUND).set_z_index(TRI_Z)
+        self.up = Line(q, r, color=ACCENT_GOLD, stroke_width=LINE_STROKE,
+                       cap_style=CapStyleType.ROUND).set_z_index(TRI_Z)
 
     @subscene
     def triangle(self):

@@ -149,7 +149,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
-from bpkfigures.bar_graph import get_bar_chart, get_stacked_bar, grow_bars, shrink_bars
+from bpkfigures.bar_graph import AXIS_Z, get_bar_chart, get_stacked_bar, grow_bars, shrink_bars
 from bpkfigures import tier_list as tl
 from assets.board import FRAME_WIDTH
 from assets.scoreboard import (bubble_fade, ScoreboardView, guess_bubble, bubble_out, place_wheel,
@@ -360,7 +360,7 @@ class Express(WheelOfFortuneScene):
         ticks.set_y(PZ_BOTTOM + ticks.height / 2)
         base = ticks.get_top()[1] + 0.12
         self.pz_axis = Line([PZ_LEFT, base, 0], [PZ_RIGHT, base, 0], color=WHITE,
-                            stroke_width=3)
+                            stroke_width=3).set_z_index(AXIS_Z)   # over the bars
         # 06q's pairs: a chart per kind over the same slots, side by side in each band
         w = slot * PZ_BAR_RATIO / len(PZ_SERIES)
         self.pz_bars = []
