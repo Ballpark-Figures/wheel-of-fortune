@@ -627,6 +627,7 @@ class FirstGuess(WheelOfFortuneScene):
             for seg in row.bar.segments:
                 seg.save_state()
                 seg.stretch(1e-3, dim=0, about_edge=LEFT)
+                seg.set_fill(opacity=0)     # the sliver hidden until its part grows
 
     def _tint(self, cells, color, run_time):
         """The board's tiles at `cells` turning `color` (played on the board itself, so
@@ -643,6 +644,8 @@ class FirstGuess(WheelOfFortuneScene):
         """Word k's part of each bar grows, in its colour, with the retro ascend, 2
         semitones higher for each word."""
         self._bars_up(k, run_time)
+        for row in self.letter_rows:
+            row.bar.segments[k].set_fill(opacity=1)
         self.play(*[Restore(row.bar.segments[k]) for row in self.letter_rows],
                   run_time=run_time)
 

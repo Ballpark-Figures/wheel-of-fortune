@@ -420,12 +420,15 @@ class TierList(WheelOfFortuneScene):
             for seg in row.bar.segments:
                 seg.save_state()
                 seg.stretch(1e-3, dim=0, about_edge=LEFT)
+                seg.set_fill(opacity=0)     # the sliver hidden until its part grows
         self.word_cells = self.board.words()
 
     def _word_bars(self, k, tint_run_time, bar_run_time):
         """Word k's tiles turn its colour as its part of each bar grows, with the retro
         ascend, 2 semitones higher for each word (03g's `_word_bars`)."""
         self._bars_up(k)
+        for row in self.rows.values():
+            row.bar.segments[k].set_fill(opacity=1)
         self.play(self.board.tint(self.word_cells[k], WORD_COLORS[k], run_time=tint_run_time),
                   *[Restore(row.bar.segments[k], run_time=bar_run_time)
                     for row in self.rows.values()])
