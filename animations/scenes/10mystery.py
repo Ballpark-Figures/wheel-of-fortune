@@ -212,17 +212,27 @@ TABLES = {
 # the margins in dollars as the round money is). The margin bands include their top end
 # (the notebook's pd.cut), the round money bands their bottom.
 ROW_LABELS = {
-    "4 or more": "4+",
-    "$7,500 or more": "$7,500+",
-    "below -10K": "-$10,000 or less",
-    "-10K to -5K": "-$9,999 to -$5,000",
-    "-5K to -2K": "-$4,999 to -$2,000",
-    "-2K to 0": "-$1,999 to $0",
-    "0 to 2K": "$1-2,000",
-    "2K to 5K": "$2,001-5,000",
-    "5K to 10K": "$5,001-10,000",
-    "10K or more": "$10,001+",
+    # (first number, joiner, second number): ranges with "to", every "to" aligned and
+    # every number right-aligned (the user, 2026-11-22)
+    "1": ("1", None, None),
+    "2": ("2", None, None),
+    "3": ("3", None, None),
+    "4 or more": ("4", "+", None),
+    "$0-999": ("$0", "to", "$999"),
+    "$1,000-2,499": ("$1,000", "to", "$2,499"),
+    "$2,500-4,999": ("$2,500", "to", "$4,999"),
+    "$5,000-7,499": ("$5,000", "to", "$7,499"),
+    "$7,500 or more": ("$7,500", "+", None),
+    "below -10K": ("-$10,000", "or less", None),
+    "-10K to -5K": ("-$9,999", "to", "-$5,000"),
+    "-5K to -2K": ("-$4,999", "to", "-$2,000"),
+    "-2K to 0": ("-$1,999", "to", "$0"),
+    "0 to 2K": ("$1", "to", "$2,000"),
+    "2K to 5K": ("$2,001", "to", "$5,000"),
+    "5K to 10K": ("$5,001", "to", "$10,000"),
+    "10K or more": ("$10,001", "+", None),
 }
+TO_GAP = 0.2                             # the space either side of "to" / before "or less"
 HISTORICAL = "Historical Flip %"         # s: the script's
 
 _pct = lambda v: f"{round(v)}%"
@@ -664,14 +674,55 @@ class Mystery(WheelOfFortuneScene):
     def _row_y(self, k):
         return ROW_Y0 - k * ROW_PITCH
 
+    def _cell(self, text, k, color=WHITE):
+        """A cell's text in row k, on the row's text baseline (left edge at x=0)."""
+        return crisp_text(text, font_size=TABLE_SIZE, color=color,
+                          baseline_at=(0, self._row_y(k) - self._digit_h() / 2))
+
+    def _digit_h(self):
+        return crisp_text("0", font_size=TABLE_SIZE).height
+
     def _column(self, header, cells, x, colors=None):
-        """A column: its header and its cells, each centred on `x`, the cells in
-        `colors` (default white)."""
+        """A column: its header centred on `x`, its cells (numbers) right-aligned, the
+        block of them centred on `x`, in `colors` (default white)."""
         head = crisp_text(header, font_size=HEAD_SIZE, color=WHITE, weight=BOLD).move_to(
             [x, HEAD_Y, 0])
         colors = colors or [WHITE] * len(cells)
-        body = VGroup(*[crisp_text(s, font_size=TABLE_SIZE, color=c).move_to(
-            [x, self._row_y(k), 0]) for k, (s, c) in enumerate(zip(cells, colors))])
+        body = VGroup(*[self._cell(c, k, col) for k, (c, col) in enumerate(zip(cells, colors))])
+        right = x + max(m.width for m in body) / 2
+        for m in body:
+            m.shift(RIGHT * (right - m.get_right()[0]))
+        return VGroup(head, body)
+
+    def _range_column(self, header, labels, x):
+        """The label column: each row's first number right-aligned to one edge, every
+        "to" and "or less" starting at one x, the second numbers right-aligned to the
+        column's right edge, a "+" right after its number. The block centred on `x`."""
+        head = crisp_text(header, font_size=HEAD_SIZE, color=WHITE, weight=BOLD).move_to(
+            [x, HEAD_Y, 0])
+        rows = [(self._cell(a, k), b, self._cell(b, k) if b else None,
+                 self._cell(c, k) if c else None)
+                for k, (a, b, c) in enumerate(ROW_LABELS[l] for l in labels)]
+        to_w = max([j.width for _, w, j, _ in rows if w == "to"], default=0)
+        second_w = max([c.width for *_, c in rows if c is not None], default=0)
+        to_x = TO_GAP                            # where every "to" starts; the first
+        edge2 = to_x + to_w + TO_GAP + second_w  # numbers end at 0, the second here
+        plus_gap = self._cell("$0+", 0).width - self._cell("$0", 0).width \
+            - self._cell("+", 0).width           # "+" as close as it sets in "$0+"
+        body = VGroup()
+        for first, word, join, second in rows:
+            first.shift(LEFT * first.get_right()[0])
+            body.add(first)
+            if word == "+":
+                join.shift(RIGHT * (plus_gap - join.get_left()[0]))
+            elif join is not None:
+                join.shift(RIGHT * (to_x - join.get_left()[0]))
+            if join is not None:
+                body.add(join)
+            if second is not None:
+                second.shift(RIGHT * (edge2 - second.get_right()[0]))
+                body.add(second)
+        body.shift(RIGHT * (x - body.get_center()[0]))
         return VGroup(head, body)
 
     def _stripes(self, n, cols):
@@ -683,7 +734,7 @@ class Mystery(WheelOfFortuneScene):
     def _table(self, key):
         rows = DATA[key]
         labels = list(rows)
-        cols = [self._column(TABLES[key][0], [ROW_LABELS.get(l, l) for l in labels], COL_X[0]),
+        cols = [self._range_column(TABLES[key][0], labels, COL_X[0]),
                 self._column(TABLES[key][1], [_pct(rows[l]["pct"]) for l in labels], COL_X[1],
                              [_pct_color(rows[l]["pct"]) for l in labels])]
         t = VGroup(*cols, self._stripes(len(labels), cols))
