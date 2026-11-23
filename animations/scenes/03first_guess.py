@@ -186,7 +186,11 @@ PIE_Y, PIE_R = -0.5, 1.9
 PIE_REGION_X = -3.6                    # the pie and its legend centred here
 
 # ── o-x: apostrophes ──────────────────────────────────────────────────────────
-SIDE_TILE = 1.2                        # o: IT'S's tiles at the left
+EXAMPLE_LINES = {"T": (2, 2, 2),        # l-p: each example puzzle's lines, as words per
+                 "N": (1, 2),           # line (the user's call, 2026-11-22: T on 3
+                 "R": (2, 2),           # lines, N, R and S on 2)
+                 "S": (2, 2)}
+SIDE_TILE = 1.2                       # o: IT'S's tiles at the left
 SHAPE_LEFT = np.array([-4.5, 0, 0])
 SHAPE_PIE_X, SHAPE_PIE_R = 3.0, 1.7    # p: the pie and its legend centred at this x
 SHAPE_ROWS = ["_'_", "__'_", "___'_", "____'_", "_____'_", "______'_", "_______'_"]
@@ -727,7 +731,15 @@ class FirstGuess(WheelOfFortuneScene):
 
     # l-o : the top-consonant pie, slice by slice, an example puzzle for each
     def _example(self, letter):
-        b = _board(DATA["examples"][letter]["answer"], HALF, RIGHT_BOARD)
+        words = DATA["examples"][letter]["answer"].split()
+        per_line = EXAMPLE_LINES[letter]
+        if sum(per_line) != len(words):
+            raise ValueError(f"EXAMPLE_LINES[{letter!r}] does not cover {words}")
+        lines, at = [], 0
+        for n in per_line:
+            lines.append(" ".join(words[at:at + n]))
+            at += n
+        b = _board("\n".join(lines), HALF, RIGHT_BOARD)
         fits(b, f"the {letter} puzzle")
         return b.shift(DOWN * OFF)
 
