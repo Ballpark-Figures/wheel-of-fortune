@@ -148,6 +148,8 @@ _spec.loader.exec_module(P17)
 DATA = load()
 
 PHRASE = "AND THEN THERE WERE NONE"     # the script's
+PHRASE_LINES = "AND THEN\nTHERE WERE\nNONE"   # on the board in 3 lines (the user, 2026-11-22)
+assert " ".join(PHRASE_LINES.split()) == PHRASE, "PHRASE_LINES must spell PHRASE"
 CATEGORY = "TITLE"
 HIDDEN_C = "DHWO"                        # c: everything filled in but these
 SHOWN_C = "".join(sorted(set(PHRASE.replace(" ", "")) - set(HIDDEN_C)))
@@ -397,7 +399,7 @@ class Mystery(WheelOfFortuneScene):
     # c : the wheel to its wheel-view spot (back to full), the view down from the top,
     #     the pointers down with it; then yellow spins to Mystery 1
     def _setup_spin(self):
-        self.view = ScoreboardView(PHRASE, CATEGORY)
+        self.view = ScoreboardView(PHRASE_LINES, CATEGORY)
         self.view.board.show_letters(SHOWN_C)
         self.view.boxes.box(SEAT).set_value(START_MONEY)
         for s in SEATS:                          # yellow's turn
