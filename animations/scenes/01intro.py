@@ -121,7 +121,7 @@ class Intro(WheelOfFortuneScene):
     @subscene
     def letters(self):
         board, boxes = self.view.board, self.view.boxes
-        step = 0.35                 # one tile to the next, across every call
+        step = 0.2                 # one tile to the next, across every call
         shown = {s: 0 for s in SEATS}
         for call in DATA["calls"]:  # lockstep: back to back, no wait
             reveal = board.reveal(call["letter"], step=step, delay=step)
