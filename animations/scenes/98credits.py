@@ -28,8 +28,8 @@ from bpkfigures.credits import credits_card
 
 CARDS = [
     [
-        ("Created By", ["Patrick Liscio"]),
-        ("Music and Sounds", ["@6884", "6884.bandcamp.com"]),
+        ("Created By", ["Patrick Liscio", "patreon.com/cw/BallparkFigures"]),
+        ("Music and Sounds", ["@6884", "6884.bandcamp.com", "patreon.com/cw/stefano6884"]),
         ("Special Thanks To", ["Daniel Khasanov", "Jeremy Frank", "@wayoshi"]),
     ],
 ]
