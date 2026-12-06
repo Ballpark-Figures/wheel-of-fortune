@@ -6,8 +6,8 @@ One `@thumbnail` per thumbnail, each a static composition from a clean frame.
     render 99a --fast       # quick low-res check
 
 BEAT MAP
-  a figures_of_speech — the wheel view: BALLPARK / FIGURES / OF / SPEECH (06's puzzle and
-                        layout) with every letter but K F U P showing, no score boxes, no
+  a figures_of_speech — the wheel view: BALLPARK / FIGURES / OF SPEECH (06's puzzle, three
+                        lines: the user) with every letter but K F U P showing, no score boxes, no
                         category, the board centred between the frame's top and the yellow
                         pointer's; the Round 1 wheel landed on 18's $800 under yellow's
                         pointer (its black border on), the wheel in full colour, the blue and
@@ -51,6 +51,7 @@ P06 = _module("vowels_consonants_06", "06vowels_consonants.py")   # the puzzle
 P18 = _module("million_18", "18million.py")                        # the $800
 
 # a: every letter of the phrase but these (the user)
+BOARD_LINES = "BALLPARK\nFIGURES\nOF SPEECH"   # three lines (the user), as 18's BOARD_LINES
 HIDDEN = "KFUP"
 SHOWN = "".join(sorted(set(P06.PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
@@ -62,7 +63,7 @@ class Thumbnails(WheelOfFortuneScene):
     # a : BALLPARK FIGURES OF SPEECH over the wheel, landed on $800, the $800 in the corner
     @thumbnail
     def figures_of_speech(self):
-        view = ScoreboardView(P06.PHRASE, P06.CATEGORY)
+        view = ScoreboardView(BOARD_LINES, P06.CATEGORY)
         view.board.show_letters(SHOWN)
         P18.P09._done(to_wheel_view(view))
 
