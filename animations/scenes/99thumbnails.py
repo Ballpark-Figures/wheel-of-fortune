@@ -7,7 +7,7 @@ One `@thumbnail` per thumbnail, each a static composition from a clean frame.
 
 BEAT MAP
   a beating_the_odds — the wheel view: BEATING / THE ODDS (two lines: the user) with
-                        every letter but B G H showing, no score boxes, no
+                        every letter but G H O showing, no score boxes, no
                         category, the board centred between the frame's top and the yellow
                         pointer's; the Round 1 wheel landed on 18's $800 under yellow's
                         pointer (its black border on), the wheel in full colour, the blue and
@@ -53,7 +53,7 @@ P18 = _module("million_18", "18million.py")                        # the $800
 PHRASE = "BEATING THE ODDS"                    # the user's
 BOARD_LINES = "BEATING\nTHE ODDS"              # two lines (the user), as 18's BOARD_LINES
 CATEGORY = "PHRASE"                            # ScoreboardView needs one; not shown
-HIDDEN = "BGH"
+HIDDEN = "GHO"
 SHOWN = "".join(sorted(set(PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
 GROW = 1.15         # the board and the wheel, over their wheel-view sizes (the user: slightly bigger)
