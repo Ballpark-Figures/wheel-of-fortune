@@ -55,6 +55,7 @@ BOARD_LINES = "BALLPARK\nFIGURES\nOF SPEECH"   # three lines (the user), as 18's
 HIDDEN = "KFUP"
 SHOWN = "".join(sorted(set(P06.PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
+GROW = 1.15         # the board and the wheel, over their wheel-view sizes (the user: slightly bigger)
 assert set(HIDDEN) <= set(P06.PHRASE)
 
 
@@ -75,13 +76,16 @@ class Thumbnails(WheelOfFortuneScene):
         pointers.others(SEAT).set_opacity(POINTER_DIM)
         w.borders[P18.STEP_POS].set_stroke(opacity=1)
 
-        # the board filling the space between the frame's top and the yellow pointer's top,
-        # the wheel view's gap (box_gap, scaled) above and below it (the user: bigger)
+        # the wheel slightly bigger than the wheel view's, about its centre on the frame's
+        # bottom edge (the user)
+        VGroup(w, pointers).scale(GROW, about_point=w.ring.get_center(), scale_stroke=True)
+
+        # the board slightly bigger than the wheel view's, centred between the frame's top
+        # and the yellow pointer's top (the user)
         top = pointers.of(SEAT).get_top()[1]
         gap = view.box_gap * VIEW_SCALE
         board = view.board
-        board.scale((config.frame_y_radius - top - 2 * gap) / board.height,
-                    scale_stroke=True)
+        board.scale(GROW, scale_stroke=True)
         board.set_y((config.frame_y_radius + top) / 2)
 
         # take_wedge's end state: the space upright (18's _upright assumes an unturned
