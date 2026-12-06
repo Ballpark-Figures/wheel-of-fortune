@@ -84,14 +84,16 @@ class Thumbnails(WheelOfFortuneScene):
         # bottom edge (the user)
         VGroup(w, pointers).scale(WHEEL_GROW, about_point=w.ring.get_center(), scale_stroke=True)
 
-        # the board and the category pill under it (the view's own gap), slightly bigger
-        # than the wheel view's, centred between the frame's top and the yellow pointer's
+        # the board and the category pill under it, slightly bigger than the wheel view's,
+        # with equal gaps: the frame's top, the board, the category, the yellow pointer's
         # top (the user)
         top = pointers.of(SEAT).get_top()[1]
         gap = view.box_gap * VIEW_SCALE
-        core = VGroup(view.board, view.category)
-        core.scale(BOARD_GROW, scale_stroke=True)
-        core.set_y((config.frame_y_radius + top) / 2)
+        board, category = view.board, view.category
+        VGroup(board, category).scale(BOARD_GROW, scale_stroke=True)
+        space = (config.frame_y_radius - top - board.height - category.height) / 3
+        board.set_y(config.frame_y_radius - space - board.height / 2)
+        category.set_y(board.get_bottom()[1] - space - category.height / 2)
 
         # take_wedge's end state: the space upright (18's _upright assumes an unturned
         # wheel, and this one is turned to the $800); then bigger, from the same gap
