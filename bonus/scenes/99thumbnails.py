@@ -12,6 +12,8 @@ BEAT MAP
                    video's thumbnail without its logo, a third of the frame's width, in
                    the top-right corner, no border; the Insignificant Figures logo in the
                    top-left (the user, 2026-12-06)
+  b from_footage_big — a with the main thumbnail at 2/5 of the frame's width (the user,
+                   comparing)
 
 REUSE MAP
   everything    bpkfigures.bonus_thumbnail.bonus_thumbnail (the template for every
@@ -41,3 +43,9 @@ class Thumbnails(WheelOfFortuneScene):
     @thumbnail
     def from_footage(self):
         self.add(bonus_thumbnail(FOOTAGE / FRAME_CLIP, FRAME_SECONDS, MAIN_THUMB))
+
+    # b : a with the main thumbnail at 2/5 of the frame's width
+    @thumbnail
+    def from_footage_big(self):
+        self.add(bonus_thumbnail(FOOTAGE / FRAME_CLIP, FRAME_SECONDS, MAIN_THUMB,
+                                 inset_width=2 / 5))
