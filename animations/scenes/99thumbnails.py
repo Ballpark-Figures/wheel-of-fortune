@@ -23,7 +23,7 @@ REUSE MAP
                 rise (18million.py:296-300)
   the $800      18's STEP_POS (18million.py:198), copied by take_wedge's end state
                 (scoreboard.py:302: upright, WEDGE_SCALE, at wedge_spot, z WEDGE_Z)
-  logo          bpkfigures.logo_mark.corner_logo("navy"): the light-blue donut, top left
+  logo          bpkfigures.logo_mark.corner_logo("navy", net=BLACK): the light-blue donut, black lines, top left
   dims          the end state of spin_dims (scoreboard.py:369): the other pointers and
                 flappers at POINTER_DIM, the landed space's border at full; the wheel's own
                 dim (WHEEL_DIM) left off (the user: the wheel in full colour)
@@ -104,4 +104,4 @@ class Thumbnails(WheelOfFortuneScene):
         red_left = pointers.of("red").get_left()[0]
         wedge.move_to([(-config.frame_x_radius + red_left) / 2, (top + bottom) / 2, 0])
 
-        self.add(view.board, w, pointers, wedge, corner_logo("navy"))
+        self.add(view.board, w, pointers, wedge, corner_logo("navy", net=BLACK))
