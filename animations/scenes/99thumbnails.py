@@ -54,7 +54,7 @@ P18 = _module("million_18", "18million.py")                        # the $800
 # a: every letter of the phrase but these (the user)
 PHRASE = "BEATING THE ODDS"                    # the user's
 BOARD_LINES = "BEATING\nTHE ODDS"              # two lines (the user), as 18's BOARD_LINES
-CATEGORY = "WHAT ARE YOU DOING?"               # the user's; the view's pill under the board
+CATEGORY = "WHAT ARE YOU DOING?"               # ScoreboardView needs one; not shown (the user)
 HIDDEN = "GHO"
 SHOWN = "".join(sorted(set(PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
@@ -84,16 +84,13 @@ class Thumbnails(WheelOfFortuneScene):
         # bottom edge (the user)
         VGroup(w, pointers).scale(WHEEL_GROW, about_point=w.ring.get_center(), scale_stroke=True)
 
-        # the board and the category pill under it, slightly bigger than the wheel view's,
-        # with equal gaps: the frame's top, the board, the category, the yellow pointer's
-        # top (the user)
+        # the board slightly bigger than the wheel view's, centred between the frame's top
+        # and the yellow pointer's top (the user); no category (the user)
         top = pointers.of(SEAT).get_top()[1]
         gap = view.box_gap * VIEW_SCALE
-        board, category = view.board, view.category
-        VGroup(board, category).scale(BOARD_GROW, scale_stroke=True)
-        space = (config.frame_y_radius - top - board.height - category.height) / 3
-        board.set_y(config.frame_y_radius - space - board.height / 2)
-        category.set_y(board.get_bottom()[1] - space - category.height / 2)
+        board = view.board
+        board.scale(BOARD_GROW, scale_stroke=True)
+        board.set_y((config.frame_y_radius + top) / 2)
 
         # take_wedge's end state: the space upright (18's _upright assumes an unturned
         # wheel, and this one is turned to the $800); then bigger, from the same gap
@@ -107,4 +104,4 @@ class Thumbnails(WheelOfFortuneScene):
         red_left = pointers.of("red").get_left()[0]
         wedge.move_to([(-config.frame_x_radius + red_left) / 2, (top + bottom) / 2, 0])
 
-        self.add(view.board, view.category, w, pointers, wedge, corner_logo("navy", net=BLACK))
+        self.add(view.board, w, pointers, wedge, corner_logo("navy", net=BLACK))
