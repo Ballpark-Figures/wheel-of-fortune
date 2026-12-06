@@ -56,7 +56,8 @@ CATEGORY = "PHRASE"                            # ScoreboardView needs one; not s
 HIDDEN = "GHO"
 SHOWN = "".join(sorted(set(PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
-GROW = 1.15         # the board and the wheel, over their wheel-view sizes (the user: slightly bigger)
+BOARD_GROW = 1.3    # the board over its wheel-view size (the user: bigger)
+WHEEL_GROW = 1.05   # the wheel over its wheel-view size (the user: a bit smaller than 1.15)
 assert set(HIDDEN) <= set(PHRASE)
 
 
@@ -79,14 +80,14 @@ class Thumbnails(WheelOfFortuneScene):
 
         # the wheel slightly bigger than the wheel view's, about its centre on the frame's
         # bottom edge (the user)
-        VGroup(w, pointers).scale(GROW, about_point=w.ring.get_center(), scale_stroke=True)
+        VGroup(w, pointers).scale(WHEEL_GROW, about_point=w.ring.get_center(), scale_stroke=True)
 
         # the board slightly bigger than the wheel view's, centred between the frame's top
         # and the yellow pointer's top (the user)
         top = pointers.of(SEAT).get_top()[1]
         gap = view.box_gap * VIEW_SCALE
         board = view.board
-        board.scale(GROW, scale_stroke=True)
+        board.scale(BOARD_GROW, scale_stroke=True)
         board.set_y((config.frame_y_radius + top) / 2)
 
         # take_wedge's end state: the space upright (18's _upright assumes an unturned
