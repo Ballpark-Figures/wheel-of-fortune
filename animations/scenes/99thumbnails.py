@@ -6,8 +6,8 @@ One `@thumbnail` per thumbnail, each a static composition from a clean frame.
     render 99a --fast       # quick low-res check
 
 BEAT MAP
-  a figures_of_speech — the wheel view: BALLPARK / FIGURES / OF SPEECH (06's puzzle, three
-                        lines: the user) with every letter but K F U P showing, no score boxes, no
+  a beating_the_odds — the wheel view: BEATING / THE ODDS (two lines: the user) with
+                        every letter but B G H showing, no score boxes, no
                         category, the board centred between the frame's top and the yellow
                         pointer's; the Round 1 wheel landed on 18's $800 under yellow's
                         pointer (its black border on), the wheel in full colour, the blue and
@@ -16,9 +16,9 @@ BEAT MAP
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
-  board         ScoreboardView(06's PHRASE, CATEGORY) (06vowels_consonants.py:169), moved
+  board         ScoreboardView(BOARD_LINES, CATEGORY), as 18's (18million.py:290), moved
                 into the wheel view with to_wheel_view applied at once (09's _done, as
-                18million.py:301); only view.board is shown; Board.show_letters (06:445)
+                18million.py:301); only view.board is shown; Board.show_letters (18:291)
   wheel         Wheel(round=1), Pointers, show_at_top(top_for(...)), place_wheel and its
                 rise (18million.py:296-300)
   the $800      18's STEP_POS (18million.py:198), copied by take_wedge's end state
@@ -47,24 +47,25 @@ def _module(name, file):
     return mod
 
 
-P06 = _module("vowels_consonants_06", "06vowels_consonants.py")   # the puzzle
 P18 = _module("million_18", "18million.py")                        # the $800
 
 # a: every letter of the phrase but these (the user)
-BOARD_LINES = "BALLPARK\nFIGURES\nOF SPEECH"   # three lines (the user), as 18's BOARD_LINES
-HIDDEN = "KFUP"
-SHOWN = "".join(sorted(set(P06.PHRASE) - set(HIDDEN) - {" "}))
+PHRASE = "BEATING THE ODDS"                    # the user's
+BOARD_LINES = "BEATING\nTHE ODDS"              # two lines (the user), as 18's BOARD_LINES
+CATEGORY = "PHRASE"                            # ScoreboardView needs one; not shown
+HIDDEN = "BGH"
+SHOWN = "".join(sorted(set(PHRASE) - set(HIDDEN) - {" "}))
 SEAT = "yellow"
 GROW = 1.15         # the board and the wheel, over their wheel-view sizes (the user: slightly bigger)
-assert set(HIDDEN) <= set(P06.PHRASE)
+assert set(HIDDEN) <= set(PHRASE)
 
 
 class Thumbnails(WheelOfFortuneScene):
 
-    # a : BALLPARK FIGURES OF SPEECH over the wheel, landed on $800, the $800 in the corner
+    # a : BEATING THE ODDS over the wheel, landed on $800, the $800 in the corner
     @thumbnail
-    def figures_of_speech(self):
-        view = ScoreboardView(BOARD_LINES, P06.CATEGORY)
+    def beating_the_odds(self):
+        view = ScoreboardView(BOARD_LINES, CATEGORY)
         view.board.show_letters(SHOWN)
         P18.P09._done(to_wheel_view(view))
 
