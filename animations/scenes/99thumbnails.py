@@ -37,7 +37,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from assets.wheel import Wheel, Pointers
 from assets.scoreboard import (ScoreboardView, place_wheel, to_wheel_view, take_wedge,
-                               POINTER_DIM)
+                               POINTER_DIM, VIEW_SCALE)
 
 
 def _module(name, file):
@@ -74,14 +74,25 @@ class Thumbnails(WheelOfFortuneScene):
         pointers.others(SEAT).set_opacity(POINTER_DIM)
         w.borders[P18.STEP_POS].set_stroke(opacity=1)
 
-        # the board centred between the frame's top and the yellow pointer's top
+        # the board filling the space between the frame's top and the yellow pointer's top,
+        # the wheel view's gap (box_gap, scaled) above and below it (the user: bigger)
         top = pointers.of(SEAT).get_top()[1]
-        view.board.set_y((config.frame_y_radius + top) / 2)
+        gap = view.box_gap * VIEW_SCALE
+        board = view.board
+        board.scale((config.frame_y_radius - top - 2 * gap) / board.height,
+                    scale_stroke=True)
+        board.set_y((config.frame_y_radius + top) / 2)
 
-        # take_wedge's end state: the space upright in the corner (18's _upright assumes
-        # an unturned wheel, and this one is turned to the $800)
+        # take_wedge's end state: the space upright (18's _upright assumes an unturned
+        # wheel, and this one is turned to the $800); then bigger, from the same gap
+        # over the frame's bottom up to the yellow pointer's top (level with the board's
+        # gap), centred between the frame's left edge and the red pointer's (the user)
         wedge, take = take_wedge(view, w, P18.STEP_POS)
         take.begin()
         take.finish()
+        bottom = -config.frame_y_radius + gap
+        wedge.scale((top - bottom) / wedge.height, scale_stroke=True)
+        red_left = pointers.of("red").get_left()[0]
+        wedge.move_to([(-config.frame_x_radius + red_left) / 2, (top + bottom) / 2, 0])
 
         self.add(view.board, w, pointers, wedge)
