@@ -31,8 +31,8 @@ FOOTAGE = BONUS / "footage"
 MAIN_THUMB = (BONUS.parent / "animations" / "scenes" / "media" / "images" / "99thumbnails"
               / "2160p" / "99b_beating_the_odds_plain.png")
 
-# a: FLAGGED stand-in until the user picks from the contact sheet (#34)
-FRAME_CLIP, FRAME_SECONDS = "L_express_wedge.mov", 59.2
+# a: the user's pick from the contact sheet (#4)
+FRAME_CLIP, FRAME_SECONDS = "B_data.mov", 162.0
 
 
 class Thumbnails(WheelOfFortuneScene):
