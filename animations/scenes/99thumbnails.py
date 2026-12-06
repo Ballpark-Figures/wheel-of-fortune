@@ -13,6 +13,8 @@ BEAT MAP
                         pointer (its black border on), the wheel in full colour, the blue and
                         red pointers faint; the $800 copied upright to the bottom-left corner
                         (the user, 2026-12-06)
+  b beating_the_odds_plain — a without the logo: the small copy on the bonus video's
+                        thumbnail (the user, 2026-12-06)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -68,6 +70,16 @@ class Thumbnails(WheelOfFortuneScene):
     # a : BEATING THE ODDS over the wheel, landed on $800, the $800 in the corner
     @thumbnail
     def beating_the_odds(self):
+        self._beating_the_odds()
+        self.add(corner_logo("navy", net=BLACK))
+
+    # b : a without the corner logo: the small copy on the bonus video's thumbnail
+    #     (bonus/scenes/99thumbnails.py, the user)
+    @thumbnail
+    def beating_the_odds_plain(self):
+        self._beating_the_odds()
+
+    def _beating_the_odds(self):
         view = ScoreboardView(BOARD_LINES, CATEGORY)
         view.board.show_letters(SHOWN)
         P18.P09._done(to_wheel_view(view))
@@ -104,4 +116,4 @@ class Thumbnails(WheelOfFortuneScene):
         red_left = pointers.of("red").get_left()[0]
         wedge.move_to([(-config.frame_x_radius + red_left) / 2, (top + bottom) / 2, 0])
 
-        self.add(view.board, w, pointers, wedge, corner_logo("navy", net=BLACK))
+        self.add(view.board, w, pointers, wedge)
