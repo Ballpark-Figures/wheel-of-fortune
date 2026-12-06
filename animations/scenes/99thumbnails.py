@@ -1,0 +1,87 @@
+"""Scene 99 — YouTube thumbnails (static, NOT animated).
+
+One `@thumbnail` per thumbnail, each a static composition from a clean frame.
+
+    render 99a              # 4K PNG, the upload asset (media/images/99thumbnails/2160p/)
+    render 99a --fast       # quick low-res check
+
+BEAT MAP
+  a figures_of_speech — the wheel view: BALLPARK / FIGURES / OF / SPEECH (06's puzzle and
+                        layout) with every letter but K F U P showing, no score boxes, no
+                        category, the board centred between the frame's top and the yellow
+                        pointer's; the Round 1 wheel landed on 18's $800 under yellow's
+                        pointer (its black border on), the wheel in full colour, the blue and
+                        red pointers faint; the $800 copied upright to the bottom-left corner
+                        (the user, 2026-12-06)
+
+REUSE MAP
+  background    WheelOfFortuneScene (BG_COLOR, navy)
+  board         ScoreboardView(06's PHRASE, CATEGORY) (06vowels_consonants.py:169), moved
+                into the wheel view with to_wheel_view applied at once (09's _done, as
+                18million.py:301); only view.board is shown; Board.show_letters (06:445)
+  wheel         Wheel(round=1), Pointers, show_at_top(top_for(...)), place_wheel and its
+                rise (18million.py:296-300)
+  the $800      18's STEP_POS (18million.py:198), copied by take_wedge's end state
+                (scoreboard.py:302: upright, WEDGE_SCALE, at wedge_spot, z WEDGE_Z)
+  dims          the end state of spin_dims (scoreboard.py:369): the other pointers and
+                flappers at POINTER_DIM, the landed space's border at full; the wheel's own
+                dim (WHEEL_DIM) left off (the user: the wheel in full colour)
+"""
+import importlib.util
+from pathlib import Path
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
+
+from config import *
+from assets.wheel import Wheel, Pointers
+from assets.scoreboard import (ScoreboardView, place_wheel, to_wheel_view, take_wedge,
+                               POINTER_DIM)
+
+
+def _module(name, file):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+P06 = _module("vowels_consonants_06", "06vowels_consonants.py")   # the puzzle
+P18 = _module("million_18", "18million.py")                        # the $800
+
+# a: every letter of the phrase but these (the user)
+HIDDEN = "KFUP"
+SHOWN = "".join(sorted(set(P06.PHRASE) - set(HIDDEN) - {" "}))
+SEAT = "yellow"
+assert set(HIDDEN) <= set(P06.PHRASE)
+
+
+class Thumbnails(WheelOfFortuneScene):
+
+    # a : BALLPARK FIGURES OF SPEECH over the wheel, landed on $800, the $800 in the corner
+    @thumbnail
+    def figures_of_speech(self):
+        view = ScoreboardView(P06.PHRASE, P06.CATEGORY)
+        view.board.show_letters(SHOWN)
+        P18.P09._done(to_wheel_view(view))
+
+        w = Wheel(round=1)
+        pointers = Pointers(w)
+        w.show_at_top(w.top_for(P18.STEP_POS, SEAT))
+        rise = place_wheel(w, pointers)
+        VGroup(w, pointers).shift(rise)
+        pointers.others(SEAT).set_opacity(POINTER_DIM)
+        w.borders[P18.STEP_POS].set_stroke(opacity=1)
+
+        # the board centred between the frame's top and the yellow pointer's top
+        top = pointers.of(SEAT).get_top()[1]
+        view.board.set_y((config.frame_y_radius + top) / 2)
+
+        # take_wedge's end state: the space upright in the corner (18's _upright assumes
+        # an unturned wheel, and this one is turned to the $800)
+        wedge, take = take_wedge(view, w, P18.STEP_POS)
+        take.begin()
+        take.finish()
+
+        self.add(view.board, w, pointers, wedge)
