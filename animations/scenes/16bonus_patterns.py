@@ -124,7 +124,7 @@ SIDE_OFF = 16.0                          # 10's: off to the side
 DASH = "–"                               # bonus_analysis's: the word goes on past the pattern
 
 # a: the board (the script's puzzle and category), 15's layout
-PHRASE, CATEGORY = "WATCHING A\nVIDEO", "WHAT ARE YOU DOING"   # on 2 lines (the script's)
+PHRASE, CATEGORY = "WATCHING A\nVIDEO", "WHAT ARE YOU DOING?"   # on 2 lines (the script's); the ? as every other scene (the user)
 GIVEN = ("RSTLN", "E")                   # 15's
 NEW_SLOTS = (3, 1)                       # 15g's three consonants and a vowel
 
