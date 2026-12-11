@@ -17,7 +17,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 MATH = HERE.parent.parent / "math"
 CACHE = HERE / "thumb_boards_cache.json"
-COUNT = 1692    # at least what 99c's rings take (RING_SCALES: 928 at thirds)
+COUNT = 1692    # at least what 99c's rings take (RING_SCALES: 1,440 at halves)
 
 
 def build():

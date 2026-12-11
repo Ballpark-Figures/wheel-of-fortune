@@ -16,9 +16,9 @@ BEAT MAP
   b beating_the_odds_plain — a without the logo: the small copy on the bonus video's
                         thumbnail (the user, 2026-12-06)
   c boards_rings — a's BEATING THE ODDS board alone in the middle, ringed by empty puzzle
-                        boards: a 5x5 grid of third-scale boards (16 round it), then rings one
-                        board thick, each a third the scale of the last (1/9, 1/27, 1/81)
-                        (the user, 2026-12-10: 1/3, then 1/2, then 1/3 throughout); the newest
+                        boards: a 4x4 grid of half-scale boards (12 round it), then rings one
+                        board thick, each half the scale of the last (1/4 .. 1/64) (the
+                        user, 2026-12-10, after trying 1/3 then 1/2, and 1/3 throughout); the newest
                         regular wheel-round puzzles going out, newest first, clockwise from
                         each ring's top-left; no wheel, no wedge; the logo top left (the
                         user, 2026-12-10); each corner board of the first ring and every
@@ -83,8 +83,8 @@ WHEEL_GROW = 1.05   # the wheel over its wheel-view size (the user: a bit smalle
 assert set(HIDDEN) <= set(PHRASE)
 
 # c: the rings of empty boards
-RING_SCALES = [1 / 3 ** k for k in range(1, 5)]   # each a third of the last (the user:
-                                                  # 1/3, then 1/2, then 1/3 throughout)
+RING_SCALES = [1 / 2 ** k for k in range(1, 7)]   # each half the last (the user, after
+                                                  # trying 1/3 then 1/2, and 1/3 throughout)
 C_WHEEL = 0.8       # c's wheel over a's, about its centre (the user: smaller, the
                      # boards bigger, which follows: they fill down to its pointer)
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
