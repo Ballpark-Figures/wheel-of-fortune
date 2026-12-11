@@ -15,18 +15,18 @@ BEAT MAP
                         (the user, 2026-12-06)
   b beating_the_odds_plain — a without the logo: the small copy on the bonus video's
                         thumbnail (the user, 2026-12-06)
-  c boards_rings — a's BEATING THE ODDS board alone in the middle, ringed by empty puzzle
-                        boards: a 5x5 grid of third-scale boards (16 round it), then rings one
-                        board thick, each half the scale of the last (1/6 .. 1/96) (the
-                        user, 2026-12-10, after trying 1/3 and 1/2 throughout); the newest
-                        regular wheel-round puzzles going out, newest first, clockwise from
-                        each ring's top-left; no wheel, no wedge; the logo top left (the
-                        user, 2026-12-10); each corner board of the first ring and every
-                        board beyond it in that corner left out (the user: the top left for
-                        the logo, then all four); then only the boards ABOVE the middle one,
-                        and a's wheel (landed on $800, no wedge) in place of the bottom, the
-                        middle board's cell from the yellow pointer's top, the rings reaching
-                        the frame's top (the user)
+  c boards_rings — a's BEATING THE ODDS board with only the empty puzzle boards ABOVE it,
+                        and a's wheel (landed on $800, at C_WHEEL of a's, no wedge) in place
+                        of the bottom: rings round the middle board, the first a 4x4 grid of
+                        half-scale boards, then one board thick, each half the scale of the
+                        last (1/4 .. 1/64); each corner board of the first ring and every
+                        board beyond it in that corner left out (room for the logo, top
+                        left); the newest regular wheel-round puzzles going out, newest
+                        first, clockwise from each ring's top-left; the middle board's cell
+                        from the yellow pointer's top, the rings reaching the frame's top
+                        (the user, 2026-12-10)
+  d boards_rings_thirds — c with the first ring a 5x5 grid of third-scale boards, then
+                        each half the last (1/6 .. 1/96) (the user, 2026-12-10)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -82,9 +82,9 @@ BOARD_GROW = 1.3    # the board over its wheel-view size (the user: bigger)
 WHEEL_GROW = 1.05   # the wheel over its wheel-view size (the user: a bit smaller than 1.15)
 assert set(HIDDEN) <= set(PHRASE)
 
-# c: the rings of empty boards
-RING_SCALES = [1 / 3 / 2 ** k for k in range(6)]   # 1/3, then half the last (the user,
-                                                   # after trying 1/3 and 1/2 throughout)
+# c, d: the rings of empty boards
+RING_SCALES_C = [1 / 2 ** k for k in range(1, 7)]   # each half the last (the user)
+RING_SCALES_D = [1 / 3 / 2 ** k for k in range(6)]  # 1/3, then half the last (the user)
 C_WHEEL = 0.8       # c's wheel over a's, about its centre (the user: smaller, the
                      # boards bigger, which follows: they fill down to its pointer)
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
@@ -109,6 +109,14 @@ class Thumbnails(WheelOfFortuneScene):
     # c : the BEATING THE ODDS board ringed by ever smaller empty boards, newest going out
     @thumbnail
     def boards_rings(self):
+        self._boards_rings(RING_SCALES_C)
+
+    # d : c with the first ring at 1/3, then halving
+    @thumbnail
+    def boards_rings_thirds(self):
+        self._boards_rings(RING_SCALES_D)
+
+    def _boards_rings(self, scales):
         def board(width, phrase, shown=None):
             b = Board()
             if shown is None:          # empty: show_puzzle's look, no letter glyphs
@@ -128,14 +136,14 @@ class Thumbnails(WheelOfFortuneScene):
         VGroup(wheel, pointers).scale(C_WHEEL, about_point=wheel.ring.get_center(),
                                       scale_stroke=True)
         floor = pointers.of(SEAT).get_top()[1]
-        h = (config.frame_y_radius - floor) / (1 + sum(RING_SCALES))
+        h = (config.frame_y_radius - floor) / (1 + sum(scales))
         w = h * FRAME_WIDTH / FRAME_HEIGHT
         y0 = floor + h / 2                        # the middle board's centre
         boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN).set_y(y0)]
         puzzles = iter(PUZZLES)
         hx, hy = w / 2, h / 2                     # the half-extents filled so far
         rooms = []
-        for scale in RING_SCALES:
+        for scale in scales:
             cw, ch = w * scale, h * scale
             m = round(2 * hx / cw) + 2            # cells across (and down) this ring
             xs = [-hx - cw / 2 + i * cw for i in range(m)]
@@ -146,7 +154,7 @@ class Thumbnails(WheelOfFortuneScene):
                      + [(xs[0], y) for y in reversed(ys[1:-1])])
             for x, y in cells:
                 answer = next(puzzles)["answer"]   # taken even off frame, keeping the order
-                if scale == RING_SCALES[0] and x in (xs[0], xs[-1]) and y in (ys[0], ys[-1]):
+                if scale == scales[0] and x in (xs[0], xs[-1]) and y in (ys[0], ys[-1]):
                     # each corner of the first ring comes out, and every board beyond its
                     # inner edges in that corner (the user: first the logo's, then all four)
                     sx, sy = np.sign(x), np.sign(y)
