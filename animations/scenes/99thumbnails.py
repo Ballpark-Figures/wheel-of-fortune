@@ -21,7 +21,8 @@ BEAT MAP
                         off the frame (the user, 2026-12-10: 1/3, then 1/2); the newest
                         regular wheel-round puzzles going out, newest first, clockwise from
                         each ring's top-left; no wheel, no wedge; the logo top left (the
-                        user, 2026-12-10)
+                        user, 2026-12-10); the first ring's top-left board and every board
+                        above and to the left of it left out, for the logo (the user)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -130,6 +131,13 @@ class Thumbnails(WheelOfFortuneScene):
                      + [(xs[0], y) for y in reversed(ys[1:-1])])
             for x, y in cells:
                 answer = next(puzzles)["answer"]   # taken even off frame, keeping the order
+                if scale == RING_SCALES[0] and (x, y) == cells[0]:
+                    # the logo's room: the first ring's top-left board and every board
+                    # above and to the left of its inner edges come out (the user)
+                    room = (x + cw / 2, y - ch / 2)
+                    continue
+                if x < room[0] and y > room[1]:
+                    continue
                 if (abs(x) - cw / 2 < config.frame_x_radius
                         and abs(y) - ch / 2 < config.frame_y_radius):
                     boards.append(board(cw * BOARD_FILL, answer).move_to([x, y, 0]))
