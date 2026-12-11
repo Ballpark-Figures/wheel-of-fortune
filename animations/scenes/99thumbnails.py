@@ -15,6 +15,12 @@ BEAT MAP
                         (the user, 2026-12-06)
   b beating_the_odds_plain — a without the logo: the small copy on the bonus video's
                         thumbnail (the user, 2026-12-06)
+  c boards_rings — a's BEATING THE ODDS board alone in the middle, ringed by empty puzzle
+                        boards: a 4x4 grid of half-scale boards (12 round it), then rings one
+                        board thick at 1/4, 1/8, 1/16, 1/32, running off the frame; the newest
+                        regular wheel-round puzzles going out, newest first, clockwise from
+                        each ring's top-left; no wheel, no wedge; the logo top left (the
+                        user, 2026-12-10)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -25,12 +31,16 @@ REUSE MAP
                 rise (18million.py:296-300)
   the $800      18's STEP_POS (18million.py:198), copied by take_wedge's end state
                 (scoreboard.py:302: upright, WEDGE_SCALE, at wedge_spot, z WEDGE_Z)
+  c's boards    Board() + layout() (assets/board.py): show_puzzle's look (white tiles, punctuation
+                on its tile) without its hidden letter glyphs; the puzzles from
+                assets/thumb_boards_cache.json (thumb_boards_data.py)
   logo          bpkfigures.logo_mark.corner_logo("navy"): the light-blue donut, black lines (its default), top left
   dims          the end state of spin_dims (scoreboard.py:369): the other pointers and
                 flappers at POINTER_DIM, the landed space's border at full; the wheel's own
                 dim (WHEEL_DIM) left off (the user: the wheel in full colour)
 """
 import importlib.util
+import json
 from pathlib import Path
 import sys
 
@@ -40,6 +50,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 from config import *
 from bpkfigures.logo_mark import corner_logo
 from assets.wheel import Wheel, Pointers
+from assets.board import Board, layout, FRAME_WIDTH, FRAME_HEIGHT, MARK_FONT_SIZE
 from assets.scoreboard import (ScoreboardView, place_wheel, to_wheel_view, take_wedge,
                                POINTER_DIM, VIEW_SCALE)
 
@@ -64,6 +75,14 @@ BOARD_GROW = 1.3    # the board over its wheel-view size (the user: bigger)
 WHEEL_GROW = 1.05   # the wheel over its wheel-view size (the user: a bit smaller than 1.15)
 assert set(HIDDEN) <= set(PHRASE)
 
+# c: the rings of empty boards
+RINGS = 5            # at 1/2 .. 1/32 scale
+CENTRE_WIDTH = 7.5   # the middle board's frame width: the half-scale ring just inside the
+                     # frame's width, the outer rings filling its height
+BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
+PUZZLES = json.loads((Path(__file__).resolve().parent.parent / "assets"
+                      / "thumb_boards_cache.json").read_text())
+
 
 class Thumbnails(WheelOfFortuneScene):
 
@@ -78,6 +97,40 @@ class Thumbnails(WheelOfFortuneScene):
     @thumbnail
     def beating_the_odds_plain(self):
         self._beating_the_odds()
+
+    # c : the BEATING THE ODDS board ringed by ever smaller empty boards, newest going out
+    @thumbnail
+    def boards_rings(self):
+        def board(width, phrase, shown=None):
+            b = Board()
+            if shown is None:          # empty: show_puzzle's look, no letter glyphs
+                for row, col, ch in layout(phrase):
+                    t = b.tile(row, col)
+                    t.set_fill(WHITE, opacity=1)
+                    if not ch.isalnum():
+                        b.add(Board._glyph(ch, t, MARK_FONT_SIZE))
+            else:
+                b.show_puzzle(phrase)
+                b.show_letters(shown)
+            return b.scale(width / FRAME_WIDTH, scale_stroke=True)
+
+        w, h = CENTRE_WIDTH, CENTRE_WIDTH * FRAME_HEIGHT / FRAME_WIDTH
+        boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN)]
+        puzzles = iter(PUZZLES)
+        hx, hy = w / 2, h / 2                     # the half-extents filled so far
+        for k in range(1, RINGS + 1):
+            cw, ch = w / 2 ** k, h / 2 ** k
+            m = round(2 * hx / cw) + 2            # cells across (and down) this ring
+            xs = [-hx - cw / 2 + i * cw for i in range(m)]
+            ys = [hy + ch / 2 - i * ch for i in range(m)]
+            # clockwise from the top-left: top row, right column, bottom row, left column
+            cells = ([(x, ys[0]) for x in xs] + [(xs[-1], y) for y in ys[1:-1]]
+                     + [(x, ys[-1]) for x in reversed(xs)]
+                     + [(xs[0], y) for y in reversed(ys[1:-1])])
+            for x, y in cells:
+                boards.append(board(cw * BOARD_FILL, next(puzzles)["answer"]).move_to([x, y, 0]))
+            hx, hy = hx + cw, hy + ch
+        self.add(*boards, corner_logo("navy"))
 
     def _beating_the_odds(self):
         view = ScoreboardView(BOARD_LINES, CATEGORY)
