@@ -84,6 +84,8 @@ assert set(HIDDEN) <= set(PHRASE)
 
 # c: the rings of empty boards
 RING_SCALES = [1 / 3 / 2 ** k for k in range(6)]   # 1/3, then half the last (the user)
+C_WHEEL = 0.8       # c's wheel over a's, about its centre (the user: smaller, the
+                     # boards bigger, which follows: they fill down to its pointer)
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
 PUZZLES = json.loads((Path(__file__).resolve().parent.parent / "assets"
                       / "thumb_boards_cache.json").read_text())
@@ -122,6 +124,8 @@ class Thumbnails(WheelOfFortuneScene):
         # a's wheel in place of the bottom (the user); the middle board's cell from the
         # yellow pointer's top, the rings above it reaching the frame's top
         wheel, pointers = self._landed_wheel()
+        VGroup(wheel, pointers).scale(C_WHEEL, about_point=wheel.ring.get_center(),
+                                      scale_stroke=True)
         floor = pointers.of(SEAT).get_top()[1]
         h = (config.frame_y_radius - floor) / (1 + sum(RING_SCALES))
         w = h * FRAME_WIDTH / FRAME_HEIGHT
