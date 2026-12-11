@@ -17,13 +17,16 @@ BEAT MAP
                         thumbnail (the user, 2026-12-06)
   c boards_rings — a's BEATING THE ODDS board alone in the middle, ringed by empty puzzle
                         boards: a 5x5 grid of third-scale boards (16 round it), then rings one
-                        board thick, each half the scale of the last (1/6, 1/12, ...), running
-                        off the frame (the user, 2026-12-10: 1/3, then 1/2); the newest
+                        board thick, each half the scale of the last (1/6, 1/12, ...)
+                        (the user, 2026-12-10: 1/3, then 1/2); the newest
                         regular wheel-round puzzles going out, newest first, clockwise from
                         each ring's top-left; no wheel, no wedge; the logo top left (the
                         user, 2026-12-10); each corner board of the first ring and every
                         board beyond it in that corner left out (the user: the top left for
-                        the logo, then all four)
+                        the logo, then all four); then only the boards ABOVE the middle one,
+                        and a's wheel (landed on $800, no wedge) in place of the bottom, the
+                        middle board's cell from the yellow pointer's top, the rings reaching
+                        the frame's top (the user)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -34,6 +37,7 @@ REUSE MAP
                 rise (18million.py:296-300)
   the $800      18's STEP_POS (18million.py:198), copied by take_wedge's end state
                 (scoreboard.py:302: upright, WEDGE_SCALE, at wedge_spot, z WEDGE_Z)
+  c's wheel     a's (_landed_wheel, split out of _beating_the_odds unchanged)
   c's boards    Board() + layout() (assets/board.py): show_puzzle's look (white tiles, punctuation
                 on its tile) without its hidden letter glyphs; the puzzles from
                 assets/thumb_boards_cache.json (thumb_boards_data.py)
@@ -80,8 +84,6 @@ assert set(HIDDEN) <= set(PHRASE)
 
 # c: the rings of empty boards
 RING_SCALES = [1 / 3 / 2 ** k for k in range(6)]   # 1/3, then half the last (the user)
-CENTRE_WIDTH = 9.6   # the middle board's frame width: the third-scale ring just inside the
-                     # frame's width, the outer rings filling its height
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
 PUZZLES = json.loads((Path(__file__).resolve().parent.parent / "assets"
                       / "thumb_boards_cache.json").read_text())
@@ -117,8 +119,14 @@ class Thumbnails(WheelOfFortuneScene):
                 b.show_letters(shown)
             return b.scale(width / FRAME_WIDTH, scale_stroke=True)
 
-        w, h = CENTRE_WIDTH, CENTRE_WIDTH * FRAME_HEIGHT / FRAME_WIDTH
-        boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN)]
+        # a's wheel in place of the bottom (the user); the middle board's cell from the
+        # yellow pointer's top, the rings above it reaching the frame's top
+        wheel, pointers = self._landed_wheel()
+        floor = pointers.of(SEAT).get_top()[1]
+        h = (config.frame_y_radius - floor) / (1 + sum(RING_SCALES))
+        w = h * FRAME_WIDTH / FRAME_HEIGHT
+        y0 = floor + h / 2                        # the middle board's centre
+        boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN).set_y(y0)]
         puzzles = iter(PUZZLES)
         hx, hy = w / 2, h / 2                     # the half-extents filled so far
         rooms = []
@@ -141,17 +149,16 @@ class Thumbnails(WheelOfFortuneScene):
                     continue
                 if any(sx * x > sx * ex and sy * y > sy * ey for sx, sy, ex, ey in rooms):
                     continue
+                if y < h / 2:
+                    continue        # only the boards above the middle one (the user)
                 if (abs(x) - cw / 2 < config.frame_x_radius
-                        and abs(y) - ch / 2 < config.frame_y_radius):
-                    boards.append(board(cw * BOARD_FILL, answer).move_to([x, y, 0]))
+                        and abs(y0 + y) - ch / 2 < config.frame_y_radius):
+                    boards.append(board(cw * BOARD_FILL, answer).move_to([x, y0 + y, 0]))
             hx, hy = hx + cw, hy + ch
-        self.add(*boards, corner_logo("navy"))
+        self.add(*boards, wheel, pointers, corner_logo("navy"))
 
-    def _beating_the_odds(self):
-        view = ScoreboardView(BOARD_LINES, CATEGORY)
-        view.board.show_letters(SHOWN)
-        P18.P09._done(to_wheel_view(view))
-
+    def _landed_wheel(self):
+        """a's wheel: Round 1's, landed on 18's $800 under yellow's pointer."""
         w = Wheel(round=1)
         pointers = Pointers(w)
         w.show_at_top(w.top_for(P18.STEP_POS, SEAT))
@@ -163,6 +170,13 @@ class Thumbnails(WheelOfFortuneScene):
         # the wheel slightly bigger than the wheel view's, about its centre on the frame's
         # bottom edge (the user)
         VGroup(w, pointers).scale(WHEEL_GROW, about_point=w.ring.get_center(), scale_stroke=True)
+        return w, pointers
+
+    def _beating_the_odds(self):
+        view = ScoreboardView(BOARD_LINES, CATEGORY)
+        view.board.show_letters(SHOWN)
+        P18.P09._done(to_wheel_view(view))
+        w, pointers = self._landed_wheel()
 
         # the board slightly bigger than the wheel view's, centred between the frame's top
         # and the yellow pointer's top (the user); no category (the user)
