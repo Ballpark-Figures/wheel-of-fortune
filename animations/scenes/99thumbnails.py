@@ -16,8 +16,9 @@ BEAT MAP
   b beating_the_odds_plain — a without the logo: the small copy on the bonus video's
                         thumbnail (the user, 2026-12-06)
   c boards_rings — a's BEATING THE ODDS board alone in the middle, ringed by empty puzzle
-                        boards: a 4x4 grid of half-scale boards (12 round it), then rings one
-                        board thick at 1/4, 1/8, 1/16, 1/32, running off the frame; the newest
+                        boards: a 5x5 grid of third-scale boards (16 round it), then rings one
+                        board thick, each half the scale of the last (1/6, 1/12, ...), running
+                        off the frame (the user, 2026-12-10: 1/3, then 1/2); the newest
                         regular wheel-round puzzles going out, newest first, clockwise from
                         each ring's top-left; no wheel, no wedge; the logo top left (the
                         user, 2026-12-10)
@@ -76,8 +77,8 @@ WHEEL_GROW = 1.05   # the wheel over its wheel-view size (the user: a bit smalle
 assert set(HIDDEN) <= set(PHRASE)
 
 # c: the rings of empty boards
-RINGS = 5            # at 1/2 .. 1/32 scale
-CENTRE_WIDTH = 7.5   # the middle board's frame width: the half-scale ring just inside the
+RING_SCALES = [1 / 3 / 2 ** k for k in range(6)]   # 1/3, then half the last (the user)
+CENTRE_WIDTH = 9.6   # the middle board's frame width: the third-scale ring just inside the
                      # frame's width, the outer rings filling its height
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
 PUZZLES = json.loads((Path(__file__).resolve().parent.parent / "assets"
@@ -118,8 +119,8 @@ class Thumbnails(WheelOfFortuneScene):
         boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN)]
         puzzles = iter(PUZZLES)
         hx, hy = w / 2, h / 2                     # the half-extents filled so far
-        for k in range(1, RINGS + 1):
-            cw, ch = w / 2 ** k, h / 2 ** k
+        for scale in RING_SCALES:
+            cw, ch = w * scale, h * scale
             m = round(2 * hx / cw) + 2            # cells across (and down) this ring
             xs = [-hx - cw / 2 + i * cw for i in range(m)]
             ys = [hy + ch / 2 - i * ch for i in range(m)]
@@ -128,7 +129,10 @@ class Thumbnails(WheelOfFortuneScene):
                      + [(x, ys[-1]) for x in reversed(xs)]
                      + [(xs[0], y) for y in reversed(ys[1:-1])])
             for x, y in cells:
-                boards.append(board(cw * BOARD_FILL, next(puzzles)["answer"]).move_to([x, y, 0]))
+                answer = next(puzzles)["answer"]   # taken even off frame, keeping the order
+                if (abs(x) - cw / 2 < config.frame_x_radius
+                        and abs(y) - ch / 2 < config.frame_y_radius):
+                    boards.append(board(cw * BOARD_FILL, answer).move_to([x, y, 0]))
             hx, hy = hx + cw, hy + ch
         self.add(*boards, corner_logo("navy"))
 

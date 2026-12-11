@@ -17,7 +17,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 MATH = HERE.parent.parent / "math"
 CACHE = HERE / "thumb_boards_cache.json"
-COUNT = 12 + 36 + 84 + 180 + 372      # the rings at 1/2 .. 1/32 (99c's RINGS)
+COUNT = 16 + 44 + 100 + 212 + 436 + 884   # 99c's six rings (RING_SCALES)
 
 
 def build():
