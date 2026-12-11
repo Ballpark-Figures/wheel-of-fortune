@@ -21,8 +21,9 @@ BEAT MAP
                         off the frame (the user, 2026-12-10: 1/3, then 1/2); the newest
                         regular wheel-round puzzles going out, newest first, clockwise from
                         each ring's top-left; no wheel, no wedge; the logo top left (the
-                        user, 2026-12-10); the first ring's top-left board and every board
-                        above and to the left of it left out, for the logo (the user)
+                        user, 2026-12-10); each corner board of the first ring and every
+                        board beyond it in that corner left out (the user: the top left for
+                        the logo, then all four)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -120,6 +121,7 @@ class Thumbnails(WheelOfFortuneScene):
         boards = [board(w * BOARD_FILL, BOARD_LINES, SHOWN)]
         puzzles = iter(PUZZLES)
         hx, hy = w / 2, h / 2                     # the half-extents filled so far
+        rooms = []
         for scale in RING_SCALES:
             cw, ch = w * scale, h * scale
             m = round(2 * hx / cw) + 2            # cells across (and down) this ring
@@ -131,12 +133,13 @@ class Thumbnails(WheelOfFortuneScene):
                      + [(xs[0], y) for y in reversed(ys[1:-1])])
             for x, y in cells:
                 answer = next(puzzles)["answer"]   # taken even off frame, keeping the order
-                if scale == RING_SCALES[0] and (x, y) == cells[0]:
-                    # the logo's room: the first ring's top-left board and every board
-                    # above and to the left of its inner edges come out (the user)
-                    room = (x + cw / 2, y - ch / 2)
+                if scale == RING_SCALES[0] and x in (xs[0], xs[-1]) and y in (ys[0], ys[-1]):
+                    # each corner of the first ring comes out, and every board beyond its
+                    # inner edges in that corner (the user: first the logo's, then all four)
+                    sx, sy = np.sign(x), np.sign(y)
+                    rooms.append((sx, sy, x - sx * cw / 2, y - sy * ch / 2))
                     continue
-                if x < room[0] and y > room[1]:
+                if any(sx * x > sx * ex and sy * y > sy * ey for sx, sy, ex, ey in rooms):
                     continue
                 if (abs(x) - cw / 2 < config.frame_x_radius
                         and abs(y) - ch / 2 < config.frame_y_radius):
