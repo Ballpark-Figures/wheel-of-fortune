@@ -27,6 +27,8 @@ BEAT MAP
                         (the user, 2026-12-10)
   d boards_rings_thirds — c with the first ring a 5x5 grid of third-scale boards, then
                         each half the last (1/6 .. 1/96) (the user, 2026-12-10)
+  e wedge_vs_mdw      — the $800 wedge, a > sign, the Million Dollar Wedge, left to right
+                        (the user, 2026-12-13)
 
 REUSE MAP
   background    WheelOfFortuneScene (BG_COLOR, navy)
@@ -41,6 +43,11 @@ REUSE MAP
   c's boards    Board() + layout() (assets/board.py): show_puzzle's look (white tiles, punctuation
                 on its tile) without its hidden letter glyphs; the puzzles from
                 assets/thumb_boards_cache.json (thumb_boards_data.py)
+  e's wedges    18's _upright (18million.py:246), as 18q's MDW (Wheel(celebrity_mdw=True)'s
+                CELEBRITY_MDW_POS[0], 18million.py:731) and 18r's $800 (Wheel(round=1)'s
+                STEP_POS, 18million.py:762); both scaled alike, so their sizes stay as on
+                the wheel
+  e's >         crisp_text, bold white (no precedent for a symbol in this video's thumbnails)
   logo          bpkfigures.logo_mark.corner_logo("navy"): the light-blue donut, black lines (its default), top left
   dims          the end state of spin_dims (scoreboard.py:369): the other pointers and
                 flappers at POINTER_DIM, the landed space's border at full; the wheel's own
@@ -56,7 +63,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent.parent.parent))
 
 from config import *
 from bpkfigures.logo_mark import corner_logo
-from assets.wheel import Wheel, Pointers
+from assets.wheel import Wheel, Pointers, CELEBRITY_MDW_POS
 from assets.board import Board, layout, FRAME_WIDTH, FRAME_HEIGHT, MARK_FONT_SIZE
 from assets.scoreboard import (ScoreboardView, place_wheel, to_wheel_view, take_wedge,
                                POINTER_DIM, VIEW_SCALE)
@@ -88,6 +95,10 @@ RING_SCALES_D = [1 / 3 / 2 ** k for k in range(6)]  # 1/3, then half the last (t
 C_WHEEL = 0.8       # c's wheel over a's, about its centre (the user: smaller, the
                      # boards bigger, which follows: they fill down to its pointer)
 BOARD_FILL = 0.92    # a board's frame over its cell, leaving a gap between boards
+# e: the $800 > the MDW
+E_HEIGHT = 7.0       # the taller wedge's height (the frame is 9)
+E_GAP = 0.7          # between each wedge and the > sign
+E_SIGN_HEIGHT = 2.2  # the > sign's height
 PUZZLES = json.loads((Path(__file__).resolve().parent.parent / "assets"
                       / "thumb_boards_cache.json").read_text())
 
@@ -115,6 +126,21 @@ class Thumbnails(WheelOfFortuneScene):
     @thumbnail
     def boards_rings_thirds(self):
         self._boards_rings(RING_SCALES_D)
+
+    # e : the $800 wedge > the Million Dollar Wedge
+    @thumbnail
+    def wedge_vs_mdw(self):
+        step = P18._upright(Wheel(round=1), P18.STEP_POS)
+        mdw = P18._upright(Wheel(celebrity_mdw=True), CELEBRITY_MDW_POS[0])
+        f = E_HEIGHT / max(step.height, mdw.height)
+        step.scale(f, scale_stroke=True)
+        mdw.scale(f, scale_stroke=True)
+        sign = crisp_text(">", font_size=200, color=WHITE, weight=BOLD)
+        sign.scale(E_SIGN_HEIGHT / sign.height)
+        row = VGroup(step, sign, mdw).arrange(RIGHT, buff=E_GAP, aligned_edge=ORIGIN)
+        row.move_to(ORIGIN)
+        sign.set_y(0)
+        self.add(row, corner_logo("navy"))
 
     def _boards_rings(self, scales):
         def board(width, phrase, shown=None):
