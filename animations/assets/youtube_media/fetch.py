@@ -18,11 +18,12 @@ import json
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from bpkfigures.paths import repo
 
 from PIL import Image, ImageDraw, ImageOps
 
 OUT = Path(__file__).resolve().parent
-_ENV = Path(__file__).resolve().parents[4] / "analytics" / ".env"
+_ENV = repo("analytics") / ".env"   # wherever it sits (bpkfigures.paths; repos can move folders)
 CHANNELS = {"bpk": "@BPKFigures"}   # key -> channel handle
 VIDEOS = {"hangman": "ApdLgfgfh5o",   # key -> video id (Ballpark Figures, "I Tried to Solve Hangman")
           "wordle": "h-Rusd72W7U",    # Ballpark Figures, "I Solved Wordle*"

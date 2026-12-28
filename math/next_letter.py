@@ -46,6 +46,7 @@ and wordle (`wordle/math/tiers.py`: "a hand-made ranking, recorded, not computed
 import string
 import sys
 from pathlib import Path
+from bpkfigures.paths import repo
 
 import numpy as np
 
@@ -72,7 +73,7 @@ class NoHistory(ValueError):
     fallback was given."""
 
 
-HANGMAN_WORDLIST = Path(__file__).resolve().parents[2] / "hangman" / "math"
+HANGMAN_WORDLIST = repo("hangman") / "math"   # wherever it sits (bpkfigures.paths)
 
 
 def hangman_weights():

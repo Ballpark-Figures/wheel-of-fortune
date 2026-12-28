@@ -18,11 +18,12 @@ are kept in the cache for provenance; formatting only reshapes them YouTube-styl
 """
 from datetime import datetime, timezone
 from pathlib import Path
+from bpkfigures.paths import repo
 import json
 import sys
 
 CACHE = Path(__file__).resolve().parent / "youtube_cache.json"
-_ANALYTICS = Path(__file__).resolve().parents[3] / "analytics"
+_ANALYTICS = repo("analytics")   # wherever it sits (bpkfigures.paths; repos can move folders)
 
 # tracked videos to cache: short scene key -> YouTube video id
 VIDEOS = {"hangman": "ApdLgfgfh5o",   # Ballpark Figures — "I Tried to Solve Hangman"
