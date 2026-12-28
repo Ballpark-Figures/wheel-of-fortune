@@ -20,7 +20,8 @@ cross-machine history.
 > `/sync-videos` run in it, so `.claude/settings.local.json` (and therefore the
 > refreshing hook) does not exist yet. Recover by reading `bpkfigures/CLAUDE.md`
 > and `dotclaude/CLAUDE.md` directly for this session, then regenerate the copies
-> with `python3 ../../dotclaude/hooks/refresh-claude-imports.py .` and tell the
+> with `python3 <dotclaude>/hooks/refresh-claude-imports.py .` (dotclaude is the repo beside
+> the umbrella; the path works at any depth) and tell the
 > user to run `/sync-videos`.
 >
 > Do **not** trust a hook that claims to inject the rules as context: a
